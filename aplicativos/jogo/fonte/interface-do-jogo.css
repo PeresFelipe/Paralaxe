@@ -406,8 +406,8 @@ body {
 
   .global-recursos .recurso-qualificador {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
+    inline-size: var(--ui-space-pixel);
+    block-size: var(--ui-space-pixel);
     padding: 0;
     margin: -1px;
     overflow: hidden;
@@ -702,7 +702,7 @@ body {
 
   .game-shell .jogo-disposicao {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, var(--ui-dimension-240px));
+    grid-template-columns: minmax(0, 1fr) minmax(var(--ui-dimension-224px), var(--ui-dimension-240px));
     align-items: start;
     gap: var(--ui-space-5);
     width: calc(100% - var(--jogo-trilho));
