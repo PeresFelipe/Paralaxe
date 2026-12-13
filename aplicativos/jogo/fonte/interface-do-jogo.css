@@ -600,6 +600,12 @@ body {
   font-size: var(--ui-font-size-md);
   overflow-wrap: anywhere;
 }
+.trabalho-ativo-resultado {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-sm);
+  line-height: var(--ui-line-height-reading);
+}
 .continuidade-indicador {
   display: grid;
   gap: var(--ui-space-1);
@@ -896,8 +902,14 @@ body {
     font-size: var(--ui-font-size-2xs);
   }
 
+  .game-shell.jogo-estrutura--risco {
+    --jogo-trilho: var(--ui-dimension-0px);
+  }
   .game-shell.jogo-estrutura--risco .jogo-barraLateral {
     display: none !important;
+  }
+  .game-shell.jogo-estrutura--risco .jogo-barraSuperior {
+    margin-inline-start: 0;
   }
   .game-shell.jogo-estrutura--risco .jogo-disposicao {
     width: 100%;
