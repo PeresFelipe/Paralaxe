@@ -33,10 +33,24 @@ jobs:
       - name: Verificar cadência dos GIFs originais e derivados
         run: node --test ferramentas/prepararAnimacoesDeOficios.test.mjs
 
-      # pnpm verificar também confere a cobertura do catálogo de créditos e os avisos locais.
-      - name: Verificar código, tipos e testes
-        run: pnpm verificar
+      # A análise arquitetural é independente das verificações executáveis.
+      - name: Analisar arquitetura, CSS e dependências
+        run: pnpm analisar
+
+      # Mantém tipos, testes e build executáveis mesmo quando existe débito técnico no CSS legado.
+      - name: Verificar tipos
+        if: ${{ always() && !cancelled() }}
+        run: pnpm verificar:tipos
+
+      - name: Executar testes automatizados
+        if: ${{ always() && !cancelled() }}
+        run: pnpm testar
+
+      - name: Verificar créditos e licenças
+        if: ${{ always() && !cancelled() }}
+        run: pnpm verificar:creditos
 
       # Gera os arquivos finais e o aplicativo web instalável; esta etapa não publica um site.
       - name: Compilar versão de produção
+        if: ${{ always() && !cancelled() }}
         run: pnpm compilar
