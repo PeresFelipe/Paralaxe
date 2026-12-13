@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PartidaLocal } from "@paralaxe/dominio";
-import { obterProgressoDoTrabalho, type EspacoDoTrabalho } from '@/services/visualizacaoDoTrabalho';
+import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from '@/services/visualizacaoDoTrabalho';
 import { rotulosDasProfissoes } from '@/rotulosDoJogo';
 import { formatarDuracao } from '@/services/formatarDuracao';
 import estilos from "./IndicadorDeProgressoOcioso.module.css";
@@ -15,6 +15,7 @@ export type PropriedadesDeIndicadorDeProgressoOcioso = {
   compacto?: boolean;
   pausado?: boolean;
   espaco?: EspacoDoTrabalho;
+  tipo?: TipoDoTrabalho;
 };
 
 /** Apresenta o mesmo ciclo em versão completa ou compacta, podendo congelá-lo durante risco. */
@@ -23,8 +24,9 @@ export default function IndicadorDeProgressoOcioso({
   compacto = false,
   pausado = false,
   espaco = "principal",
+  tipo,
 }: PropriedadesDeIndicadorDeProgressoOcioso) {
-  const trabalho = useMemo(() => obterProgressoDoTrabalho(partida, espaco), [partida, espaco]);
+  const trabalho = useMemo(() => obterProgressoDoTrabalho(partida, espaco, tipo), [partida, espaco, tipo]);
   const [agoraMs, definirAgoraMs] = useState(() => Date.now());
   const preenchimentoReferencia = useRef<HTMLSpanElement>(null);
   const segundosPorAcao = trabalho?.segundosPorAcao ?? 1;
