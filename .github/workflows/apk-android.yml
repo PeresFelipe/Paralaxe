@@ -37,8 +37,13 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Configure Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Locate preinstalled Android SDK tools
+        shell: bash
+        run: |
+          test -n "$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
 
       - name: Enable pnpm
         run: |
@@ -68,9 +73,9 @@ jobs:
         shell: bash
         run: |
           set +o pipefail
-          yes | sdkmanager --licenses >/dev/null
+          yes | "$SDKMANAGER" --licenses >/dev/null
           set -o pipefail
-          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Assemble debug APK
         working-directory: aplicativos/greywake-android/android
