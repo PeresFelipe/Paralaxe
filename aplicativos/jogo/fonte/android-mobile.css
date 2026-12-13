@@ -123,8 +123,8 @@ body {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    padding: var(--ui-space-2) 0 calc(var(--ui-dimension-184px) + env(safe-area-inset-bottom, 0px));
-    scroll-padding-bottom: calc(var(--ui-dimension-184px) + env(safe-area-inset-bottom, 0px));
+    padding: var(--ui-space-2) 0 calc(var(--ui-dimension-160px) + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--ui-dimension-160px) + env(safe-area-inset-bottom, 0px));
   }
 
   .principal-navegacao,
@@ -242,7 +242,7 @@ body {
     flex: 0 1 auto;
     flex-direction: column;
     justify-content: center;
-    min-width: var(--ui-dimension-64px);
+    min-width: var(--ui-dimension-56px);
     min-height: var(--ui-dimension-48px);
     padding: var(--ui-space-1);
     gap: var(--ui-space-0-5);
@@ -263,14 +263,14 @@ body {
   }
 
   .continuidade-acoes > button > [data-ui-slot="label"] {
-    font-size: var(--ui-font-size-3xs);
+    font-size: var(--ui-font-size-2xs);
     line-height: var(--ui-line-height-tight);
     white-space: nowrap;
   }
 
   .jogo-aviso {
     inset-inline: var(--ui-space-3);
-    bottom: calc(var(--ui-dimension-184px) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--ui-dimension-160px) + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
   }
@@ -333,7 +333,7 @@ body {
   }
 
   .continuidade-acoes > button > [data-ui-slot="label"] {
-    font-size: var(--ui-font-size-3xs);
+    font-size: var(--ui-font-size-2xs);
   }
 
   .global-recursos {
