@@ -1,0 +1,94 @@
+name: Build Greywake Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'aplicativos/jogo/**'
+      - 'aplicativos/greywake-android/**'
+      - 'pacotes/**'
+      - 'ferramentas/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.base.json'
+      - '.github/workflows/apk-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Greywake debug APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configure Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configure Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.3.4 --activate
+
+      - name: Install workspace dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Validate game
+        run: pnpm verificar
+
+      - name: Build web game
+        run: pnpm compilar
+
+      - name: Install Capacitor wrapper dependencies
+        working-directory: aplicativos/greywake-android
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: Create Android project and sync web assets
+        working-directory: aplicativos/greywake-android
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Assemble debug APK
+        working-directory: aplicativos/greywake-android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          APK="aplicativos/greywake-android/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+
+      - name: Upload Greywake APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: greywake-android-apk
+          path: aplicativos/greywake-android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
