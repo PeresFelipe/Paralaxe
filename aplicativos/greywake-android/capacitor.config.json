@@ -1,9 +1,0 @@
-{
-  "appId": "com.peresfelipe.paralaxe",
-  "appName": "Paralaxe",
-  "webDir": "../jogo/dist",
-  "server": {
-    "androidScheme": "https",
-    "cleartext": false
-  }
-}
