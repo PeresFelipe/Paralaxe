@@ -209,10 +209,10 @@ export default function EstruturaDoJogo({
     ativo: boolean;
   }[] = [
     { espaco: "principal", tipo: "atividade", rotulo: "Coleta principal", ativo: Boolean(partida.ocioso.atividadeAtiva) },
-    { espaco: "secundaria", tipo: "atividade", rotulo: "Coleta secundária", ativo: Boolean(partida.ocioso.atividadeSecundaria) },
-    { espaco: "terciaria", tipo: "atividade", rotulo: "Coleta terciária", ativo: Boolean(partida.ocioso.atividadeTerciaria) },
     { espaco: "principal", tipo: "fabricacao", rotulo: "Produção principal", ativo: Boolean(partida.fabricacao.receitaAtiva) },
+    { espaco: "secundaria", tipo: "atividade", rotulo: "Coleta secundária", ativo: Boolean(partida.ocioso.atividadeSecundaria) },
     { espaco: "secundaria", tipo: "fabricacao", rotulo: "Produção secundária", ativo: Boolean(partida.fabricacao.receitaSecundaria) },
+    { espaco: "terciaria", tipo: "atividade", rotulo: "Coleta terciária", ativo: Boolean(partida.ocioso.atividadeTerciaria) },
     { espaco: "terciaria", tipo: "fabricacao", rotulo: "Produção terciária", ativo: Boolean(partida.fabricacao.receitaTerciaria) },
   ];
   const trabalhosEmExecucao = espacosDeTrabalho.filter((item) => item.ativo);
@@ -703,8 +703,10 @@ export default function EstruturaDoJogo({
                       partida={partida}
                       espaco={item.espaco}
                       tipo={item.tipo}
+                      compacto
                       pausado={focadoRisco}
                     />
+                    <p className="trabalho-ativo-resultado">{progressoAtual.proximoResultado}</p>
                     <Button
                       variant="secondary"
                       fullWidth
