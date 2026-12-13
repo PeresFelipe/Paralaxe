@@ -1,6 +1,6 @@
 {
-  "appId": "com.peresfelipe.greywake",
-  "appName": "Greywake",
+  "appId": "com.peresfelipe.paralaxe",
+  "appName": "Paralaxe",
   "webDir": "../jogo/dist",
   "server": {
     "androidScheme": "https",
