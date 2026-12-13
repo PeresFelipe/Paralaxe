@@ -1,5 +1,5 @@
 {
-  "name": "@greywake/persistencia",
+  "name": "@paralaxe/persistencia",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -10,10 +10,11 @@
   "scripts": {
     "analisar": "oxlint fonte",
     "verificar:tipos": "tsc -p tsconfig.json --noEmit",
-    "testar": "vitest run"
+    "testar": "vitest run --pool=threads --maxWorkers=1"
   },
   "dependencies": {
-    "@greywake/dominio": "workspace:*"
+    "@paralaxe/dominio": "workspace:*",
+    "@paralaxe/interface": "workspace:*"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.2",

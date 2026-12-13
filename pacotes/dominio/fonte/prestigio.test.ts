@@ -5,9 +5,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type PartidaLocal } from './personagem'
+import { realizarPrestigioDaProfissao } from './ocioso'
 import {
   NOS_DE_PRESTIGIO,
   obterProntidaoParaPrestigioDoPersonagem,
+  obterPreviaDoPrestigioDoPersonagem,
   obterDisponibilidadeDoNoDePrestigio,
   personagemPodeRealizarPrestigio,
   realizarPrestigioDoPersonagem,
@@ -129,6 +131,19 @@ describe("Árvore de Prestígio do personagem", () => {
     expect(partida.personagem.prestigio.pontos).toBe(11)
   })
 
+  it("a prévia reproduz o saldo e o nível futuros sem modificar a partida", () => {
+    const original = prontoPartida(2)
+    const antes = JSON.stringify(original)
+    const previa = obterPreviaDoPrestigioDoPersonagem(original)
+    const realizado = realizarPrestigioDoPersonagem(original, classeDoPersonagem.atributos, '2026-09-09T12:10:00.000Z')
+    expect(previa.podeRealizar).toBe(true)
+    expect(previa.nivelPrestigioPosterior).toBe(realizado.personagem.prestigio.nivel)
+    expect(previa.pontosPosteriores).toBe(realizado.personagem.prestigio.pontos)
+    expect(previa.nivelPersonagemPosterior).toBe(realizado.personagem.nivel)
+    expect(previa.nosPreservados).toBe(realizado.personagem.prestigio.idsDosNosDesbloqueados.length)
+    expect(JSON.stringify(original)).toBe(antes)
+  })
+
   it("realiza o primeiro Prestígio, reinicia a jornada e preserva a árvore", () => {
     const pronto = prontoPartida(0)
     const partida = {
@@ -158,5 +173,16 @@ describe("Árvore de Prestígio do personagem", () => {
     expect(proximo.personagem.pontosDeAtributoDisponiveis).toBe(0)
     expect(proximo.personagem.atributos).toEqual(baseAtributos)
     expect(proximo.personagem.prestigio).toEqual({ nivel: 1, pontos: 5, idsDosNosDesbloqueados: [] })
+  })
+})
+
+describe('Prestígio de ofício', () => {
+  it('exige nível 99, reinicia o ofício e mantém o restante da partida', () => {
+    const partida = criarPartida()
+    const pronto = { ...partida, profissoes: { ...partida.profissoes, mineracao: { nivel: 99, xp: 12, prestigio: 0 } } }
+    const promovido = realizarPrestigioDaProfissao(pronto, 'mineracao', '2026-09-09T12:01:00.000Z')
+    expect(promovido.profissoes.mineracao).toEqual({ nivel: 1, xp: 0, prestigio: 1 })
+    expect(promovido.personagem).toEqual(partida.personagem)
+    expect(() => realizarPrestigioDaProfissao(partida, 'mineracao', '2026-09-09T12:01:00.000Z')).toThrow('nível 99')
   })
 })

@@ -1,0 +1,107 @@
+.capacities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2-5);
+}
+
+.capacity {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+
+.capacities strong {
+  font-size: var(--ui-font-size-display-small);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--ui-space-3);
+}
+
+.listCard {
+  min-width: 0;
+}
+
+.list {
+  margin: var(--ui-space-3-5) 0 var(--ui-space-5-5);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3-5);
+  padding: var(--ui-space-2-75) 0;
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row > div:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.row small {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-caption-readable);
+}
+
+.itemLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.itemLabel strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row :global(.botao-linhaDeDados) {
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .capacities,
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* GW-UI-RESPONSIVA-V1: INÍCIO DO REFINAMENTO */
+.columns, .capacities, .listCard { min-inline-size: 0; }
+.row { min-inline-size: 0; flex-wrap: wrap; }
+.itemLabel { flex: 1 1 var(--ui-dimension-160px); min-inline-size: 0; max-inline-size: 100%; }
+.row :global(.botao-linhaDeDados) { min-inline-size: 0; flex-wrap: wrap; }
+@media (max-width: 47.5rem) {
+  .columns, .capacities { grid-template-columns: minmax(0, 1fr); }
+  .row { align-items: stretch; }
+}
+/* GW-UI-RESPONSIVA-V1: FIM DO REFINAMENTO */
+
+/* Banco: a lista usa uma única superfície e divisórias delicadas. */
+.listCard { box-shadow: none; }
+.row { padding-block: var(--ui-space-2-5); }
+
+/* Nomes longos não devem terminar em reticências nas listas empilhadas do celular. */
+@media (max-width: 760px) {
+  .itemLabel strong {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+}

@@ -4,19 +4,24 @@
  */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import Aplicativo from './Aplicativo'
+import { criarRepositorioDePartidasIndexedDb } from '@paralaxe/persistencia'
+import EntradaDoJogo from './features/acesso/EntradaDoJogo'
+import { KitDeInterface } from './features/ui-kit/KitDeInterface'
 // A ordem das folhas importa: a base vem primeiro, seguida dos ajustes de disposição,
 // tipografia, tema e componentes. Regras posteriores podem sobrescrever as anteriores.
+import './styles/tokens.css'
 import './estilos.css'
-import './progresso-ocioso.css'
 import './arte-gerada.css'
 import './disposicao-compacta.css'
 import './tipografia.css'
 import './tema-do-jogo.css'
 import './jornada.css'
-import './creditos.css'
+import './interface-do-jogo.css'
+import './responsivo-refinamento.css'
+import './tema-claro.css'
 
 const raizElemento = document.getElementById("raiz")
+const repositorioDePartidas = criarRepositorioDePartidasIndexedDb()
 
 // Falha explicitamente se index.html não oferecer o ponto de montagem esperado.
 if (!raizElemento) {
@@ -25,6 +30,8 @@ if (!raizElemento) {
 
 createRoot(raizElemento).render(
   <StrictMode>
-    <Aplicativo />
+    {import.meta.env.DEV && window.location.pathname === '/ui-kit'
+      ? <KitDeInterface />
+      : <EntradaDoJogo repositorioDePartidas={repositorioDePartidas} />}
   </StrictMode>,
 )

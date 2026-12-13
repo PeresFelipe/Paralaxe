@@ -1,5 +1,5 @@
-CRÉDITOS E ATRIBUIÇÕES — GREYWAKE
-Revisão: 16/09/2026
+CRÉDITOS E ATRIBUIÇÕES — PARALAXE
+Revisão: 07/11/2026
 
 Arte dos personagens
 - Guerreiro: FREE - Knight 2D Pixel Art, por Mattz Art.
@@ -20,12 +20,15 @@ Interface e tipografia
   Atribuição: /arte/icones/shikashi/LICENSE.txt
   Aviso original do pacote v2: /creditos/shikashi-aviso-original.txt
   Desenhos-base: https://game-icons.net/ — CC BY 3.0, conforme o aviso do pacote.
+- Icons Essential Pack v1.2, por Crusenho Agus Hennihuno, CC BY 4.0.
+  Origem: https://crusenho.itch.io/icons-essential-pack-free-icons
+  Licença original: /arte/icones/crusenho/LICENSE.txt
 - Antiquity Print, por SciGho. Copyright SciGho 2021. CC BY 4.0.
   Origem: https://ninjikin.itch.io/font-antiquity-script
   Atribuição e proveniência: /fontes/antiquity-print-LICENSE.txt
 
 Produção visual do projeto
-- Ambientação gerada com assistência de IA e preparada para Greywake.
+- Ambientação gerada com assistência de IA e preparada para Paralaxe.
   Registro: /creditos/producao-do-projeto.txt
 
 Software
@@ -33,6 +36,26 @@ Software
 - Workbox: Google LLC — MIT.
 - idb: Jake Archibald — ISC.
   Avisos completos: /creditos/software.txt
+
+Código MIT adaptado de projetos de jogos ociosos
+- Universal-AI, por TechLuddite (copyright 2026), MIT.
+  Trechos de pontuação/ranking adaptados de src/game/overseer/utility.ts.
+  Origem: https://github.com/TechLuddite/Universal-AI
+  Licença e copyright originais: /creditos/universal-ai-MIT.txt
+- IktahMetrics, por Merrill Lines (copyright 2026), MIT.
+  Função fmtDuration adaptada de src/renderer.js.
+  Origem: https://github.com/Linesmerrill/IktahMetrics
+  Licença e copyright originais: /creditos/iktahmetrics-MIT.txt
+- Idle Game Template, por ciefa (copyright 2026), MIT.
+  Contador da navegação adaptado de NavbarIcon.tsx.
+  Origem: https://github.com/ciefa/idle-game-template
+  Licença integral: /creditos/idle-game-template-MIT.txt
+- Skill Issue Chronicles, por Gylan Salih (copyright 2025), MIT.
+  Perfis compact/normal/wide adaptados de content-width SCSS.
+  Origem: https://github.com/GylanSalih/Skill-Issue-Chronicles
+  Licença integral: /creditos/skill-issue-chronicles-MIT.txt
+- Os demais projetos listados em Créditos e licenças são apenas referências.
+  Nenhum código GPL, sem licença ou assets desses projetos foi integrado.
 
 Os caminhos acima são relativos à raiz do jogo. Estes avisos também estão
 incluídos no cache de produção para consulta após o preparo do modo sem conexão.
@@ -47,3 +70,14 @@ sem confirmação; não foi substituída por nomes presumidos.
 
 Cada recurso mantém seus próprios termos. Este índice não concede uma licença
 única para o jogo ou para o conjunto dos recursos de terceiros.
+
+Integração de personagens — 07/11/2026
+Acólito — /creditos/acolito.txt — Tattuattor, Village Starter FREE.
+Ladino — /creditos/ladino.txt — SpriteForge e Tiago Patrício, FREE Rogue Character.
+Errante — /creditos/errante.txt — rvros, Animated Pixel Adventurer.
+Licença original Tattuattor: /arte/classes/acolito/tattuattor/LICENSE.txt
+
+Ícones — revisão 07/11/2026
+Crusenho: /creditos/icones-crusenho.txt — CC BY 4.0.
+Kenney: /creditos/icones-kenney.txt — CC0 1.0.
+Licenças originais em /arte/icones/crusenho/LICENSE.txt e /arte/icones/kenney/LICENSE.txt.
