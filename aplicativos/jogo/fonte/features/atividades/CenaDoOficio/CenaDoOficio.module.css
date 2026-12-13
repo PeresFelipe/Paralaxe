@@ -1,0 +1,43 @@
+.moldura {
+  box-sizing: border-box;
+  width: min(100%, var(--ui-oficios-medida-90));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-oficios-medida-51);
+  background: transparent;
+  box-shadow: none;
+}
+.palco {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: var(--ui-oficios-medida-91);
+  overflow: hidden;
+  border-radius: var(--ui-oficios-medida-64);
+  background: var(--ui-oficios-cor-89);
+}
+.palco picture, .palco img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.palco img { object-fit: contain; object-position: center; image-rendering: pixelated; }
+.legenda {
+  position: absolute;
+  width: var(--ui-size-border);
+  height: var(--ui-size-border);
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: var(--ui-oficios-medida-54) var(--ui-oficios-medida-33) var(--ui-oficios-medida-92);
+  color: var(--ui-color-text-muted);
+  font-family: var(--ui-font-family-body);
+  font-size:var(--ui-oficios-fonte-96);
+  text-align: left;
+}
+@media (max-width: 540px) {
+  .moldura { width: min(100%, var(--ui-oficios-medida-95)); }
+}
+

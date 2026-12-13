@@ -1,3 +1,4 @@
+import { validarIntegridadeDaPartida } from './validarIntegridadeDaPartida'
 /**
  * @file Persistência IndexedDB, leitura do formato legado e migração de esquemas de partida.
  * Cada operação abre sua conexão, aguarda a transação e a fecha em finally. Migrações
@@ -10,6 +11,11 @@ import {
   criarPrestigioInicialDoPersonagem,
   criarProgressoInicialDasProfissoes,
   criarJornadaInicial,
+  criarEstadoInicialDaVigilia,
+  validarEstadoDaVigilia,
+  criarLegadoInicial,
+  criarEstadoInicialDoGrupo,
+  validarLegado,
   criarEstadoDosEquipamentosIniciais,
   type EstadoDeCombate,
   type EstadoDeFabricacao,
@@ -17,10 +23,11 @@ import {
   type PartidaLocal,
   type ProgressoDeProfissaoPorId,
   type ConjuntoDeEquipamentosIniciais,
-} from '@greywake/dominio'
-import type { RepositorioDePartidasLocais } from './repositorioDePartidas'
+} from '@paralaxe/dominio'
+import type { RepositorioDePartidasLocais } from '@paralaxe/interface'
 
 /** Nome já publicado no navegador; alterá-lo criaria outro banco e ocultaria as partidas existentes. */
+/** Nome historico do IndexedDB: manter para que partidas antigas continuem acessiveis apos a renomeacao da marca. */
 const NOME_DO_BANCO_DE_DADOS = 'greywake'
 /** Versão das estruturas do IndexedDB, independente da versão do esquema de cada partida. */
 const VERSAO_DO_BANCO_DE_DADOS = 1
@@ -247,7 +254,7 @@ function migrarLegadoPersonagem(personagem: EstadoLegadoDoPersonagem): PartidaLo
  * Primeiro traduz o vocabulário, depois escolhe a migração pela versão do esquema.
  * Versões reconhecidas recebem somente os estados que lhes faltavam; versões desconhecidas são rejeitadas.
  */
-function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
+function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'vigilia' | 'legado' | 'grupo'> & Partial<Pick<PartidaLocal, 'grupo'>> {
   const brutoPartida = lerFormatoLegado(dadosArmazenados)
   if (!brutoPartida || typeof brutoPartida !== 'object') {
     throw new Error("Partida local inválido.")
@@ -256,13 +263,79 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
   const candidato = brutoPartida as Record<string, unknown>
 
   if (candidato.versaoDoEsquemaDaPartida === VERSAO_DO_ESQUEMA_DA_PARTIDA) {
+    validarEstadoDaVigilia((brutoPartida as Partial<PartidaLocal>).vigilia)
+    validarLegado((brutoPartida as Partial<PartidaLocal>).legado)
     return brutoPartida as PartidaLocal
+  }
+
+  if (candidato.versaoDoEsquemaDaPartida === 17) {
+    const anterior = brutoPartida as PartidaLocal
+    validarEstadoDaVigilia(anterior.vigilia)
+    validarLegado(anterior.legado)
+    return { ...anterior, versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
+      grupo: criarEstadoInicialDoGrupo() }
+  }
+  if (candidato.versaoDoEsquemaDaPartida === 16) {
+    const anterior = brutoPartida as PartidaLocal
+    validarEstadoDaVigilia(anterior.vigilia)
+    validarLegado(anterior.legado)
+    return { ...anterior, versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
+      masmorra: { ...anterior.masmorra, incursaoAutomaticaAtiva: null, ultimaIncursaoAutomatica: null } }
+  }
+
+  if (candidato.versaoDoEsquemaDaPartida === 15) {
+    const anterior = brutoPartida as PartidaLocal
+    validarEstadoDaVigilia(anterior.vigilia)
+    validarLegado(anterior.legado)
+    return { ...anterior, versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
+      ocioso: { ...anterior.ocioso, atividadeTerciaria: null, prioridade: anterior.ocioso.prioridade ?? 'equilibrado' },
+      fabricacao: { ...anterior.fabricacao, receitaTerciaria: null, prioridade: anterior.fabricacao.prioridade ?? 'equilibrado' } }
+  }
+
+  if (candidato.versaoDoEsquemaDaPartida === 14) {
+    const anterior = brutoPartida as PartidaLocal
+    validarEstadoDaVigilia(anterior.vigilia)
+    validarLegado(anterior.legado)
+    return {
+      ...anterior, versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
+      fabricacao: { ...anterior.fabricacao, receitaSecundaria: null },
+    }
+  }
+
+  if (candidato.versaoDoEsquemaDaPartida === 13) {
+    const anterior = brutoPartida as PartidaLocal
+    validarEstadoDaVigilia(anterior.vigilia)
+    validarLegado(anterior.legado)
+    return {
+      ...anterior,
+      versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
+      ocioso: { ...anterior.ocioso, atividadeSecundaria: null },
+    }
+  }
+
+  if (candidato.versaoDoEsquemaDaPartida === 12) {
+    validarEstadoDaVigilia((brutoPartida as Partial<PartidaLocal>).vigilia)
+    return { ...(brutoPartida as PartidaLocal), versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA }
+  }
+
+  if (candidato.versaoDoEsquemaDaPartida === 11) {
+    return { ...(brutoPartida as PartidaLocal), versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA }
+  }
+
+  if (candidato.versaoDoEsquemaDaPartida === 10) {
+    const legado = brutoPartida as Omit<PartidaLocal, "codice" | "desafios" | "versaoDoEsquemaDaPartida">
+    return {
+      ...legado,
+      versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
+    }
   }
 
   // A jornada começa vazia: possuir um item numa partida antiga não comprova que o jogador o fabricou.
   if (candidato.versaoDoEsquemaDaPartida === 9) {
     const legado = brutoPartida as Omit<PartidaLocal, "jornada" | "versaoDoEsquemaDaPartida">
-    return { ...legado, versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA, jornada: criarJornadaInicial() }
+    return { ...legado, versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA, jornada: criarJornadaInicial(), codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] }, desafios: { idsConcluidos: [] } }
   }
 
   if (candidato.versaoDoEsquemaDaPartida === 8) {
@@ -271,6 +344,8 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
       jornada: criarJornadaInicial(),
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
       personagem: normalizarViajanteAnelPresente(comInicialPersonagemPrestigio(legado.personagem)),
     }
   }
@@ -281,6 +356,8 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
       jornada: criarJornadaInicial(),
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
       personagem: normalizarViajanteAnelPresente(comInicialPersonagemPrestigio(legado.personagem)),
     }
   }
@@ -291,6 +368,8 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
       jornada: criarJornadaInicial(),
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
       personagem: comVazioBanco(legado.personagem),
     }
   }
@@ -301,6 +380,8 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
       jornada: criarJornadaInicial(),
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
       personagem: comVazioBanco(legado.personagem),
       combate: migrarCombateEstado(legado.combate),
       masmorra: {
@@ -317,6 +398,8 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
       jornada: criarJornadaInicial(),
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
       personagem: comVazioBanco(legado.personagem),
       combate: migrarCombateEstado(legado.combate),
       masmorra: criarPadraoMasmorraEstado(),
@@ -329,6 +412,8 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
       jornada: criarJornadaInicial(),
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
       personagem: comVazioBanco(legado.personagem),
       combate: criarPadraoCombateEstado(),
       masmorra: criarPadraoMasmorraEstado(),
@@ -342,6 +427,8 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
       jornada: criarJornadaInicial(),
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
       personagem: migrarLegadoPersonagem(legado.personagem),
       fabricacao: { receitaAtiva: null },
       combate: criarPadraoCombateEstado(),
@@ -356,6 +443,8 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
       jornada: criarJornadaInicial(),
+      codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] },
+      desafios: { idsConcluidos: [] },
       personagem: migrarLegadoPersonagem(legado.personagem),
       profissoes: criarProgressoInicialDasProfissoes(),
       ocioso: { atividadeAtiva: null },
@@ -366,6 +455,42 @@ function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
   }
 
   throw new Error(`Esquema de partida não suportado: ${String(candidato.versaoDoEsquemaDaPartida)}.`)
+}
+
+/** Migra o legado sem reembolsar investimentos, e preserva a Vigília somente como histórico. */
+function normalizarPartida(dadosArmazenados: unknown): PartidaLocal {
+  const anterior = migrarPartidaAnterior(dadosArmazenados)
+  // Todos os legados anteriores ao v14 recebem o segundo espaço vazio sem perder a atividade principal.
+  const migrada = {
+    ...anterior,
+    grupo: anterior.grupo ?? criarEstadoInicialDoGrupo(),
+    masmorra: { ...anterior.masmorra,
+      incursaoAutomaticaAtiva: anterior.masmorra.incursaoAutomaticaAtiva ?? null,
+      ultimaIncursaoAutomatica: anterior.masmorra.ultimaIncursaoAutomatica ?? null },
+    ocioso: { ...anterior.ocioso, atividadeSecundaria: anterior.ocioso.atividadeSecundaria ?? null,
+      atividadeTerciaria: anterior.ocioso.atividadeTerciaria ?? null, prioridade: anterior.ocioso.prioridade ?? 'equilibrado' },
+    fabricacao: { ...anterior.fabricacao, receitaSecundaria: anterior.fabricacao.receitaSecundaria ?? null,
+      receitaTerciaria: anterior.fabricacao.receitaTerciaria ?? null, prioridade: anterior.fabricacao.prioridade ?? 'equilibrado' },
+  }
+  if ('legado' in migrada) {
+    validarLegado(migrada.legado)
+    if (!('vigilia' in migrada)) throw new Error('Save v16 sem histórico da Vigília.')
+    validarEstadoDaVigilia(migrada.vigilia)
+    return { ...migrada, vigilia: migrada.vigilia, legado: migrada.legado }
+  }
+  if ('vigilia' in migrada) {
+    validarEstadoDaVigilia(migrada.vigilia)
+    return { ...migrada, vigilia: migrada.vigilia, legado: criarLegadoInicial(migrada.vigilia) }
+  }
+  const vigilia = criarEstadoInicialDaVigilia()
+  return { ...migrada, vigilia, legado: criarLegadoInicial(vigilia) }
+}
+
+/** Valida o agregado já migrado antes de entregá-lo à aplicação. */
+function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
+  const partida = normalizarPartida(dadosArmazenados)
+  validarIntegridadeDaPartida(partida)
+  return partida
 }
 
 /** Abre a base publicada e cria a coleção apenas na atualização inicial da estrutura. */
@@ -410,8 +535,7 @@ export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLoca
         const transacao = bancoDeDados.transaction(ARMAZENAMENTO_DE_PARTIDAS, 'readonly')
         const concluida = transacaoParaPromessa(transacao)
         const requisicao = transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).getAll()
-        const brutoPartidas = await requisicaoParaPromessa(requisicao)
-        await concluida
+        const [brutoPartidas] = await Promise.all([requisicaoParaPromessa(requisicao), concluida])
 
         return brutoPartidas
           .map((partida) => migrarPartida(partida))
@@ -429,8 +553,7 @@ export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLoca
         const transacao = bancoDeDados.transaction(ARMAZENAMENTO_DE_PARTIDAS, 'readonly')
         const concluida = transacaoParaPromessa(transacao)
         const requisicao = transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).get(idDaPartida)
-        const brutoPartida = await requisicaoParaPromessa(requisicao)
-        await concluida
+        const [brutoPartida] = await Promise.all([requisicaoParaPromessa(requisicao), concluida])
 
         return brutoPartida === undefined ? null : migrarPartida(brutoPartida)
       } finally {
@@ -440,14 +563,19 @@ export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLoca
 
     // Escuta a conclusão antes do put para não perder o evento; só depois dela a operação é considerada salva.
     async salvar(partida) {
+      // Os legados só são validados depois de migrados; gravações atuais falham antes de substituir o registro.
+      if (partida.versaoDoEsquemaDaPartida === VERSAO_DO_ESQUEMA_DA_PARTIDA) {
+        validarIntegridadeDaPartida(partida)
+        validarEstadoDaVigilia(partida.vigilia)
+        validarLegado(partida.legado)
+      }
       const bancoDeDados = await abrirBancoDeDados()
 
       try {
         const transacao = bancoDeDados.transaction(ARMAZENAMENTO_DE_PARTIDAS, 'readwrite')
         const concluida = transacaoParaPromessa(transacao)
         const requisicao = transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).put(gravarFormatoLegado(partida))
-        await requisicaoParaPromessa(requisicao)
-        await concluida
+        await Promise.all([requisicaoParaPromessa(requisicao), concluida])
       } finally {
         bancoDeDados.close()
       }

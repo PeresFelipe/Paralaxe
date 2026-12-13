@@ -1,5 +1,5 @@
 {
-  "revisadoEm": "2026-09-16",
+  "revisadoEm": "2026-11-08",
   "grupos": [
     {
       "id": "personagens",
@@ -16,6 +16,10 @@
     {
       "id": "tecnologia",
       "titulo": "Tecnologia"
+    },
+    {
+      "id": "referencias",
+      "titulo": "Referências e inspirações de jogos ociosos"
     }
   ],
   "recursos": [
@@ -76,6 +80,34 @@
       "creditosComplementares": []
     },
     {
+      "id": "cacador",
+      "grupo": "personagens",
+      "titulo": "Eleonore and Joanna — Joanna Idle",
+      "autores": [
+        {
+          "nome": "Otsoga (@otsoga_ / @pedro_reisdc)",
+          "url": "https://artstation.com/otsoga"
+        }
+      ],
+      "contribuicao": "Animação ociosa da classe Caçador na criação de personagem.",
+      "licenca": {
+        "nome": "Licença própria do autor",
+        "url": "/arte/classes/cacador/Otsoga/License.txt"
+      },
+      "origem": "https://otsoga.itch.io/free-medieval-npcs-witch-and-swordswoman",
+      "modificacoes": "Folha horizontal montada com os seis quadros originais Idle e o primeiro quadro repetido para fechar o loop; animação feita por CSS. Os PNGs de origem não foram incluídos no jogo.",
+      "avisos": [
+        {
+          "rotulo": "Atribuição e termos de uso",
+          "url": "/creditos/cacador.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/classes/cacador/Otsoga/joanna-idle-strip.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
       "id": "molduras",
       "grupo": "interface",
       "titulo": "Dark Ages UI",
@@ -85,7 +117,7 @@
           "url": "https://hypnobius.itch.io/"
         }
       ],
-      "contribuicao": "Molduras, ornamentos e espaços da interface.",
+      "contribuicao": "Molduras, ornamentos e espaços da interface, incluindo os painéis Agora, Formação e Bolsa de Expedição. Ornamento dourado da tela de acesso local.",
       "licenca": {
         "nome": "Licença do autor",
         "url": "/arte/interface/dark-ages/LICENSE.txt"
@@ -100,6 +132,38 @@
       ],
       "arquivos": [
         "/arte/interface/dark-ages/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "icones-atalhos",
+      "grupo": "interface",
+      "titulo": "Icons Essential Pack v1.2",
+      "autores": [
+        {
+          "nome": "Crusenho Agus Hennihuno",
+          "url": "https://crusenho.itch.io/"
+        }
+      ],
+      "contribuicao": "Ícones de Inventário, Banco, Grupo, opções, aparência, largura de leitura e transferências do Banco.",
+      "licenca": {
+        "nome": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "origem": "https://crusenho.itch.io/icons-essential-pack-free-icons",
+      "modificacoes": "Oito PNGs de 16 × 16 apenas renomeados, sem alteração dos pixels. Cinco ícones adicionados em 07/11/2026. Licença original do ZIP preservada sem alterações.",
+      "avisos": [
+        {
+          "rotulo": "Licença original do pacote",
+          "url": "/arte/icones/crusenho/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência e mapeamento dos ícones",
+          "url": "/creditos/icones-crusenho.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/icones/crusenho/"
       ],
       "creditosComplementares": []
     },
@@ -153,7 +217,7 @@
           "url": "https://ninjikin.itch.io/"
         }
       ],
-      "contribuicao": "Tipografia da marca Greywake.",
+      "contribuicao": "Tipografia da marca Paralaxe.",
       "licenca": {
         "nome": "CC BY 4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
@@ -177,7 +241,7 @@
       "titulo": "Ambientação e identidade visual",
       "autores": [
         {
-          "nome": "Projeto Greywake",
+          "nome": "Projeto Paralaxe",
           "url": null
         }
       ],
@@ -187,7 +251,7 @@
         "url": null
       },
       "origem": null,
-      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo.",
+      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência.",
       "avisos": [
         {
           "rotulo": "Registro de origem",
@@ -197,23 +261,33 @@
       "arquivos": [
         "/arte/cenas-geradas.webp",
         "/arte/retratos-gerados.webp",
+        "/arte/cena-aventura.png",
+        "/arte/retrato-guerreiro.png",
         "/arte/atividades/culinaria.gif",
+        "/arte/atividades/culinaria-suave.gif",
         "/arte/atividades/culinaria-estatico.png",
         "/arte/atividades/forja.gif",
+        "/arte/atividades/forja-suave.gif",
         "/arte/atividades/forja-estatico.png",
         "/arte/atividades/herbologia.gif",
+        "/arte/atividades/herbologia-suave.gif",
         "/arte/atividades/herbologia-estatico.png",
         "/arte/atividades/lenhador.gif",
+        "/arte/atividades/lenhador-suave.gif",
         "/arte/atividades/lenhador-estatico.png",
         "/arte/atividades/metalurgia.gif",
+        "/arte/atividades/metalurgia-suave.gif",
         "/arte/atividades/metalurgia-estatico.png",
         "/arte/atividades/mineracao.gif",
+        "/arte/atividades/mineracao-suave.gif",
         "/arte/atividades/mineracao-estatico.png",
         "/arte/atividades/pesca.gif",
+        "/arte/atividades/pesca-suave.gif",
         "/arte/atividades/pesca-estatico.png",
         "/favicon.svg",
-        "/icones/greywake-192.png",
-        "/icones/greywake-512.png"
+        "/icones/paralaxe-192.png",
+        "/icones/paralaxe-512.png",
+        "/arte/cidade/"
       ],
       "creditosComplementares": []
     },
@@ -277,6 +351,412 @@
       "origem": "https://github.com/jakearchibald/idb",
       "modificacoes": "Avisos de direitos autorais e licenças incluídos na distribuição.",
       "avisos": [],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "referencia-universal-ai",
+      "grupo": "referencias",
+      "titulo": "Universal-AI",
+      "autores": [
+        {
+          "nome": "TechLuddite",
+          "url": "https://github.com/TechLuddite/Universal-AI"
+        }
+      ],
+      "contribuicao": "Código MIT adaptado de pontuação de decisões e ordenação de alternativas; integrado às prioridades da Jornada. Sem WebLLM.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/universal-ai-MIT.txt"
+      },
+      "origem": "https://github.com/TechLuddite/Universal-AI",
+      "modificacoes": "Reaproveitadas e adaptadas as funções genéricas scored/rankActions de src/game/overseer/utility.ts: tipagem do Paralaxe, valores finitos, desempate estável e integração com tempos de produção. Código original do restante do jogo permanece independente.",
+      "avisos": [
+        {
+          "rotulo": "Licença MIT e copyright de TechLuddite",
+          "url": "/creditos/universal-ai-MIT.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "referencia-iktahmetrics",
+      "grupo": "referencias",
+      "titulo": "IktahMetrics",
+      "autores": [
+        {
+          "nome": "Merrill Lines",
+          "url": "https://github.com/Linesmerrill/IktahMetrics"
+        }
+      ],
+      "contribuicao": "Código MIT adaptado de formatação legível de duração para o ETA das profissões; sem OCR, Electron ou recursos do macOS.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/iktahmetrics-MIT.txt"
+      },
+      "origem": "https://github.com/Linesmerrill/IktahMetrics",
+      "modificacoes": "Reutilizada e adaptada a função fmtDuration de src/renderer.js: TypeScript, arredondamento consistente e uso na interface do Paralaxe.",
+      "avisos": [
+        {
+          "rotulo": "Licença MIT e copyright de Merrill Lines",
+          "url": "/creditos/iktahmetrics-MIT.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "referencia-septenary",
+      "grupo": "referencias",
+      "titulo": "The Septenary Forest",
+      "autores": [
+        {
+          "nome": "Yrahcaz7",
+          "url": "https://github.com/Yrahcaz7/The-Septenary-Forest"
+        }
+      ],
+      "contribuicao": "Marcos e camadas de Prestígio. Nenhum motor The Modding Tree integrado.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "https://github.com/Yrahcaz7/The-Septenary-Forest/blob/main/LICENSE.txt"
+      },
+      "origem": "https://github.com/Yrahcaz7/The-Septenary-Forest",
+      "modificacoes": "Inspiração conceitual apenas. Implementação própria do Paralaxe; nenhum arquivo de código, arte, áudio ou documentação reutilizado.",
+      "avisos": [],
+      "arquivos": [],
+      "creditosComplementares": [
+        {
+          "nome": "Acamaeda — The Modding Tree",
+          "url": "https://github.com/Acamaeda/The-Modding-Tree",
+          "licenca": "MIT",
+          "urlLicenca": "https://github.com/Yrahcaz7/The-Septenary-Forest/blob/main/modding-tree-license.txt",
+          "observacao": "Autor da base citada pela referência; nenhum código integrado."
+        },
+        {
+          "nome": "Jacorb — The Prestige Tree",
+          "url": "https://github.com/Jacorb90/Prestige-Tree",
+          "licenca": "MIT",
+          "urlLicenca": "https://github.com/Yrahcaz7/The-Septenary-Forest/blob/main/prestige-tree-license.txt",
+          "observacao": "Autor do motor de prestígio citado pela referência; nenhum código integrado."
+        }
+      ]
+    },
+    {
+      "id": "referencia-prestige-preview",
+      "grupo": "referencias",
+      "titulo": "PrestigePreview",
+      "autores": [
+        {
+          "nome": "seanpm2001",
+          "url": "https://github.com/seanpm2001/PrestigePreview"
+        }
+      ],
+      "contribuicao": "Prévia das consequências do Prestígio. Nenhum código GPL incorporado.",
+      "licenca": {
+        "nome": "GPL-3.0 — somente conceito",
+        "url": "https://www.gnu.org/licenses/gpl-3.0.html"
+      },
+      "origem": "https://github.com/seanpm2001/PrestigePreview",
+      "modificacoes": "Inspiração conceitual apenas. Implementação própria do Paralaxe; nenhum arquivo de código, arte, áudio ou documentação reutilizado.",
+      "avisos": [],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "referencia-idle-hero",
+      "grupo": "referencias",
+      "titulo": "Idle Hero",
+      "autores": [
+        {
+          "nome": "alexis-labs",
+          "url": "https://github.com/alexis-labs/idle-hero"
+        }
+      ],
+      "contribuicao": "Somente estudo de arquitetura e retorno offline. Nenhum código ou asset copiado.",
+      "licenca": {
+        "nome": "Sem licença de reutilização publicada",
+        "url": null
+      },
+      "origem": "https://github.com/alexis-labs/idle-hero",
+      "modificacoes": "Inspiração conceitual apenas. Implementação própria do Paralaxe; nenhum arquivo de código, arte, áudio ou documentação reutilizado.",
+      "avisos": [],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "referencia-idle-game-template",
+      "grupo": "referencias",
+      "titulo": "Idle Game Template — NavbarIcon",
+      "autores": [
+        {
+          "nome": "ciefa",
+          "url": "https://github.com/ciefa/idle-game-template"
+        }
+      ],
+      "contribuicao": "Código MIT adaptado do contador de navegação e indicador de trabalhos ativos.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/idle-game-template-MIT.txt"
+      },
+      "origem": "https://github.com/ciefa/idle-game-template/blob/main/src/ui/shell/NavbarIcon.tsx",
+      "modificacoes": "Adaptado badgeCount e limite 99+ para CSS Modules, tokens e Button do Paralaxe. Rótulo acessível no botão, sem Tailwind.",
+      "avisos": [
+        {
+          "rotulo": "Licença MIT e copyright de ciefa",
+          "url": "/creditos/idle-game-template-MIT.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "referencia-skill-issue-chronicles",
+      "grupo": "referencias",
+      "titulo": "Skill Issue Chronicles — perfis de largura",
+      "autores": [
+        {
+          "nome": "Gylan Salih",
+          "url": "https://github.com/GylanSalih/Skill-Issue-Chronicles"
+        }
+      ],
+      "contribuicao": "Estilos MIT adaptados de compact/normal/wide para largura de leitura desktop.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/skill-issue-chronicles-MIT.txt"
+      },
+      "origem": "https://github.com/GylanSalih/Skill-Issue-Chronicles/tree/main/src/features/pages/content-width",
+      "modificacoes": "SCSS de content-width adaptado a tokens CSS e preferência local, sem assets, animações ou estilos gerais de terceiros.",
+      "avisos": [
+        {
+          "rotulo": "Licença MIT e copyright de Gylan Salih",
+          "url": "/creditos/skill-issue-chronicles-MIT.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "acolito",
+      "grupo": "personagens",
+      "titulo": "Village Starter FREE — Cleric",
+      "autores": [
+        {
+          "nome": "Tattuattor",
+          "url": "https://tattuattor.itch.io/"
+        }
+      ],
+      "contribuicao": "Animação Idle de acolito na criação de personagem.",
+      "licenca": {
+        "nome": "Licença própria do autor — uso comercial permitido",
+        "url": "/arte/classes/acolito/tattuattor/LICENSE.txt"
+      },
+      "origem": "https://tattuattor.itch.io/village-starter-free",
+      "modificacoes": "Montagem de quatro quadros Idle/east de 68 × 68, sem recoloração, com primeiro quadro repetido no fim; spritesheet CSS.",
+      "avisos": [
+        {
+          "rotulo": "Proveniência e termos comerciais",
+          "url": "/creditos/acolito.txt"
+        },
+        {
+          "rotulo": "Licença original do pacote",
+          "url": "/arte/classes/acolito/tattuattor/LICENSE.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/classes/acolito/tattuattor/acolito-idle.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "ladino",
+      "grupo": "personagens",
+      "titulo": "FREE Rogue Character 2D PixelArt",
+      "autores": [
+        {
+          "nome": "SpriteForge e Tiago Patrício",
+          "url": "https://spriteforge.itch.io/"
+        }
+      ],
+      "contribuicao": "Animação Idle de ladino na criação de personagem.",
+      "licenca": {
+        "nome": "Licença própria do autor — uso comercial permitido",
+        "url": "/creditos/ladino.txt"
+      },
+      "origem": "https://spriteforge.itch.io/2d-pixelart-rogue-character",
+      "modificacoes": "Montagem de dois quadros Idle de 85 × 64, sem recoloração, com primeiro quadro repetido no fim; spritesheet CSS.",
+      "avisos": [
+        {
+          "rotulo": "Proveniência e termos comerciais",
+          "url": "/creditos/ladino.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/classes/ladino/SpriteForge/ladino-idle.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "errante",
+      "grupo": "personagens",
+      "titulo": "Animated Pixel Adventurer",
+      "autores": [
+        {
+          "nome": "rvros",
+          "url": "https://rvros.itch.io/"
+        }
+      ],
+      "contribuicao": "Animação Idle de errante na criação de personagem.",
+      "licenca": {
+        "nome": "Licença própria do autor — uso comercial permitido",
+        "url": "/creditos/errante.txt"
+      },
+      "origem": "https://rvros.itch.io/animated-pixel-hero",
+      "modificacoes": "Montagem de quatro quadros Idle de 50 × 37, sem recoloração, com primeiro quadro repetido no fim; spritesheet CSS.",
+      "avisos": [
+        {
+          "rotulo": "Proveniência e termos comerciais",
+          "url": "/creditos/errante.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/classes/errante/rvros/errante-idle.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "icones-kenney",
+      "grupo": "interface",
+      "titulo": "Tiny Dungeon — lança",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Ícone das Lanças de Viagem e do Vigia.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney-assets.itch.io/tiny-dungeon",
+      "modificacoes": "Tiles/tile_0131.png apenas renomeado para lanca.png; pixels originais preservados.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/icones/kenney/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/icones-kenney.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/icones/kenney/lanca.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "dungeon-crawler-now",
+      "grupo": "tecnologia",
+      "titulo": "Dungeon Crawler Now",
+      "autores": [
+        {
+          "nome": "John VonDrashek",
+          "url": "https://github.com/JohnVonDrashek/dungeon-crawler-now"
+        }
+      ],
+      "contribuicao": "Gerador, estados, rotinas de texturas procedurais e renderização de tiles das salas.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/dungeon-crawler-now.txt"
+      },
+      "origem": "https://github.com/JohnVonDrashek/dungeon-crawler-now",
+      "modificacoes": "Texturas copiadas de AssetGenerator. O renderizador de GameSceneInit foi recortado para a sala atual e conectado ao domínio do Paralaxe.",
+      "avisos": [
+        {
+          "rotulo": "Copyright e licença MIT integral",
+          "url": "/creditos/dungeon-crawler-now.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "hexa-battle",
+      "grupo": "tecnologia",
+      "titulo": "Hexa Battle",
+      "autores": [
+        {
+          "nome": "Giacomo Tagliabue",
+          "url": "https://github.com/itajaja/hb"
+        }
+      ],
+      "contribuicao": "Indexação e seleção de alvos para as decisões de Dún Liath; projeção hexagonal da primeira cena.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/hexa-battle.txt"
+      },
+      "origem": "https://github.com/itajaja/hb",
+      "modificacoes": "O trecho de stageView/store.ts recebe IDs de escolhas e executa a ação após confirmação. As regras da expedição permanecem no domínio.",
+      "avisos": [
+        {
+          "rotulo": "Copyright e licença MIT integral",
+          "url": "/creditos/hexa-battle.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "phaser",
+      "grupo": "tecnologia",
+      "titulo": "Phaser 3.90.0",
+      "autores": [
+        {
+          "nome": "Richard Davey e Phaser Studio Inc.",
+          "url": "https://github.com/phaserjs/phaser"
+        }
+      ],
+      "contribuicao": "Renderização 2D da masmorra.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/phaser-MIT.txt"
+      },
+      "origem": "https://github.com/phaserjs/phaser",
+      "modificacoes": "Distribuído conforme o pacote publicado.",
+      "avisos": [
+        {
+          "rotulo": "Aviso MIT integral",
+          "url": "/creditos/phaser-MIT.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "eventemitter3",
+      "grupo": "tecnologia",
+      "titulo": "EventEmitter3 5.0.4",
+      "autores": [
+        {
+          "nome": "Arnout Kazemier",
+          "url": "https://github.com/primus/eventemitter3"
+        }
+      ],
+      "contribuicao": "Dependência do Phaser.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/eventemitter3-MIT.txt"
+      },
+      "origem": "https://github.com/primus/eventemitter3",
+      "modificacoes": "Distribuído conforme o pacote publicado.",
+      "avisos": [
+        {
+          "rotulo": "Aviso MIT integral",
+          "url": "/creditos/eventemitter3-MIT.txt"
+        }
+      ],
       "arquivos": [],
       "creditosComplementares": []
     }

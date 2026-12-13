@@ -5,11 +5,11 @@
  */
 /**
  * Fronteira com as partidas publicadas antes da tradução.
- * O esquema 10 mantém a base "greywake", o armazenamento "saves" e a chave "saveId".
+ * O esquema 13 mantém a base "paralaxe", o armazenamento "saves" e a chave "saveId".
  * Apenas este adaptador e as amostras de regressão conhecem o vocabulário anterior.
- * A gravação permanece legível também pela versão anterior do jogo.
+ * A versão 13 não garante leitura por versões anteriores; backup recomendado.
  */
-import type { PartidaLocal } from '@greywake/dominio'
+import type { PartidaLocal } from '@paralaxe/dominio'
 
 /** Mapeia nomes estruturais recebidos do armazenamento para os nomes internos atuais. */
 const CAMPOS_LEGADOS: Readonly<Record<string, string>> = {
@@ -19,6 +19,10 @@ const CAMPOS_LEGADOS: Readonly<Record<string, string>> = {
   "goal": "meta",
   "kind": "tipo",
   "journey": "jornada",
+  "codex": "codice",
+  "challenges": "desafios",
+  "discoveredIds": "idsDescobertos",
+  "completedIds": "idsConcluidos",
   "saveId": "idDaPartida",
   "createdAt": "criadoEm",
   "contentVersion": "versaoDoConteudo",

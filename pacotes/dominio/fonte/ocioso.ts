@@ -5,6 +5,9 @@
  */
 import type { PilhaDoInventario, PartidaLocal } from './personagem'
 import { obterEspacoParaPilhaNoInventario } from './armazenamento'
+import type { DefinicaoDeEquipamento, EspacoDeFerramenta } from './equipamento'
+import { segundosPorAcaoComPrioridade, type PrioridadeDeOficio } from './prioridadesDeOficio'
+import { obterBonusXpDoMinigame } from './minigamesDeOficio'
 
 export const IDS_DAS_PROFISSOES = [
   "mineracao",
@@ -15,6 +18,7 @@ export const IDS_DAS_PROFISSOES = [
   "forja",
   "culinaria",
 ] as const
+export const NIVEL_MAXIMO_DE_PROFISSAO = 99
 
 export type IdDaProfissao = (typeof IDS_DAS_PROFISSOES)[number]
 
@@ -33,6 +37,8 @@ export interface DefinicaoDeAtividadeOciosa {
   idDaDefinicaoDoItemProduzido: string
   nomeDoResultado: string
   nivelExigidoDaProfissao: number
+  /** Requisito adicional para as linhas exclusivas dos Prestígios. */
+  prestigioExigido?: number
   segundosPorAcao: number
   xpDeProfissaoPorAcao: number
 }
@@ -47,6 +53,10 @@ export interface AtividadeOciosaAtiva {
 
 export interface EstadoOcioso {
   atividadeAtiva: AtividadeOciosaAtiva | null
+  /** Segundo espaço do Prestígio I. Saves antigos são normalizados para null na migração. */
+  atividadeSecundaria?: AtividadeOciosaAtiva | null
+  prioridade?: PrioridadeDeOficio
+  atividadeTerciaria?: AtividadeOciosaAtiva | null
 }
 
 /** Combina a nova partida com um resumo usado nas mensagens de retorno e interrupção. */
@@ -62,12 +72,166 @@ export interface ResultadoDoProgressoOcioso {
   interrompidoPorCapacidade: boolean
 }
 
-const XP_DE_PROFISSAO_PARA_PROXIMO_NIVEL = [40, 60, 80, 110, 140, 180, 220, 270, 320] as const
+/** Os nove primeiros custos são históricos; a extensão até 99 é balanceamento provisório. */
+const XP_DE_PROFISSAO_PARA_PROXIMO_NIVEL = [
+  40, 60, 80, 110, 140, 180, 220, 270, 320,
+  ...Array.from({ length: NIVEL_MAXIMO_DE_PROFISSAO - 10 }, (_, indice) => {
+    const faixa = indice + 1
+    return Math.round(320 + faixa * 35 + Math.pow(faixa, 1.55) * 7)
+  }),
+] as const
+const FERRAMENTA_POR_PROFISSAO: Partial<Record<IdDaProfissao, EspacoDeFerramenta>> = {
+  mineracao: 'ferramentaMineracao',
+  lenhador: 'ferramentaLenhador',
+  pesca: 'ferramentaPesca',
+  herbologia: 'ferramentaHerbologia',
+}
+
+/** Consulta o bônus da ferramenta sem acoplar o motor de coleta ao catálogo do jogo. */
+export function obterBonusDaFerramentaDeColeta(
+  partida: PartidaLocal,
+  atividade: DefinicaoDeAtividadeOciosa,
+  resolver?: (idDaDefinicao: string) => DefinicaoDeEquipamento | null,
+): number {
+  const espaco = FERRAMENTA_POR_PROFISSAO[atividade.idDaProfissao]
+  if (!espaco || !resolver) return 0
+  const id = partida.personagem.equipamento[espaco]
+  if (!id) return 0
+  const instancia = partida.personagem.itensDeEquipamento.find((item) => item.idDaInstancia === id)
+  if (!instancia) return 0
+  const definicao = resolver(instancia.idDaDefinicao)
+  if (definicao?.espaco !== espaco || definicao.bonusDeColeta?.idDaProfissao !== atividade.idDaProfissao) return 0
+  return Math.max(0, Math.floor(definicao.bonusDeColeta.xpAdicionalPorAcao))
+}
+
+/** Prestígio I: ciclo secundário em 50% da velocidade-base. Balanceamento provisório. */
+export const EFICIENCIA_SECUNDARIA_PRESTIGIO_I = 0.5
+
+/** A atividade secundária mantém o mesmo produto e XP, mas exige mais tempo por ciclo. */
+export function ajustarAtividadeParaSegundoEspaco(atividade: DefinicaoDeAtividadeOciosa, prioridade?: PrioridadeDeOficio): DefinicaoDeAtividadeOciosa {
+  return { ...atividade, segundosPorAcao: segundosPorAcaoComPrioridade(atividade.segundosPorAcao, prioridade, 'secundaria') }
+}
+export function ajustarAtividadePrincipalPorPrioridade(atividade: DefinicaoDeAtividadeOciosa, prioridade?: PrioridadeDeOficio): DefinicaoDeAtividadeOciosa {
+  return { ...atividade, segundosPorAcao: segundosPorAcaoComPrioridade(atividade.segundosPorAcao, prioridade, 'principal') }
+}
+export function configurarPrioridadeDaColeta(partida: PartidaLocal, prioridade: PrioridadeDeOficio, agora: string): PartidaLocal {
+  const id = partida.ocioso.atividadeAtiva?.idDaDefinicaoDaAtividade
+  const oficio = id?.split('.')[1] as IdDaProfissao | undefined
+  if (!oficio || partida.profissoes[oficio]?.prestigio < 2) throw new Error('Prioridade exige Prestígio II com coleta principal ativa.')
+  return { ...partida, atualizadoEm: agora, ocioso: { ...partida.ocioso, prioridade } }
+}
+
+/** Inicia somente o segundo espaço, sem interromper o principal e sem criar um relógio global. */
+export function iniciarAtividadeSecundaria(
+  partida: PartidaLocal,
+  atividade: DefinicaoDeAtividadeOciosa,
+  agora: string,
+): PartidaLocal {
+  const principal = partida.ocioso.atividadeAtiva
+  if (!principal || partida.fabricacao.receitaAtiva) throw new Error('Inicie uma coleta principal antes da secundária.')
+  if (principal.idDaDefinicaoDaAtividade === atividade.id) throw new Error('Escolha outro recurso para a coleta secundária.')
+  const principalProfissao = principal.idDaDefinicaoDaAtividade.split('.')[1]
+  if (principalProfissao !== atividade.idDaProfissao) throw new Error('A coleta secundária deve pertencer ao mesmo Ofício da principal.')
+  const progresso = partida.profissoes[atividade.idDaProfissao]
+  if (progresso.prestigio < 1) throw new Error('A segunda atividade exige Prestígio I desse Ofício.')
+  if (progresso.prestigio < (atividade.prestigioExigido ?? 0)) {
+    throw new Error(`Esta coleta exige Prestígio ${atividade.prestigioExigido}.`)
+  }
+  if (progresso.nivel < atividade.nivelExigidoDaProfissao) {
+    throw new Error(`${atividade.nome} exige nível ${atividade.nivelExigidoDaProfissao} de Profissão.`)
+  }
+  if (obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido) <= 0) {
+    throw new Error('O Inventário não possui capacidade para o resultado dessa coleta.')
+  }
+  return {
+    ...partida, atualizadoEm: agora,
+    ocioso: { ...partida.ocioso, atividadeTerciaria: null, atividadeSecundaria: {
+      idDaDefinicaoDaAtividade: atividade.id,
+      iniciadoEm: agora, processadoPorUltimoEm: agora, segundosRestantes: 0,
+    } },
+  }
+}
+
+export function interromperAtividadeSecundaria(partida: PartidaLocal, agora: string): PartidaLocal {
+  return { ...partida, atualizadoEm: agora, ocioso: { ...partida.ocioso, atividadeSecundaria: null, atividadeTerciaria: null } }
+}
+
+/** Processa o segundo relógio depois da atividade principal, reutilizando o motor determinístico e a capacidade compartilhada. */
+export function processarProgressoDaAtividadeSecundaria(
+  partida: PartidaLocal,
+  atividade: DefinicaoDeAtividadeOciosa,
+  agora: string,
+  resolverEquipamento?: (idDaDefinicao: string) => DefinicaoDeEquipamento | null,
+): ResultadoDoProgressoOcioso {
+  const secundaria = partida.ocioso.atividadeSecundaria
+  if (!secundaria || secundaria.idDaDefinicaoDaAtividade !== atividade.id) {
+    return { partida, acoesConcluidas: 0, itensConcedidos: 0, xpDeProfissaoConcedido: 0,
+      xpGeralConcedido: 0, niveisDeProfissaoGanhos: 0, segundosProcessados: 0,
+      segundosLimitados: 0, interrompidoPorCapacidade: false }
+  }
+  const simulada: PartidaLocal = { ...partida, ocioso: { ...partida.ocioso, atividadeAtiva: secundaria } }
+  const resultado = processarProgressoOcioso(simulada, ajustarAtividadeParaSegundoEspaco(atividade, partida.ocioso.prioridade), agora, resolverEquipamento)
+  return {
+    ...resultado,
+    partida: {
+      ...resultado.partida,
+      ocioso: {
+        ...partida.ocioso,
+        atividadeAtiva: partida.ocioso.atividadeAtiva,
+        atividadeSecundaria: resultado.partida.ocioso.atividadeAtiva,
+      },
+    },
+  }
+}
+
+/** Prestígio III: terceiro relógio distinto; mantido no mesmo Ofício. */
+export function iniciarAtividadeTerciaria(partida: PartidaLocal, atividade: DefinicaoDeAtividadeOciosa, agora: string): PartidaLocal {
+  const a = partida.ocioso.atividadeAtiva
+  const b = partida.ocioso.atividadeSecundaria
+  if (!a || !b) throw new Error('Inicie duas coletas antes da terceira.')
+  if ([a.idDaDefinicaoDaAtividade, b.idDaDefinicaoDaAtividade].includes(atividade.id)) throw new Error('A terceira coleta deve ser diferente.')
+  if (a.idDaDefinicaoDaAtividade.split('.')[1] !== atividade.idDaProfissao ||
+      b.idDaDefinicaoDaAtividade.split('.')[1] !== atividade.idDaProfissao) throw new Error('Os três recursos devem ser do mesmo Ofício.')
+  const progresso = partida.profissoes[atividade.idDaProfissao]
+  if (progresso.prestigio < 3) throw new Error('Terceira coleta exige Prestígio III.')
+  if (progresso.prestigio < (atividade.prestigioExigido ?? 0)) throw new Error(`Esta coleta exige Prestígio ${atividade.prestigioExigido}.`)
+  if (progresso.nivel < atividade.nivelExigidoDaProfissao) throw new Error(`Requer nível ${atividade.nivelExigidoDaProfissao} da profissão.`)
+  if (obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido) <= 0) throw new Error('Inventário sem capacidade.')
+  return { ...partida, atualizadoEm: agora, ocioso: { ...partida.ocioso, atividadeTerciaria: {
+    idDaDefinicaoDaAtividade: atividade.id, iniciadoEm: agora,
+    processadoPorUltimoEm: agora, segundosRestantes: 0,
+  } } }
+}
+
+export function interromperAtividadeTerciaria(partida: PartidaLocal, agora: string): PartidaLocal {
+  return { ...partida, atualizadoEm: agora, ocioso: { ...partida.ocioso, atividadeTerciaria: null } }
+}
+
+export function processarProgressoDaAtividadeTerciaria(
+  partida: PartidaLocal, atividade: DefinicaoDeAtividadeOciosa, agora: string,
+  resolver?: (idDaDefinicao: string) => DefinicaoDeEquipamento | null,
+): ResultadoDoProgressoOcioso {
+  const terceira = partida.ocioso.atividadeTerciaria
+  if (!terceira || terceira.idDaDefinicaoDaAtividade !== atividade.id) {
+    return { partida, acoesConcluidas: 0, itensConcedidos: 0, xpDeProfissaoConcedido: 0,
+      xpGeralConcedido: 0, niveisDeProfissaoGanhos: 0, segundosProcessados: 0,
+      segundosLimitados: 0, interrompidoPorCapacidade: false }
+  }
+  const adaptada = { ...atividade, segundosPorAcao: segundosPorAcaoComPrioridade(atividade.segundosPorAcao, partida.ocioso.prioridade, 'terciaria') }
+  const sim: PartidaLocal = { ...partida, ocioso: { ...partida.ocioso, atividadeAtiva: terceira } }
+  const res = processarProgressoOcioso(sim, adaptada, agora, resolver)
+  return { ...res, partida: { ...res.partida, ocioso: {
+    ...partida.ocioso, atividadeAtiva: partida.ocioso.atividadeAtiva,
+    atividadeTerciaria: res.partida.ocioso.atividadeAtiva,
+  } } }
+}
+
 const LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS = 4 * 60 * 60
 const BONUS_DE_AUSENCIA_POR_DEZ_NIVEIS_EM_SEGUNDOS = 2 * 60 * 60
 
 /** Retorna o custo do próximo nível; null indica que a tabela não possui outra transição. */
 export function obterXpDeProfissaoParaProximoNivel(nivel: number): number | null {
+  if (!Number.isInteger(nivel) || nivel < 1 || nivel >= NIVEL_MAXIMO_DE_PROFISSAO) return null
   return XP_DE_PROFISSAO_PARA_PROXIMO_NIVEL[nivel - 1] ?? null
 }
 
@@ -104,10 +268,10 @@ export function aplicarXpDeProfissao(progresso: ProgressoDeProfissao, ganhoXp: n
   let xp = progresso.xp + ganhoXp
   let niveisGanhos = 0
 
-  while (nivel < 10) {
-    const requisito = XP_DE_PROFISSAO_PARA_PROXIMO_NIVEL[nivel - 1]
+  while (nivel < NIVEL_MAXIMO_DE_PROFISSAO) {
+    const requisito = obterXpDeProfissaoParaProximoNivel(nivel)
 
-    if (requisito === undefined || xp < requisito) break
+    if (requisito === null || xp < requisito) break
 
     xp -= requisito
     nivel += 1
@@ -120,18 +284,37 @@ export function aplicarXpDeProfissao(progresso: ProgressoDeProfissao, ganhoXp: n
   }
 }
 
+/** Prestígio só no nível 99; progressos históricos de Prestígio permanecem válidos. */
+export function realizarPrestigioDaProfissao(partida: PartidaLocal, idDaProfissao: IdDaProfissao, agora: string): PartidaLocal {
+  const progresso = partida.profissoes[idDaProfissao]
+  if (progresso.nivel < NIVEL_MAXIMO_DE_PROFISSAO) throw new Error(`Leve o ofício ao nível ${NIVEL_MAXIMO_DE_PROFISSAO} antes de realizar Prestígio.`)
+  if (progresso.prestigio >= 3) throw new Error('Esse ofício já atingiu Prestígio III.')
+  if (partida.ocioso.atividadeAtiva || partida.ocioso.atividadeSecundaria || partida.ocioso.atividadeTerciaria || partida.fabricacao.receitaAtiva || partida.fabricacao.receitaSecundaria || partida.fabricacao.receitaTerciaria) throw new Error('Pare o trabalho atual antes de realizar Prestígio.')
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    profissoes: {
+      ...partida.profissoes,
+      [idDaProfissao]: { nivel: 1, xp: 0, prestigio: progresso.prestigio + 1 },
+    },
+  }
+}
+
 /** Exige nível, espaço para o recurso e ausência de fabricação ativa antes de registrar o horário inicial. */
 export function iniciarAtividadeOciosa(
   partida: PartidaLocal,
   atividade: DefinicaoDeAtividadeOciosa,
   agora: string,
 ): PartidaLocal {
-  if (partida.fabricacao.receitaAtiva) {
+  if (partida.fabricacao.receitaAtiva || partida.fabricacao.receitaSecundaria || partida.fabricacao.receitaTerciaria) {
     throw new Error('Interrompa a produção antes de iniciar uma coleta.')
   }
 
   const profissao = partida.profissoes[atividade.idDaProfissao]
 
+  if (profissao.prestigio < (atividade.prestigioExigido ?? 0)) {
+    throw new Error(`Esta coleta exige Prestígio ${atividade.prestigioExigido}.`)
+  }
   if (profissao.nivel < atividade.nivelExigidoDaProfissao) {
     throw new Error(`${atividade.nome} exige nível ${atividade.nivelExigidoDaProfissao} de Profissão.`)
   }
@@ -143,6 +326,9 @@ export function iniciarAtividadeOciosa(
     ...partida,
     atualizadoEm: agora,
     ocioso: {
+      atividadeSecundaria: null,
+      atividadeTerciaria: null,
+      prioridade: 'equilibrado',
       atividadeAtiva: {
         idDaDefinicaoDaAtividade: atividade.id,
         iniciadoEm: agora,
@@ -158,7 +344,7 @@ export function interromperAtividadeOciosa(partida: PartidaLocal, agora: string)
   return {
     ...partida,
     atualizadoEm: agora,
-    ocioso: { atividadeAtiva: null },
+    ocioso: { ...partida.ocioso, atividadeAtiva: null, atividadeSecundaria: null, atividadeTerciaria: null },
   }
 }
 
@@ -170,6 +356,7 @@ export function processarProgressoOcioso(
   partida: PartidaLocal,
   atividade: DefinicaoDeAtividadeOciosa,
   agora: string,
+  resolverEquipamento?: (idDaDefinicao: string) => DefinicaoDeEquipamento | null,
 ): ResultadoDoProgressoOcioso {
   const ativo = partida.ocioso.atividadeAtiva
 
@@ -220,7 +407,9 @@ export function processarProgressoOcioso(
     (inventarioSala > 0 && acoesConcluidas === inventarioSala)
   const segundosRestantes = interrompidoPorCapacidade ? 0 : totalSegundos % atividade.segundosPorAcao
 
-  const profissaoXp = acoesConcluidas * atividade.xpDeProfissaoPorAcao
+  const bonusFerramenta = obterBonusDaFerramentaDeColeta(partida, atividade, resolverEquipamento)
+  const bonusInterativo = obterBonusXpDoMinigame(partida, atividade.idDaProfissao, ativo.processadoPorUltimoEm, agora)
+  const profissaoXp = acoesConcluidas * (atividade.xpDeProfissaoPorAcao + bonusFerramenta + bonusInterativo)
   const atualProfissao = partida.profissoes[atividade.idDaProfissao]
   const profissaoResultado = aplicarXpDeProfissao(atualProfissao, profissaoXp)
   // Cada nível de profissão concede 5 XP gerais. Aqui só o total de XP é somado,
@@ -243,6 +432,8 @@ export function processarProgressoOcioso(
       [atividade.idDaProfissao]: profissaoResultado.progresso,
     },
     ocioso: {
+      ...partida.ocioso,
+      atividadeSecundaria: partida.ocioso.atividadeSecundaria ?? null,
       atividadeAtiva: interrompidoPorCapacidade
         ? null
         : {

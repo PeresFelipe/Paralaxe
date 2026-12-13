@@ -1,0 +1,143 @@
+.grid {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2-5);
+  margin-bottom: var(--ui-space-3-5);
+  color: var(--ui-color-text);
+  font: var(--ui-font-size-display-medium)/var(--ui-line-height-normal) var(--ui-font-family-display);
+}
+
+.legend > strong {
+  flex-shrink: 0;
+  color: var(--ui-color-warning-text);
+  font: var(--ui-font-size-xs)/var(--ui-line-height-normal) var(--ui-font-family-body);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1-25);
+  margin-bottom: var(--ui-space-4);
+}
+
+.spaces {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(var(--ui-dimension-44px), var(--ui-dimension-64px)));
+  justify-content: start;
+  gap: var(--ui-space-2-5);
+}
+
+.emptySlot {
+  min-width: 0;
+  min-height: var(--ui-size-inventory-slot-min-height);
+  aspect-ratio: 1;
+  border: var(--ui-size-inventory-frame-width) solid transparent;
+  border-image: var(--ui-frame-inventory) var(--ui-size-inventory-frame-slice) / var(--ui-size-inventory-frame-width) stretch;
+  background: var(--ui-color-inventory-slot);
+  opacity: 0.65;
+}
+
+.inspection {
+  margin-top: var(--ui-space-4-5);
+  padding: var(--ui-space-3-75) var(--ui-space-3);
+  border-left: var(--ui-size-border-emphasis) solid var(--ui-color-warning);
+  background: var(--ui-color-inventory-slot);
+}
+
+.inspection > strong {
+  color: var(--ui-color-inventory-text);
+  font: var(--ui-font-size-md)/var(--ui-line-height-normal) var(--ui-font-family-display);
+}
+
+.inspection p,
+.hint {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+  line-height: var(--ui-line-height-spacious);
+}
+
+.compact .legend {
+  font-size: var(--ui-font-size-md);
+}
+
+.compact .spaces {
+  grid-template-columns: repeat(4, minmax(var(--ui-dimension-44px), var(--ui-dimension-56px)));
+  gap: var(--ui-space-1-25);
+}
+
+.compact .inspection {
+  margin-top: var(--ui-space-3);
+  padding: var(--ui-space-2-5) var(--ui-space-2);
+}
+
+.compact .inspection p,
+.compact > :global(.atenuado) {
+  font-size: var(--ui-font-size-compact);
+}
+
+:global(.lateral-folha) .compact .spaces {
+  gap: var(--ui-space-2-5);
+}
+
+@media (max-width: 720px) {
+  .spaces {
+    grid-template-columns: repeat(4, minmax(var(--ui-dimension-44px), var(--ui-dimension-64px)));
+    gap: var(--ui-space-2);
+  }
+}
+
+@media (forced-colors: active) {
+  .emptySlot {
+    border-image: none;
+    border-color: CanvasText;
+  }
+}
+
+/* GW-UI-RESPONSIVA-V1: INÍCIO DO REFINAMENTO */
+/* Colunas flexíveis: 6/4 itens sem impor larguras mínimas acima do contêiner. */
+.spaces {
+  inline-size: 100%;
+  max-inline-size: min(100%, var(--ui-dimension-440px));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.compact .spaces {
+  max-inline-size: min(100%, var(--ui-dimension-270px));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.spaces > * { min-inline-size: 0; max-inline-size: 100%; }
+.emptySlot { min-inline-size: 0; min-block-size: 0; max-inline-size: 100%; }
+@media (max-width: 45rem) {
+  .spaces {
+    max-inline-size: min(100%, var(--ui-dimension-270px));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .filters > * { max-inline-size: 100%; }
+}
+@media (max-width: 23rem) {
+  .spaces, .compact .spaces { gap: var(--ui-space-1); }
+  .legend { flex-wrap: wrap; }
+}
+/* GW-UI-RESPONSIVA-V1: FIM DO REFINAMENTO */
+
+/* Slot vazio é referência de capacidade, não precisa disputar atenção com os itens. */
+.emptySlot { opacity: 0.32; }
+.legend { font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-sm); font-weight: var(--ui-font-weight-semibold); }
+.inspection { background: var(--ui-color-surface-raised); border-left-color: var(--ui-color-primary); }
+.inspection > strong { color: var(--ui-color-text); font-family: var(--ui-font-family-body); font-weight: var(--ui-font-weight-semibold); }
+
+
+.namedSpaces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+@media (max-width: 45rem) {
+  .namedSpaces { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,5 +1,5 @@
 /**
- * @file Entrada pública dos catálogos de Greywake.
+ * @file Entrada pública dos catálogos de Paralaxe.
  * A versão do conteúdo identifica as definições usadas ao criar a partida, enquanto
  * a versão do esquema no domínio descreve a estrutura dos dados salvos.
  */
@@ -7,9 +7,14 @@ export const VERSAO_DO_CONTEUDO = '0.1.0-dev' as const
 
 export * from './criacaoDePersonagem'
 export * from './atividadesOciosas'
+export * from './conteudoDePrestigios'
 export * from './receitasDeFabricacao'
 export * from './equipamento'
 export * from './combate'
+export * from './parceiros'
 export * from './masmorra'
 export * from './mercado'
 export * from './jornada'
+export * from './codiceEDesafios'
+export * from './cidadeEvolutiva'
+export * from './projetosDaCidade'
