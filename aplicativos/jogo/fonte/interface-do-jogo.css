@@ -344,6 +344,14 @@ body {
   color: var(--ui-color-text);
 }
 
+/* Em larguras reduzidas, o texto ocupa a linha inteira e evita uma coluna central estreita. */
+@media (max-width: 30rem) {
+  .jogo-aviso-conteudo {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 .lateral-folha .destaque-titulo { color: var(--ui-color-text); }
 .lateral-folha .jornada-secao { padding:var(--ui-space-3-75); }
 .lateral-folha .jornada-secao p { color: var(--ui-color-text-muted); }
