@@ -1,7 +1,10 @@
-# Greywake para Android
+# Paralaxe para Android
 
-Esta pasta contém somente o empacotamento Android do jogo web em `../jogo`.
-Ela é um projeto npm independente e fica fora do workspace pnpm do monorepo.
+Este projeto empacota o jogo web em `../jogo` como aplicativo Android.
+A folha `fonte/android-mobile.css` melhora a navegação inferior, o painel de
+atividade, áreas roláveis, campos e alvos de toque em celulares.
+
+O empacotamento é independente do workspace pnpm e usa Capacitor 8.
 
 ## Gerar localmente
 
@@ -9,7 +12,6 @@ Na raiz do repositório:
 
 ```sh
 pnpm install
-pnpm verificar
 pnpm compilar
 cd aplicativos/greywake-android
 npm install
@@ -19,7 +21,8 @@ cd android
 ./gradlew assembleDebug
 ```
 
-O APK debug será gerado em `android/app/build/outputs/apk/debug/app-debug.apk`.
+O APK de depuração sai em
+`android/app/build/outputs/apk/debug/app-debug.apk`.
 
-A branch `develop` possui workflow próprio em
-`.github/workflows/apk-android-develop.yml`, que publica o APK como artefato do GitHub Actions.
+A branch `android/experiencia-mobile` usa o workflow
+`.github/workflows/apk-android-mobile.yml`. O artefato é publicado no GitHub Actions.
