@@ -132,7 +132,7 @@ export default function ComponenteDaTelaDaCidade({
     );
   }
 
-  // Ferreiro e Relicário possuem apresentação contextual, mas não executam novos serviços nesta versão.
+  // Ferreiro e Relicário permanecem destinos visíveis, com disponibilidade comunicada antes de qualquer expectativa de serviço.
   if (telaDoJogo !== "visaoGeral") {
     const texto: Record<
       Exclude<TelaDaCidade, "visaoGeral" | "taverna" | "mercado" | "banco" | "reconstrucao">,
@@ -171,6 +171,16 @@ export default function ComponenteDaTelaDaCidade({
         <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
           <span>ARTE 16:9 · {atual.titulo.toUpperCase()}</span>
         </div>
+        <Card appearance="soft">
+          <p className="secao-chamada">Disponibilidade</p>
+          <span className="situacao-selo">Em desenvolvimento</span>
+          <h2>Este serviço ainda não está disponível</h2>
+          <p className="atenuado">
+            {telaDoJogo === "ferreiro"
+              ? "O Ferreiro fará serviços de PNJ. A profissão Forja continua disponível em Atividades."
+              : "O Relicário reunirá relíquias descobertas. Os registros existentes continuam acessíveis no Arquivo de descobertas."}
+          </p>
+        </Card>
       </section>
     );
   }
@@ -189,6 +199,7 @@ export default function ComponenteDaTelaDaCidade({
       <div className="cidade-visaoGeral-disposicao secao-espacamento">
         <ResumoDaCidade partida={partida}
           aoAbrirProjetos={() => aoTelaDoJogo('reconstrucao')} />
+        <p className="secao-chamada">Estabelecimentos</p>
         <div className="cidade-localDoJogo-gradeVisual">
           <Button variant="location" icon={<IconeDoJogo icone="livro-abrir" tamanho={32} />} onClick={() => aoTelaDoJogo("taverna")}>
             <strong>Taverna</strong>
@@ -200,7 +211,7 @@ export default function ComponenteDaTelaDaCidade({
           </Button>
           <Button variant="location" icon={<IconeDoJogo icone="ferreiro" tamanho={32} />} onClick={() => aoTelaDoJogo("ferreiro")}>
             <strong>Ferreiro</strong>
-            <span>Serviços de equipamento</span>
+            <span>Em desenvolvimento · consultar</span>
           </Button>
           <Button variant="location" icon={<IconeDoJogo icone={iconeDeAtalhoPorId.banco} tamanho={32} />} onClick={() => aoTelaDoJogo("banco")}>
             <strong>Banco</strong>
@@ -208,11 +219,18 @@ export default function ComponenteDaTelaDaCidade({
           </Button>
           <Button variant="location" icon={<IconeDoJogo icone="pedraRunica" tamanho={32} />} onClick={() => aoTelaDoJogo("relicario")}>
             <strong>Relicário</strong>
-            <span>Relíquias e memória</span>
+            <span>Em desenvolvimento · consultar</span>
           </Button>
-          <Button variant="location" icon={<IconeDoJogo icone="livro-abrir" tamanho={32} />} onClick={() => aoTelaDoJogo("codice")}>
-            <strong>Códice</strong>
-            <span>Descobertas e conhecimento</span>
+        </div>
+        <div className="cidade-arquivo">
+          <p className="secao-chamada">Arquivo e conhecimento</p>
+          <Button
+            variant="location"
+            icon={<IconeDoJogo icone="livro-abrir" tamanho={32} />}
+            onClick={() => aoTelaDoJogo("codice")}
+          >
+            <strong>Arquivo de descobertas</strong>
+            <span>Códice do personagem</span>
           </Button>
         </div>
       </div>
