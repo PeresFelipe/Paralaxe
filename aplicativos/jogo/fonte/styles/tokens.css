@@ -708,4 +708,7 @@
   --ui-cor-hex-e4c38c: #e4c38c;
   --ui-medida-rem-2-15: 2.15rem;
   --ui-medida-px-menos-1: -1px;
+  /* Deslocamentos negativos usados pelos elementos de interface. */
+  --ui-dimension-negativa-2px: -2px;
+  --ui-dimension-negativa-100px: -100px;
 }
