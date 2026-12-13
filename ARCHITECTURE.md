@@ -197,3 +197,20 @@ O fim da reprodução visual não confirma um combate: o risco permanece bloquea
 - Todos os módulos da distribuição, imagens efetivamente exibidas, fontes e avisos de licença permanecem no pré-cache da PWA. Apenas fontes de geração e artes sem consumidor são excluídas por `globIgnores`; continuam disponíveis no repositório e na distribuição. Reavaliar essas exclusões se um arquivo passar a ser usado pela interface.
 - `features/criacao/CartaoDaClasse` possui a seleção, arte decorativa e CSS Module da classe. `Button` recebe conteúdo genérico; não estiliza `.criacao-classe-*`. Preservar tokens, proporções, quadros e redução de movimento ao modificar esse componente.
 - Testes de concorrência e falha exercitam a fila/casos de uso; testes semânticos renderizam HTML. Testes estáticos de CSS continuam úteis para tokens/cascata, mas não substituem verificação visual em navegador.
+
+
+## Fronteiras obrigatórias de dependência
+
+O verificador de arquitetura aplica a seguinte matriz ao código-fonte e aos manifestos do workspace:
+
+| Origem | Dependências internas permitidas |
+| --- | --- |
+| `@paralaxe/dominio` | Nenhuma |
+| `@paralaxe/conteudo` | `@paralaxe/dominio` |
+| `@paralaxe/interface` | `@paralaxe/dominio` |
+| `@paralaxe/persistencia` | `@paralaxe/dominio`, `@paralaxe/interface` |
+| `@paralaxe/jogo` | Domínio, conteúdo, interface e persistência |
+
+O domínio, conteúdo e contratos não podem importar React nem acessar APIs do navegador. O domínio permanece sem dependências externas de infraestrutura. A persistência é conectada no único ponto de composição, `aplicativos/jogo/fonte/principal.tsx`. Ciclos de módulos e pacotes são proibidos.
+
+A checagem CSS ignora comentários e mantém exceções somente para breakpoints em `@media`/`@container`, nos quais custom properties não podem ser usadas. Medidas negativas, cores, tipografia, pesos, camadas e durações em regras comuns devem referenciar tokens definidos em `styles/tokens.css`.

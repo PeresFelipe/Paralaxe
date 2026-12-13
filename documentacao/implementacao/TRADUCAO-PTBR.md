@@ -29,7 +29,7 @@ Os nomes exigidos por ferramentas e bibliotecas continuam seguindo seus contrato
 
 ## Compatibilidade das partidas
 
-`pacotes/persistencia/fonte/formatoLegado.ts` converte o vocabulário na entrada e na saída da persistência. O banco `paralaxe`, o armazenamento `saves`, a chave `saveId`, a versão do banco e o esquema 10 são mantidos. A versão anterior consegue ler as gravações novas.
+`pacotes/persistencia/fonte/formatoLegado.ts` converte o vocabulário na entrada e na saída da persistência. O banco IndexedDB histórico `greywake`, o armazenamento `saves` e a chave legada `saveId` são mantidos para preservar partidas já gravadas. A versão do banco e a versão do esquema da partida são independentes; consulte `pacotes/dominio/fonte/indice.ts` para a versão atual.
 
 O adaptador preserva nomes livres do jogador, identificadores de partidas e de instâncias, horários, saldos, quantidades, atributos, equipamentos, progresso, escolhas narrativas e sementes. Uma leitura não regrava o banco. A migração de versões anteriores continua passando pelas regras existentes.
 
@@ -58,3 +58,28 @@ Execute `pnpm verificar` e `pnpm compilar`. A tradução precisa manter os teste
 - Protótipos navegáveis conferidos após a tradução dos seletores.
 
 A revisão também restaurou os botões Voltar e Continuar na escolha de classe: eles já estavam ausentes na base `3a251bf`, impedindo concluir a criação do personagem.
+
+
+## Aplicação contínua do idioma
+
+O português brasileiro é o idioma obrigatório para identificadores próprios, caminhos e mensagens de commit. Nomes impostos por bibliotecas, APIs da plataforma, elementos HTML/ARIA/CSS, formatos de configuração e arquivos originais de autoria/licença permanecem nos respectivos contratos.
+
+A automação `ferramentas/verificarIdioma.mjs`, executada em propostas de alteração, valida:
+- Assuntos de commits com prefixos em português (`funcionalidade:`, `correcao:`, `refatoracao:`, `documentacao:`, `teste:`, `infraestrutura:`, `desempenho:`, `estilo:`, `acessibilidade:` ou `integracao:`).
+- Novos caminhos de código, impedindo os nomes legados em inglês já identificados.
+- Linhas novas de TypeScript/TSX/CSS que reintroduzam nomes de componentes próprios em inglês.
+
+Os identificadores e caminhos antigos ainda existentes são tratados como dívida de migração, não como autorização para criar novas ocorrências. Ao modificar uma área, prefira nomes em português e converta os nomes legados gradualmente. O verificador possui testes próprios em `ferramentas/verificarIdioma.test.mjs`.
+
+## Padrão de mensagens de commit
+
+Use `tipo: descrição em português`, com um único objetivo por commit. Exemplos:
+
+```text
+funcionalidade: adicionar sistema de cartas
+correcao: corrigir cálculo de experiência
+refatoracao: separar coordenação do combate
+documentacao: atualizar arquitetura do projeto
+teste: cobrir migração de partidas antigas
+infraestrutura: validar fronteiras arquiteturais
+```

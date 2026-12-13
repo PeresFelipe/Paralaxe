@@ -134,7 +134,7 @@ summary {
 .pular-ligacao {
   position: fixed;
   left: var(--ui-dimension-16px);
-  top: -100px;
+  top: var(--ui-dimension-negativa-100px);
   z-index: var(--ui-z-skip-link);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);

@@ -26,6 +26,25 @@ const tsArquivos = [
 const raizUi = resolve(app, 'fonte', 'components', 'ui');
 const parserTs = ts.ScriptTarget.Latest;
 const controlesProibidos = new Set(['button', 'input', 'select', 'textarea', 'progress']);
+const apisDeNavegadorProibidasNoNucleo = new Set([
+  'window', 'document', 'localStorage', 'sessionStorage', 'indexedDB',
+  'IDBDatabase', 'IDBTransaction', 'HTMLElement', 'HTMLInputElement',
+  'navigator', 'location', 'requestAnimationFrame', 'cancelAnimationFrame',
+  'setTimeout', 'setInterval', 'fetch',
+]);
+const dependenciasPermitidasPorCamada = {
+  dominio: new Set(),
+  conteudo: new Set(['dominio']),
+  interface: new Set(['dominio']),
+  persistencia: new Set(['dominio', 'interface']),
+  jogo: new Set(['dominio', 'conteudo', 'interface', 'persistencia']),
+};
+function camadaDoArquivo(arquivo) {
+  for (const camada of ['dominio', 'conteudo', 'interface', 'persistencia']) {
+    if (arquivo.startsWith(join(raiz, 'pacotes', camada) + sep)) return camada;
+  }
+  return 'jogo';
+}
 
 for (const arquivo of tsArquivos) {
   const conteudo = await readFile(arquivo, 'utf8');
@@ -33,18 +52,27 @@ for (const arquivo of tsArquivos) {
   const dentroDeUi = resolve(arquivo).startsWith(raizUi + sep);
   function visitar(no) {
     const elementoJsx = ts.isJsxOpeningElement(no) || ts.isJsxSelfClosingElement(no);
-    if (no.kind === ts.SyntaxKind.AnyKeyword) erros.push(`${arquivo}: tipo any proibido pelo TypeScript estrito`);
+    const camada = camadaDoArquivo(arquivo);
+    const nucleo = ['dominio', 'conteudo', 'interface'].includes(camada);
+    if (no.kind === ts.SyntaxKind.AnyKeyword) erros.push(arquivo + ': tipo any proibido pelo TypeScript estrito');
     if (!dentroDeUi && elementoJsx && ts.isIdentifier(no.tagName) && controlesProibidos.has(no.tagName.text)) {
-      erros.push(`${arquivo}: elemento <${no.tagName.text}> fora de components/ui`);
+      erros.push(arquivo + ': elemento <' + no.tagName.text + '> fora de components/ui');
+    }
+    if (nucleo && ts.isIdentifier(no) && apisDeNavegadorProibidasNoNucleo.has(no.text)) {
+      erros.push(arquivo + ': API de navegador ' + no.text + ' proibida na camada ' + camada);
     }
     if (ts.isImportDeclaration(no) || ts.isExportDeclaration(no)) {
       const modulo = no.moduleSpecifier;
       if (modulo && ts.isStringLiteral(modulo)) {
-        if (modulo.text.startsWith('@paralaxe/persistencia/') || modulo.text === '@paralaxe/persistencia') {
-          if (arquivo !== join(app, 'fonte', 'principal.tsx')) erros.push(`${arquivo}: persistência deve ser conectada apenas no composition root principal.tsx`);
+        const dependenciaInterna = modulo.text.match(/^@paralaxe\/(dominio|conteudo|interface|persistencia)(?:\/|$)/);
+        if (dependenciaInterna && !dependenciasPermitidasPorCamada[camada].has(dependenciaInterna[1])) {
+          erros.push(arquivo + ': camada ' + camada + ' não pode depender de @paralaxe/' + dependenciaInterna[1]);
         }
-        if (arquivo.includes(join('pacotes', 'dominio')) && /^react(?:\/|$)/.test(modulo.text)) {
-          erros.push(`${arquivo}: domínio não pode importar React`);
+        if (modulo.text.startsWith('@paralaxe/persistencia/') || modulo.text === '@paralaxe/persistencia') {
+          if (arquivo !== join(app, 'fonte', 'principal.tsx')) erros.push(arquivo + ': persistência deve ser conectada apenas no ponto de composição principal.tsx');
+        }
+        if (nucleo && /^(?:react(?:\/|$)|react-dom(?:\/|$))/.test(modulo.text)) {
+          erros.push(arquivo + ': a camada ' + camada + ' não pode importar React');
         }
       }
     }
@@ -114,8 +142,13 @@ for (const pacote of pacotes) {
 }
 const grafoPacotes = new Map([...pacotesWorkspace.keys()].map((nome) => [nome, []]));
 for (const [nome, manifesto] of pacotesWorkspace) {
+  const camada = nome.split('/').at(-1);
   for (const campo of ['dependencies', 'devDependencies', 'peerDependencies']) {
     for (const [dependencia, versao] of Object.entries(manifesto[campo] ?? {})) {
+      const interna = dependencia.match(/^@paralaxe\/(dominio|conteudo|interface|persistencia|jogo)$/);
+      if (interna && !dependenciasPermitidasPorCamada[camada]?.has(interna[1])) {
+        erros.push('package.json de ' + nome + ': dependência proibida de ' + dependencia);
+      }
       if (versao === 'workspace:*' && pacotesWorkspace.has(dependencia)) grafoPacotes.get(nome).push(dependencia);
     }
   }
@@ -142,7 +175,7 @@ for (const nome of grafoPacotes.keys()) visitarPacote(nome);
 const cssArquivos = await arquivosEm(join(app, 'fonte'), ['.css']);
 const cssTokens = join(app, 'fonte', 'styles', 'tokens.css');
 const cssTemaClaro = join(app, 'fonte', 'tema-claro.css');
-const unidadeCrua = /(?<![\w-])\d+(?:\.\d+)?(?:px|rem|em|ms|s)\b/;
+const unidadeCrua = /(?<![\w-])-(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ms|s)\b|(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ms|s)\b/;
 const corCrua = /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?)\s*\(/i;
 const corNomeadaCrua = /(?:^|[;{])\s*(?:color|background(?:-color)?|border(?:-[\w-]+)?|outline|fill|stroke)\s*:\s*(?:[^;]*\b)(?:black|white|red|green|blue|gray|grey|yellow|orange|purple|pink|brown|navy|teal|silver|maroon|olive|lime|aqua|fuchsia)\b/i;
 const tokensDeclarados = new Set();
@@ -154,7 +187,8 @@ for (const linha of (await readFile(cssTokens, 'utf8')).split(/\r?\n/)) {
 }
 for (const arquivo of cssArquivos) {
   if (arquivo === cssTokens) continue;
-  const linhas = (await readFile(arquivo, 'utf8')).split(/\r?\n/);
+  const cssSemComentarios = (await readFile(arquivo, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, comentario => comentario.replace(/[^\n]/g, ' '));
+  const linhas = cssSemComentarios.split(/\r?\n/);
   let dentroDeFontFace = false;
   for (let indice = 0; indice < linhas.length; indice++) {
     const linha = linhas[indice];

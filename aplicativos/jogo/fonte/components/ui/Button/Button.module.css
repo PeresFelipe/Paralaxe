@@ -616,7 +616,7 @@
 .inventory > .label {
   position: absolute;
   right: 0;
-  bottom: -2px;
+  bottom: var(--ui-dimension-negativa-2px);
   padding:var(--ui-size-border) var(--ui-space-1);
   background: var(--ui-color-inventory-quantity-surface);
   color: var(--ui-color-inventory-text);
