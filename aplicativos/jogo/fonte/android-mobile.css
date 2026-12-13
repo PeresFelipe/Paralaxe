@@ -105,8 +105,7 @@ body {
     line-height: var(--ui-line-height-tight);
   }
 
-  .global-recursos-grupo .raiz,
-  .global-recursos-grupo .disparador {
+  .global-recursos-grupo > div > button[aria-haspopup="menu"] {
     width: var(--ui-dimension-48px);
     min-width: var(--ui-dimension-48px);
     min-height: var(--ui-dimension-48px);
@@ -334,7 +333,7 @@ body {
   }
 
   .continuidade-acoes > button > [data-ui-slot="label"] {
-    font-size: var(--ui-font-size-4xs);
+    font-size: var(--ui-font-size-3xs);
   }
 
   .global-recursos {
@@ -367,7 +366,7 @@ body {
   }
 
   .jogo-conteudo {
-    padding-bottom: calc(var(--ui-dimension-136px) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--ui-dimension-148px) + env(safe-area-inset-bottom, 0px));
   }
 }
 
