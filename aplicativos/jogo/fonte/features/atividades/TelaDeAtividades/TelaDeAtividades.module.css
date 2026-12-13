@@ -1,0 +1,301 @@
+/* Estrutura local: o JSX usa estilos.layout (não as regras globais legadas).
+   Uma coluna mantém o seletor acima da área de trabalho em qualquer viewport. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ui-space-3-5);
+  min-width: 0;
+}
+
+.layout > * {
+  min-width: 0;
+}
+
+/* A escala medieval é limitada apenas nesta tela: preserva Antiquity Print nos demais módulos. */
+:global(.atividades-telaDoJogo) .pageTitle {
+  font-family: var(--ui-font-family-display);
+  font-size: var(--ui-font-size-2xl);
+  line-height: var(--ui-oficios-linha-114);
+  letter-spacing:var(--ui-oficios-linha-115);
+}
+
+:global(.atividades-telaDoJogo) .pageTitle :global(.jogo-icone) {
+  width: var(--ui-oficios-medida-98);
+  height: var(--ui-oficios-medida-98);
+  flex: 0 0 auto;
+}
+
+/* A arte fica ao lado do progresso em telas largas, sem crescer com a janela. */
+:global(.atividades-telaDoJogo) .stage {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ui-dimension-192px)) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+
+.options {
+  display: grid;
+  gap: 0;
+  margin-top: var(--ui-space-4);
+}
+
+.optionsHeading {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.optionsHeading h2 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-xl);
+}
+
+.optionsHeading > span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.options .option {
+  border: 0;
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: var(--ui-size-activity-option-icon) minmax(0, 1fr);
+  gap: var(--ui-space-3-25);
+  padding: var(--ui-space-4) var(--ui-space-2);
+}
+
+.option :global(.item-miniatura) {
+  width: var(--ui-size-activity-option-icon);
+  height: var(--ui-size-activity-option-icon);
+}
+
+.option :global(.item-miniatura) :global(.jogo-icone) {
+  width: var(--ui-size-activity-option-icon-inner);
+  height: var(--ui-size-activity-option-icon-inner);
+}
+
+.option h2 {
+  margin: 0;
+  color: var(--ui-color-text);
+}
+
+.optionBody {
+  min-width: 0;
+}
+
+.optionTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.optionTitle > span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.optionTitle > span strong {
+  color: var(--ui-color-warning-text);
+}
+
+.yield {
+  margin: var(--ui-space-1) 0 var(--ui-space-2-5);
+  color: var(--ui-color-text-muted);
+  font-size:var(--ui-oficios-fonte-107);
+}
+
+.replacement {
+  margin: var(--ui-space-1-5) 0;
+  color: var(--ui-color-text-muted);
+  font-size:var(--ui-oficios-fonte-108);
+}
+
+.ingredients {
+  margin: var(--ui-space-1-5) 0 var(--ui-space-2-5);
+}
+
+.ingredientRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  padding: var(--ui-space-1-25) 0;
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+  background: transparent;
+  font-size:var(--ui-oficios-fonte-109);
+}
+
+.ingredientRow > span {
+  flex: 1 1 var(--ui-size-ingredient-label-basis);
+  min-width: 0;
+  color: var(--ui-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ingredientRow strong {
+  margin-left: var(--ui-space-1-5);
+  font-variant-numeric: tabular-nums;
+}
+
+.ingredientRow small {
+  display: block;
+  color: var(--ui-color-warning-text);
+  font-size:var(--ui-oficios-fonte-110);
+}
+
+.result {
+  display: grid;
+  min-height: var(--ui-size-work-result-min-height);
+  gap: var(--ui-space-0-75);
+  margin: var(--ui-space-4-5) 0 0;
+  padding: var(--ui-space-3-5) 0 var(--ui-space-0);
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
+}
+
+.result > span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+  letter-spacing:var(--ui-oficios-linha-116);
+  text-transform: uppercase;
+}
+
+.result > strong {
+  color: var(--ui-color-text);
+  font-size:var(--ui-oficios-fonte-112);
+  font-weight:var(--ui-oficios-peso-113);
+}
+
+@media (max-width: 720px) {
+  .optionsHeading > span {
+    display: none;
+  }
+
+  .option {
+    grid-template-columns: var(--ui-size-activity-option-icon-compact) minmax(0, 1fr);
+    gap: var(--ui-space-2-5);
+    padding: var(--ui-space-2-5);
+  }
+
+  .option :global(.item-miniatura) {
+    width: var(--ui-size-activity-option-icon-compact);
+    height: var(--ui-size-activity-option-icon-compact);
+  }
+}
+
+@media (max-width: 440px) {
+  .optionTitle {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ui-space-1-25);
+  }
+}
+
+/* Ajustes de largura dos cartões existentes. */
+.options, .option, .optionBody { min-inline-size: 0; max-inline-size: 100%; }
+.option { grid-template-columns: minmax(0, var(--ui-size-activity-option-icon)) minmax(0, 1fr); }
+.optionBody :where(h2, strong, p) { overflow-wrap: anywhere; }
+@media (max-width: 45rem) {
+  .option { grid-template-columns: minmax(0, var(--ui-size-activity-option-icon-compact)) minmax(0, 1fr); }
+  .optionTitle { flex-wrap: wrap; }
+}
+@media (max-width: 23rem) {
+  .option { gap: var(--ui-space-2); }
+  .optionsHeading { flex-wrap: wrap; }
+}
+
+
+/* Consulta avançada sob demanda; a ação principal permanece fora do painel. */
+.recipeDetails {
+  margin-block: var(--ui-space-2) var(--ui-space-3);
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+  padding: var(--ui-space-2) var(--ui-space-0);
+}
+.recipeDetails > summary {
+  color: var(--ui-color-warning-text);
+  font-family: var(--ui-font-family-body);
+  font-size: var(--ui-font-size-sm);
+  cursor: pointer;
+}
+.recipeDetails > summary:focus-visible {
+  outline: var(--ui-size-focus-ring) solid var(--ui-color-focus);
+  outline-offset: var(--ui-space-1);
+}
+.recipeDetails[open] > summary { margin-bottom: var(--ui-space-2); }
+
+
+.catalogControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--ui-space-2);
+  align-items: center;
+  padding-block: var(--ui-space-3);
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+}
+.catalogControls p { margin: 0; font-size: var(--ui-font-size-xs); }
+@media (max-width: 45rem) {
+  .catalogControls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Assistente de prioridades: sempre opcional e sem alteração automática de estado. */
+.sugestao { display: grid; gap: var(--ui-space-2); margin-top: var(--ui-space-3); padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-raised); }
+.sugestao strong { color: var(--ui-color-warning-text); font-size: var(--ui-font-size-sm); }
+.sugestao p, .sugestao span { margin: 0; color: var(--ui-color-text); font-size: var(--ui-font-size-xs); line-height: var(--ui-line-height-normal); }
+.sugestao button { justify-self: start; }
+
+/* Comparação progressiva: não aumenta a densidade do painel até o jogador abrir. */
+.comparacao { min-width: 0; font-size: var(--ui-font-size-xs); }
+.comparacao summary { cursor: pointer; font-weight: var(--ui-font-weight-semibold); color: var(--ui-color-text); }
+.comparacao summary:focus-visible { outline: var(--ui-size-focus-ring) solid var(--ui-color-focus); outline-offset: var(--ui-space-1); }
+.comparacao ol { display: grid; gap: var(--ui-space-2); list-style-position: inside; padding: var(--ui-space-2) 0 0; margin: 0; }
+.comparacao li { display: grid; gap: var(--ui-space-1); min-width: 0; padding: var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); }
+.comparacao li strong { color: var(--ui-color-text); font-size: var(--ui-font-size-xs); }
+.comparacao li span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); line-height: var(--ui-line-height-normal); overflow-wrap: anywhere; }
+
+
+/* A bancada agrupa cena, atividade e XP; o catálogo usa linhas, sem cartões aninhados. */
+.workbench {
+  min-width: 0;
+  padding: var(--ui-space-3);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-raised);
+}
+.currentActivity { min-width: 0; }
+.currentActivity h2 { margin: 0 0 var(--ui-space-2); font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-body-large); }
+.currentActivity p { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
+.currentActivity :global(.atividade-atualizado-acoes):empty { display: none; }
+.workbench .levelStrip { margin-top: var(--ui-space-3); padding: var(--ui-space-3) 0 0; border-top: var(--ui-size-border) solid var(--ui-color-border); border-bottom: 0; font-size: var(--ui-font-size-xs); }
+.workbench .levelStrip progress { max-width: none; }
+.workbench .levelStrip > div { flex-basis: 100%; }
+.futureFilter { min-height: var(--ui-dimension-44px); }
+.catalogControls > label:first-child > span:first-child { position: absolute; width: var(--ui-size-border); height: var(--ui-size-border); padding: 0; margin: calc(-1 * var(--ui-size-border)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.options .option[data-active] { border-inline-start: var(--ui-size-border-strong) solid var(--ui-color-warning); background: var(--ui-color-surface-raised); }
+.optionTitle h2 { font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-body-large); line-height: var(--ui-line-height-normal); }
+.optionBody > button { margin-inline-end: var(--ui-space-2); margin-block-end: var(--ui-space-1); }
+.result { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--ui-space-4); }
+.result > strong { font-size: var(--ui-font-size-sm); }
+@media (max-width: 45rem) {
+  .catalogControls { grid-template-columns: minmax(0, 1fr) auto; }
+  .catalogControls > label:first-child { grid-column: 1 / -1; }
+  .catalogControls p { text-align: right; }
+  .result { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-1); }
+}
+@media (max-width: 33.75rem) {
+  :global(.atividades-telaDoJogo) .stage { grid-template-columns: minmax(0, var(--ui-dimension-96px)) minmax(0, 1fr); gap: var(--ui-space-3); }
+  .workbench { padding: var(--ui-space-2-5); }
+  .currentActivity h2 { font-size: var(--ui-font-size-sm); }
+  .workbench:has(:global(.ocioso-progressoTrilha)) .stage { grid-template-columns: minmax(0, 1fr); }
+  .workbench .levelStrip { gap: var(--ui-space-2); }
+  .workbench .levelStrip details { flex-basis: 100%; margin-left: 0; }
+}

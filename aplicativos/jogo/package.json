@@ -1,20 +1,23 @@
 {
-  "name": "@greywake/jogo",
+  "name": "@paralaxe/jogo",
   "private": true,
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "desenvolver": "vite",
+    "desenvolver": "vite --host 127.0.0.1",
     "compilar": "tsc -b && vite build",
     "analisar": "oxlint fonte vite.config.ts",
-    "visualizar": "vite preview",
+    "testar": "vitest run --pool=threads --maxWorkers=1",
+    "visualizar": "vite preview --host 127.0.0.1",
     "verificar:tipos": "tsc -b"
   },
   "dependencies": {
-    "@greywake/conteudo": "workspace:*",
-    "@greywake/dominio": "workspace:*",
-    "@greywake/persistencia": "workspace:*",
-    "@greywake/interface": "workspace:*",
+    "@paralaxe/conteudo": "workspace:*",
+    "@paralaxe/dominio": "workspace:*",
+    "@paralaxe/interface": "workspace:*",
+    "@paralaxe/persistencia": "workspace:*",
+    "@radix-ui/react-select": "^2.4.1",
+    "phaser": "3.90.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "workbox-window": "^7.4.1"
@@ -27,6 +30,7 @@
     "oxlint": "^1.81.0",
     "typescript": "~6.0.2",
     "vite": "^8.2.2",
-    "vite-plugin-pwa": "^1.3.0"
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^5.0.0"
   }
 }
