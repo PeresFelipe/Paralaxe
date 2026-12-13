@@ -1,0 +1,81 @@
+name: Gerar APK Android - Greywake (develop)
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'aplicativos/jogo/**'
+      - 'aplicativos/greywake-android/**'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/apk-android-develop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Ativar pnpm
+        run: corepack enable
+
+      - name: Instalar dependências do monorepo
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Verificar tipos e compilar jogo web
+        run: pnpm compilar
+
+      - name: Instalar dependências Android
+        working-directory: aplicativos/greywake-android
+        run: npm install
+
+      - name: Criar projeto Android
+        working-directory: aplicativos/greywake-android
+        run: npx cap add android
+
+      - name: Sincronizar jogo no Android
+        working-directory: aplicativos/greywake-android
+        run: npx cap sync android
+
+      - name: Configurar Android SDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Compilar APK debug
+        working-directory: aplicativos/greywake-android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verificar assinatura do APK
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)"
+          "$APKSIGNER" verify --verbose aplicativos/greywake-android/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: greywake-android-apk-develop
+          path: aplicativos/greywake-android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

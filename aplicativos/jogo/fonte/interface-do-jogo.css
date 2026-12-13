@@ -1,0 +1,781 @@
+/*
+ * Apresentação visual ativa do Paralaxe: cenas ilustradas, seletores horizontais,
+ * cartões informativos e navegação inferior. Conteúdo e estados vêm do jogo atual.
+ */
+:root {
+  --jogo-trilho: var(--ui-dimension-0px);
+  --estrutura-rodape: var(--ui-dimension-0px);
+}
+
+body {
+  color: var(--ui-color-text);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--ui-color-background-glow) 0, transparent 52%),
+    var(--ui-color-background);
+}
+
+.jogo-estrutura {
+  min-height: 100dvh;
+  padding:var(--ui-space-0) var(--ui-space-0) var(--ui-space-36-5);
+}
+
+
+/* Quando o menu está aberto, o cabeçalho deve ficar acima dos toasts laterais.
+   Sem isso, a sobreposição do aviso captura o clique no menu. */
+.jogo-barraSuperior:has([aria-haspopup="menu"][aria-expanded="true"]) {
+  z-index: var(--ui-z-panel-open);
+}
+
+.jogo-barraSuperior {
+  position: sticky;
+  top: 0;
+  z-index: var(--ui-z-floating-content);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap:var(--ui-space-2-5) var(--ui-space-4-5);
+  width: min(var(--ui-dimension-760px), 100%);
+  min-height: 0;
+  margin-inline:auto;
+  padding:var(--ui-space-3-5) var(--ui-space-5-5) var(--ui-space-3);
+  border: 0;
+  border-radius:var(--ui-radius-none) var(--ui-radius-none) var(--ui-radius-2xl) var(--ui-radius-2xl);
+  background: color-mix(in srgb, var(--ui-color-surface) 97%, transparent);
+  box-shadow: var(--ui-shadow-md);
+  backdrop-filter: blur(var(--ui-blur-lg));
+}
+
+.jogador-identidade {
+  min-width: 0;
+}
+
+.jogador-nome {
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-md);
+}
+
+.jogador-identidade span,
+.global-recursos > div > dt {
+  color: var(--ui-color-text-muted);
+}
+
+.global-recursos {
+  gap:var(--ui-space-3);
+  color: var(--ui-color-text);
+}
+
+.global-recursos > div {
+  padding:var(--ui-space-1) var(--ui-space-2);
+  border: var(--ui-size-border) solid transparent;
+  border-radius:var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+}
+
+.global-recursos > div > dd {
+  color: var(--ui-color-text);
+}
+
+.jogo-barraLateral {
+  display: contents;
+}
+
+.jogo-barraLateral > :not(.principal-navegacao) {
+  display: none !important;
+}
+
+.principal-navegacao,
+.jogo-estrutura--risco .principal-navegacao {
+  position: fixed;
+  inset: auto auto var(--ui-dimension-14px) 50%;
+  z-index: var(--ui-z-panel);
+  display: flex;
+  flex-direction: row;
+  width: min(var(--ui-dimension-700px), calc(100% - var(--ui-dimension-28px)));
+  height: var(--ui-dimension-72px);
+  min-height: var(--ui-dimension-72px);
+  padding:var(--ui-space-1-5);
+  gap:var(--ui-space-1);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius:var(--ui-radius-xl);
+  background: color-mix(in srgb, var(--ui-color-surface) 97%, transparent);
+  box-shadow: var(--ui-shadow-sm);
+  backdrop-filter: blur(var(--ui-blur-xl));
+  transform: translateX(-50%);
+}
+
+
+.jogo-disposicao {
+  display: block;
+  width: min(var(--ui-dimension-760px), 100%);
+  margin:var(--ui-space-0) auto;
+  padding:var(--ui-space-4) var(--ui-space-4-5) var(--ui-space-8);
+}
+
+.jogo-conteudo,
+.jogo-estrutura--risco .jogo-conteudo {
+  width: 100%;
+  min-height: 0;
+  margin:var(--ui-space-0);
+  padding:var(--ui-space-2-5) var(--ui-space-1) var(--ui-space-9);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.jogo-companheiro,
+.movel-creditos {
+  display: none !important;
+}
+
+.jogo-conteudo .funcionalidade-telaDoJogo {
+  display: grid;
+  gap:var(--ui-space-3-5);
+}
+
+.jogo-conteudo > :not([data-meta-resumo]) {
+  animation: interface-conteudo-entrar var(--ui-transition-screen-entry) both;
+}
+
+@keyframes interface-conteudo-entrar {
+  from { opacity: 0; transform: translateY(var(--ui-dimension-10px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.funcionalidade-telaDoJogo > .telaDoJogo-tituloDaSecao {
+  padding:var(--ui-space-2) var(--ui-space-1) var(--ui-space-0-5);
+  margin:var(--ui-space-0);
+  border: 0;
+}
+
+.funcionalidade-telaDoJogo .secao-chamada {
+  color: var(--ui-color-warning-text);
+  letter-spacing: var(--ui-letter-spacing-wide);
+}
+
+.funcionalidade-telaDoJogo .destaque-titulo,
+.funcionalidade-telaDoJogo h2,
+.funcionalidade-telaDoJogo h3 {
+  color: var(--ui-color-text);
+}
+
+.funcionalidade-telaDoJogo .atenuado,
+.funcionalidade-telaDoJogo p {
+  color: var(--ui-color-text-muted);
+}
+
+.contexto-arte {
+  aspect-ratio: 1.62 / 1;
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius:var(--ui-radius-2xl);
+  box-shadow: var(--ui-shadow-md);
+  image-rendering: auto;
+}
+
+.contexto-arte::after {
+  background: linear-gradient(180deg, transparent 52%, var(--ui-color-scene-shadow));
+}
+
+.subnavegacao {
+  display: flex;
+  flex-wrap: nowrap;
+  gap:var(--ui-space-2);
+  margin:var(--ui-space-0-5) calc(var(--ui-space-0-5) * -1) var(--ui-space-2);
+  padding:var(--ui-space-0-5) var(--ui-space-0-5) var(--ui-space-2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+
+
+
+
+
+
+
+
+
+.atividade-pronto { color: var(--ui-color-text); }
+.atividade-pronto h2 { color: var(--ui-color-text); }
+
+.companheiro-secao,
+.item-cartao,
+.jornada-meta,
+.jornada-secao {
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius:var(--ui-radius-lg);
+  color: var(--ui-color-text);
+  background: var(--ui-color-surface);
+  box-shadow: none;
+}
+
+.cidade-visaoGeral-disposicao,
+.aventura-visaoGeral-disposicao {
+  grid-template-columns: minmax(0, 1fr);
+  gap:var(--ui-space-3-5);
+}
+
+.cidade-visaoGeral-disposicao > .contexto-arte,
+.aventura-visaoGeral-disposicao > .contexto-arte {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 1.8 / 1;
+  border-radius:var(--ui-radius-2xl);
+}
+
+.cidade-localDoJogo-gradeVisual {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap:var(--ui-space-2-5);
+}
+
+
+.continuidade-barra,
+.jogo-estrutura--risco .continuidade-barra {
+  position: fixed;
+  inset: auto auto var(--ui-dimension-96px) 50%;
+  z-index: var(--ui-z-toast);
+  width: min(var(--ui-dimension-700px), calc(100% - var(--ui-dimension-28px)));
+  height: var(--ui-dimension-58px);
+  padding:var(--ui-space-1-5) var(--ui-space-3);
+  gap:var(--ui-space-2);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius:var(--ui-radius-xl);
+  background: color-mix(in srgb, var(--ui-color-surface) 97%, transparent);
+  box-shadow: var(--ui-shadow-md);
+  backdrop-filter: blur(var(--ui-dimension-16px));
+  transform: translateX(-50%);
+}
+
+.continuidade-acoes { gap:var(--ui-space-1-25); }
+
+/* Feedback do jogador: painel compacto inspirado no diário de um RPG idle.
+   O posicionamento desktop/móvel continua nas regras responsivas existentes. */
+.jogo-aviso {
+  --aviso-acento: var(--ui-color-warning);
+  --aviso-fundo: var(--ui-color-warning-surface);
+  right: max(var(--ui-dimension-14px), calc((100vw - var(--ui-dimension-700px)) / 2));
+  bottom: var(--ui-dimension-178px);
+  display: grid;
+  grid-template-columns: var(--ui-dimension-40px) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--ui-space-2-5);
+  padding: var(--ui-space-3);
+  isolation: isolate;
+  /* Uma notificação informativa não pode bloquear ações do jogo abaixo dela. */
+  pointer-events: none;
+  overflow: hidden;
+  border: var(--ui-size-border) solid color-mix(in srgb, var(--aviso-acento) 62%, var(--ui-color-border));
+  border-radius: var(--ui-radius-xl);
+  color: var(--ui-color-text);
+  background:
+    radial-gradient(ellipse at top left, color-mix(in srgb, var(--aviso-acento) 10%, transparent), transparent 64%),
+    linear-gradient(145deg, var(--ui-color-surface-raised), var(--ui-color-surface));
+  box-shadow: var(--ui-shadow-lg);
+}
+
+.jogo-aviso button {
+  /* O botão de dispensar continua acionável quando o corpo do aviso é transparente a cliques. */
+  pointer-events: auto;
+}
+
+.jogo-aviso--conquista {
+  --aviso-acento: var(--ui-color-success);
+  --aviso-fundo: var(--ui-color-success-surface);
+}
+
+.jogo-aviso::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--ui-dimension-3px);
+  background: var(--aviso-acento);
+  pointer-events: none;
+}
+
+.jogo-aviso-icone {
+  display: grid;
+  place-items: center;
+  width: var(--ui-dimension-40px);
+  height: var(--ui-dimension-40px);
+  border: var(--ui-size-border) solid color-mix(in srgb, var(--aviso-acento) 45%, var(--ui-color-border));
+  border-radius: var(--ui-radius-lg);
+  background: color-mix(in srgb, var(--aviso-fundo) 65%, var(--ui-color-surface));
+}
+
+.jogo-aviso-conteudo {
+  display: grid;
+  align-content: center;
+  gap: var(--ui-space-1);
+  min-width: 0;
+  padding-block: var(--ui-space-0-5);
+}
+
+.jogo-aviso-rotulo {
+  color: var(--aviso-acento);
+  font-family: var(--ui-font-family-body);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: var(--ui-line-height-reading);
+  letter-spacing: var(--ui-letter-spacing-narrow);
+  text-transform: uppercase;
+}
+
+.jogo-aviso .jogo-aviso-mensagem {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-family-body);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-medium);
+  line-height: var(--ui-line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.jogo-aviso .jogo-aviso-fechar {
+  justify-self: end;
+  align-self: start;
+  border-color: var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text-muted);
+  box-shadow: none;
+}
+
+.jogo-aviso .jogo-aviso-fechar:hover:not(:disabled) {
+  border-color: var(--aviso-acento);
+  background: var(--ui-color-secondary);
+  color: var(--ui-color-text);
+}
+
+.lateral-folha .destaque-titulo { color: var(--ui-color-text); }
+.lateral-folha .jornada-secao { padding:var(--ui-space-3-75); }
+.lateral-folha .jornada-secao p { color: var(--ui-color-text-muted); }
+
+@media (max-width: 720px) {
+  .global-recursos-grupo { width: 100%; }
+  .global-recursos-grupo > .global-recursos { min-width: 0; }
+  .jogo-estrutura { padding-bottom:calc(var(--ui-space-39-5) + var(--ui-size-hud-control) + env(safe-area-inset-bottom)); }
+  .jogo-barraSuperior { grid-template-columns: minmax(0, 1fr); padding:var(--ui-space-2-75) var(--ui-space-3-25) var(--ui-space-2-5); gap:var(--ui-space-2); border-radius:var(--ui-radius-none) var(--ui-radius-none) var(--ui-radius-xl) var(--ui-radius-xl); }
+  .jogo-disposicao { padding:var(--ui-space-2-5) var(--ui-space-3) var(--ui-space-5-5); }
+  .jogo-conteudo,
+  .jogo-estrutura--risco .jogo-conteudo { padding:var(--ui-space-1-5) var(--ui-space-pixel) var(--ui-space-6-5); }
+  .global-recursos { align-items: stretch; gap:var(--ui-space-1-25); }
+  .global-recursos > div { padding:var(--ui-space-1) var(--ui-space-1-25); border-radius:var(--ui-radius-compact); }
+  .principal-navegacao,
+  .jogo-estrutura--risco .principal-navegacao { bottom: calc(var(--ui-dimension-8px) + env(safe-area-inset-bottom)); height: var(--ui-dimension-68px); min-height: var(--ui-dimension-68px); }
+  .continuidade-barra,
+  .jogo-estrutura--risco .continuidade-barra { bottom: calc(var(--ui-dimension-84px) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); height: auto; padding:var(--ui-space-1-25) var(--ui-space-2); }
+  .jogo-aviso {
+    right: var(--ui-dimension-12px);
+    bottom: calc(var(--ui-dimension-178px) + var(--ui-size-hud-control));
+    width: calc(100% - var(--ui-dimension-24px));
+    grid-template-columns: var(--ui-dimension-40px) minmax(0, 1fr) auto;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-2-5);
+  }
+  .continuidade-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Reservar o espaço real dos dois controles fixos ao alcançar o fim da página. */
+  .game-shell:not(.jogo-estrutura--risco) .jogo-conteudo {
+    padding-block-end: calc(var(--ui-space-39-5) + var(--ui-size-hud-control) + env(safe-area-inset-bottom));
+  }
+  .global-recursos > div {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas: "label" "value";
+    align-items: start;
+  }
+  /* Igual ou maior especificidade que o display:grid do HUD base;
+     sem isso o ícone decorativo reaparece e esmaga os números em telas estreitas. */
+  .global-recursos > div > dt.recurso-simbolo { display: none; }
+  .global-recursos > div > dt { overflow-wrap: normal; }
+  .contexto-arte,
+  .cidade-visaoGeral-disposicao > .contexto-arte,
+  .aventura-visaoGeral-disposicao > .contexto-arte { aspect-ratio: 1.38 / 1; border-radius:var(--ui-radius-xl); }
+  .cidade-localDoJogo-gradeVisual { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 23rem) {
+  .global-recursos > div { padding-inline: var(--ui-space-1); }
+  .global-recursos > div > dd { font-size: var(--ui-font-size-xs); }
+}
+
+/* Nos celulares estreitos, mantém as métricas legíveis sem perder os nomes acessíveis. */
+@media (max-width: 420px) {
+  .global-recursos > div > dt:not(.recurso-simbolo) {
+    font-size: var(--ui-font-size-3xs);
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .global-recursos .recurso-qualificador {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jogo-conteudo > :not([data-meta-resumo]) { transition: none !important; }
+  .jogo-conteudo > :not([data-meta-resumo]) { animation: none !important; }
+}
+
+.atividade-etapa {
+  grid-template-columns: minmax(0, 1fr);
+  gap:var(--ui-space-3);
+}
+
+.atividade-cena-envoltorio {
+  width: 100%;
+  padding:var(--ui-space-1-75);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius:var(--ui-radius-2xl);
+  background: var(--ui-color-surface-sunken);
+  box-shadow: var(--ui-shadow-md);
+  overflow: hidden;
+}
+
+.atividade-cena {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 1.72 / 1;
+  border: 0;
+  border-radius:var(--ui-radius-xl);
+  box-shadow: none;
+}
+
+.atividade-cena picture,
+.atividade-cena img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.atividade-cena-legenda {
+  margin:var(--ui-space-2) var(--ui-space-1) var(--ui-space-pixel);
+  color: var(--ui-color-text-inverse);
+  text-align: left;
+  font: var(--ui-font-weight-medium) var(--ui-font-size-xs)/var(--ui-line-height-caption) var(--ui-font-family-body);
+}
+
+.atividade-atualizado {
+  min-height: 0;
+  align-content: start;
+}
+
+.atividade-pronto h2 { color: var(--ui-color-text); }
+.atividade-pronto > p:not(.secao-chamada) { color: var(--ui-color-text-muted); }
+
+.profissao-nivel-faixa {
+  grid-template-columns: auto minmax(var(--ui-dimension-70px), 1fr) auto auto;
+  align-items: center;
+  padding:var(--ui-space-2-5) var(--ui-space-0) var(--ui-space-3-5);
+  border-bottom-color: var(--ui-color-border);
+}
+
+.profissao-nivel-faixa > strong { color: var(--ui-color-text); }
+.profissao-nivel-faixa > span { color: var(--ui-color-text-muted); }
+.profissao-nivel-faixa progress { border-radius:var(--ui-radius-pill); }
+.profissao-nivel-faixa summary { color: var(--ui-color-text-muted); }
+
+@media (max-width: 720px) {
+  .atividade-cena-envoltorio { padding:var(--ui-space-1-25); border-radius:var(--ui-radius-19px); }
+  .atividade-cena { aspect-ratio: 1.38 / 1; border-radius:var(--ui-radius-15px); }
+  .profissao-nivel-faixa { grid-template-columns: minmax(0, 1fr) auto; }
+  .profissao-nivel-faixa progress { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Entrada do jogo: texto escuro em cartões claros para manter leitura sobre a nova paleta. */
+.entrada-estrutura {
+  color: var(--ui-color-text);
+}
+
+.entrada-cabecalho .secao-chamada { color: var(--ui-color-warning-text); }
+.entrada-estrutura .entrada-marca,
+.entrada-estrutura .destaque-titulo { color: var(--ui-color-text); }
+.entrada-introducao .atenuado { color: var(--ui-color-text-muted); }
+
+body {
+  color: var(--ui-color-text);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--ui-color-background-glow) 0, transparent 55%),
+    var(--ui-color-background);
+}
+
+.jogo-barraSuperior { background: color-mix(in srgb, var(--ui-color-surface) 93%, transparent); }
+.global-recursos > div { border-color: var(--ui-color-border); background: var(--ui-color-surface); }
+.jogador-nome,
+.global-recursos > div > dd,
+.funcionalidade-telaDoJogo .destaque-titulo,
+.funcionalidade-telaDoJogo h2,
+.funcionalidade-telaDoJogo h3 { color: var(--ui-color-text); }
+.jogador-identidade span,
+.global-recursos > div > dt,
+.funcionalidade-telaDoJogo .atenuado { color: var(--ui-color-text-muted); }
+.funcionalidade-telaDoJogo p:not(.atividade-cena-legenda) { color: var(--ui-color-text-muted); }
+
+
+.principal-navegacao,
+.continuidade-barra { border-color: var(--ui-color-border); background: color-mix(in srgb, var(--ui-color-surface) 97%, transparent); }
+
+.companheiro-secao,
+.item-cartao,
+.jornada-meta,
+.jornada-secao {
+  border-color: var(--ui-color-border);
+  color: var(--ui-color-text);
+  background: linear-gradient(145deg, var(--ui-color-surface), var(--ui-color-surface-raised));
+  box-shadow: var(--ui-shadow-navigation);
+}
+.atividade-pronto h2 { color: var(--ui-color-text); }
+.atividade-pronto > p:not(.secao-chamada) { color: var(--ui-color-text-muted); }
+
+.jogo-conteudo :where(input, select, summary, a):focus-visible,
+.pular-ligacao:focus-visible { outline-color: var(--ui-color-warning); }
+
+/* Corrige fundos escuros do tema medieval que escapavam da paleta clara nas abas internas. */
+.tecnica-linhaDeDados {
+  border-color: var(--ui-color-border);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+}
+
+.tecnica-linhaDeDados strong,
+.tecnica-linhaDeDados span { color: var(--ui-color-text); }
+
+.tecnica-linhaDeDados small { color: var(--ui-color-text-muted); }
+.prioridade-indice { border-color: var(--ui-color-border); color: var(--ui-color-warning); }
+
+.jogador-nome,
+.global-recursos > div > dd,
+.entrada-estrutura .entrada-marca,
+.entrada-estrutura .destaque-titulo,
+.funcionalidade-telaDoJogo .destaque-titulo,
+.funcionalidade-telaDoJogo h2,
+.funcionalidade-telaDoJogo h3 { color: var(--ui-color-text); }
+
+.jogador-identidade span,
+.global-recursos > div > dt,
+.funcionalidade-telaDoJogo .atenuado,
+.funcionalidade-telaDoJogo p:not(.atividade-cena-legenda) { color: var(--ui-color-text-muted); }
+
+.jogo-estrutura--risco .continuidade-barra,
+.jogo-estrutura--risco .principal-navegacao {
+  border-color: var(--ui-color-border);
+  background: color-mix(in srgb, var(--ui-color-surface) 97%, transparent);
+}
+
+/* Em telas largas, as duas barras ocupam os cantos inferiores, sem mudar o formato. */
+@media (min-width: 980px) {
+  .continuidade-barra,
+  .jogo-estrutura--risco .continuidade-barra {
+    inset: auto auto var(--ui-dimension-14px) var(--ui-dimension-18px);
+    width: min(var(--ui-dimension-500px), calc(50vw - var(--ui-dimension-30px)));
+    transform: none;
+  }
+
+  .principal-navegacao,
+  .jogo-estrutura--risco .principal-navegacao {
+    inset: auto var(--ui-dimension-18px) var(--ui-dimension-14px) auto;
+    width: min(var(--ui-dimension-500px), calc(50vw - var(--ui-dimension-30px)));
+    transform: none;
+  }
+}
+
+/* Desktop: os painéis acompanham o contêiner central definido pelos tokens, não as bordas da janela.
+   O recuo mínimo protege o conteúdo nas larguras intermediárias. */
+@media (min-width: 1100px) {
+  /* EstruturaDoJogo renderiza .game-shell; o token precisa existir no ancestral real. */
+  .game-shell {
+    --jogo-recuo-paineis: max(
+      var(--ui-dimension-16px),
+      calc((100vw - var(--ui-dimension-760px)) / 2 - var(--ui-dimension-230px) - var(--ui-space-4))
+    );
+  }
+
+  .continuidade-barra,
+  .jogo-estrutura--risco .continuidade-barra {
+    inset: 50% auto auto var(--jogo-recuo-paineis, var(--ui-dimension-16px));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap:var(--ui-space-2);
+    width: min(var(--ui-dimension-230px), calc((100vw - var(--ui-dimension-760px)) / 2 - var(--ui-dimension-24px)));
+    height: auto;
+    min-height: 0;
+    padding:var(--ui-space-3);
+    transform: translateY(-50%);
+  }
+
+  .continuidade-acoes {
+    display: flex;
+    flex-direction: column;
+    gap:var(--ui-space-1);
+  }
+
+  .principal-navegacao,
+  .jogo-estrutura--risco .principal-navegacao {
+    inset: 50% var(--jogo-recuo-paineis, var(--ui-dimension-16px)) auto auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap:var(--ui-space-1);
+    width: min(var(--ui-dimension-230px), calc((100vw - var(--ui-dimension-760px)) / 2 - var(--ui-dimension-24px)));
+    height: auto;
+    min-height: 0;
+    padding:var(--ui-space-2);
+    transform: translateY(-50%);
+  }
+
+  /* Aviso na lateral direita, alinhado ao menu, mas acima dele.
+     A largura segue a coluna livre: a cena central nunca fica encoberta. */
+  .jogo-aviso,
+  .jogo-estrutura--risco .jogo-aviso {
+    inset: clamp(var(--ui-dimension-12px), calc(50dvh - var(--ui-size-toast-center-offset)), var(--ui-dimension-100px))
+      var(--jogo-recuo-paineis, var(--ui-dimension-16px)) auto auto;
+    width: min(var(--ui-dimension-230px), calc((100vw - var(--ui-dimension-760px)) / 2 - var(--ui-dimension-24px)));
+    max-width: calc(100vw - var(--ui-dimension-32px));
+    /* A coluna lateral estreita não comporta ícone + mensagem + fechar
+       na mesma linha. Texto passa para uma segunda linha sem ser comprimido. */
+    grid-template-columns: minmax(0, 1fr) var(--ui-size-icon-button);
+    gap: var(--ui-space-2);
+    transform: none;
+  }
+
+  .jogo-aviso-icone {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .jogo-aviso .jogo-aviso-fechar {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .jogo-aviso-conteudo {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Entre tablet e desktop, não há coluna lateral disponível:
+   mantém o aviso acima dos comandos fixos, encostado à borda direita. */
+@media (min-width: 721px) and (max-width: 1099px) {
+  .jogo-aviso,
+  .jogo-estrutura--risco .jogo-aviso {
+    right: var(--ui-dimension-16px);
+    width: min(var(--ui-size-toast-center-offset), calc(100vw - var(--ui-dimension-32px)));
+  }
+}
+
+/* O assistente de criação e a seleção de partidas acompanham a paleta do jogo. */
+.criacao-foco {
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-image: none;
+  border-radius:var(--ui-radius-2xl);
+  color: var(--ui-color-text);
+  background: linear-gradient(145deg, var(--ui-color-surface), var(--ui-color-surface-raised));
+  box-shadow: var(--ui-shadow-scene);
+}
+
+.criacao-foco > .secao-chamada,
+.entrada-cabecalho .secao-chamada { color: var(--ui-color-warning); }
+
+/* Mesma hierarquia tipográfica do jogo: título narrativo contido na área do assistente. */
+.criacao-foco > .destaque-titulo {
+  font-size: var(--ui-font-size-title-small);
+  line-height: var(--ui-line-height-relaxed);
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 30rem) {
+  .criacao-foco > .destaque-titulo {
+    font-size: var(--ui-font-size-display-large);
+  }
+}
+
+.criacao-progresso span {
+  border-color: var(--ui-color-border);
+  color: var(--ui-color-text-muted);
+  background: var(--ui-color-surface);
+}
+
+.criacao-progresso span.ativo {
+  border-color: var(--ui-color-primary);
+  color: var(--ui-color-primary-text);
+  background: var(--ui-color-primary);
+}
+
+.campo-pilha input,
+.campo-pilha select {
+  border-color: var(--ui-color-border);
+  border-radius:var(--ui-radius-lg);
+  color: var(--ui-color-text);
+  background: var(--ui-color-surface);
+}
+
+.criacao-resumo-emExecucao { border-color: var(--ui-color-border); }
+.criacao-resumo-emExecucao > div { border-color: var(--ui-color-border); color: var(--ui-color-text-muted); }
+.criacao-resumo-emExecucao strong { color: var(--ui-color-text); }
+.criacao-foco :where(input, select):focus-visible { outline-color: var(--ui-color-warning); }
+
+/* Visão de sessão: duas decisões próximas, com reflow sem largura mínima. */
+.sessao-resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+  margin-block-end: var(--ui-space-4);
+}
+.sessao-resumo > * { min-inline-size: 0; }
+.sessao-resumo h2 {
+  font-family: var(--ui-font-family-body);
+  font-size: var(--ui-font-size-md);
+  line-height: var(--ui-line-height-reading);
+}
+@media (max-width: 48rem) {
+  .sessao-resumo { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Hierarquia global: títulos de tela medievais; dados de cartões usam fonte de leitura. */
+.funcionalidade-telaDoJogo [data-ui="card"] h2,
+.funcionalidade-telaDoJogo [data-ui="card"] h3 {
+  font-family: var(--ui-font-family-body);
+  font-size: var(--ui-font-size-md);
+  font-weight: var(--ui-font-weight-semibold);
+  line-height: var(--ui-line-height-reading);
+}
+
+/* Ornamentos não precisam se repetir dentro de cada cartão de informação. */
+.jogo-conteudo .item-cartao {
+  border-color: var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: none;
+}
+.jogo-conteudo .informacao-linhaDeDados {
+  border-top-color: var(--ui-color-border);
+}
+.funcionalidade-telaDoJogo .secao-chamada {
+  font-size: var(--ui-font-size-2xs);
+  letter-spacing: var(--ui-letter-spacing-narrow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jogo-conteudo > :not([data-meta-resumo]) { animation: none; }
+}
+
+
+/* Foco e contraste: a notificação continua utilizável sem cores personalizadas. */
+@media (forced-colors: active) {
+  .jogo-aviso {
+    border-color: CanvasText;
+    color: CanvasText;
+    background: Canvas;
+  }
+  .jogo-aviso::before { background: Highlight; }
+  .jogo-aviso-icone { border-color: CanvasText; background: Canvas; }
+  .jogo-aviso-rotulo { color: CanvasText; }
+}

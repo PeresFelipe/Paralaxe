@@ -3,12 +3,13 @@
  * Poder, custo, recarga e intervalos são parâmetros consumidos pelo simulador; este
  * arquivo não sorteia ataques nem altera partidas. Os IDs também são usados nas partidas salvas.
  */
+import { CONSUMIVEIS_DE_PRESTIGIO } from './conteudoDePrestigios'
 import type {
   IdDaClasseDoPersonagem,
   DefinicaoDeHabilidadeDeCombate,
   DefinicaoDeConsumivelDeCombate,
   DefinicaoDeInimigo,
-} from '@greywake/dominio'
+} from '@paralaxe/dominio'
 
 /** A ordem de uso vem dos espaços ativos do personagem, não da ordem desta lista de definições. */
 export const HABILIDADES_DE_COMBATE = [
@@ -209,6 +210,7 @@ export function obterConjuntoDeHabilidadesAntesDaMasmorra(idDaClasse: IdDaClasse
 
 /** Quantidades de restauração por uso. O motor limita a recuperação aos máximos e debita o item consumido. */
 export const CONSUMIVEIS_DE_COMBATE = [
+  ...CONSUMIVEIS_DE_PRESTIGIO,
   {
     id: "item.consumivel.campo-preparacao",
     nome: 'Preparado de Campo',
@@ -224,6 +226,28 @@ export const CONSUMIVEIS_DE_COMBATE = [
     nome: 'Scadán Assado',
     restaurar: { vida: 35, folego: 20 },
   },
+  {
+    id: "item.comida.breac-assado",
+    nome: 'Breac Assado',
+    restaurar: { vida: 45, folego: 25 },
+  },
+  {
+    id: "item.consumivel.infusao-seamair",
+    nome: 'Infusão de Seamair',
+    restaurar: { vida: 35, mana: 20 },
+  },
+  // Consumíveis dos Ofícios 20–30: efeitos fixos, sem raridade e sem atributo permanente.
+  { id: 'item.comida.conserva-sairdin', nome: 'Sairdín em Conserva', restaurar: { vida: 50, folego: 30 } },
+  { id: 'item.consumivel.infusao-caisearbhan', nome: 'Infusão de Caisearbhán', restaurar: { vida: 40, mana: 35 } },
+  { id: 'item.comida.ensopado-ronnach-fraoch', nome: 'Ensopado de Ronnach e Fraoch', restaurar: { vida: 65, mana: 20, folego: 35 } },
+  // Culinária 45/60: itens determinísticos de recuperação; sem raridade procedural.
+  { id: 'item.comida.trosc-defumado', nome: 'Trosc Defumado', restaurar: { vida: 75, folego: 40 } },
+  { id: 'item.consumivel.extrato-aiteann', nome: 'Extrato de Aiteann', restaurar: { mana: 55 } },
+  { id: 'item.comida.bradan-raithneach', nome: 'Refeição de Bradán e Raithneach', restaurar: { vida: 90, mana: 30, folego: 50 } },
+  // Culinária 75/90: consumíveis sem raridade procedural ou atributo permanente.
+  { id: 'item.comida.tuinnin-saiste', nome: 'Refeição de Tuinnín e Sáiste', restaurar: { vida: 110, folego: 65 } },
+  { id: 'item.comida.doingean-maros', nome: 'Banquete de Doingean e Marós', restaurar: { vida: 150, mana: 80, folego: 100 } },
+  { id: 'item.consumivel.elixir-maros', nome: 'Elixir de Marós', restaurar: { mana: 95, vida: 45 } },
   {
     id: "item.consumivel.carmesim-frasco",
     nome: 'Frasco Carmesim',

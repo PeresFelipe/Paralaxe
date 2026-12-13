@@ -1,4 +1,4 @@
-# Guia do código de Greywake
+# Guia do código de Paralaxe
 
 Este guia acompanha os comentários em português brasileiro acrescentados ao código. Explica a implementação existente; o [GDD](../GDD.md) e o [UX-GDD](../UX-GDD.md) continuam sendo as referências de requisitos. Um comentário sobre o funcionamento atual não significa que todo requisito planejado já esteja implementado.
 
@@ -56,9 +56,9 @@ As tabelas de `formatoLegado.ts` e a amostra `amostras/partidaLegadaV10.ts` mant
 
 ### Estilos e recursos visuais
 
-A ordem de importação em `principal.tsx` é: `estilos.css`, `progresso-ocioso.css`, `arte-gerada.css`, `disposicao-compacta.css`, `tipografia.css`, `tema-do-jogo.css`, `jornada.css` e `creditos.css`. Regras posteriores e seletores mais específicos podem prevalecer sobre a base.
+`principal.tsx` importa primeiro os tokens de `styles/tokens.css`, depois as folhas globais na ordem necessária: `estilos.css`, `arte-gerada.css`, `disposicao-compacta.css`, `tipografia.css`, `tema-do-jogo.css`, `jornada.css` e `interface-do-jogo.css`. Essas folhas cuidam do reset, do shell, do tema transversal e da responsividade compartilhada; estilos locais de componentes ficam em CSS Modules. Créditos, indicador de progresso e as demais áreas extraídas mantêm seus módulos junto dos componentes.
 
-`combate.css` e `masmorra.css` são folhas antigas mantidas no repositório, mas não são importadas pela entrada atual. Os protótipos HTML também são independentes da aplicação e não participam da compilação.
+As bancadas de combate e masmorra mantêm seus estilos específicos em CSS Modules junto dos componentes; apenas regras transversais de tema e estrutura permanecem globais. Os protótipos HTML são independentes da aplicação e não participam da compilação.
 
 Os caminhos públicos começam na raiz da URL: um arquivo em `aplicativos/jogo/publico/arte/...` é referenciado como `/arte/...`. O catálogo de créditos associa arquivos a suas contribuições; os mapas de ícones e classes associam esses recursos à apresentação do jogo.
 
@@ -68,7 +68,7 @@ JSON não aceita comentários. Os arquivos abaixo continuam com sua sintaxe e se
 
 | Arquivo | Funcionamento |
 | --- | --- |
-| `package.json` | Define o projeto como privado e ES modules, informa Node/pnpm e reúne os comandos executados na raiz. `desenvolver` inicia o Vite para `aplicativos/jogo`; `compilar` seleciona `@greywake/jogo`; os demais comandos percorrem os pacotes. |
+| `package.json` | Define o projeto como privado e ES modules, informa Node/pnpm e reúne os comandos executados na raiz. `desenvolver` inicia o Vite para `aplicativos/jogo`; `compilar` seleciona `@paralaxe/jogo`; os demais comandos percorrem os pacotes. |
 | `tsconfig.base.json` | Configuração TypeScript herdada: ES2023, módulos ESNext, resolução Bundler, verificação estrita e sem emissão de JavaScript. A compilação dos arquivos distribuídos fica com o Vite. |
 | `aplicativos/jogo/package.json` | Dependências React, integração do aplicativo web instalável e referências `workspace:*` aos pacotes internos. `compilar` primeiro verifica os projetos TypeScript e depois executa o Vite. |
 | `aplicativos/jogo/tsconfig.json` | Agrega dois projetos: código do navegador e configuração executada pelo Node. `files: []` evita tratar esse arquivo agregador como uma lista independente de fontes. |
@@ -83,9 +83,9 @@ JSON não aceita comentários. Os arquivos abaixo continuam com sua sintaxe e se
 | `pacotes/interface/package.json` | Define a entrada do pacote reservado à interface compartilhada. Por enquanto oferece somente análise e tipos, sem comando de testes. |
 | `pacotes/interface/tsconfig.json` | Inclui `fonte` e tipos DOM sobre a configuração base, preparando o pacote para contratos de interface. |
 | `aplicativos/jogo/fonte/catalogoDeCreditos.json` | Fonte única dos registros exibidos na janela de créditos e conferidos por `verificarCreditos.mjs`. Os campos são explicados na tabela seguinte. |
-| `documentacao/pesquisa/shikashi-greywake-candidatos.json` | Inventário de pesquisa dos ícones: proveniência, hashes, coordenadas e avaliação dos candidatos. Não é carregado pelo jogo como catálogo de execução. |
+| `documentacao/pesquisa/shikashi-paralaxe-candidatos.json` | Inventário de pesquisa dos ícones: proveniência, hashes, coordenadas e avaliação dos candidatos. Não é carregado pelo jogo como catálogo de execução. |
 
-Em todos os `package.json`, `name`, `scripts`, `dependencies`, `devDependencies`, `exports` e `types` são chaves reconhecidas pelas ferramentas e mantêm seus nomes padronizados. Os comandos próprios do projeto estão em português. `workspace:*` liga os pacotes locais identificados por seus nomes `@greywake/...`.
+Em todos os `package.json`, `name`, `scripts`, `dependencies`, `devDependencies`, `exports` e `types` são chaves reconhecidas pelas ferramentas e mantêm seus nomes padronizados. Os comandos próprios do projeto estão em português. `workspace:*` liga os pacotes locais identificados por seus nomes `@paralaxe/...`.
 
 Na configuração TypeScript, `strict` ativa verificações de tipos rigorosas; `noUncheckedIndexedAccess` obriga a considerar índices ausentes; `exactOptionalPropertyTypes` distingue uma propriedade omitida de uma explicitamente preenchida com `undefined`; `noFallthroughCasesInSwitch` ajuda a evitar quedas acidentais entre casos. `skipLibCheck` pula a verificação interna das declarações de dependências, não a do código próprio.
 
@@ -129,7 +129,7 @@ pnpm compilar
 
 `desenvolver` inicia o ambiente local e permanece em execução. `verificar` executa análise estática, tipos, testes e créditos. `compilar` verifica os projetos TypeScript do aplicativo e gera a versão de produção em `aplicativos/jogo/dist`. O fluxo de validação no GitHub executa verificação e compilação; ele não publica automaticamente um site.
 
-Para investigar uma área específica, use, por exemplo, `pnpm --filter @greywake/dominio testar` ou `pnpm verificar:creditos`. O script da raiz se chama `desenvolver`; não há um script chamado `dev` nesta versão.
+Para investigar uma área específica, use, por exemplo, `pnpm --filter @paralaxe/dominio testar` ou `pnpm verificar:creditos`. O script da raiz se chama `desenvolver`; não há um script chamado `dev` nesta versão.
 
 ## Índice dos arquivos comentados
 
@@ -139,33 +139,30 @@ Os caminhos abaixo são links para os arquivos reais do repositório. Cada descr
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| [aplicativos/jogo/fonte/Aplicativo.tsx](../../aplicativos/jogo/fonte/Aplicativo.tsx) | Coordenação principal da aplicação: carregar, criar, selecionar e salvar partidas. |
-| [aplicativos/jogo/fonte/BancadaDaMasmorra.tsx](../../aplicativos/jogo/fonte/BancadaDaMasmorra.tsx) | Fluxo de Dún Liath: contrato, preparação segura, expedição por salas e retorno. |
-| [aplicativos/jogo/fonte/BancadaDeCombate.tsx](../../aplicativos/jogo/fonte/BancadaDeCombate.tsx) | Preparação, apresentação e confirmação do serviço contra o lobo da estrada. |
-| [aplicativos/jogo/fonte/BancadaDoMercado.tsx](../../aplicativos/jogo/fonte/BancadaDoMercado.tsx) | Interface das compras no mercado PNJ. |
-| [aplicativos/jogo/fonte/ComparacaoDeEquipamento.tsx](../../aplicativos/jogo/fonte/ComparacaoDeEquipamento.tsx) | Apresenta a previsão de uma peça fabricada em relação ao equipamento em uso. |
-| [aplicativos/jogo/fonte/CreditosDosRecursos.tsx](../../aplicativos/jogo/fonte/CreditosDosRecursos.tsx) | Créditos apresentados a partir do catálogo único de recursos. |
-| [aplicativos/jogo/fonte/EstadoDoJogoWeb.tsx](../../aplicativos/jogo/fonte/EstadoDoJogoWeb.tsx) | Avisos de disponibilidade sem conexão, atualização e instalação do aplicativo web. |
+| [aplicativos/jogo/fonte/Aplicativo.tsx](../../aplicativos/jogo/fonte/Aplicativo.tsx) | Composição das telas de entrada e da partida. |
+| [aplicativos/jogo/fonte/hooks/useAplicativoDaPartida.ts](../../aplicativos/jogo/fonte/hooks/useAplicativoDaPartida.ts) | Estado de aplicação e fluxos de carregar, criar, selecionar e salvar partidas. |
+| [aplicativos/jogo/fonte/features/aventura/BancadaDaMasmorra](../../aplicativos/jogo/fonte/features/aventura/BancadaDaMasmorra) | Fluxo de Dún Liath: contrato, preparação segura, expedição por salas e retorno. |
+| [aplicativos/jogo/fonte/features/aventura/BancadaDeCombate](../../aplicativos/jogo/fonte/features/aventura/BancadaDeCombate) | Preparação, apresentação e confirmação do serviço contra o lobo da estrada. |
+| [aplicativos/jogo/fonte/features/cidade/BancadaDoMercado](../../aplicativos/jogo/fonte/features/cidade/BancadaDoMercado) | Interface das compras no mercado PNJ. |
+| [aplicativos/jogo/fonte/components/jogo/ComparacaoDeEquipamento](../../aplicativos/jogo/fonte/components/jogo/ComparacaoDeEquipamento) | Apresenta a previsão de uma peça fabricada em relação ao equipamento em uso. |
+| [aplicativos/jogo/fonte/components/jogo/CreditosDosRecursos](../../aplicativos/jogo/fonte/components/jogo/CreditosDosRecursos) | Créditos apresentados a partir do catálogo único de recursos. |
+| [aplicativos/jogo/fonte/features/aplicativo-web/EstadoDoJogoWeb](../../aplicativos/jogo/fonte/features/aplicativo-web/EstadoDoJogoWeb) | Avisos de disponibilidade sem conexão, atualização e instalação do aplicativo web. |
 | [aplicativos/jogo/fonte/EstruturaDoJogo.tsx](../../aplicativos/jogo/fonte/EstruturaDoJogo.tsx) | Estrutura visual da partida e navegação entre Personagem, Atividades, Aventura e Cidade. |
-| [aplicativos/jogo/fonte/GradeDoInventario.tsx](../../aplicativos/jogo/fonte/GradeDoInventario.tsx) | Grade reutilizada pela bolsa completa e pelos resumos compactos. |
-| [aplicativos/jogo/fonte/IconeDoJogo.tsx](../../aplicativos/jogo/fonte/IconeDoJogo.tsx) | Imagem padronizada do catálogo de ícones: endereço, tamanho e acessibilidade. |
-| [aplicativos/jogo/fonte/IndicadorDeProgressoOcioso.tsx](../../aplicativos/jogo/fonte/IndicadorDeProgressoOcioso.tsx) | Indicador visual do ciclo atual de coleta ou fabricação. |
-| [aplicativos/jogo/fonte/MetaDaJornada.tsx](../../aplicativos/jogo/fonte/MetaDaJornada.tsx) | Escolha, acompanhamento e histórico de metas de fabricação. |
-| [aplicativos/jogo/fonte/PainelDeAtributos.tsx](../../aplicativos/jogo/fonte/PainelDeAtributos.tsx) | Distribuição de pontos com rascunho e prévia das consequências. |
-| [aplicativos/jogo/fonte/PainelDePrestigio.tsx](../../aplicativos/jogo/fonte/PainelDePrestigio.tsx) | Apresentação da árvore de prestígio e confirmação de reinício do personagem. |
-| [aplicativos/jogo/fonte/PainelDoBanco.tsx](../../aplicativos/jogo/fonte/PainelDoBanco.tsx) | Consulta e transferência entre mochila e banco da Cidade Livre. |
-| [aplicativos/jogo/fonte/PainelRapido.tsx](../../aplicativos/jogo/fonte/PainelRapido.tsx) | Contêiner modal reutilizado pelos painéis laterais da partida. |
-| [aplicativos/jogo/fonte/TelaDeAtividades.tsx](../../aplicativos/jogo/fonte/TelaDeAtividades.tsx) | Consulta de profissões e comandos de coleta, produção e acompanhamento de receitas. |
+| [aplicativos/jogo/fonte/features/inventario/GradeDoInventario](../../aplicativos/jogo/fonte/features/inventario/GradeDoInventario) | Grade reutilizada pela bolsa completa e pelos resumos compactos. |
+| [aplicativos/jogo/fonte/components/jogo/IconeDoJogo](../../aplicativos/jogo/fonte/components/jogo/IconeDoJogo) | Imagem padronizada do catálogo de ícones: endereço, tamanho e acessibilidade. |
+| [aplicativos/jogo/fonte/features/atividades/IndicadorDeProgressoOcioso](../../aplicativos/jogo/fonte/features/atividades/IndicadorDeProgressoOcioso) | Indicador visual do ciclo atual de coleta ou fabricação. |
+| [aplicativos/jogo/fonte/features/jornada/MetaDaJornada](../../aplicativos/jogo/fonte/features/jornada/MetaDaJornada) | Escolha, acompanhamento e histórico de metas de fabricação. |
+| [aplicativos/jogo/fonte/features/personagem/PainelDeAtributos](../../aplicativos/jogo/fonte/features/personagem/PainelDeAtributos) | Distribuição de pontos com rascunho e prévia das consequências. |
+| [aplicativos/jogo/fonte/features/personagem/PainelDePrestigio](../../aplicativos/jogo/fonte/features/personagem/PainelDePrestigio) | Apresentação da árvore de prestígio e confirmação de reinício do personagem. |
+| [aplicativos/jogo/fonte/features/cidade/PainelDoBanco](../../aplicativos/jogo/fonte/features/cidade/PainelDoBanco) | Consulta e transferência entre mochila e banco da Cidade Livre. |
+| [aplicativos/jogo/fonte/features/navegacao/PainelRapido](../../aplicativos/jogo/fonte/features/navegacao/PainelRapido) | Contêiner modal reutilizado pelos painéis laterais da partida. |
+| [aplicativos/jogo/fonte/features/atividades/TelaDeAtividades](../../aplicativos/jogo/fonte/features/atividades/TelaDeAtividades) | Consulta de profissões e comandos de coleta, produção e acompanhamento de receitas. |
 | [aplicativos/jogo/fonte/arte-gerada.css](../../aplicativos/jogo/fonte/arte-gerada.css) | Recortes das folhas de cenas e retratos e suporte à arte individual das atividades. |
-| [aplicativos/jogo/fonte/combate.css](../../aplicativos/jogo/fonte/combate.css) | Estilos da bancada de combate original. |
-| [aplicativos/jogo/fonte/creditos.css](../../aplicativos/jogo/fonte/creditos.css) | Apresentação da janela de créditos e do botão que a abre. |
 | [aplicativos/jogo/fonte/disposicao-compacta.css](../../aplicativos/jogo/fonte/disposicao-compacta.css) | Ajustes de densidade, alvos de toque e comportamento responsivo sobre estilos.css. |
 | [aplicativos/jogo/fonte/estilos.css](../../aplicativos/jogo/fonte/estilos.css) | Base global e estrutura inicial de todas as telas. |
 | [aplicativos/jogo/fonte/iconesDosRecursos.ts](../../aplicativos/jogo/fonte/iconesDosRecursos.ts) | Mapeamento entre identificadores do jogo e os ícones de Shikashi. |
-| [aplicativos/jogo/fonte/jornada.css](../../aplicativos/jogo/fonte/jornada.css) | Estilos das metas, ingredientes, comparação de equipamento e avisos de conquista. |
-| [aplicativos/jogo/fonte/masmorra.css](../../aplicativos/jogo/fonte/masmorra.css) | Estilos da bancada de masmorra original. |
+| [aplicativos/jogo/fonte/jornada.css](../../aplicativos/jogo/fonte/jornada.css) | Estilos globais compartilhados para avisos e memórias da Jornada. |
 | [aplicativos/jogo/fonte/principal.tsx](../../aplicativos/jogo/fonte/principal.tsx) | Entrada do navegador: carrega estilos e monta a aplicação React no HTML. |
-| [aplicativos/jogo/fonte/progresso-ocioso.css](../../aplicativos/jogo/fonte/progresso-ocioso.css) | Estrutura visual do IndicadorDeProgressoOcioso. |
 | [aplicativos/jogo/fonte/rotulosDoJogo.ts](../../aplicativos/jogo/fonte/rotulosDoJogo.ts) | Rótulos e agrupamentos usados na apresentação de profissões e itens. |
 | [aplicativos/jogo/fonte/tema-do-jogo.css](../../aplicativos/jogo/fonte/tema-do-jogo.css) | Tema medieval atual, aplicado sobre a base e os ajustes compactos. |
 | [aplicativos/jogo/fonte/tipografia.css](../../aplicativos/jogo/fonte/tipografia.css) | Carregamento da fonte licenciada Antiquity Print e estilos tipográficos básicos. |
@@ -211,7 +208,7 @@ Os caminhos abaixo são links para os arquivos reais do repositório. Cada descr
 | [pacotes/conteudo/fonte/criacaoDePersonagem.test.ts](../../pacotes/conteudo/fonte/criacaoDePersonagem.test.ts) | Teste de integração do Anel do Viajante com os catálogos reais. |
 | [pacotes/conteudo/fonte/criacaoDePersonagem.ts](../../pacotes/conteudo/fonte/criacaoDePersonagem.ts) | Opções iniciais de classes e presentes, separadas do estado de cada partida. |
 | [pacotes/conteudo/fonte/equipamento.ts](../../pacotes/conteudo/fonte/equipamento.ts) | Definições dos equipamentos iniciais, fabricáveis, compráveis e obtidos na masmorra. |
-| [pacotes/conteudo/fonte/indice.ts](../../pacotes/conteudo/fonte/indice.ts) | Entrada pública dos catálogos de Greywake. |
+| [pacotes/conteudo/fonte/indice.ts](../../pacotes/conteudo/fonte/indice.ts) | Entrada pública dos catálogos de Paralaxe. |
 | [pacotes/conteudo/fonte/jornada.test.ts](../../pacotes/conteudo/fonte/jornada.test.ts) | Testes de metas com receitas reais, coleta, banco e fabricação. |
 | [pacotes/conteudo/fonte/jornada.ts](../../pacotes/conteudo/fonte/jornada.ts) | Apresentação contextual das metas e da história a partir do estado da partida. |
 | [pacotes/conteudo/fonte/masmorra.ts](../../pacotes/conteudo/fonte/masmorra.ts) | Mapa declarativo de Dún Liath na dificuldade fácil. |
@@ -244,8 +241,8 @@ Os caminhos abaixo são links para os arquivos reais do repositório. Cada descr
 | [.github/workflows/validar.yml](../../.github/workflows/validar.yml) | Verificação automatizada da main e das propostas de integração: instalação, análise, tipos, testes, créditos e compilação. |
 | [aplicativos/jogo/index.html](../../aplicativos/jogo/index.html) | Página de entrada: metadados, ícones, fonte e ponto de montagem do React. |
 | [aplicativos/jogo/vite.config.ts](../../aplicativos/jogo/vite.config.ts) | Configuração de desenvolvimento, compilação e aplicativo web instalável. |
-| [documentacao/prototipos/greywake-fluxo-alta-fidelidade-v0.1.html](../../documentacao/prototipos/greywake-fluxo-alta-fidelidade-v0.1.html) | Protótipo navegável v0.1 com telas ilustrativas; sua lógica de DOM não participa da compilação do jogo. |
-| [documentacao/prototipos/greywake-fluxo-alta-fidelidade-v0.2.html](../../documentacao/prototipos/greywake-fluxo-alta-fidelidade-v0.2.html) | Protótipo navegável v0.2 com telas ilustrativas; sua lógica de DOM não participa da compilação do jogo. |
+| [documentacao/prototipos/paralaxe-fluxo-alta-fidelidade-v0.1.html](../../documentacao/prototipos/paralaxe-fluxo-alta-fidelidade-v0.1.html) | Protótipo navegável v0.1 com telas ilustrativas; sua lógica de DOM não participa da compilação do jogo. |
+| [documentacao/prototipos/paralaxe-fluxo-alta-fidelidade-v0.2.html](../../documentacao/prototipos/paralaxe-fluxo-alta-fidelidade-v0.2.html) | Protótipo navegável v0.2 com telas ilustrativas; sua lógica de DOM não participa da compilação do jogo. |
 | [documentacao/prototipos/mineracao-alta-fidelidade-v0.1.html](../../documentacao/prototipos/mineracao-alta-fidelidade-v0.1.html) | Protótipo estático e independente da tela de Mineração; usa dados ilustrativos e não executa regras do jogo. |
 | [ferramentas/verificarCreditos.mjs](../../ferramentas/verificarCreditos.mjs) | Verificação automatizada da cobertura do catálogo de créditos. |
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | Define as pastas dos aplicativos e pacotes locais que participam do espaço de trabalho pnpm. |

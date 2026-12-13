@@ -5,7 +5,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { indexedDB } from 'fake-indexeddb'
-import type { PartidaLocal } from '@greywake/dominio'
+import type { PartidaLocal } from '@paralaxe/dominio'
 import { criarRepositorioDePartidasIndexedDb } from './repositorioDePartidasIndexedDb'
 import { gravarFormatoLegado, lerFormatoLegado } from './formatoLegado'
 import { partidaLegadaV10 } from './amostras/partidaLegadaV10'
@@ -58,6 +58,17 @@ describe('compatibilidade com a main anterior à tradução', () => {
     })
   })
 
+  it('recusa corrupção de estrutura no banco sem regravar ou apagar a entrada', async () => {
+    await inserirPartidaAntiga(partidaLegadaV10)
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const atual = (await repo.obter('warrior'))!
+    const corrompida = gravarFormatoLegado({ ...atual, personagem: { ...atual.personagem,
+      inventario: [{ idDaDefinicao: 'item.teste', quantidade: -2 }] } })
+    await inserirPartidaAntiga(corrompida)
+    await expect(repo.obter('warrior')).rejects.toThrow('inventario')
+    expect(await lerGravacaoBruta()).toEqual(corrompida)
+  })
+
   it('lê uma partida antiga sem modificar os dados armazenados', async () => {
     await inserirPartidaAntiga(partidaLegadaV10)
     const repositorio = criarRepositorioDePartidasIndexedDb()
@@ -76,13 +87,14 @@ describe('compatibilidade com a main anterior à tradução', () => {
     expect(await lerGravacaoBruta()).toEqual(partidaLegadaV10)
   })
 
-  it('grava novamente no formato exato que a versão anterior consegue ler', async () => {
+  it('preserva o vocabulário histórico ao gravar um save mais recente', async () => {
     await inserirPartidaAntiga(partidaLegadaV10)
     const repositorio = criarRepositorioDePartidasIndexedDb()
     const partida = await repositorio.obter('warrior')
     expect(partida).not.toBeNull()
     await repositorio.salvar(partida!)
-    expect(await lerGravacaoBruta()).toEqual(partidaLegadaV10)
+    expect(await lerGravacaoBruta()).toMatchObject({ ...partidaLegadaV10, saveSchemaVersion: 18, codex: { discoveredIds: ['classe.guerreiro'] }, challenges: { completedIds: [] } })
+    expect(partida?.vigilia).toBeDefined()
     expect(await criarRepositorioDePartidasIndexedDb().obter('warrior')).toEqual(partida)
   })
 
@@ -112,7 +124,7 @@ describe('compatibilidade com a main anterior à tradução', () => {
     expect(jornadaAntiga.craftedRecipeIds.length).toBeGreaterThan(0)
     await inserirPartidaAntiga({ ...legado, saveSchemaVersion: 9 })
     const partida = await criarRepositorioDePartidasIndexedDb().obter('warrior')
-    expect(partida?.versaoDoEsquemaDaPartida).toBe(10)
+    expect(partida?.versaoDoEsquemaDaPartida).toBe(18)
     expect(partida?.jornada).toEqual({ meta: null, idsDasReceitasFabricadas: [] })
     expect(partida?.personagem).toEqual((lerFormatoLegado(partidaLegadaV10) as PartidaLocal).personagem)
   })

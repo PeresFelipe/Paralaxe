@@ -7,6 +7,8 @@ import type { PilhaDoInventario, PartidaLocal } from './personagem'
 import { aplicarXpDeProfissao, obterLimiteDeAusenciaEmSegundos, type IdDaProfissao } from './ocioso'
 import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from './armazenamento'
 import { registrarFabricacaoDaJornada } from './jornada'
+import { segundosPorAcaoComPrioridade, type PrioridadeDeOficio } from './prioridadesDeOficio'
+import { obterBonusXpDoMinigame } from './minigamesDeOficio'
 
 export interface IngredienteDaReceita {
   idDaDefinicao: string
@@ -29,6 +31,8 @@ export type ResultadoDaReceita =
   | {
       tipo: "equipamento-reforco"
       nome: string
+      /** Nível de destino explícito; receitas antigas sem essa propriedade continuam +1. */
+      nivelDeReforcoAlvo?: 1 | 2
     }
 
 export interface DefinicaoDeReceitaDeFabricacao {
@@ -36,6 +40,9 @@ export interface DefinicaoDeReceitaDeFabricacao {
   idDaProfissao: IdDaProfissao
   nome: string
   nivelExigidoDaProfissao: number
+  prestigioExigido?: number
+  /** Receita especial liberada após a primeira conclusão da dificuldade indicada. */
+  dificuldadeRequerida?: 'normal' | 'dificil' | 'impossivel'
   segundosPorAcao: number
   xpDeProfissaoPorAcao: number
   ingredientes: readonly IngredienteDaReceita[]
@@ -53,6 +60,10 @@ export interface ReceitaDeFabricacaoAtiva {
 
 export interface EstadoDeFabricacao {
   receitaAtiva: ReceitaDeFabricacaoAtiva | null
+  /** Prestígio I: segundo relógio independente; nos saves v14 é inicializado como null. */
+  receitaSecundaria?: ReceitaDeFabricacaoAtiva | null
+  prioridade?: PrioridadeDeOficio
+  receitaTerciaria?: ReceitaDeFabricacaoAtiva | null
 }
 
 export interface ResultadoDoProgressoDeFabricacao {
@@ -137,12 +148,16 @@ export function iniciarReceitaDeFabricacao(
   agora: string,
   idDaInstanciaDoEquipamentoAlvo: string | null = null,
 ): PartidaLocal {
-  if (partida.ocioso.atividadeAtiva) {
+  if (partida.ocioso.atividadeAtiva || partida.ocioso.atividadeSecundaria) {
     throw new Error('Interrompa a atividade de coleta antes de iniciar uma produção.')
   }
 
   const profissao = partida.profissoes[receita.idDaProfissao]
 
+  if (profissao.prestigio < (receita.prestigioExigido ?? 0)) throw new Error(`Esta receita exige Prestígio ${receita.prestigioExigido}.`)
+  if (receita.dificuldadeRequerida && !partida.masmorra.dificuldadesConcluidas?.includes(receita.dificuldadeRequerida)) {
+    throw new Error(`Esta receita exige concluir Dún Liath em ${receita.dificuldadeRequerida}.`)
+  }
   if (profissao.nivel < receita.nivelExigidoDaProfissao) {
     throw new Error(`${receita.nome} exige nível ${receita.nivelExigidoDaProfissao} de Profissão.`)
   }
@@ -164,8 +179,9 @@ export function iniciarReceitaDeFabricacao(
       throw new Error('Equipamento selecionado para reforço não foi encontrado.')
     }
 
-    if (alvo.nivelDeReforco !== 0) {
-      throw new Error("Na Versão 0.1, o Reforço Simples só pode elevar equipamento +0 para +1.")
+    const anterior = receita.saida.nivelDeReforcoAlvo === 2 ? 1 : 0
+    if (alvo.nivelDeReforco !== anterior) {
+      throw new Error(`Este reforço exige equipamento +${anterior}.`)
     }
   }
 
@@ -173,6 +189,9 @@ export function iniciarReceitaDeFabricacao(
     ...partida,
     atualizadoEm: agora,
     fabricacao: {
+      receitaSecundaria: null,
+      receitaTerciaria: null,
+      prioridade: 'equilibrado',
       receitaAtiva: {
         idDaDefinicaoDaReceita: receita.id,
         iniciadoEm: agora,
@@ -184,12 +203,140 @@ export function iniciarReceitaDeFabricacao(
   }
 }
 
+/** P1: velocidade secundária provisória; a quantidade e o XP por ciclo não mudam. */
+export const EFICIENCIA_PRODUCAO_SECUNDARIA_PRESTIGIO_I = 0.5
+
+export function ajustarReceitaParaSegundoEspaco(receita: DefinicaoDeReceitaDeFabricacao, prioridade?: PrioridadeDeOficio): DefinicaoDeReceitaDeFabricacao {
+  return { ...receita, segundosPorAcao: segundosPorAcaoComPrioridade(receita.segundosPorAcao, prioridade, 'secundaria') }
+}
+export function ajustarReceitaPrincipalPorPrioridade(receita: DefinicaoDeReceitaDeFabricacao, prioridade?: PrioridadeDeOficio): DefinicaoDeReceitaDeFabricacao {
+  return { ...receita, segundosPorAcao: segundosPorAcaoComPrioridade(receita.segundosPorAcao, prioridade, 'principal') }
+}
+export function configurarPrioridadeDaFabricacao(partida: PartidaLocal, receita: DefinicaoDeReceitaDeFabricacao, prioridade: PrioridadeDeOficio, agora: string): PartidaLocal {
+  if (partida.fabricacao.receitaAtiva?.idDaDefinicaoDaReceita !== receita.id || partida.profissoes[receita.idDaProfissao].prestigio < 2) {
+    throw new Error('Prioridade exige Prestígio II com produção principal ativa.')
+  }
+  return { ...partida, atualizadoEm: agora, fabricacao: { ...partida.fabricacao, prioridade } }
+}
+
+/**
+ * Abre a segunda receita do mesmo Ofício. Receber a definição principal
+ * evita adivinhar profissão a partir da sintaxe do ID da receita.
+ */
+export function iniciarReceitaSecundaria(
+  partida: PartidaLocal,
+  principal: DefinicaoDeReceitaDeFabricacao,
+  secundaria: DefinicaoDeReceitaDeFabricacao,
+  agora: string,
+): PartidaLocal {
+  const ativa = partida.fabricacao.receitaAtiva
+  if (!ativa || ativa.idDaDefinicaoDaReceita !== principal.id || partida.ocioso.atividadeAtiva || partida.ocioso.atividadeSecundaria) {
+    throw new Error('Inicie uma receita principal antes da produção secundária.')
+  }
+  if (principal.id === secundaria.id) throw new Error('Selecione outra receita para o segundo espaço.')
+  if (principal.idDaProfissao !== secundaria.idDaProfissao) throw new Error('A segunda receita deve pertencer ao mesmo Ofício.')
+  if (principal.saida.tipo === 'equipamento-reforco' || secundaria.saida.tipo === 'equipamento-reforco') {
+    throw new Error('Reforços de equipamentos não podem ser produzidos em paralelo.')
+  }
+  const progresso = partida.profissoes[secundaria.idDaProfissao]
+  if (progresso.prestigio < 1) throw new Error('Produção paralela exige Prestígio I desse Ofício.')
+  if (progresso.prestigio < (secundaria.prestigioExigido ?? 0)) throw new Error(`Esta receita exige Prestígio ${secundaria.prestigioExigido}.`)
+  if (progresso.nivel < secundaria.nivelExigidoDaProfissao) {
+    throw new Error(`${secundaria.nome} exige nível ${secundaria.nivelExigidoDaProfissao} de Profissão.`)
+  }
+  if (obterMaximoFabricavelCiclos(partida.personagem.inventario, secundaria.ingredientes) < 1) {
+    throw new Error('Materiais insuficientes para iniciar a produção secundária.')
+  }
+  return {
+    ...partida, atualizadoEm: agora,
+    fabricacao: { ...partida.fabricacao, receitaTerciaria: null, receitaSecundaria: {
+      idDaDefinicaoDaReceita: secundaria.id, iniciadoEm: agora,
+      processadoPorUltimoEm: agora, segundosRestantes: 0,
+      idDaInstanciaDoEquipamentoAlvo: null,
+    } },
+  }
+}
+
+export function iniciarReceitaTerciaria(partida: PartidaLocal, principal: DefinicaoDeReceitaDeFabricacao, secundaria: DefinicaoDeReceitaDeFabricacao, terceira: DefinicaoDeReceitaDeFabricacao, agora: string): PartidaLocal {
+  if (partida.fabricacao.receitaAtiva?.idDaDefinicaoDaReceita !== principal.id ||
+      partida.fabricacao.receitaSecundaria?.idDaDefinicaoDaReceita !== secundaria.id) throw new Error('Inicie duas receitas antes da terceira.')
+  if ([principal.id, secundaria.id].includes(terceira.id)) throw new Error('A terceira receita deve ser diferente.')
+  if (principal.idDaProfissao !== secundaria.idDaProfissao || principal.idDaProfissao !== terceira.idDaProfissao) throw new Error('As três receitas devem ser do mesmo Ofício.')
+  if ([principal, secundaria, terceira].some(r => r.saida.tipo === 'equipamento-reforco')) throw new Error('Reforços não são paralelizáveis.')
+  const prog = partida.profissoes[terceira.idDaProfissao]
+  if (prog.prestigio < 3) throw new Error('Terceira receita exige Prestígio III.')
+  if (prog.prestigio < (terceira.prestigioExigido ?? 0)) throw new Error(`Esta receita exige Prestígio ${terceira.prestigioExigido}.`)
+  if (prog.nivel < terceira.nivelExigidoDaProfissao) throw new Error(`Requer nível ${terceira.nivelExigidoDaProfissao}.`)
+  if (obterMaximoFabricavelCiclos(partida.personagem.inventario, terceira.ingredientes) < 1) throw new Error('Materiais insuficientes para terceira receita.')
+  return { ...partida, atualizadoEm: agora, fabricacao: { ...partida.fabricacao, receitaTerciaria: {
+    idDaDefinicaoDaReceita: terceira.id, iniciadoEm: agora, processadoPorUltimoEm: agora,
+    segundosRestantes: 0, idDaInstanciaDoEquipamentoAlvo: null,
+  } } }
+}
+export function interromperReceitaTerciaria(partida: PartidaLocal, agora: string): PartidaLocal {
+  return { ...partida, atualizadoEm: agora, fabricacao: { ...partida.fabricacao, receitaTerciaria: null } }
+}
+export function processarProgressoDaReceitaTerciaria(partida: PartidaLocal, receita: DefinicaoDeReceitaDeFabricacao, agora: string): ResultadoDoProgressoDeFabricacao {
+  const terceira = partida.fabricacao.receitaTerciaria
+  if (!terceira || terceira.idDaDefinicaoDaReceita !== receita.id) {
+    return { partida, acoesConcluidas: 0, itensProduzidos: 0, equipamentosProduzidos: 0, equipamentosReforcados: 0,
+      xpDeProfissaoConcedido: 0, xpGeralConcedido: 0, niveisDeProfissaoGanhos: 0, segundosProcessados: 0,
+      segundosLimitados: 0, interrompidoPorMateriais: false, interrompidoPorCapacidade: false }
+  }
+  if (receita.saida.tipo === 'equipamento-reforco') throw new Error('Reforço terciário inválido.')
+  const adaptada = { ...receita, segundosPorAcao: segundosPorAcaoComPrioridade(receita.segundosPorAcao, partida.fabricacao.prioridade, 'terciaria') }
+  const sim: PartidaLocal = { ...partida, fabricacao: { ...partida.fabricacao, receitaAtiva: terceira } }
+  const res = processarProgressoDeFabricacao(sim, adaptada, agora)
+  return { ...res, partida: { ...res.partida, fabricacao: {
+    ...partida.fabricacao, receitaAtiva: partida.fabricacao.receitaAtiva,
+    receitaTerciaria: res.partida.fabricacao.receitaAtiva,
+  } } }
+}
+/** Encerra só o segundo relógio após a aplicação registrar os ciclos pendentes. */
+export function interromperReceitaSecundaria(partida: PartidaLocal, agora: string): PartidaLocal {
+  return { ...partida, atualizadoEm: agora, fabricacao: { ...partida.fabricacao, receitaSecundaria: null, receitaTerciaria: null } }
+}
+
+/**
+ * Reutiliza a fabricação normal em um relógio temporário. A aplicação processa
+ * primeiro a principal e depois a secundária: estoque, capacidade e IDs são únicos.
+ */
+export function processarProgressoDaReceitaSecundaria(
+  partida: PartidaLocal,
+  receita: DefinicaoDeReceitaDeFabricacao,
+  agora: string,
+): ResultadoDoProgressoDeFabricacao {
+  const secundaria = partida.fabricacao.receitaSecundaria
+  if (!secundaria || secundaria.idDaDefinicaoDaReceita !== receita.id) {
+    return {
+      partida, acoesConcluidas: 0, itensProduzidos: 0, equipamentosProduzidos: 0,
+      equipamentosReforcados: 0, xpDeProfissaoConcedido: 0, xpGeralConcedido: 0,
+      niveisDeProfissaoGanhos: 0, segundosProcessados: 0, segundosLimitados: 0,
+      interrompidoPorMateriais: false, interrompidoPorCapacidade: false,
+    }
+  }
+  if (receita.saida.tipo === 'equipamento-reforco') throw new Error('Reforço secundário inválido.')
+  const simulada: PartidaLocal = { ...partida, fabricacao: { ...partida.fabricacao, receitaAtiva: secundaria } }
+  const resultado = processarProgressoDeFabricacao(simulada, ajustarReceitaParaSegundoEspaco(receita, partida.fabricacao.prioridade), agora)
+  return {
+    ...resultado,
+    partida: {
+      ...resultado.partida,
+      fabricacao: {
+        ...partida.fabricacao,
+        receitaAtiva: partida.fabricacao.receitaAtiva,
+        receitaSecundaria: resultado.partida.fabricacao.receitaAtiva,
+      },
+    },
+  }
+}
+
 /** Cancela a seleção da receita; não executa ciclos nem devolve ingredientes já consumidos. */
 export function interromperReceitaDeFabricacao(partida: PartidaLocal, agora: string): PartidaLocal {
   return {
     ...partida,
     atualizadoEm: agora,
-    fabricacao: { receitaAtiva: null },
+    fabricacao: { ...partida.fabricacao, receitaAtiva: null, receitaSecundaria: null, receitaTerciaria: null },
   }
 }
 
@@ -299,9 +446,11 @@ export function processarProgressoDeFabricacao(
     } else {
       const alvoId = ativo.idDaInstanciaDoEquipamentoAlvo
       if (!alvoId) throw new Error('Produção de reforço perdeu a referência do equipamento alvo.')
+      const anterior = receita.saida.nivelDeReforcoAlvo === 2 ? 1 : 0
+      const novoNivel = receita.saida.nivelDeReforcoAlvo === 2 ? 2 as const : 1 as const
       itensDeEquipamento = itensDeEquipamento.map((instancia) =>
-        instancia.idDaInstancia === alvoId && instancia.nivelDeReforco === 0
-          ? { ...instancia, nivelDeReforco: 1 as const }
+        instancia.idDaInstancia === alvoId && instancia.nivelDeReforco === anterior
+          ? { ...instancia, nivelDeReforco: novoNivel }
           : instancia,
       )
       equipamentosReforcados = 1
@@ -325,7 +474,8 @@ export function processarProgressoDeFabricacao(
   }
   if (interrompidoPorCapacidade || interrompidoPorMateriais) naoPodeRepetir = true
 
-  const profissaoXp = acoesConcluidas * receita.xpDeProfissaoPorAcao
+  const bonusInterativo = obterBonusXpDoMinigame(partida, receita.idDaProfissao, ativo.processadoPorUltimoEm, agora)
+  const profissaoXp = acoesConcluidas * (receita.xpDeProfissaoPorAcao + bonusInterativo)
   const profissaoResultado = aplicarXpDeProfissao(partida.profissoes[receita.idDaProfissao], profissaoXp)
   const geralXp = profissaoResultado.niveisGanhos * 5
   // O resto do tempo acompanha apenas uma receita que pode continuar; uma receita encerrada perde o saldo.
@@ -347,6 +497,7 @@ export function processarProgressoDeFabricacao(
       [receita.idDaProfissao]: profissaoResultado.progresso,
     },
     fabricacao: {
+      ...partida.fabricacao,
       receitaAtiva: naoPodeRepetir
         ? null
         : { ...ativo, processadoPorUltimoEm: agora, segundosRestantes },

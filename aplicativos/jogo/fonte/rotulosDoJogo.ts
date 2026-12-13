@@ -2,7 +2,8 @@
  * @file Rótulos e agrupamentos usados na apresentação de profissões e itens.
  * Os IDs continuam sendo as chaves do domínio; estes textos não definem receitas nem recompensas.
  */
-import type { IdDaProfissao } from "@greywake/dominio";
+import type { IdDaProfissao } from "@paralaxe/dominio";
+import { ATIVIDADES_DE_PRESTIGIO, RECEITAS_DE_PRESTIGIO } from "@paralaxe/conteudo";
 
 /** Nomes legíveis com acentuação para todas as profissões. */
 export const rotulosDasProfissoes: Record<IdDaProfissao, string> = {
@@ -31,12 +32,64 @@ export const producaoProfissoes: IdDaProfissao[] = [
 
 /** Tradução visual dos IDs de itens, incluindo recompensas de missões e masmorra. */
 export const rotulosDosItens: Record<string, string> = {
+  ...Object.fromEntries(ATIVIDADES_DE_PRESTIGIO.map(a => [a.idDaDefinicaoDoItemProduzido, a.nomeDoResultado])),
+  ...Object.fromEntries(RECEITAS_DE_PRESTIGIO.filter(r => r.saida.tipo === 'item').map(r => [r.saida.tipo === 'item' ? r.saida.idDaDefinicao : '', r.nome])),
   "material.cloch": "Cloch",
+  "material.stan": "Stán",
+  "material.beith": "Beith",
+  "material.breac": "Breac",
+  "material.seamair": "Seamair",
+
+  "material.luaidhe": "Luaidhe",
+  "material.airgead": "Airgead",
+  "material.coll": "Coll",
+  "material.fuinseog": "Fuinseog",
+  "material.trosc": "Trosc",
+  "material.bradan": "Bradán",
+  "material.aiteann": "Aiteann",
+  "material.raithneach": "Raithneach",
+  "material.lingote-luaidhe": "Lingote de Luaidhe",
+  "material.placa-fundicao-pesada": "Placa de Fundição Pesada",
+  "material.lingote-airgead": "Lingote de Airgead",
+  "material.cruach": "Cruach",
+  "material.or": "Ór",
+  "material.grianchloch": "Grianchloch",
+  "material.dair": "Dair",
+  "material.iur": "Iúr",
+  "material.tuinnin": "Tuinnín",
+  "material.doingean": "Doingean",
+  "material.saiste": "Sáiste",
+  "material.maros": "Marós",
+  "material.lingote-or": "Lingote de Ór",
+  "material.metais-nobres": "Metais Nobres",
+  "material.grianchloch-refinado": "Grianchloch Refinado",  "material.lingote-stan": "Lingote de Stán",
+  "material.copar": "Copar",
+  "material.iarann": "Iarann",
+  "material.fearn": "Fearn",
+  "material.saileach": "Saileach",
+  "material.sairdin": "Sairdín",
+  "material.ronnach": "Ronnach",
+  "material.caisearbhan": "Caisearbhán",
+  "material.fraoch": "Fraoch",
+  "material.lingote-copar": "Lingote de Copar",
+  "material.lingote-iarann": "Lingote de Iarann",
+  "material.cre-umha": "Cré-Umha",
   "material.giuis": "Giúis",
   "material.scadan": "Scadán",
   "material.neantog": "Neantóg",
   "material.tratada-cloch": "Cloch Tratada",
   "item.comida.assado-scadan": "Scadán Assado",
+
+  "item.comida.trosc-defumado": "Trosc Defumado",
+  "item.consumivel.extrato-aiteann": "Extrato de Aiteann",
+  "item.comida.bradan-raithneach": "Refeição de Bradán e Raithneach",
+  "item.comida.tuinnin-saiste": "Refeição de Tuinnín e Sáiste",
+  "item.comida.doingean-maros": "Banquete de Doingean e Marós",
+  "item.consumivel.elixir-maros": "Elixir de Marós",  "item.comida.breac-assado": "Breac Assado",
+  "item.comida.conserva-sairdin": "Sairdín em Conserva",
+  "item.consumivel.infusao-caisearbhan": "Infusão de Caisearbhán",
+  "item.comida.ensopado-ronnach-fraoch": "Ensopado de Ronnach e Fraoch",
+  "item.consumivel.infusao-seamair": "Infusão de Seamair",
   "item.consumivel.neantog-preparacao": "Preparado de Neantóg",
   "item.consumivel.campo-preparacao": "Preparado de Campo",
   "item.consumivel.carmesim-frasco": "Frasco Carmesim",
@@ -45,5 +98,8 @@ export const rotulosDosItens: Record<string, string> = {
   "item.equipamento.viajante-anel": "Anel do Viajante",
   "item.guarnicao-suprimento-registroDeDados": "Registro de Suprimentos",
   "item.tratado-fragmento": "Fragmento do Tratado",
-  "item.fairtheoir-fragmento": "Fragmento de Fairtheoir",
+
+  "item.dun-liath.sucata": "Sucata de Dún Liath",
+
+  "item.dun-liath.registro-arquivo": "Registro do Arquivo Selado",  "item.dun-liath.lacre-comandante": "Lacre do Comandante",  "item.fairtheoir-fragmento": "Fragmento de Fairtheoir",
 };

@@ -1,5 +1,6 @@
 # O invólucro Android é um projeto npm independente e não participa do workspace pnpm.
-# Os demais aplicativos e pacotes usam dependências workspace:*.
+# Os padrões selecionam os aplicativos e pacotes do monorepo que possuem package.json.
+# As dependências workspace:* são resolvidas localmente entre esses pacotes.
 packages:
   - aplicativos/*
   - '!aplicativos/greywake-android'

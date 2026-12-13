@@ -4,6 +4,7 @@
  * do chamador, sem acessar React, relógio global ou armazenamento do navegador.
  */
 import { criarEspacosPadraoDeConsumiveis, type EstadoDeCombate } from './combate'
+import { criarEstadoInicialDoGrupo, type EstadoDoGrupo } from './grupo'
 import { type EstadoDeFabricacao } from './fabricacao'
 import { type EstadoDeProgressoDaMasmorra } from './masmorra'
 import {
@@ -15,6 +16,9 @@ import {
 } from './equipamento'
 import { criarProgressoInicialDasProfissoes, type EstadoOcioso, type ProgressoDeProfissaoPorId } from './ocioso'
 import { criarJornadaInicial, type EstadoDaJornada } from './jornada'
+import { criarEstadoInicialDaVigilia, type EstadoDaVigilia } from './vigiliaDaCidade'
+import { criarLegadoInicial, type EstadoDoLegado } from './legadoDaCidade'
+import { criarEstadoInicialDosMinigames, type EstadoDosMinigamesDeOficio } from './minigamesDeOficio'
 
 /** Ordem comum à criação, distribuição de pontos e validação dos sete atributos. */
 export const CHAVES_DOS_ATRIBUTOS = [
@@ -44,6 +48,10 @@ export interface EstadoDePrestigioDoPersonagem {
   pontos: number
   idsDosNosDesbloqueados: string[]
 }
+
+/** Coleção e marcos concluídos são IDs estáveis; os nomes vêm dos catálogos de conteúdo. */
+export interface EstadoDoCodice { idsDescobertos: string[] }
+export interface EstadoDosDesafios { idsConcluidos: string[] }
 
 /** Cria o progresso permanente ainda sem níveis, pontos ou nós comprados. */
 export function criarPrestigioInicialDoPersonagem(): EstadoDePrestigioDoPersonagem {
@@ -137,12 +145,14 @@ export interface EstadoDoPersonagem {
 }
 
 /** Versão estrutural usada pelas migrações. Traduzir nomes internos não exige mudar o formato persistido. */
-export const VERSAO_DO_ESQUEMA_DA_PARTIDA = 10 as const
+export const VERSAO_DO_ESQUEMA_DA_PARTIDA = 18 as const
 
 /** Agregado salvo como uma unidade: personagem, trabalhos, combate, expedição e metas da jornada. */
 export interface PartidaLocal {
   idDaPartida: string
   modoDaPartida: "LOCAL"
+  /** Cópia de teste separada; ausente em partidas normais e saves anteriores. */
+  depuracao?: { idDaPartidaOriginal: string }
   versaoDoEsquemaDaPartida: typeof VERSAO_DO_ESQUEMA_DA_PARTIDA
   versaoDoConteudo: string
   criadoEm: string
@@ -152,9 +162,16 @@ export interface PartidaLocal {
   profissoes: ProgressoDeProfissaoPorId
   ocioso: EstadoOcioso
   fabricacao: EstadoDeFabricacao
+  /** Campo opcional para saves v16 existentes; inicializado na próxima gravação interativa. */
+  minigames?: EstadoDosMinigamesDeOficio
   combate: EstadoDeCombate
   masmorra: EstadoDeProgressoDaMasmorra
+  grupo: EstadoDoGrupo
   jornada: EstadoDaJornada
+  codice: EstadoDoCodice
+  desafios: EstadoDosDesafios
+  vigilia: EstadoDaVigilia // Arquivo histórico da versão 12; não atua no gameplay atual.
+  legado: EstadoDoLegado
 }
 
 export interface ParametrosDeCriacaoDaPartidaLocal {
@@ -283,9 +300,14 @@ export function criarPartidaLocal(entradaDeDados: ParametrosDeCriacaoDaPartidaLo
       prestigio: criarPrestigioInicialDoPersonagem(),
     },
     profissoes: criarProgressoInicialDasProfissoes(),
-    ocioso: { atividadeAtiva: null },
-    fabricacao: { receitaAtiva: null },
+    ocioso: { atividadeAtiva: null, atividadeSecundaria: null, atividadeTerciaria: null, prioridade: 'equilibrado' },
+    fabricacao: { receitaAtiva: null, receitaSecundaria: null, receitaTerciaria: null, prioridade: 'equilibrado' },
+    minigames: criarEstadoInicialDosMinigames(),
     jornada: criarJornadaInicial(),
+    codice: { idsDescobertos: [`classe.${entradaDeDados.classeDoPersonagem.id}`] },
+    desafios: { idsConcluidos: [] },
+    vigilia: criarEstadoInicialDaVigilia(),
+    legado: criarLegadoInicial(),
     combate: {
       preferencias: {
         estilo: "misto",
@@ -295,8 +317,11 @@ export function criarPartidaLocal(entradaDeDados: ParametrosDeCriacaoDaPartidaLo
       ultimaExpedicao: null,
       loboDerrotado: false,
     },
+    grupo: criarEstadoInicialDoGrupo(),
     masmorra: {
       expedicaoAtiva: null,
+      incursaoAutomaticaAtiva: null,
+      ultimaIncursaoAutomatica: null,
       dunLiathFacilConquistado: false,
       dunLiathProtetor: null,
       contratoConcluido: false,

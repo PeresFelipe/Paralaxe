@@ -1,5 +1,5 @@
 {
-  "name": "@greywake/interface",
+  "name": "@paralaxe/interface",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -7,6 +7,9 @@
     ".": "./fonte/indice.ts"
   },
   "types": "./fonte/indice.ts",
+  "dependencies": {
+    "@paralaxe/dominio": "workspace:*"
+  },
   "scripts": {
     "analisar": "oxlint fonte",
     "verificar:tipos": "tsc -p tsconfig.json --noEmit"

@@ -7,7 +7,9 @@ import type { CatalogoDeConteudoDeCombate, EntradaDoRegistroDeCombate, Resultado
 import { aplicarResultadoDeCombate, simularCombate } from './combate'
 import type { InstanciaDeEquipamento, RaridadeDoEquipamento } from './equipamento'
 import type { PartidaLocal } from './personagem'
+import type { PlanoDeIncursaoAutomatica, ResumoDaIncursaoAutomatica } from './incursaoAutomatica'
 import { verificarCapacidadeParaEquipamentoNoInventario, verificarCapacidadeParaPilhaNoInventario } from './armazenamento'
+import { adaptarInimigoParaDificuldade } from './perfisDeDunLiath'
 
 export type TipoDeSalaDaMasmorra =
   | "entrada"
@@ -16,6 +18,8 @@ export type TipoDeSalaDaMasmorra =
   | "evento"
   | "tesouro"
   | "recuperacao"
+  | "armadilha"
+  | "secreta"
   | "chefe"
 
 export interface DefinicaoDeSalaDaMasmorra {
@@ -24,12 +28,25 @@ export interface DefinicaoDeSalaDaMasmorra {
   tipo: TipoDeSalaDaMasmorra
   idDaDefinicaoDoInimigo?: string
   idsDasProximasSalas: readonly string[]
+  /** Texto que mostra apenas indícios ambientais da rota, sem revelar o tipo de recompensa. */
+  pistasDasSaidas?: Readonly<Record<string, string>>
+  /** Ambientação da sala persistida no grafo. */
+  descricao?: string
+  /** Dano percentual não letal, aplicável apenas ao tipo armadilha. */
+  fracaoDeDanoDaArmadilha?: number
+  /** Requisito somente para um desvio opcional; nunca bloqueia a rota ao Chefe. */
+  requisitoDeItemParaEntrar?: string
 }
+
+export const DIFICULDADES_DE_DUN_LIATH = ['facil', 'normal', 'dificil', 'impossivel'] as const
+export type DificuldadeDaMasmorra = (typeof DIFICULDADES_DE_DUN_LIATH)[number]
 
 export interface DefinicaoDeMasmorra {
   id: string
   nome: string
-  dificuldade: "facil"
+  dificuldade: DificuldadeDaMasmorra
+  /** Gerado antes de iniciar a expedição; a definição-base continua sendo o cânone da primeira visita. */
+  procedural?: boolean
   salas: readonly DefinicaoDeSalaDaMasmorra[]
   idDaSalaInicial: string
 }
@@ -49,8 +66,10 @@ export interface EquipamentoDaExpedicao {
 /** Estado retomável da viagem: semente, caminho escolhido, salas resolvidas, recursos e saque em risco. */
 export interface ExpedicaoNaMasmorra {
   idDaDefinicaoDaMasmorra: string
-  dificuldade: "facil"
+  dificuldade: DificuldadeDaMasmorra
   semente: number
+  /** Snapshot imutável do grafo gerado. Saves antigos usam o catálogo fixo sem esta propriedade. */
+  grafoGerado?: DefinicaoDeMasmorra | null
   idDaSalaAtual: string
   idsDasSalasVisitadas: string[]
   idsDasSalasResolvidas: string[]
@@ -69,7 +88,11 @@ export interface ExpedicaoNaMasmorra {
 
 export interface EstadoDeProgressoDaMasmorra {
   expedicaoAtiva: ExpedicaoNaMasmorra | null
+  incursaoAutomaticaAtiva?: PlanoDeIncursaoAutomatica | null
+  ultimaIncursaoAutomatica?: ResumoDaIncursaoAutomatica | null
   dunLiathFacilConquistado: boolean
+  /** Primeiras conclusões por dificuldade. Em saves anteriores, o Fácil é inferido da flag legada. */
+  dificuldadesConcluidas?: DificuldadeDaMasmorra[]
   dunLiathProtetor: "morto" | "poupado" | null
   contratoAceito: boolean
   contratoConcluido: boolean
@@ -292,6 +315,31 @@ export function aceitarContratoDeDunLiath(partida: PartidaLocal, agora: string):
   }
 }
 
+/** Retorna as dificuldades realmente acessíveis, incluindo saves antigos com Fácil concluído. */
+export function obterDificuldadesDesbloqueadasDaMasmorra(estado: EstadoDeProgressoDaMasmorra): DificuldadeDaMasmorra[] {
+  const concluidas = new Set(estado.dificuldadesConcluidas ?? [])
+  if (estado.dunLiathFacilConquistado) concluidas.add('facil')
+  const liberadas: DificuldadeDaMasmorra[] = ['facil']
+  if (concluidas.has('facil')) liberadas.push('normal')
+  if (concluidas.has('normal')) liberadas.push('dificil')
+  if (concluidas.has('dificil')) liberadas.push('impossivel')
+  return liberadas
+}
+
+/** Não altera o catálogo global: cada encontro recebe seu perfil escalado e as técnicas da dificuldade. */
+function catalogoEscaladoParaDificuldade(
+  catalogo: CatalogoDeConteudoDaMasmorra, dificuldade: DificuldadeDaMasmorra,
+): CatalogoDeConteudoDaMasmorra {
+  if (dificuldade === 'facil') return catalogo
+  return {
+    ...catalogo,
+    obterDefinicaoDeInimigo: (id) => {
+      const base = catalogo.obterDefinicaoDeInimigo(id)
+      return base ? adaptarInimigoParaDificuldade(base, dificuldade) : null
+    },
+  }
+}
+
 /** Inicializa a rota na entrada e herda uma decisão narrativa anterior, quando já existir. */
 export function criarExpedicaoNaMasmorra(
   partida: PartidaLocal,
@@ -304,6 +352,7 @@ export function criarExpedicaoNaMasmorra(
     idDaDefinicaoDaMasmorra: masmorra.id,
     dificuldade: masmorra.dificuldade,
     semente,
+    grafoGerado: masmorra.procedural ? masmorra : null,
     idDaSalaAtual: masmorra.idDaSalaInicial,
     idsDasSalasVisitadas: [masmorra.idDaSalaInicial],
     idsDasSalasResolvidas: [],
@@ -333,8 +382,13 @@ export function iniciarMasmorra(
     throw new Error("Interrompa a atividade Ocioso antes de iniciar uma Masmorra.")
   }
   if (partida.masmorra.expedicaoAtiva) throw new Error("Já existe uma Expedição na Masmorra ativa.")
+  if (partida.masmorra.incursaoAutomaticaAtiva) throw new Error("Encerre a Incursão Automática antes de iniciar a expedição manual.")
   if (!partida.masmorra.contratoAceito && !partida.masmorra.contratoConcluido) {
     throw new Error('Aceite primeiro o Contrato — Fortaleza Cinzenta.')
+  }
+  if (masmorra.id.startsWith('masmorra.dun-liath.') &&
+      !obterDificuldadesDesbloqueadasDaMasmorra(partida.masmorra).includes(masmorra.dificuldade)) {
+    throw new Error(`Conclua a dificuldade anterior antes de acessar ${masmorra.dificuldade}.`)
   }
 
   return {
@@ -358,13 +412,21 @@ export function escolherCaminhoNaMasmorra(
   const execucao = partida.masmorra.expedicaoAtiva
   if (!execucao) throw new Error("Nenhuma Expedição na Masmorra ativa.")
 
-  const sala = masmorra.salas.find((candidato) => candidato.id === execucao.idDaSalaAtual)
+  const mapaPersistido = execucao.grafoGerado ?? masmorra
+  const sala = mapaPersistido.salas.find((candidato) => candidato.id === execucao.idDaSalaAtual)
   if (!sala) throw new Error('Sala atual inválida.')
   if (!execucao.idsDasSalasResolvidas.includes(sala.id)) {
     throw new Error('Resolva a sala atual antes de avançar.')
   }
   if (!sala.idsDasProximasSalas.includes(proximoSalaId)) {
     throw new Error('Esse caminho não parte da sala atual.')
+  }
+  const destino = mapaPersistido.salas.find(candidato => candidato.id === proximoSalaId)
+  if (!destino) throw new Error('O corredor selecionado não pertence à estrutura desta expedição.')
+  if (destino.requisitoDeItemParaEntrar &&
+      !partida.personagem.inventario.some(item =>
+        item.idDaDefinicao === destino.requisitoDeItemParaEntrar && item.quantidade > 0)) {
+    throw new Error('A passagem permanece selada. É necessário o Lacre do Comandante.')
   }
   if (execucao.idsDasSalasVisitadas.includes(proximoSalaId)) {
     throw new Error("A rota da Masmorra é irreversível.")
@@ -407,11 +469,12 @@ function resolverCombateSala(
   // Derivar a semente da viagem e do avanço da rota mantém o encontro reproduzível ao recarregar.
   const encontroSemente = (execucao.semente + execucao.idsDasSalasVisitadas.length * 7919) >>> 0
   const ehFairtheoir = sala.id === "sala.fairtheoir"
+  const catalogoDoEncontro = catalogoEscaladoParaDificuldade(catalogo, execucao.dificuldade)
   const resultadoDeCombate = ehFairtheoir
-    ? simularFairtheoirEncontro(partida, catalogo, encontroSemente, execucao.recursos)
+    ? simularFairtheoirEncontro(partida, catalogoDoEncontro, encontroSemente, execucao.recursos)
     : simularCombate(
         partida,
-        catalogo,
+        catalogoDoEncontro,
         sala.idDaDefinicaoDoInimigo,
         encontroSemente,
         180,
@@ -508,7 +571,8 @@ export function resolverSalaDaMasmorra(
   const execucao = partida.masmorra.expedicaoAtiva
   if (!execucao) throw new Error("Nenhuma Expedição na Masmorra ativa.")
 
-  const sala = masmorra.salas.find((candidato) => candidato.id === execucao.idDaSalaAtual)
+  const mapaPersistido = execucao.grafoGerado ?? masmorra
+  const sala = mapaPersistido.salas.find((candidato) => candidato.id === execucao.idDaSalaAtual)
   if (!sala) throw new Error('Sala atual inválida.')
   if (execucao.idsDasSalasResolvidas.includes(sala.id)) throw new Error('Essa sala já foi resolvida.')
   if (sala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor) {
@@ -539,6 +603,26 @@ export function resolverSalaDaMasmorra(
 
     proximoPartida = combateResolucao.partida
     proximoExecucao = combateResolucao.execucao
+  }
+
+  // Armadilhas novas nunca eliminam o jogador instantaneamente: indícios foram mostrados
+  // na rota anterior e a consequência usa apenas recursos da expedição.
+  if (sala.tipo === "armadilha") {
+    const fracao = Math.min(0.20, Math.max(0, sala.fracaoDeDanoDaArmadilha ?? 0.08))
+    const dano = Math.min(Math.max(0, proximoExecucao.recursos.vida - 1),
+      Math.max(1, Math.ceil(proximoExecucao.recursos.vidaMaxima * fracao)))
+    proximoExecucao = { ...proximoExecucao,
+      recursos: { ...proximoExecucao.recursos, vida: proximoExecucao.recursos.vida - dano } }
+  }
+
+  // O Arquivo Selado oferece um registro histórico, sem gerar Relíquia automaticamente.
+  // Assim como qualquer saque de expedição, o documento é perdido na derrota.
+  if (sala.id === 'sala.procedural.arquivo-selado') {
+    proximoExecucao = { ...proximoExecucao,
+      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.registro-arquivo', 1) }
+  } else if (sala.tipo === "secreta") {
+    proximoExecucao = { ...proximoExecucao,
+      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 1) }
   }
 
   if (sala.id === "sala.tratado") {
@@ -666,17 +750,32 @@ export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string)
     inventario = adicionarInventarioPilha(inventario, pilha.idDaDefinicao, pilha.quantidade)
   }
 
+  const anteriores = new Set<DificuldadeDaMasmorra>(partida.masmorra.dificuldadesConcluidas ??
+    (partida.masmorra.dunLiathFacilConquistado ? ['facil'] : []))
+  const primeiraNestaDificuldade = execucao.concluido && !anteriores.has(execucao.dificuldade)
+  const receberLacre = primeiraNestaDificuldade && execucao.dificuldade === 'impossivel'
+  const receberEscudo = primeiraNestaDificuldade && execucao.dificuldade === 'dificil'
+  if (receberLacre) {
+    const previa: PartidaLocal = { ...partida, personagem: { ...partida.personagem, inventario } }
+    verificarCapacidadeParaPilhaNoInventario(previa, 'item.dun-liath.lacre-comandante', 1)
+    inventario = adicionarInventarioPilha(inventario, 'item.dun-liath.lacre-comandante', 1)
+  }
+  const equipamentosDaExtracao: EquipamentoDaExpedicao[] = receberEscudo
+    ? [...execucao.equipamentosDaExpedicao, {
+      idDaDefinicao: 'escudo.ultimo-vigia', raridade: 'comum', idsDosAfixos: ['afixo.defesa-2'],
+    }]
+    : execucao.equipamentosDaExpedicao
   // A prévia já contém as pilhas extraídas, pois elas também consomem espaços que os equipamentos disputam.
   const equipamentoPrevia: PartidaLocal = {
     ...partida,
     personagem: { ...partida.personagem, inventario },
   }
-  if (execucao.equipamentosDaExpedicao.length > 0) {
-    verificarCapacidadeParaEquipamentoNoInventario(equipamentoPrevia, execucao.equipamentosDaExpedicao.length)
+  if (equipamentosDaExtracao.length > 0) {
+    verificarCapacidadeParaEquipamentoNoInventario(equipamentoPrevia, equipamentosDaExtracao.length)
   }
-  const equipamento = materializarExpedicaoEquipamento(partida, execucao.equipamentosDaExpedicao)
+  const equipamento = materializarExpedicaoEquipamento(partida, equipamentosDaExtracao)
   // Flags permanentes separam a conclusão desta viagem das recompensas que só podem ser concedidas uma vez.
-  const primeiroConcluir = execucao.concluido && !partida.masmorra.dunLiathFacilConquistado
+  const primeiroConcluir = execucao.concluido && execucao.dificuldade === 'facil' && !partida.masmorra.dunLiathFacilConquistado
   const jaPossuiRegistroDeDados = inventario.some(
     (pilha) =>
       pilha.idDaDefinicao === "item.guarnicao-suprimento-registroDeDados" && pilha.quantidade > 0,
@@ -703,7 +802,11 @@ export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string)
     },
     masmorra: {
       expedicaoAtiva: null,
-      dunLiathFacilConquistado: partida.masmorra.dunLiathFacilConquistado || execucao.concluido,
+      dunLiathFacilConquistado: partida.masmorra.dunLiathFacilConquistado ||
+        (execucao.concluido && execucao.dificuldade === 'facil'),
+      dificuldadesConcluidas: primeiraNestaDificuldade
+        ? [...anteriores, execucao.dificuldade]
+        : [...anteriores],
       dunLiathProtetor: partida.masmorra.dunLiathProtetor ?? execucao.decisaoSobreOProtetor,
       contratoAceito: partida.masmorra.contratoAceito,
       contratoConcluido: partida.masmorra.contratoConcluido || contratoPodeConclusao,

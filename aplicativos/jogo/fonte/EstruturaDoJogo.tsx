@@ -1,60 +1,49 @@
+import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
+import type { PersistirAlteracaoDaPartida } from "./services/alteracoesDaPartida";
+import { catalogoDeCombate } from './services/combateDaEstrada';
 /**
  * @file Estrutura visual da partida e navegação entre Personagem, Atividades, Aventura e Cidade.
  * Recebe a partida persistida e callbacks de Aplicativo; suas abas e painéis são estado
  * transitório de apresentação. Consultar outra tela não inicia nem cancela um trabalho.
  */
-import { useMemo, useState } from "react";
 import {
-  CLASSES_DE_PERSONAGEM,
-  RECEITAS_INICIAIS_DE_FABRICACAO,
   ATIVIDADES_OCIOSAS_INICIAIS,
-  obterDefinicaoDeHabilidadeDeCombate,
-  obterDefinicaoDeConsumivelDeCombate,
-  obterDefinicaoDeInimigo,
-  obterDefinicaoDeEquipamento,
+  CLASSES_DE_PERSONAGEM,
   obterHistoriaDaJornada,
-  obterDialogoDeBrann,
-} from "@greywake/conteudo";
+  RECEITAS_INICIAIS_DE_FABRICACAO
+} from "@paralaxe/conteudo";
 import {
   derivarEstatisticasDeCombateDoJogador,
-  obterValorPrincipalDoEquipamento,
   type DistribuicaoDeAtributos,
-  type PartidaLocal,
   type IdDaProfissao,
-} from "@greywake/dominio";
-import BancadaDeCombate from "./BancadaDeCombate";
-import BancadaDaMasmorra from "./BancadaDaMasmorra";
-import BancadaDoMercado from "./BancadaDoMercado";
-import PainelDeAtributos from "./PainelDeAtributos";
-import PainelDoBanco from "./PainelDoBanco";
-import IndicadorDeProgressoOcioso from "./IndicadorDeProgressoOcioso";
-import TelaDeAtividades from "./TelaDeAtividades";
-import PainelDePrestigio from "./PainelDePrestigio";
-import PainelRapido from "./PainelRapido";
-import CreditosDosRecursos from "./CreditosDosRecursos";
-import IconeDoJogo from "./IconeDoJogo";
-import GradeDoInventario from "./GradeDoInventario";
-import MetaDaJornada, { ResumoDaMetaDaJornada } from "./MetaDaJornada";
-import { obterIconeDoEquipamento, iconeDoPainelPorId, iconeDeProfissaoPorId } from "./iconesDosRecursos";
+  type PartidaLocal,
+  type PrioridadeDeOficio
+} from "@paralaxe/dominio";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
+import { MODOS_DE_LARGURA, proximoModoDeLargura, rotuloDoModoDeLargura, type ModoDeLargura } from "./features/navegacao/modosDeLargura";
+import { usePreferenciaDeTela } from "./hooks/usePreferenciaDeTela";
+
+import { IconeDoJogo } from "./components/jogo";
+import CreditosDosRecursos from "./components/jogo/CreditosDosRecursos";
+import { Button, Card } from "./components/ui";
+import { MenuDeOpcoes, type OpcaoDeMenu } from "./components/ui/MenuDeOpcoes/MenuDeOpcoes";
+import { SeloDeNavegacao } from "./components/ui/SeloDeNavegacao/SeloDeNavegacao";
+import {
+  type AcoesDoLegado
+} from './features/cidade/LegadoDaCidade';
+import GradeDoInventario from "./features/inventario/GradeDoInventario";
+import MetaDaJornada, { ResumoDaMetaDaJornada } from "./features/jornada/MetaDaJornada";
+import PainelRapido from "./features/navegacao/PainelRapido";
+import type { TemaDaInterface } from "./hooks/useTemaDaInterface";
+import { iconeDeAtalhoPorId, iconeDeProfissaoPorId, iconeDoPainelPorId } from "./iconesDosRecursos";
 import { rotulosDasProfissoes } from "./rotulosDoJogo";
 
-type DestinoPrincipal = "personagem" | "atividades" | "aventura" | "cidade";
-type AbaDoPersonagem =
-  | "visaoGeral"
-  | "atributos"
-  | "equipamento"
-  | "tecnicas"
-  | "inventario"
-  | "prestigio";
-type TelaDeAventura = "visaoGeral" | "servico" | "masmorra";
-type TelaDaCidade =
-  | "visaoGeral"
-  | "taverna"
-  | "mercado"
-  | "ferreiro"
-  | "banco"
-  | "relicario";
-type PainelRapidoAtivo = "jornada" | "inventario" | null;
+import type { AbaDoPersonagem, DestinoPrincipal, PainelRapidoAtivo, TelaDaCidade, TelaDeAventura } from "./features/navegacao/tiposDeNavegacao";
+const TelaDoPersonagem = lazy(() => import("./features/personagem/TelaDoPersonagem"));
+const ComponenteDaTelaDeAventura = lazy(() => import("./features/aventura/TelaDeAventura"));
+const ComponenteDaTelaDaCidade = lazy(() => import("./features/cidade/TelaDaCidade"));
+const TelaDeAtividades = lazy(() => import("./features/atividades/TelaDeAtividades"));
 
 /** Contrato entre a coordenação da partida e suas telas. Alterações são enviadas pelos callbacks, não ao IndexedDB. */
 type PropriedadesDeEstruturaDoJogo = {
@@ -66,15 +55,33 @@ type PropriedadesDeEstruturaDoJogo = {
   riscoAtivo: boolean;
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlternarPartida: () => void;
-  aoPersistir: (partida: PartidaLocal, mensagem?: string) => void | Promise<void>;
+  aoSairDoAcesso?: () => Promise<void>;
+  aoAbrirDebug: () => Promise<void>;
+  debugPendente: boolean;
+  temaDaInterface: TemaDaInterface;
+  aoAlternarTema: () => void;
+  aoPersistir: PersistirAlteracaoDaPartida;
+  aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
+  aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
   prepararRisco: () => Promise<PartidaLocal>;
   aoIniciarAtividade: (idDaDefinicaoDaAtividade: string) => Promise<void>;
+  aoIniciarAtividadeSecundaria: (id: string) => Promise<void>;
+  aoPararAtividadeSecundaria: () => Promise<void>;
+  aoIniciarAtividadeTerciaria: (id: string) => Promise<void>;
+  aoPararAtividadeTerciaria: () => Promise<void>;
+  aoAlterarPrioridade: (prioridade: PrioridadeDeOficio) => Promise<void>;
+  aoResponderMinigame: (oficio: IdDaProfissao, resposta: number) => Promise<void>;
+  aoIniciarReceitaSecundaria: (id: string) => Promise<void>;
+  aoPararReceitaSecundaria: () => Promise<void>;
+  aoIniciarReceitaTerciaria: (id: string) => Promise<void>;
+  aoPararReceitaTerciaria: () => Promise<void>;
   aoIniciarReceita: (
     idDaDefinicaoDaReceita: string,
     idDaInstanciaDoEquipamentoAlvo?: string | null,
   ) => Promise<void>;
   aoEscolherMetaDaJornada: (idDaReceita: string | null) => Promise<void>;
   aoPararTrabalho: () => Promise<void>;
+  aoPrestigiarProfissao: (idDaProfissao: IdDaProfissao) => Promise<void>;
   aoEquipar: (idDaInstancia: string) => Promise<void>;
   aoDistribuirAtributos: (distribuicao: DistribuicaoDeAtributos) => Promise<void>;
   aoRealizarPrestigioDoPersonagem: () => Promise<void>;
@@ -86,13 +93,6 @@ type PropriedadesDeEstruturaDoJogo = {
   ) => Promise<void>;
   aoDepositarEquipamentoNoBanco: (idDaInstancia: string) => Promise<void>;
   aoRetirarEquipamentoDoBanco: (idDaInstancia: string) => Promise<void>;
-};
-
-const combateCatalogo = {
-  obterDefinicaoDeEquipamento,
-  obterDefinicaoDeHabilidade: obterDefinicaoDeHabilidadeDeCombate,
-  obterDefinicaoDeInimigo,
-  obterDefinicaoDeConsumivel: obterDefinicaoDeConsumivelDeCombate,
 };
 
 /** Resume a coleta ou receita efetivamente selecionada na partida, independentemente da tela em consulta. */
@@ -136,12 +136,30 @@ export default function EstruturaDoJogo({
   riscoAtivo,
   aoAlterarEstadoDeRisco,
   aoAlternarPartida,
+  aoSairDoAcesso,
+  aoAbrirDebug,
+  debugPendente,
+  temaDaInterface,
+  aoAlternarTema,
   aoPersistir,
+  aoConcluirProjeto,
+  aoComprarOfertaDoMercado,
   prepararRisco,
   aoIniciarAtividade,
+  aoIniciarAtividadeSecundaria,
+  aoPararAtividadeSecundaria,
+  aoIniciarAtividadeTerciaria,
+  aoPararAtividadeTerciaria,
   aoIniciarReceita,
+  aoIniciarReceitaSecundaria,
+  aoPararReceitaSecundaria,
+  aoIniciarReceitaTerciaria,
+  aoPararReceitaTerciaria,
+  aoAlterarPrioridade,
+  aoResponderMinigame,
   aoEscolherMetaDaJornada,
   aoPararTrabalho,
+  aoPrestigiarProfissao,
   aoEquipar,
   aoDistribuirAtributos,
   aoRealizarPrestigioDoPersonagem,
@@ -151,39 +169,67 @@ export default function EstruturaDoJogo({
   aoDepositarEquipamentoNoBanco,
   aoRetirarEquipamentoDoBanco,
 }: PropriedadesDeEstruturaDoJogo) {
-  // Uma expedição persistida reabre diretamente em Aventura; as demais partidas começam na visão do personagem.
-  const [destino, definirDestino] = useState<DestinoPrincipal>(
-    partida.masmorra.expedicaoAtiva ? "aventura" : "personagem",
+  // Preferências de interface não modificam o save; risco persistido sempre prevalece.
+  const restaurarTela = !partida.masmorra.expedicaoAtiva && !partida.masmorra.incursaoAutomaticaAtiva;
+  const chaveDaTela = partida.idDaPartida;
+  const [destino, definirDestino] = usePreferenciaDeTela<DestinoPrincipal>(
+    `${chaveDaTela}.destino`, restaurarTela ? "personagem" : "aventura", ["personagem", "atividades", "aventura", "cidade"], restaurarTela,
   );
-  const [personagemAba, definirPersonagemAba] = useState<AbaDoPersonagem>("visaoGeral");
-  const [profissaoSelecionada, definirSelecionadoProfissao] = useState<IdDaProfissao>("mineracao");
-  const [aventuraTelaDoJogo, definirAventuraTelaDoJogo] = useState<TelaDeAventura>(
-    partida.masmorra.expedicaoAtiva ? "masmorra" : "visaoGeral",
+  const [personagemAba, definirPersonagemAba] = usePreferenciaDeTela<AbaDoPersonagem>(
+    `${chaveDaTela}.personagem`, "visaoGeral", ["visaoGeral", "atributos", "equipamento", "tecnicas", "inventario", "prestigio"],
   );
-  const [cidadeTelaDoJogo, definirCidadeTelaDoJogo] = useState<TelaDaCidade>("visaoGeral");
+  const [profissaoSelecionada, definirSelecionadoProfissao] = usePreferenciaDeTela<IdDaProfissao>(
+    `${chaveDaTela}.oficio`, ativoTrabalho(partida)?.idDaProfissao ?? "mineracao", ["mineracao", "lenhador", "pesca", "herbologia", "metalurgia", "forja", "culinaria"],
+  );
+  const [aventuraTelaDoJogo, definirAventuraTelaDoJogo] = usePreferenciaDeTela<TelaDeAventura>(
+    `${chaveDaTela}.aventura`, restaurarTela ? "visaoGeral" : "masmorra", ["visaoGeral", "servico", "masmorra", "desafios", "grupo"], restaurarTela,
+  );
+  const [cidadeTelaDoJogo, definirCidadeTelaDoJogo] = usePreferenciaDeTela<TelaDaCidade>(
+    `${chaveDaTela}.cidade`, "visaoGeral", ["visaoGeral", "taverna", "mercado", "ferreiro", "banco", "relicario", "codice", "reconstrucao"],
+  );
+  const [larguraDeLeitura, definirLarguraDeLeitura] = usePreferenciaDeTela<ModoDeLargura>(
+    "largura-de-leitura", "normal", MODOS_DE_LARGURA,
+  );
   const [rapidoPainel, definirRapidoPainel] = useState<PainelRapidoAtivo>(null);
   const [preparacaoAtivo, definirPreparacaoAtivo] = useState(false);
 
   const estatisticas = useMemo(
-    () => derivarEstatisticasDeCombateDoJogador(partida, combateCatalogo),
+    () => derivarEstatisticasDeCombateDoJogador(partida, catalogoDeCombate),
     [partida],
   );
   const nomeDaClasse = CLASSES_DE_PERSONAGEM.find(
     (item) => item.id === partida.personagem.idDaClasse,
   )?.nome;
   const trabalho = ativoTrabalho(partida);
+  const numeroDeTrabalhosAtivos = [
+    partida.ocioso.atividadeAtiva,
+    partida.ocioso.atividadeSecundaria,
+    partida.ocioso.atividadeTerciaria,
+    partida.fabricacao.receitaAtiva,
+    partida.fabricacao.receitaSecundaria,
+    partida.fabricacao.receitaTerciaria,
+  ].filter(Boolean).length;
   const jornada = obterHistoriaDaJornada(partida);
-  const masmorraAtivo = Boolean(partida.masmorra.expedicaoAtiva);
+  const masmorraAtivo = Boolean(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva);
   // O risco temporário do combate e a expedição persistida bloqueiam a navegação e pausam a barra de trabalho.
   const focadoRisco = riscoAtivo || masmorraAtivo;
+  const conteudoRef = useRef<HTMLElement>(null);
+  const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
+  const ultimaTela = useRef(telaAtual);
+
+  useEffect(() => {
+    const mudou = ultimaTela.current !== telaAtual;
+    ultimaTela.current = telaAtual;
+    // Voltar ou abrir uma bancada pode desmontar o controle que tinha o foco.
+    if (mudou && document.activeElement === document.body) conteudoRef.current?.focus();
+  }, [telaAtual]);
 
   /** Muda o destino principal em contexto seguro e fecha consultas rápidas para evitar painéis fora de contexto. */
   function ir(proximo: DestinoPrincipal) {
     if (focadoRisco) return;
     definirDestino(proximo);
     definirRapidoPainel(null);
-    if (proximo === "aventura") definirAventuraTelaDoJogo("visaoGeral");
-    if (proximo === "cidade") definirCidadeTelaDoJogo("visaoGeral");
+
   }
 
   /** Direciona para uma bancada específica de Aventura e fecha a consulta rápida que originou a navegação. */
@@ -223,8 +269,58 @@ export default function EstruturaDoJogo({
 
   const principalClasse = `game-shell ${focadoRisco ? "jogo-estrutura--risco" : ""} ${preparacaoAtivo && !focadoRisco ? "jogo-estrutura--preparacao" : ""}`;
 
+  // Única configuração do menu: novas opções são acrescentadas nesta lista, sem alterar o componente.
+  const opcoesDoMenu: readonly OpcaoDeMenu[] = [
+    {
+      id: "alternar-tema",
+      grupo: "Aparência",
+      titulo: temaDaInterface === "escuro" ? "Ativar tema claro" : "Ativar tema escuro",
+      descricao: `Tema atual: ${temaDaInterface}. Preferência salva neste navegador.`,
+      icone: <IconeDoJogo icone="aparencia" tamanho={21} />,
+      acao: aoAlternarTema,
+    },
+    {
+      id: "largura-leitura",
+      grupo: "Aparência",
+      titulo: `Largura de leitura: ${rotuloDoModoDeLargura[larguraDeLeitura]}`,
+      descricao: "Alternar entre foco, confortável e ampla em telas maiores. Não modifica o personagem.",
+      icone: <IconeDoJogo icone="largura" tamanho={21} />,
+      acao: () => definirLarguraDeLeitura(atual => proximoModoDeLargura(atual)),
+    },
+    {
+      id: "debug-maximo",
+      grupo: "Testes",
+      titulo: debugPendente ? "Preparando debug…" : partida.depuracao ? "Repor tudo no máximo" : "Debug: tudo no máximo",
+      descricao: focadoRisco
+        ? "Disponível ao retornar a um lugar seguro."
+        : partida.depuracao
+          ? "Restaura progressão e estoques desta partida de teste."
+          : "Abre uma cópia de teste com tudo liberado. Seu personagem atual é preservado.",
+      icone: <IconeDoJogo icone="opcoes" tamanho={21} />,
+      desabilitada: focadoRisco || debugPendente,
+      acao: () => { void aoAbrirDebug(); },
+    },
+    {
+      id: "personagens",
+      grupo: "Partida",
+      titulo: "Escolher personagem",
+      descricao: focadoRisco
+        ? "Indisponível durante combate ou expedição."
+        : "Voltar aos personagens salvos sem apagar o progresso.",
+      icone: <IconeDoJogo icone="elmo-barbuta" tamanho={21} />,
+      desabilitada: focadoRisco || debugPendente,
+      acao: aoAlternarPartida,
+    },
+    ...(aoSairDoAcesso ? [{
+      id: "sair-acesso", grupo: "Acesso", titulo: "Sair do acesso local",
+      descricao: "Voltar à entrada. Seus personagens permanecem salvos.",
+      desabilitada: focadoRisco || debugPendente,
+      acao: () => { void aoSairDoAcesso(); },
+    }] : []),
+  ];
+
   return (
-    <div className={principalClasse} data-destination={destino}>
+    <div className={principalClasse} data-destination={destino} data-largura={larguraDeLeitura}>
       <a className="pular-ligacao" href="#jogo-conteudo">
         Ir para o jogo
       </a>
@@ -240,48 +336,41 @@ export default function EstruturaDoJogo({
             </span>
           </div>
         </div>
-        <div
-          className="global-recursos"
-          aria-label="Estado global do personagem"
-        >
-          <div>
-            <span className="recurso-simbolo vida-simbolo">
-              <IconeDoJogo icone={iconeDoPainelPorId.vidaMaxima} tamanho={19} />
-            </span>
-            <small>Vida máx.</small>
-            <strong>{estatisticas.vidaMaxima}</strong>
-          </div>
-          <div>
-            <span className="recurso-simbolo mana-simbolo">
-              <IconeDoJogo icone={iconeDoPainelPorId.manaMaxima} tamanho={19} />
-            </span>
-            <small>Mana máx.</small>
-            <strong>{estatisticas.manaMaxima}</strong>
-          </div>
-          <div>
-            <span className="recurso-simbolo folego-simbolo">
-              <IconeDoJogo icone={iconeDoPainelPorId.folegoMaximo} tamanho={19} />
-            </span>
-            <small>Fôlego máx.</small>
-            <strong>{estatisticas.folegoMaximo}</strong>
-          </div>
-          <div>
-            <span className="recurso-simbolo moeda-simbolo">
-              <IconeDoJogo icone={iconeDoPainelPorId.ouro} tamanho={19} />
-            </span>
-            <small>Moeda</small>
-            <strong>{partida.personagem.ouro}</strong>
-          </div>
-          <button
-            className="icone-botao"
-            type="button"
-            onClick={aoAlternarPartida}
-            disabled={focadoRisco}
-            aria-label="Trocar personagem"
-            title="Trocar personagem"
+        <div className="global-recursos-grupo">
+          <dl
+            className="global-recursos"
+            aria-label="Estado global do personagem"
           >
-            ⋯
-          </button>
+            <div>
+              <dt className="recurso-simbolo vida-simbolo" aria-hidden="true">
+                <IconeDoJogo icone={iconeDoPainelPorId.vidaMaxima} tamanho={19} />
+              </dt>
+              <dt>Vida <span className="recurso-qualificador">máx.</span></dt>
+              <dd>{estatisticas.vidaMaxima}</dd>
+            </div>
+            <div>
+              <dt className="recurso-simbolo mana-simbolo" aria-hidden="true">
+                <IconeDoJogo icone={iconeDoPainelPorId.manaMaxima} tamanho={19} />
+              </dt>
+              <dt>Mana <span className="recurso-qualificador">máx.</span></dt>
+              <dd>{estatisticas.manaMaxima}</dd>
+            </div>
+            <div>
+              <dt className="recurso-simbolo folego-simbolo" aria-hidden="true">
+                <IconeDoJogo icone={iconeDoPainelPorId.folegoMaximo} tamanho={19} />
+              </dt>
+              <dt>Fôlego <span className="recurso-qualificador">máx.</span></dt>
+              <dd>{estatisticas.folegoMaximo}</dd>
+            </div>
+            <div>
+              <dt className="recurso-simbolo moeda-simbolo" aria-hidden="true">
+                <IconeDoJogo icone={iconeDoPainelPorId.ouro} tamanho={19} />
+              </dt>
+              <dt>Moeda</dt>
+              <dd>{partida.personagem.ouro}</dd>
+            </div>
+          </dl>
+          <MenuDeOpcoes itens={opcoesDoMenu} iconeDoGatilho={<IconeDoJogo icone="opcoes" tamanho={20} />} />
         </div>
       </header>
 
@@ -290,7 +379,7 @@ export default function EstruturaDoJogo({
           <span className="marca-simbolo" aria-hidden="true">
             <IconeDoJogo icone="espada-longa" tamanho={48} />
           </span>
-          <strong>GREYWAKE</strong>
+          <strong>PARALAXE</strong>
           <small>CRÔNICAS DA CIDADE LIVRE</small>
           <span className="marca-ornamento" aria-hidden="true" />
         </div>
@@ -303,20 +392,23 @@ export default function EstruturaDoJogo({
               ["cidade", "Cidade", "livro-abrir", "Abrigo e comércio"],
             ] as const
           ).map(([id, rotulo, icone, detalhe]) => (
-            <button
+            <Button
+              variant="navigation"
+              icon={<IconeDoJogo icone={icone} tamanho={32} />}
               key={id}
-              type="button"
-              className={destino === id ? "ativo" : ""}
               disabled={focadoRisco}
               aria-current={destino === id ? "page" : undefined}
+              aria-label={id === "atividades" && numeroDeTrabalhosAtivos > 0
+                ? `Atividades, ${numeroDeTrabalhosAtivos} trabalho(s) em andamento`
+                : rotulo}
               onClick={() => ir(id)}
             >
-              <IconeDoJogo icone={icone} tamanho={32} />
               <span>
                 {rotulo}
+                {id === "atividades" ? <SeloDeNavegacao quantidade={numeroDeTrabalhosAtivos} /> : null}
                 <small>{detalhe}</small>
               </span>
-            </button>
+            </Button>
           ))}
         </nav>
         <div
@@ -346,14 +438,17 @@ export default function EstruturaDoJogo({
           <span>ESTADO DE RISCO</span>
           <strong>
             {masmorraAtivo
-              ? "Dún Liath · Ocioso pausado"
+              ? (partida.masmorra.incursaoAutomaticaAtiva ? "Incursão Automática · Ocioso pausado" : "Dún Liath · Ocioso pausado")
               : "Combate · Ocioso pausado"}
           </strong>
+          <p>A navegação está bloqueada durante o risco. Use as ações deste encontro para concluir ou retornar quando permitido.</p>
         </div>
       ) : null}
 
       <div className="jogo-disposicao">
-        <main className="jogo-conteudo" id="jogo-conteudo" tabIndex={-1}>
+        <main ref={conteudoRef} className="jogo-conteudo" id="jogo-conteudo" tabIndex={-1}>
+          <LimiteDeErroDaTela key={destino}>
+          <Suspense fallback={<p role="status">Carregando tela…</p>}>
           {!focadoRisco ? (
             <ResumoDaMetaDaJornada
               partida={partida}
@@ -362,6 +457,30 @@ export default function EstruturaDoJogo({
           ) : null}
 
           {/* As telas recebem intenções de alteração; a coordenação superior mantém a ordem das gravações. */}
+          {destino === "personagem" && personagemAba === "visaoGeral" && !focadoRisco ? (
+            <section className="sessao-resumo" aria-label="Resumo da sessão">
+              <Card appearance="framed">
+                <p className="secao-chamada">Agora</p>
+                <h2>{trabalho ? "Seu trabalho continua" : "Escolha seu próximo trabalho"}</h2>
+                <IndicadorDeProgressoOcioso partida={partida} compacto />
+                <p className="atenuado">{trabalho ? "Consultar outras telas seguras mantém a atividade em execução." : "Mineração, Lenhador, Pesca e Herbologia são caminhos iniciais. Você escolhe por onde começar."}</p>
+                <Button variant="primary" onClick={() => abrirProfissao(trabalho?.idDaProfissao ?? profissaoSelecionada)}>
+                  {trabalho ? "Acompanhar trabalho" : "Escolher um ofício"}
+                </Button>
+              </Card>
+              <Card appearance="soft">
+                <p className="secao-chamada">Minha Jornada</p>
+                <h2>{jornada.titulo}</h2>
+                <p className="atenuado">{jornada.corpo}</p>
+                <div className="botao-linhaDeDados">
+                  <Button variant="secondary" onClick={partida.combate.loboDerrotado && !partida.masmorra.contratoAceito ? abrirTaverna : () => abrirAventura(partida.masmorra.contratoAceito ? "masmorra" : "servico")}>
+                    {partida.combate.loboDerrotado && !partida.masmorra.contratoAceito ? "Conversar na Taverna" : "Consultar preparação"}
+                  </Button>
+                  <Button variant="ghost" aria-haspopup="dialog" onClick={() => definirRapidoPainel("jornada")}>Ver meta de fabricação</Button>
+                </div>
+              </Card>
+            </section>
+          ) : null}
           {destino === "personagem" ? (
             <TelaDoPersonagem
               partida={partida}
@@ -382,8 +501,19 @@ export default function EstruturaDoJogo({
               profissaoSelecionada={profissaoSelecionada}
               aoSelecionarProfissao={definirSelecionadoProfissao}
               aoIniciarAtividade={aoIniciarAtividade}
+              aoIniciarAtividadeSecundaria={aoIniciarAtividadeSecundaria}
+              aoPararAtividadeSecundaria={aoPararAtividadeSecundaria}
+              aoIniciarAtividadeTerciaria={aoIniciarAtividadeTerciaria}
+              aoPararAtividadeTerciaria={aoPararAtividadeTerciaria}
               aoIniciarReceita={aoIniciarReceita}
+              aoIniciarReceitaSecundaria={aoIniciarReceitaSecundaria}
+              aoPararReceitaSecundaria={aoPararReceitaSecundaria}
+              aoIniciarReceitaTerciaria={aoIniciarReceitaTerciaria}
+              aoPararReceitaTerciaria={aoPararReceitaTerciaria}
+              aoAlterarPrioridade={aoAlterarPrioridade}
+              aoResponderMinigame={aoResponderMinigame}
               aoPararTrabalho={aoPararTrabalho}
+              aoPrestigiarProfissao={aoPrestigiarProfissao}
               aoTrilhaReceita={async (idDaReceita) => {
                 if (partida.jornada.meta?.idDaDefinicaoDaReceita !== idDaReceita)
                   await aoEscolherMetaDaJornada(idDaReceita);
@@ -410,7 +540,8 @@ export default function EstruturaDoJogo({
               telaDoJogo={cidadeTelaDoJogo}
               aoTelaDoJogo={definirCidadeTelaDoJogo}
               aoAbrirAventura={() => abrirAventura("masmorra")}
-              aoPersistir={aoPersistir}
+              aoConcluirProjeto={aoConcluirProjeto}
+              aoComprarOfertaDoMercado={aoComprarOfertaDoMercado}
               aoDepositarPilhaNoBanco={aoDepositarPilhaNoBanco}
               aoRetirarPilhaDoBanco={aoRetirarPilhaDoBanco}
               aoDepositarEquipamentoNoBanco={aoDepositarEquipamentoNoBanco}
@@ -420,6 +551,8 @@ export default function EstruturaDoJogo({
           <div className="movel-creditos">
             <CreditosDosRecursos />
           </div>
+          </Suspense>
+          </LimiteDeErroDaTela>
         </main>
         {/* Resumo para telas amplas; a disposição compacta oferece os mesmos acessos em outros pontos da estrutura. */}
         <aside className="jogo-companheiro" aria-label="Resumo da jornada">
@@ -431,25 +564,25 @@ export default function EstruturaDoJogo({
             <p className="secao-chamada">{jornada.rotulo}</p>
             <h3>{jornada.titulo}</h3>
             <p className="companheiro-texto">{jornada.corpo}</p>
-            <button
-              className="discreto-botao completo-largura"
-              type="button"
+            <Button
+              variant="secondary"
+              fullWidth
               disabled={focadoRisco}
               onClick={() => definirRapidoPainel("jornada")}
             >
               Consultar jornada
-            </button>
+            </Button>
           </section>
           <section className="companheiro-secao">
             <GradeDoInventario partida={partida} compacto />
-            <button
-              className="discreto-botao completo-largura"
-              type="button"
+            <Button
+              variant="secondary"
+              fullWidth
               disabled={focadoRisco}
               onClick={abrirCompletoInventario}
             >
               Abrir bolsa
-            </button>
+            </Button>
           </section>
           <CreditosDosRecursos />
         </aside>
@@ -457,9 +590,10 @@ export default function EstruturaDoJogo({
 
       {/* O trabalho continua visível ao navegar; clicar no resumo retorna à profissão realmente em execução. */}
       <footer className="continuidade-barra">
-        <button
+        <Button
+          variant="activity"
+          icon={<IconeDoJogo icone={trabalho ? iconeDeProfissaoPorId[trabalho.idDaProfissao] : "picareta"} tamanho={32} />}
           disabled={focadoRisco}
-          className="atual-trabalho"
           type="button"
           onClick={() => {
             definirDestino("atividades");
@@ -467,93 +601,84 @@ export default function EstruturaDoJogo({
             if (trabalho) definirSelecionadoProfissao(trabalho.idDaProfissao);
           }}
         >
-          <span aria-hidden="true">
-            <IconeDoJogo
-              icone={trabalho ? iconeDeProfissaoPorId[trabalho.idDaProfissao] : "picareta"}
-              tamanho={32}
-            />
-          </span>
           <IndicadorDeProgressoOcioso partida={partida} compacto pausado={focadoRisco} />
-        </button>
+        </Button>
         <div className="continuidade-acoes">
-          <button
-            type="button"
+          <Button
+            variant="hud"
+            icon={<IconeDoJogo icone={iconeDeAtalhoPorId.inventario} tamanho={24} />}
             disabled={focadoRisco}
             aria-haspopup="dialog"
             onClick={() => definirRapidoPainel("inventario")}
           >
-            <IconeDoJogo icone="armadura-sobreposta" tamanho={24} />
-            <span>Inventário</span>
-          </button>
-          <button
-            type="button"
+            Inventário
+          </Button>
+          <Button
+            variant="hud"
+            icon={<IconeDoJogo icone="livro-abrir" tamanho={24} />}
             disabled={focadoRisco}
             aria-haspopup="dialog"
             onClick={() => definirRapidoPainel("jornada")}
           >
-            <IconeDoJogo icone="livro-abrir" tamanho={24} />
-            <span>Jornada</span>
-          </button>
+            Jornada
+          </Button>
         </div>
       </footer>
 
       {mensagem ? (
         <div
           className={`jogo-aviso ${tipoDaMensagem === "conquista" ? "jogo-aviso--conquista" : ""}`}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
         >
-          {tipoDaMensagem === "conquista" ? (
-            <IconeDoJogo icone="ferreiro" tamanho={32} />
-          ) : null}
-          <p role="status">{mensagem}</p>
-          <button
-            type="button"
+          <span className="jogo-aviso-icone" aria-hidden="true">
+            <IconeDoJogo
+              icone={tipoDaMensagem === "conquista" ? "ferreiro" : /atividad|automátic/i.test(mensagem) ? "picareta" : "livro-abrir"}
+              tamanho={24}
+            />
+          </span>
+          <div className="jogo-aviso-conteudo">
+            <span className="jogo-aviso-rotulo">
+              {tipoDaMensagem === "conquista" ? "Conquista" : /atividad|automátic/i.test(mensagem) ? "Atividade" : "Registro da jornada"}
+            </span>
+            <p className="jogo-aviso-mensagem">{mensagem}</p>
+          </div>
+          <Button
+            className="jogo-aviso-fechar"
+            variant="icon"
             onClick={aoDispensarMensagem}
             aria-label="Dispensar mensagem"
           >
             ×
-          </button>
+          </Button>
         </div>
       ) : null}
 
       {/* Consultas rápidas são diálogos de contexto seguro e não criam outra cópia da partida. */}
       {rapidoPainel === "inventario" && !focadoRisco ? (
         <PainelRapido
-          rotulo="Inventário rápido"
+          rotulo="Inventário"
+          icone={<IconeDoJogo icone={iconeDeAtalhoPorId.inventario} tamanho={32} />}
           aoFechar={() => definirRapidoPainel(null)}
         >
-          <button
-            className="folha-fechar"
-            type="button"
-            onClick={() => definirRapidoPainel(null)}
-            aria-label="Fechar"
-          >
-            ×
-          </button>
-          <p className="secao-chamada">Consulta rápida</p>
-          <h2 className="destaque-titulo">Inventário</h2>
           <GradeDoInventario partida={partida} compacto aoEquipar={aoEquipar} />
-          <button
-            className="discreto-botao completo-largura"
-            type="button"
+          <Button
+            variant="secondary"
+            fullWidth
             onClick={abrirCompletoInventario}
           >
             Abrir Inventário completo
-          </button>
+          </Button>
         </PainelRapido>
       ) : null}
 
       {rapidoPainel === "jornada" && !focadoRisco ? (
-        <PainelRapido rotulo="Jornada" aoFechar={() => definirRapidoPainel(null)}>
-          <button
-            className="folha-fechar"
-            type="button"
-            onClick={() => definirRapidoPainel(null)}
-            aria-label="Fechar"
-          >
-            ×
-          </button>
-          <p className="secao-chamada">Continuidade</p>
-          <h2 className="destaque-titulo">Jornada</h2>
+        <PainelRapido
+          rotulo="Jornada"
+          icone={<IconeDoJogo icone="livro-abrir" tamanho={26} />}
+          aoFechar={() => definirRapidoPainel(null)}
+        >
           <MetaDaJornada
             partida={partida}
             aoEscolherMeta={aoEscolherMetaDaJornada}
@@ -564,582 +689,27 @@ export default function EstruturaDoJogo({
             <span>AGORA</span>
             <strong>{trabalho?.titulo ?? "Sem atividade automática"}</strong>
           </div>
-          <div className="jornada-secao">
-            <span>{jornada.rotulo}</span>
-            <strong>{jornada.titulo}</strong>
-            <p>{jornada.corpo}</p>
-          </div>
           {partida.combate.loboDerrotado || partida.masmorra.contratoConcluido ? (
-            <button
-              className="discreto-botao completo-largura"
-              type="button"
+            <Button
+              variant="secondary"
+              fullWidth
               onClick={abrirTaverna}
             >
               Conversar com Brann
-            </button>
+            </Button>
           ) : null}
-          <button
-            className="discreto-botao completo-largura"
-            type="button"
+          <Button
+            variant="secondary"
+            fullWidth
             onClick={() =>
-              abrirAventura(partida.masmorra.expedicaoAtiva ? "masmorra" : "visaoGeral")
+              abrirAventura((partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "masmorra" : "visaoGeral")
             }
           >
             Ver em Aventura
-          </button>
+          </Button>
         </PainelRapido>
       ) : null}
     </div>
   );
 }
 
-/** Distribui abas de atributos, equipamentos, técnicas, inventário e prestígio usando os mesmos dados da partida. */
-function TelaDoPersonagem({
-  partida,
-  aba,
-  aoAba,
-  aoEquipar,
-  aoIniciarReceita,
-  aoDistribuirAtributos,
-  aoRealizarPrestigioDoPersonagem,
-  aoDesbloquearNoDePrestigio,
-}: {
-  partida: PartidaLocal;
-  aba: AbaDoPersonagem;
-  aoAba: (aba: AbaDoPersonagem) => void;
-  aoEquipar: (idDaInstancia: string) => Promise<void>;
-  aoIniciarReceita: (
-    idDaDefinicaoDaReceita: string,
-    idDaInstanciaDoEquipamentoAlvo?: string | null,
-  ) => Promise<void>;
-  aoDistribuirAtributos: (distribuicao: DistribuicaoDeAtributos) => Promise<void>;
-  aoRealizarPrestigioDoPersonagem: () => Promise<void>;
-  aoDesbloquearNoDePrestigio: (noId: string) => Promise<void>;
-}) {
-  const reforcoReceita = RECEITAS_INICIAIS_DE_FABRICACAO.find(
-    (receita) => receita.saida.tipo === "equipamento-reforco",
-  );
-
-  return (
-    <section className="funcionalidade-telaDoJogo">
-      <div className="telaDoJogo-tituloDaSecao">
-        <div>
-          <p className="secao-chamada">Personagem</p>
-          <h1 className="destaque-titulo">{partida.personagem.nome}</h1>
-          <p className="atenuado">Toda jornada deixa suas marcas.</p>
-        </div>
-      </div>
-      <div className="subnavegacao" aria-label="Personagem">
-        {(
-          [
-            ["visaoGeral", "Visão Geral"],
-            ["atributos", "Atributos"],
-            ["equipamento", "Equipamento"],
-            ["tecnicas", "Técnicas"],
-            ["inventario", "Inventário"],
-            ["prestigio", "Prestígio"],
-          ] as const
-        ).map(([id, rotulo]) => (
-          <button
-            key={id}
-            type="button"
-            className={aba === id ? "ativo" : ""}
-            aria-pressed={aba === id}
-            onClick={() => aoAba(id)}
-          >
-            {rotulo}
-          </button>
-        ))}
-      </div>
-
-      {aba === "visaoGeral" ? (
-        <div className="personagem-disposicao">
-          <div className="personagem-efigie">
-            <div className="retrato-marcador" aria-hidden="true" />
-            <p className="efigie-rotulo">EQUIPAMENTO EM USO</p>
-            <div className="equipado-suporte">
-              {partida.personagem.itensDeEquipamento
-                .filter((item) =>
-                  Object.values(partida.personagem.equipamento).includes(
-                    item.idDaInstancia,
-                  ),
-                )
-                .map((item) => (
-                  <button
-                    type="button"
-                    className="equipado-espaco"
-                    key={item.idDaInstancia}
-                    title={obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome}
-                    aria-label={`Ver ${obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? "equipamento"}`}
-                    onClick={() => aoAba("equipamento")}
-                  >
-                    <IconeDoJogo
-                      icone={obterIconeDoEquipamento(item.idDaDefinicao)}
-                      tamanho={32}
-                    />
-                  </button>
-                ))}
-            </div>
-          </div>
-          <div className="visaoGeral-pilha">
-            <article className="painel">
-              <p className="secao-chamada">Seu legado</p>
-              <h2>
-                {partida.personagem.nome} · Nível {partida.personagem.nivel}
-              </h2>
-              <div className="informacoes-gradeVisual">
-                <div>
-                  <span>XP geral</span>
-                  <strong>{partida.personagem.xp}</strong>
-                </div>
-                <div>
-                  <span>Pontos disponíveis</span>
-                  <strong>{partida.personagem.pontosDeAtributoDisponiveis}</strong>
-                </div>
-                <div>
-                  <span>Equipamentos</span>
-                  <strong>{partida.personagem.itensDeEquipamento.length}</strong>
-                </div>
-                <div>
-                  <span>Técnicas conhecidas</span>
-                  <strong>{partida.personagem.idsDasHabilidadesConhecidas.length}</strong>
-                </div>
-              </div>
-            </article>
-            <article className="painel">
-              <p className="secao-chamada">Domínio dos ofícios</p>
-              <div className="profissao-resumo-gradeVisual">
-                {Object.entries(partida.profissoes).map(([idDaProfissao, progresso]) => (
-                  <div key={idDaProfissao}>
-                    <span className="profissao-resumo-rotulo">
-                      <IconeDoJogo
-                        icone={iconeDeProfissaoPorId[idDaProfissao as IdDaProfissao]}
-                        tamanho={22}
-                      />
-                      <span>{rotulosDasProfissoes[idDaProfissao as IdDaProfissao]}</span>
-                    </span>
-                    <strong>Nv. {progresso.nivel}</strong>
-                  </div>
-                ))}
-              </div>
-            </article>
-          </div>
-        </div>
-      ) : null}
-
-      {aba === "atributos" ? (
-        <PainelDeAtributos
-          partida={partida}
-          aoDistribuirAtributos={aoDistribuirAtributos}
-        />
-      ) : null}
-
-      {aba === "equipamento" ? (
-        <div className="equipamento-gradeVisual-emExecucao">
-          {partida.personagem.itensDeEquipamento.map((instancia) => {
-            const definicao = obterDefinicaoDeEquipamento(instancia.idDaDefinicao);
-            if (!definicao) return null;
-            const equipado = Object.values(partida.personagem.equipamento).includes(
-              instancia.idDaInstancia,
-            );
-            const principal = obterValorPrincipalDoEquipamento(
-              definicao,
-              instancia.nivelDeReforco,
-            );
-            return (
-              <article
-                className={`item-cartao ${equipado ? "selecionado-cartao" : ""}`}
-                key={instancia.idDaInstancia}
-              >
-                <div className="item-miniatura" aria-hidden="true">
-                  <IconeDoJogo
-                    icone={obterIconeDoEquipamento(instancia.idDaDefinicao)}
-                    tamanho={64}
-                  />
-                </div>
-                <div className="item-cartaoCorpo">
-                  <p className="secao-chamada">{definicao.espaco}</p>
-                  <h3>
-                    {definicao.nome} +{instancia.nivelDeReforco}
-                  </h3>
-                  <p className="atenuado">
-                    {principal !== null
-                      ? `${definicao.estatisticaPrincipal?.tipo === "ataque" ? "Poder" : "Defesa"} ${principal}`
-                      : "Sem valor primário"}
-                  </p>
-                  <div className="botao-linhaDeDados">
-                    <button
-                      className="discreto-botao"
-                      type="button"
-                      disabled={equipado}
-                      onClick={() => void aoEquipar(instancia.idDaInstancia)}
-                    >
-                      {equipado ? "Equipado" : "Equipar"}
-                    </button>
-                    {reforcoReceita &&
-                    instancia.nivelDeReforco === 0 &&
-                    definicao.estatisticaPrincipal ? (
-                      <button
-                        className="discreto-botao"
-                        type="button"
-                        onClick={() =>
-                          void aoIniciarReceita(
-                            reforcoReceita.id,
-                            instancia.idDaInstancia,
-                          )
-                        }
-                      >
-                        Reforçar +1
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      ) : null}
-
-      {aba === "tecnicas" ? (
-        <article className="painel dense-painel">
-          <div className="painel-tituloDaSecao">
-            <div>
-              <p className="secao-chamada">Estilo</p>
-              <h2>{partida.combate.preferencias.estilo}</h2>
-            </div>
-            <span className="situacao-selo">ordem = prioridade real</span>
-          </div>
-          <div className="tecnica-listar">
-            {partida.personagem.espacosDeHabilidadesAtivas.map((habilidadeId, indice) => {
-              const habilidade = habilidadeId
-                ? obterDefinicaoDeHabilidadeDeCombate(habilidadeId)
-                : null;
-              return (
-                <div
-                  className="tecnica-linhaDeDados"
-                  key={`${habilidadeId ?? "vazio"}-${indice}`}
-                >
-                  <span className="prioridade-indice">{indice + 1}</span>
-                  <div>
-                    <strong>{habilidade?.nome ?? "Espaço vazio"}</strong>
-                    <small>
-                      {habilidade
-                        ? `CD ${habilidade.segundosDeRecarga}s${habilidade.custoDeRecurso !== undefined ? ` · custo ${habilidade.custoDeRecurso} ${habilidade.recurso ?? ""}` : ""}`
-                        : "Nenhuma Técnica equipada"}
-                    </small>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </article>
-      ) : null}
-
-      {aba === "inventario" ? (
-        <article className="painel inventario-painel">
-          <GradeDoInventario partida={partida} aoEquipar={aoEquipar} />
-        </article>
-      ) : null}
-
-      {aba === "prestigio" ? (
-        <PainelDePrestigio
-          partida={partida}
-          aoRealizarPrestigio={aoRealizarPrestigioDoPersonagem}
-          aoDesbloquearNo={aoDesbloquearNoDePrestigio}
-        />
-      ) : null}
-    </section>
-  );
-}
-
-/** Alterna a visão geral e as bancadas de serviço ou masmorra; cada bancada controla sua preparação e resolução. */
-function ComponenteDaTelaDeAventura({
-  partida,
-  telaDoJogo,
-  aoTelaDoJogo,
-  prepararRisco,
-  aoPersistir,
-  aoAlterarEstadoDeRisco,
-  aoAlterarEstadoDePreparacao,
-}: {
-  partida: PartidaLocal;
-  telaDoJogo: TelaDeAventura;
-  aoTelaDoJogo: (telaDoJogo: TelaDeAventura) => void;
-  prepararRisco: () => Promise<PartidaLocal>;
-  aoPersistir: (partida: PartidaLocal, mensagem?: string) => void | Promise<void>;
-  aoAlterarEstadoDeRisco: (ativo: boolean) => void;
-  aoAlterarEstadoDePreparacao: (ativo: boolean) => void;
-}) {
-  if (telaDoJogo === "servico") {
-    return (
-      <BancadaDeCombate
-        partida={partida}
-        prepararRisco={prepararRisco}
-        aoAlterarPartida={aoPersistir}
-        aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
-        aoRetorno={() => aoTelaDoJogo("visaoGeral")}
-      />
-    );
-  }
-  if (telaDoJogo === "masmorra") {
-    return (
-      <BancadaDaMasmorra
-        partida={partida}
-        prepararRisco={prepararRisco}
-        aoAlterarPartida={aoPersistir}
-        aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
-        aoAlterarEstadoDePreparacao={aoAlterarEstadoDePreparacao}
-        aoRetorno={() => aoTelaDoJogo("visaoGeral")}
-      />
-    );
-  }
-
-  return (
-    <section className="funcionalidade-telaDoJogo">
-      <div className="telaDoJogo-tituloDaSecao">
-        <div>
-          <p className="secao-chamada">Aventura</p>
-          <h1 className="destaque-titulo">Além da segurança</h1>
-          <p className="atenuado">
-            Serviços são encontros menores; Masmorras são expedições prolongadas
-            com risco acumulado.
-          </p>
-        </div>
-      </div>
-      <div className="aventura-visaoGeral-disposicao secao-espacamento">
-        <div className="contexto-arte contexto-arte--aventura" aria-hidden="true">
-          <span>ARTE 16:9 · AVENTURA</span>
-        </div>
-        <div className="aventura-gradeVisual">
-          <article className="aventura-cartao painel">
-            <p className="secao-chamada">Serviço</p>
-            <h2>Estrada Baixa</h2>
-            <p className="atenuado">
-              Presença hostil confirmada. Encontro de curta duração.
-            </p>
-            <div className="informacao-linhaDeDados">
-              <span>Estado</span>
-              <strong>
-                {partida.combate.loboDerrotado
-                  ? "Concluído anteriormente"
-                  : "Disponível"}
-              </strong>
-            </div>
-            <button
-              className="discreto-botao"
-              type="button"
-              onClick={() => aoTelaDoJogo("servico")}
-            >
-              Preparar serviço
-            </button>
-          </article>
-          <article className="aventura-cartao painel risco-painel">
-            <p className="secao-chamada">Masmorra</p>
-            <h2>Dún Liath</h2>
-            <p className="atenuado">
-              Fortaleza Cinzenta · expedição prolongada · Bolsa de Expedição.
-            </p>
-            <div className="informacao-linhaDeDados">
-              <span>Contrato</span>
-              <strong>
-                {partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido
-                  ? "Conhecido"
-                  : "Ainda não aceito"}
-              </strong>
-            </div>
-            <button
-              className="principal-botao compacto"
-              type="button"
-              onClick={() => aoTelaDoJogo("masmorra")}
-            >
-              {partida.masmorra.expedicaoAtiva ? "Retomar expedição" : "Ver Dún Liath"}
-            </button>
-          </article>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Encaminha os serviços implementados e apresenta o contexto dos locais ainda sem mecânica funcional. */
-function ComponenteDaTelaDaCidade({
-  partida,
-  telaDoJogo,
-  aoTelaDoJogo,
-  aoAbrirAventura,
-  aoPersistir,
-  aoDepositarPilhaNoBanco,
-  aoRetirarPilhaDoBanco,
-  aoDepositarEquipamentoNoBanco,
-  aoRetirarEquipamentoDoBanco,
-}: {
-  partida: PartidaLocal;
-  telaDoJogo: TelaDaCidade;
-  aoTelaDoJogo: (telaDoJogo: TelaDaCidade) => void;
-  aoAbrirAventura: () => void;
-  aoPersistir: (partida: PartidaLocal, mensagem?: string) => void | Promise<void>;
-  aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
-  aoRetirarPilhaDoBanco: (
-    idDaDefinicao: string,
-    quantidade: number,
-  ) => Promise<void>;
-  aoDepositarEquipamentoNoBanco: (idDaInstancia: string) => Promise<void>;
-  aoRetirarEquipamentoDoBanco: (idDaInstancia: string) => Promise<void>;
-}) {
-  if (telaDoJogo === "mercado")
-    return <BancadaDoMercado partida={partida} aoAlterarPartida={aoPersistir} />;
-  if (telaDoJogo === "banco") {
-    return (
-      <PainelDoBanco
-        partida={partida}
-        aoDepositarPilha={aoDepositarPilhaNoBanco}
-        aoRetirarPilha={aoRetirarPilhaDoBanco}
-        aoDepositarEquipamento={aoDepositarEquipamentoNoBanco}
-        aoRetirarEquipamento={aoRetirarEquipamentoDoBanco}
-        aoVoltar={() => aoTelaDoJogo("visaoGeral")}
-      />
-    );
-  }
-
-  if (telaDoJogo === "taverna") {
-    const dialogo = obterDialogoDeBrann(partida);
-    return (
-      <section className="funcionalidade-telaDoJogo">
-        <div className="telaDoJogo-tituloDaSecao">
-          <div>
-            <p className="secao-chamada">Cidade · Taverna</p>
-            <h1 className="destaque-titulo">Taverna</h1>
-            <p className="atenuado">Conversas e contratos.</p>
-          </div>
-          <button
-            className="discreto-botao"
-            type="button"
-            onClick={() => aoTelaDoJogo("visaoGeral")}
-          >
-            Voltar à Cidade
-          </button>
-        </div>
-        <div className="cidade-contexto-disposicao">
-          <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-            <span>ARTE 16:9 · TAVERNA</span>
-          </div>
-          <article className="painel pnj-cartao">
-            <div
-              className="retrato-marcador retrato-marcador--pnj"
-              aria-hidden="true"
-            >
-              <span>PNJ 4:5</span>
-            </div>
-            <div>
-              <p className="secao-chamada">
-                Brann
-                {partida.masmorra.contratoConcluido ? " · Contrato concluído" : ""}
-              </p>
-              <h2>{dialogo.titulo}</h2>
-              <p className="atenuado">{dialogo.corpo}</p>
-              {dialogo.lembranca ? (
-                <blockquote className="brann-lembranca">
-                  {dialogo.lembranca}
-                </blockquote>
-              ) : null}
-              {dialogo.acao ? (
-                <button
-                  className="principal-botao compacto"
-                  type="button"
-                  onClick={aoAbrirAventura}
-                >
-                  {dialogo.acao}
-                </button>
-              ) : null}
-            </div>
-          </article>
-        </div>
-      </section>
-    );
-  }
-
-  // Ferreiro e Relicário possuem apresentação contextual, mas não executam novos serviços nesta versão.
-  if (telaDoJogo !== "visaoGeral") {
-    const texto: Record<
-      Exclude<TelaDaCidade, "visaoGeral" | "taverna" | "mercado" | "banco">,
-      { titulo: string; corpo: string }
-    > = {
-      ferreiro: {
-        titulo: "Ferreiro",
-        corpo: "Serviços de PNJ pertencem à Cidade. A Profissão Forja continua em Atividades. Nenhum novo serviço do Ferreiro está implementado nesta configuração.",
-      },
-      relicario: {
-        titulo: "Relicário",
-        corpo: "Relíquias descobertas serão apresentadas aqui. O sistema funcional de Relicário ainda não está implementado nesta configuração.",
-      },
-    };
-    const atual = texto[telaDoJogo];
-    return (
-      <section className="funcionalidade-telaDoJogo">
-        <div className="telaDoJogo-tituloDaSecao">
-          <div>
-            <p className="secao-chamada">Cidade</p>
-            <h1 className="destaque-titulo">{atual.titulo}</h1>
-            <p className="atenuado">{atual.corpo}</p>
-          </div>
-          <button
-            className="discreto-botao"
-            type="button"
-            onClick={() => aoTelaDoJogo("visaoGeral")}
-          >
-            Voltar à Cidade
-          </button>
-        </div>
-        <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-          <span>ARTE 16:9 · {atual.titulo.toUpperCase()}</span>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="funcionalidade-telaDoJogo">
-      <div className="telaDoJogo-tituloDaSecao">
-        <div>
-          <p className="secao-chamada">Cidade</p>
-          <h1 className="destaque-titulo">Cidade Livre</h1>
-          <p className="atenuado">
-            Trégua, necessidade e comércio sustentam este território neutro.
-          </p>
-        </div>
-      </div>
-      <div className="cidade-visaoGeral-disposicao secao-espacamento">
-        <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-          <span>ARTE 16:9 · CIDADE LIVRE</span>
-        </div>
-        <div className="cidade-localDoJogo-gradeVisual">
-          <button type="button" onClick={() => aoTelaDoJogo("taverna")}>
-            <IconeDoJogo icone="livro-abrir" tamanho={32} />
-            <strong>Taverna</strong>
-            <span>Contratos e conversas</span>
-          </button>
-          <button type="button" onClick={() => aoTelaDoJogo("mercado")}>
-            <IconeDoJogo icone="coroa-moeda" tamanho={32} />
-            <strong>Mercado</strong>
-            <span>Compra e venda</span>
-          </button>
-          <button type="button" onClick={() => aoTelaDoJogo("ferreiro")}>
-            <IconeDoJogo icone="ferreiro" tamanho={32} />
-            <strong>Ferreiro</strong>
-            <span>Serviços de equipamento</span>
-          </button>
-          <button type="button" onClick={() => aoTelaDoJogo("banco")}>
-            <IconeDoJogo icone="chave" tamanho={32} />
-            <strong>Banco</strong>
-            <span>Armazenamento seguro</span>
-          </button>
-          <button type="button" onClick={() => aoTelaDoJogo("relicario")}>
-            <IconeDoJogo icone="pedraRunica" tamanho={32} />
-            <strong>Relicário</strong>
-            <span>Relíquias e memória</span>
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
