@@ -615,7 +615,7 @@ export default function EstruturaDoJogo({
             <IndicadorDeProgressoOcioso
               partida={partida}
               espaco={trabalhoDestacado?.espaco ?? "principal"}
-              tipo={trabalhoDestacado?.tipo}
+              {...(trabalhoDestacado ? { tipo: trabalhoDestacado.tipo } : {})}
               compacto
               pausado={focadoRisco}
             />
