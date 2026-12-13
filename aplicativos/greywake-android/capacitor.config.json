@@ -1,0 +1,9 @@
+{
+  "appId": "com.peresfelipe.greywake",
+  "appName": "Greywake",
+  "webDir": "../jogo/dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  }
+}
