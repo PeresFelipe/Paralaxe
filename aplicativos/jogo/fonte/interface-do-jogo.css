@@ -406,10 +406,10 @@ body {
 
   .global-recursos .recurso-qualificador {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
+    inline-size: var(--ui-space-pixel);
+    block-size: var(--ui-space-pixel);
     padding: 0;
-    margin: -1px;
+    margin: var(--ui-medida-px-menos-1);
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;

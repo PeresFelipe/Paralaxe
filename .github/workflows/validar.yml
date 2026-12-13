@@ -16,11 +16,23 @@ jobs:
     steps:
       - name: Obter código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Configurar Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Verificar idioma das alterações e mensagens de commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: node ferramentas/verificarIdioma.mjs
+
+      - name: Testar o verificador de idioma
+        run: node --test ferramentas/verificarIdioma.test.mjs
 
       # Usa a versão do pnpm indicada em packageManager no package.json da raiz.
       - name: Ativar Corepack

@@ -54,7 +54,7 @@ No menu de opções, junto ao tema, use **Debug: tudo no máximo** para abrir um
 | `pacotes/interface/fonte` | Contratos compartilhados de interface |
 | `documentacao` | GDD, experiência do usuário, pesquisas e validação |
 
-Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/conteudo`, `@paralaxe/persistencia` e `@paralaxe/interface`.
+Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/conteudo`, `@paralaxe/persistencia` e `@paralaxe/interface`. As fronteiras e dependências permitidas estão em `ARCHITECTURE.md`; as regras de idioma e commits são verificadas em propostas de alteração.
 
 ## Documentação
 
