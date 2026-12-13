@@ -2,5 +2,5 @@
 # Dependências workspace:* são resolvidas entre estes pacotes, sem publicação externa.
 packages:
   - aplicativos/*
-  - '!aplicativos/greywake-android'
+  - '!aplicativos/paralaxe-android'
   - pacotes/*
