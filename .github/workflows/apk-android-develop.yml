@@ -41,10 +41,7 @@ jobs:
       - name: Instalar dependências do monorepo
         run: pnpm install --no-frozen-lockfile
 
-      - name: Validar projeto
-        run: pnpm verificar
-
-      - name: Compilar jogo web
+      - name: Verificar tipos e compilar jogo web
         run: pnpm compilar
 
       - name: Instalar dependências Android
