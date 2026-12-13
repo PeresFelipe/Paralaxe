@@ -1,0 +1,380 @@
+/*
+ * Ajustes dedicados ao pacote Android: prioridade para toque, leitura e rolagem
+ * em telas pequenas. Mantém o conteúdo e as regras do jogo sem alterações.
+ */
+
+html {
+  min-width: 0;
+  scrollbar-gutter: auto;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-x: none;
+}
+
+body,
+#raiz {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+:where(button, a, input, select, textarea, summary, [role="button"]) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+.jogo-conteudo,
+.subnavegacao,
+.lateral-folha .corpo,
+.combate-telaDoJogo .combatLog {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+@media (max-width: 720px) {
+  .game-shell {
+    min-height: 100dvh;
+    padding-bottom: 0;
+  }
+
+  .jogo-barraSuperior {
+    top: 0;
+    padding-top: max(var(--ui-space-2-5), env(safe-area-inset-top, 0px));
+    padding-inline: var(--ui-space-3);
+    gap: var(--ui-space-2);
+  }
+
+  .jogador-identidade {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+  }
+
+  .jogador-identidade > div:last-child {
+    display: grid;
+    justify-items: start;
+    gap: var(--ui-space-0-5);
+    min-width: 0;
+  }
+
+  .jogador-nome {
+    font-size: var(--ui-font-size-md);
+    line-height: var(--ui-line-height-tight);
+  }
+
+  .global-recursos-grupo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ui-dimension-48px);
+    align-items: center;
+    gap: var(--ui-space-2);
+    width: 100%;
+  }
+
+  .global-recursos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--ui-space-1-5);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .global-recursos > div {
+    min-width: 0;
+    padding: var(--ui-space-1-5) var(--ui-space-1);
+    text-align: center;
+  }
+
+  .global-recursos > div > dt:not(.recurso-simbolo) {
+    font-size: var(--ui-font-size-2xs);
+    line-height: var(--ui-line-height-tight);
+  }
+
+  .global-recursos > div > dd {
+    margin: 0;
+    font-size: var(--ui-font-size-sm);
+    line-height: var(--ui-line-height-tight);
+  }
+
+  .global-recursos-grupo .raiz,
+  .global-recursos-grupo .disparador {
+    width: var(--ui-dimension-48px);
+    min-width: var(--ui-dimension-48px);
+    min-height: var(--ui-dimension-48px);
+  }
+
+  .jogo-disposicao {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-4);
+  }
+
+  .jogo-conteudo,
+  .jogo-estrutura--risco .jogo-conteudo {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: var(--ui-space-2) 0 calc(var(--ui-dimension-184px) + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--ui-dimension-184px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .principal-navegacao,
+  .jogo-estrutura--risco .principal-navegacao {
+    inset: auto var(--ui-space-3) calc(var(--ui-space-2) + env(safe-area-inset-bottom, 0px)) var(--ui-space-3);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    justify-content: stretch;
+    width: auto;
+    height: var(--ui-dimension-68px);
+    min-height: var(--ui-dimension-68px);
+    padding: var(--ui-space-1);
+    gap: var(--ui-space-1);
+    border-radius: var(--ui-radius-xl);
+    transform: none;
+  }
+
+  .principal-navegacao > button {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-0-5);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--ui-dimension-56px);
+    padding: var(--ui-space-1) var(--ui-space-0-5);
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .principal-navegacao > button > [aria-hidden="true"] {
+    display: grid;
+    flex: 0 0 var(--ui-dimension-24px);
+    width: var(--ui-dimension-24px);
+    height: var(--ui-dimension-24px);
+    place-items: center;
+  }
+
+  .principal-navegacao > button > [aria-hidden="true"] :where(img, svg) {
+    width: var(--ui-dimension-24px);
+    height: var(--ui-dimension-24px);
+  }
+
+  .principal-navegacao > button > [data-ui-slot="label"] {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    color: inherit;
+    font-size: var(--ui-font-size-2xs);
+    line-height: var(--ui-line-height-tight);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .principal-navegacao > button[aria-current="page"] {
+    border-block-end-width: var(--ui-size-border-emphasis);
+    background: var(--ui-color-primary-soft);
+  }
+
+  .continuidade-barra,
+  .jogo-estrutura--risco .continuidade-barra {
+    inset: auto var(--ui-space-3) calc(var(--ui-dimension-84px) + env(safe-area-inset-bottom, 0px)) var(--ui-space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: var(--ui-dimension-60px);
+    padding: var(--ui-space-2);
+    gap: var(--ui-space-2);
+    border-radius: var(--ui-radius-xl);
+    transform: none;
+  }
+
+  .continuidade-barra > button[data-variant="activity"] {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--ui-dimension-48px);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    gap: var(--ui-space-2);
+    overflow: hidden;
+  }
+
+  .continuidade-barra > button[data-variant="activity"] > [aria-hidden="true"] {
+    flex: 0 0 var(--ui-dimension-28px);
+    width: var(--ui-dimension-28px);
+    height: var(--ui-dimension-28px);
+  }
+
+  .continuidade-barra > button[data-variant="activity"] > [aria-hidden="true"] :where(img, svg) {
+    width: var(--ui-dimension-28px);
+    height: var(--ui-dimension-28px);
+  }
+
+  .continuidade-barra > button[data-variant="activity"] > [data-ui-slot="label"] {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--ui-font-size-2xs);
+    text-overflow: ellipsis;
+  }
+
+  .continuidade-acoes {
+    display: flex;
+    align-items: stretch;
+    gap: var(--ui-space-1);
+  }
+
+  .continuidade-acoes > button {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    min-width: var(--ui-dimension-64px);
+    min-height: var(--ui-dimension-48px);
+    padding: var(--ui-space-1);
+    gap: var(--ui-space-0-5);
+    border-radius: var(--ui-radius-md);
+  }
+
+  .continuidade-acoes > button > [aria-hidden="true"] {
+    display: grid;
+    flex: 0 0 var(--ui-dimension-20px);
+    width: var(--ui-dimension-20px);
+    height: var(--ui-dimension-20px);
+    place-items: center;
+  }
+
+  .continuidade-acoes > button > [aria-hidden="true"] :where(img, svg) {
+    width: var(--ui-dimension-20px);
+    height: var(--ui-dimension-20px);
+  }
+
+  .continuidade-acoes > button > [data-ui-slot="label"] {
+    font-size: var(--ui-font-size-3xs);
+    line-height: var(--ui-line-height-tight);
+    white-space: nowrap;
+  }
+
+  .jogo-aviso {
+    inset-inline: var(--ui-space-3);
+    bottom: calc(var(--ui-dimension-184px) + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+  }
+
+  .subnavegacao {
+    gap: var(--ui-space-2);
+    margin-inline: calc(var(--ui-space-1) * -1);
+    padding-inline: var(--ui-space-1);
+    padding-block: var(--ui-space-1) var(--ui-space-3);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: var(--ui-space-3);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .subnavegacao > button,
+  .subnavegacao > a {
+    flex: 0 0 auto;
+    min-height: var(--ui-dimension-48px);
+    padding-inline: var(--ui-space-4);
+    white-space: nowrap;
+  }
+
+  .jogo-conteudo :where(input, select, textarea) {
+    min-height: var(--ui-dimension-48px);
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .jogo-conteudo :where(button, [role="button"], summary, a) {
+    touch-action: manipulation;
+  }
+
+  .jogo-conteudo button:not([data-variant="inventory"]):not([data-variant="navigation"]) {
+    min-height: var(--ui-dimension-44px);
+  }
+
+  .lateral-folha {
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+  }
+
+  .lateral-folha .corpo {
+    padding-bottom: max(var(--ui-space-5), env(safe-area-inset-bottom, 0px));
+  }
+
+  .jogo-estrutura--risco .jogo-conteudo {
+    padding-bottom: var(--ui-space-6);
+  }
+}
+
+@media (max-width: 360px) {
+  .continuidade-barra {
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-1-5);
+  }
+
+  .continuidade-acoes > button {
+    min-width: var(--ui-dimension-56px);
+    padding-inline: var(--ui-space-0-5);
+  }
+
+  .continuidade-acoes > button > [data-ui-slot="label"] {
+    font-size: var(--ui-font-size-4xs);
+  }
+
+  .global-recursos {
+    gap: var(--ui-space-1);
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
+  .jogo-barraSuperior {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block: var(--ui-space-1);
+  }
+
+  .global-recursos-grupo {
+    width: auto;
+  }
+
+  .principal-navegacao,
+  .jogo-estrutura--risco .principal-navegacao {
+    bottom: calc(var(--ui-space-1) + env(safe-area-inset-bottom, 0px));
+    height: var(--ui-dimension-56px);
+    min-height: var(--ui-dimension-56px);
+  }
+
+  .continuidade-barra,
+  .jogo-estrutura--risco .continuidade-barra {
+    bottom: calc(var(--ui-dimension-64px) + env(safe-area-inset-bottom, 0px));
+    min-height: var(--ui-dimension-48px);
+  }
+
+  .jogo-conteudo {
+    padding-bottom: calc(var(--ui-dimension-136px) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .principal-navegacao *,
+  .continuidade-barra * {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
