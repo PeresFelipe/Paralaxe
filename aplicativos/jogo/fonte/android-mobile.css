@@ -40,7 +40,7 @@ body {
   overscroll-behavior-y: contain;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 720) {
   .game-shell {
     min-height: 100dvh;
     padding-bottom: 0;
@@ -321,7 +321,7 @@ body {
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 360) {
   .continuidade-barra {
     gap: var(--ui-space-1);
     padding: var(--ui-space-1-5);
@@ -341,7 +341,7 @@ body {
   }
 }
 
-@media (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
+@media (max-height: 560) and (orientation: landscape) and (pointer: coarse) {
   .jogo-barraSuperior {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -431,8 +431,8 @@ body {
 }
 
 /* Tablet: destinos em faixa horizontal, com os quatro rótulos completos. */
-@media (min-width: 721px) and (max-width: 980px) {
-  :root { --jogo-trilho: var(--ui-dimension-0px); }
+@media (min-width: 721px) and (max-width: 980) {
+  :root { --jogo-trilho: var(--ui-dimension-0); }
   .game-shell .jogo-barraSuperior {
     margin-left: 0;
     padding-inline: var(--ui-space-4);
@@ -508,11 +508,11 @@ body {
 }
 
 /* Celular: somente o dock dos quatro destinos permanece fixo. */
-@media (max-width: 720px) {
+@media (max-width: 720) {
   .game-shell { min-height: 100dvh; padding-bottom: 0; }
   .game-shell .jogo-barraSuperior {
     margin-left: 0;
-    padding-top: max(var(--ui-space-2-5), env(safe-area-inset-top, 0px));
+    padding-top: max(var(--ui-space-2-5), env(safe-area-inset-top, 0));
     padding-inline: var(--ui-space-3);
   }
   .game-shell .global-recursos-grupo {
@@ -527,11 +527,11 @@ body {
   }
   .game-shell .jogo-trabalho-acesso {
     display: inline-flex;
-    flex: 0 0 var(--ui-dimension-40px);
-    width: var(--ui-dimension-40px);
-    min-width: var(--ui-dimension-40px);
-    min-height: var(--ui-dimension-40px);
-    height: var(--ui-dimension-40px);
+    flex: 0 0 var(--ui-dimension-40);
+    width: var(--ui-dimension-40);
+    min-width: var(--ui-dimension-40);
+    min-height: var(--ui-dimension-40);
+    height: var(--ui-dimension-40);
     padding: var(--ui-space-1);
   }
   .game-shell .jogo-trabalho-acesso > [data-ui-slot="label"] {
@@ -553,12 +553,12 @@ body {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    padding-bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0px));
-    scroll-padding-bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0));
+    scroll-padding-bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0));
   }
   .game-shell .principal-navegacao {
     position: fixed;
-    inset: auto var(--ui-space-3) calc(var(--ui-space-2) + env(safe-area-inset-bottom, 0px));
+    inset: auto var(--ui-space-3) calc(var(--ui-space-2) + env(safe-area-inset-bottom, 0));
     z-index: var(--ui-z-navigation-mobile);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -623,7 +623,7 @@ body {
     scrollbar-color: var(--ui-color-border-strong) transparent;
     scroll-padding-inline: var(--ui-space-3);
     -webkit-overflow-scrolling: touch;
-    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - var(--ui-space-5)), transparent 100%);
+    mask-image: linear-gradient(to right, var(--ui-color-text) 0%, var(--ui-color-text) calc(100% - var(--ui-space-5)), transparent 100%);
   }
   .game-shell .subnavegacao > button,
   .game-shell .subnavegacao > a {
@@ -642,12 +642,12 @@ body {
   }
   .game-shell .jogo-aviso {
     right: var(--ui-space-3);
-    bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0));
     width: calc(100% - var(--ui-space-6));
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 360) {
   .game-shell .global-recursos-grupo { gap: var(--ui-space-1); }
   .game-shell .jogo-trabalho-acesso {
     flex-basis: var(--ui-dimension-36px);
@@ -660,7 +660,7 @@ body {
   }
 }
 
-@media (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
+@media (max-height: 560) and (orientation: landscape) and (pointer: coarse) {
   .game-shell .jogo-barraSuperior { padding-block: var(--ui-space-1); }
   .game-shell .principal-navegacao {
     height: var(--ui-dimension-56px);
@@ -671,15 +671,15 @@ body {
     gap: var(--ui-space-1);
   }
   .game-shell .principal-navegacao > button > [aria-hidden="true"] {
-    flex-basis: var(--ui-dimension-20px);
-    width: var(--ui-dimension-20px);
-    height: var(--ui-dimension-20px);
+    flex-basis: var(--ui-dimension-20);
+    width: var(--ui-dimension-20);
+    height: var(--ui-dimension-20);
   }
   .game-shell .principal-navegacao > button > [data-ui-slot="label"] {
     font-size: var(--ui-font-size-2xs);
   }
   .game-shell .jogo-conteudo {
-    padding-bottom: calc(var(--ui-dimension-68px) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--ui-dimension-68px) + env(safe-area-inset-bottom, 0));
   }
 }
 
