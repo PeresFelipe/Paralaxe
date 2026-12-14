@@ -15,6 +15,7 @@
     "testar": "pnpm -r --workspace-concurrency=1 --if-present run testar",
     "verificar": "pnpm analisar && pnpm verificar:tipos && pnpm testar && pnpm verificar:creditos",
     "verificar:creditos": "node ferramentas/verificarCreditos.mjs",
-    "validar:visual": "node ferramentas/capturarInterfaceVisual.mjs"
+    "validar:visual": "node ferramentas/capturarInterfaceVisual.mjs",
+    "validar:visual:jornadas": "node ferramentas/capturarJornadasVisuais.mjs"
   }
 }
