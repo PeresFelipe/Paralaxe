@@ -63,6 +63,7 @@ Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/cont
 - [GDD de experiência do usuário](documentacao/UX-GDD.md): navegação e interação.
 - [Plano de validação da versão 0.1](documentacao/versoes/0.1-plano-de-validacao.md).
 - [Estado atual](documentacao/implementacao/ESTADO-ATUAL.md).
+- [Capturas visuais com Playwright](documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md): evidências automatizadas das jornadas reais em celular, tablet e desktop.
 - [Tradução para PT-BR](documentacao/implementacao/TRADUCAO-PTBR.md): caminhos, comandos e compatibilidade.
 
 ## Partidas existentes
