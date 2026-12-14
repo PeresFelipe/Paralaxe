@@ -40,7 +40,7 @@ body {
   overscroll-behavior-y: contain;
 }
 
-@media (max-width: 720) {
+@media (max-width: 720px) {
   .game-shell {
     min-height: 100dvh;
     padding-bottom: 0;
@@ -123,8 +123,8 @@ body {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    padding: var(--ui-space-2) 0 calc(var(--ui-dimension-160) + env(safe-area-inset-bottom, 0));
-    scroll-padding-bottom: calc(var(--ui-dimension-160) + env(safe-area-inset-bottom, 0));
+    padding: var(--ui-space-2) 0 calc(var(--ui-dimension-160px) + env(safe-area-inset-bottom, 0));
+    scroll-padding-bottom: calc(var(--ui-dimension-160px) + env(safe-area-inset-bottom, 0));
   }
 
   .principal-navegacao,
@@ -196,7 +196,7 @@ body {
     width: auto;
     min-width: 0;
     height: auto;
-    min-height: var(--ui-dimension-60);
+    min-height: var(--ui-dimension-60px);
     padding: var(--ui-space-2);
     gap: var(--ui-space-2);
     border-radius: var(--ui-radius-xl);
@@ -251,15 +251,15 @@ body {
 
   .continuidade-acoes > button > [aria-hidden="true"] {
     display: grid;
-    flex: 0 0 var(--ui-dimension-20);
-    width: var(--ui-dimension-20);
-    height: var(--ui-dimension-20);
+    flex: 0 0 var(--ui-dimension-20px);
+    width: var(--ui-dimension-20px);
+    height: var(--ui-dimension-20px);
     place-items: center;
   }
 
   .continuidade-acoes > button > [aria-hidden="true"] :where(img, svg) {
-    width: var(--ui-dimension-20);
-    height: var(--ui-dimension-20);
+    width: var(--ui-dimension-20px);
+    height: var(--ui-dimension-20px);
   }
 
   .continuidade-acoes > button > [data-ui-slot="label"] {
@@ -270,7 +270,7 @@ body {
 
   .jogo-aviso {
     inset-inline: var(--ui-space-3);
-    bottom: calc(var(--ui-dimension-160) + env(safe-area-inset-bottom, 0));
+    bottom: calc(var(--ui-dimension-160px) + env(safe-area-inset-bottom, 0));
     width: auto;
     max-width: none;
   }
@@ -321,7 +321,7 @@ body {
   }
 }
 
-@media (max-width: 360) {
+@media (max-width: 360px) {
   .continuidade-barra {
     gap: var(--ui-space-1);
     padding: var(--ui-space-1-5);
@@ -341,7 +341,7 @@ body {
   }
 }
 
-@media (max-height: 560) and (orientation: landscape) and (pointer: coarse) {
+@media (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
   .jogo-barraSuperior {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -431,8 +431,8 @@ body {
 }
 
 /* Tablet: destinos em faixa horizontal, com os quatro rótulos completos. */
-@media (min-width: 721px) and (max-width: 980) {
-  :root { --jogo-trilho: var(--ui-dimension-0); }
+@media (min-width: 721px) and (max-width: 980px) {
+  :root { --jogo-trilho: var(--ui-dimension-0px); }
   .game-shell .jogo-barraSuperior {
     margin-left: 0;
     padding-inline: var(--ui-space-4);
@@ -508,7 +508,7 @@ body {
 }
 
 /* Celular: somente o dock dos quatro destinos permanece fixo. */
-@media (max-width: 720) {
+@media (max-width: 720px) {
   .game-shell { min-height: 100dvh; padding-bottom: 0; }
   .game-shell .jogo-barraSuperior {
     margin-left: 0;
@@ -527,11 +527,11 @@ body {
   }
   .game-shell .jogo-trabalho-acesso {
     display: inline-flex;
-    flex: 0 0 var(--ui-dimension-40);
-    width: var(--ui-dimension-40);
-    min-width: var(--ui-dimension-40);
-    min-height: var(--ui-dimension-40);
-    height: var(--ui-dimension-40);
+    flex: 0 0 var(--ui-dimension-40px);
+    width: var(--ui-dimension-40px);
+    min-width: var(--ui-dimension-40px);
+    min-height: var(--ui-dimension-40px);
+    height: var(--ui-dimension-40px);
     padding: var(--ui-space-1);
   }
   .game-shell .jogo-trabalho-acesso > [data-ui-slot="label"] {
@@ -647,7 +647,7 @@ body {
   }
 }
 
-@media (max-width: 360) {
+@media (max-width: 360px) {
   .game-shell .global-recursos-grupo { gap: var(--ui-space-1); }
   .game-shell .jogo-trabalho-acesso {
     flex-basis: var(--ui-dimension-36px);
@@ -660,7 +660,7 @@ body {
   }
 }
 
-@media (max-height: 560) and (orientation: landscape) and (pointer: coarse) {
+@media (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
   .game-shell .jogo-barraSuperior { padding-block: var(--ui-space-1); }
   .game-shell .principal-navegacao {
     height: var(--ui-dimension-56px);
@@ -671,9 +671,9 @@ body {
     gap: var(--ui-space-1);
   }
   .game-shell .principal-navegacao > button > [aria-hidden="true"] {
-    flex-basis: var(--ui-dimension-20);
-    width: var(--ui-dimension-20);
-    height: var(--ui-dimension-20);
+    flex-basis: var(--ui-dimension-20px);
+    width: var(--ui-dimension-20px);
+    height: var(--ui-dimension-20px);
   }
   .game-shell .principal-navegacao > button > [data-ui-slot="label"] {
     font-size: var(--ui-font-size-2xs);
@@ -688,5 +688,20 @@ body {
   .game-shell .jogo-trabalho-acesso * {
     scroll-behavior: auto;
     transition: none;
+  }
+}
+
+
+/* Reserva o dock sem esconder a ação principal do cartão de Jornada. */
+@media (max-width: 720px) {
+  .game-shell .resumo-jornada-descricao {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .game-shell .resumo-jornada-acoes > button:last-child {
+    display: none;
   }
 }

@@ -538,8 +538,8 @@ export default function EstruturaDoJogo({
               <Card appearance="soft">
                 <p className="secao-chamada">Minha Jornada</p>
                 <h2>{jornada.titulo}</h2>
-                <p className="atenuado">{jornada.corpo}</p>
-                <div className="botao-linhaDeDados">
+                <p className="atenuado resumo-jornada-descricao">{jornada.corpo}</p>
+                <div className="botao-linhaDeDados resumo-jornada-acoes">
                   <Button variant="secondary" onClick={partida.combate.loboDerrotado && !partida.masmorra.contratoAceito ? abrirTaverna : () => abrirAventura(partida.masmorra.contratoAceito ? "masmorra" : "servico")}>
                     {partida.combate.loboDerrotado && !partida.masmorra.contratoAceito ? "Conversar na Taverna" : "Consultar preparação"}
                   </Button>
