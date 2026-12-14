@@ -124,7 +124,7 @@ async function validarNavegacaoDoViewport(page, viewport) {
     throw new Error(`A navegação principal deveria mostrar quatro destinos; encontrados: ${totalDestinos}.`)
   }
 
-  if (viewport.isMobile) {
+  if (viewport.largura <= 720) {
     const posicao = await navegacao.evaluate(elemento => getComputedStyle(elemento).position)
     if (posicao !== 'fixed') {
       throw new Error('O dock de destinos do celular precisa permanecer fixo.')
