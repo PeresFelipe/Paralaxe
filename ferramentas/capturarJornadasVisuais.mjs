@@ -76,6 +76,10 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     arquivo: nomeArquivo,
     ...dimensoes,
   }
+  if (dimensoes.rolagemHorizontal) {
+    throw new Error(`Rolagem horizontal no documento: ${viewport.nome} · ${estado.nome}.`)
+  }
+
   resultados.push(item)
   diagnosticos.push({
     viewport: viewport.id,
@@ -112,16 +116,23 @@ async function criarPersonagemDeTeste(page) {
   await aguardarTela(page)
 }
 
-async function clicarPrimeiroBotaoVisivel(opcoes) {
-  for (const obterLocalizador of opcoes) {
-    const localizador = obterLocalizador()
-    if (await localizador.count() === 0) continue
-    const botao = localizador.first()
-    if (!await botao.isVisible()) continue
-    await botao.click()
-    return
+async function validarNavegacaoDoViewport(page, viewport) {
+  const navegacao = page.locator('nav[aria-label="Navegação principal"]')
+  await navegacao.waitFor({ state: 'visible' })
+  const totalDestinos = await navegacao.getByRole('button').count()
+  if (totalDestinos !== 4) {
+    throw new Error(`A navegação principal deveria mostrar quatro destinos; encontrados: ${totalDestinos}.`)
   }
-  throw new Error('Nenhum dos atalhos esperados está visível neste layout responsivo.')
+
+  if (viewport.isMobile) {
+    const posicao = await navegacao.evaluate(elemento => getComputedStyle(elemento).position)
+    if (posicao !== 'fixed') {
+      throw new Error('O dock de destinos do celular precisa permanecer fixo.')
+    }
+    if (await page.locator('.continuidade-barra').count() > 0) {
+      throw new Error('A barra fixa antiga de continuidade ainda está presente no celular.')
+    }
+  }
 }
 
 async function navegarPara(page, nome, destino) {
@@ -158,6 +169,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await registrarCaptura(page, viewport, estados[0], resultados, diagnosticos)
 
     await criarPersonagemDeTeste(page)
+    await validarNavegacaoDoViewport(page, viewport)
     await registrarCaptura(page, viewport, estados[1], resultados, diagnosticos)
 
     await navegarPara(page, 'Atividades', 'atividades')
@@ -169,32 +181,24 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await navegarPara(page, 'Cidade', 'cidade')
     await registrarCaptura(page, viewport, estados[4], resultados, diagnosticos)
 
-    await clicarPrimeiroBotaoVisivel([
-      () => page.locator('.continuidade-acoes').getByRole('button', { name: /Jornada/i }),
-      () => page.getByRole('button', { name: /Consultar jornada/i }),
-    ])
+    const atalhoJornada = page.locator('[data-meta-resumo]')
+    await atalhoJornada.waitFor({ state: 'visible', timeout: 10000 })
+    await atalhoJornada.click()
     await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10000 })
     await page.getByRole('dialog').getByRole('heading', { name: 'Jornada' }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[5], resultados, diagnosticos)
     await page.getByRole('button', { name: 'Fechar Jornada' }).click()
 
-    const atalhoInventarioRapido = page.getByRole('button', { name: 'Abrir inventário rápido' })
-    if (await atalhoInventarioRapido.count() > 0 && await atalhoInventarioRapido.first().isVisible()) {
-      await atalhoInventarioRapido.first().click()
-      const dialogo = page.getByRole('dialog')
-      await dialogo.waitFor({ state: 'visible', timeout: 10000 })
-      await dialogo.getByRole('heading', { name: 'Inventário' }).waitFor({ state: 'visible' })
-      await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
-    } else {
-      await page.getByRole('button', { name: /Abrir bolsa/i }).click()
-      const abaInventario = page.locator('.subnavegacao').getByRole('button', { name: 'Inventário', exact: true })
-      await abaInventario.waitFor({ state: 'visible', timeout: 10000 })
-      await page.waitForFunction(() =>
-        [...document.querySelectorAll('.subnavegacao button')]
-          .some(botao => botao.textContent?.trim() === 'Inventário' && botao.getAttribute('aria-pressed') === 'true'),
-      null, { timeout: 10000 })
-      await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
-    }
+    await navegarPara(page, 'Personagem', 'personagem')
+    const abaInventario = page.locator('.subnavegacao').getByRole('button', { name: 'Inventário', exact: true })
+    await abaInventario.waitFor({ state: 'visible', timeout: 10000 })
+    await abaInventario.click()
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.subnavegacao button')]
+        .some(botao => botao.textContent?.trim() === 'Inventário' && botao.getAttribute('aria-pressed') === 'true'),
+    null, { timeout: 10000 })
+    await aguardarTela(page)
+    await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
   } finally {
     await contexto.close()
   }
