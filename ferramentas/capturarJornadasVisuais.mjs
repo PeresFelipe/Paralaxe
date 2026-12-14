@@ -5,9 +5,9 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const raiz = resolve(new URL('../', import.meta.url).pathname)
+const raiz = fileURLToPath(new URL('../', import.meta.url))
 const base = process.env.PARALAXE_URL ?? 'http://127.0.0.1:4173'
 const saida = resolve(process.env.PARALAXE_EVIDENCIAS ?? join(raiz, 'artefatos', 'validacao-visual', 'jornadas'))
 
@@ -85,9 +85,7 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
 }
 
 async function criarPersonagemDeTeste(page) {
-  await page.goto(base, { waitUntil: 'networkidle', timeout: 45000 })
   await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
-  await page.screenshot({ path: join(saida, 'temporaria-acesso.png'), fullPage: true, animations: 'disabled' })
   await page.getByLabel('Usuário ou e-mail').fill('captura.visual@paralaxe.local')
   await page.getByRole('button', { name: /Entrar no jogo/i }).click()
 
@@ -145,8 +143,6 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
     await registrarCaptura(page, viewport, estados[0], resultados, diagnosticos)
 
-    await page.getByLabel('Usuário ou e-mail').fill('captura.visual@paralaxe.local')
-    await page.getByRole('button', { name: /Entrar no jogo/i }).click()
     await criarPersonagemDeTeste(page)
     await registrarCaptura(page, viewport, estados[1], resultados, diagnosticos)
 
