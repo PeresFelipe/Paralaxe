@@ -174,7 +174,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
       () => page.getByRole('button', { name: /Consultar jornada/i }),
     ])
     await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10000 })
-    await page.getByRole('heading', { name: 'Jornada' }).waitFor({ state: 'visible' })
+    await page.getByRole('dialog').getByRole('heading', { name: 'Jornada' }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[5], resultados, diagnosticos)
     await page.getByRole('button', { name: 'Fechar Jornada' }).click()
 
@@ -183,7 +183,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
       () => page.getByRole('button', { name: /Abrir bolsa/i }),
     ])
     await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10000 })
-    await page.getByRole('heading', { name: 'Inventário' }).waitFor({ state: 'visible' })
+    await page.getByRole('dialog').getByRole('heading', { name: 'Inventário' }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
   } finally {
     await contexto.close()
