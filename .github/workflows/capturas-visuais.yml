@@ -1,0 +1,77 @@
+name: Capturas visuais das jornadas
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capturar:
+    name: Renderizar telas e publicar evidências
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ativar Corepack
+        run: corepack enable
+
+      - name: Instalar dependências do projeto
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Compilar a aplicação para inspeção
+        id: compilar
+        run: pnpm compilar
+
+      # Playwright fica no diretório temporário do runner e não entra no workspace ou lockfile do jogo.
+      - name: Instalar Playwright e Chromium
+        id: playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/paralaxe-playwright" --no-save --no-package-lock playwright@1.66.0
+          "$RUNNER_TEMP/paralaxe-playwright/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Iniciar servidor de preview
+        id: preview
+        if: ${{ steps.compilar.outcome == 'success' && steps.playwright.outcome == 'success' }}
+        run: |
+          pnpm --filter @paralaxe/jogo run visualizar --port 4173 --strictPort > "$RUNNER_TEMP/paralaxe-preview.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/paralaxe-preview.pid"
+          for tentativa in {1..45}; do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "Preview disponível em http://127.0.0.1:4173/"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/paralaxe-preview.log"
+          exit 1
+
+      - name: Capturar jornadas em desktop, tablet e celular
+        id: capturas
+        if: ${{ always() && steps.compilar.outcome == 'success' && steps.playwright.outcome == 'success' && steps.preview.outcome == 'success' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/paralaxe-playwright/node_modules/playwright/index.mjs
+          PARALAXE_URL: http://127.0.0.1:4173
+          PARALAXE_EVIDENCIAS: artefatos/validacao-visual/jornadas
+        run: pnpm validar:visual:jornadas
+
+      - name: Publicar capturas e diagnóstico
+        if: ${{ always() && steps.capturas.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: paralaxe-capturas-visuais-${{ github.run_number }}
+          path: artefatos/validacao-visual/jornadas/
+          if-no-files-found: warn
+          retention-days: 14
