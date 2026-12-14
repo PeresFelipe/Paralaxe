@@ -4,7 +4,7 @@
  * O personagem fictício criado durante a captura nunca toca nos saves do usuário.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const raiz = fileURLToPath(new URL('../', import.meta.url))
@@ -55,7 +55,7 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
   await page.screenshot({ path: caminho, fullPage: true, animations: 'disabled' })
 
   const dimensoes = await page.evaluate(() => ({
-    viewport: { largura: window.innerWidth, altura: window.innerHeight },
+    janela: { largura: window.innerWidth, altura: window.innerHeight },
     documento: {
       largura: document.documentElement.scrollWidth,
       altura: document.documentElement.scrollHeight,
@@ -66,10 +66,11 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
   }))
 
   const item = {
-    viewport: viewport.id,
+    viewportId: viewport.id,
     dispositivo: viewport.nome,
     largura: viewport.largura,
     altura: viewport.altura,
+    viewportRenderizado: dimensoes.janela,
     estado: estado.id,
     tela: estado.nome,
     arquivo: nomeArquivo,
@@ -78,6 +79,7 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
   resultados.push(item)
   diagnosticos.push({
     viewport: viewport.id,
+    estado: estado.id,
     errosPagina: page.__errosPagina,
     errosConsole: page.__errosConsole,
   })
@@ -108,6 +110,18 @@ async function criarPersonagemDeTeste(page) {
   await page.locator('.game-shell').waitFor({ state: 'visible', timeout: 20000 })
   await page.locator('nav[aria-label="Navegação principal"]').waitFor({ state: 'visible' })
   await aguardarTela(page)
+}
+
+async function clicarPrimeiroBotaoVisivel(opcoes) {
+  for (const obterLocalizador of opcoes) {
+    const localizador = obterLocalizador()
+    if (await localizador.count() === 0) continue
+    const botao = localizador.first()
+    if (!await botao.isVisible()) continue
+    await botao.click()
+    return
+  }
+  throw new Error('Nenhum dos atalhos esperados está visível neste layout responsivo.')
 }
 
 async function navegarPara(page, nome, destino) {
@@ -155,14 +169,19 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await navegarPara(page, 'Cidade', 'cidade')
     await registrarCaptura(page, viewport, estados[4], resultados, diagnosticos)
 
-    await page.locator('.continuidade-acoes')
-      .getByRole('button', { name: /Jornada/i }).click()
+    await clicarPrimeiroBotaoVisivel([
+      () => page.locator('.continuidade-acoes').getByRole('button', { name: /Jornada/i }),
+      () => page.getByRole('button', { name: /Consultar jornada/i }),
+    ])
     await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10000 })
     await page.getByRole('heading', { name: 'Jornada' }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[5], resultados, diagnosticos)
     await page.getByRole('button', { name: 'Fechar Jornada' }).click()
 
-    await page.getByRole('button', { name: 'Abrir inventário rápido' }).click()
+    await clicarPrimeiroBotaoVisivel([
+      () => page.getByRole('button', { name: 'Abrir inventário rápido' }),
+      () => page.getByRole('button', { name: /Abrir bolsa/i }),
+    ])
     await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10000 })
     await page.getByRole('heading', { name: 'Inventário' }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
@@ -181,6 +200,7 @@ function criarIndice(resultados, diagnosticos, erro) {
   ).join('\n')
   const resumo = diagnosticos.map(item => ({
     viewport: item.viewport,
+    estado: item.estado,
     errosPagina: item.errosPagina.length,
     errosConsole: item.errosConsole.length,
   }))
