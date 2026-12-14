@@ -26,7 +26,7 @@ const estados = [
   { id: '03-aventura', nome: 'Aventura' },
   { id: '04-cidade', nome: 'Cidade' },
   { id: '05-jornada', nome: 'Jornada · painel rápido' },
-  { id: '06-inventario', nome: 'Inventário · painel rápido' },
+  { id: '06-inventario', nome: 'Inventário · acesso contextual' },
 ]
 
 function escaparHtml(valor) {
@@ -178,13 +178,23 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await registrarCaptura(page, viewport, estados[5], resultados, diagnosticos)
     await page.getByRole('button', { name: 'Fechar Jornada' }).click()
 
-    await clicarPrimeiroBotaoVisivel([
-      () => page.getByRole('button', { name: 'Abrir inventário rápido' }),
-      () => page.getByRole('button', { name: /Abrir bolsa/i }),
-    ])
-    await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10000 })
-    await page.getByRole('dialog').getByRole('heading', { name: 'Inventário' }).waitFor({ state: 'visible' })
-    await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
+    const atalhoInventarioRapido = page.getByRole('button', { name: 'Abrir inventário rápido' })
+    if (await atalhoInventarioRapido.count() > 0 && await atalhoInventarioRapido.first().isVisible()) {
+      await atalhoInventarioRapido.first().click()
+      const dialogo = page.getByRole('dialog')
+      await dialogo.waitFor({ state: 'visible', timeout: 10000 })
+      await dialogo.getByRole('heading', { name: 'Inventário' }).waitFor({ state: 'visible' })
+      await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
+    } else {
+      await page.getByRole('button', { name: /Abrir bolsa/i }).click()
+      const abaInventario = page.locator('.subnavegacao').getByRole('button', { name: 'Inventário', exact: true })
+      await abaInventario.waitFor({ state: 'visible', timeout: 10000 })
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('.subnavegacao button')]
+          .some(botao => botao.textContent?.trim() === 'Inventário' && botao.getAttribute('aria-pressed') === 'true'),
+      null, { timeout: 10000 })
+      await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
+    }
   } finally {
     await contexto.close()
   }
