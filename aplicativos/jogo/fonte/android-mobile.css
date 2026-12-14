@@ -40,7 +40,7 @@ body {
   overscroll-behavior-y: contain;
 }
 
-@media (max-width: 720) {
+@media (max-width: 720px) {
   .game-shell {
     min-height: 100dvh;
     padding-bottom: 0;
@@ -321,7 +321,7 @@ body {
   }
 }
 
-@media (max-width: 360) {
+@media (max-width: 360px) {
   .continuidade-barra {
     gap: var(--ui-space-1);
     padding: var(--ui-space-1-5);
@@ -341,7 +341,7 @@ body {
   }
 }
 
-@media (max-height: 560) and (orientation: landscape) and (pointer: coarse) {
+@media (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
   .jogo-barraSuperior {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -373,6 +373,319 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .principal-navegacao *,
   .continuidade-barra * {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
+
+
+/* Navegação 2.0: shell amplo; o perfil de leitura afeta apenas a coluna principal. */
+:root { --jogo-trilho: calc(var(--ui-dimension-188px) - var(--ui-space-5)); }
+.game-shell { padding-bottom: var(--ui-space-6); }
+.game-shell .jogo-disposicao { width: auto; max-width: none; }
+
+.jogo-trabalho-acesso {
+  flex: 0 0 auto;
+  min-width: var(--ui-dimension-44px);
+  min-height: var(--ui-dimension-44px);
+  padding: var(--ui-space-1);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-raised);
+}
+.jogo-trabalho-acesso > [data-ui-slot="label"] {
+  display: grid;
+  min-width: var(--ui-dimension-16px);
+  place-items: center;
+  color: var(--ui-color-warning-text);
+  font-size: var(--ui-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.trilha-navegacao {
+  margin: var(--ui-space-0) 0 var(--ui-space-3-5);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+.trilha-navegacao ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trilha-navegacao li + li::before {
+  content: "›";
+  margin-right: var(--ui-space-2);
+  color: var(--ui-color-warning-text);
+}
+.trilha-navegacao li[aria-current="page"] {
+  color: var(--ui-color-text);
+  font-weight: var(--ui-font-weight-semibold);
+}
+.trilha-navegacao button {
+  min-height: var(--ui-dimension-32px);
+  padding: var(--ui-space-1) var(--ui-space-2);
+}
+
+/* Tablet: destinos em faixa horizontal, com os quatro rótulos completos. */
+@media (min-width: 721px) and (max-width: 980px) {
+  :root { --jogo-trilho: var(--ui-dimension-0px); }
+  .game-shell .jogo-barraSuperior {
+    margin-left: 0;
+    padding-inline: var(--ui-space-4);
+  }
+  .game-shell .jogo-barraLateral {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    padding: var(--ui-space-2) var(--ui-space-4);
+    border: 0;
+    border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+    box-shadow: none;
+    overflow: visible;
+  }
+  .game-shell .jogo-marca,
+  .game-shell .reino-situacao,
+  .game-shell .barraLateral-notaDeRodape { display: none !important; }
+  .game-shell .principal-navegacao {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-direction: row;
+    gap: var(--ui-space-2);
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+  .game-shell .principal-navegacao > button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--ui-dimension-48px);
+    padding: var(--ui-space-2);
+    border: var(--ui-size-border) solid var(--ui-color-border);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface);
+  }
+  .game-shell .principal-navegacao > button > [aria-hidden="true"] {
+    flex: 0 0 var(--ui-dimension-24px);
+    width: var(--ui-dimension-24px);
+    height: var(--ui-dimension-24px);
+  }
+  .game-shell .principal-navegacao > button > [data-ui-slot="label"] {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--ui-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .game-shell .jogo-disposicao {
+    margin-left: 0;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ui-space-4);
+  }
+  .game-shell .jogo-companheiro { display: none !important; }
+  .game-shell .jogo-conteudo {
+    max-width: var(--ui-size-layout-reading-wide);
+    margin-inline: auto;
+  }
+}
+
+/* Celular: somente o dock dos quatro destinos permanece fixo. */
+@media (max-width: 720px) {
+  .game-shell { min-height: 100dvh; padding-bottom: 0; }
+  .game-shell .jogo-barraSuperior {
+    margin-left: 0;
+    padding-top: max(var(--ui-space-2-5), env(safe-area-inset-top, 0px));
+    padding-inline: var(--ui-space-3);
+  }
+  .game-shell .global-recursos-grupo {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    width: 100%;
+  }
+  .game-shell .global-recursos-grupo > .global-recursos {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .game-shell .jogo-trabalho-acesso {
+    display: inline-flex;
+    flex: 0 0 var(--ui-dimension-40px);
+    width: var(--ui-dimension-40px);
+    min-width: var(--ui-dimension-40px);
+    min-height: var(--ui-dimension-40px);
+    height: var(--ui-dimension-40px);
+    padding: var(--ui-space-1);
+  }
+  .game-shell .jogo-trabalho-acesso > [data-ui-slot="label"] {
+    font-size: var(--ui-font-size-2xs);
+  }
+  .game-shell .global-recursos-grupo > div > button[aria-haspopup="menu"] {
+    width: var(--ui-dimension-48px);
+    min-width: var(--ui-dimension-48px);
+    min-height: var(--ui-dimension-48px);
+  }
+  .game-shell .jogo-disposicao {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: var(--ui-space-3);
+  }
+  .game-shell .jogo-conteudo,
+  .game-shell.jogo-estrutura--risco .jogo-conteudo {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0px));
+  }
+  .game-shell .principal-navegacao {
+    position: fixed;
+    inset: auto var(--ui-space-3) calc(var(--ui-space-2) + env(safe-area-inset-bottom, 0px));
+    z-index: var(--ui-z-navigation-mobile);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    width: auto;
+    height: var(--ui-dimension-68px);
+    min-height: var(--ui-dimension-68px);
+    padding: var(--ui-space-1);
+    gap: var(--ui-space-1);
+    border: var(--ui-size-border) solid var(--ui-color-border);
+    border-radius: var(--ui-radius-xl);
+    background: color-mix(in srgb, var(--ui-color-surface) 97%, transparent);
+    box-shadow: var(--ui-shadow-lg);
+    backdrop-filter: blur(var(--ui-blur-xl));
+    transform: none;
+  }
+  .game-shell .principal-navegacao > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-0-5);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--ui-dimension-56px);
+    padding: var(--ui-space-1) var(--ui-space-0-5);
+    border-radius: var(--ui-radius-lg);
+  }
+  .game-shell .principal-navegacao > button > [aria-hidden="true"] {
+    display: grid;
+    flex: 0 0 var(--ui-dimension-24px);
+    width: var(--ui-dimension-24px);
+    height: var(--ui-dimension-24px);
+    place-items: center;
+  }
+  .game-shell .principal-navegacao > button > [aria-hidden="true"] :where(img, svg) {
+    width: var(--ui-dimension-24px);
+    height: var(--ui-dimension-24px);
+  }
+  .game-shell .principal-navegacao > button > [data-ui-slot="label"] {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: var(--ui-font-size-2xs);
+    line-height: var(--ui-line-height-tight);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .game-shell .principal-navegacao > button[aria-current="page"] {
+    border-color: var(--ui-color-primary);
+    background: var(--ui-color-primary-soft);
+    color: var(--ui-color-primary);
+  }
+  .game-shell .subnavegacao {
+    gap: var(--ui-space-2);
+    margin-inline: calc(var(--ui-space-1) * -1);
+    padding: var(--ui-space-1) var(--ui-space-5) var(--ui-space-2) var(--ui-space-1);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-color-border-strong) transparent;
+    scroll-padding-inline: var(--ui-space-3);
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - var(--ui-space-5)), transparent 100%);
+  }
+  .game-shell .subnavegacao > button,
+  .game-shell .subnavegacao > a {
+    flex: 0 0 auto;
+    min-height: var(--ui-dimension-48px);
+    padding-inline: var(--ui-space-4);
+    white-space: nowrap;
+  }
+  .game-shell .subnavegacao::-webkit-scrollbar {
+    display: block;
+    height: var(--ui-dimension-4px);
+  }
+  .game-shell .subnavegacao::-webkit-scrollbar-thumb {
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-color-border-strong);
+  }
+  .game-shell .jogo-aviso {
+    right: var(--ui-space-3);
+    bottom: calc(var(--ui-dimension-88px) + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - var(--ui-space-6));
+  }
+}
+
+@media (max-width: 360px) {
+  .game-shell .global-recursos-grupo { gap: var(--ui-space-1); }
+  .game-shell .jogo-trabalho-acesso {
+    flex-basis: var(--ui-dimension-36px);
+    width: var(--ui-dimension-36px);
+    min-width: var(--ui-dimension-36px);
+    min-height: var(--ui-dimension-36px);
+  }
+  .game-shell .principal-navegacao > button > [data-ui-slot="label"] {
+    font-size: var(--ui-font-size-3xs);
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
+  .game-shell .jogo-barraSuperior { padding-block: var(--ui-space-1); }
+  .game-shell .principal-navegacao {
+    height: var(--ui-dimension-56px);
+    min-height: var(--ui-dimension-56px);
+  }
+  .game-shell .principal-navegacao > button {
+    flex-direction: row;
+    gap: var(--ui-space-1);
+  }
+  .game-shell .principal-navegacao > button > [aria-hidden="true"] {
+    flex-basis: var(--ui-dimension-20px);
+    width: var(--ui-dimension-20px);
+    height: var(--ui-dimension-20px);
+  }
+  .game-shell .principal-navegacao > button > [data-ui-slot="label"] {
+    font-size: var(--ui-font-size-2xs);
+  }
+  .game-shell .jogo-conteudo {
+    padding-bottom: calc(var(--ui-dimension-68px) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-shell .principal-navegacao *,
+  .game-shell .jogo-trabalho-acesso * {
     scroll-behavior: auto;
     transition: none;
   }

@@ -127,7 +127,7 @@ function ativoTrabalho(partida: PartidaLocal) {
   return null;
 }
 
-/** Compõe cabeçalho, navegação, conteúdo, resumo lateral e barra contínua do trabalho ativo. */
+/** Compõe cabeçalho, navegação, conteúdo, resumo lateral e acesso ao progresso do trabalho. */
 export default function EstruturaDoJogo({
   partida,
   mensagem,
@@ -223,10 +223,27 @@ export default function EstruturaDoJogo({
     : null;
   const jornada = obterHistoriaDaJornada(partida);
   const masmorraAtivo = Boolean(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva);
-  // O risco temporário do combate e a expedição persistida bloqueiam a navegação e pausam a barra de trabalho.
+  // O risco temporário do combate e a expedição persistida bloqueiam a navegação e pausam o indicador de trabalho.
   const focadoRisco = riscoAtivo || masmorraAtivo;
   const conteudoRef = useRef<HTMLElement>(null);
   const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
+  const rotulosDasTelasDeAventura: Record<TelaDeAventura, string> = {
+    visaoGeral: "Visão geral",
+    servico: "Serviço",
+    masmorra: "Masmorra",
+    desafios: "Desafios",
+    grupo: "Grupo",
+  };
+  const rotulosDasTelasDaCidade: Record<TelaDaCidade, string> = {
+    visaoGeral: "Visão geral",
+    taverna: "Taverna",
+    mercado: "Mercado",
+    ferreiro: "Ferreiro",
+    banco: "Banco",
+    relicario: "Relicário",
+    codice: "Códice",
+    reconstrucao: "Projetos da cidade",
+  };
   const ultimaTela = useRef(telaAtual);
 
   useEffect(() => {
@@ -382,6 +399,20 @@ export default function EstruturaDoJogo({
               <dd>{partida.personagem.ouro}</dd>
             </div>
           </dl>
+          {numeroDeTrabalhosAtivos > 0 && !focadoRisco ? (
+            <Button
+              className="jogo-trabalho-acesso"
+              variant="activity"
+              size="sm"
+              icon={<IconeDoJogo icone={progressoDestacado ? iconeDeProfissaoPorId[progressoDestacado.idDaProfissao] : "picareta"} tamanho={20} />}
+              aria-haspopup="dialog"
+              aria-label={`Consultar ${numeroDeTrabalhosAtivos} ${numeroDeTrabalhosAtivos === 1 ? "trabalho em andamento" : "trabalhos em andamento"}`}
+              title="Ver trabalhos em andamento"
+              onClick={() => definirRapidoPainel("trabalhos")}
+            >
+              {numeroDeTrabalhosAtivos}
+            </Button>
+          ) : null}
           <MenuDeOpcoes itens={opcoesDoMenu} iconeDoGatilho={<IconeDoJogo icone="opcoes" tamanho={20} />} />
         </div>
       </header>
@@ -409,6 +440,7 @@ export default function EstruturaDoJogo({
               icon={<IconeDoJogo icone={icone} tamanho={32} />}
               key={id}
               disabled={focadoRisco}
+              title={rotulo}
               aria-current={destino === id ? "page" : undefined}
               aria-label={id === "atividades" && numeroDeTrabalhosAtivos > 0
                 ? `Atividades, ${numeroDeTrabalhosAtivos} trabalho(s) em andamento`
@@ -459,6 +491,29 @@ export default function EstruturaDoJogo({
 
       <div className="jogo-disposicao">
         <main ref={conteudoRef} className="jogo-conteudo" id="jogo-conteudo" tabIndex={-1}>
+          {destino === "cidade" && cidadeTelaDoJogo !== "visaoGeral" ? (
+            <nav className="trilha-navegacao" aria-label="Localização atual">
+              <ol>
+                <li>
+                  <Button variant="ghost" size="sm" onClick={() => definirCidadeTelaDoJogo("visaoGeral")}>
+                    Cidade
+                  </Button>
+                </li>
+                <li aria-current="page">{rotulosDasTelasDaCidade[cidadeTelaDoJogo]}</li>
+              </ol>
+            </nav>
+          ) : destino === "aventura" && aventuraTelaDoJogo !== "visaoGeral" ? (
+            <nav className="trilha-navegacao" aria-label="Localização atual">
+              <ol>
+                <li>
+                  <Button variant="ghost" size="sm" onClick={() => definirAventuraTelaDoJogo("visaoGeral")}>
+                    Aventura
+                  </Button>
+                </li>
+                <li aria-current="page">{rotulosDasTelasDeAventura[aventuraTelaDoJogo]}</li>
+              </ol>
+            </nav>
+          ) : null}
           <LimiteDeErroDaTela key={destino}>
           <Suspense fallback={<p role="status">Carregando tela…</p>}>
           {!focadoRisco ? (
@@ -599,54 +654,6 @@ export default function EstruturaDoJogo({
           <CreditosDosRecursos />
         </aside>
       </div>
-
-      {/* O trabalho continua visível ao navegar; clicar no resumo retorna à profissão realmente em execução. */}
-      <footer className="continuidade-barra">
-        <Button
-          variant="activity"
-          icon={<IconeDoJogo icone={progressoDestacado ? iconeDeProfissaoPorId[progressoDestacado.idDaProfissao] : "picareta"} tamanho={32} />}
-          disabled={focadoRisco}
-          type="button"
-          aria-haspopup="dialog"
-          aria-label={`Consultar ${numeroDeTrabalhosAtivos} trabalhos em andamento`}
-          onClick={() => definirRapidoPainel("trabalhos")}
-        >
-          <div className="continuidade-indicador">
-            <IndicadorDeProgressoOcioso
-              partida={partida}
-              espaco={trabalhoDestacado?.espaco ?? "principal"}
-              {...(trabalhoDestacado ? { tipo: trabalhoDestacado.tipo } : {})}
-              compacto
-              pausado={focadoRisco}
-            />
-            <span className="continuidade-contador">
-              {numeroDeTrabalhosAtivos} {numeroDeTrabalhosAtivos === 1 ? "trabalho em andamento" : "trabalhos em andamento"}
-            </span>
-          </div>
-        </Button>
-        <div className="continuidade-acoes">
-          <Button
-            variant="hud"
-            icon={<IconeDoJogo icone={iconeDeAtalhoPorId.inventario} tamanho={24} />}
-            disabled={focadoRisco}
-            aria-label="Abrir inventário rápido"
-            title="Inventário"
-            aria-haspopup="dialog"
-            onClick={() => definirRapidoPainel("inventario")}
-          >
-            Bolsa
-          </Button>
-          <Button
-            variant="hud"
-            icon={<IconeDoJogo icone="livro-abrir" tamanho={24} />}
-            disabled={focadoRisco}
-            aria-haspopup="dialog"
-            onClick={() => definirRapidoPainel("jornada")}
-          >
-            Jornada
-          </Button>
-        </div>
-      </footer>
 
       {mensagem ? (
         <div
