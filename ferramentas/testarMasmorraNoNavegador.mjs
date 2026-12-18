@@ -105,7 +105,8 @@ async function startWork(page, viewport) {
   await page.locator('.jogo-trabalho-acesso').waitFor({ state: 'visible', timeout: 10000 })
   await capture(page, viewport, 'preparacao', 'trabalho-ocioso-' + slug(workLabel))
   await nav(page, 'Aventura', 'aventura')
-  await page.getByRole('button', { name: 'Ver Dún Liath', exact: true }).waitFor({ state: 'visible' })
+  await page.getByRole('button', { name: 'Ver Dún Liath', exact: true }).click()
+  await page.getByRole('heading', { name: 'Dún Liath' }).waitFor({ state: 'visible' })
 }
 async function testIncursion(page, viewport) {
   for (const item of [['Cautelosa', '15'], ['Equilibrada', '30'], ['Ousada', '60']]) {
@@ -241,7 +242,7 @@ async function resolveRoom(page, run, viewport) {
     }
   }
 
-  const routeButtons = page.locator('[class*="caminhos"] button[aria-pressed]:not(:disabled)')
+  const routeButtons = page.locator('sectionsection[class*="caminhos"] button[aria-pressed]:not(:disabled)')
   if (!await routeButtons.count()) return
   const labels = await routeButtons.allTextContents()
   let index = 0
@@ -266,7 +267,7 @@ async function resolveRoom(page, run, viewport) {
     assert(await clear.isEnabled(), 'Limpar seleção não habilitou após escolher uma rota.')
     await clear.click()
     run.clearTested = true
-    await page.locator('[class*="caminhos"] button[aria-pressed]:not(:disabled)').nth(index).click()
+    await page.locator('sectionsection[class*="caminhos"] button[aria-pressed]:not(:disabled)').nth(index).click()
   }
   if (title === 'Porta do Último Vigia') {
     await page.getByRole('button', { name: 'Abrir o portão', exact: true }).click()
@@ -285,7 +286,7 @@ async function playExpedition(page, run, viewport) {
     if (run.ended) return
     const after = await label(page.locator('#masmorra-execucao-titulo'))
     if (before === after
-      && !await page.locator('[class*="caminhos"] button[aria-pressed]').count()
+      && !await page.locator('section[class*="caminhos"] button[aria-pressed]').count()
       && !await page.getByRole('button', { name: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ }).count()) {
       throw new Error('A expedição ficou sem ação ou rota na sala: ' + before)
     }
