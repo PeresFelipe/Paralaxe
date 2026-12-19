@@ -16,5 +16,5 @@ export type TelaDaCidade =
   | "relicario"
   | "codice"
   | "reconstrucao";
-export type PainelRapidoAtivo = "jornada" | "inventario" | null;
+export type PainelRapidoAtivo = "jornada" | "inventario" | "trabalhos" | null;
 

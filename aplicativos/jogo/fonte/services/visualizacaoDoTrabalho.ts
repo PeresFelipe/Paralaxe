@@ -3,6 +3,7 @@ import { ATIVIDADES_OCIOSAS_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO } from '@p
 import { explicarPrioridadeDeOficio, obterXpDeProfissaoParaProximoNivel, segundosPorAcaoComPrioridade, type PartidaLocal, type IdDaProfissao } from '@paralaxe/dominio'
 import { rotulosDosItens, rotulosDasProfissoes } from '../rotulosDoJogo'
 export type EspacoDoTrabalho = 'principal' | 'secundaria' | 'terciaria'
+export type TipoDoTrabalho = 'atividade' | 'fabricacao'
 
 type ProgressoDoTrabalho = {
   titulo: string;
@@ -47,8 +48,18 @@ function estimativasBase(
 }
 
 /** Uniformiza coleta e receita em um modelo de apresentação com duração, saldo de tempo e próximo resultado. */
-export function obterProgressoDoTrabalho(partida: PartidaLocal, espaco: EspacoDoTrabalho = 'principal'): ProgressoDoTrabalho | null {
-  const ativoOcioso = espaco === 'principal' ? partida.ocioso.atividadeAtiva : espaco === 'secundaria' ? partida.ocioso.atividadeSecundaria : partida.ocioso.atividadeTerciaria;
+export function obterProgressoDoTrabalho(
+  partida: PartidaLocal,
+  espaco: EspacoDoTrabalho = 'principal',
+  tipo?: TipoDoTrabalho,
+): ProgressoDoTrabalho | null {
+  const ativoOcioso = tipo === 'fabricacao'
+    ? undefined
+    : espaco === 'principal'
+      ? partida.ocioso.atividadeAtiva
+      : espaco === 'secundaria'
+        ? partida.ocioso.atividadeSecundaria
+        : partida.ocioso.atividadeTerciaria;
   if (ativoOcioso) {
     const atividade = ATIVIDADES_OCIOSAS_INICIAIS.find(
       (candidato) => candidato.id === ativoOcioso.idDaDefinicaoDaAtividade,
@@ -66,7 +77,13 @@ export function obterProgressoDoTrabalho(partida: PartidaLocal, espaco: EspacoDo
     };
   }
 
-  const receitaAtiva = espaco === 'principal' ? partida.fabricacao.receitaAtiva : espaco === 'secundaria' ? partida.fabricacao.receitaSecundaria : partida.fabricacao.receitaTerciaria;
+  const receitaAtiva = tipo === 'atividade'
+    ? undefined
+    : espaco === 'principal'
+      ? partida.fabricacao.receitaAtiva
+      : espaco === 'secundaria'
+        ? partida.fabricacao.receitaSecundaria
+        : partida.fabricacao.receitaTerciaria;
   if (receitaAtiva) {
     const receita = RECEITAS_INICIAIS_DE_FABRICACAO.find(
       (candidato) => candidato.id === receitaAtiva.idDaDefinicaoDaReceita,
