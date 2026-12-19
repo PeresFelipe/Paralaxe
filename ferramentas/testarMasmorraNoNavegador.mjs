@@ -171,11 +171,15 @@ async function verifyRiskControlsAndReload(page, viewport) {
   await capture(page, viewport, 'expedicao', 'retomar-pela-aventura')
 
   await page.reload({ waitUntil: 'networkidle' })
-  await page.getByRole('heading', { name: 'Escolha um personagem' }).waitFor({ state: 'visible', timeout: 15000 })
-  const resume = page.getByRole('button', { name: /Retomar expedição em Dún Liath/ })
-  assert(await resume.count() === 1, 'O save não foi marcado como expedição retomável.')
-  await resume.click()
+  // O carregamento de save ativo pode apresentar o resumo de ausência antes de reabrir
+  // a partida. Confirmar essa tela e seguir é parte do fluxo normal de retorno.
+  const welcomeBack = page.getByRole('heading', { name: 'Bem-vindo de volta' })
+  if (await welcomeBack.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  }
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible', timeout: 15000 })
+  assert(await page.locator('.game-shell').count() === 1,
+    'O reload não reabriu a partida persistida.')
   assert(await label(page.locator('#masmorra-execucao-titulo')) === roomBefore,
     'O reload não restaurou a mesma sala persistida.')
   await page.locator('[class*="palcoOriginal"] canvas').first().waitFor({ state: 'visible', timeout: 15000 })
