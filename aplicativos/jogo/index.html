@@ -1,33 +1,26 @@
 <!doctype html>
-<!-- Entrada do jogo. O conteúdo da partida é montado por fonte/principal.tsx em #raiz. -->
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <!-- viewport-fit permite que o CSS use as margens seguras dos dispositivos móveis. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#171d14" />
-    <!-- Aplica a preferência antes de montar o React para evitar um flash escuro ao abrir no tema claro. -->
-    <script>
-      try {
-        if (localStorage.getItem('paralaxe.ui.tema') === 'claro') {
-          document.documentElement.dataset.tema = 'claro'
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ece7dc')
-        }
-      } catch {
-        /* O bloqueio do armazenamento não impede iniciar o jogo. */
-      }
-    </script>
-    <meta name="description" content="Paralaxe — RPG ocioso de fantasia sombria em desenvolvimento." />
-    <title>Paralaxe — Versão 0.1</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icones/paralaxe-192.png" />
-    <!-- Antecipação da fonte usada na marca; a regra @font-face fica em fonte/tipografia.css. -->
-    <link rel="preload" href="/fontes/antiquity-print.ttf" as="font" type="font/ttf" crossorigin />
-  </head>
-  <body>
-    <!-- Este ID precisa coincidir com document.getElementById em principal.tsx. -->
-    <div id="raiz"></div>
-    <!-- No desenvolvimento o Vite serve o TSX; a compilação substitui a referência pelo pacote final. -->
-    <script type="module" src="/fonte/principal.tsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#14241e"/>
+<meta name="color-scheme" content="dark light"/>
+<meta name="description" content="Paralaxe — um RPG ocioso de fantasia. Sua cidade cresce e sua jornada deixa marcas."/>
+<title>Paralaxe — A Cidade Livre</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link rel="apple-touch-icon" href="/icones/paralaxe-192.png"/>
+<link rel="preload" href="/fontes/antiquity-print.ttf" as="font" type="font/ttf" crossorigin/>
+<script>
+try {
+  if (localStorage.getItem('paralaxe.ui.tema') === 'claro') {
+    document.documentElement.dataset.tema = 'claro';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#e8e2d1');
+  }
+} catch { /* O armazenamento bloqueado não impede iniciar o jogo. */ }
+</script>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module" src="/fonte/principal.tsx"></script>
+</body>
 </html>
