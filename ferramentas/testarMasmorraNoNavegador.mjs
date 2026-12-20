@@ -255,6 +255,16 @@ async function resolveRoom(page, run, viewport) {
   if (await actions.count()) {
     const actionName = (await label(actions.first())).split(/\n/)[0]?.trim() ?? ''
     await actions.first().click()
+    if (actionName === 'Resolver sala') {
+      // A resolução atualiza a partida por uma gravação assíncrona. As rotas
+      // aparecem imediatamente, mas permanecem desabilitadas até a gravação terminar.
+      await page.waitForFunction(() =>
+        Array.from(document.querySelectorAll('button[aria-pressed]')).some(button => {
+          const bounds = button.getBoundingClientRect()
+          return bounds.width > 0 && bounds.height > 0 && !button.disabled
+        }),
+      null, { timeout: 15000 })
+    }
     if (actionName === 'Entrar em combate') {
       // Combates são reproduzidos em tempo real; registre o estado ativo e espere a simulação.
       await capture(page, viewport, run.phase, 'combate-em-andamento-' + slug(title))

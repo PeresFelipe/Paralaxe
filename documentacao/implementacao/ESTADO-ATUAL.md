@@ -154,3 +154,8 @@ A revisão de UI/UX da branch redesign/paralaxe-cozy-ux-2026-12-20 (PR #9 para d
 ### CI do refinamento da ficha de Personagem — 20/12/2026
 
 O build do APK Android executado para a árvore de código do refinamento concluiu com sucesso. A primeira execução da validação estática parou antes de análise, tipos, testes, créditos e build porque a mensagem inicial do commit não seguia a convenção de idioma do repositório. A mensagem foi corrigida para o padrão `estilo: ...`, sem alterar a árvore de código; a validação completa precisa ser confirmada por nova execução no HEAD atualizado. O teste visual/playthrough também permanece sob acompanhamento.
+
+
+### Playthrough da Masmorra — sincronização com persistência — 20/12/2026
+
+A captura visual do commit inicial da ficha concluiu em desktop, tablet e celular. O teste de jogo avançou até Pátio Afundado e detectou que o roteiro consultava as rotas enquanto a gravação da resolução da sala ainda mantinha os botões temporariamente desabilitados. O script de Playwright foi ajustado para aguardar pelo menos uma opção acessível habilitada antes de continuar. A alteração atua somente na automação; o estado de domínio e a persistência do jogo não foram modificados. Nova execução necessária para confirmar a jornada completa.
