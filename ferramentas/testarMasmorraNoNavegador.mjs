@@ -318,7 +318,7 @@ async function resolveRoom(page, run, viewport) {
     assert(pressionada === 'true', 'A rota não ficou selecionada em ' + viewport.id +
       '. Botões da região: ' + (await routeSection.locator('button:visible').allTextContents()).join(' | '))
   }
-  const confirmarRota = async (nome, salaAnterior) => {
+  const confirmarRota = async (salaAnterior) => {
     const confirmar = routeSection.getByRole('button', {
       name: /^(Confirmar escolha|Seguir por esta rota|Abrir o portão)$/,
     })
