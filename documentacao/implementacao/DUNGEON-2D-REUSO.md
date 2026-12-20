@@ -53,6 +53,10 @@ Em 19/12/2026, o palco foi atualizado de Phaser 3.90.0 para Phaser 4.3.0. O moto
 - O palco continua sem input e sem áudio; os comandos continuam nos controles acessíveis do React. O efeito do React destrói a instância Phaser no cleanup, evitando canvases órfãos ao trocar de sala.
 - Nenhum formato de save, versão de esquema, regra de combate ou catálogo de conteúdo foi alterado.
 
+### Continuidade do trabalho durante o risco
+
+Ao entrar em Dún Liath, os relógios de coleta e fabricação são congelados e o trabalho permanece salvo para retomada após o retorno. Esse estado não representa produção paralela durante a expedição. Por isso, a simulação de combate permite o trabalho preservado somente quando há uma expedição ativa; fora da masmorra, a restrição de interromper o trabalho antes de um combate normal permanece. O teste de domínio cobre os dois lados dessa regra.
+
 ### Validação desta migração
 
 O teste unitário `criarOpcoesDoPalco.test.ts` verifica a escolha do renderer, o ajuste FIT, a centralização, a resolução lógica derivada da sala, o arredondamento de pixels e a ausência de input/áudio no motor. O CI da branch executa também análise estática, TypeScript, suíte de domínio/conteúdo/persistência/aplicação e build web.

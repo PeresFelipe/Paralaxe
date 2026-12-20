@@ -617,7 +617,11 @@ export function simularCombate(
   recursosIniciais?: RecursosDeCombate,
   manualConsumivelEspacoIndice?: 0 | 1,
 ): ResultadoDeCombate {
-  if (partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva) {
+  // Na expedição, a continuidade já congelou os relógios do trabalho; o combate
+  // não pode transformar essa atividade preservada em produção paralela.
+  const trabalhoAtivoForaDaExpedicao = !partida.masmorra.expedicaoAtiva &&
+    (partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva)
+  if (trabalhoAtivoForaDaExpedicao) {
     throw new Error("Interrompa a atividade Ocioso antes de iniciar um combate.")
   }
 

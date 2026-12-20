@@ -15,6 +15,8 @@ import {
   type DefinicaoDeInimigo,
 } from './combate'
 import type { DefinicaoDeEquipamento } from './equipamento'
+import { iniciarMasmorraComContinuidade } from './continuidade'
+import type { DefinicaoDeMasmorra } from './masmorra'
 
 const classeDoPersonagem: DefinicaoDeClasseDoPersonagem = {
   id: "errante",
@@ -101,6 +103,14 @@ const catalogo = {
   },
 }
 
+const masmorraDeTeste: DefinicaoDeMasmorra = {
+  id: 'masmorra.teste',
+  nome: 'Masmorra de teste',
+  dificuldade: 'facil',
+  idDaSalaInicial: 'sala.entrada',
+  salas: [{ id: 'sala.entrada', nome: 'Entrada', tipo: 'entrada', idsDasProximasSalas: [] }],
+}
+
 /** Cria um estado novo com identidade e horário fixos, isolando as alterações de cada caso. */
 function criarPartida() {
   return criarPartidaLocal({
@@ -145,6 +155,35 @@ describe("motor de combate", () => {
     const segundo = simularCombate(criarPartida(), catalogo, estradaLobo.id, 123456)
     expect(segundo).toEqual(primeiro)
     expect(primeiro.registro.some((entrada) => entrada.tipo === "avisoDeAtaque" && entrada.mensagem.includes('Bote'))).toBe(true)
+  })
+
+  it("mantém o bloqueio fora da expedição, mas permite combate com trabalho congelado dentro dela", () => {
+    const inicio = '2026-12-20T12:00:00.000Z'
+    const trabalho = {
+      idDaDefinicaoDaAtividade: 'coletar.mineracao.cloch',
+      iniciadoEm: inicio,
+      processadoPorUltimoEm: '2026-12-20T11:59:30.000Z',
+      segundosRestantes: 3,
+    }
+    const base = criarPartida()
+    const partidaComTrabalho = {
+      ...base,
+      ocioso: { ...base.ocioso, atividadeAtiva: trabalho },
+      masmorra: { ...base.masmorra, contratoAceito: true },
+    }
+
+    expect(() => simularCombate(partidaComTrabalho, catalogo, estradaLobo.id, 4))
+      .toThrow('Interrompa a atividade Ocioso antes de iniciar um combate.')
+
+    const emExpedicao = iniciarMasmorraComContinuidade(partidaComTrabalho, masmorraDeTeste, 123, inicio)
+    expect(emExpedicao.ocioso.atividadeAtiva?.processadoPorUltimoEm).toBe(inicio)
+    const resultado = simularCombate(emExpedicao, catalogo, estradaLobo.id, 4)
+    expect(resultado.desfecho).toBe('vitoria')
+    expect(emExpedicao.ocioso.atividadeAtiva).toMatchObject({
+      idDaDefinicaoDaAtividade: trabalho.idDaDefinicaoDaAtividade,
+      processadoPorUltimoEm: inicio,
+      segundosRestantes: trabalho.segundosRestantes,
+    })
   })
 
   it("inicia o combate com os recursos persistidos da expedição sem restaurar a vida", () => {
