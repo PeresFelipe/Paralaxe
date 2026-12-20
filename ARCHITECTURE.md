@@ -5,7 +5,7 @@ Este documento define as regras permanentes para a interface do jogo. Toda nova 
 ## Princípios
 
 - Telas montam componentes e conectam eventos; não definem estilos de controles nem implementam regras do jogo.
-- Todo botão de interface usa `Button` de `aplicativos/jogo/fonte/components/ui`. É proibido usar `<button>` diretamente em telas ou adicionar estilos de botão nelas.
+- Todo botão de interface usa `Button` de `aplicativos/jogo/fonte/components/ui`. É proibido usar `<button>` diretamente em telas ou adicionar estilos de botão nelas. Os nomes públicos existentes do kit (`Button`, `Card`, `Checkbox`, `ProgressBar`, `SelectField` e `TextField`) são permitidos somente como tags JSX; variáveis, tipos e novos identificadores continuam em português.
 - Cores, tipografia, espaçamentos, raios, sombras e transições vêm de `aplicativos/jogo/fonte/styles/tokens.css`. Não adicionar valores visuais hardcoded em telas ou componentes.
 - Componentes de `components/ui` são genéricos e não conhecem regras, estados ou vocabulário do jogo.
 - Estado, regras, operações e loop do jogo ficam em hooks, serviços e pacotes de domínio; componentes visuais só exibem dados e encaminham eventos tipados.

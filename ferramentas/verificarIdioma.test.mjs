@@ -22,6 +22,13 @@ test('identifica nomes de componentes próprios legados em inglês', () => {
   assert.deepEqual(encontrarIdentificadoresLegados('const botao = document.createElement("button");'), []);
 });
 
+test('permite nomes públicos do kit apenas como tags JSX', () => {
+  assert.deepEqual(encontrarIdentificadoresLegados('<Button variant="primary">Salvar</Button>'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('</Card>'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('const ButtonFactory = criarBotao();'), ['Button']);
+  assert.deepEqual(encontrarIdentificadoresLegados('type CardProps = PropriedadesDoCartao;'), ['CardProps']);
+});
+
 test('identifica pastas legadas em novos caminhos de fonte', () => {
   assert.deepEqual(encontrarPastasLegadas('aplicativos/jogo/fonte/components/ui/Botao.tsx'), ['components']);
   assert.deepEqual(encontrarPastasLegadas('aplicativos/jogo/fonte/componentes/interface/Botao.tsx'), []);
