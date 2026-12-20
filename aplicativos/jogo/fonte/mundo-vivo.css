@@ -1,4 +1,32 @@
 @font-face{font-family:"Antiquity Print";src:url("/fontes/antiquity-print.ttf") format("truetype");font-display:swap}
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --ui-color-primary: var(--mundo-tema-claro-ui-color-primary);
+  --ui-color-primary-hover: var(--mundo-tema-claro-ui-color-primary-hover);
+  --ui-color-primary-text: var(--mundo-tema-claro-ui-color-primary-text);
+  --ui-color-primary-soft: var(--mundo-tema-claro-ui-color-primary-soft);
+  --ui-color-secondary: var(--mundo-tema-claro-ui-color-secondary);
+  --ui-color-secondary-hover: var(--mundo-tema-claro-ui-color-secondary-hover);
+  --ui-color-danger: var(--mundo-tema-claro-ui-color-danger);
+  --ui-color-success: var(--mundo-tema-claro-ui-color-success);
+  --ui-color-warning: var(--mundo-tema-claro-ui-color-warning);
+  --ui-color-warning-text: var(--mundo-tema-claro-ui-color-warning-text);
+  --ui-color-danger-text: var(--mundo-tema-claro-ui-color-danger-text);
+  --ui-color-text: var(--mundo-tema-claro-ui-color-text);
+  --ui-color-text-muted: var(--mundo-tema-claro-ui-color-text-muted);
+  --ui-color-text-metal: var(--mundo-tema-claro-ui-color-text-metal);
+  --ui-color-background: var(--mundo-tema-claro-ui-color-background);
+  --ui-color-background-glow: var(--mundo-tema-claro-ui-color-background-glow);
+  --ui-color-surface: var(--mundo-tema-claro-ui-color-surface);
+  --ui-color-surface-raised: var(--mundo-tema-claro-ui-color-surface-raised);
+  --ui-color-surface-sunken: var(--mundo-tema-claro-ui-color-surface-sunken);
+  --ui-color-border: var(--mundo-tema-claro-ui-color-border);
+  --ui-color-border-strong: var(--mundo-tema-claro-ui-color-border-strong);
+  --ui-color-focus: var(--mundo-tema-claro-ui-color-focus);
+  --mundo-ink: var(--mundo-tema-claro-mundo-ink);
+  --mundo-line: var(--mundo-tema-claro-mundo-line);
+  --mundo-panel: var(--mundo-tema-claro-mundo-panel);
+}
 
 *{box-sizing:border-box}html{min-width:var(--mundo-dimensao-a55e9d98);min-height:100%;background:var(--mundo-ink);scroll-behavior:smooth}
 body{min-width:var(--mundo-dimensao-a55e9d98);min-height:100vh;margin:0;background:var(--mundo-fundo-f909a086);color:var(--ui-color-text);font:var(--mundo-tipografia-380b1537);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
