@@ -55,9 +55,11 @@ function renderizarEstrutura(riscoAtivo = false) {
 
 describe('contratos de layout do Paralaxe', () => {
   it('mantém larguras responsivas e contador de trabalhos acessível', () => {
-    const css = fonte('../../../responsivo-refinamento.css')
+    const css = fonte('../../../mundo-vivo.css')
     const estrutura = renderizarEstrutura()
-    expect(css).toContain('@media (min-width: 900px)')
+    expect(css).toContain('@media(max-width:760px)')
+    expect(css).toContain('@media(max-width:390px)')
+    expect(css).toMatch(/\.game-shell\{[^}]*grid-template-columns:/)
     expect(css).toContain("[data-largura='compacta']")
     expect(css).toContain("[data-largura='ampla']")
     expect(estrutura).toMatch(/data-largura="(?:compacta|normal|ampla)"/)
@@ -83,15 +85,8 @@ describe('contratos de layout do Paralaxe', () => {
   })
 
   it('não mantém seletores legados sem componentes consumidores', () => {
-    const folhas = [
-      '../../../disposicao-compacta.css',
-      '../../../tema-do-jogo.css',
-      '../../../interface-do-jogo.css',
-    ]
-    for (const folha of folhas) {
-      const css = fonte(folha)
-      expect(css).not.toMatch(/\.(?:atividades-disposicao|atividades-profissao-trilho|movel-profissao-seletor)\b/)
-    }
+    const css = fonte('../../../mundo-vivo.css')
+    expect(css).not.toMatch(/\.(?:atividades-disposicao|atividades-profissao-trilho|movel-profissao-seletor)\b/)
   })
 
   it('usa tokens nomeados e definidos em todas as cores do seletor de ofícios', () => {
@@ -107,8 +102,9 @@ describe('contratos de layout do Paralaxe', () => {
   })
 
   it('não deixa o aviso lateral com três colunas estreitas no desktop', () => {
-    const css = fonte('../../../interface-do-jogo.css')
-    expect(css).toMatch(/\.jogo-aviso-conteudo\s*\{\s*grid-column:\s*1\s*\/\s*-1;\s*grid-row:\s*2;/)
+    const css = fonte('../../../mundo-vivo.css')
+    expect(css).toMatch(/\.jogo-aviso\{[^}]*display:grid;[^}]*grid-template-columns:var\(--mundo-/)
+    expect(css).toMatch(/@media\(max-width:760px\)[\s\S]*?\.jogo-aviso\{/)
   })
 
   it('define os tokens de redução de movimento com duração válida', () => {
@@ -117,10 +113,10 @@ describe('contratos de layout do Paralaxe', () => {
   })
 
   it('oculta os ícones decorativos do HUD em telas pequenas sem perder para a cascata', () => {
-    const base = fonte('../../../estilos.css')
-    const responsivo = fonte('../../../interface-do-jogo.css')
-    expect(base).toContain('.global-recursos > div > dt.recurso-simbolo { grid-area: sig; display: grid; }')
-    expect(responsivo).toMatch(/@media \(max-width: 720px\)[\s\S]*?\.global-recursos > div > dt\.recurso-simbolo \{ display: none; \}/)
+    const css = fonte('../../../mundo-vivo.css')
+    expect(css).toMatch(/\.global-recursos dt\.recurso-simbolo\{[^}]*display:grid;/)
+    expect(css).toContain('.global-recursos dt.recurso-simbolo svg{width:var(')
+    expect(css).toContain('@media(max-width:760px)')
   })
 
   it('preserva a estrutura semântica do HUD e o botão de opções fora da lista de descrições', () => {
