@@ -1,4 +1,3 @@
-import { serializarBackupDePartidas, lerBackupDePartidas } from '@paralaxe/persistencia'
 import CartaoDaClasse from './features/criacao/CartaoDaClasse'
 import TelaDeSelecaoDePersonagens from './features/selecao/TelaDeSelecaoDePersonagens'
 /**
@@ -41,10 +40,12 @@ function obterNomeDoPresente(idDoPresente: IdDoPresente) {
 interface AplicativoProps {
   repositorioDePartidas: RepositorioDePartidasLocais;
   aoSairDoAcesso?: () => void;
+  serializarBackup: (partidas: readonly PartidaLocal[], geradoEm: string) => string;
+  lerBackup: (conteudo: string) => PartidaLocal[];
 }
 
 /** Compõe as telas e conecta eventos à camada de aplicação da partida. */
-function Aplicativo({ repositorioDePartidas, aoSairDoAcesso }: AplicativoProps) {
+function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, lerBackup }: AplicativoProps) {
   const [temaDaInterface, definirTemaDaInterface] = useTemaDaInterface();
   const {
     tela, definirTela, partidas, definirPartidas, partidaAtiva, nomeDoPersonagem, definirPersonagemNome,
@@ -64,7 +65,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso }: AplicativoProps) 
 
   function exportarBackup() {
     try {
-      const conteudo = serializarBackupDePartidas(partidas, new Date().toISOString())
+      const conteudo = serializarBackup(partidas, new Date().toISOString())
       const arquivo = new Blob([conteudo], { type: 'application/json;charset=utf-8' })
       const url = URL.createObjectURL(arquivo)
       const link = document.createElement('a')
@@ -83,7 +84,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso }: AplicativoProps) 
   async function importarBackup(arquivo: File) {
     try {
       if (arquivo.size > 25 * 1024 * 1024) throw new Error('O arquivo excede o limite de 25 MB.')
-      const partidasDoBackup = lerBackupDePartidas(await arquivo.text())
+      const partidasDoBackup = lerBackup(await arquivo.text())
       const atuais = await repositorioDePartidas.listar()
       const idsExistentes = new Set(atuais.map(partida => partida.idDaPartida))
       const novas = partidasDoBackup.filter(partida => !idsExistentes.has(partida.idDaPartida))

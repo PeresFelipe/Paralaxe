@@ -1,7 +1,7 @@
 /** Seleção visual das partidas existentes; nenhuma ação altera os dados salvos até o clique. */
 import type { ReactNode } from 'react'
 import type { IdDaClasseDoPersonagem, IdDoPresente, PartidaLocal } from '@paralaxe/dominio'
-import { Button } from '@/components/ui'
+import { Button, TextField } from '@/components/ui'
 import CreditosDosRecursos from '@/components/jogo/CreditosDosRecursos'
 import estilos from './TelaDeSelecaoDePersonagens.module.css'
 
@@ -38,19 +38,18 @@ export default function TelaDeSelecaoDePersonagens({
 
       <div className={estilos.backupActions}>
         <Button variant="secondary" size="sm" onClick={aoExportarBackup} disabled={partidas.length === 0}>Exportar backup JSON</Button>
-        <label className={estilos.importBackup}>
-          Importar backup JSON
-          <input
-            type="file"
-            accept="application/json,.json"
-            aria-label="Selecionar arquivo de backup"
-            onChange={evento => {
-              const arquivo = evento.currentTarget.files?.[0]
-              if (arquivo) void aoImportarBackup(arquivo)
-              evento.currentTarget.value = ''
-            }}
-          />
-        </label>
+        <TextField
+          label="Importar backup JSON"
+          type="file"
+          accept="application/json,.json"
+          aria-label="Selecionar arquivo de backup"
+          className={estilos.importBackup}
+          onChange={evento => {
+            const arquivo = evento.currentTarget.files?.[0]
+            if (arquivo) void aoImportarBackup(arquivo)
+            evento.currentTarget.value = ''
+          }}
+        />
       </div>
       <section className={estilos.introducao} aria-labelledby="selecao-titulo">
         <div>
