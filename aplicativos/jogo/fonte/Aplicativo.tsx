@@ -13,6 +13,7 @@ import {
   MODO_DA_PARTIDA,
   type IdDaClasseDoPersonagem,
   type IdDoPresente,
+  type PartidaLocal,
 } from "@paralaxe/dominio";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import CreditosDosRecursos from "./components/jogo/CreditosDosRecursos";

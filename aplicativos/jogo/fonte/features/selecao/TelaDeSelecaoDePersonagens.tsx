@@ -43,7 +43,7 @@ export default function TelaDeSelecaoDePersonagens({
           type="file"
           accept="application/json,.json"
           aria-label="Selecionar arquivo de backup"
-          className={estilos.importBackup}
+          className={estilos.importBackup ?? ''}
           onChange={evento => {
             const arquivo = evento.currentTarget.files?.[0]
             if (arquivo) void aoImportarBackup(arquivo)
