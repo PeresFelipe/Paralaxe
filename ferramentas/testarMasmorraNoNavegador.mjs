@@ -252,7 +252,9 @@ async function resolveRoom(page, run, viewport) {
     const actionName = await label(actions.first())
     await actions.first().click()
     if (actionName === 'Entrar em combate') {
-      await page.getByRole('heading', { name: /^(Vitória|Derrota|Combate encerrado)$/ }).waitFor({ state: 'visible', timeout: 15000 })
+      // Combates são reproduzidos em tempo real; registre o estado ativo e espere a simulação.
+      await capture(page, viewport, run.phase, 'combate-em-andamento-' + slug(title))
+      await page.getByRole('heading', { name: /^(Vitória|Derrota|Combate encerrado)$/ }).waitFor({ state: 'visible', timeout: 80000 })
       const outcome = await label(page.locator('[class*="resultadoEncontro"] h3').last())
       run.combats.push({ room: title, outcome })
       await capture(page, viewport, run.phase, 'resultado-' + slug(title) + '-' + slug(outcome))

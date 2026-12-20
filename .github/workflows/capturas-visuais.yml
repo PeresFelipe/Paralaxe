@@ -26,7 +26,7 @@ jobs:
           node-version: '22'
 
       - name: Ativar Corepack
-        run: corepack enable && corepack prepare pnpm@12.3.4 --activate
+        run: corepack enable && corepack prepare pnpm@12.3.4 --activate && corepack prepare pnpm@12.3.4 --activate
 
       - name: Instalar dependências do projeto
         run: pnpm install --frozen-lockfile
