@@ -1,13 +1,11 @@
-# Executa os mesmos comandos de verificação documentados no README.
+# Executa verificações de arquitetura, código, idioma e build.
 name: Validar versão 0.1
-
-# Valida tanto a main após um envio quanto as propostas de alteração destinadas a ela.
 
 on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 jobs:
   validar:
@@ -34,21 +32,30 @@ jobs:
       - name: Testar o verificador de idioma
         run: node --test ferramentas/verificarIdioma.test.mjs
 
-      # Usa a versão do pnpm indicada em packageManager no package.json da raiz.
       - name: Ativar Corepack
         run: corepack enable
 
-      # A opção atual permite ajustar a resolução do lockfile durante a instalação da automação.
       - name: Instalar dependências
         run: pnpm install --no-frozen-lockfile
 
       - name: Verificar cadência dos GIFs originais e derivados
         run: node --test ferramentas/prepararAnimacoesDeOficios.test.mjs
 
-      # pnpm verificar também confere a cobertura do catálogo de créditos e os avisos locais.
-      - name: Verificar código, tipos e testes
-        run: pnpm verificar
+      - name: Analisar arquitetura, CSS e dependências
+        run: pnpm analisar
 
-      # Gera os arquivos finais e o aplicativo web instalável; esta etapa não publica um site.
+      - name: Verificar tipos
+        if: ${{ always() && !cancelled() }}
+        run: pnpm verificar:tipos
+
+      - name: Executar testes automatizados
+        if: ${{ always() && !cancelled() }}
+        run: pnpm testar
+
+      - name: Verificar créditos e licenças
+        if: ${{ always() && !cancelled() }}
+        run: pnpm verificar:creditos
+
       - name: Compilar versão de produção
+        if: ${{ always() && !cancelled() }}
         run: pnpm compilar

@@ -85,15 +85,21 @@ html, body, #raiz {
  * A preferência visual é local e não é serializada no save do personagem.
  */
 @media (min-width: 900px) {
-  .game-shell[data-largura='compacta'] .jogo-disposicao {
-    width: min(var(--ui-size-layout-reading-compact), 100%);
+  /* A preferência limita a coluna de leitura, nunca a grade inteira do shell. */
+  .game-shell[data-largura='compacta'] .jogo-conteudo {
+    max-width: var(--ui-size-layout-reading-compact);
   }
 
-  .game-shell[data-largura='normal'] .jogo-disposicao {
-    width: min(var(--ui-size-layout-reading-normal), 100%);
+  .game-shell[data-largura='normal'] .jogo-conteudo {
+    max-width: var(--ui-size-layout-reading-normal);
   }
 
-  .game-shell[data-largura='ampla'] .jogo-disposicao {
-    width: min(var(--ui-size-layout-reading-wide), 100%);
+  .game-shell[data-largura='ampla'] .jogo-conteudo {
+    max-width: var(--ui-size-layout-reading-wide);
+  }
+
+  .game-shell .jogo-conteudo {
+    width: 100%;
+    justify-self: center;
   }
 }

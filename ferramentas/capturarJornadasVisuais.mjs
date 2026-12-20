@@ -1,0 +1,279 @@
+/**
+ * Gera evidências visuais das jornadas reais do Paralaxe em viewports responsivos.
+ * Cada viewport usa um BrowserContext novo: IndexedDB, localStorage e cookies são isolados.
+ * O personagem fictício criado durante a captura nunca toca nos saves do usuário.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const raiz = fileURLToPath(new URL('../', import.meta.url))
+const base = process.env.PARALAXE_URL ?? 'http://127.0.0.1:4173'
+const saida = resolve(process.env.PARALAXE_EVIDENCIAS ?? join(raiz, 'artefatos', 'validacao-visual', 'jornadas'))
+
+const viewports = [
+  { id: 'celular-390x844', nome: 'Celular · compacto', largura: 390, altura: 844, isMobile: true, hasTouch: true },
+  { id: 'celular-430x932', nome: 'Celular · amplo', largura: 430, altura: 932, isMobile: true, hasTouch: true },
+  { id: 'tablet-768x1024', nome: 'Tablet · retrato', largura: 768, altura: 1024, isMobile: true, hasTouch: true },
+  { id: 'tablet-1024x768', nome: 'Tablet · paisagem', largura: 1024, altura: 768, isMobile: true, hasTouch: true },
+  { id: 'desktop-1440x900', nome: 'Desktop', largura: 1440, altura: 900, isMobile: false, hasTouch: false },
+]
+
+const estados = [
+  { id: '00-acesso', nome: 'Acesso local' },
+  { id: '01-personagem', nome: 'Personagem' },
+  { id: '02-atividades', nome: 'Atividades' },
+  { id: '03-aventura', nome: 'Aventura' },
+  { id: '04-cidade', nome: 'Cidade' },
+  { id: '05-jornada', nome: 'Jornada · painel rápido' },
+  { id: '06-inventario', nome: 'Inventário · acesso contextual' },
+]
+
+function escaparHtml(valor) {
+  return String(valor).replace(/[&<>"']/g, caractere => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[caractere])
+}
+
+async function carregarPlaywright() {
+  if (process.env.PLAYWRIGHT_MODULE) {
+    return import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href)
+  }
+  return import('playwright')
+}
+
+async function aguardarTela(page) {
+  await page.locator('.jogo-conteudo h1').first().waitFor({ state: 'visible', timeout: 15000 })
+  await page.waitForTimeout(300)
+  await page.evaluate(async () => { await document.fonts.ready })
+}
+
+async function registrarCaptura(page, viewport, estado, resultados, diagnosticos) {
+  await page.waitForTimeout(250)
+  const nomeArquivo = viewport.id + '--' + estado.id + '.png'
+  const caminho = join(saida, nomeArquivo)
+  await page.screenshot({ path: caminho, fullPage: true, animations: 'disabled' })
+
+  const dimensoes = await page.evaluate(() => ({
+    janela: { largura: window.innerWidth, altura: window.innerHeight },
+    documento: {
+      largura: document.documentElement.scrollWidth,
+      altura: document.documentElement.scrollHeight,
+    },
+    rolagemHorizontal: document.documentElement.scrollWidth > window.innerWidth + 1,
+    destino: document.querySelector('.game-shell')?.getAttribute('data-destination') ?? null,
+    dialogoAberto: Boolean(document.querySelector('dialog[open], [role="dialog"]')),
+  }))
+
+  const item = {
+    viewportId: viewport.id,
+    dispositivo: viewport.nome,
+    largura: viewport.largura,
+    altura: viewport.altura,
+    viewportRenderizado: dimensoes.janela,
+    estado: estado.id,
+    tela: estado.nome,
+    arquivo: nomeArquivo,
+    ...dimensoes,
+  }
+  if (dimensoes.rolagemHorizontal) {
+    throw new Error(`Rolagem horizontal no documento: ${viewport.nome} · ${estado.nome}.`)
+  }
+
+  resultados.push(item)
+  diagnosticos.push({
+    viewport: viewport.id,
+    estado: estado.id,
+    errosPagina: page.__errosPagina,
+    errosConsole: page.__errosConsole,
+  })
+  console.log('Capturado: ' + nomeArquivo)
+}
+
+async function criarPersonagemDeTeste(page) {
+  await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
+  await page.getByLabel('Usuário ou e-mail').fill('captura.visual@paralaxe.local')
+  await page.getByRole('button', { name: /Entrar no jogo/i }).click()
+
+  await page.getByRole('heading', { name: 'Sem conexão' }).waitFor({ state: 'visible' })
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+
+  await page.getByLabel('Nome do personagem').waitFor({ state: 'visible' })
+  await page.getByLabel('Nome do personagem').fill('Explorador Visual')
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+
+  await page.getByRole('heading', { name: 'Escolha como começar' }).waitFor({ state: 'visible' })
+  await page.locator('.criacao-escolha-gradeVisual button').first().click()
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+
+  await page.getByRole('heading', { name: 'Escolha o que levar' }).waitFor({ state: 'visible' })
+  await page.locator('.criacao-escolha-gradeVisual button').first().click()
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Criar personagem', exact: true }).click()
+  await page.locator('.game-shell').waitFor({ state: 'visible', timeout: 20000 })
+  await page.locator('nav[aria-label="Navegação principal"]').waitFor({ state: 'visible' })
+  await aguardarTela(page)
+}
+
+async function validarNavegacaoDoViewport(page, viewport) {
+  const navegacao = page.locator('nav[aria-label="Navegação principal"]')
+  await navegacao.waitFor({ state: 'visible' })
+  const totalDestinos = await navegacao.getByRole('button').count()
+  if (totalDestinos !== 4) {
+    throw new Error(`A navegação principal deveria mostrar quatro destinos; encontrados: ${totalDestinos}.`)
+  }
+
+  if (viewport.largura <= 720) {
+    const posicao = await navegacao.evaluate(elemento => getComputedStyle(elemento).position)
+    if (posicao !== 'fixed') {
+      throw new Error('O dock de destinos do celular precisa permanecer fixo.')
+    }
+    if (await page.locator('.continuidade-barra').count() > 0) {
+      throw new Error('A barra fixa antiga de continuidade ainda está presente no celular.')
+    }
+  }
+}
+
+async function navegarPara(page, nome, destino) {
+  await page.locator('nav[aria-label="Navegação principal"]')
+    .getByRole('button', { name: new RegExp(nome, 'i') })
+    .click()
+  await page.waitForFunction(valor =>
+    document.querySelector('.game-shell')?.getAttribute('data-destination') === valor,
+  destino, { timeout: 10000 })
+  await aguardarTela(page)
+}
+
+async function executarViewport(browser, viewport, resultados, diagnosticos) {
+  const contexto = await browser.newContext({
+    viewport: { width: viewport.largura, height: viewport.altura },
+    deviceScaleFactor: 1,
+    isMobile: viewport.isMobile,
+    hasTouch: viewport.hasTouch,
+    colorScheme: 'dark',
+    reducedMotion: 'reduce',
+  })
+  const page = await contexto.newPage()
+  page.setDefaultTimeout(12000)
+  page.__errosPagina = []
+  page.__errosConsole = []
+  page.on('pageerror', erro => page.__errosPagina.push(erro.message))
+  page.on('console', mensagem => {
+    if (mensagem.type() === 'error') page.__errosConsole.push(mensagem.text())
+  })
+
+  try {
+    await page.goto(base, { waitUntil: 'networkidle', timeout: 45000 })
+    await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
+    await registrarCaptura(page, viewport, estados[0], resultados, diagnosticos)
+
+    await criarPersonagemDeTeste(page)
+    await validarNavegacaoDoViewport(page, viewport)
+    await registrarCaptura(page, viewport, estados[1], resultados, diagnosticos)
+
+    await navegarPara(page, 'Atividades', 'atividades')
+    await registrarCaptura(page, viewport, estados[2], resultados, diagnosticos)
+
+    await navegarPara(page, 'Aventura', 'aventura')
+    await registrarCaptura(page, viewport, estados[3], resultados, diagnosticos)
+
+    await navegarPara(page, 'Cidade', 'cidade')
+    await registrarCaptura(page, viewport, estados[4], resultados, diagnosticos)
+
+    const atalhoJornada = page.locator('[data-meta-resumo]')
+    await atalhoJornada.waitFor({ state: 'visible', timeout: 10000 })
+    await atalhoJornada.click()
+    await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10000 })
+    await page.getByRole('dialog').getByRole('heading', { name: 'Jornada' }).waitFor({ state: 'visible' })
+    await registrarCaptura(page, viewport, estados[5], resultados, diagnosticos)
+    await page.getByRole('button', { name: 'Fechar Jornada' }).click()
+
+    await navegarPara(page, 'Personagem', 'personagem')
+    const abaInventario = page.locator('.subnavegacao').getByRole('button', { name: 'Inventário', exact: true })
+    await abaInventario.waitFor({ state: 'visible', timeout: 10000 })
+    await abaInventario.click()
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.subnavegacao button')]
+        .some(botao => botao.textContent?.trim() === 'Inventário' && botao.getAttribute('aria-pressed') === 'true'),
+    null, { timeout: 10000 })
+    await aguardarTela(page)
+    await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
+  } finally {
+    await contexto.close()
+  }
+}
+
+function criarIndice(resultados, diagnosticos, erro) {
+  const cartoes = resultados.map(item =>
+    '<article><h2>' + escaparHtml(item.dispositivo) + ' · ' + escaparHtml(item.tela) + '</h2>' +
+    '<p>' + item.largura + ' × ' + item.altura +
+    (item.rolagemHorizontal ? ' · <strong>rolagem horizontal detectada</strong>' : ' · sem rolagem horizontal') +
+    '</p><a href="' + escaparHtml(item.arquivo) + '"><img src="' + escaparHtml(item.arquivo) +
+    '" loading="lazy" alt="' + escaparHtml(item.tela + ' em ' + item.dispositivo) + '"></a></article>'
+  ).join('\n')
+  const resumo = diagnosticos.map(item => ({
+    viewport: item.viewport,
+    estado: item.estado,
+    errosPagina: item.errosPagina.length,
+    errosConsole: item.errosConsole.length,
+  }))
+  const aviso = erro ? '<p class="erro">Captura interrompida: ' + escaparHtml(erro) + '</p>' : ''
+  const html = '<!doctype html><html lang="pt-BR"><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>Paralaxe · Capturas das jornadas</title>' +
+    '<style>body{font:15px system-ui;background:#151b1d;color:#eee8dc;margin:0;padding:24px}' +
+    'h1{margin-top:0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}' +
+    'article{min-width:0;background:#20282b;border:1px solid #485258;border-radius:12px;padding:14px}' +
+    'img{display:block;width:100%;height:auto;border:1px solid #485258;border-radius:6px}' +
+    'p{color:#b6bbb9}strong,.erro{color:#f0bf7a}</style>' +
+    '<h1>Paralaxe · Evidências visuais</h1>' +
+    '<p>Capturas geradas com Playwright em contextos descartáveis. Cada viewport começa sem saves locais.</p>' +
+    aviso + '<main>' + cartoes + '</main>' +
+    '<h2>Diagnóstico de execução</h2><pre>' + escaparHtml(JSON.stringify(resumo, null, 2)) + '</pre></html>'
+  writeFileSync(join(saida, 'index.html'), html)
+}
+
+async function principal() {
+  mkdirSync(saida, { recursive: true })
+  const { chromium } = await carregarPlaywright()
+  const browser = await chromium.launch({ headless: true })
+  const resultados = []
+  const diagnosticos = []
+  let erroCaptura = null
+
+  try {
+    const resposta = await fetch(base, { signal: AbortSignal.timeout(8000) })
+    if (!resposta.ok) throw new Error('Preview indisponível em ' + base + ' (HTTP ' + resposta.status + ').')
+    for (const viewport of viewports) {
+      console.log('Iniciando viewport: ' + viewport.nome)
+      await executarViewport(browser, viewport, resultados, diagnosticos)
+    }
+  } catch (erro) {
+    erroCaptura = erro instanceof Error ? erro.message : String(erro)
+  } finally {
+    await browser.close()
+    const manifesto = {
+      geradoEm: new Date().toISOString(),
+      urlBase: base,
+      totalEsperado: viewports.length * estados.length,
+      totalCapturado: resultados.length,
+      viewports,
+      estados,
+      capturas: resultados,
+      diagnosticos,
+      erro: erroCaptura,
+    }
+    writeFileSync(join(saida, 'manifesto.json'), JSON.stringify(manifesto, null, 2) + '\n')
+    criarIndice(resultados, diagnosticos, erroCaptura)
+  }
+
+  if (erroCaptura) throw new Error('As capturas visuais não foram concluídas: ' + erroCaptura)
+  console.log('Concluído: ' + resultados.length + ' capturas em ' + viewports.length + ' viewports.')
+  console.log('Índice visual: ' + join(saida, 'index.html'))
+}
+
+principal().catch(erro => {
+  console.error(erro.stack ?? erro.message)
+  process.exitCode = 1
+})
