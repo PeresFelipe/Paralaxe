@@ -250,7 +250,7 @@ async function resolveRoom(page, run, viewport) {
   // Botões do kit mantêm o texto visível, mas algumas variantes expõem um nome
   // acessível composto por textos auxiliares; selecione a ação pelo conteúdo visível.
   const actions = page.locator('button:visible:not(:disabled)').filter({
-    hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/,
+    hasText: /Entrar em combate|Resolver sala|Usar recuperação/i,
   })
   if (await actions.count()) {
     const actionName = (await label(actions.first())).split(/\n/)[0]?.trim() ?? ''
@@ -366,10 +366,16 @@ async function playExpedition(page, run, viewport) {
     if (before === after
       && !await rotasHabilitadas.count()
       && !await acoesDeSala.count()) {
-      const botoesVisiveis = (await page.locator('button:visible').allTextContents())
-        .map(texto => texto.replace(/\s+/g, ' ').trim()).filter(Boolean)
+      const botoesVisiveis = await page.locator('button:visible').evaluateAll(botoes =>
+        botoes.map(botao => ({
+          texto: (botao.innerText || '').replace(/\s+/g, ' ').trim(),
+          desabilitado: botao.disabled,
+          ariaDesabilitado: botao.getAttribute('aria-disabled'),
+          classe: typeof botao.className === 'string' ? botao.className : '',
+        })),
+      )
       throw new Error('A expedição ficou sem ação ou rota na sala: ' + before +
-        '. Botões visíveis: ' + botoesVisiveis.join(' | '))
+        '. Estado dos botões visíveis: ' + JSON.stringify(botoesVisiveis))
     }
   }
   throw new Error('Limite de 44 etapas (20 salas × 2 etapas + 4 de margem) alcançado sem encerrar a expedição.')
