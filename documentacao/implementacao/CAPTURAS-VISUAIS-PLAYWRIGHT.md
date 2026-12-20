@@ -1,0 +1,68 @@
+# Capturas visuais das jornadas com Playwright
+
+## Objetivo
+
+O workflow **Capturas visuais das jornadas** renderiza a aplicação compilada e registra evidências das telas reais do jogo. Ele complementa a ferramenta antiga de captura do `/ui-kit`; não substitui testes de interação completos nem inspeção em aparelhos físicos.
+
+## O que é capturado
+
+Em cada viewport, o fluxo cria uma partida fictícia isolada e registra sete estados:
+
+1. Acesso local.
+2. Personagem.
+3. Atividades.
+4. Aventura.
+5. Cidade.
+6. Jornada, no painel rápido.
+7. Inventário — painel rápido em celular/tablet e aba completa no desktop.
+
+A matriz atual usa cinco viewports: celular 390 × 844 e 430 × 932; tablet 768 × 1024 e 1024 × 768; desktop 1440 × 900. São 35 imagens PNG por execução completa.
+
+## Isolamento dos dados
+
+Cada viewport abre um novo `BrowserContext` do Playwright. Cookies, `localStorage` e IndexedDB são descartáveis e não são compartilhados entre viewports. O personagem `Explorador Visual` é fictício e criado apenas no navegador automatizado. Nenhum save do usuário ou serviço externo é utilizado.
+
+## Executar no GitHub
+
+O workflow roda automaticamente em pull requests destinados a `main` ou `develop`, em pushes nessas branches e também pode ser iniciado manualmente em **Actions → Capturas visuais das jornadas → Run workflow**.
+
+Ao final, baixe o artefato `paralaxe-capturas-visuais-...`. Ele contém:
+
+- `index.html`: galeria navegável com as imagens.
+- `manifesto.json`: matriz, dimensões, telas capturadas, diagnóstico de rolagem horizontal e erros de console/página.
+- Arquivos `.png`: capturas individuais em tamanho integral.
+
+O artefato fica disponível por 14 dias.
+
+## Executar localmente
+
+Pré-requisitos: Node.js 22, pnpm, dependências do projeto e Playwright com Chromium.
+
+Instale o Playwright fora das dependências versionadas do jogo:
+
+```bash
+npm install --prefix .cache/paralaxe-playwright --no-save --no-package-lock playwright@1.66.0
+.cache/paralaxe-playwright/node_modules/.bin/playwright install chromium
+```
+
+Em um terminal, compile e inicie o preview:
+
+```bash
+pnpm install
+pnpm compilar
+pnpm --filter @paralaxe/jogo run visualizar --port 4173 --strictPort
+```
+
+Em outro terminal, execute as capturas:
+
+```bash
+PLAYWRIGHT_MODULE="$PWD/.cache/paralaxe-playwright/node_modules/playwright/index.mjs" \
+PARALAXE_URL="http://127.0.0.1:4173" \
+pnpm validar:visual:jornadas
+```
+
+A saída padrão é `artefatos/validacao-visual/jornadas`. É possível sobrescrevê-la com `PARALAXE_EVIDENCIAS`.
+
+## Limites
+
+As capturas verificam a renderização das jornadas e registram possíveis indícios de rolagem horizontal. Elas não atestam sozinhas acessibilidade, comportamento de todos os controles, desempenho, nem compatibilidade com todas as versões de Android. Para validar o APK, ainda é necessária uma rodada complementar em emulador e/ou aparelho físico.

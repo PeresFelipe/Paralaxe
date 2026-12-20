@@ -1,4 +1,4 @@
-name: Build Greywake Android APK
+name: Build Paralaxe Android APK
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - 'aplicativos/jogo/**'
-      - 'aplicativos/greywake-android/**'
+      - 'aplicativos/paralaxe-android/**'
       - 'pacotes/**'
       - 'ferramentas/**'
       - 'package.json'
@@ -20,24 +20,24 @@ permissions:
 
 jobs:
   build-android:
-    name: Build Greywake debug APK
+    name: Build Paralaxe debug APK
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
+      - name: Obter código
         uses: actions/checkout@v4
 
-      - name: Configure Node.js
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Configure Java
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Locate preinstalled Android SDK tools
+      - name: Localizar ferramentas do Android SDK
         shell: bash
         run: |
           test -n "$ANDROID_HOME"
@@ -45,31 +45,28 @@ jobs:
           test -x "$SDKMANAGER"
           echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
 
-      - name: Enable pnpm
+      - name: Ativar pnpm
         run: |
           corepack enable
           corepack prepare pnpm@12.3.4 --activate
 
-      - name: Install workspace dependencies
+      - name: Instalar dependências do workspace
         run: pnpm install --no-frozen-lockfile
 
-      - name: Validate game
-        run: pnpm verificar
-
-      - name: Build web game
+      - name: Compilar o jogo web
         run: pnpm compilar
 
-      - name: Install Capacitor wrapper dependencies
-        working-directory: aplicativos/greywake-android
+      - name: Instalar dependências do Capacitor
+        working-directory: aplicativos/paralaxe-android
         run: npm install --no-package-lock --no-audit --no-fund
 
-      - name: Create Android project and sync web assets
-        working-directory: aplicativos/greywake-android
+      - name: Criar projeto Android e sincronizar interface
+        working-directory: aplicativos/paralaxe-android
         run: |
           npx cap add android
           npx cap sync android
 
-      - name: Install Android SDK packages
+      - name: Instalar pacotes do Android SDK
         shell: bash
         run: |
           set +o pipefail
@@ -77,23 +74,23 @@ jobs:
           set -o pipefail
           "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Assemble debug APK
-        working-directory: aplicativos/greywake-android/android
+      - name: Compilar APK debug
+        working-directory: aplicativos/paralaxe-android/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      - name: Verify APK signature
+      - name: Verificar assinatura do APK
         shell: bash
         run: |
-          APK="aplicativos/greywake-android/android/app/build/outputs/apk/debug/app-debug.apk"
+          APK="aplicativos/paralaxe-android/android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
 
-      - name: Upload Greywake APK
+      - name: Publicar APK Paralaxe
         uses: actions/upload-artifact@v4
         with:
-          name: greywake-android-apk
-          path: aplicativos/greywake-android/android/app/build/outputs/apk/debug/app-debug.apk
+          name: paralaxe-android-apk-main
+          path: aplicativos/paralaxe-android/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

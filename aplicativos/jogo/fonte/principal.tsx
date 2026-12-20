@@ -19,6 +19,8 @@ import './jornada.css'
 import './interface-do-jogo.css'
 import './responsivo-refinamento.css'
 import './tema-claro.css'
+// Sobrescritas da distribuição Android: navegação e alvos de toque para celulares.
+import './android-mobile.css'
 
 const raizElemento = document.getElementById("raiz")
 const repositorioDePartidas = criarRepositorioDePartidasIndexedDb()

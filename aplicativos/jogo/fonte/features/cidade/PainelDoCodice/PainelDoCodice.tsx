@@ -8,7 +8,7 @@ export default function PainelDoCodice({ partida, aoVoltar }: { partida: Partida
   const descobertos = new Set(partida.codice.idsDescobertos)
   const categorias = [...new Set(ENTRADAS_DO_CODICE.map((entrada) => entrada.categoria))]
   return <section className="funcionalidade-telaDoJogo">
-    <div className="telaDoJogo-tituloDaSecao"><div><p className="secao-chamada">Cidade · Arquivo</p><h1 className="destaque-titulo">Códice</h1><p className="atenuado">Um registro do que você encontrou e aprendeu em suas jornadas.</p></div><Button variant="secondary" size="sm" onClick={aoVoltar}>Voltar à Cidade</Button></div>
+    <div className="telaDoJogo-tituloDaSecao"><div><p className="secao-chamada">Cidade · Arquivo</p><h1 className="destaque-titulo">Arquivo de descobertas</h1><p className="atenuado">O Códice registra o que você encontrou e aprendeu em suas jornadas.</p></div><Button variant="secondary" size="sm" onClick={aoVoltar}>Voltar à Cidade</Button></div>
     <Card><p className="secao-chamada">Descobertas</p><h2>{descobertos.size} / {ENTRADAS_DO_CODICE.length} registradas</h2><p className="atenuado">O Códice guarda descobertas por personagem. Conteúdo ainda desconhecido permanece oculto.</p></Card>
     {categorias.map((categoria) => {
       const entradas = ENTRADAS_DO_CODICE.filter((entrada) => entrada.categoria === categoria)
