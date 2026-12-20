@@ -213,3 +213,54 @@
   gap: var(--ui-space-1);
   text-align: left;
 }
+
+
+/* Diário da jornada: progresso e escolhas com aparência de registro de campanha. */
+.meta {
+  padding: var(--ui-space-3);
+  border: var(--ui-size-border) solid color-mix(in srgb, var(--ui-color-primary) 18%, var(--ui-color-border));
+  border-radius: var(--ui-radius-xl);
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--ui-color-primary) 6%, transparent), transparent 58%),
+    var(--ui-color-surface-raised);
+}
+.options {
+  border-radius: var(--ui-radius-lg);
+  overflow: clip;
+  background: var(--ui-color-surface);
+}
+.options .opcao {
+  position: relative;
+  padding-inline: var(--ui-space-3);
+  transition: background var(--ui-transition-fast), border-color var(--ui-transition-fast);
+}
+.options .opcao[aria-pressed="true"] {
+  border-inline-start: var(--ui-size-border-emphasis) solid var(--ui-color-primary);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ui-color-primary) 9%, transparent), transparent 75%),
+    var(--ui-color-surface-raised);
+}
+.options .opcao[aria-pressed="true"] .opcaoNome {
+  color: var(--ui-color-primary);
+}
+.meta progress {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-sunken);
+}
+.meta progress::-webkit-progress-bar { background: var(--ui-color-surface-sunken); border-radius: var(--ui-radius-pill); }
+.meta progress::-webkit-progress-value { background: linear-gradient(90deg, var(--ui-color-primary-hover), var(--ui-color-primary)); border-radius: var(--ui-radius-pill); }
+.meta progress::-moz-progress-bar { background: linear-gradient(90deg, var(--ui-color-primary-hover), var(--ui-color-primary)); border-radius: var(--ui-radius-pill); }
+.completion {
+  border-radius: var(--ui-radius-lg);
+}
+.records {
+  padding: var(--ui-space-2-5);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+}
+@media (max-width: 23rem) {
+  .meta { padding: var(--ui-space-2-5); }
+  .options .opcao { padding-inline: var(--ui-space-2); }
+}

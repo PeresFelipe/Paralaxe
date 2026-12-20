@@ -21,6 +21,8 @@ import './responsivo-refinamento.css'
 import './tema-claro.css'
 // Sobrescritas da distribuição Android: navegação e alvos de toque para celulares.
 import './android-mobile.css'
+// Refinamento de acabamento e microinterações 2026; mantém semântica e layout de base.
+import './redesign-visual-2026.css'
 
 const raizElemento = document.getElementById("raiz")
 const repositorioDePartidas = criarRepositorioDePartidasIndexedDb()

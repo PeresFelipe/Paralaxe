@@ -23,6 +23,7 @@ const estados = [
   { id: '00-acesso', nome: 'Acesso local' },
   { id: '01-personagem', nome: 'Personagem' },
   { id: '02-atividades', nome: 'Atividades' },
+  { id: '02a-revelacao-pacote', nome: 'Abertura do pacote · três cartas' },
   { id: '03-aventura', nome: 'Aventura' },
   { id: '04-cidade', nome: 'Cidade' },
   { id: '05-jornada', nome: 'Jornada · painel rápido' },
@@ -175,18 +176,35 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await navegarPara(page, 'Atividades', 'atividades')
     await registrarCaptura(page, viewport, estados[2], resultados, diagnosticos)
 
-    await navegarPara(page, 'Aventura', 'aventura')
+    const abrirPacote = page.getByRole('button', { name: 'Abrir pacote', exact: true })
+    if (!await abrirPacote.isEnabled()) throw new Error('A jornada visual precisa iniciar com ao menos um pacote disponível.')
+    if (viewport.isMobile) await abrirPacote.tap()
+    else await abrirPacote.click()
+    const dialogoPacote = page.getByRole('dialog')
+    await dialogoPacote.getByRole('heading', { name: 'Três cartas vieram à luz' }).waitFor({ state: 'visible', timeout: 10000 })
+    const cartasReveladas = dialogoPacote.getByRole('listitem')
+    const quantidadeDeCartas = await cartasReveladas.count()
+    if (quantidadeDeCartas !== 3) throw new Error('A abertura do pacote deveria revelar três cartas; encontradas: ' + quantidadeDeCartas)
     await registrarCaptura(page, viewport, estados[3], resultados, diagnosticos)
+    const guardarDescobertas = dialogoPacote.getByRole('button', { name: 'Guardar descobertas', exact: true })
+    if (viewport.isMobile) await guardarDescobertas.tap()
+    else await guardarDescobertas.click()
+    await dialogoPacote.waitFor({ state: 'hidden', timeout: 5000 })
 
-    await navegarPara(page, 'Cidade', 'cidade')
+    await navegarPara(page, 'Aventura', 'aventura')
     await registrarCaptura(page, viewport, estados[4], resultados, diagnosticos)
 
-    const atalhoJornada = page.locator('[data-meta-resumo]')
+    await navegarPara(page, 'Cidade', 'cidade')
+    await registrarCaptura(page, viewport, estados[5], resultados, diagnosticos)
+
+    const atalhoJornada = viewport.largura >= 1280
+      ? page.getByRole('button', { name: 'Consultar jornada', exact: true })
+      : page.locator('[data-meta-resumo]')
     await atalhoJornada.waitFor({ state: 'visible', timeout: 10000 })
     await atalhoJornada.click()
     await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10000 })
     await page.getByRole('dialog').getByRole('heading', { name: 'Jornada' }).waitFor({ state: 'visible' })
-    await registrarCaptura(page, viewport, estados[5], resultados, diagnosticos)
+    await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
     await page.getByRole('button', { name: 'Fechar Jornada' }).click()
 
     await navegarPara(page, 'Personagem', 'personagem')
@@ -198,7 +216,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
         .some(botao => botao.textContent?.trim() === 'Inventário' && botao.getAttribute('aria-pressed') === 'true'),
     null, { timeout: 10000 })
     await aguardarTela(page)
-    await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
+    await registrarCaptura(page, viewport, estados[7], resultados, diagnosticos)
   } finally {
     await contexto.close()
   }

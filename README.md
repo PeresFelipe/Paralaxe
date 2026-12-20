@@ -80,3 +80,8 @@ Os créditos do jogo estão organizados por personagens, interface, tipografia, 
 Consulte [CREDITOS.md](CREDITOS.md) para ver as atribuições completas, os avisos preservados e a pendência de autoria individual dos desenhos-base do game-icons.net. O botão **Créditos e licenças** abre os mesmos registros dentro do jogo.
 
 Para acrescentar recursos, edite `aplicativos/jogo/fonte/catalogoDeCreditos.json`. Execute `pnpm verificar:creditos` para conferir a cobertura das imagens e fontes e a existência dos avisos. Essa verificação também faz parte de `pnpm verificar` e da automação do GitHub.
+
+
+## Redesign UI/UX — 20/12/2026
+
+A camada de acabamento visual responsivo do redesign está em `aplicativos/jogo/fonte/redesign-visual-2026.css`, importada após as folhas atuais. Mantém shell, telas, mecânicas e IndexedDB; acrescenta refinamento de superfícies, foco, hierarquia, navegação, microfeedback e respeito a movimento reduzido. O registro da auditoria, direção visual e limitações está em [REDESIGN-UI-UX-2026-12-20.md](documentacao/implementacao/REDESIGN-UI-UX-2026-12-20.md). A procedência e situação das licenças de assets/código externos está em [THIRD_PARTY_ASSETS.md](docs/THIRD_PARTY_ASSETS.md). Build e testes precisam ser executados em checkout local; esta alteração remota não declara validação de runtime.

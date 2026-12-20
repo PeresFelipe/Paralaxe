@@ -91,7 +91,15 @@ A cor de raridade deve continuar vinculada ao atributo textual. A versão atual 
 
 Movimento deve explicar uma mudança de estado: abrir/fechar uma consulta, revelar cartas, confirmar uma escolha ou atualizar progresso. Não animar cada cartão ao carregar. Revelação não pode atrasar a persistência: dados são gravados antes de mostrar o resultado. Com movimento reduzido, a informação aparece instantaneamente e controles continuam funcionando.
 
-## 9. Regras que não serão violadas
+## 9. Refinamento aplicado por feature (redesign de 20/12/2026)
+
+- **Ofícios:** linha de luz na bancada, chip de estado de atividade com ponto de vida sutil, catálogo com seleção atual explícita e cartas com faixa visual correspondente à raridade existente.
+- **Combate:** cartões de combatente/inimigo com contextos diferentes, ameaça em superfície semântica, barra de duração com preenchimento suave, vitória/resultado em tom de conclusão e derrota com tratamento de perigo.
+- **Inventário:** slots em grade, estado selecionado claro, espaços vazios de baixa prioridade e inspeção destacada; a capacidade e os itens são os mesmos dados de partida.
+- **Jornada:** diário com painel próprio, escolhas em linhas com marca de seleção, progresso mais legível e registros detalhados recolhidos quando não consultados.
+- Todos os efeitos são CSS e tokens existentes; não introduzem runtime externo, novo asset, timer de gameplay ou mudança de domínio. Movimento do estado ativo respeita movimento reduzido.
+
+## 10. Regras que não serão violadas
 
 - Não criar recursos, estatísticas, raridades, cartas ou efeitos que não existam no domínio.
 - Não alterar regras, custos, sorteio, contratos, esquema de save ou migrações para resolver apresentação.

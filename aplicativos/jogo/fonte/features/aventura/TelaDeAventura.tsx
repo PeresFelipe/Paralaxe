@@ -13,6 +13,7 @@ import {
 
 
 import type { TelaDeAventura } from "@/features/navegacao/tiposDeNavegacao";
+import estilos from '@/estilosDeCidadeEAventura.module.css';
 /** Alterna a visão geral e as bancadas de serviço ou masmorra; cada bancada controla sua preparação e resolução. */
 export default function ComponenteDaTelaDeAventura({
   partida,
@@ -62,7 +63,7 @@ export default function ComponenteDaTelaDeAventura({
   }
 
   return (
-    <section className="funcionalidade-telaDoJogo">
+    <section className={`funcionalidade-telaDoJogo ${estilos.adventure}`}>
       <div className="telaDoJogo-tituloDaSecao">
         <div>
           <p className="secao-chamada">Aventura</p>
@@ -73,12 +74,12 @@ export default function ComponenteDaTelaDeAventura({
           </p>
         </div>
       </div>
-      <div className="aventura-visaoGeral-disposicao secao-espacamento">
+      <div className={`aventura-visaoGeral-disposicao secao-espacamento ${estilos.adventureOverview}`}>
         <div className="contexto-arte contexto-arte--aventura" aria-hidden="true">
           <span>ARTE 16:9 · AVENTURA</span>
         </div>
-        <div className="aventura-gradeVisual">
-          <Card className="aventura-cartao">
+        <div className={`aventura-gradeVisual ${estilos.board}`}>
+          <Card className={`aventura-cartao ${estilos.service}`}>
             <p className="secao-chamada">Serviço</p>
             <h2>Estrada Baixa</h2>
             <p className="atenuado">
@@ -100,7 +101,7 @@ export default function ComponenteDaTelaDeAventura({
               Preparar serviço
             </Button>
           </Card>
-          <Card className="aventura-cartao risco-painel">
+          <Card className={`aventura-cartao risco-painel ${estilos.dungeon}`}>
             <p className="secao-chamada">Masmorra</p>
             <h2>Dún Liath</h2>
             <p className="atenuado">
@@ -122,7 +123,7 @@ export default function ComponenteDaTelaDeAventura({
               {(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "Retomar atividade" : "Ver Dún Liath"}
             </Button>
           </Card>
-          <Card className="aventura-cartao">
+          <Card className={`aventura-cartao ${estilos.party}`}>
             <p className="secao-chamada">Grupo · Ameaça</p>
             <h2>Parceiros e formação</h2>
             <p className="atenuado">
@@ -137,7 +138,7 @@ export default function ComponenteDaTelaDeAventura({
               Consultar Grupo
             </Button>
           </Card>
-          <Card className="aventura-cartao">
+          <Card className={`aventura-cartao ${estilos.challenges}`}>
             <p className="secao-chamada">Desafios</p>
             <h2>Marcos da jornada</h2>
             <p className="atenuado">Acompanhe contratos, descobertas e seu progresso.</p>
