@@ -4,7 +4,13 @@ import {
   abrirPacoteDeCartas, aplicarCartaNaAtividade, converterFragmentosEmPacote,
   criarEstadoInicialDeCartas, equiparCartaDaProfissao, concederPacotesPorMarcosDeProfissao,
 } from './cartas'
-import type { DefinicaoDeAtividadeOciosa, IdDaProfissao, PartidaLocal } from './personagem'
+import type { DefinicaoDeAtividadeOciosa } from './ocioso'
+import {
+  criarPartidaLocal,
+  type DefinicaoDeClasseDoPersonagem,
+  type DefinicaoDePresente,
+  type PartidaLocal,
+} from './personagem'
 
 const cartas: readonly DefinicaoDeCartaDaProfissao[] = [
   { id: 'carta.mineracao.xp', idDaProfissao: 'mineracao', nome: 'XP', raridade: 'comum', descricao: 'XP', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
@@ -12,9 +18,59 @@ const cartas: readonly DefinicaoDeCartaDaProfissao[] = [
   { id: 'carta.pesca.xp', idDaProfissao: 'pesca', nome: 'Pesca', raridade: 'comum', descricao: 'XP', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
   { id: 'carta.forja.xp', idDaProfissao: 'forja', nome: 'Forja', raridade: 'comum', descricao: 'XP', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
 ]
+
+const classeDoTeste: DefinicaoDeClasseDoPersonagem = {
+  id: 'errante',
+  nome: 'Errante',
+  resumo: 'Equilibrado.',
+  atributos: {
+    vitalidade: 5,
+    mente: 5,
+    vigor: 5,
+    forca: 5,
+    destreza: 5,
+    inteligencia: 5,
+    fe: 5,
+  },
+  equipamentosIniciais: {
+    maoPrincipal: 'arma.viagem-lanca',
+    peitoral: 'armadura.viagem-protecao',
+  },
+  idDaHabilidadeInicial: 'habilidade.abertura',
+}
+
+const presenteDoTeste: DefinicaoDePresente = {
+  id: 'moeda-bolsaDeMoedas',
+  nome: 'Bolsa de Moedas',
+  resumo: 'Vantagem econômica inicial.',
+  concessoes: [{ tipo: 'ouro', quantidadeTotal: 60 }],
+}
+
 function partidaComCartas(ids: string[] = [], pacotes = 1, fragmentos = 0): PartidaLocal {
-  return { idDaPartida: 'teste', atualizadoEm: '2026-12-20T00:00:00.000Z',
-    cartas: { ...criarEstadoInicialDeCartas(), idsDasCartasObtidas: ids, pacotesDisponiveis: pacotes, fragmentos, marcosDePacoteConcedidos: [] } } as PartidaLocal
+  const partida = criarPartidaLocal({
+    idDaPartida: 'teste',
+    criadoEm: '2026-12-20T00:00:00.000Z',
+    versaoDoConteudo: 'teste',
+    nomeDoPersonagem: 'Ailith',
+    classeDoPersonagem: classeDoTeste,
+    presente: presenteDoTeste,
+  })
+  return {
+    ...partida,
+    cartas: {
+      ...criarEstadoInicialDeCartas(),
+      idsDasCartasObtidas: ids,
+      pacotesDisponiveis: pacotes,
+      fragmentos,
+      marcosDePacoteConcedidos: [],
+    },
+  }
+}
+
+function obterCartaDoTeste(id: string): DefinicaoDeCartaDaProfissao {
+  const carta = cartas.find(item => item.id === id)
+  if (!carta) throw new Error('Carta de teste não encontrada: ' + id)
+  return carta
 }
 
 describe('cartas complementares às profissões', () => {
@@ -37,10 +93,14 @@ describe('cartas complementares às profissões', () => {
   })
 
   it('concede um pacote nos marcos de nível 10 e nunca repete o mesmo marco', () => {
-    const niveis = Object.fromEntries((['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria'] as IdDaProfissao[])
-      .map(id => [id, { nivel: 1, xp: 0, prestigio: 0 }]))
-    const antes = { ...partidaComCartas([], 1), profissoes: niveis } as PartidaLocal
-    const depois = { ...antes, profissoes: { ...antes.profissoes, mineracao: { nivel: 10, xp: 0, prestigio: 0 } } }
+    const antes = partidaComCartas([], 1)
+    const depois = {
+      ...antes,
+      profissoes: {
+        ...antes.profissoes,
+        mineracao: { ...antes.profissoes.mineracao, nivel: 10 },
+      },
+    }
     const concedida = concederPacotesPorMarcosDeProfissao(antes, depois)
     expect(concedida.cartas.pacotesDisponiveis).toBe(2)
     expect(concedida.cartas.marcosDePacoteConcedidos).toEqual(['mineracao:10'])
@@ -48,10 +108,23 @@ describe('cartas complementares às profissões', () => {
   })
 
   it('impede equipar carta não obtida ou de outra profissão e aplica bônus ao motor', () => {
-    const base = partidaComCartas([cartas[0].id], 0)
-    expect(() => equiparCartaDaProfissao(base, 'pesca', cartas[0].id, cartas, '2026-12-20T01:00:00.000Z')).toThrow()
-    const equipada = equiparCartaDaProfissao(base, 'mineracao', cartas[0].id, cartas, '2026-12-20T01:00:00.000Z')
-    const atividade: DefinicaoDeAtividadeOciosa = { id: 'atividade.mineracao.teste', idDaProfissao: 'mineracao', nome: 'Pedra', idDaDefinicaoDoItemProduzido: 'material.cloch', nomeDoResultado: 'Pedra', nivelExigidoDaProfissao: 1, segundosPorAcao: 100, xpDeProfissaoPorAcao: 10 }
-    expect(aplicarCartaNaAtividade(equipada, atividade, cartas)).toMatchObject({ segundosPorAcao: 100, xpDeProfissaoPorAcao: 12 })
+    const cartaMineracaoXp = obterCartaDoTeste('carta.mineracao.xp')
+    const base = partidaComCartas([cartaMineracaoXp.id], 0)
+    expect(() => equiparCartaDaProfissao(base, 'pesca', cartaMineracaoXp.id, cartas, '2026-12-20T01:00:00.000Z')).toThrow()
+    const equipada = equiparCartaDaProfissao(base, 'mineracao', cartaMineracaoXp.id, cartas, '2026-12-20T01:00:00.000Z')
+    const atividade: DefinicaoDeAtividadeOciosa = {
+      id: 'atividade.mineracao.teste',
+      idDaProfissao: 'mineracao',
+      nome: 'Pedra',
+      idDaDefinicaoDoItemProduzido: 'material.cloch',
+      nomeDoResultado: 'Pedra',
+      nivelExigidoDaProfissao: 1,
+      segundosPorAcao: 100,
+      xpDeProfissaoPorAcao: 10,
+    }
+    expect(aplicarCartaNaAtividade(equipada, atividade, cartas)).toMatchObject({
+      segundosPorAcao: 100,
+      xpDeProfissaoPorAcao: 12,
+    })
   })
 })
