@@ -171,11 +171,25 @@ async function verifyRiskControlsAndReload(page, viewport) {
   await capture(page, viewport, 'expedicao', 'retomar-pela-aventura')
 
   await page.reload({ waitUntil: 'networkidle' })
-  // A aplicação reabre na lista de saves após reload; escolher explicitamente
-  // o personagem Debug faz o hook de carga retomar a expedição persistida.
-  await page.getByRole('heading', { name: 'Escolha um personagem' }).waitFor({ state: 'visible', timeout: 15000 })
-  const debugSave = page.getByRole('button', { name: /^\\[DEBUG\\] Explorador de Masmorra,/ })
-  assert(await debugSave.count() === 1, 'O save Debug não apareceu após reload.')
+  // O acesso local é estado da aplicação, não uma sessão persistida.
+  // Refazê-lo é necessário antes de a tela de partidas consultar o IndexedDB.
+  await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
+  await page.getByLabel('Usuário ou e-mail').fill('masmorra.playwright@paralaxe.local')
+  await page.getByRole('button', { name: /Entrar no jogo/i }).click()
+
+  // Diferencia falha no IndexedDB de uma simples demora da interface.
+  await page.waitForFunction(() => {
+    const texto = document.body.innerText
+    return texto.includes('Escolha um personagem')
+      || texto.includes('Não foi possível abrir o armazenamento local.')
+  }, null, { timeout: 15000 })
+  const storageError = page.getByRole('heading', { name: 'Não foi possível abrir o armazenamento local.' })
+  assert(await storageError.count() === 0,
+    'O IndexedDB falhou ao listar as partidas após o reload: ' + await page.locator('main').innerText())
+
+  // Ao selecionar explicitamente o save, o hook deve retomar a expedição salva.
+  const debugSave = page.getByRole('button', { name: /^\[DEBUG\] Explorador de Masmorra,/ })
+  assert(await debugSave.count() === 1, 'O save Debug não apareceu após recarregar e entrar novamente.')
   await debugSave.click()
   await waitGame(page)
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible', timeout: 15000 })
