@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const escuro = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
-const claro = readFileSync(new URL('../tema-claro.css', import.meta.url), 'utf8')
+const tokens = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
 
 function corHexadecimal(css: string, variavel: string) {
   const expressao = new RegExp('(?:^|\\n)\\s*' + variavel + ':\\s*(#[0-9a-fA-F]{6})\\s*;', 'm')
@@ -24,18 +23,19 @@ function contraste(corA: string, corB: string) {
 }
 
 describe('contraste das superfícies principais (WCAG AA)', () => {
-  it.each([
-    ['escuro', escuro],
-    ['claro', claro],
-  ])('%s: texto, legenda, aviso e ação mantêm contraste mínimo', (_nome, css) => {
-    const superficie = corHexadecimal(css, '--ui-color-surface')
+  it.each(['escuro', 'claro'])('%s: texto, legenda, aviso e ação mantêm contraste mínimo', tema => {
+    const tokenDoTema = (token: string) => tema === 'claro'
+      ? '--mundo-tema-claro-' + token.slice(2)
+      : token
+    const resolver = (token: string) => corHexadecimal(tokens, tokenDoTema(token))
+    const superficie = resolver('--ui-color-surface')
     for (const token of [
       '--ui-color-text',
       '--ui-color-text-muted',
       '--ui-color-warning-text',
       '--ui-color-primary',
     ]) {
-      expect(contraste(corHexadecimal(css, token), superficie), token).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(resolver(token), superficie), token).toBeGreaterThanOrEqual(4.5)
     }
   })
 })
