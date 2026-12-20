@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { criarOpcoesDoPalco, type MotorDoPalco } from './criarOpcoesDoPalco'
+import { criarOpcoesDoPalco, type MotorDoPalco } from './configurarPalcoDaMasmorra'
 import type { Room } from '@/terceiros/dungeonCrawlerNow/DungeonGenerator'
 
 describe('configuração do palco Phaser', () => {
