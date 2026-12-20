@@ -18,8 +18,10 @@ test('rejeita prefixos de commit em inglês ou sem convenção', () => {
 });
 
 test('permite imports da API pública do kit e detecta identificadores em outros contextos', () => {
-  assert.deepEqual(encontrarIdentificadoresLegados('import { Button, Card, TextField } from "@/components/ui";'), []);
-  assert.deepEqual(encontrarIdentificadoresLegados('import { Button } from "@/components/legado";'), ['Button']);
+  assert.deepEqual(encontrarIdentificadoresLegados("import { Button, Card, TextField } from '@/components/ui'"), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('import { Button, TextField } from "@/components/ui"'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados("import { Button } from './components/ui'"), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('import { Button } from "@/components/legado"'), ['Button']);
   assert.deepEqual(encontrarIdentificadoresLegados('const botao = document.createElement("button");'), []);
 });
 
