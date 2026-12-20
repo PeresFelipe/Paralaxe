@@ -10,6 +10,7 @@ import {
 test('aceita mensagens de commit com prefixos em português', () => {
   assert.equal(validarAssuntoDeCommit('correcao: corrigir cálculo de experiência'), true);
   assert.equal(validarAssuntoDeCommit('documentacao: atualizar arquitetura'), true);
+  assert.equal(validarAssuntoDeCommit('docs: registrar auditoria e direcao visual'), true);
 });
 
 test('rejeita prefixos de commit em inglês ou sem convenção', () => {
