@@ -27,7 +27,7 @@ O motor continua sendo carregado com import dinâmico. O pacote está fixado em 
 2. O Scale Manager usa `FIT` e `CENTER_BOTH`, adaptando o canvas ao container da cena.
 3. A resolução lógica deriva das dimensões da sala, e não do viewport. `pixelArt` e `autoRound` evitam escala fracionária.
 4. O container mantém as dimensões enquanto o canvas está oculto visualmente durante a inicialização; assim, Phaser pode medir o espaço antes de exibir o palco.
-5. Configuração e dimensões ficam isoladas em `criarOpcoesDoPalco.ts`, com testes dedicados.
+5. Configuração e dimensões ficam isoladas em `configurarPalcoDaMasmorra.ts`, com testes dedicados.
 6. A limpeza React continua destruindo a instância Phaser quando a sala muda ou o componente desmonta.
 
 ## Limites intencionais
@@ -40,7 +40,7 @@ O motor continua sendo carregado com import dinâmico. O pacote está fixado em 
 
 ## Verificações
 
-- Testes unitários: `criarOpcoesDoPalco.test.ts`.
+- Testes unitários: `configurarPalcoDaMasmorra.test.ts`.
 - CI: `pnpm verificar`, `pnpm compilar` e workflow de capturas visuais na branch.
 - Inspeção manual recomendada: sala pequena/grande, tela estreita/larga, troca de sala, baú aberto/fechado, encontro concluído e navegação de saída/retorno.
 
