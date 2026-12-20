@@ -159,3 +159,8 @@ O build do APK Android executado para a árvore de código do refinamento conclu
 ### Playthrough da Masmorra — sincronização com persistência — 20/12/2026
 
 A captura visual do commit inicial da ficha concluiu em desktop, tablet e celular. O teste de jogo avançou até Pátio Afundado e detectou que o roteiro consultava as rotas enquanto a gravação da resolução da sala ainda mantinha os botões temporariamente desabilitados. O script de Playwright foi ajustado para aguardar pelo menos uma opção acessível habilitada antes de continuar. A alteração atua somente na automação; o estado de domínio e a persistência do jogo não foram modificados. Nova execução necessária para confirmar a jornada completa.
+
+
+### Tokenização das camadas da ficha — 20/12/2026
+
+A análise arquitetural do primeiro passe identificou um `z-index: -1` literal no pseudoelemento decorativo do retrato. O valor foi promovido ao token compartilhado `--ui-z-surface-decoration` em `styles/tokens.css`, e o módulo da ficha passou a consumir o token. A mudança mantém o mesmo empilhamento visual e satisfaz a regra arquitetural de camadas tokenizadas. A nova CI ainda precisa confirmar análise, tipos, testes, créditos, build e o roteiro visual após as correções recentes.

@@ -145,3 +145,8 @@ A primeira execução do workflow `Validar versão 0.1` para a árvore visual da
 ## Sincronização do playthrough com a persistência — 20/12/2026
 
 As capturas responsivas do workflow foram concluídas, mas o playthrough parou em Pátio Afundado: as opções e a ação de confirmação já estavam renderizadas, enquanto o script verificava a lista de rotas habilitadas durante a janela em que a persistência assíncrona mantinha os botões desabilitados. O roteiro agora aguarda uma opção `button[aria-pressed]` visível e habilitada após acionar `Resolver sala`, antes de consultar/selecionar a rota. A correção é exclusiva do teste browser e não toca no domínio, nas regras da masmorra ou no IndexedDB. A validação integral e o playthrough precisam ser repetidos no novo HEAD.
+
+
+## Tokenização do detalhe de profundidade da ficha — 20/12/2026
+
+A análise arquitetural apontou o valor literal de camada `z-index: -1` usado pelo brilho de fundo do retrato. Ele foi centralizado como `--ui-z-surface-decoration` em `styles/tokens.css` e aplicado ao pseudoelemento do CSS Module da ficha; a profundidade permanece igual, sem adicionar regras ou dependências. A CI seguinte deve confirmar novamente os verificadores e a compilação.
