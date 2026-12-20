@@ -17,8 +17,9 @@ test('rejeita prefixos de commit em inglês ou sem convenção', () => {
   assert.equal(validarAssuntoDeCommit('Add new feature'), false);
 });
 
-test('identifica nomes de componentes próprios legados em inglês', () => {
-  assert.deepEqual(encontrarIdentificadoresLegados('import { Button, Card } from "@/components/ui";'), ['Button', 'Card']);
+test('permite imports da API pública do kit e detecta identificadores em outros contextos', () => {
+  assert.deepEqual(encontrarIdentificadoresLegados('import { Button, Card, TextField } from "@/components/ui";'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('import { Button } from "@/components/legado";'), ['Button']);
   assert.deepEqual(encontrarIdentificadoresLegados('const botao = document.createElement("button");'), []);
 });
 

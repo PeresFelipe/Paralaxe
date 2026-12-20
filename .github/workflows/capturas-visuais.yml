@@ -18,15 +18,14 @@ jobs:
 
     steps:
       - name: Obter código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Configurar Node
-        uses: actions/setup-node@v4
+      - name: Preparar Node.js 24 e pnpm do manifesto
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          node-version: '22'
-
-      - name: Ativar Corepack
-        run: corepack enable && corepack prepare pnpm@12.3.4 --activate && corepack prepare pnpm@12.3.4 --activate
+          runtime: node@24
+          cache: true
+          install: false
 
       - name: Instalar dependências do projeto
         run: pnpm install --frozen-lockfile
@@ -76,7 +75,7 @@ jobs:
 
       - name: Publicar capturas, manifesto e diagnóstico
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: paralaxe-evidencias-visuais-dungeon
           path: |

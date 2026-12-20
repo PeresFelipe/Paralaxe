@@ -24,8 +24,10 @@ export function validarAssuntoDeCommit(assunto) {
 export function encontrarIdentificadoresLegados(linha) {
   const candidatos = linha.match(/\b[A-Z][A-Za-z0-9]*\b/g) ?? [];
   const componentesPublicosDoKit = new Set(['Button', 'Card', 'Checkbox', 'ProgressBar', 'SelectField', 'TextField']);
+  const importacaoDoKit = /\bfrom\s+['"](?:@\/components\/ui|\.\/components\/ui)['"]/.test(linha);
   return [...new Set(candidatos.filter(nome => identificadoresLegados.has(nome) &&
     !(nome === 'Component' && /React\.Component/.test(linha)) &&
+    !(importacaoDoKit && componentesPublicosDoKit.has(nome)) &&
     !(componentesPublicosDoKit.has(nome) && new RegExp('<\\/?' + nome + '(?=[\\s/>])').test(linha))))];
 }
 
