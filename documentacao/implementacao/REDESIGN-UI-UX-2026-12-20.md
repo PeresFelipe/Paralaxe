@@ -104,3 +104,12 @@ A compilação APK no HEAD `f51896c` detectou outra ocorrência corrompida pela 
 ## Correção de minificação no HEAD `c5002f7` — 20/12/2026
 
 A validação, TypeScript, 112 testes automatizados, créditos/licenças e análise arquitetural/CSS passaram no HEAD `c5002f7`, mas a compilação de produção e os workflows de APK/capturas falharam na etapa de minificação CSS. O log isolou um token malformado no grid de cartas do CSS Module de Atividades (`var(--ui-dimension-var(--ui-dimension-180px))`), resíduo de substituição automatizada. Corrigido para `var(--ui-dimension-180px)`, mantendo o mesmo valor de layout. A compilação, APK e capturas precisam ser revalidados no commit corretivo; nenhum resultado desses workflows será considerado aprovado antes disso.
+
+
+## Revisão visual das capturas responsivas — 20/12/2026
+
+A revisão humana inicial do artefato de capturas do run `50641174620` (HEAD `d3760e9`) identificou um problema de layout na coleção de cartas de Ofícios, visível no viewport desktop 1440×900: a faixa de ações (`Abrir pacote` e `Reunir 3 fragmentos`) ficava comprimida numa coluna estreita, com quebra de texto quase vertical. A causa era o grid de três colunas da faixa de progresso/recursos/ações que, entre 561 e 900 px de largura disponível, mantinha as ações como terceiro item implícito.
+
+Correção visual: até 900 px de largura disponível, a faixa passa a usar uma coluna para progresso, recursos e ações; os botões podem dividir espaço horizontal com flex-wrap, têm largura mínima controlada e altura tátil de 48 px, sem texto vertical. A regra mobile já existente até 560 px conserva os botões em pilha de largura integral. Nenhum callback, regra de cartas, custo, recompensa ou persistência foi alterado.
+
+A captura que motivou a correção é uma revisão visual humana do artefato de CI; os workflows do novo commit precisam confirmar compilação e testes. O erro de playthrough da masmorra permanece adiado conforme prioridade atual.
