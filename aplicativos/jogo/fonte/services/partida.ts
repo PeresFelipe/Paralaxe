@@ -1,9 +1,12 @@
 import {
+  CARTAS_DA_PROFISSAO,
   obterDefinicaoDeAtividadeOciosa,
   obterDefinicaoDeReceitaDeFabricacao,
   obterDefinicaoDeEquipamento,
 } from '@paralaxe/conteudo'
 import {
+  aplicarCartaNaAtividade,
+  aplicarCartaNaReceita,
   processarProgressoDeFabricacao,
   processarProgressoDaReceitaSecundaria,
   ajustarReceitaPrincipalPorPrioridade,
@@ -54,10 +57,12 @@ export function processarTrabalhoAtual(
 
   const ativoOciosoId = partida.ocioso.atividadeAtiva?.idDaDefinicaoDaAtividade
   if (ativoOciosoId) {
-    const atividade = obterDefinicaoDeAtividadeOciosa(ativoOciosoId)
-    if (atividade) {
+    const definicaoAtividade = obterDefinicaoDeAtividadeOciosa(ativoOciosoId)
+    if (definicaoAtividade) {
+      const atividade = aplicarCartaNaAtividade(partida, definicaoAtividade, CARTAS_DA_PROFISSAO)
       const secundariaId = partida.ocioso.atividadeSecundaria?.idDaDefinicaoDaAtividade
-      const secundaria = secundariaId ? obterDefinicaoDeAtividadeOciosa(secundariaId) : null
+      const secundariaBase = secundariaId ? obterDefinicaoDeAtividadeOciosa(secundariaId) : null
+      const secundaria = secundariaBase ? aplicarCartaNaAtividade(partida, secundariaBase, CARTAS_DA_PROFISSAO) : null
       const primeira = partida.ocioso.prioridade === 'secundaria' && secundaria
         ? processarProgressoDaAtividadeSecundaria(partida, secundaria, agora, obterDefinicaoDeEquipamento)
         : null
@@ -73,7 +78,7 @@ export function processarTrabalhoAtual(
       const terceiraId = processada.ocioso.atividadeTerciaria?.idDaDefinicaoDaAtividade
       const terceiraDefinicao = terceiraId ? obterDefinicaoDeAtividadeOciosa(terceiraId) : null
       const terceira = terceiraDefinicao
-        ? processarProgressoDaAtividadeTerciaria(processada, terceiraDefinicao, agora, obterDefinicaoDeEquipamento)
+        ? processarProgressoDaAtividadeTerciaria(processada, aplicarCartaNaAtividade(processada, terceiraDefinicao, CARTAS_DA_PROFISSAO), agora, obterDefinicaoDeEquipamento)
         : null
       const consolidada = terceira?.partida ?? processada
       const relatoTerceiro = terceira && terceira.acoesConcluidas > 0
@@ -112,10 +117,12 @@ export function processarTrabalhoAtual(
 
   const ativoReceitaId = partida.fabricacao.receitaAtiva?.idDaDefinicaoDaReceita
   if (ativoReceitaId) {
-    const receita = obterDefinicaoDeReceitaDeFabricacao(ativoReceitaId)
-    if (receita) {
+    const definicaoReceita = obterDefinicaoDeReceitaDeFabricacao(ativoReceitaId)
+    if (definicaoReceita) {
+      const receita = aplicarCartaNaReceita(partida, definicaoReceita, CARTAS_DA_PROFISSAO)
       const secundariaId = partida.fabricacao.receitaSecundaria?.idDaDefinicaoDaReceita
-      const secundaria = secundariaId ? obterDefinicaoDeReceitaDeFabricacao(secundariaId) : null
+      const secundariaBase = secundariaId ? obterDefinicaoDeReceitaDeFabricacao(secundariaId) : null
+      const secundaria = secundariaBase ? aplicarCartaNaReceita(partida, secundariaBase, CARTAS_DA_PROFISSAO) : null
       const primeira = partida.fabricacao.prioridade === 'secundaria' && secundaria
         ? processarProgressoDaReceitaSecundaria(partida, secundaria, agora)
         : null
@@ -130,7 +137,7 @@ export function processarTrabalhoAtual(
       const processada = primeira ? resultado.partida : adicional?.partida ?? resultado.partida
       const terceiraId = processada.fabricacao.receitaTerciaria?.idDaDefinicaoDaReceita
       const terceiraDefinicao = terceiraId ? obterDefinicaoDeReceitaDeFabricacao(terceiraId) : null
-      const terceira = terceiraDefinicao ? processarProgressoDaReceitaTerciaria(processada, terceiraDefinicao, agora) : null
+      const terceira = terceiraDefinicao ? processarProgressoDaReceitaTerciaria(processada, aplicarCartaNaReceita(processada, terceiraDefinicao, CARTAS_DA_PROFISSAO), agora) : null
       const consolidada = terceira?.partida ?? processada
       const proxima = !consolidada.fabricacao.receitaAtiva
         ? { ...consolidada, fabricacao: { ...consolidada.fabricacao, receitaSecundaria: null, receitaTerciaria: null } }

@@ -105,10 +105,22 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   const prestigio = registro(personagem.prestigio, 'prestigio')
   natural(prestigio.nivel, 'prestigio.nivel'); natural(prestigio.pontos, 'prestigio.pontos')
   ids(prestigio.idsDosNosDesbloqueados, 'prestigio.idsDosNosDesbloqueados')
+  const cartas = registro(partida.cartas, 'cartas')
+  natural(cartas.pacotesDisponiveis, 'cartas.pacotesDisponiveis')
+  natural(cartas.fragmentos, 'cartas.fragmentos')
+  ids(cartas.idsDasCartasObtidas, 'cartas.idsDasCartasObtidas')
+  ids(cartas.marcosDePacoteConcedidos, 'cartas.marcosDePacoteConcedidos')
   const profissoes = registro(partida.profissoes, 'profissoes')
   for (const id of ['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria']) {
     const oficio = registro(profissoes[id], `profissoes.${id}`)
     natural(oficio.nivel, `profissoes.${id}.nivel`, 1); natural(oficio.xp, `profissoes.${id}.xp`); natural(oficio.prestigio, `profissoes.${id}.prestigio`)
+  }
+  const equipadas = registro(cartas.cartasEquipadasPorProfissao, 'cartas.cartasEquipadasPorProfissao')
+  const idsDeCartasObtidas = lista(cartas.idsDasCartasObtidas, 'cartas.idsDasCartasObtidas')
+  for (const [profissao, idDaCarta] of Object.entries(equipadas)) {
+    if (!['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria'].includes(profissao)) falhar(`cartas.${profissao}`)
+    texto(idDaCarta, `cartas.${profissao}`)
+    if (!idsDeCartasObtidas.includes(idDaCarta)) falhar(`cartas.${profissao}: carta não descoberta`)
   }
   for (const [campo, slots, definicao] of [
     ['ocioso', ['atividadeAtiva', 'atividadeSecundaria', 'atividadeTerciaria'], 'idDaDefinicaoDaAtividade'],

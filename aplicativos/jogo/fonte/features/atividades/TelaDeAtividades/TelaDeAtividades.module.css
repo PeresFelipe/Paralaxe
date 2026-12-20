@@ -299,3 +299,32 @@
   .workbench .levelStrip { gap: var(--ui-space-2); }
   .workbench .levelStrip details { flex-basis: 100%; margin-left: 0; }
 }
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-180px)), 1fr));
+  gap: var(--ui-space-3);
+}
+.professionCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  padding: var(--ui-space-3);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+}
+.professionCard h3,
+.professionCard p { margin: 0; }
+.professionCard h3 { font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-lg); }
+.professionCard p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.cardRarity {
+  color: var(--ui-color-warning);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--ui-letter-spacing-wide);
+}
+.professionCard[data-rarity="incomum"] { border-color: var(--ui-color-primary); }

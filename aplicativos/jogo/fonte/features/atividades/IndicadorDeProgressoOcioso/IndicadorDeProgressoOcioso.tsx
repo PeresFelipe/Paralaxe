@@ -170,17 +170,17 @@ export default function IndicadorDeProgressoOcioso({
             </strong>
           </span>
           <span>
-            <small>Rendimento base estimado</small>
+            <small>Rendimento estimado</small>
             <strong>{pausado ? 'Pausado' : `${trabalho.producaoBasePorHora.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} un./h · ${trabalho.xpBasePorHora.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} XP/h`}</strong>
           </span>
           <span>
-            <small>Próximo nível (estimativa base)</small>
+            <small>Próximo nível (estimativa)</small>
             <strong>{pausado ? 'Retoma ao sair do risco' : trabalho.segundosEstimadosParaProximoNivel === null ? 'Nível máximo' : `~${formatarDuracao(trabalho.segundosEstimadosParaProximoNivel)}`}</strong>
           </span>
         </div>
         <details className={estilos.explicacao}>
           <summary>Por que esta velocidade?</summary>
-          <p>{trabalho.motivoDaPrioridade} As taxas são estimativas base, sem bônus temporários, materiais insuficientes ou inventário cheio.</p>
+          <p>{trabalho.motivoDaPrioridade} As taxas incluem a carta permanente equipada nesta profissão, quando aplicável, mas não incluem bônus temporários, materiais insuficientes ou inventário cheio.</p>
         </details>
         </>
       ) : null}

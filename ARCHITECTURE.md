@@ -14,6 +14,12 @@ Este documento define as regras permanentes para a interface do jogo. Toda nova 
 - Não alterar lógica ou comportamento do jogo durante uma migração visual.
 - Breakpoints de `@media` e `@container` permanecem literais: o CSS não permite resolver custom properties nessas condições. As medidas usadas dentro das regras continuam vindo dos tokens.
 
+## Backup e persistência local
+
+- O backup é um envelope JSON versionado; a aplicação valida o lote inteiro antes de gravar.
+- IDs locais existentes são preservados sem sobrescrita. A restauração do IndexedDB usa uma transação única, e o esquema/limites estão documentados em `documentacao/implementacao/BACKUP-PARTIDAS-LOCAIS.md`.
+- O backup é local, não sincroniza nem transmite saves para servidor.
+
 ## Renderização das cenas 2D
 
 - React é responsável pelo shell, navegação, acessibilidade, HUD e comandos.

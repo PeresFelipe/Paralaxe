@@ -281,3 +281,34 @@
   .tela button { transition: none; }
   .tela .cartao:global([data-variant='saveCard']):hover:not(:disabled) { transform: none; }
 }
+
+.backupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  padding-block: var(--ui-space-3);
+}
+.importBackup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ui-size-button-md);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-semibold);
+  cursor: pointer;
+}
+.importBackup:hover { border-color: var(--ui-color-primary); background: var(--ui-color-surface-raised); }
+.importBackup:focus-within { outline: var(--ui-size-focus-ring) solid var(--ui-color-focus); outline-offset: var(--ui-space-1); }
+.importBackup input {
+  position: absolute;
+  width: var(--ui-size-access-logo);
+  height: var(--ui-size-access-logo);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

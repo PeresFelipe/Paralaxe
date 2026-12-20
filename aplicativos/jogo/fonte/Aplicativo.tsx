@@ -1,3 +1,4 @@
+import { serializarBackupDePartidas, lerBackupDePartidas } from '@paralaxe/persistencia'
 import CartaoDaClasse from './features/criacao/CartaoDaClasse'
 import TelaDeSelecaoDePersonagens from './features/selecao/TelaDeSelecaoDePersonagens'
 /**
@@ -46,11 +47,11 @@ interface AplicativoProps {
 function Aplicativo({ repositorioDePartidas, aoSairDoAcesso }: AplicativoProps) {
   const [temaDaInterface, definirTemaDaInterface] = useTemaDaInterface();
   const {
-    tela, definirTela, partidas, partidaAtiva, nomeDoPersonagem, definirPersonagemNome,
+    tela, definirTela, partidas, definirPartidas, partidaAtiva, nomeDoPersonagem, definirPersonagemNome,
     idDaClasseSelecionada, definirIdDaClasseSelecionada, selecionadoPresenteId,
     definirSelecionadoPresenteId, criacaoPasso, definirCriacaoPasso, aviso, mensagem,
     definirMensagem, ultimoResultadoDoTrabalho,
-    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, riscoAtivo, definirRiscoAtivo,
+    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarConverterFragmentosEmPacote, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
     tratarCriarPartida, tratarCarregarPartida, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria, tratarIniciarAtividadeTerciaria, tratarPararAtividadeTerciaria, tratarIniciarReceita, tratarIniciarReceitaSecundaria, tratarPararReceitaSecundaria, tratarIniciarReceitaTerciaria, tratarPararReceitaTerciaria, tratarAlterarPrioridadeDeOficio, tratarResponderMinigame,
     tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
@@ -60,6 +61,44 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso }: AplicativoProps) 
     persistirPartidaAtiva, prepararRisco,
     iniciarNovoPartida, alternarPartida, encerrarAcessoLocal,
   } = useAplicativoDaPartida(repositorioDePartidas);
+
+  function exportarBackup() {
+    try {
+      const conteudo = serializarBackupDePartidas(partidas, new Date().toISOString())
+      const arquivo = new Blob([conteudo], { type: 'application/json;charset=utf-8' })
+      const url = URL.createObjectURL(arquivo)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `paralaxe-backup-${new Date().toISOString().slice(0, 10)}.json`
+      document.body.append(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+      definirMensagem(`Backup exportado com ${partidas.length} personagem(ns).`)
+    } catch (erro) {
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível exportar o backup.')
+    }
+  }
+
+  async function importarBackup(arquivo: File) {
+    try {
+      if (arquivo.size > 25 * 1024 * 1024) throw new Error('O arquivo excede o limite de 25 MB.')
+      const partidasDoBackup = lerBackupDePartidas(await arquivo.text())
+      const atuais = await repositorioDePartidas.listar()
+      const idsExistentes = new Set(atuais.map(partida => partida.idDaPartida))
+      const novas = partidasDoBackup.filter(partida => !idsExistentes.has(partida.idDaPartida))
+      if (novas.length > 0) {
+        if (repositorioDePartidas.salvarVarias) await repositorioDePartidas.salvarVarias(novas)
+        else for (const partida of novas) await repositorioDePartidas.salvar(partida)
+      }
+      const atualizadas = await repositorioDePartidas.listar()
+      definirPartidas(atualizadas)
+      const ignoradas = partidasDoBackup.length - novas.length
+      definirMensagem(`Importação concluída: ${novas.length} personagem(ns) restaurado(s); ${ignoradas} ID(s) já existente(s) foram preservados sem sobrescrita.`)
+    } catch (erro) {
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível importar o backup.')
+    }
+  }
 
   // A renderização segue a máquina de telas: inicialização/erro, partida ativa, lista e, por último, criação.
   if (tela === "carregando") {
@@ -139,6 +178,9 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso }: AplicativoProps) 
           aoAlternarPartida={alternarPartida}
           {...(aoSairDoAcesso ? { aoSairDoAcesso: () => encerrarAcessoLocal(aoSairDoAcesso) } : {})}
           aoAbrirDebug={tratarAbrirDebug}
+          aoAbrirPacoteDeCartas={tratarAbrirPacoteDeCartas}
+          aoConverterFragmentosEmPacote={tratarConverterFragmentosEmPacote}
+          aoEquiparCarta={tratarEquiparCarta}
           debugPendente={ehPreparandoDebug}
           temaDaInterface={temaDaInterface}
           aoAlternarTema={() => definirTemaDaInterface(atual => atual === "escuro" ? "claro" : "escuro")}
@@ -181,6 +223,8 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso }: AplicativoProps) 
         mensagem={mensagem}
         avisoDoAplicativo={<EstadoDoJogoWeb podeAtualizar />}
         aoCriar={iniciarNovoPartida}
+        aoExportarBackup={exportarBackup}
+        aoImportarBackup={importarBackup}
         aoCarregar={id => { void tratarCarregarPartida(id) }}
         saidaIndisponivel={ehSalvando || ehPreparandoDebug}
         obterNomeDaClasse={obterNomeDaClasse}

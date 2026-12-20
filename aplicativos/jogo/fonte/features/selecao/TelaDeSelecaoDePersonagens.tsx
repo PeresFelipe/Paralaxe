@@ -9,6 +9,8 @@ interface Propriedades {
   partidas: PartidaLocal[]
   mensagem: string | null
   aoCriar: () => void
+  aoExportarBackup: () => void
+  aoImportarBackup: (arquivo: File) => Promise<void>
   aoCarregar: (id: PartidaLocal['idDaPartida']) => void
   aoSair?: () => void
   saidaIndisponivel: boolean
@@ -18,7 +20,7 @@ interface Propriedades {
 }
 
 export default function TelaDeSelecaoDePersonagens({
-  partidas, mensagem, aoCriar, aoCarregar, aoSair, saidaIndisponivel,
+  partidas, mensagem, aoCriar, aoCarregar, aoSair, saidaIndisponivel, aoExportarBackup, aoImportarBackup,
   obterNomeDaClasse, obterNomeDoPresente, avisoDoAplicativo,
 }: Propriedades) {
   return (
@@ -34,6 +36,22 @@ export default function TelaDeSelecaoDePersonagens({
         </Button>
       </header>
 
+      <div className={estilos.backupActions}>
+        <Button variant="secondary" size="sm" onClick={aoExportarBackup} disabled={partidas.length === 0}>Exportar backup JSON</Button>
+        <label className={estilos.importBackup}>
+          Importar backup JSON
+          <input
+            type="file"
+            accept="application/json,.json"
+            aria-label="Selecionar arquivo de backup"
+            onChange={evento => {
+              const arquivo = evento.currentTarget.files?.[0]
+              if (arquivo) void aoImportarBackup(arquivo)
+              evento.currentTarget.value = ''
+            }}
+          />
+        </label>
+      </div>
       <section className={estilos.introducao} aria-labelledby="selecao-titulo">
         <div>
           <p className={estilos.sobretitulo}>CONTINUAR</p>
