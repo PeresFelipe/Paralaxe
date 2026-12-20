@@ -97,6 +97,7 @@ Movimento deve explicar uma mudança de estado: abrir/fechar uma consulta, revel
 - **Combate:** cartões de combatente/inimigo com contextos diferentes, ameaça em superfície semântica, barra de duração com preenchimento suave, vitória/resultado em tom de conclusão e derrota com tratamento de perigo.
 - **Inventário:** slots em grade, estado selecionado claro, espaços vazios de baixa prioridade e inspeção destacada; a capacidade e os itens são os mesmos dados de partida.
 - **Jornada:** diário com painel próprio, escolhas em linhas com marca de seleção, progresso mais legível e registros detalhados recolhidos quando não consultados.
+- **Ficha de personagem:** retrato e equipamento em uso separados das métricas gerais; abas horizontais em viewport estreito; ofícios, equipamento e técnicas organizados em superfícies próprias, com camadas decorativas controladas pelo token `--ui-z-surface-decoration`.
 - Todos os efeitos são CSS e tokens existentes; não introduzem runtime externo, novo asset, timer de gameplay ou mudança de domínio. Movimento do estado ativo respeita movimento reduzido.
 
 ## 10. Regras que não serão violadas

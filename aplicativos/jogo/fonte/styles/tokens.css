@@ -123,6 +123,7 @@
 
   /* Camadas do shell da aplicação. O diálogo nativo usa a top layer do navegador. */
   --ui-z-access-backdrop: -1;
+  --ui-z-surface-decoration: -1;
   --ui-z-navigation: 29;
   --ui-z-header: 30;
   --ui-z-continuity: 31;
