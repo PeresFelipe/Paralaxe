@@ -174,3 +174,16 @@ A captura 1024×768 mostrou rótulos da barra lateral quebrando em linhas estrei
 ### Refinamento mobile da abertura de pacotes — 20/12/2026
 
 A revisão das capturas em 390×844 e 430×932 identificou que três cartas em duas colunas reduziam excessivamente a largura dos títulos e que o botão Fechar quebrava o rótulo. A folha de estilo de TelaDeAtividades agora usa uma coluna para a revelação em larguras até 560 px, dá ao título uma tipografia compacta de leitura e reserva largura estável para Fechar. A caixa de diálogo continua limitada à altura útil e rolável; as cartas mantêm indicação de raridade, nova descoberta/duplicata, profissão, efeito e índice. A animação continua desativada por prefers-reduced-motion. Nenhuma regra de sorteio, fragmentos ou persistência foi alterada.
+
+
+### Validação final do redesign — commit 4db2b1c — 20/12/2026
+
+Todos os workflows da branch concluíram com sucesso no HEAD `4db2b1c18e9adcbe0f7d4a26d4f99b0361b250cc`:
+
+- **Validação estática** — run [50650652196](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652196): verificação de idioma e cadência de GIFs, análise de arquitetura/CSS/dependências, verificação de tipos, testes automatizados, créditos/licenças e build de produção concluídos com sucesso.
+- **Android** — run [50650652233](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652233): build web, sincronização Capacitor/Android, compilação do APK debug, verificação da assinatura e publicação do artefato concluídas com sucesso. Artefato: `paralaxe-android-apk-debug`.
+- **Capturas e jornada** — run [50650652297](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652297): 40/40 capturas em cinco viewports (390×844, 430×932, 768×1024, 1024×768 e 1440×900), cobrindo oito estados; zero rolagem horizontal indevida. O roteiro de Dún Liath concluiu 146 capturas, com zero erros de página, zero erros de console e zero overflow horizontal.
+
+A captura da revelação do pacote no celular confirma cartas em coluna única até 560 px e rótulo do botão Fechar sem quebra. A captura do tablet 1024×768 confirma trilho lateral compacto com ícones, preservando nomes acessíveis via `aria-label` e `title`. O resumo visual e as evidências estão no artefato `paralaxe-evidencias-visuais-dungeon` do run 50650652297.
+
+A validação foi automatizada em CI; ainda não houve teste de interação manual em aparelho Android físico. Nenhuma regra de jogo, formato de save, IndexedDB, sorteio ou recompensa foi alterada.
