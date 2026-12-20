@@ -30,6 +30,8 @@ Interface e tipografia
 Produção visual do projeto
 - Ambientação gerada com assistência de IA e preparada para Paralaxe.
   Registro: /creditos/producao-do-projeto.txt
+- Vale da Cidade Livre: ilustração vetorial original criada pelo Projeto Paralaxe para a UI Mundo Vivo.
+  Arquivo: /arte/ui/vale-paralaxe-viva.svg — produção do projeto, sem recursos de terceiros.
 
 Software
 - React, React DOM e Scheduler: Meta Platforms, Inc. e colaboradores — MIT.
