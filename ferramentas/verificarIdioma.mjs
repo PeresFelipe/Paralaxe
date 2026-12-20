@@ -31,7 +31,7 @@ export function encontrarIdentificadoresLegados(linha) {
   return [...new Set(candidatos.filter(nome => identificadoresLegados.has(nome) &&
     !(nome === 'Component' && /React\.Component/.test(linha)) &&
     !(importacaoDoKit && componentesPublicosDoKit.has(nome)) &&
-    !(componentesPublicosDoKit.has(nome) && new RegExp('<\\/?' + nome + '(?=[\\s/>])').test(linha))))];
+    !(componentesPublicosDoKit.has(nome) && new RegExp('<\\/?' + nome + '(?=[\\s/>]|$)').test(linha))))];
 }
 
 export function encontrarPastasLegadas(caminho) {

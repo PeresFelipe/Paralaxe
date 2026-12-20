@@ -27,6 +27,7 @@ test('permite imports da API pública do kit e detecta identificadores em outros
 
 test('permite nomes públicos do kit apenas como tags JSX', () => {
   assert.deepEqual(encontrarIdentificadoresLegados('<Button variant="primary">Salvar</Button>'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('<TextField'), []);
   assert.deepEqual(encontrarIdentificadoresLegados('</Card>'), []);
   assert.deepEqual(encontrarIdentificadoresLegados('const Button = criarBotao();'), ['Button']);
   assert.deepEqual(encontrarIdentificadoresLegados('type CardProps = PropriedadesDoCartao;'), ['CardProps']);
