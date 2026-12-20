@@ -1,0 +1,42 @@
+# Créditos de assets — UI Mundo Vivo
+
+Revisão: 20/12/2026 · Branch `AQUI2`
+
+## Asset autoral incluído
+
+| Recurso | Autor | Licença/origem | Caminho | Modificações e atribuição |
+|---|---|---|---|---|
+| Vale da Cidade Livre — panorama vetorial | Projeto Paralaxe | Produção original do projeto; sem arte/código de terceiros | `aplicativos/jogo/publico/arte/ui/vale-paralaxe-viva.svg` | SVG desenhado para a UI Mundo Vivo; muralhas, casas, ponte, rio, vegetação, lanternas e habitantes estilizados. Crédito no catálogo e em `CREDITOS.md`. |
+
+## Recursos locais preservados
+
+| Recurso | Autor/origem | Licença registrada | Uso |
+|---|---|---|---|
+| Antiquity Print | SciGho | CC BY 4.0; © 2021 SciGho | Marca; arquivo e aviso preservados. |
+| Shikashi's Fantasy Icons Pack | Matt Firth (shikashipx); aviso v2 também menciona game-icons.net | CC BY 4.0 no pack; CC BY 3.0 citado para desenhos-base no aviso v2 | Ícones existentes; nenhum recorte novo nesta branch. |
+| Dark Ages UI | Hypnobius | Licença própria do autor, preservada no arquivo local | Molduras já distribuídas; nenhum recorte novo nesta branch. |
+| Cenas, retratos e animações de atividades | Projeto Paralaxe | Produção visual do projeto, conforme aviso original | Reutilizados nas telas contextuais existentes. |
+
+## Pesquisa de candidatos não incorporados
+
+- Kenney — Tiny Dungeon: o autor identifica CC0 1.0 e uso comercial permitido. Foi avaliado, mas a linguagem pixel-art não se alinha à arte atual; nenhum arquivo foi copiado.
+- Universal Indie UI Kit — Fantasy RPG: distribuição identificada como CC0; não incorporado por volume de arquivos e diferença de linguagem visual.
+- Nenhum código externo ou dependência nova foi incorporado.
+
+Cada arquivo mantém seus termos individuais; este documento não substitui os avisos e licenças originais.
+
+
+## Pacotes pesquisados e não incorporados
+
+- [Kenney — Tiny Dungeon](https://kenney-assets.itch.io/tiny-dungeon): página do autor declara CC0 1.0; [texto da licença CC0](https://creativecommons.org/publicdomain/zero/1.0/). Rejeitado para esta interface por linguagem pixel-art distinta; nenhum arquivo foi baixado/copied.
+- [Universal Indie UI Kit — Fantasy RPG](https://immortalblizz.itch.io/fantasy-rpg-assets): a página do pacote informa CC0; não incorporado porque o conjunto visual e seu volume não acrescentavam valor suficiente à nova arte vetorial.
+
+## Código aberto pesquisado e decisão de uso
+
+| Projeto | Licença indicada na origem | Decisão |
+|---|---|---|
+| [crystal-menu-ui](https://github.com/zq52xy/crystal-menu-ui) | MIT | Sem cópia; API e linguagem visual focam HUD glass de JRPG. |
+| [ciefa/idle-game-template](https://github.com/ciefa/idle-game-template) | MIT | Crédito de adaptação anterior já existente no repositório; nenhuma nova cópia. |
+| [OpenIdle-Engine](https://github.com/simonfruehauf/OpenIdle-Engine) | MIT | Somente referência; não usar uma engine paralela sobre o domínio próprio do Paralaxe. |
+
+A ausência de incorporação é intencional: a cena SVG nova foi criada para o Paralaxe e os componentes existentes foram reestilizados sem introduzir pacotes com licenças ou assets desnecessários.
