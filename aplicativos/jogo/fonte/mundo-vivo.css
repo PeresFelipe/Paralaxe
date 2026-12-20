@@ -1,0 +1,284 @@
+@font-face{font-family:"Antiquity Print";src:url("/fontes/antiquity-print.ttf") format("truetype");font-display:swap}
+:root{
+ color-scheme:dark;--ui-color-primary:#d9b477;--ui-color-primary-hover:#f0cc91;--ui-color-primary-text:#18251e;--ui-color-primary-soft:#304536;
+ --ui-color-secondary:#31483d;--ui-color-secondary-hover:#3d5949;--ui-color-danger:#a65a4d;--ui-color-danger-hover:#bd6c5d;
+ --ui-color-resource-mana:#79a9b7;--ui-color-success:#a8c58d;--ui-color-success-surface:#263d2e;--ui-color-success-border:#607c55;
+ --ui-color-warning:#e8c783;--ui-color-warning-text:#edcf91;--ui-color-warning-surface:#3a3020;--ui-color-danger-text:#f1b2a5;
+ --ui-color-danger-surface:#402723;--ui-color-danger-border:#925b4d;--ui-color-resource-health:#cb8170;--ui-color-resource-breath:#96a56f;
+ --ui-color-scene-deep:#14251f;--ui-color-scene-mid:#3e5c49;--ui-color-scene-shadow:rgb(8 16 13 / 76%);
+ --ui-color-text:#f1ecd9;--ui-color-text-muted:#b7c0ad;--ui-color-text-metal:#b4bda9;--ui-color-text-inverse:#1a281f;
+ --ui-color-background:#14241e;--ui-color-background-glow:#263b30;--ui-color-card-shadow:rgb(0 0 0 / 30%);
+ --ui-color-surface:#1b2d25;--ui-color-surface-raised:#263b30;--ui-color-surface-sunken:#122019;--ui-color-border:#49614d;
+ --ui-color-border-strong:#708366;--ui-color-focus:#f3d69a;--ui-color-overlay:rgb(6 12 9 / 82%);
+ --ui-color-inventory-text:#f2e6ca;--ui-color-inventory-slot:#18271f;--ui-color-inventory-slot-raised:#354a39;--ui-color-inventory-selected:#43583f;
+ --ui-font-family-body:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --ui-font-family-display:Georgia,"Times New Roman",serif;--ui-font-family-antiquity:"Antiquity Print",Georgia,serif;
+ --ui-radius-sm:5px;--ui-radius-md:9px;--ui-radius-lg:13px;--ui-radius-xl:18px;--ui-radius-2xl:23px;
+ --ui-shadow-lg:0 26px 70px rgb(0 0 0 / 40%);--mundo-ink:#13231d;--mundo-gold:#d9b477;--mundo-line:rgb(191 190 148 / 20%);
+ --mundo-panel:rgb(25 43 34 / 94%);--mundo-shadow:0 18px 46px rgb(4 12 8 / 34%);
+ --ui-cor-hex-e0bc80:#d9b477;--ui-cor-hex-f1d5a7:#f0cc91;--ui-cor-hex-9acdd0:#a2c9ad;
+ --ui-cor-hex-f2ede3:#f1ecd9;--ui-cor-hex-b5c1bf:#b7c0ad;--ui-cor-hex-0c1417:#14241e;
+ --ui-cor-hex-172328:#1b2d25;--ui-cor-hex-ecede6:#f1ecd9;--ui-cor-hex-e4bf83:#d9b477;--ui-cor-hex-aebfbe:#b7c0ad;--ui-cor-hex-0d1519:#122019
+}
+*{box-sizing:border-box}html{min-width:320px;min-height:100%;background:var(--mundo-ink);scroll-behavior:smooth}
+body{min-width:320px;min-height:100vh;margin:0;background:radial-gradient(ellipse at 65% 0%,rgb(89 119 82 / 19%),transparent 42rem),#14241e;color:var(--ui-color-text);font:15px/1.55 var(--ui-font-family-body);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}button{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ui-color-focus);outline-offset:3px}
+a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:#17261e;background:#e8c78a}
+.game-shell{position:relative;isolation:isolate;display:grid;grid-template-columns:254px minmax(0,1fr);grid-template-rows:88px minmax(0,1fr);min-height:100vh;overflow:clip}
+.game-shell::after{position:fixed;inset:0 0 0 254px;z-index:-1;pointer-events:none;content:"";opacity:.045;background-image:radial-gradient(#d6c497 .6px,transparent .6px);background-size:7px 7px}
+.pular-ligacao{position:fixed;top:8px;left:8px;z-index:1000;padding:10px 14px;transform:translateY(-160%);border:1px solid var(--mundo-gold);border-radius:8px;background:#17271f;color:#fff2d7}.pular-ligacao:focus{transform:none}
+.jogo-barraLateral{position:sticky;top:0;grid-column:1;grid-row:1/span 2;display:flex;min-height:100vh;flex-direction:column;gap:30px;padding:28px 19px 22px;border-right:1px solid var(--mundo-line);background:linear-gradient(180deg,rgb(25 45 35 / 98%),rgb(17 32 25 / 98%)),url("/arte/cidade/cidade-estagio-0.webp") center/cover;box-shadow:10px 0 38px rgb(0 0 0 / 14%)}
+.jogo-marca{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 8px 22px}
+.marca-simbolo{display:grid;width:54px;height:54px;margin-bottom:10px;place-items:center;border:1px solid rgb(218 183 121 / 48%);border-radius:17px 17px 7px 17px;background:linear-gradient(145deg,#435d46,#1d3228);color:var(--mundo-gold);box-shadow:inset 0 1px rgb(255 255 255 / 13%),0 10px 24px rgb(0 0 0 / 22%)}
+.jogo-marca>strong{color:#f1d8a6;font:400 29px/1.05 var(--ui-font-family-antiquity);letter-spacing:.06em;text-shadow:0 4px 16px rgb(0 0 0 / 34%)}
+.jogo-marca>small{color:#a9b79d;font-size:9px;font-weight:700;letter-spacing:.19em}.marca-ornamento{width:100%;height:1px;margin-top:17px;background:linear-gradient(90deg,var(--mundo-gold),transparent);opacity:.54}
+.principal-navegacao{display:grid;gap:7px}.principal-navegacao>button{position:relative;display:flex;min-width:0;min-height:70px;align-items:center;justify-content:flex-start;gap:13px;padding:11px 13px;border:1px solid transparent;border-radius:12px 6px;background:transparent;color:#bec8b4;text-align:left;transition:background .22s,border-color .22s,transform .22s,color .22s}
+.principal-navegacao>button:hover:not(:disabled){transform:translateX(3px);border-color:rgb(201 180 129 / 23%);background:rgb(66 91 64 / 27%);color:#f4e7c9}
+.principal-navegacao>button[aria-current=page]{border-color:rgb(217 180 119 / 42%);background:linear-gradient(100deg,rgb(217 180 119 / 17%),rgb(65 89 63 / 22%));color:#f5dfb4;box-shadow:inset 3px 0 #d9b477,0 9px 22px rgb(0 0 0 / 14%)}
+.principal-navegacao>button[aria-current=page]::after{position:absolute;right:12px;width:5px;height:5px;border-radius:50%;background:#e5c589;box-shadow:0 0 12px #e5c589;content:""}
+.principal-navegacao>button>[aria-hidden=true]{display:grid;flex:0 0 34px;width:34px;height:34px;place-items:center;color:#c0aa7b}.principal-navegacao>button>[aria-hidden=true] svg{width:28px;height:28px}
+.principal-navegacao>button>[data-ui-slot=label]{display:grid;min-width:0;gap:2px;font-size:13px;font-weight:700}.principal-navegacao>button small{color:#8fa18e;font-size:10px;font-weight:500;letter-spacing:.02em}
+.reino-situacao{display:grid;grid-template-columns:10px 1fr;align-items:center;gap:2px 10px;margin-top:auto;padding:14px 13px;border:1px solid rgb(151 174 123 / 24%);border-radius:12px;background:rgb(37 59 43 / 58%)}
+.reino-situacao .reino-leve{grid-row:span 2;width:8px;height:8px;border-radius:50%;background:#a8c58d;box-shadow:0 0 12px rgb(168 197 141 / 64%)}.reino-situacao strong{color:#dce7c6;font-size:12px}.reino-situacao small{color:#92a68d;font-size:10px}
+.reino-situacao--risco{border-color:rgb(207 128 98 / 50%);background:rgb(75 39 30 / 42%)}.reino-situacao--risco .reino-leve{background:#d1785e;box-shadow:0 0 12px #d1785e}
+.barraLateral-notaDeRodape{padding:0 10px;color:#78907f;font:italic 12px/1.7 Georgia,serif}
+.jogo-barraSuperior{position:sticky;top:0;z-index:30;grid-column:2;grid-row:1;display:flex;min-width:0;align-items:center;justify-content:space-between;gap:20px;padding:12px 28px;border-bottom:1px solid var(--mundo-line);background:rgb(20 36 29 / 94%);box-shadow:0 8px 28px rgb(0 0 0 / 13%);backdrop-filter:blur(18px)}
+.jogador-identidade{display:flex;min-width:0;align-items:center;gap:12px}.avatar-marcador{display:grid;flex:0 0 48px;width:48px;height:48px;place-items:center;border:1px solid rgb(216 185 128 / 40%);border-radius:50% 50% 13px 13px;background:linear-gradient(145deg,#53684d,#253a2d);color:#e6c68c;box-shadow:inset 0 1px rgb(255 255 255 / 15%)}
+.jogador-identidade>div:last-child{display:grid;min-width:0;gap:1px}.jogador-nome{overflow:hidden;color:#f1e6cb;font:600 16px/1.2 var(--ui-font-family-display);text-overflow:ellipsis;white-space:nowrap}.jogador-identidade>div:last-child>span{color:#99aa98;font-size:11px}
+.global-recursos-grupo{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0}.global-recursos{display:grid;grid-template-columns:repeat(4,minmax(74px,auto));gap:7px;margin:0}
+.global-recursos>div{display:grid;grid-template-columns:23px auto;grid-template-rows:auto auto;align-items:center;column-gap:5px;min-width:0;padding:7px 10px;border:1px solid rgb(166 179 142 / 18%);border-radius:9px;background:rgb(39 59 46 / 62%)}
+.global-recursos dt{color:#a7b5a0;font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}.global-recursos dt.recurso-simbolo{grid-row:span 2;display:grid;width:23px;height:23px;place-items:center;color:#d1bd8a}
+.global-recursos .vida-simbolo{color:#d78c7a}.global-recursos .mana-simbolo{color:#83b6c4}.global-recursos .folego-simbolo{color:#a9c28b}.global-recursos .moeda-simbolo{color:#e2bd71}
+.global-recursos dd{grid-column:2;margin:0;color:#f2e5c7;font:700 13px/1.15 var(--ui-font-family-display);font-variant-numeric:tabular-nums}.recurso-qualificador{color:#899887;font-size:8px}
+.jogo-trabalho-acesso{min-width:40px;min-height:42px;border:1px solid rgb(222 188 122 / 32%)!important;background:rgb(92 75 42 / 38%)!important;color:#f1d49d!important}
+.jogo-barraSuperior button[data-variant=icon]{min-width:42px;min-height:42px;border:1px solid var(--mundo-line);border-radius:10px;background:#283d30;color:#e3d6b7}
+.jogo-disposicao{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr) 286px;align-items:start;gap:22px;width:100%;min-width:0;max-width:1720px;margin:0 auto;padding:24px 28px 48px}
+.jogo-conteudo{min-width:0;max-width:100%;padding-bottom:32px;outline:none}
+.jogo-companheiro{position:sticky;top:110px;display:grid;gap:15px;min-width:0;padding:14px;border:1px solid var(--mundo-line);border-radius:16px;background:linear-gradient(160deg,rgb(36 57 44 / 94%),rgb(22 39 30 / 96%));box-shadow:var(--mundo-shadow)}
+.companheiro-secao{display:grid;gap:9px;min-width:0}.companheiro-secao+.companheiro-secao{padding-top:16px;border-top:1px solid var(--mundo-line)}
+.companheiro-tituloDaSecao{display:flex;align-items:center;gap:9px;color:var(--mundo-gold)}.companheiro-tituloDaSecao h2{margin:0;color:#eee3c7;font:600 17px/1.2 var(--ui-font-family-display)}
+.companheiro-secao h3{margin:0;color:#e9d9b5;font:600 17px/1.3 var(--ui-font-family-display)}.companheiro-texto{margin:0;color:#aab9a5;font-size:12px;line-height:1.6}
+.preparacao-estado-faixa,.risco-estado-faixa{grid-column:2;padding:10px 28px;border-bottom:1px solid rgb(220 177 108 / 28%);background:#463921;color:#f3d69a}
+.preparacao-estado-faixa{display:flex;align-items:center;gap:12px}.preparacao-estado-faixa span,.risco-estado-faixa>span{font-size:9px;font-weight:800;letter-spacing:.16em}
+.risco-estado-faixa{background:#482b27;color:#f1c1a6}.risco-estado-faixa p{margin:3px 0 0;color:#d5a99a;font-size:11px}
+.sessao-resumo{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(250px,.82fr);align-items:end;gap:14px;min-height:430px;margin:0 0 22px;padding:220px 18px 18px;overflow:hidden;border:1px solid rgb(197 179 128 / 30%);border-radius:19px 8px;background:#24392e;box-shadow:0 22px 56px rgb(4 12 8 / 34%)}
+.sessao-resumo::after{position:absolute;inset:0;z-index:0;pointer-events:none;content:"";background:linear-gradient(180deg,rgb(12 25 19 / 3%) 15%,rgb(12 25 19 / 24%) 46%,rgb(12 25 19 / 80%) 100%)}
+.mundo-vivo-cena{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#344b3a}.mundo-vivo-ilustracao{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;transform:scale(1.015);animation:paisagemRespira 24s ease-in-out infinite alternate}
+.mundo-vivo-bruma{position:absolute;right:-15%;bottom:18%;left:-15%;height:25%;background:linear-gradient(90deg,transparent,rgb(220 199 149 / 16%),transparent);filter:blur(18px);animation:brumaCaminha 21s ease-in-out infinite alternate}
+.mundo-vivo-luz{position:absolute;z-index:1;width:7px;height:7px;border-radius:50%;background:#f8d998;box-shadow:0 0 13px 4px rgb(249 211 139 / 48%);animation:luzPulsante 3.8s ease-in-out infinite}
+.mundo-vivo-luz--um{top:48%;left:32%}.mundo-vivo-luz--dois{top:56%;left:61%;animation-delay:-1.4s}.mundo-vivo-luz--tres{top:68%;left:78%;animation-delay:-2.1s}.mundo-vivo-luz--quatro{top:35%;left:73%;width:4px;height:4px;animation-delay:-.8s}
+.sessao-resumo>[data-ui=card]{position:relative;z-index:1;min-width:0;padding:17px 18px;border:1px solid rgb(224 195 138 / 30%);border-radius:12px 5px;background:rgb(20 36 28 / 91%);box-shadow:0 14px 36px rgb(0 0 0 / 24%);backdrop-filter:blur(8px)}
+.sessao-resumo>[data-ui=card]:first-of-type{border-left:3px solid #d9b477}.sessao-resumo>[data-ui=card] h2{margin:5px 0 9px;color:#f2e6c9;font:600 clamp(18px,2vw,25px)/1.2 var(--ui-font-family-display)}
+.sessao-resumo .secao-chamada{color:#e1c18a}.sessao-resumo .atenuado{color:#c3c7b3;font-size:12px}.sessao-resumo .botao-linhaDeDados{display:flex;flex-wrap:wrap;gap:8px}
+.funcionalidade-telaDoJogo{display:grid;gap:20px;min-width:0}.telaDoJogo-tituloDaSecao{display:flex;align-items:end;justify-content:space-between;gap:20px;min-width:0;padding:8px 2px 15px;border-bottom:1px solid var(--mundo-line)}.telaDoJogo-tituloDaSecao>div{min-width:0}
+.secao-chamada{margin:0 0 6px;color:#d9b477;font-size:10px;font-weight:800;letter-spacing:.17em;line-height:1.4;text-transform:uppercase}
+.destaque-titulo{margin:0;color:#f2e8cf;font:500 clamp(28px,3.3vw,43px)/1.08 var(--ui-font-family-display);letter-spacing:-.025em;text-wrap:balance}
+.atenuado{color:#aab8a6}.telaDoJogo-tituloDaSecao .atenuado{max-width:68ch;margin:9px 0 0;font-size:13px}
+.game-shell [data-ui=card]{min-width:0;border:1px solid var(--mundo-line);border-radius:13px 6px;background:var(--mundo-panel);color:var(--ui-color-text);box-shadow:0 12px 30px rgb(3 10 6 / 17%)}
+.game-shell [data-ui=card][data-appearance=soft]{border-color:rgb(146 170 124 / 22%);background:rgb(39 59 45 / 83%);box-shadow:none}
+.game-shell [data-ui=card][data-appearance=plain]{border-color:transparent;background:transparent;box-shadow:none}
+.game-shell [data-ui=card][data-appearance=framed]{border-color:rgb(216 180 119 / 42%);background:linear-gradient(145deg,rgb(47 63 44 / 95%),rgb(25 42 32 / 96%));box-shadow:inset 0 1px rgb(255 255 255 / 7%),var(--mundo-shadow)}
+.game-shell button[data-variant=primary]{border:1px solid #f1d39a;border-radius:8px 4px;background:linear-gradient(120deg,#d1a96d,#e8c88f);color:#1b2a20;font-weight:800;box-shadow:inset 0 1px rgb(255 255 255 / 27%),0 7px 18px rgb(0 0 0 / 20%)}
+.game-shell button[data-variant=primary]:hover:not(:disabled){background:linear-gradient(120deg,#e2bd83,#f5d9a2);transform:translateY(-1px)}
+.game-shell button[data-variant=secondary]{border:1px solid rgb(176 188 144 / 30%);border-radius:8px;background:#304737;color:#e7e5cf}
+.game-shell button[data-variant=secondary]:hover:not(:disabled){border-color:rgb(218 183 121 / 52%);background:#3d5944}
+.game-shell button[data-variant=ghost]{color:#c7cdb7}.game-shell button[data-variant=tab]{border:1px solid transparent;border-radius:7px;background:transparent;color:#adbaa8}
+.game-shell button[data-variant=tab][aria-pressed=true]{border-color:rgb(219 180 119 / 38%);background:rgb(205 163 95 / 13%);color:#f1d6a3}
+.game-shell button:disabled{cursor:not-allowed;opacity:.5}
+.subnavegacao{display:flex;min-width:0;gap:6px;padding:7px;overflow-x:auto;border:1px solid var(--mundo-line);border-radius:10px;background:rgb(18 33 25 / 72%);scrollbar-width:thin}
+.subnavegacao>button{flex:0 0 auto;min-height:40px;padding-inline:14px;white-space:nowrap}
+.trilha-navegacao{margin-bottom:13px;color:#aab99f}.trilha-navegacao ol{display:flex;align-items:center;gap:8px;margin:0;padding:0;list-style:none;font-size:11px}.trilha-navegacao li+li::before{margin-right:8px;color:#718873;content:"/"}
+.personagem-disposicao{display:grid;grid-template-columns:minmax(220px,.68fr) minmax(0,1.32fr);gap:18px}
+.personagem-efigie{position:relative;display:flex;min-height:380px;flex-direction:column;align-items:center;justify-content:end;padding:18px;overflow:hidden;border:1px solid rgb(202 179 126 / 32%);border-radius:14px 5px;background:radial-gradient(ellipse at 50% 24%,rgb(198 163 103 / 26%),transparent 46%),linear-gradient(160deg,#314a39,#192d24)}
+.personagem-efigie::after{position:absolute;inset:35% 0 0;pointer-events:none;background:linear-gradient(180deg,transparent,rgb(15 28 21 / 80%));content:""}
+.retrato-marcador{position:absolute;inset:12px 10px 62px;background-position:center 30%;background-repeat:no-repeat;background-size:contain;image-rendering:pixelated;filter:drop-shadow(0 16px 22px rgb(0 0 0 / 30%))}
+.efigie-rotulo{position:relative;z-index:1;margin:0 0 10px;color:#d4c396;font-size:9px;font-weight:800;letter-spacing:.16em}
+.equipado-suporte{position:relative;z-index:1;display:flex;gap:8px}.equipado-suporte>button{width:46px;height:46px;border:1px solid rgb(219 180 119 / 38%);border-radius:8px;background:#21392b;color:#e2c48a}
+.visaoGeral-pilha{display:grid;align-content:start;gap:13px;min-width:0}.informacoes-gradeVisual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.informacoes-gradeVisual>div{padding:11px 12px;border:1px solid rgb(176 188 144 / 17%);border-radius:8px;background:rgb(15 29 21 / 36%)}
+.informacoes-gradeVisual span{display:block;color:#9eaf9c;font-size:10px}.informacoes-gradeVisual strong{color:#ead7ad;font:600 19px/1.3 var(--ui-font-family-display);font-variant-numeric:tabular-nums}
+.aventura-visaoGeral-disposicao,.cidade-contexto-disposicao{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.9fr);gap:14px;min-width:0}
+.contexto-arte{position:relative;min-height:230px;overflow:hidden;border:1px solid rgb(202 179 126 / 28%);border-radius:14px 5px;background-color:#22392e;background-position:center;background-size:cover}
+.contexto-arte--cidade{background-image:url("/arte/cidade/cidade-estagio-0.webp")}.contexto-arte--aventura{background-image:url("/arte/cena-aventura.png")}
+.contexto-arte::after{position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgb(14 28 21 / 70%));content:""}
+.aventura-gradeVisual{display:grid;gap:12px}.aventura-cartao{display:grid;gap:8px;align-content:start;padding:16px}.aventura-cartao h2{margin:0;color:#f0e1bf;font:600 21px/1.2 var(--ui-font-family-display)}.aventura-cartao p{margin:0}
+.informacao-linhaDeDados{display:flex;justify-content:space-between;gap:12px;color:#aebca7;font-size:11px}
+.jogo-aviso{position:fixed;right:24px;bottom:24px;z-index:100;display:grid;grid-template-columns:32px minmax(0,1fr) 38px;align-items:center;gap:12px;width:min(460px,calc(100vw - 32px));padding:13px;border:1px solid rgb(218 183 121 / 44%);border-radius:12px 5px;background:#1b3025;box-shadow:0 20px 55px rgb(0 0 0 / 42%)}
+.jogo-aviso--conquista{border-color:#b9cb80;background:#293d2b}.jogo-aviso-icone{display:grid;width:32px;height:32px;place-items:center;color:#e3c486}
+.jogo-aviso-rotulo{color:#dcb779;font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.jogo-aviso-mensagem{margin:2px 0 0;color:#efe7d2;font-size:12px}
+.entrada-estrutura,.ausente-retorno-tela{position:relative;display:grid;min-height:100vh;align-content:center;justify-items:center;padding:clamp(18px,4vw,52px);overflow:hidden;background:linear-gradient(135deg,rgb(18 34 26 / 92%),rgb(25 46 34 / 94%)),url("/arte/cidade/cidade-estagio-0.webp") center/cover fixed}
+.entrada-cabecalho{display:flex;width:min(1040px,100%);align-items:center;justify-content:space-between;gap:18px;margin-bottom:28px}.entrada-marca{color:#edcf97;font:400 33px/1 var(--ui-font-family-antiquity);letter-spacing:.05em}
+.criacao-etapa{width:min(1050px,100%)}.criacao-progresso{display:flex;justify-content:center;gap:10px;margin:0 0 26px}
+.criacao-progresso span{display:grid;width:34px;height:34px;place-items:center;border:1px solid var(--mundo-line);border-radius:50%;background:#263e30;color:#aebda7;font-size:12px}
+.criacao-progresso span.ativo{border-color:#e0bc7f;background:#d7b478;color:#19271f}
+.criacao-foco{width:min(590px,100%);margin-inline:auto;padding:clamp(22px,4vw,42px);border:1px solid var(--mundo-line);border-radius:18px 6px;background:rgb(25 44 33 / 95%);box-shadow:var(--mundo-shadow)}
+.criacao-foco.amplo{width:min(960px,100%)}.criacao-foco h1{margin:5px 0 12px;color:#f0e4c7;font:500 clamp(26px,4vw,40px)/1.1 var(--ui-font-family-display)}
+.criacao-escolha-gradeVisual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:18px 0}.botao-linhaDeDados{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.ausente-retorno-tela>[data-ui=card]{width:min(700px,100%);padding:clamp(22px,4vw,40px)}.ausente-retorno-tela h1{color:#f1e5c7;font:500 clamp(28px,4vw,44px)/1.1 var(--ui-font-family-display)}
+.movel-creditos{margin-top:22px;color:#8fa18d}
+input,select,textarea{border-color:rgb(158 177 138 / 34%)!important;border-radius:8px!important;background:#15291f!important;color:#f1ecd9!important}
+input::placeholder,textarea::placeholder{color:#829582!important}hr{border:0;border-top:1px solid var(--mundo-line)}
+dialog{border:1px solid var(--mundo-line);border-radius:14px 5px;background:#1b3025;color:#f1ecd9;box-shadow:0 24px 70px rgb(0 0 0 / 48%)}
+dialog::backdrop{background:rgb(5 12 8 / 76%);backdrop-filter:blur(4px)}
+progress{overflow:hidden;border:0;border-radius:99px;background:#101d16;accent-color:#d7b477}
+progress::-webkit-progress-bar{border-radius:99px;background:#101d16}progress::-webkit-progress-value{border-radius:99px;background:linear-gradient(90deg,#819d68,#d8bd7b)}
+progress::-moz-progress-bar{border-radius:99px;background:linear-gradient(90deg,#819d68,#d8bd7b)}
+@keyframes paisagemRespira{from{transform:scale(1.015) translateY(0)}to{transform:scale(1.06) translateY(-5px)}}
+@keyframes brumaCaminha{from{transform:translateX(-5%);opacity:.35}to{transform:translateX(5%);opacity:.7}}
+@keyframes luzPulsante{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.18)}}
+@media(max-width:1240px){.jogo-disposicao{grid-template-columns:minmax(0,1fr)}.jogo-companheiro{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.jogo-companheiro>:last-child{grid-column:1/-1}.global-recursos{grid-template-columns:repeat(4,minmax(64px,1fr))}}
+@media(max-width:940px) and (min-width:761px){
+.game-shell{grid-template-columns:86px minmax(0,1fr)}.game-shell::after{left:86px}.jogo-barraLateral{align-items:center;padding:22px 9px}
+.jogo-marca{align-items:center;padding-inline:0}.jogo-marca>strong,.jogo-marca>small,.marca-ornamento,.barraLateral-notaDeRodape,.reino-situacao{display:none}
+.marca-simbolo{width:48px;height:48px}.principal-navegacao>button{min-height:60px;justify-content:center;padding:8px}
+.principal-navegacao>button>[data-ui-slot=label]{display:none}.principal-navegacao>button>[aria-hidden=true]{flex-basis:30px}
+.jogo-barraSuperior,.jogo-disposicao{grid-column:2}.jogo-barraSuperior{padding-inline:18px}.jogo-disposicao{padding-inline:18px}
+.global-recursos{grid-template-columns:repeat(4,minmax(55px,1fr));gap:4px}.global-recursos>div{padding:6px}
+}
+@media(max-width:760px){
+html,body,#raiz{min-height:100%}body{font-size:14px}.game-shell{display:flex;min-height:100dvh;flex-direction:column;overflow:visible;padding-bottom:calc(82px + env(safe-area-inset-bottom))}.game-shell::after{inset:0}
+.jogo-barraSuperior{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:9px;padding:max(8px,env(safe-area-inset-top)) 12px 9px}
+.jogador-identidade{gap:8px}.avatar-marcador{width:40px;height:40px;flex-basis:40px}.avatar-marcador svg{width:25px;height:25px}
+.jogador-nome{max-width:38vw;font-size:14px}.jogador-identidade>div:last-child>span{font-size:9px}
+.global-recursos-grupo{gap:4px;flex-wrap:wrap}.global-recursos{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:3px}
+.global-recursos>div{grid-template-columns:15px auto;column-gap:3px;padding:4px 3px;border-radius:6px}.global-recursos dt{font-size:7px;letter-spacing:0}
+.global-recursos dt.recurso-simbolo{width:15px;height:18px}.global-recursos dt.recurso-simbolo svg{width:14px;height:14px}
+.global-recursos dd{font-size:11px}.recurso-qualificador{display:none}.jogo-trabalho-acesso,.jogo-barraSuperior button[data-variant=icon]{min-width:38px;min-height:38px}
+.jogo-barraLateral{position:fixed;inset:auto 0 0;z-index:60;display:block;width:100%;min-height:0;padding:0 8px calc(7px + env(safe-area-inset-bottom));border:0;border-top:1px solid rgb(215 183 125 / 30%);background:rgb(18 34 26 / 97%);box-shadow:0 -10px 28px rgb(0 0 0 / 35%);backdrop-filter:blur(18px)}
+.jogo-marca,.reino-situacao,.barraLateral-notaDeRodape{display:none}.principal-navegacao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.principal-navegacao>button{display:flex;min-width:0;min-height:58px;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;border-radius:8px}
+.principal-navegacao>button:hover:not(:disabled){transform:none}.principal-navegacao>button[aria-current=page]{border-color:transparent;box-shadow:inset 0 -2px #d9b477;background:rgb(217 180 119 / 10%)}
+.principal-navegacao>button[aria-current=page]::after{top:4px;right:6px;width:4px;height:4px}
+.principal-navegacao>button>[aria-hidden=true]{flex-basis:25px;width:25px;height:25px}.principal-navegacao>button>[aria-hidden=true] svg{width:22px;height:22px}
+.principal-navegacao>button>[data-ui-slot=label]{display:block;max-width:100%;overflow:hidden;font-size:9px;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}
+.principal-navegacao>button small{display:none}.jogo-disposicao{display:block;width:100%;padding:13px 12px 28px}.jogo-conteudo{padding-bottom:20px}.jogo-companheiro{display:none}
+.preparacao-estado-faixa,.risco-estado-faixa{padding:9px 13px}.sessao-resumo{grid-template-columns:minmax(0,1fr);min-height:480px;gap:9px;padding:230px 10px 10px;border-radius:14px 5px}
+.mundo-vivo-ilustracao{object-position:52% center}.sessao-resumo>[data-ui=card]{padding:13px}.sessao-resumo>[data-ui=card] h2{font-size:19px}.sessao-resumo .atenuado{font-size:11px}
+.telaDoJogo-tituloDaSecao{align-items:flex-start;flex-direction:column;gap:10px;padding-bottom:13px}.destaque-titulo{font-size:clamp(27px,8vw,36px)}
+.funcionalidade-telaDoJogo{gap:14px}.subnavegacao{margin-inline:-2px;padding:5px}.subnavegacao>button{min-height:44px;padding-inline:11px;font-size:11px}
+.personagem-disposicao{grid-template-columns:minmax(0,1fr)}.personagem-efigie{min-height:290px}.retrato-marcador{inset:5px 10px 55px}
+.aventura-visaoGeral-disposicao,.cidade-contexto-disposicao{grid-template-columns:minmax(0,1fr)}.contexto-arte{min-height:190px}
+.jogo-aviso{right:10px;bottom:calc(91px + env(safe-area-inset-bottom));width:calc(100vw - 20px)}
+.entrada-estrutura,.ausente-retorno-tela{min-height:100dvh;padding:18px 13px;background-attachment:scroll}
+.entrada-cabecalho{align-items:flex-start;flex-direction:column}.criacao-foco{padding:21px 16px}.criacao-escolha-gradeVisual{grid-template-columns:minmax(0,1fr)}
+.botao-linhaDeDados>button{min-height:44px}
+}
+@media(max-width:390px){.jogo-barraSuperior{grid-template-columns:1fr}.jogador-identidade{display:none}.global-recursos-grupo{justify-content:stretch}.global-recursos{width:100%}
+.jogo-disposicao{padding-inline:9px}.sessao-resumo{min-height:510px;padding-top:205px}.informacoes-gradeVisual{grid-template-columns:minmax(0,1fr)}.botao-linhaDeDados>button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.mundo-vivo-ilustracao{animation:none!important;transform:none!important}}
+@media(forced-colors:active){.principal-navegacao>button[aria-current=page],.game-shell [data-ui=card]{border:1px solid CanvasText}}
+
+
+/* Regras de composição reutilizadas pelas telas de ofícios, jornada e cidade. */
+.secao-espacamento{margin-top:clamp(18px,2.5vw,28px)}
+.secao-divisor{height:1px;margin:16px 0;background:var(--ui-color-border)}
+.botao-linhaDeDados{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.painel-tituloDaSecao{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.emLinha-mensagem{padding:11px 14px;border:1px solid var(--ui-color-border-strong);border-left:3px solid var(--ui-color-warning);border-radius:7px;background:var(--ui-color-warning-surface);color:var(--ui-color-warning-text);font-size:13px}
+.informacao-alerta{color:var(--ui-color-warning-text);font-size:12px}
+.situacao-selo,.risco-selo,.moedaCorrente-selo{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--ui-color-border-strong);border-radius:99px;background:var(--ui-color-warning-surface);color:var(--ui-color-warning-text);font-size:10px;letter-spacing:.04em}
+.criacao-resumo-emExecucao{margin:22px 0;border-top:1px solid var(--ui-color-border)}
+.campo-pilha{display:grid;gap:8px;margin:12px 0;color:var(--ui-color-text-muted);font-size:12px;font-weight:700}
+.campo-pilha input,.campo-pilha select{border:1px solid var(--ui-color-border)!important;border-radius:9px!important;background:var(--ui-color-surface)!important;color:var(--ui-color-text)!important}
+.secao-espacamento .atividade-pronto-atalho{margin-top:12px}
+.profissao-resumo-gradeVisual{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.profissao-resumo-gradeVisual>div{min-width:0;overflow-wrap:anywhere;padding:9px;border:1px solid var(--mundo-line);border-radius:8px;background:rgb(18 32 24 / 55%)}
+.profissao-resumo-gradeVisual span,.profissao-resumo-rotulo>span{color:var(--ui-color-text-muted);font-size:10px}
+.profissao-resumo-gradeVisual strong{color:#ead7ad;font:600 16px/1.25 var(--ui-font-family-display)}
+.equipamento-gradeVisual-emExecucao{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item-cartao{display:grid;grid-template-columns:68px minmax(0,1fr);gap:11px;min-width:0;padding:12px;border:1px solid var(--ui-color-border);border-radius:11px;background:var(--ui-color-surface)}
+.item-miniatura{display:grid;aspect-ratio:1;place-items:center;overflow:hidden;border:1px solid var(--ui-color-border-strong);border-radius:8px;background:radial-gradient(circle at 36% 34%,var(--ui-color-surface-raised),var(--ui-color-surface-sunken) 65%);color:var(--ui-color-text-metal);font:24px var(--ui-font-family-display)}
+.item-miniatura img{max-width:100%;max-height:100%;object-fit:contain}
+.item-cartaoCorpo{min-width:0;overflow-wrap:anywhere}.item-cartaoCorpo h3{margin:1px 0 6px;color:var(--ui-color-text);font-size:14px}
+.tecnica-linhaDeDados{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--ui-color-border);background:transparent;color:var(--ui-color-text)}
+.atividade-etapa{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);align-items:stretch;gap:14px;min-width:0}
+.atividade-cena-envoltorio{width:100%;min-width:0;align-self:start;padding:7px;overflow:hidden;border:1px solid var(--ui-color-border);border-radius:12px;background:var(--ui-color-surface-sunken);box-shadow:0 12px 28px rgb(0 0 0 / 20%)}
+.atividade-cena{width:100%;max-width:100%;min-width:0;aspect-ratio:16/9;align-self:start;overflow:hidden}
+.atividade-cena img,.atividade-cena picture{display:block;width:100%;height:100%;object-fit:cover}
+.atividade-cena-legenda{margin:8px 4px 2px;color:var(--ui-color-text-muted);text-align:center;font:italic 11px/1.45 var(--ui-font-family-display)}
+.atividade-atualizado{display:flex;min-width:0;min-height:0;flex-direction:column;justify-content:space-between;align-content:start;gap:12px}
+.atividade-pronto{color:var(--ui-color-text)}.atividade-pronto h2{margin:6px 0 8px;color:var(--ui-color-text);font-size:18px}
+.atividade-pronto>p:not(.secao-chamada){color:var(--ui-color-text-muted)}
+.profissao-nivel-faixa{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px;padding:13px 0;border-bottom:1px solid var(--ui-color-border);font-size:13px}
+.profissao-nivel-faixa progress{flex:1 1 90px;min-width:70px;max-width:100%;height:8px}
+.preparacao-disposicao{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.preparacao-cartoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cidade-localDoJogo-gradeVisual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cidade-localDoJogo-gradeVisual strong{font-family:var(--ui-font-family-display);font-weight:600;line-height:1.35}
+.cidade-visaoGeral-disposicao,.aventura-visaoGeral-disposicao{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:16px}
+.pnj-cartao{display:flex;align-items:flex-start;gap:18px;min-width:0}
+.pnj-cartao>div:last-child{min-width:0}
+.confirmar-painel{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.jornada-secao{display:grid;gap:5px;margin:12px 0;padding:12px;border:1px solid var(--ui-color-border);border-radius:9px;background:var(--ui-color-surface)}
+.jornada-secao>span{color:var(--ui-color-warning-text);font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.jornada-secao p{margin:0;color:var(--ui-color-text-muted);font-size:12px}
+.atividade-estado{display:inline-flex;align-items:center;gap:7px;color:var(--ui-color-text-muted);font-size:11px}
+.atividade-estado::before{width:7px;height:7px;border-radius:50%;background:#8a997b;content:""}
+.atividade-estado--executando{color:var(--ui-color-success)}
+.atividade-estado--executando::before{background:#a8c58d;box-shadow:0 0 10px rgb(168 197 141 / 55%)}
+.atividade-atualizado-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.lateral-folha .destaque-titulo{font-size:24px}
+.lateral-folha .jornada-secao{border:1px solid var(--ui-color-border);border-radius:8px;background:var(--ui-color-surface)}
+@media(max-width:760px){
+ .atividade-etapa{grid-template-columns:minmax(0,1fr)}
+ .atividade-cena-envoltorio{max-width:100%}
+ .atividade-atualizado{gap:12px}
+ .profissao-resumo-gradeVisual{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cidade-localDoJogo-gradeVisual{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cidade-visaoGeral-disposicao,.aventura-visaoGeral-disposicao,.preparacao-disposicao{grid-template-columns:minmax(0,1fr)}
+ .preparacao-cartoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pnj-cartao{gap:11px}
+ .item-cartao{grid-template-columns:58px minmax(0,1fr)}
+ .confirmar-painel{align-items:stretch;flex-direction:column}
+}
+@media(max-width:390px){.equipamento-gradeVisual-emExecucao{grid-template-columns:minmax(0,1fr)}.cidade-localDoJogo-gradeVisual{grid-template-columns:minmax(0,1fr)}}
+
+/* O tema claro continua sendo uma preferência real, não somente um atributo no HTML. */
+:root[data-tema="claro"]{
+ color-scheme:light;
+ --ui-color-primary:#9a6b2d;--ui-color-primary-hover:#7b5120;--ui-color-primary-text:#fff9ed;--ui-color-primary-soft:#f1e4c9;
+ --ui-color-secondary:#e2e8d9;--ui-color-secondary-hover:#d3dfca;--ui-color-danger:#a54f43;
+ --ui-color-success:#47774b;--ui-color-warning:#926525;--ui-color-warning-text:#81571f;
+ --ui-color-danger-text:#8c3b32;--ui-color-text:#293529;--ui-color-text-muted:#5d6d5b;--ui-color-text-metal:#60705e;
+ --ui-color-background:#e8e2d1;--ui-color-background-glow:#f5eedf;--ui-color-surface:#f2eddf;--ui-color-surface-raised:#e7e2d3;
+ --ui-color-surface-sunken:#ddd8c8;--ui-color-border:#c3c5ae;--ui-color-border-strong:#929a7c;--ui-color-focus:#80551f;
+ --mundo-ink:#e8e2d1;--mundo-line:rgb(77 94 65 / 22%);--mundo-panel:rgb(246 241 226 / 96%)
+}
+:root[data-tema="claro"] body{background:radial-gradient(ellipse at 65% 0%,rgb(150 166 119 / 18%),transparent 42rem),#e8e2d1;color:#293529}
+:root[data-tema="claro"] .jogo-barraLateral{background:linear-gradient(180deg,rgb(238 232 216 / 97%),rgb(221 222 201 / 98%));border-color:rgb(87 105 75 / 24%)}
+:root[data-tema="claro"] .jogo-marca>strong,:root[data-tema="claro"] .destaque-titulo,:root[data-tema="claro"] .companheiro-tituloDaSecao h2,:root[data-tema="claro"] .companheiro-secao h3{color:#36452f}
+:root[data-tema="claro"] .jogo-marca>small,:root[data-tema="claro"] .barraLateral-notaDeRodape{color:#718069}
+:root[data-tema="claro"] .principal-navegacao>button{color:#52644e}
+:root[data-tema="claro"] .principal-navegacao>button[aria-current=page]{background:#e4dac0;color:#594320}
+:root[data-tema="claro"] .principal-navegacao>button small{color:#72816a}
+:root[data-tema="claro"] .jogo-barraSuperior{background:rgb(239 233 219 / 95%);border-color:rgb(87 105 75 / 24%)}
+:root[data-tema="claro"] .jogador-nome{color:#36452f}
+:root[data-tema="claro"] .jogador-identidade>div:last-child>span{color:#718069}
+:root[data-tema="claro"] .global-recursos>div{background:#e3e5d6;border-color:#c3c5ae}
+:root[data-tema="claro"] .global-recursos dt{color:#66765f}
+:root[data-tema="claro"] .global-recursos dd{color:#34432e}
+:root[data-tema="claro"] .jogo-companheiro{background:#f1eddf;border-color:#c2c6ad}
+:root[data-tema="claro"] .companheiro-secao h3,:root[data-tema="claro"] .companheiro-tituloDaSecao h2{color:#3a4933}
+:root[data-tema="claro"] .companheiro-texto{color:#5c6d59}
+:root[data-tema="claro"] .game-shell [data-ui=card]{background:#f2eddf;color:#293529;border-color:#c3c5ae;box-shadow:0 8px 20px rgb(52 65 45 / 10%)}
+:root[data-tema="claro"] .game-shell [data-ui=card][data-appearance=soft]{background:#e7eadb}
+:root[data-tema="claro"] .game-shell [data-ui=card][data-appearance=framed]{background:linear-gradient(145deg,#f0e6d0,#e4e8d7);border-color:#c6af7d}
+:root[data-tema="claro"] .sessao-resumo>[data-ui=card]{background:rgb(247 242 228 / 93%);color:#293529}
+:root[data-tema="claro"] .sessao-resumo>[data-ui=card] h2{color:#36452f}
+:root[data-tema="claro"] .sessao-resumo .atenuado{color:#62715b}
+:root[data-tema="claro"] .secao-chamada{color:#8a642b}
+:root[data-tema="claro"] .game-shell button[data-variant=secondary]{background:#e0e7d8;color:#35442f;border-color:#b8c0a8}
+:root[data-tema="claro"] .game-shell button[data-variant=ghost]{color:#4d6149}
+:root[data-tema="claro"] .game-shell button[data-variant=tab]{color:#5c6b55}
+:root[data-tema="claro"] .game-shell button[data-variant=tab][aria-pressed=true]{background:#e7dcc4;color:#6c4d22}
+:root[data-tema="claro"] .atividade-pronto,:root[data-tema="claro"] .item-cartaoCorpo h3,:root[data-tema="claro"] .tecnica-linhaDeDados{color:#293529}
+:root[data-tema="claro"] .item-cartao,:root[data-tema="claro"] .jornada-secao,:root[data-tema="claro"] .informacoes-gradeVisual>div{background:#e7eadb;border-color:#c3c5ae}
+:root[data-tema="claro"] input,:root[data-tema="claro"] select,:root[data-tema="claro"] textarea{background:#f5f1e5!important;color:#293529!important;border-color:#b8c0a8!important}
+:root[data-tema="claro"] .entrada-estrutura,:root[data-tema="claro"] .ausente-retorno-tela{background:linear-gradient(135deg,rgb(226 226 207 / 93%),rgb(239 231 211 / 94%)),url("/arte/cidade/cidade-estagio-0.webp") center/cover fixed}
+:root[data-tema="claro"] .criacao-foco{background:rgb(247 242 228 / 96%);color:#293529}
+:root[data-tema="claro"] .criacao-foco h1,:root[data-tema="claro"] .ausente-retorno-tela h1{color:#36452f}
+:root[data-tema="claro"] .atenuado{color:#5d6d5b}
+@media(max-width:760px){
+ :root[data-tema="claro"] .jogo-barraLateral{background:rgb(236 231 216 / 97%);border-top-color:#c6af7d}
+ :root[data-tema="claro"] .principal-navegacao>button[aria-current=page]{background:#e3d9c1;box-shadow:inset 0 -2px #9a6b2d}
+}
