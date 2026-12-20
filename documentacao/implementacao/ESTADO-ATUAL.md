@@ -169,3 +169,8 @@ A análise arquitetural do primeiro passe identificou um `z-index: -1` literal n
 ### Navegação compacta em tablet paisagem — 20/12/2026
 
 A captura 1024×768 mostrou rótulos da barra lateral quebrando em linhas estreitas. Em `android-mobile.css`, o trilho compacto agora mantém apenas os ícones visíveis entre 981 e 1250 px; cada destino continua nomeado por `aria-label` e `title` no componente React. O tablet retrato (721–980 px) mantém a faixa horizontal com os quatro destinos completos. A mudança corrige a apresentação, sem remover destinos nem callbacks.
+
+
+### Refinamento mobile da abertura de pacotes — 20/12/2026
+
+A revisão das capturas em 390×844 e 430×932 identificou que três cartas em duas colunas reduziam excessivamente a largura dos títulos e que o botão Fechar quebrava o rótulo. A folha de estilo de TelaDeAtividades agora usa uma coluna para a revelação em larguras até 560 px, dá ao título uma tipografia compacta de leitura e reserva largura estável para Fechar. A caixa de diálogo continua limitada à altura útil e rolável; as cartas mantêm indicação de raridade, nova descoberta/duplicata, profissão, efeito e índice. A animação continua desativada por prefers-reduced-motion. Nenhuma regra de sorteio, fragmentos ou persistência foi alterada.
