@@ -6,6 +6,8 @@ A linha de evolução atualiza a renderização de Dún Liath para Phaser 4.3.0,
 
 A CI foi modernizada para Node.js 24 e pnpm 12.3.4 por meio do `pnpm/setup` oficial, com versões de ações atualizadas e instalação congelada pelo lockfile. O pipeline inclui validação estática, tipos, testes, build, capturas responsivas, playthrough de Dún Liath e APK Android. O resultado dos workflows do commit de atualização deve ser consultado no próprio PR; esta documentação não considera uma execução pendente como aprovada.
 
+Os testes atuais também verificam a precisão fracionária dos bônus de tempo e o combate com trabalhos pausados dentro da expedição. O playthrough registra melhor os controles visíveis em telas sem avanço; o build Gradle possui cache e repetição limitada para respostas HTTP 429.
+
 
 ## Projeto
 

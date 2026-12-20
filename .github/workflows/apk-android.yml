@@ -51,6 +51,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: aplicativos/paralaxe-android/package.json
 
       - name: Localizar ferramentas do Android SDK
         shell: bash
@@ -86,9 +88,20 @@ jobs:
 
       - name: Compilar APK debug
         working-directory: aplicativos/paralaxe-android/android
+        shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          for tentativa in 1 2 3; do
+            if ./gradlew --no-daemon --max-workers=2 assembleDebug; then
+              exit 0
+            fi
+            if [ "$tentativa" -eq 3 ]; then
+              echo "Build Android falhou após três tentativas."
+              exit 1
+            fi
+            echo "Falha temporária de repositório ou dependência; repetindo em $((tentativa * 20))s."
+            sleep $((tentativa * 20))
+          done
 
       - name: Verificar assinatura do APK
         shell: bash

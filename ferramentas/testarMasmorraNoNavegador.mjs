@@ -247,9 +247,13 @@ async function resolveRoom(page, run, viewport) {
     return
   }
 
-  const actions = page.getByRole('button', { name: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ })
+  // Botões do kit mantêm o texto visível, mas algumas variantes expõem um nome
+  // acessível composto por textos auxiliares; selecione a ação pelo conteúdo visível.
+  const actions = page.locator('button:visible').filter({
+    hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/,
+  })
   if (await actions.count()) {
-    const actionName = await label(actions.first())
+    const actionName = (await label(actions.first())).split(/\n/)[0]?.trim() ?? ''
     await actions.first().click()
     if (actionName === 'Entrar em combate') {
       // Combates são reproduzidos em tempo real; registre o estado ativo e espere a simulação.
@@ -321,8 +325,11 @@ async function playExpedition(page, run, viewport) {
     const after = await label(page.locator('#masmorra-execucao-titulo'))
     if (before === after
       && !await page.locator('section[class*="caminhos"] button[aria-pressed]').count()
-      && !await page.getByRole('button', { name: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ }).count()) {
-      throw new Error('A expedição ficou sem ação ou rota na sala: ' + before)
+      && !await page.locator('button:visible').filter({ hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ }).count()) {
+      const botoesVisiveis = (await page.locator('button:visible').allTextContents())
+        .map(texto => texto.replace(/\s+/g, ' ').trim()).filter(Boolean)
+      throw new Error('A expedição ficou sem ação ou rota na sala: ' + before +
+        '. Botões visíveis: ' + botoesVisiveis.join(' | '))
     }
   }
   throw new Error('Limite de 28 salas alcançado sem encerrar a expedição.')
