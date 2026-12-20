@@ -1,5 +1,5 @@
 {
-  "revisadoEm": "2026-11-08",
+  "revisadoEm": "2026-12-20",
   "grupos": [
     {
       "id": "personagens",
@@ -245,13 +245,13 @@
           "url": null
         }
       ],
-      "contribuicao": "Cenas, retratos, animações das profissões e símbolos do jogo.",
+      "contribuicao": "Cenas, retratos, animações das profissões, símbolos do jogo e panorama vetorial autoral da Cidade Livre.",
       "licenca": {
         "nome": "Produção do projeto",
         "url": null
       },
       "origem": null,
-      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência.",
+      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026.",
       "avisos": [
         {
           "rotulo": "Registro de origem",
@@ -287,7 +287,8 @@
         "/favicon.svg",
         "/icones/paralaxe-192.png",
         "/icones/paralaxe-512.png",
-        "/arte/cidade/"
+        "/arte/cidade/",
+        "/arte/ui/vale-paralaxe-viva.svg"
       ],
       "creditosComplementares": []
     },
