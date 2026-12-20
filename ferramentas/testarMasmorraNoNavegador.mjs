@@ -360,9 +360,12 @@ async function playExpedition(page, run, viewport) {
       has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
     })
     const rotasHabilitadas = regioesDeRota.locator('button[aria-pressed]:visible:not(:disabled)')
+    const acoesDeSala = page.locator('button:visible:not(:disabled)').filter({
+      hasText: /^(Entrar em combate|Resolver sala|Usar recuperação|Seguir adiante\\.?|Confirmar escolha|Abrir o portão)$/i,
+    })
     if (before === after
       && !await rotasHabilitadas.count()
-      && !await page.locator('button:visible').filter({ hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ }).count()) {
+      && !await acoesDeSala.count()) {
       const botoesVisiveis = (await page.locator('button:visible').allTextContents())
         .map(texto => texto.replace(/\s+/g, ' ').trim()).filter(Boolean)
       throw new Error('A expedição ficou sem ação ou rota na sala: ' + before +
