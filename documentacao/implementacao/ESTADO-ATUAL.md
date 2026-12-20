@@ -149,3 +149,8 @@ Um teste com jogadores humano independente continua recomendado para avaliar rit
 
 
 A revisão de UI/UX da branch redesign/paralaxe-cozy-ux-2026-12-20 (PR #9 para develop) também inclui refinamento dedicado da ficha de Personagem em aplicativos/jogo/fonte/estilosDePersonagem.module.css: abas horizontais acessíveis, visão geral responsiva, métricas e resumo de ofícios em superfícies próprias, e melhor hierarquia de equipamento/técnicas. Os mesmos dados, callbacks e contratos de partida são preservados. A validação do commit específico deve ser consultada no PR; a execução anterior verde não é reutilizada como prova deste novo commit.
+
+
+### CI do refinamento da ficha de Personagem — 20/12/2026
+
+O build do APK Android executado para a árvore de código do refinamento concluiu com sucesso. A primeira execução da validação estática parou antes de análise, tipos, testes, créditos e build porque a mensagem inicial do commit não seguia a convenção de idioma do repositório. A mensagem foi corrigida para o padrão `estilo: ...`, sem alterar a árvore de código; a validação completa precisa ser confirmada por nova execução no HEAD atualizado. O teste visual/playthrough também permanece sob acompanhamento.
