@@ -213,7 +213,14 @@ async function verifyRiskControlsAndReload(page, viewport) {
   await page.locator('[class*="palcoOriginal"] canvas').first().waitFor({ state: 'visible', timeout: 15000 })
   await capture(page, viewport, 'expedicao', 'retomar-apos-reload')
 }
+async function aguardarMasmorraLivre(page) {
+  await page.waitForFunction(() => {
+    const bancada = document.querySelector('section[aria-labelledby="masmorra-execucao-titulo"]')
+    return bancada && bancada.getAttribute('aria-busy') !== 'true'
+  }, null, { timeout: 15000 })
+}
 async function resolveRoom(page, run, viewport) {
+  await aguardarMasmorraLivre(page)
   let title = await label(page.locator('#masmorra-execucao-titulo'))
   await capture(page, viewport, run.phase, title)
 
@@ -255,6 +262,7 @@ async function resolveRoom(page, run, viewport) {
   if (await actions.count()) {
     const actionName = (await label(actions.first())).split(/\n/)[0]?.trim() ?? ''
     await actions.first().click()
+    await aguardarMasmorraLivre(page)
     if (actionName === 'Entrar em combate') {
       // Combates são reproduzidos em tempo real; registre o estado ativo e espere a simulação.
       await capture(page, viewport, run.phase, 'combate-em-andamento-' + slug(title))
@@ -332,6 +340,7 @@ async function resolveRoom(page, run, viewport) {
     await page.waitForFunction((anterior) =>
       document.querySelector('#masmorra-execucao-titulo')?.textContent?.trim() !== anterior,
     salaAnterior, { timeout: 15000 })
+    await aguardarMasmorraLivre(page)
   }
   await selecionarRota()
   if (!run.clearTested && title === 'Pátio Afundado') {
