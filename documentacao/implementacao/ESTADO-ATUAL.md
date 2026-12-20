@@ -164,3 +164,8 @@ A captura visual do commit inicial da ficha concluiu em desktop, tablet e celula
 ### Tokenização das camadas da ficha — 20/12/2026
 
 A análise arquitetural do primeiro passe identificou um `z-index: -1` literal no pseudoelemento decorativo do retrato. O valor foi promovido ao token compartilhado `--ui-z-surface-decoration` em `styles/tokens.css`, e o módulo da ficha passou a consumir o token. A mudança mantém o mesmo empilhamento visual e satisfaz a regra arquitetural de camadas tokenizadas. A nova CI ainda precisa confirmar análise, tipos, testes, créditos, build e o roteiro visual após as correções recentes.
+
+
+### Navegação compacta em tablet paisagem — 20/12/2026
+
+A captura 1024×768 mostrou rótulos da barra lateral quebrando em linhas estreitas. Em `android-mobile.css`, o trilho compacto agora mantém apenas os ícones visíveis entre 981 e 1250 px; cada destino continua nomeado por `aria-label` e `title` no componente React. O tablet retrato (721–980 px) mantém a faixa horizontal com os quatro destinos completos. A mudança corrige a apresentação, sem remover destinos nem callbacks.
