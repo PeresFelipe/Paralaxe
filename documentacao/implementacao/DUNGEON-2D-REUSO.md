@@ -41,3 +41,22 @@ O novo palco gera texturas com o código upstream e o motor Phaser. Phaser e Eve
 A revisão adapta `indexCells`, `selectAction` e o ramo de execução de `selectCell` do [store do Hexa Battle](https://github.com/itajaja/hb/blob/fe97718def25736a4000e93efca6894530ba0c86/src/ui/stageView/store.ts) (MIT). O original está em `documentacao/terceiros/hexa-battle`. A adaptação em `fonte/terceiros/hexaBattle/selecaoDeAlvos.ts` substitui coordenadas por IDs de opções e indexa apenas alvos disponíveis.
 
 Rotas, destino do Protetor e portão do chefe exibem opções e consequências antes da confirmação. A seleção é transitória. A confirmação chama os comandos de domínio e a fila de persistência existentes. Opções bloqueadas pelo requisito de item continuam visíveis com a razão do bloqueio.
+
+
+## Atualização do motor — Phaser 4.3.0
+
+Em 19/12/2026, o palco foi atualizado de Phaser 3.90.0 para Phaser 4.3.0. O motor é carregado sob demanda pelo React e permanece restrito à apresentação 2D da sala: decisões, mapas canônicos, encontros, recompensas, aleatoriedade e persistência continuam sob responsabilidade do domínio e dos serviços do Paralaxe.
+
+- `AUTO` permite usar WebGL quando disponível e preservar Canvas como fallback do próprio Phaser.
+- `Scale.FIT` e `CENTER_BOTH` ajustam o canvas ao espaço disponível sem alterar a resolução lógica da sala. `autoRound` e `pixelArt` preservam a intenção de pixel art.
+- O elemento hospedeiro mantém suas dimensões enquanto o canvas está carregando. Isso permite que o Scale Manager meça o container corretamente antes de exibir a cena.
+- O palco continua sem input e sem áudio; os comandos continuam nos controles acessíveis do React. O efeito do React destrói a instância Phaser no cleanup, evitando canvases órfãos ao trocar de sala.
+- Nenhum formato de save, versão de esquema, regra de combate ou catálogo de conteúdo foi alterado.
+
+### Validação desta migração
+
+O teste unitário `criarOpcoesDoPalco.test.ts` verifica a escolha do renderer, o ajuste FIT, a centralização, a resolução lógica derivada da sala, o arredondamento de pixels e a ausência de input/áudio no motor. O CI da branch executa também análise estática, TypeScript, suíte de domínio/conteúdo/persistência/aplicação e build web.
+
+Para a homologação visual final, usar Chromium e o WebView Android em larguras estreitas e largas, alternar entre salas, resolver baú/encontro, navegar para outra tela e voltar. A aprovação dos testes automatizados não substitui a conferência visual em dispositivo físico.
+
+Referências: [Phaser 4.3.0 — changelog oficial](https://www.phaser.io/download/release/v4.3.0/changelog), [Scale Manager — guia oficial](https://www.phaser.io/oss/docs/phaser/concepts/scale-manager).

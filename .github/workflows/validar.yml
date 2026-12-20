@@ -33,7 +33,7 @@ jobs:
         run: node --test ferramentas/verificarIdioma.test.mjs
 
       - name: Ativar Corepack
-        run: corepack enable
+        run: corepack enable && corepack prepare pnpm@12.3.4 --activate
 
       - name: Instalar dependências
         run: pnpm install --no-frozen-lockfile
