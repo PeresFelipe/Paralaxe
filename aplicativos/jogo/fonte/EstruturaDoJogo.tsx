@@ -532,6 +532,14 @@ export default function EstruturaDoJogo({
           {/* As telas recebem intenções de alteração; a coordenação superior mantém a ordem das gravações. */}
           {destino === "personagem" && personagemAba === "visaoGeral" && !focadoRisco ? (
             <section className="sessao-resumo" aria-label="Resumo da sessão">
+              <div className="mundo-vivo-cena" aria-hidden="true">
+                <img className="mundo-vivo-ilustracao" src="/arte/ui/vale-paralaxe-viva.svg" alt="" />
+                <span className="mundo-vivo-bruma" />
+                <span className="mundo-vivo-luz mundo-vivo-luz--um" />
+                <span className="mundo-vivo-luz mundo-vivo-luz--dois" />
+                <span className="mundo-vivo-luz mundo-vivo-luz--tres" />
+                <span className="mundo-vivo-luz mundo-vivo-luz--quatro" />
+              </div>
               <Card appearance="framed">
                 <p className="secao-chamada">Agora</p>
                 <h2>{trabalho ? "Seu trabalho continua" : "Escolha seu próximo trabalho"}</h2>
