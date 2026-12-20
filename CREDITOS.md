@@ -16,6 +16,7 @@ Correção da auditoria: o catálogo possui seis classes. Guerreiro, Mago e Caç
 | Ícones de profissões, recursos, inventário e equipamentos. | [Shikashi’s Fantasy Icons Pack](https://shikashipx.itch.io/shikashis-fantasy-icons-pack), por [Matt Firth (shikashipx)](https://shikashipx.itch.io/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Recortes de 32 × 32 da folha v2, sem recoloração ou redesenho. |
 | Tipografia da marca Paralaxe. | [Antiquity Print](https://ninjikin.itch.io/font-antiquity-script), por [SciGho](https://ninjikin.itch.io/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | © 2021 SciGho. Arquivo da fonte preservado, sem alterações. |
 | Cenas, retratos, animações das profissões e símbolos do jogo. | Ambientação e identidade visual, por Projeto Paralaxe | Produção do projeto | Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. |
+| Panorama vetorial autoral da Cidade Livre. | Projeto Paralaxe | Produção original do projeto; sem assets de terceiros | SVG próprio em `aplicativos/jogo/publico/arte/ui/vale-paralaxe-viva.svg`, criado para o redesign Mundo Vivo. |
 
 ## Proveniência e avisos locais
 
