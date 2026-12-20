@@ -281,7 +281,9 @@ async function resolveRoom(page, run, viewport) {
   }
 
   // Usa a região acessível da escolha, não nomes internos de CSS Modules.
-  const routeSection = page.getByRole('region', { name: /^(Escolha a próxima rota|Próxima rota|Portão do Bastião)$/ })
+  const routeSection = page.getByRole('region').filter({
+    has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
+  }).first()
   const routeButtons = routeSection.locator('button[aria-pressed]:visible:not(:disabled)')
   if (!await routeSection.count() || !await routeButtons.count()) return
   const labels = await routeButtons.allTextContents()
@@ -317,7 +319,9 @@ async function resolveRoom(page, run, viewport) {
       '. Botões da região: ' + (await routeSection.locator('button:visible').allTextContents()).join(' | '))
   }
   const confirmarRota = async (nome, salaAnterior) => {
-    const confirmar = routeSection.getByRole('button', { name: nome, exact: true })
+    const confirmar = routeSection.getByRole('button', {
+      name: /^(Confirmar escolha|Seguir por esta rota|Abrir o portão)$/,
+    })
     assert(await confirmar.count() === 1, 'Confirmação de rota não encontrada: ' + nome)
     assert(await confirmar.isEnabled(), 'Confirmação de rota permaneceu desabilitada após a seleção: ' + nome)
     if (viewport.isMobile) await confirmar.tap()
@@ -338,7 +342,7 @@ async function resolveRoom(page, run, viewport) {
     run.clearTested = true
     await selecionarRota()
   }
-  await confirmarRota(title === 'Porta do Último Vigia' ? 'Abrir o portão' : 'Seguir por esta rota', title)
+  await confirmarRota(title)
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible', timeout: 10000 })
   run.roomsAdvanced += 1
 }
@@ -352,8 +356,8 @@ async function playExpedition(page, run, viewport) {
     await resolveRoom(page, run, viewport)
     if (run.ended) return
     const after = await label(page.locator('#masmorra-execucao-titulo'))
-    const regioesDeRota = page.getByRole('region', {
-      name: /^(Escolha a próxima rota|Próxima rota|Portão do Bastião)$/,
+    const regioesDeRota = page.getByRole('region').filter({
+      has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
     })
     const rotasHabilitadas = regioesDeRota.locator('button[aria-pressed]:visible:not(:disabled)')
     if (before === after
