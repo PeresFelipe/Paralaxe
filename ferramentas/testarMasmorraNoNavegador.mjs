@@ -316,7 +316,9 @@ async function resolveRoom(page, run, viewport) {
   run.roomsAdvanced += 1
 }
 async function playExpedition(page, run, viewport) {
-  for (let count = 0; count < 28; count++) {
+  // Cada grafo procedural tem no máximo 20 salas. O roteiro usa até duas etapas
+  // por sala (resolver e escolher rota), mais quatro etapas para decisões/retomadas.
+  for (let etapa = 0; etapa < 44; etapa++) {
     if (run.ended) return
     await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible', timeout: 10000 })
     const before = await label(page.locator('#masmorra-execucao-titulo'))
@@ -332,7 +334,7 @@ async function playExpedition(page, run, viewport) {
         '. Botões visíveis: ' + botoesVisiveis.join(' | '))
     }
   }
-  throw new Error('Limite de 28 salas alcançado sem encerrar a expedição.')
+  throw new Error('Limite de 44 etapas (20 salas × 2 etapas + 4 de margem) alcançado sem encerrar a expedição.')
 }
 async function runViewport(browser, viewport) {
   const context = await browser.newContext({
