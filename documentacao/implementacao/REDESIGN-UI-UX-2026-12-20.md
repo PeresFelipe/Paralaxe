@@ -155,3 +155,8 @@ A análise arquitetural apontou o valor literal de camada `z-index: -1` usado pe
 ## Refinamento da navegação em tablet — 20/12/2026
 
 A captura 1024×768 revelou que o rótulo “Personagem” quebrava no trilho lateral compacto. A navegação em tablet paisagem (981–1250 px) agora usa ícones isolados, com os nomes mantidos em `aria-label` e `title`; o tablet retrato (721–980 px) continua com os quatro destinos em faixa horizontal. Nenhum destino ou ação foi removido.
+
+
+## Refinamento mobile de pacotes e cartas — 20/12/2026
+
+A captura em dispositivos estreitos mostrou a grade de revelação excessivamente comprimida e o rótulo do botão Fechar quebrando. Até 560 px, as três cartas agora são apresentadas em uma única coluna, com título mais legível e altura da ação de fechamento protegida; o diálogo conserva rolagem vertical interna e o rodapé “Guardar descobertas” continua acessível após a rolagem. O restante do fluxo (raridade, nova/duplicata, profissão, descrição, efeito e fragmentos) permanece ligado ao mesmo resultado de domínio. prefers-reduced-motion continua sem animação de entrada.
