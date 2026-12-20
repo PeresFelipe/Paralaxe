@@ -140,3 +140,8 @@ A alteração reaproveita Button, Card, IconeDoJogo, os dados da partida e callb
 ## Correção da convenção de commits e status da CI — 20/12/2026
 
 A primeira execução do workflow `Validar versão 0.1` para a árvore visual da ficha falhou exclusivamente no passo inicial de verificação de idioma das mensagens de commit: o prefixo `feat(ui)` não pertence à lista portuguesa permitida (`funcionalidade`, `correcao`, `refatoracao`, `documentacao`, `teste`, `infraestrutura`, `desempenho`, `estilo`, `acessibilidade`, `integracao`). A mensagem do commit foi normalizada para `estilo: refinar ficha responsiva do personagem`, preservando exatamente a mesma árvore de código. O workflow Android APK para essa mesma árvore concluiu com sucesso; tipos, testes, análise CSS, créditos e build de produção não chegaram a executar no job que falhou e aguardam nova CI. O workflow visual/playthrough ainda estava em execução na última consulta. Não considerar a validação completa até que os novos checks do HEAD revisado terminem.
+
+
+## Sincronização do playthrough com a persistência — 20/12/2026
+
+As capturas responsivas do workflow foram concluídas, mas o playthrough parou em Pátio Afundado: as opções e a ação de confirmação já estavam renderizadas, enquanto o script verificava a lista de rotas habilitadas durante a janela em que a persistência assíncrona mantinha os botões desabilitados. O roteiro agora aguarda uma opção `button[aria-pressed]` visível e habilitada após acionar `Resolver sala`, antes de consultar/selecionar a rota. A correção é exclusiva do teste browser e não toca no domínio, nas regras da masmorra ou no IndexedDB. A validação integral e o playthrough precisam ser repetidos no novo HEAD.
