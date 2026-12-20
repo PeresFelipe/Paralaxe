@@ -316,12 +316,18 @@ async function resolveRoom(page, run, viewport) {
     assert(pressionada === 'true', 'A rota não ficou selecionada em ' + viewport.id +
       '. Botões da região: ' + (await routeSection.locator('button:visible').allTextContents()).join(' | '))
   }
-  const confirmarRota = async (nome) => {
+  const confirmarRota = async (nome, salaAnterior) => {
     const confirmar = routeSection.getByRole('button', { name: nome, exact: true })
     assert(await confirmar.count() === 1, 'Confirmação de rota não encontrada: ' + nome)
     assert(await confirmar.isEnabled(), 'Confirmação de rota permaneceu desabilitada após a seleção: ' + nome)
     if (viewport.isMobile) await confirmar.tap()
     else await confirmar.click()
+    // A confirmação dispara a gravação da expedição. Aguarde a transição real
+    // da sala para não confundir os controles temporariamente desabilitados
+    // durante a persistência com uma expedição sem ação.
+    await page.waitForFunction((anterior) =>
+      document.querySelector('#masmorra-execucao-titulo')?.textContent?.trim() !== anterior,
+    salaAnterior, { timeout: 15000 })
   }
   await selecionarRota()
   if (!run.clearTested && title === 'Pátio Afundado') {
@@ -332,7 +338,7 @@ async function resolveRoom(page, run, viewport) {
     run.clearTested = true
     await selecionarRota()
   }
-  await confirmarRota(title === 'Porta do Último Vigia' ? 'Abrir o portão' : 'Seguir por esta rota')
+  await confirmarRota(title === 'Porta do Último Vigia' ? 'Abrir o portão' : 'Seguir por esta rota', title)
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible', timeout: 10000 })
   run.roomsAdvanced += 1
 }
