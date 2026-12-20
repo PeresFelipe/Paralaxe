@@ -274,7 +274,7 @@ async function resolveRoom(page, run, viewport) {
     }
   }
 
-  const routeButtons = page.locator('sectionsection[class*="caminhos"] button[aria-pressed]:not(:disabled)')
+  const routeButtons = page.locator('section[class*="caminhos"] button[aria-pressed]:not(:disabled)')
   if (!await routeButtons.count()) return
   const labels = await routeButtons.allTextContents()
   let index = 0
@@ -299,7 +299,7 @@ async function resolveRoom(page, run, viewport) {
     assert(await clear.isEnabled(), 'Limpar seleção não habilitou após escolher uma rota.')
     await clear.click()
     run.clearTested = true
-    await page.locator('sectionsection[class*="caminhos"] button[aria-pressed]:not(:disabled)').nth(index).click()
+    await page.locator('section[class*="caminhos"] button[aria-pressed]:not(:disabled)').nth(index).click()
   }
   if (title === 'Porta do Último Vigia') {
     await page.getByRole('button', { name: 'Abrir o portão', exact: true }).click()
