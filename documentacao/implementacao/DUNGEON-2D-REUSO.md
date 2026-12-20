@@ -55,7 +55,7 @@ Em 19/12/2026, o palco foi atualizado de Phaser 3.90.0 para Phaser 4.3.0. O moto
 
 ### Resiliência do Playwright e build Android
 
-O teste de navegação da masmorra seleciona ações pelo texto visível dos botões e, quando não encontra ação ou rota, anexa ao erro a lista dos botões disponíveis para distinguir falha de estado de incompatibilidade do seletor.
+O teste de navegação da masmorra seleciona ações pelo texto visível e localiza as opções de rota no contêiner `opcoes`, sem depender de `aria-pressed` no botão do kit. Quando não encontra ação ou rota, anexa ao erro a lista dos botões disponíveis para distinguir falha de estado de incompatibilidade do seletor.
 
 O build Android ativa cache Gradle e repete até três vezes a compilação quando repositórios Maven retornam falhas transitórias HTTP 429. Falhas persistentes continuam bloqueando o workflow.
 
