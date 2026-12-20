@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { DefinicaoDeCartaDaProfissao } from './cartas'
 import {
   abrirPacoteDeCartas, aplicarCartaNaAtividade, converterFragmentosEmPacote,
-  criarEstadoInicialDeCartas, equiparCartaDaProfissao,
+  criarEstadoInicialDeCartas, equiparCartaDaProfissao, concederPacotesPorMarcosDeProfissao,
 } from './cartas'
-import type { PartidaLocal } from './personagem'
+import type { DefinicaoDeAtividadeOciosa, IdDaProfissao, PartidaLocal } from './personagem'
 
 const cartas: readonly DefinicaoDeCartaDaProfissao[] = [
   { id: 'carta.mineracao.xp', idDaProfissao: 'mineracao', nome: 'XP', raridade: 'comum', descricao: 'XP', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
@@ -14,7 +14,7 @@ const cartas: readonly DefinicaoDeCartaDaProfissao[] = [
 ]
 function partidaComCartas(ids: string[] = [], pacotes = 1, fragmentos = 0): PartidaLocal {
   return { idDaPartida: 'teste', atualizadoEm: '2026-12-20T00:00:00.000Z',
-    cartas: { ...criarEstadoInicialDeCartas(), idsDasCartasObtidas: ids, pacotesDisponiveis: pacotes, fragmentos } } as PartidaLocal
+    cartas: { ...criarEstadoInicialDeCartas(), idsDasCartasObtidas: ids, pacotesDisponiveis: pacotes, fragmentos, marcosDePacoteConcedidos: [] } } as PartidaLocal
 }
 
 describe('cartas complementares às profissões', () => {
@@ -37,7 +37,7 @@ describe('cartas complementares às profissões', () => {
   })
 
   it('concede um pacote nos marcos de nível 10 e nunca repete o mesmo marco', () => {
-    const niveis = Object.fromEntries(['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria']
+    const niveis = Object.fromEntries((['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria'] as IdDaProfissao[])
       .map(id => [id, { nivel: 1, xp: 0, prestigio: 0 }]))
     const antes = { ...partidaComCartas([], 1), profissoes: niveis } as PartidaLocal
     const depois = { ...antes, profissoes: { ...antes.profissoes, mineracao: { nivel: 10, xp: 0, prestigio: 0 } } }
@@ -51,7 +51,7 @@ describe('cartas complementares às profissões', () => {
     const base = partidaComCartas([cartas[0].id], 0)
     expect(() => equiparCartaDaProfissao(base, 'pesca', cartas[0].id, cartas, '2026-12-20T01:00:00.000Z')).toThrow()
     const equipada = equiparCartaDaProfissao(base, 'mineracao', cartas[0].id, cartas, '2026-12-20T01:00:00.000Z')
-    const atividade = { id: 'atividade.mineracao.teste', idDaProfissao: 'mineracao', nome: 'Pedra', idDaDefinicaoDoItemProduzido: 'material.cloch', nomeDoResultado: 'Pedra', nivelExigidoDaProfissao: 1, segundosPorAcao: 100, xpDeProfissaoPorAcao: 10 }
+    const atividade: DefinicaoDeAtividadeOciosa = { id: 'atividade.mineracao.teste', idDaProfissao: 'mineracao', nome: 'Pedra', idDaDefinicaoDoItemProduzido: 'material.cloch', nomeDoResultado: 'Pedra', nivelExigidoDaProfissao: 1, segundosPorAcao: 100, xpDeProfissaoPorAcao: 10 }
     expect(aplicarCartaNaAtividade(equipada, atividade, cartas)).toMatchObject({ segundosPorAcao: 100, xpDeProfissaoPorAcao: 12 })
   })
 })

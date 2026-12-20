@@ -4,7 +4,7 @@
  */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { criarRepositorioDePartidasIndexedDb } from '@paralaxe/persistencia'
+import { criarRepositorioDePartidasIndexedDb, serializarBackupDePartidas, lerBackupDePartidas } from '@paralaxe/persistencia'
 import EntradaDoJogo from './features/acesso/EntradaDoJogo'
 import { KitDeInterface } from './features/ui-kit/KitDeInterface'
 // A ordem das folhas importa: a base vem primeiro, seguida dos ajustes de disposição,
@@ -34,6 +34,6 @@ createRoot(raizElemento).render(
   <StrictMode>
     {import.meta.env.DEV && window.location.pathname === '/ui-kit'
       ? <KitDeInterface />
-      : <EntradaDoJogo repositorioDePartidas={repositorioDePartidas} />}
+      : <EntradaDoJogo repositorioDePartidas={repositorioDePartidas} serializarBackup={serializarBackupDePartidas} lerBackup={lerBackupDePartidas} />}
   </StrictMode>,
 )
