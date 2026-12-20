@@ -150,3 +150,8 @@ As capturas responsivas do workflow foram concluídas, mas o playthrough parou e
 ## Tokenização do detalhe de profundidade da ficha — 20/12/2026
 
 A análise arquitetural apontou o valor literal de camada `z-index: -1` usado pelo brilho de fundo do retrato. Ele foi centralizado como `--ui-z-surface-decoration` em `styles/tokens.css` e aplicado ao pseudoelemento do CSS Module da ficha; a profundidade permanece igual, sem adicionar regras ou dependências. A CI seguinte deve confirmar novamente os verificadores e a compilação.
+
+
+## Refinamento da navegação em tablet — 20/12/2026
+
+A captura 1024×768 revelou que o rótulo “Personagem” quebrava no trilho lateral compacto. A navegação em tablet paisagem (981–1250 px) agora usa ícones isolados, com os nomes mantidos em `aria-label` e `title`; o tablet retrato (721–980 px) continua com os quatro destinos em faixa horizontal. Nenhum destino ou ação foi removido.
