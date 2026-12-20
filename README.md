@@ -16,7 +16,7 @@ Os saves anteriores são migrados para o novo esquema na leitura; antes de testa
 
 ## Executar
 
-Requisitos: Node.js compatível com Vite 8 (`20.19+` ou `22.12+`) e pnpm.
+Requisitos recomendados: Node.js 24 e pnpm 12.3.4 (versão fixada no `package.json`).
 
 ```bash
 pnpm install
@@ -30,7 +30,7 @@ pnpm compilar
 
 **Windows:** para iniciar por duplo clique, execute `iniciar-paralaxe-local.bat` a partir da raiz do repositório. O script verifica o Node.js, instala dependências se necessário e abre o Vite apenas em `http://127.0.0.1:5173/`. Feche com Ctrl+C. Também é possível usar `pnpm desenvolver`. O servidor de desenvolvimento e o preview aceitam somente conexões locais por padrão.
 
-`pnpm verificar` executa análise estática, verificação de tipos e testes. A compilação gera a aplicação em `aplicativos/jogo/dist`. A automação do GitHub executa os mesmos comandos.
+`pnpm verificar` executa análise estática, verificação de tipos e testes. A compilação gera a aplicação em `aplicativos/jogo/dist`. A automação do GitHub usa Node.js 24 e a ação oficial `pnpm/setup` para instalar a versão exata do pnpm declarada no manifesto, com instalação congelada pelo lockfile.
 
 **Compatibilidade:** o nome interno do banco IndexedDB permanece `greywake` para que as partidas existentes sejam carregadas normalmente. Esse identificador legado não altera o nome exibido do jogo.
 
@@ -59,6 +59,7 @@ Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/cont
 ## Documentação
 
 - [Guia do código](documentacao/implementacao/GUIA-DO-CODIGO.md): leitura por arquivo, fluxos, comentários e configurações JSON.
+- [Stack tecnológico e decisões de arquitetura](documentacao/arquitetura/STACK-TECNOLOGICO-2026.md): responsabilidades, versões, limites e validação.
 - [GDD](documentacao/GDD.md): regras canônicas do jogo.
 - [GDD de experiência do usuário](documentacao/UX-GDD.md): navegação e interação.
 - [Plano de validação da versão 0.1](documentacao/versoes/0.1-plano-de-validacao.md).
@@ -68,7 +69,7 @@ Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/cont
 
 ## Partidas existentes
 
-As partidas anteriores continuam no mesmo banco IndexedDB histórico `greywake` e são migradas do esquema anterior para o esquema 18 na leitura. O adaptador de persistência converte nomes de campos e identificadores entre o formato antigo e o domínio em português. Nomes escolhidos pelo jogador e identificadores de instâncias são preservados.
+As partidas anteriores continuam no mesmo banco IndexedDB histórico `greywake` e são migradas do esquema anterior para o esquema 19 na leitura. O adaptador de persistência converte nomes de campos e identificadores entre o formato antigo e o domínio em português. Nomes escolhidos pelo jogador e identificadores de instâncias são preservados.
 
 A interface envia intenções ao domínio, que concentra as regras. O conteúdo permanece separado do estado do jogador. Recursos conectados, conta, armazenamento na nuvem e mercado entre jogadores dependem de um novo marco de desenvolvimento.
 

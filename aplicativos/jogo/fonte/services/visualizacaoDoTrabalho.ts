@@ -1,6 +1,6 @@
 /** Modelo somente de apresentação: usa o mesmo relógio por espaço do domínio. */
-import { ATIVIDADES_OCIOSAS_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO } from '@paralaxe/conteudo'
-import { explicarPrioridadeDeOficio, obterXpDeProfissaoParaProximoNivel, segundosPorAcaoComPrioridade, type PartidaLocal, type IdDaProfissao } from '@paralaxe/dominio'
+import { ATIVIDADES_OCIOSAS_INICIAIS, CARTAS_DA_PROFISSAO, RECEITAS_INICIAIS_DE_FABRICACAO } from '@paralaxe/conteudo'
+import { aplicarCartaNaAtividade, aplicarCartaNaReceita, explicarPrioridadeDeOficio, obterXpDeProfissaoParaProximoNivel, segundosPorAcaoComPrioridade, type PartidaLocal, type IdDaProfissao } from '@paralaxe/dominio'
 import { rotulosDosItens, rotulosDasProfissoes } from '../rotulosDoJogo'
 export type EspacoDoTrabalho = 'principal' | 'secundaria' | 'terciaria'
 export type TipoDoTrabalho = 'atividade' | 'fabricacao'
@@ -12,7 +12,7 @@ type ProgressoDoTrabalho = {
   segundosRestantes: number;
   processadoPorUltimoEm: string;
   proximoResultado: string;
-  /** Taxas teóricas base, sem buffs, minigames, ferramentas, limites de materiais ou capacidade. */
+  /** Taxas estimadas com cartas permanentes, sem buffs temporários, minigames, ferramentas ou limites de materiais. */
   xpBasePorHora: number;
   producaoBasePorHora: number;
   segundosEstimadosParaProximoNivel: number | null;
@@ -61,10 +61,11 @@ export function obterProgressoDoTrabalho(
         ? partida.ocioso.atividadeSecundaria
         : partida.ocioso.atividadeTerciaria;
   if (ativoOcioso) {
-    const atividade = ATIVIDADES_OCIOSAS_INICIAIS.find(
+    const definicaoAtividade = ATIVIDADES_OCIOSAS_INICIAIS.find(
       (candidato) => candidato.id === ativoOcioso.idDaDefinicaoDaAtividade,
     );
-    if (!atividade) return null;
+    if (!definicaoAtividade) return null;
+    const atividade = aplicarCartaNaAtividade(partida, definicaoAtividade, CARTAS_DA_PROFISSAO)
     const segundosPorAcao = segundosPorAcaoComPrioridade(atividade.segundosPorAcao, partida.ocioso.prioridade, espaco);
     return {
       titulo: `${rotulosDasProfissoes[atividade.idDaProfissao]} · ${atividade.nomeDoResultado}`,
@@ -73,7 +74,7 @@ export function obterProgressoDoTrabalho(
       ...estimativasBase(partida, atividade.idDaProfissao, segundosPorAcao, atividade.xpDeProfissaoPorAcao, 1, partida.ocioso.prioridade, espaco),
       segundosRestantes: ativoOcioso.segundosRestantes,
       processadoPorUltimoEm: ativoOcioso.processadoPorUltimoEm,
-      proximoResultado: `+1 ${atividade.nomeDoResultado} · +${atividade.xpDeProfissaoPorAcao} XP base`,
+      proximoResultado: `+1 ${atividade.nomeDoResultado} · +${atividade.xpDeProfissaoPorAcao} XP`,
     };
   }
 
@@ -85,10 +86,11 @@ export function obterProgressoDoTrabalho(
         ? partida.fabricacao.receitaSecundaria
         : partida.fabricacao.receitaTerciaria;
   if (receitaAtiva) {
-    const receita = RECEITAS_INICIAIS_DE_FABRICACAO.find(
+    const definicaoReceita = RECEITAS_INICIAIS_DE_FABRICACAO.find(
       (candidato) => candidato.id === receitaAtiva.idDaDefinicaoDaReceita,
     );
-    if (!receita) return null;
+    if (!definicaoReceita) return null;
+    const receita = aplicarCartaNaReceita(partida, definicaoReceita, CARTAS_DA_PROFISSAO)
     const ingredientes = receita.ingredientes
       .map(
         (ingrediente) =>
@@ -110,7 +112,7 @@ export function obterProgressoDoTrabalho(
       ...estimativasBase(partida, receita.idDaProfissao, segundosPorAcao, receita.xpDeProfissaoPorAcao, quantidadePorAcao, partida.fabricacao.prioridade, espaco),
       segundosRestantes: receitaAtiva.segundosRestantes,
       processadoPorUltimoEm: receitaAtiva.processadoPorUltimoEm,
-      proximoResultado: `${ingredientes || "Materiais"} → ${saida} · +${receita.xpDeProfissaoPorAcao} XP base`,
+      proximoResultado: `${ingredientes || "Materiais"} → ${saida} · +${receita.xpDeProfissaoPorAcao} XP`,
     };
   }
 

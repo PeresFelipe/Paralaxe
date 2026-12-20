@@ -12,6 +12,8 @@ const criarPartida = (nome: string, expedicaoAtiva = false) => ({
 const propriedades = {
   mensagem: null,
   aoCriar: () => {},
+  aoExportarBackup: () => {},
+  aoImportarBackup: async () => {},
   aoCarregar: () => {},
   saidaIndisponivel: false,
   obterNomeDaClasse: () => 'Guerreiro',
