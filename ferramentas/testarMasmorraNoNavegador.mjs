@@ -26,11 +26,11 @@ async function label(locator) {
   return (await locator.innerText()).replace(/\s+/g, ' ').trim()
 }
 async function waitGame(page) {
-  await page.locator('.game-shell').waitFor({ state: 'visible', timeout: 20000 })
-  await page.locator('.jogador-nome').waitFor({ state: 'visible', timeout: 10000 })
-  // Em expedição, a navegação principal é recolhida intencionalmente: o jogador
-  // permanece no estado de risco e retorna pela trilha/ações do encontro.
-  const emRisco = await page.locator('.game-shell.jogo-estrutura--risco').count() > 0
+  const shell = page.locator('.game-shell')
+  await shell.waitFor({ state: 'visible', timeout: 20000 })
+  // O nome do personagem pode ser recolhido pelo HUD compacto em celular.
+  // Use a estrutura de navegação ou a faixa de risco como sinal de prontidão.
+  const emRisco = await shell.evaluate(elemento => elemento.classList.contains('jogo-estrutura--risco'))
   if (emRisco) {
     await page.locator('.risco-estado-faixa').waitFor({ state: 'visible', timeout: 10000 })
   } else {
@@ -100,7 +100,8 @@ async function verifyDebugIsolation(page) {
   assert(await debug.count() === 1, 'O save [DEBUG] não foi criado separadamente.')
   await debug.click()
   await waitGame(page)
-  assert((await label(page.locator('.jogador-nome'))).startsWith('[DEBUG]'),
+  const nomeReaberto = await page.locator('.jogador-nome').evaluate(elemento => elemento.textContent?.trim() ?? '')
+  assert(nomeReaberto.startsWith('[DEBUG]'),
     'A seleção não reabriu o personagem de debug.')
 }
 async function startWork(page, viewport) {
