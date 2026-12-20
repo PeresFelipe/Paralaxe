@@ -59,8 +59,8 @@ describe('GDD §9: Prestígios II e III', () => {
     const secundario = configurarPrioridadeDaColeta(p2, 'secundaria', inicio)
     expect(secundario.ocioso.prioridade).toBe('secundaria')
     expect(segundosPorAcaoComPrioridade(8, 'secundaria', 'principal')).toBe(10)
-    expect(segundosPorAcaoComPrioridade(8, 'secundaria', 'secundaria')).toBe(11)
-    expect(segundosPorAcaoComPrioridade(8, 'principal', 'principal')).toBe(7)
+    expect(segundosPorAcaoComPrioridade(8, 'secundaria', 'secundaria')).toBe(10.67)
+    expect(segundosPorAcaoComPrioridade(8, 'principal', 'principal')).toBe(6.4)
     expect(segundosPorAcaoComPrioridade(8, 'equilibrado', 'secundaria')).toBe(16)
   })
 

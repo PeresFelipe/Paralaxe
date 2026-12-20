@@ -35,9 +35,9 @@ describe('prazo exibido dos trabalhos', () => {
     const secundaria = iniciarAtividadeSecundaria(principal, stan, agora)
     const partida = configurarPrioridadeDaColeta(iniciarAtividadeTerciaria(secundaria, copar, agora), 'secundaria', agora)
     const antes = JSON.stringify(partida)
-    expect(obterProgressoDoTrabalho(partida)?.segundosPorAcao).toBe(Math.ceil(cloch.segundosPorAcao / 0.8))
-    expect(obterProgressoDoTrabalho(partida, 'secundaria')?.segundosPorAcao).toBe(Math.ceil(stan.segundosPorAcao / 0.75))
-    expect(obterProgressoDoTrabalho(partida, 'terciaria')?.segundosPorAcao).toBe(Math.ceil(copar.segundosPorAcao / 0.33))
+    expect(obterProgressoDoTrabalho(partida)?.segundosPorAcao).toBeCloseTo(cloch.segundosPorAcao / 0.8, 2)
+    expect(obterProgressoDoTrabalho(partida, 'secundaria')?.segundosPorAcao).toBeCloseTo(stan.segundosPorAcao / 0.75, 2)
+    expect(obterProgressoDoTrabalho(partida, 'terciaria')?.segundosPorAcao).toBeCloseTo(copar.segundosPorAcao / 0.33, 2)
     expect(obterProgressoDoTrabalho(partida, 'secundaria')?.titulo).toContain('Stán')
     const indicador = obterProgressoDoTrabalho(partida, 'secundaria')!;
     expect(indicador.motivoDaPrioridade).toContain('75%');

@@ -9,7 +9,7 @@ Acrescentar uma camada colecionável e de especialização à progressão de Mel
 
 ## Primeiro conjunto funcional
 
-- Cada profissão possui duas cartas iniciais: uma de maestria (+12% XP de profissão por ciclo, arredondado para cima) e uma de ritmo (-8% de duração do ciclo, mantendo precisão fracionária).
+- Cada profissão possui duas cartas iniciais: uma de maestria (+12% XP de profissão por ciclo, arredondado para cima) e uma de ritmo (-8% de duração do ciclo). O cálculo de duração mantém centésimos de segundo ao aplicar prioridades, para que bônus percentuais não desapareçam ao arredondar ciclos curtos.
 - O jogador começa com um pacote. Cada pacote revela três cartas distintas, retiradas sem reposição dentro do próprio pacote.
 - Uma carta pode ser equipada em cada profissão. Só é possível equipar carta descoberta e pertencente ao ofício selecionado. Trocar a especialização substitui a carta anterior.
 - Cada marco de dez níveis (10, 20, …, 90) em cada profissão concede um pacote uma única vez. O marco é persistido para impedir duplicação após recarga ou importação.
