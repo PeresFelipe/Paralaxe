@@ -322,8 +322,8 @@ async function resolveRoom(page, run, viewport) {
     const confirmar = routeSection.getByRole('button', {
       name: /^(Confirmar escolha|Seguir por esta rota|Abrir o portão)$/,
     })
-    assert(await confirmar.count() === 1, 'Confirmação de rota não encontrada: ' + nome)
-    assert(await confirmar.isEnabled(), 'Confirmação de rota permaneceu desabilitada após a seleção: ' + nome)
+    assert(await confirmar.count() === 1, 'Confirmação de rota não encontrada na sala: ' + salaAnterior)
+    assert(await confirmar.isEnabled(), 'Confirmação de rota permaneceu desabilitada após a seleção na sala: ' + salaAnterior)
     if (viewport.isMobile) await confirmar.tap()
     else await confirmar.click()
     // A confirmação dispara a gravação da expedição. Aguarde a transição real
