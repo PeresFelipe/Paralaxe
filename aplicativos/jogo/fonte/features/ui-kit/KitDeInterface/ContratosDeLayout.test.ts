@@ -83,7 +83,14 @@ describe('contratos de layout do Paralaxe', () => {
     expect(estilos).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/)
   })
 
-  it('mantém a faixa de coleção de cartas legível em larguras médias', () => {\n    const estilos = fonte('../../atividades/TelaDeAtividades/TelaDeAtividades.module.css')\n    expect(estilos).toContain('@media(max-width:900px)')\n    expect(estilos).toContain('.collectionLedger{grid-template-columns:minmax(0,1fr)}')\n    expect(estilos).toContain('.packActions>button{flex:1 1 var(--ui-size-layout-reading-compact);min-width:0;min-height:var(--ui-dimension-48px);white-space:normal}')\n  })\n\n  it('não mantém seletores legados sem componentes consumidores', () => {
+  it('mantém a faixa de coleção de cartas legível em larguras médias', () => {
+    const estilos = fonte('../../atividades/TelaDeAtividades/TelaDeAtividades.module.css')
+    expect(estilos).toContain('@media(max-width:900px)')
+    expect(estilos).toContain('.collectionLedger{grid-template-columns:minmax(0,1fr)}')
+    expect(estilos).toContain('.packActions>button{flex:1 1 var(--ui-size-layout-reading-compact);min-width:0;min-height:var(--ui-dimension-48px);white-space:normal}')
+  })
+
+  it('não mantém seletores legados sem componentes consumidores', () => {
     const folhas = [
       '../../../disposicao-compacta.css',
       '../../../tema-do-jogo.css',
