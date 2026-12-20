@@ -17,7 +17,8 @@ import {
   type DistribuicaoDeAtributos,
   type IdDaProfissao,
   type PartidaLocal,
-  type PrioridadeDeOficio
+  type PrioridadeDeOficio,
+  type ResultadoDaAberturaDePacote
 } from "@paralaxe/dominio";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
@@ -58,7 +59,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoAlternarPartida: () => void;
   aoSairDoAcesso?: () => Promise<void>;
   aoAbrirDebug: () => Promise<void>;
-  aoAbrirPacoteDeCartas: () => Promise<void>;
+  aoAbrirPacoteDeCartas: () => Promise<Pick<ResultadoDaAberturaDePacote, 'cartasReveladas' | 'cartasNovas' | 'fragmentosRecebidos'>>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;

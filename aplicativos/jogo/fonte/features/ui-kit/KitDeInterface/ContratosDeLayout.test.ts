@@ -14,10 +14,11 @@ function renderizarEstrutura(riscoAtivo = false) {
     versaoDoConteudo: 'teste', nomeDoPersonagem: 'Aedan', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
   const partida = iniciarAtividadeOciosa(base, ATIVIDADES_OCIOSAS_INICIAIS[0]!, base.criadoEm)
   const semEfeito = async () => {}
+  const semAberturaDePacote = async () => ({ cartasReveladas: [], cartasNovas: [], fragmentosRecebidos: 0 })
   const props: ComponentProps<typeof EstruturaDoJogo> = {
     partida,
     aoAbrirDebug: async () => {},
-    aoAbrirPacoteDeCartas: semEfeito,
+    aoAbrirPacoteDeCartas: semAberturaDePacote,
     aoConverterFragmentosEmPacote: semEfeito,
     aoEquiparCarta: semEfeito,
     debugPendente: false, mensagem: null, tipoDaMensagem: 'informacao', ultimoResultadoDoTrabalho: null, riscoAtivo,

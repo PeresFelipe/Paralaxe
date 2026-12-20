@@ -21,7 +21,8 @@ import {
   pausarTrabalhoAtualDuranteRisco,
   type IdDaClasseDoPersonagem,
   type IdDoPresente,
-  type PartidaLocal
+  type PartidaLocal,
+  type ResultadoDaAberturaDePacote
 } from "@paralaxe/dominio";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -360,24 +361,23 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     }
   }
 
-  /** Abre um pacote no save, registrando cartas e duplicatas na mesma gravação atômica. */
-  async function tratarAbrirPacoteDeCartas() {
+  /** Retorna as cartas reveladas somente depois da persistência local do pacote. */
+  async function tratarAbrirPacoteDeCartas(): Promise<Pick<ResultadoDaAberturaDePacote, 'cartasReveladas' | 'cartasNovas' | 'fragmentosRecebidos'>> {
     const semente = new Uint32Array(1)
     if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(semente)
     else semente[0] = Date.now() >>> 0
-    let reveladas: string[] = []
-    let novas: string[] = []
-    let fragmentos = 0
+    let resultadoDaAbertura: ResultadoDaAberturaDePacote | undefined
     await persistirPartidaAtiva(atual => {
-      const resultado = abrirPacoteDeCartas(atual, CARTAS_DA_PROFISSAO, semente[0] ?? 0, new Date().toISOString())
-      reveladas = resultado.cartasReveladas.map(carta => carta.nome)
-      novas = resultado.cartasNovas.map(carta => carta.nome)
-      fragmentos = resultado.fragmentosRecebidos
-      return resultado.partida
+      resultadoDaAbertura = abrirPacoteDeCartas(atual, CARTAS_DA_PROFISSAO, semente[0] ?? 0, new Date().toISOString())
+      return resultadoDaAbertura.partida
     }, () => {
-      const repetidas = fragmentos ? ` ${fragmentos} duplicata(s) convertida(s) em fragmentos.` : ''
-      return `Pacote aberto: ${novas.length ? novas.join(', ') : 'nenhuma carta nova'}.${repetidas} Reveladas: ${reveladas.join(', ')}.`
+      const resultado = resultadoDaAbertura
+      if (!resultado) return undefined
+      const repetidas = resultado.fragmentosRecebidos ? ` ${resultado.fragmentosRecebidos} duplicata(s) convertida(s) em fragmentos.` : ''
+      return `Pacote aberto: ${resultado.cartasNovas.length ? resultado.cartasNovas.map(carta => carta.nome).join(', ') : 'nenhuma carta nova'}.${repetidas} Reveladas: ${resultado.cartasReveladas.map(carta => carta.nome).join(', ')}.`
     })
+    if (!resultadoDaAbertura) throw new Error('O pacote foi salvo, mas a revelação não pôde ser preparada.')
+    return { cartasReveladas: resultadoDaAbertura.cartasReveladas, cartasNovas: resultadoDaAbertura.cartasNovas, fragmentosRecebidos: resultadoDaAbertura.fragmentosRecebidos }
   }
 
   async function tratarConverterFragmentosEmPacote() {
