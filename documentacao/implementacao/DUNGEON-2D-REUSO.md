@@ -59,6 +59,10 @@ O teste de navegação da masmorra seleciona ações pelo texto visível dos bot
 
 O build Android ativa cache Gradle e repete até três vezes a compilação quando repositórios Maven retornam falhas transitórias HTTP 429. Falhas persistentes continuam bloqueando o workflow.
 
+### Limite do playthrough automatizado
+
+Os mapas de Dún Liath possuem no máximo 20 salas por expedição. O Playwright reserva até duas etapas por sala (resolução e seleção de rota), mais quatro etapas de margem para decisões e retomadas, limitando a jornada a 44 etapas sem reduzir o número de salas que podem ser percorridas.
+
 ### Continuidade do trabalho durante o risco
 
 Ao entrar em Dún Liath, os relógios de coleta e fabricação são congelados e o trabalho permanece salvo para retomada após o retorno. Esse estado não representa produção paralela durante a expedição. Por isso, a simulação de combate permite o trabalho preservado somente quando há uma expedição ativa; fora da masmorra, a restrição de interromper o trabalho antes de um combate normal permanece. O teste de domínio cobre os dois lados dessa regra.
