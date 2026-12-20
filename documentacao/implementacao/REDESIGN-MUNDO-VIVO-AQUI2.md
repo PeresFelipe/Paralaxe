@@ -1,62 +1,97 @@
-# Registro da implementação — AQUI2
+# Redesign Mundo Vivo — registro de implementação e validação
 
-Data: 20/12/2026 · Base: `develop` / `189dacaab83b872ae13e68afaa3d3dcb4f029269`
+Data da atualização: 20/12/2026
 
-## Alterações
-- Branch exclusiva AQUI2 criada a partir de develop.
-- HTML de entrada refeito, mantendo #raiz, viewport seguro, tema inicial e entrada React.
-- Cascata global anterior retirada; dez folhas globais removidas e substituídas por mundo-vivo.css.
-- Panorama vetorial original adicionado à tela principal, com movimento ambiente.
-- Shell, HUD, navegação, conteúdo geral, criação/retorno e layout mobile receberam nova linguagem.
-- Catálogo e créditos atualizados; quatro documentos de UI/design/Android/assets criados.
+## Estado do trabalho
 
-## Limites
-CSS Modules internos de funcionalidades foram preservados para não quebrar grade/slots de inventário, cartas, combate, masmorra, mercado, banco, fabricação e componentes React especializados. Não são a cascata global substituída.
+- Branch: `AQUI2`.
+- Base: `develop` em `189dacaab83b872ae13e68afaa3d3dcb4f029269`.
+- Revisão: [PR #10 — validação do redesign](https://github.com/PeresFelipe/Paralaxe/pull/10).
+- Estado do PR: aberto em draft, sem merge.
+- HEAD validado: `31f5772c9d080792e654e1d905c9c94a86982ce2`.
+- Comparação com `develop`: 42 commits à frente, 0 atrás; 30 arquivos alterados.
+- `develop`, `AQUI`, PR #9 e a branch anterior de redesign foram preservados. Nenhum workflow YAML foi modificado.
 
-Nenhum pacote de domínio, conteúdo, persistência ou interface foi alterado. Sem alteração de regra de gameplay, save, IndexedDB, backup, migração, custo, fórmula, recompensas ou sorteio.
+## O que foi reconstruído
 
-## GitHub Actions
-Nenhum YAML foi alterado e nenhum pipeline foi iniciado intencionalmente. A conexão disponível não expõe operação administrativa de escrita na configuração global de Actions; não afirmo que Actions tenha sido desativado.
+- HTML de entrada refeito, preservando o ponto de montagem `#raiz`, viewport, tema inicial e inicialização React.
+- Dez folhas globais antigas removidas e substituídas pela folha `mundo-vivo.css`.
+- Novo shell visual com panorama vetorial original, navegação, HUD, cartões, painéis, estados, diálogos e layouts responsivos.
+- Tokens de design consolidados em `styles/tokens.css`, incluindo paletas dos temas escuro e claro.
+- Cena SVG original em `publico/arte/ui/vale-paralaxe-viva.svg`.
+- Documentação de UI, sistema visual, Android e créditos/licenças mantida em `docs/`.
+- Estado de salvamento da bancada de Dún Liath exposto por `aria-busy`; o teste de browser espera a conclusão da persistência antes de acionar o próximo comando.
+- Testes de layout, isolamento de CSS e contraste foram atualizados para validar o novo shell e os novos tokens.
 
-## Verificação
-Inspeção de estrutura, componentes, importações e contratos realizada via GitHub. Não foram executados TypeScript, oxlint, Vitest, Vite build, Playwright, APK ou teste físico Android. Clonagem local bloqueada por indisponibilidade de DNS/rede. Validação automatizada completa pendente.
+## O que foi preservado
 
+CSS Modules das funcionalidades continuam encapsulados nos respectivos componentes, incluindo inventário, cartas, combate, masmorra, mercado, banco, fabricação e áreas especializadas. O redesign não substituiu essas folhas locais.
 
-## Verificação final da branch publicada
+Nenhuma regra de domínio, conteúdo de progressão, fórmula, recompensa, sorteio, persistência, IndexedDB, backup ou migração de save foi deliberadamente alterada. Os testes de gameplay foram usados para verificar que os fluxos existentes continuam jogáveis.
 
-- Comparação GitHub: `AQUI2` está 5 commits à frente e 0 atrás de `develop`; a referência de `develop` continua em `189daca`.
-- As dez folhas globais retiradas não aparecem na árvore; a entrada importa somente `styles/tokens.css` e `mundo-vivo.css`.
-- Conferência estática: chaves/parênteses/colchetes do CSS balanceados; todos os `var(--...)` utilizados na nova folha existem na nova folha ou em `tokens.css`; tags SVG balanceadas; catálogo JSON parseável; cena e ponto de montagem encontrados nos respectivos arquivos.
-- As cinco alterações de código/documentação publicadas até a pesquisa de workflows não tinham execuções de GitHub Actions associadas aos seus SHAs.
-- Não foi possível consultar nem mudar a configuração administrativa global de Actions pela conexão disponível. Estado não modificado; nenhum YAML alterado.
-- Branches `develop`, `AQUI` e `redesign/paralaxe-cozy-ux-2026-12-20` mantidas nos SHAs observados antes da missão; PR #9 continua aberto e intocado.
+## Resultados confirmados no GitHub Actions
 
-A verificação estática não é equivalente a compilar TypeScript, executar testes de integração, abrir a UI em navegador ou gerar/testar um APK. Essas validações continuam pendentes.
+### Validação #336 — aprovada
 
+Execução: [workflow #336](https://github.com/PeresFelipe/Paralaxe/actions/runs/50691341917).
 
-## Tentativa de validação adicional — 20/12/2026
+- Verificação de idioma: aprovada; 42 mensagens de commit e arquivos de código inspecionados.
+- Testes do verificador de idioma e cadência de GIF: aprovados.
+- Análise arquitetural: aprovada; 232 arquivos TS/TSX, 5 pacotes e 35 folhas CSS examinados.
+- Verificação de tipos: aprovada.
+- Testes automatizados: 70 arquivos de teste e 422 testes aprovados, distribuídos pelos quatro grupos do workspace:
+  - 26 arquivos / 127 testes;
+  - 16 arquivos / 135 testes;
+  - 4 arquivos / 51 testes;
+  - 24 arquivos / 109 testes.
+- Verificação de créditos e licenças: aprovada.
+- Build de produção: aprovado.
 
-- Inspecionei o `package.json` raiz e do jogo: o build alvo é `pnpm compilar` (TypeScript `tsc -b` + Vite); os testes do workspace são `pnpm testar`; análise inclui arquitetura, CSS Modules e dependências.
-- Fiz revisão estrutural da entrada HTML/React, dos imports CSS, tokens e das regras base/responsivas no novo `mundo-vivo.css`. O reset de box sizing, foco visível, largura mínima, fundo, tipografia, shell desktop e media query mobile estão presentes no novo arquivo.
-- Comparei seletores da cascata global anterior com a nova folha: os seletores estruturais principais foram reescritos, não copiados literalmente; a cobertura de seletores literais não é um teste de renderização e não prova equivalência visual.
-- Tentei obter checkout real da branch para executar build/testes. O ambiente não consegue resolver `github.com` (erro DNS: `Could not resolve host`); `pnpm` não está instalado. Não foi possível instalar dependências nem executar TypeScript, Vite, Vitest, análise ou Playwright localmente.
-- Nenhum workflow de CI foi disparado nesta tentativa, conforme a instrução inicial da missão. Nenhum arquivo de workflow foi modificado.
+### APK Android #88 — aprovado
 
-**Status desta tentativa:** revisão estática adicional realizada; build, testes automatizados e validação visual continuam sem execução. Não registrar como aprovado.
+Execução: [workflow #88](https://github.com/PeresFelipe/Paralaxe/actions/runs/50691341957).
 
-## Validação automatizada via PR de rascunho — 20/12/2026
+- Build web, sincronização do Capacitor e `assembleDebug`: concluídos.
+- Verificação de assinatura por `apksigner`: aprovada no esquema v2.
+- APK debug publicado como artefato do GitHub Actions.
+- Artefato: `paralaxe-android-apk-debug`, ID `17392281998`, SHA-256 do ZIP `b5d5b9cbfce1e3be4748c24ba310549f5f73aaf216f59731466649aba9a87ec6`.
 
-Foi aberto o PR #10 (AQUI2 → develop) em modo draft, sem merge, para executar os workflows existentes do repositório.
+### Capturas e playthrough #108 — aprovado
 
-### Execuções e correções
+Execução: [workflow #108](https://github.com/PeresFelipe/Paralaxe/actions/runs/50691341920).
 
-- **Build Android #74:** compilação web, sincronização Capacitor, compilação do APK debug e verificação da assinatura concluídas com sucesso. O artefato foi publicado no GitHub Actions.
-- **Validação #322:** inicialmente rejeitou mensagens de commit em inglês. O histórico da branch foi reconstruído sobre develop com prefixos em português; a execução seguinte confirmou a verificação de idioma e os seis testes do verificador aprovados.
-- **Capturas #94:** a execução inicial parou após a tela de acesso porque o teste consultava position: fixed no elemento nav, enquanto a regra fixa pertence ao contêiner .jogo-barraLateral. O teste foi corrigido para verificar o contêiner real, sem enfraquecer a exigência visual.
-- **Análise arquitetural #323:** detectou valores CSS literais na nova folha. Os valores foram centralizados em tokens, e a paleta base/tema claro foi ajustada para não duplicar nomes de tokens.
-- **Segunda rodada:** idioma e testes do verificador passaram; a análise arquitetural ainda identificou duplicações de nomes de tokens na primeira normalização. Essas duplicações foram corrigidas no commit seguinte.
-- **Rodada posterior:** o build web, a compilação do APK e a verificação da assinatura passaram novamente. A captura responsiva estava em execução no momento desta atualização. A validação do commit mais recente, após a remoção de duplicações, ainda precisa de confirmação de CI.
+- 35 capturas em 5 viewports: celular 390×844, celular 430×932, tablet retrato 768×1024, tablet paisagem 1024×768 e desktop 1440×900.
+- Capturas de acesso, personagem, atividades, aventura, cidade, jornada e inventário concluídas em todos os viewports.
+- Playthrough de Dún Liath concluído em desktop e em celular 390×844.
+- Em cada viewport, a primeira expedição avançou 16 salas e validou extração segura.
+- A segunda expedição avançou 19 salas até o chefe; todos os combates terminaram em vitória, inclusive o encontro final com o Último Vigia.
+- Seleção e limpeza da escolha de rota foram exercitadas.
+- O roteiro validou a separação do save normal e do save Debug, retomada da expedição, controles de risco e retomada da atividade automática.
+- A asserção de erros JavaScript de página passou nos dois viewports.
+- Artefato de evidências: `paralaxe-evidencias-visuais-dungeon`, ID `17393035478`, SHA-256 do ZIP `605dd2af9078de76f768d894df80daa28fafffdd39ca60e21ded652ed19a0daf`.
 
-### Estado e limites
+## Correções feitas durante a validação
 
-O APK gerado é um artefato de depuração; a verificação da assinatura não equivale a teste de instalação em dispositivo físico. As capturas de Playwright verificam jornadas e viewports em navegador automatizado, mas não substituem avaliação manual de usabilidade em aparelho real. Nenhum workflow foi alterado e nenhum PR foi integrado.
+As primeiras execuções encontraram contratos de teste desatualizados e problemas no próprio roteiro automatizado. As correções foram feitas sem remover as verificações:
+
+1. Mensagens de commit foram normalizadas para o padrão em português exigido pelo repositório.
+2. Valores literais de CSS foram centralizados em tokens; a paleta clara foi separada sem duplicar nomes de variáveis.
+3. Contratos de layout, isolamento de estilos e contraste foram atualizados para a nova folha global e os dois temas.
+4. O teste do dock móvel passou a verificar o contêiner fixo real.
+5. O playthrough passou a reconhecer botões compostos, aguardar o fim do salvamento via `aria-busy` e lidar com o HUD compacto no celular.
+
+A rodada final #336/#88/#108 é a execução aprovada depois dessas correções.
+
+## Limites e pendências
+
+- O APK gerado é de **debug** e teve a assinatura v2 verificada; isso não equivale a uma assinatura de release nem a um teste de instalação em aparelho Android físico.
+- As capturas e o playthrough foram executados no Chromium/Playwright; emulação de viewport mobile não substitui revisão manual em aparelhos reais.
+- O bundle de produção concluiu com sucesso. O aviso de tamanho de chunk do Vite, quando exibido, não interrompeu o build.
+- O PR #10 permanece em draft e não foi integrado. Não houve alteração em `develop` nem merge automático.
+- Os artefatos publicados pelo GitHub Actions têm retenção até 03/01/2027.
+
+## Artefatos de validação
+
+- APK debug: [workflow #88](https://github.com/PeresFelipe/Paralaxe/actions/runs/50691341957).
+- Capturas e evidências de gameplay: [workflow #108](https://github.com/PeresFelipe/Paralaxe/actions/runs/50691341920).
+- PR em draft: [#10](https://github.com/PeresFelipe/Paralaxe/pull/10).
