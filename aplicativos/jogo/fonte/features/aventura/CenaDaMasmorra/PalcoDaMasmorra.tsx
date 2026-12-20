@@ -30,6 +30,8 @@ export default function PalcoDaMasmorra({ geometria, sala, resolvida }: {
     const parent = palco.current
     if (!parent) return
 
+    definirEstado('carregando')
+    encontro.current = null
     let cancelado = false
     let jogo: Phaser.Game | undefined
 

@@ -1,0 +1,53 @@
+# Stack tecnológico do Paralaxe — auditoria e decisões (2026)
+
+Data: 20/12/2026  
+Branch de evolução: `evolucao/stack-profissional-2026`  
+Base: `main` em `018e1733332126cbe702d2d580ca733479902247`
+
+## Objetivo
+
+Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface responsiva, execução offline e distribuição Android. A regra desta evolução é aproveitar tecnologias já presentes e atualizá-las onde há benefício real; não adicionar dependências só para aumentar a lista de ferramentas.
+
+## Stack adotada
+
+| Tecnologia | Responsabilidade | Estado nesta branch |
+|---|---|---|
+| React 19.2 | Shell, telas, acessibilidade, navegação e controles | Mantida; a UI continua fora do canvas |
+| TypeScript 6 | Tipos e contratos entre interface, aplicação e domínio | Mantido com verificação estrita |
+| Vite 8 | Desenvolvimento, divisão de chunks e build | Mantido |
+| Phaser 4.3.0 | Renderização 2D da masmorra | Atualizado de 3.90.0; importação sob demanda |
+| pnpm 12.3.4 | Workspace e instalação reproduzível | Fixado pelo `packageManager` e preparado via Corepack nos workflows |
+| Vitest 5 | Testes unitários e de contratos | Mantido; teste dedicado para escala e resolução lógica do palco |
+| Playwright 1.66 | Capturas responsivas e jornada jogável em navegador | Executado no workflow visual; instalação temporária, sem dependência de produção |
+| Oxlint 1.81 | Análise rápida de TypeScript | Mantido |
+| vite-plugin-pwa / Workbox 7 | Instalação e cache offline da aplicação web | Mantidos; sem alterar a política de cache já auditada |
+| Capacitor 8 / Android SDK 36 / Java 21 | Empacotamento Android e WebView | Mantidos; geração e verificação de APK adicionadas à validação do PR |
+| IndexedDB | Persistência local das partidas | Mantida; esquema 18 e adaptador existente |
+| CSS Modules + tokens | Estilo encapsulado e sistema visual | Mantidos; novas regras obedecem aos tokens do projeto |
+
+## Limites de arquitetura
+
+- Phaser é exclusivamente uma camada de renderização. Regras de combate, recompensas, aleatoriedade, estado e saves permanecem em TypeScript/domínio e nos adaptadores existentes.
+- React continua responsável por navegação, HUD, estados acessíveis e comandos. O canvas não recebe controles de jogo nem passa a ser fonte canônica de estado.
+- O carregamento do Phaser é dinâmico e o cleanup do React destrói a instância ao desmontar ou trocar de sala.
+- `AUTO` escolhe WebGL com fallback Canvas do próprio Phaser; `FIT` e `CENTER_BOTH` respeitam o container sem acoplar a resolução lógica ao tamanho físico da tela.
+- Workbox, IndexedDB e Capacitor já resolvem offline, armazenamento local e empacotamento. Não introduzir uma segunda solução para as mesmas responsabilidades.
+
+## Dependências deliberadamente não adicionadas
+
+Não foram adicionados Redux, Zustand, React Query, PixiJS, Three.js, Babylon.js ou um segundo motor 2D/3D. O projeto já tem estado e casos de uso centralizados no domínio/serviços, cache offline, persistência local e motor 2D. Não há, nesta entrega, consumidor concreto que justifique duplicar essas camadas. Uma tecnologia nova só deve entrar junto de um caso de uso, critério de aceitação, teste e responsável arquitetural.
+
+## Validação automatizada
+
+Os workflows do PR executam:
+
+1. convenções de idioma, arquitetura, CSS Modules e lockfile;
+2. TypeScript, testes Vitest, créditos/licenças e build de produção;
+3. capturas Playwright em desktop, tablet e celular e uma jornada jogável de Dún Liath em modo Debug;
+4. compilação do APK Android, verificação de assinatura e publicação do artefato de debug.
+
+A execução de Chromium/Android CI é evidência automatizada; não substitui a homologação em aparelho físico (WebView, rotação, retomada após background, contexto gráfico, bateria e toque).
+
+## Critério para próximas tecnologias
+
+Antes de incluir uma biblioteca, registrar: problema real, alternativa já existente, custo no bundle, impacto em offline/Android, risco de persistência e teste de aceitação. O objetivo é evoluir a experiência e a confiabilidade do jogo, não aumentar a complexidade operacional.

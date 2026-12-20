@@ -2,6 +2,18 @@ name: Build Paralaxe Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'aplicativos/jogo/**'
+      - 'aplicativos/paralaxe-android/**'
+      - 'pacotes/**'
+      - 'ferramentas/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.base.json'
+      - '.github/workflows/apk-android.yml'
   push:
     branches: [main]
     paths:
@@ -51,7 +63,7 @@ jobs:
           corepack prepare pnpm@12.3.4 --activate
 
       - name: Instalar dependências do workspace
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Compilar o jogo web
         run: pnpm compilar
@@ -90,7 +102,7 @@ jobs:
       - name: Publicar APK Paralaxe
         uses: actions/upload-artifact@v4
         with:
-          name: paralaxe-android-apk-main
+          name: paralaxe-android-apk-debug
           path: aplicativos/paralaxe-android/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
