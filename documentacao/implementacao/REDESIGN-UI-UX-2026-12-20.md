@@ -160,3 +160,12 @@ A captura 1024×768 revelou que o rótulo “Personagem” quebrava no trilho la
 ## Refinamento mobile de pacotes e cartas — 20/12/2026
 
 A captura em dispositivos estreitos mostrou a grade de revelação excessivamente comprimida e o rótulo do botão Fechar quebrando. Até 560 px, as três cartas agora são apresentadas em uma única coluna, com título mais legível e altura da ação de fechamento protegida; o diálogo conserva rolagem vertical interna e o rodapé “Guardar descobertas” continua acessível após a rolagem. O restante do fluxo (raridade, nova/duplicata, profissão, descrição, efeito e fragmentos) permanece ligado ao mesmo resultado de domínio. prefers-reduced-motion continua sem animação de entrada.
+
+
+## Resultado final validado — 20/12/2026
+
+O HEAD `4db2b1c18e9adcbe0f7d4a26d4f99b0361b250cc` concluiu com sucesso os três workflows do GitHub Actions. A validação estática [50650652196](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652196) aprovou idioma, arquitetura/CSS/dependências, tipos, testes automatizados, créditos/licenças e compilação de produção. O workflow Android [50650652233](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652233) compilou o jogo web, sincronizou o Capacitor, gerou o APK debug, verificou a assinatura e publicou o artefato `paralaxe-android-apk-debug`. O workflow visual [50650652297](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652297) gerou 40 de 40 capturas em cinco viewports (390×844, 430×932, 768×1024, 1024×768, 1440×900), com oito estados por viewport e nenhuma rolagem horizontal indevida. O playthrough de Dún Liath também passou: 146 capturas, zero erros de página, zero erros de console e zero overflow horizontal.
+
+A inspeção visual das evidências confirmou: (1) ficha de personagem reorganizada em desktop e celular; (2) navegação lateral sem rótulos quebrados no tablet paisagem; (3) pacote de cartas com uma coluna até 560 px, botão Fechar legível e cards com raridade, profissão, nova descoberta/duplicata, efeito e índice; (4) cidades, aventura, jornada e inventário registrados nas jornadas visuais. O artefato `paralaxe-evidencias-visuais-dungeon` está disponível no run 50650652297.
+
+**Limitação remanescente:** não foi possível executar interação manual em aparelho Android físico neste ambiente; o APK e as dimensões simuladas foram validados na CI. Não foram introduzidas dependências nem assets externos novos, portanto não há novas atribuições/licenças a acrescentar. As regras de gameplay, sorteios, recompensas, saves e persistência permaneceram intactas.
