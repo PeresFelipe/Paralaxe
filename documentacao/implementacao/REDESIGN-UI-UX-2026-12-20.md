@@ -125,3 +125,6 @@ O CI do HEAD `0bccc17` detectou sequências `\\n` gravadas literalmente no bloco
 O workflow visual no HEAD `a0f66b9` produziu as 40 capturas responsivas (5 viewports × 8 estados), sem overflow horizontal, e publicou o artefato. O APK Android debug e a validação de versão também passaram. O playthrough isolado, porém, parou em `Portão Quebrado` por uma falha do próprio script de automação: as escolhas da expedição são renderizadas em um `<section>` acessível com botões `aria-pressed`, mas o seletor de teste exigia um `role=region` que o componente não declara. Isso gerava falso negativo de “sem ação” embora os controles estivessem visíveis (`Seguir adiante`, `Confirmar escolha`, `Limpar seleção`).
 
 Correção: a rotina automatizada agora localiza a seção que contém as opções selecionáveis e escolhe a última seção visível pertinente, sem exigir uma role ARIA inexistente. A mudança é apenas no teste browser; não altera a interface, o domínio, gameplay ou persistência. Os novos workflows precisam confirmar a conclusão do playthrough em desktop e celular antes de fechar a validação.
+
+
+Ajuste do seletor no playthrough browser está no commit `5f80693`. O CI precisa ser disparado sobre esse HEAD e confirmar o resultado; não reutilizar a conclusão dos runs anteriores para declarar esta correção validada.
