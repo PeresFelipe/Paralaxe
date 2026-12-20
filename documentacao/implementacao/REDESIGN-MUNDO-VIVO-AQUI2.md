@@ -43,3 +43,20 @@ A verificação estática não é equivalente a compilar TypeScript, executar te
 - Nenhum workflow de CI foi disparado nesta tentativa, conforme a instrução inicial da missão. Nenhum arquivo de workflow foi modificado.
 
 **Status desta tentativa:** revisão estática adicional realizada; build, testes automatizados e validação visual continuam sem execução. Não registrar como aprovado.
+
+## Validação automatizada via PR de rascunho — 20/12/2026
+
+Foi aberto o PR #10 (AQUI2 → develop) em modo draft, sem merge, para executar os workflows existentes do repositório.
+
+### Execuções e correções
+
+- **Build Android #74:** compilação web, sincronização Capacitor, compilação do APK debug e verificação da assinatura concluídas com sucesso. O artefato foi publicado no GitHub Actions.
+- **Validação #322:** inicialmente rejeitou mensagens de commit em inglês. O histórico da branch foi reconstruído sobre develop com prefixos em português; a execução seguinte confirmou a verificação de idioma e os seis testes do verificador aprovados.
+- **Capturas #94:** a execução inicial parou após a tela de acesso porque o teste consultava position: fixed no elemento nav, enquanto a regra fixa pertence ao contêiner .jogo-barraLateral. O teste foi corrigido para verificar o contêiner real, sem enfraquecer a exigência visual.
+- **Análise arquitetural #323:** detectou valores CSS literais na nova folha. Os valores foram centralizados em tokens, e a paleta base/tema claro foi ajustada para não duplicar nomes de tokens.
+- **Segunda rodada:** idioma e testes do verificador passaram; a análise arquitetural ainda identificou duplicações de nomes de tokens na primeira normalização. Essas duplicações foram corrigidas no commit seguinte.
+- **Rodada posterior:** o build web, a compilação do APK e a verificação da assinatura passaram novamente. A captura responsiva estava em execução no momento desta atualização. A validação do commit mais recente, após a remoção de duplicações, ainda precisa de confirmação de CI.
+
+### Estado e limites
+
+O APK gerado é um artefato de depuração; a verificação da assinatura não equivale a teste de instalação em dispositivo físico. As capturas de Playwright verificam jornadas e viewports em navegador automatizado, mas não substituem avaliação manual de usabilidade em aparelho real. Nenhum workflow foi alterado e nenhum PR foi integrado.
