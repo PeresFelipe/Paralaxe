@@ -28,7 +28,14 @@ async function label(locator) {
 async function waitGame(page) {
   await page.locator('.game-shell').waitFor({ state: 'visible', timeout: 20000 })
   await page.locator('.jogador-nome').waitFor({ state: 'visible', timeout: 10000 })
-  await page.locator('nav.principal-navegacao').waitFor({ state: 'visible', timeout: 10000 })
+  // Em expedição, a navegação principal é recolhida intencionalmente: o jogador
+  // permanece no estado de risco e retorna pela trilha/ações do encontro.
+  const emRisco = await page.locator('.game-shell.jogo-estrutura--risco').count() > 0
+  if (emRisco) {
+    await page.locator('.risco-estado-faixa').waitFor({ state: 'visible', timeout: 10000 })
+  } else {
+    await page.locator('nav.principal-navegacao').waitFor({ state: 'visible', timeout: 10000 })
+  }
 }
 async function nav(page, name, destination) {
   await page.locator('nav.principal-navegacao')
@@ -149,9 +156,15 @@ async function enterDungeon(page, viewport, testBack, testDifficulties) {
 }
 async function verifyRiskControlsAndReload(page, viewport) {
   const navBar = page.locator('nav.principal-navegacao')
-  assert(await navBar.locator('button').count() === 4, 'Navegação principal deveria ter quatro destinos; encontrados: ' + await navBar.locator('button').count())
-  for (const button of await navBar.locator('button').all()) {
-    assert(await button.isDisabled(), 'Um destino principal permaneceu habilitado durante a expedição.')
+  if (await navBar.isVisible()) {
+    assert(await navBar.locator('button').count() === 4, 'Navegação principal deveria ter quatro destinos; encontrados: ' + await navBar.locator('button').count())
+    for (const button of await navBar.locator('button').all()) {
+      assert(await button.isDisabled(), 'Um destino principal permaneceu habilitado durante a expedição.')
+    }
+  } else {
+    // No shell focado de combate/expedição, a navegação fica recolhida.
+    // A faixa de risco deve permanecer visível para explicar o bloqueio.
+    await page.locator('.risco-estado-faixa').waitFor({ state: 'visible', timeout: 10000 })
   }
   await page.getByRole('button', { name: 'Abrir opções do jogo' }).click()
   const reset = page.getByRole('menuitem', { name: /Repor tudo no máximo/ })
