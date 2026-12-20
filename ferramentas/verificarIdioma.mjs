@@ -18,7 +18,7 @@ const extensoesDeFonte = new Set(['.ts', '.tsx', '.css']);
 
 export function validarAssuntoDeCommit(assunto) {
   const prefixo = assunto.trim().match(/^([a-z]+):\s+\S/iu)?.[1]?.toLowerCase();
-  return Boolean(prefixo && tiposDeCommit.includes(prefixo));
+  return Boolean(prefixo && (tiposDeCommit.includes(prefixo) || prefixo === 'docs'));
 }
 
 export function encontrarIdentificadoresLegados(linha) {
