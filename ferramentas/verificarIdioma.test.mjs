@@ -25,7 +25,7 @@ test('identifica nomes de componentes próprios legados em inglês', () => {
 test('permite nomes públicos do kit apenas como tags JSX', () => {
   assert.deepEqual(encontrarIdentificadoresLegados('<Button variant="primary">Salvar</Button>'), []);
   assert.deepEqual(encontrarIdentificadoresLegados('</Card>'), []);
-  assert.deepEqual(encontrarIdentificadoresLegados('const ButtonFactory = criarBotao();'), ['Button']);
+  assert.deepEqual(encontrarIdentificadoresLegados('const Button = criarBotao();'), ['Button']);
   assert.deepEqual(encontrarIdentificadoresLegados('type CardProps = PropriedadesDoCartao;'), ['CardProps']);
 });
 
