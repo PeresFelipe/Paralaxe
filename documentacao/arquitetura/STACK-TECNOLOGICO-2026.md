@@ -16,7 +16,8 @@ Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface respons
 | TypeScript 6 | Tipos e contratos entre interface, aplicação e domínio | Mantido com verificação estrita |
 | Vite 8 | Desenvolvimento, divisão de chunks e build | Mantido |
 | Phaser 4.3.0 | Renderização 2D da masmorra | Atualizado de 3.90.0; importação sob demanda |
-| Node.js 24 | Runtime de desenvolvimento e CI | Versão recomendada; compatível com o intervalo de engines do workspace |\n| pnpm 12.3.4 | Workspace e instalação reproduzível | Fixado pelo `packageManager`; instalado por `pnpm/setup` com cache e sem Corepack |
+| Node.js 24 | Runtime de desenvolvimento e CI | Versão recomendada; compatível com o intervalo de engines do workspace |
+| pnpm 12.3.4 | Workspace e instalação reproduzível | Fixado pelo `packageManager`; instalado por `pnpm/setup` com cache e sem Corepack |
 | Vitest 5 | Testes unitários e de contratos | Mantido; teste dedicado para escala e resolução lógica do palco |
 | Playwright 1.66 | Capturas responsivas e jornada jogável em navegador | Executado no workflow visual; instalação temporária, sem dependência de produção |
 | Oxlint 1.x | Análise rápida de TypeScript | Manifesto mantém a faixa `^1.81.0`; lockfile fixa a versão efetivamente instalada |
@@ -60,6 +61,12 @@ A execução de Chromium/Android CI é evidência automatizada; não substitui a
 - A instalação depende de `pnpm install --frozen-lockfile`; mudanças nas dependências exigem atualização explícita e versionada do lockfile.
 - As ações oficiais foram atualizadas para `actions/checkout@v7`, `actions/setup-java@v6` e `actions/upload-artifact@v7`, removendo o runtime Node 20 das ações.
 - A validação de idioma é executada depois da preparação do toolchain, e os testes passam a permitir imports dos nomes públicos do kit de UI sem abrir exceção para variáveis ou tipos próprios em inglês.
+
+## Estabilidade dos testes e build Android
+
+- Os testes de tempo de ciclo usam centésimos de segundo: a prioridade pode reduzir 4 s para 3,20 s, e o ganho aparece no tempo real e na quantidade produzida.
+- O playthrough seleciona ações de sala pelo texto visível e registra os botões disponíveis quando uma tela não oferece ação identificável, diferenciando bloqueio real de incompatibilidade do seletor.
+- O build Android usa cache Gradle por `actions/setup-java` e repete até três vezes falhas de dependências, com espera progressiva, para reduzir o impacto de respostas HTTP 429 transitórias dos repositórios Maven.
 
 ## Critério para próximas tecnologias
 
