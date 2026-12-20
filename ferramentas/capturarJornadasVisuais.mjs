@@ -125,9 +125,12 @@ async function validarNavegacaoDoViewport(page, viewport) {
   }
 
   if (viewport.largura <= 720) {
-    const posicao = await navegacao.evaluate(elemento => getComputedStyle(elemento).position)
-    if (posicao !== 'fixed') {
-      throw new Error('O dock de destinos do celular precisa permanecer fixo.')
+    const posicaoDoDock = await navegacao.evaluate(elemento => {
+      const contêiner = elemento.closest('.jogo-barraLateral')
+      return contêiner ? getComputedStyle(contêiner).position : 'static'
+    })
+    if (posicaoDoDock !== 'fixed') {
+      throw new Error('O contêiner do dock de destinos do celular precisa permanecer fixo.')
     }
     if (await page.locator('.continuidade-barra').count() > 0) {
       throw new Error('A barra fixa antiga de continuidade ainda está presente no celular.')
