@@ -437,6 +437,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
     <section
       className="funcionalidade-telaDoJogo"
       aria-labelledby="masmorra-execucao-titulo"
+      aria-busy={ocupado}
     >
       <div className={estilos.execucaoCabecalho}>
         <div>
