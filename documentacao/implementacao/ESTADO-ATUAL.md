@@ -146,3 +146,6 @@ Um teste com jogadores humano independente continua recomendado para avaliar rit
 - Supabase;
 - Tauri obrigatório;
 - expansão de conteúdo sem novo escopo definido.
+
+
+A revisão de UI/UX da branch redesign/paralaxe-cozy-ux-2026-12-20 (PR #9 para develop) também inclui refinamento dedicado da ficha de Personagem em aplicativos/jogo/fonte/estilosDePersonagem.module.css: abas horizontais acessíveis, visão geral responsiva, métricas e resumo de ofícios em superfícies próprias, e melhor hierarquia de equipamento/técnicas. Os mesmos dados, callbacks e contratos de partida são preservados. A validação do commit específico deve ser consultada no PR; a execução anterior verde não é reutilizada como prova deste novo commit.

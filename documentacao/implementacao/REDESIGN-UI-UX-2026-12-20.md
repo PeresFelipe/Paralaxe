@@ -128,3 +128,10 @@ Correção: a rotina automatizada agora localiza a seção que contém as opçõ
 
 
 Ajuste do seletor no playthrough browser está no commit `5f80693`. O CI precisa ser disparado sobre esse HEAD e confirmar o resultado; não reutilizar a conclusão dos runs anteriores para declarar esta correção validada.
+
+
+## Refinamento da ficha de Personagem — 20/12/2026
+
+A tela real de Personagem agora utiliza um CSS Module próprio na raiz da aplicação para organizar a visão geral, a navegação entre seis abas, o resumo de ofícios, equipamentos e técnicas. A navegação horizontal preserva todos os destinos em telas estreitas, sem comprimir os rótulos; a visão geral separa o retrato/equipamento em uso dos indicadores de legado e do domínio dos ofícios; métricas usam números tabulares e superfícies semânticas; equipamento e técnicas têm estados selecionados e foco visual mais claros. Em mobile, a ficha empilha retrato e resumos, usa uma coluna para equipamentos e mantém alvos de toque de 44–48 px.
+
+A alteração reaproveita Button, Card, IconeDoJogo, os dados da partida e callbacks existentes. Não adiciona ações, níveis, atributos, efeitos, regras de equipamento ou persistência. O CSS respeita prefers-reduced-motion e não introduz assets/dependências de terceiros. Validação automatizada desta revisão: pendente dos workflows disparados pelo novo commit; revisão em aparelho Android físico continua pendente.
