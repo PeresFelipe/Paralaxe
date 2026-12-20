@@ -281,9 +281,9 @@ async function resolveRoom(page, run, viewport) {
   }
 
   // Usa a região acessível da escolha, não nomes internos de CSS Modules.
-  const routeSection = page.getByRole('region').filter({
+  const routeSection = page.locator('section').filter({
     has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
-  }).first()
+  }).last().first()
   const routeButtons = routeSection.locator('button[aria-pressed]:visible:not(:disabled)')
   if (!await routeSection.count() || !await routeButtons.count()) return
   const labels = await routeButtons.allTextContents()
@@ -356,9 +356,9 @@ async function playExpedition(page, run, viewport) {
     await resolveRoom(page, run, viewport)
     if (run.ended) return
     const after = await label(page.locator('#masmorra-execucao-titulo'))
-    const regioesDeRota = page.getByRole('region').filter({
+    const regioesDeRota = page.locator('section').filter({
       has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
-    })
+    }).last()
     const rotasHabilitadas = regioesDeRota.locator('button[aria-pressed]:visible:not(:disabled)')
     if (before === after
       && !await rotasHabilitadas.count()

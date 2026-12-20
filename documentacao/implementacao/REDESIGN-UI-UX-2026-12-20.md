@@ -118,3 +118,10 @@ A captura que motivou a correção é uma revisão visual humana do artefato de 
 ## Reparo do teste e preservação do CSS da coleção — 20/12/2026
 
 O CI do HEAD `0bccc17` detectou sequências `\\n` gravadas literalmente no bloco do teste de layout, causando falha de sintaxe TypeScript/Oxlint e bloqueando a compilação web e APK. Ao reparar o teste, uma atualização intermediária também alterou incorretamente parte do CSS existente da coleção; esta correção restaura a estrutura completa do CSS Module a partir do commit anterior validado e reaplica somente o ajuste intencional: faixa responsiva de uma coluna abaixo de 900 px e ações em largura completa de linha, com botões flexíveis e altura de toque mínima. O teste agora é formatado com quebras reais de linha. A nova execução do CI precisa confirmar a correção antes de declarar build/testes verdes.
+
+
+## Ajuste do playthrough da masmorra — 20/12/2026
+
+O workflow visual no HEAD `a0f66b9` produziu as 40 capturas responsivas (5 viewports × 8 estados), sem overflow horizontal, e publicou o artefato. O APK Android debug e a validação de versão também passaram. O playthrough isolado, porém, parou em `Portão Quebrado` por uma falha do próprio script de automação: as escolhas da expedição são renderizadas em um `<section>` acessível com botões `aria-pressed`, mas o seletor de teste exigia um `role=region` que o componente não declara. Isso gerava falso negativo de “sem ação” embora os controles estivessem visíveis (`Seguir adiante`, `Confirmar escolha`, `Limpar seleção`).
+
+Correção: a rotina automatizada agora localiza a seção que contém as opções selecionáveis e escolhe a última seção visível pertinente, sem exigir uma role ARIA inexistente. A mudança é apenas no teste browser; não altera a interface, o domínio, gameplay ou persistência. Os novos workflows precisam confirmar a conclusão do playthrough em desktop e celular antes de fechar a validação.
