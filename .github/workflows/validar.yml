@@ -36,7 +36,7 @@ jobs:
         run: corepack enable && corepack prepare pnpm@12.3.4 --activate
 
       - name: Instalar dependências
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Verificar cadência dos GIFs originais e derivados
         run: node --test ferramentas/prepararAnimacoesDeOficios.test.mjs

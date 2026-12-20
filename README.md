@@ -59,6 +59,7 @@ Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/cont
 ## Documentação
 
 - [Guia do código](documentacao/implementacao/GUIA-DO-CODIGO.md): leitura por arquivo, fluxos, comentários e configurações JSON.
+- [Stack tecnológico e decisões de arquitetura](documentacao/arquitetura/STACK-TECNOLOGICO-2026.md): responsabilidades, versões, limites e validação.
 - [GDD](documentacao/GDD.md): regras canônicas do jogo.
 - [GDD de experiência do usuário](documentacao/UX-GDD.md): navegação e interação.
 - [Plano de validação da versão 0.1](documentacao/versoes/0.1-plano-de-validacao.md).

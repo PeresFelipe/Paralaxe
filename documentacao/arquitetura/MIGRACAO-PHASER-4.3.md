@@ -41,7 +41,7 @@ O motor continua sendo carregado com import dinâmico. O pacote está fixado em 
 ## Verificações
 
 - Testes unitários: `configurarPalcoDaMasmorra.test.ts`.
-- CI: `pnpm verificar`, `pnpm compilar` e workflow de capturas visuais na branch.
+- CI: `pnpm verificar`, `pnpm compilar`, capturas/playthrough Playwright e geração de APK Android no PR.
 - Inspeção manual recomendada: sala pequena/grande, tela estreita/larga, troca de sala, baú aberto/fechado, encontro concluído e navegação de saída/retorno.
 
 A migração automatizada comprova contratos de configuração, compilação e testes de código; não declara aprovada a experiência visual em hardware que não foi executado nesta sessão.
