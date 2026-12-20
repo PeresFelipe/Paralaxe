@@ -14,51 +14,51 @@
   color-scheme: dark;
 
   /* Cores semânticas */
-  --ui-color-primary: #c4a46b;
-  --ui-color-primary-hover: #dfbc7d;
-  --ui-color-primary-text: #15191b;
-  --ui-color-primary-soft: #302b22;
+  --ui-color-primary: #d9b477;
+  --ui-color-primary-hover: #f0cc91;
+  --ui-color-primary-text: #18251e;
+  --ui-color-primary-soft: #304536;
   --ui-color-primary-outline: rgb(196 164 107 / 20%);
-  --ui-color-secondary: #293237;
-  --ui-color-secondary-hover: #354047;
-  --ui-color-danger: #a74343;
-  --ui-color-danger-hover: #8f3434;
-  --ui-color-resource-mana: #4b83a5;
-  --ui-color-success: #9fcca7;
-  --ui-color-success-surface: #1c3024;
-  --ui-color-success-border: #51775a;
-  --ui-color-warning: #e1bc77;
-  --ui-color-warning-text: #e1bc77;
-  --ui-color-warning-surface: #30291e;
-  --ui-color-danger-text: #ffb4aa;
-  --ui-color-danger-surface: #352121;
-  --ui-color-danger-border: #90504b;
-  --ui-color-resource-health: #b57a75;
-  --ui-color-resource-breath: #8a8b64;
-  --ui-color-scene-deep: #141b1e;
-  --ui-color-scene-mid: #39464a;
-  --ui-color-scene-shadow: rgb(7 10 11 / 72%);
+  --ui-color-secondary: #31483d;
+  --ui-color-secondary-hover: #3d5949;
+  --ui-color-danger: #a65a4d;
+  --ui-color-danger-hover: #bd6c5d;
+  --ui-color-resource-mana: #79a9b7;
+  --ui-color-success: #a8c58d;
+  --ui-color-success-surface: #263d2e;
+  --ui-color-success-border: #607c55;
+  --ui-color-warning: #e8c783;
+  --ui-color-warning-text: #edcf91;
+  --ui-color-warning-surface: #3a3020;
+  --ui-color-danger-text: #f1b2a5;
+  --ui-color-danger-surface: #402723;
+  --ui-color-danger-border: #925b4d;
+  --ui-color-resource-health: #cb8170;
+  --ui-color-resource-breath: #96a56f;
+  --ui-color-scene-deep: #14251f;
+  --ui-color-scene-mid: #3e5c49;
+  --ui-color-scene-shadow: rgb(8 16 13 / 76%);
   --ui-color-scene-cool-glow: rgb(75 131 165 / 24%);
   --ui-color-scene-warm-glow: rgb(148 116 66 / 18%);
   --ui-color-scene-danger-glow: rgb(158 79 73 / 16%);
-  --ui-color-text: #eee8dc;
-  --ui-color-text-muted: #b6bbb9;
-  --ui-color-text-metal: #b6bbb9;
-  --ui-color-text-inverse: #fff8ea;
-  --ui-color-background: #101416;
-  --ui-color-background-glow: #20272a;
-  --ui-color-card-shadow: rgb(0 0 0 / 18%);
-  --ui-color-surface: #191f22;
-  --ui-color-surface-raised: #232b2f;
-  --ui-color-surface-sunken: #12181a;
-  --ui-color-border: #485258;
-  --ui-color-border-strong: #6b777c;
-  --ui-color-focus: #f5ce82;
-  --ui-color-overlay: rgb(5 8 10 / 76%);
-  --ui-color-inventory-text: #f0e4c9;
-  --ui-color-inventory-slot: #181f14;
-  --ui-color-inventory-slot-raised: #3e4731;
-  --ui-color-inventory-selected: #414831;
+  --ui-color-text: #f1ecd9;
+  --ui-color-text-muted: #b7c0ad;
+  --ui-color-text-metal: #b4bda9;
+  --ui-color-text-inverse: #1a281f;
+  --ui-color-background: #14241e;
+  --ui-color-background-glow: #263b30;
+  --ui-color-card-shadow: rgb(0 0 0 / 30%);
+  --ui-color-surface: #1b2d25;
+  --ui-color-surface-raised: #263b30;
+  --ui-color-surface-sunken: #122019;
+  --ui-color-border: #49614d;
+  --ui-color-border-strong: #708366;
+  --ui-color-focus: #f3d69a;
+  --ui-color-overlay: rgb(6 12 9 / 82%);
+  --ui-color-inventory-text: #f2e6ca;
+  --ui-color-inventory-slot: #18271f;
+  --ui-color-inventory-slot-raised: #354a39;
+  --ui-color-inventory-selected: #43583f;
   --ui-color-inventory-selected-outline: #d0b477;
   --ui-color-inventory-quantity-surface: rgb(17 25 13 / 87%);
   --ui-color-inventory-icon-shadow: rgb(0 0 0 / 53%);
@@ -274,14 +274,14 @@
   --ui-dimension-100px: 100px;
 
   /* Forma */
-  --ui-radius-sm: 0.25rem;
-  --ui-radius-md: 0.375rem;
-  --ui-radius-lg: 0.75rem;
-  --ui-radius-xl: 1.125rem;
+  --ui-radius-sm: 5px;
+  --ui-radius-md: 9px;
+  --ui-radius-lg: 13px;
+  --ui-radius-xl: 18px;
   --ui-radius-pill: 999px;
   --ui-radius-2xs: 0.1875rem;
   --ui-radius-control: 0.3125rem;
-  --ui-radius-2xl: 1.375rem;
+  --ui-radius-2xl: 23px;
   --ui-radius-3xl: 1.5rem;
   --ui-radius-none: 0;
   --ui-radius-compact: 0.625rem;
@@ -290,9 +290,9 @@
   --ui-radius-19px: 1.1875rem;
 
   /* Tipografia */
-  --ui-font-family-body: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ui-font-family-display: "Antiquity Print", Georgia, "Times New Roman", serif;
-  --ui-font-family-antiquity: "Antiquity Print", Georgia, serif;
+  --ui-font-family-body: Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --ui-font-family-display: Georgia,"Times New Roman",serif;
+  --ui-font-family-antiquity: "Antiquity Print",Georgia,serif;
   --ui-font-size-xs: 0.75rem;
   --ui-font-size-3xs: 0.625rem;
   --ui-font-size-2xs: 0.6875rem;
@@ -360,7 +360,7 @@
   /* Elevação e movimento */
   --ui-shadow-sm: 0 2px 6px rgb(52 53 42 / 8%);
   --ui-shadow-md: 0 6px 18px rgb(52 53 42 / 10%);
-  --ui-shadow-lg: 0 14px 36px rgb(52 53 42 / 16%);
+  --ui-shadow-lg: 0 26px 70px rgb(0 0 0 / 40%);
   --ui-shadow-navigation: 0 6px 18px var(--ui-color-card-shadow);
   --ui-shadow-scene: 0 12px 32px var(--ui-color-card-shadow);
   --ui-shadow-success-glow: 0 0 8px var(--ui-color-success-border);
@@ -536,14 +536,14 @@
  --ui-dungeon-svg-fonte: 10px;
 
   /* Tokens complementares: paleta e medidas das telas de acesso e seleção. */
-  --ui-cor-hex-e0bc80: #e0bc80;
-  --ui-cor-hex-f1d5a7: #f1d5a7;
-  --ui-cor-hex-9acdd0: #9acdd0;
-  --ui-cor-hex-f2ede3: #f2ede3;
-  --ui-cor-hex-b5c1bf: #b5c1bf;
+  --ui-cor-hex-e0bc80: #d9b477;
+  --ui-cor-hex-f1d5a7: #f0cc91;
+  --ui-cor-hex-9acdd0: #a2c9ad;
+  --ui-cor-hex-f2ede3: #f1ecd9;
+  --ui-cor-hex-b5c1bf: #b7c0ad;
   --ui-cor-rgb-210-220-211-18pct: rgb(210 220 211 / 18%);
-  --ui-cor-hex-0c1417: #0c1417;
-  --ui-cor-hex-172328: #172328;
+  --ui-cor-hex-0c1417: #14241e;
+  --ui-cor-hex-172328: #1b2d25;
   --ui-medida-rem-5: 5rem;
   --ui-z-camada-base: 0;
   --ui-cor-rgb-5-12-15-34pct: rgb(5 12 15 / 34%);
@@ -645,16 +645,16 @@
   --ui-medida-rem-2-4: 2.4rem;
   --ui-font-size-acesso-clamp-var-ui-medida-rem-1-7-2-7vw-var-ui-medida-rem-2-4-: clamp(var(--ui-medida-rem-1-7), 2.7vw, var(--ui-medida-rem-2-4));
   --ui-medida-rem-78: 78rem;
-  --ui-cor-hex-ecede6: #ecede6;
+  --ui-cor-hex-ecede6: #f1ecd9;
   --ui-cor-rgb-9-16-20-88pct: rgb(9 16 20 / 88%);
   --ui-cor-rgb-10-17-21-94pct: rgb(10 17 21 / 94%);
-  --ui-cor-hex-0d1519: #0d1519;
+  --ui-cor-hex-0d1519: #122019;
   --ui-cor-rgb-199-211-211-16pct: rgb(199 211 211 / 16%);
-  --ui-cor-hex-e4bf83: #e4bf83;
+  --ui-cor-hex-e4bf83: #d9b477;
   --ui-font-size-selecao-clamp-var-ui-space-6-2vw-var-ui-medida-rem-2-1-: clamp(var(--ui-space-6), 2vw, var(--ui-medida-rem-2-1));
   --ui-medida-em-0-055: .055em;
   --ui-cor-rgb-0-0-0-55pct: rgb(0 0 0 / 55%);
-  --ui-cor-hex-aebfbe: #aebfbe;
+  --ui-cor-hex-aebfbe: #b7c0ad;
   --ui-medida-em-0-2: .2em;
   --ui-cor-hex-f0d39e: #f0d39e;
   --ui-cor-hex-d3af74: #d3af74;
@@ -713,42 +713,43 @@
   --ui-dimension-negativa-100px: -100px;
 }
 
-/* Tokens da reconstrução Mundo Vivo e variantes de tema. */
-:root{
- color-scheme:dark;--ui-color-primary:#d9b477;--ui-color-primary-hover:#f0cc91;--ui-color-primary-text:#18251e;--ui-color-primary-soft:#304536;
- --ui-color-secondary:#31483d;--ui-color-secondary-hover:#3d5949;--ui-color-danger:#a65a4d;--ui-color-danger-hover:#bd6c5d;
- --ui-color-resource-mana:#79a9b7;--ui-color-success:#a8c58d;--ui-color-success-surface:#263d2e;--ui-color-success-border:#607c55;
- --ui-color-warning:#e8c783;--ui-color-warning-text:#edcf91;--ui-color-warning-surface:#3a3020;--ui-color-danger-text:#f1b2a5;
- --ui-color-danger-surface:#402723;--ui-color-danger-border:#925b4d;--ui-color-resource-health:#cb8170;--ui-color-resource-breath:#96a56f;
- --ui-color-scene-deep:#14251f;--ui-color-scene-mid:#3e5c49;--ui-color-scene-shadow:rgb(8 16 13 / 76%);
- --ui-color-text:#f1ecd9;--ui-color-text-muted:#b7c0ad;--ui-color-text-metal:#b4bda9;--ui-color-text-inverse:#1a281f;
- --ui-color-background:#14241e;--ui-color-background-glow:#263b30;--ui-color-card-shadow:rgb(0 0 0 / 30%);
- --ui-color-surface:#1b2d25;--ui-color-surface-raised:#263b30;--ui-color-surface-sunken:#122019;--ui-color-border:#49614d;
- --ui-color-border-strong:#708366;--ui-color-focus:#f3d69a;--ui-color-overlay:rgb(6 12 9 / 82%);
- --ui-color-inventory-text:#f2e6ca;--ui-color-inventory-slot:#18271f;--ui-color-inventory-slot-raised:#354a39;--ui-color-inventory-selected:#43583f;
- --ui-font-family-body:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- --ui-font-family-display:Georgia,"Times New Roman",serif;--ui-font-family-antiquity:"Antiquity Print",Georgia,serif;
- --ui-radius-sm:5px;--ui-radius-md:9px;--ui-radius-lg:13px;--ui-radius-xl:18px;--ui-radius-2xl:23px;
- --ui-shadow-lg:0 26px 70px rgb(0 0 0 / 40%);--mundo-ink:#13231d;--mundo-gold:#d9b477;--mundo-line:rgb(191 190 148 / 20%);
- --mundo-panel:rgb(25 43 34 / 94%);--mundo-shadow:0 18px 46px rgb(4 12 8 / 34%);
- --ui-cor-hex-e0bc80:#d9b477;--ui-cor-hex-f1d5a7:#f0cc91;--ui-cor-hex-9acdd0:#a2c9ad;
- --ui-cor-hex-f2ede3:#f1ecd9;--ui-cor-hex-b5c1bf:#b7c0ad;--ui-cor-hex-0c1417:#14241e;
- --ui-cor-hex-172328:#1b2d25;--ui-cor-hex-ecede6:#f1ecd9;--ui-cor-hex-e4bf83:#d9b477;--ui-cor-hex-aebfbe:#b7c0ad;--ui-cor-hex-0d1519:#122019
-}
-
-:root[data-tema="claro"]{
- color-scheme:light;
- --ui-color-primary:#9a6b2d;--ui-color-primary-hover:#7b5120;--ui-color-primary-text:#fff9ed;--ui-color-primary-soft:#f1e4c9;
- --ui-color-secondary:#e2e8d9;--ui-color-secondary-hover:#d3dfca;--ui-color-danger:#a54f43;
- --ui-color-success:#47774b;--ui-color-warning:#926525;--ui-color-warning-text:#81571f;
- --ui-color-danger-text:#8c3b32;--ui-color-text:#293529;--ui-color-text-muted:#5d6d5b;--ui-color-text-metal:#60705e;
- --ui-color-background:#e8e2d1;--ui-color-background-glow:#f5eedf;--ui-color-surface:#f2eddf;--ui-color-surface-raised:#e7e2d3;
- --ui-color-surface-sunken:#ddd8c8;--ui-color-border:#c3c5ae;--ui-color-border-strong:#929a7c;--ui-color-focus:#80551f;
- --mundo-ink:#e8e2d1;--mundo-line:rgb(77 94 65 / 22%);--mundo-panel:rgb(246 241 226 / 96%)
-}
-
+/* Tokens da reconstrução Mundo Vivo. */
 :root {
-  --mundo-dimensao-a55e9d98: 320px;
+  --mundo-ink: #13231d;
+  --mundo-gold: #d9b477;
+  --mundo-line: rgb(191 190 148 / 20%);
+  --mundo-panel: rgb(25 43 34 / 94%);
+  --mundo-shadow: 0 18px 46px rgb(4 12 8 / 34%);
+}
+:root {
+  --mundo-tema-claro-ui-color-primary: #9a6b2d;
+  --mundo-tema-claro-ui-color-primary-hover: #7b5120;
+  --mundo-tema-claro-ui-color-primary-text: #fff9ed;
+  --mundo-tema-claro-ui-color-primary-soft: #f1e4c9;
+  --mundo-tema-claro-ui-color-secondary: #e2e8d9;
+  --mundo-tema-claro-ui-color-secondary-hover: #d3dfca;
+  --mundo-tema-claro-ui-color-danger: #a54f43;
+  --mundo-tema-claro-ui-color-success: #47774b;
+  --mundo-tema-claro-ui-color-warning: #926525;
+  --mundo-tema-claro-ui-color-warning-text: #81571f;
+  --mundo-tema-claro-ui-color-danger-text: #8c3b32;
+  --mundo-tema-claro-ui-color-text: #293529;
+  --mundo-tema-claro-ui-color-text-muted: #5d6d5b;
+  --mundo-tema-claro-ui-color-text-metal: #60705e;
+  --mundo-tema-claro-ui-color-background: #e8e2d1;
+  --mundo-tema-claro-ui-color-background-glow: #f5eedf;
+  --mundo-tema-claro-ui-color-surface: #f2eddf;
+  --mundo-tema-claro-ui-color-surface-raised: #e7e2d3;
+  --mundo-tema-claro-ui-color-surface-sunken: #ddd8c8;
+  --mundo-tema-claro-ui-color-border: #c3c5ae;
+  --mundo-tema-claro-ui-color-border-strong: #929a7c;
+  --mundo-tema-claro-ui-color-focus: #80551f;
+  --mundo-tema-claro-mundo-ink: #e8e2d1;
+  --mundo-tema-claro-mundo-line: rgb(77 94 65 / 22%);
+  --mundo-tema-claro-mundo-panel: rgb(246 241 226 / 96%);
+}
+:root {
+--mundo-dimensao-a55e9d98: 320px;
   --mundo-fundo-f909a086: radial-gradient(ellipse at 65% 0%,rgb(89 119 82 / 19%),transparent 42rem),#14241e;
   --mundo-tipografia-380b1537: 15px/1.55 var(--ui-font-family-body);
   --mundo-valor-f0f33588: 3px solid var(--ui-color-focus);
