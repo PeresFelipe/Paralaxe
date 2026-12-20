@@ -9,6 +9,9 @@ A CI foi modernizada para Node.js 24 e pnpm 12.3.4 por meio do `pnpm/setup` ofic
 Os testes atuais também verificam a precisão fracionária dos bônus de tempo e o combate com trabalhos pausados dentro da expedição. O playthrough registra melhor os controles visíveis em telas sem avanço; o build Gradle possui cache e repetição limitada para respostas HTTP 429.
 
 
+A auditoria das branches e a consolidação da evolução técnica estão registradas em [CONSOLIDACAO-BRANCHES-2026-12-20.md](CONSOLIDACAO-BRANCHES-2026-12-20.md). O PR #8 foi redirecionado para `develop`; a integração aguarda a nova CI antes de ser considerada concluída.
+
+
 ## Projeto
 
 **Paralaxe** — título provisório.
