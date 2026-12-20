@@ -249,7 +249,7 @@ async function resolveRoom(page, run, viewport) {
 
   // Botões do kit mantêm o texto visível, mas algumas variantes expõem um nome
   // acessível composto por textos auxiliares; selecione a ação pelo conteúdo visível.
-  const actions = page.locator('button:visible').filter({
+  const actions = page.locator('button:visible:not(:disabled)').filter({
     hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/,
   })
   if (await actions.count()) {
