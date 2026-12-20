@@ -33,3 +33,5 @@ export * from './continuidade'
 export * from './armazenamento'
 export * from './vigiliaDaCidade'
 export * from './legadoDaCidade'
+
+export * from './cartas'

@@ -58,6 +58,9 @@ type PropriedadesDeEstruturaDoJogo = {
   aoAlternarPartida: () => void;
   aoSairDoAcesso?: () => Promise<void>;
   aoAbrirDebug: () => Promise<void>;
+  aoAbrirPacoteDeCartas: () => Promise<void>;
+  aoConverterFragmentosEmPacote: () => Promise<void>;
+  aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;
   temaDaInterface: TemaDaInterface;
   aoAlternarTema: () => void;
@@ -139,6 +142,9 @@ export default function EstruturaDoJogo({
   aoAlternarPartida,
   aoSairDoAcesso,
   aoAbrirDebug,
+  aoAbrirPacoteDeCartas,
+  aoConverterFragmentosEmPacote,
+  aoEquiparCarta,
   debugPendente,
   temaDaInterface,
   aoAlternarTema,
@@ -581,6 +587,9 @@ export default function EstruturaDoJogo({
               aoResponderMinigame={aoResponderMinigame}
               aoPararTrabalho={aoPararTrabalho}
               aoPrestigiarProfissao={aoPrestigiarProfissao}
+              aoAbrirPacoteDeCartas={aoAbrirPacoteDeCartas}
+              aoConverterFragmentosEmPacote={aoConverterFragmentosEmPacote}
+              aoEquiparCarta={aoEquiparCarta}
               aoTrilhaReceita={async (idDaReceita) => {
                 if (partida.jornada.meta?.idDaDefinicaoDaReceita !== idDaReceita)
                   await aoEscolherMetaDaJornada(idDaReceita);

@@ -112,6 +112,40 @@ describe("repositório de partidas em IndexedDB", () => {
     expect(await repo.obter(atual.idDaPartida)).toEqual(atual)
   })
 
+  it('salva vários personagens numa transação e rejeita o lote inteiro se um save estiver corrompido', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    if (!repo.salvarVarias) throw new Error('O adaptador precisa oferecer gravação em lote.')
+    const primeiro = criarPartidaLocal({ idDaPartida: 'backup-lote-1', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const segundo = criarPartidaLocal({ idDaPartida: 'backup-lote-2', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'Eiran', classeDoPersonagem, presente })
+    await repo.salvarVarias([primeiro, segundo])
+    expect(await repo.listar()).toHaveLength(2)
+
+    const terceiro = criarPartidaLocal({ idDaPartida: 'backup-lote-3', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'Maer', classeDoPersonagem, presente })
+    const corrompido = { ...segundo, cartas: { ...segundo.cartas, fragmentos: -1 } }
+    await expect(repo.salvarVarias([terceiro, corrompido])).rejects.toThrow('cartas.fragmentos')
+    expect(await repo.obter(terceiro.idDaPartida)).toBeNull()
+  })
+
+  it('migra save v18 para v19, concedendo o primeiro pacote sem alterar o progresso', async () => {
+    const base = criarPartidaLocal({
+      idDaPartida: 'migra-v18-cartas', criadoEm: '2026-12-19T12:00:00.000Z',
+      versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente,
+    })
+    const antigo = { ...base, versaoDoEsquemaDaPartida: 18 as const, profissoes: { ...base.profissoes, mineracao: { nivel: 10, xp: 0, prestigio: 0 } } }
+    const repo = criarRepositorioDePartidasIndexedDb()
+    await repo.salvar(antigo as unknown as PartidaLocal)
+    const migrado = await repo.obter('migra-v18-cartas')
+    expect(migrado?.versaoDoEsquemaDaPartida).toBe(19)
+    expect(migrado?.cartas).toMatchObject({
+      pacotesDisponiveis: 2, fragmentos: 0, idsDasCartasObtidas: [], cartasEquipadasPorProfissao: {}, marcosDePacoteConcedidos: ['mineracao:10'],
+    })
+    expect(migrado?.personagem.ouro).toBe(base.personagem.ouro)
+    expect((await repo.obter('migra-v18-cartas'))?.cartas.pacotesDisponiveis).toBe(2)
+  })
+
   it('migra v12 para o Legado preservando os níveis, ouro e Brasas não gastas', async () => {
     const atual = criarPartidaLocal({
       idDaPartida: 'migra-v12-legado', criadoEm: '2026-11-03T12:00:00.000Z',

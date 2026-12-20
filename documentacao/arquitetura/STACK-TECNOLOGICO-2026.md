@@ -25,6 +25,12 @@ Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface respons
 | IndexedDB | Persistência local das partidas | Mantida; esquema 18 e adaptador existente |
 | CSS Modules + tokens | Estilo encapsulado e sistema visual | Mantidos; novas regras obedecem aos tokens do projeto |
 
+## Auditoria de dependências
+
+Os manifestos do workspace foram revisados por responsabilidade e consumidor: React/React DOM e Radix Select para a interface; Phaser para a sala 2D; Vite, plugin React e plugin PWA para build/instalação; Workbox Window para atualização da PWA; Oxlint, TypeScript e Vitest para análise/compilação/testes; fake-indexeddb para testes do adaptador; Capacitor Android/Core/CLI para empacotamento Android. As dependências internas refletem as fronteiras do monorepo.
+
+Não foi encontrada dependência de produção órfã nesta revisão, portanto nenhuma foi removida apenas para reduzir a lista. Também não foi adicionado um segundo estado global, armazenamento, motor de cena ou cliente de dados. O conjunto de ferramentas permanece pequeno e com consumidores explícitos.
+
 ## Limites de arquitetura
 
 - Phaser é exclusivamente uma camada de renderização. Regras de combate, recompensas, aleatoriedade, estado e saves permanecem em TypeScript/domínio e nos adaptadores existentes.

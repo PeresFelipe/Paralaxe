@@ -15,6 +15,8 @@ import {
   validarEstadoDaVigilia,
   criarLegadoInicial,
   criarEstadoInicialDoGrupo,
+  criarEstadoInicialDeCartas,
+  concederPacotesPorMarcosDeProfissao,
   validarLegado,
   criarEstadoDosEquipamentosIniciais,
   type EstadoDeCombate,
@@ -69,13 +71,13 @@ interface PartidaLocalLegadaV2 extends Omit<PartidaLocalLegadaV1, "versaoDoEsque
 }
 
 interface PartidaLocalLegadaV3
-  extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "combate" | "masmorra" | "jornada"> {
+  extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "cartas" | "combate" | "masmorra" | "jornada"> {
   versaoDoEsquemaDaPartida: 3
   fabricacao: EstadoDeFabricacao
 }
 
 interface PartidaLocalLegadaV4
-  extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "combate" | "masmorra" | "jornada"> {
+  extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "cartas" | "combate" | "masmorra" | "jornada"> {
   versaoDoEsquemaDaPartida: 4
   combate: Omit<EstadoDeCombate, "preferencias"> & {
     preferencias: Omit<EstadoDeCombate["preferencias"], "espacosDeConsumiveis">
@@ -83,23 +85,23 @@ interface PartidaLocalLegadaV4
 }
 
 interface PartidaLocalLegadaV5
-  extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "combate" | "masmorra" | "jornada"> {
+  extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "cartas" | "combate" | "masmorra" | "jornada"> {
   versaoDoEsquemaDaPartida: 5
   combate: PartidaLocalLegadaV4["combate"]
   masmorra: Omit<PartidaLocal["masmorra"], "contratoAceito">
 }
 
-interface PartidaLocalLegadaV6 extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "personagem" | "jornada"> {
+interface PartidaLocalLegadaV6 extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "cartas" | "personagem" | "jornada"> {
   versaoDoEsquemaDaPartida: 6
   personagem: Omit<PartidaLocal["personagem"], "banco">
 }
 
-interface PartidaLocalLegadaV7 extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "personagem" | "jornada"> {
+interface PartidaLocalLegadaV7 extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "cartas" | "personagem" | "jornada"> {
   versaoDoEsquemaDaPartida: 7
   personagem: Omit<PartidaLocal["personagem"], "prestigio">
 }
 
-interface PartidaLocalLegadaV8 extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "personagem" | "jornada"> {
+interface PartidaLocalLegadaV8 extends Omit<PartidaLocal, "versaoDoEsquemaDaPartida" | "cartas" | "personagem" | "jornada"> {
   versaoDoEsquemaDaPartida: 8
   personagem: Omit<PartidaLocal["personagem"], "prestigio">
 }
@@ -254,7 +256,7 @@ function migrarLegadoPersonagem(personagem: EstadoLegadoDoPersonagem): PartidaLo
  * Primeiro traduz o vocabulário, depois escolhe a migração pela versão do esquema.
  * Versões reconhecidas recebem somente os estados que lhes faltavam; versões desconhecidas são rejeitadas.
  */
-function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'vigilia' | 'legado' | 'grupo'> & Partial<Pick<PartidaLocal, 'grupo'>> {
+function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'vigilia' | 'legado' | 'grupo' | 'cartas'> & Partial<Pick<PartidaLocal, 'grupo' | 'cartas'>> {
   const brutoPartida = lerFormatoLegado(dadosArmazenados)
   if (!brutoPartida || typeof brutoPartida !== 'object') {
     throw new Error("Partida local inválido.")
@@ -266,6 +268,17 @@ function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'v
     validarEstadoDaVigilia((brutoPartida as Partial<PartidaLocal>).vigilia)
     validarLegado((brutoPartida as Partial<PartidaLocal>).legado)
     return brutoPartida as PartidaLocal
+  }
+
+  if (candidato.versaoDoEsquemaDaPartida === 18) {
+    const anterior = brutoPartida as PartidaLocal
+    validarEstadoDaVigilia(anterior.vigilia)
+    validarLegado(anterior.legado)
+    return {
+      ...anterior,
+      versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
+      cartas: criarEstadoInicialDeCartas(),
+    }
   }
 
   if (candidato.versaoDoEsquemaDaPartida === 17) {
@@ -323,7 +336,7 @@ function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'v
   }
 
   if (candidato.versaoDoEsquemaDaPartida === 10) {
-    const legado = brutoPartida as Omit<PartidaLocal, "codice" | "desafios" | "versaoDoEsquemaDaPartida">
+    const legado = brutoPartida as Omit<PartidaLocal, "codice" | "desafios" | "versaoDoEsquemaDaPartida" | "cartas">
     return {
       ...legado,
       versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA,
@@ -334,7 +347,7 @@ function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'v
 
   // A jornada começa vazia: possuir um item numa partida antiga não comprova que o jogador o fabricou.
   if (candidato.versaoDoEsquemaDaPartida === 9) {
-    const legado = brutoPartida as Omit<PartidaLocal, "jornada" | "versaoDoEsquemaDaPartida">
+    const legado = brutoPartida as Omit<PartidaLocal, "jornada" | "versaoDoEsquemaDaPartida" | "cartas">
     return { ...legado, versaoDoEsquemaDaPartida: VERSAO_DO_ESQUEMA_DA_PARTIDA, jornada: criarJornadaInicial(), codice: { idsDescobertos: [`classe.${legado.personagem.idDaClasse}`] }, desafios: { idsConcluidos: [] } }
   }
 
@@ -457,12 +470,27 @@ function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'v
   throw new Error(`Esquema de partida não suportado: ${String(candidato.versaoDoEsquemaDaPartida)}.`)
 }
 
+/** Concede retroativamente os pacotes dos marcos já alcançados em saves anteriores à coleção. */
+function concederPacotesDosMarcosAnteriores(partida: PartidaLocal, versaoArmazenada: number): PartidaLocal {
+  if (versaoArmazenada >= VERSAO_DO_ESQUEMA_DA_PARTIDA) return partida
+  const profissoesAntes = Object.fromEntries(
+    Object.entries(partida.profissoes).map(([id, progresso]) => [id, { ...progresso, nivel: 1 }]),
+  ) as PartidaLocal['profissoes']
+  const referencia = { ...partida, profissoes: profissoesAntes }
+  return concederPacotesPorMarcosDeProfissao(referencia, partida)
+}
+
 /** Migra o legado sem reembolsar investimentos, e preserva a Vigília somente como histórico. */
 function normalizarPartida(dadosArmazenados: unknown): PartidaLocal {
+  const dadosTraduzidos = lerFormatoLegado(dadosArmazenados) as Partial<PartidaLocal> | null
+  const versaoArmazenada = dadosTraduzidos?.versaoDoEsquemaDaPartida ?? 0
   const anterior = migrarPartidaAnterior(dadosArmazenados)
   // Todos os legados anteriores ao v14 recebem o segundo espaço vazio sem perder a atividade principal.
   const migrada = {
     ...anterior,
+    cartas: versaoArmazenada === VERSAO_DO_ESQUEMA_DA_PARTIDA
+      ? (anterior as PartidaLocal).cartas
+      : (anterior as Partial<PartidaLocal>).cartas ?? criarEstadoInicialDeCartas(),
     grupo: anterior.grupo ?? criarEstadoInicialDoGrupo(),
     masmorra: { ...anterior.masmorra,
       incursaoAutomaticaAtiva: anterior.masmorra.incursaoAutomaticaAtiva ?? null,
@@ -476,14 +504,14 @@ function normalizarPartida(dadosArmazenados: unknown): PartidaLocal {
     validarLegado(migrada.legado)
     if (!('vigilia' in migrada)) throw new Error('Save v16 sem histórico da Vigília.')
     validarEstadoDaVigilia(migrada.vigilia)
-    return { ...migrada, vigilia: migrada.vigilia, legado: migrada.legado }
+    return concederPacotesDosMarcosAnteriores({ ...migrada, vigilia: migrada.vigilia, legado: migrada.legado }, versaoArmazenada)
   }
   if ('vigilia' in migrada) {
     validarEstadoDaVigilia(migrada.vigilia)
-    return { ...migrada, vigilia: migrada.vigilia, legado: criarLegadoInicial(migrada.vigilia) }
+    return concederPacotesDosMarcosAnteriores({ ...migrada, vigilia: migrada.vigilia, legado: criarLegadoInicial(migrada.vigilia) }, versaoArmazenada)
   }
   const vigilia = criarEstadoInicialDaVigilia()
-  return { ...migrada, vigilia, legado: criarLegadoInicial(vigilia) }
+  return concederPacotesDosMarcosAnteriores({ ...migrada, vigilia, legado: criarLegadoInicial(vigilia) }, versaoArmazenada)
 }
 
 /** Valida o agregado já migrado antes de entregá-lo à aplicação. */
@@ -580,5 +608,33 @@ export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLoca
         bancoDeDados.close()
       }
     },
+
+    // Importações de backup são gravadas numa única transação; falha de um registro aborta o lote inteiro.
+    async salvarVarias(partidas) {
+      if (partidas.length === 0) return
+      const ids = new Set<string>()
+      for (const partida of partidas) {
+        if (partida.versaoDoEsquemaDaPartida !== VERSAO_DO_ESQUEMA_DA_PARTIDA) {
+          throw new Error('O backup contém um esquema de partida incompatível.')
+        }
+        if (ids.has(partida.idDaPartida)) throw new Error('O backup contém IDs de partida repetidos.')
+        ids.add(partida.idDaPartida)
+        validarIntegridadeDaPartida(partida)
+        validarEstadoDaVigilia(partida.vigilia)
+        validarLegado(partida.legado)
+      }
+      const bancoDeDados = await abrirBancoDeDados()
+      try {
+        const transacao = bancoDeDados.transaction(ARMAZENAMENTO_DE_PARTIDAS, 'readwrite')
+        const concluida = transacaoParaPromessa(transacao)
+        const requisicoes = partidas.map(partida =>
+          requisicaoParaPromessa(transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).put(gravarFormatoLegado(partida))),
+        )
+        await Promise.all([...requisicoes, concluida])
+      } finally {
+        bancoDeDados.close()
+      }
+    },
+
   }
 }
