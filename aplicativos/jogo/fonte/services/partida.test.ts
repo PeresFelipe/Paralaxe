@@ -129,10 +129,10 @@ describe('serviço de partida', () => {
     const configurado = configurarPrioridadeDaFabricacao(terceira, a, 'secundaria', inicio)
     const resultado = processarTrabalhoAtual(configurado, '2026-01-01T00:01:00.000Z')
     const qtd = (id: string) => resultado.partida.personagem.inventario.find(x => x.idDaDefinicao === id)?.quantidade ?? 0
-    expect(qtd('material.tratada-cloch')).toBe(7)
+    expect(qtd('material.tratada-cloch')).toBe(8)
     expect(qtd('material.lingote-stan')).toBe(3)
     expect(qtd('material.lingote-copar')).toBe(1)
-    expect(qtd('material.cloch')).toBe(19)
+    expect(qtd('material.cloch')).toBe(16)
     expect(qtd('material.stan')).toBe(31)
     expect(qtd('material.copar')).toBe(37)
     expect(resultado.textoExibido).toContain('Terciária: Lingote de Copar ×1')

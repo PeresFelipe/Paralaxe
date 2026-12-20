@@ -5,6 +5,7 @@ import { criarAcoesDoBanco } from "@/services/acoesDoBanco";
 import { criarAcoesDoPersonagem } from '@/services/acoesDoPersonagem';
 import {
   atualizarCodiceEDesafios,
+  CARTAS_DA_PROFISSAO,
   CLASSES_DE_PERSONAGEM,
   obterAvisoDeFabricacaoDaJornada,
   obterResumoDeRetornoDaJornada,
@@ -13,6 +14,10 @@ import {
 } from "@paralaxe/conteudo";
 import {
   criarPartidaLocal,
+  abrirPacoteDeCartas,
+  converterFragmentosEmPacote,
+  equiparCartaDaProfissao,
+  concederPacotesPorMarcosDeProfissao,
   pausarTrabalhoAtualDuranteRisco,
   type IdDaClasseDoPersonagem,
   type IdDoPresente,
@@ -100,7 +105,10 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     textoExibido?: string | (() => string | undefined),
   ): Promise<PartidaLocal> {
     return filaDeAlteracoes.aplicar(
-      atual => atualizarCodiceEDesafios(atualizar(atual)),
+      atual => {
+        const proxima = atualizarCodiceEDesafios(atualizar(atual))
+        return concederPacotesPorMarcosDeProfissao(atual, proxima)
+      },
       (antes, proxima) => {
         const marco = obterAvisoDeFabricacaoDaJornada(antes, proxima);
         const informacao = typeof textoExibido === "function" ? textoExibido() : textoExibido;
@@ -352,6 +360,35 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     }
   }
 
+  /** Abre um pacote no save, registrando cartas e duplicatas na mesma gravação atômica. */
+  async function tratarAbrirPacoteDeCartas() {
+    const semente = new Uint32Array(1)
+    if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(semente)
+    else semente[0] = Date.now() >>> 0
+    let reveladas: string[] = []
+    let novas: string[] = []
+    let fragmentos = 0
+    await persistirPartidaAtiva(atual => {
+      const resultado = abrirPacoteDeCartas(atual, CARTAS_DA_PROFISSAO, semente[0] ?? 0, new Date().toISOString())
+      reveladas = resultado.cartasReveladas.map(carta => carta.nome)
+      novas = resultado.cartasNovas.map(carta => carta.nome)
+      fragmentos = resultado.fragmentosRecebidos
+      return resultado.partida
+    }, () => {
+      const repetidas = fragmentos ? ` ${fragmentos} duplicata(s) convertida(s) em fragmentos.` : ''
+      return `Pacote aberto: ${novas.length ? novas.join(', ') : 'nenhuma carta nova'}.${repetidas} Reveladas: ${reveladas.join(', ')}.`
+    })
+  }
+
+  async function tratarConverterFragmentosEmPacote() {
+    await persistirPartidaAtiva(atual => converterFragmentosEmPacote(atual, new Date().toISOString()), 'Três fragmentos foram convertidos em um pacote.')
+  }
+
+  async function tratarEquiparCarta(profissao: import('@paralaxe/dominio').IdDaProfissao, idDaCarta: string | null) {
+    await persistirPartidaAtiva(atual => equiparCartaDaProfissao(atual, profissao, idDaCarta, CARTAS_DA_PROFISSAO, new Date().toISOString()),
+      idDaCarta ? 'Carta equipada na profissão.' : 'Carta removida da profissão.')
+  }
+
   const portasDasAcoes = {
     persistir: persistirPartidaAtiva,
     agora: () => new Date().toISOString(),
@@ -433,6 +470,9 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     ehSalvando,
     ehPreparandoDebug,
     tratarAbrirDebug,
+    tratarAbrirPacoteDeCartas,
+    tratarConverterFragmentosEmPacote,
+    tratarEquiparCarta,
     riscoAtivo,
     definirRiscoAtivo,
     tratarCriarPartida,

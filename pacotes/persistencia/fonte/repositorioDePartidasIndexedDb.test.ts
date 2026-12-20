@@ -112,6 +112,40 @@ describe("repositório de partidas em IndexedDB", () => {
     expect(await repo.obter(atual.idDaPartida)).toEqual(atual)
   })
 
+  it('salva vários personagens numa transação e rejeita o lote inteiro se um save estiver corrompido', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    if (!repo.salvarVarias) throw new Error('O adaptador precisa oferecer gravação em lote.')
+    const primeiro = criarPartidaLocal({ idDaPartida: 'backup-lote-1', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const segundo = criarPartidaLocal({ idDaPartida: 'backup-lote-2', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'Eiran', classeDoPersonagem, presente })
+    await repo.salvarVarias([primeiro, segundo])
+    expect(await repo.listar()).toHaveLength(2)
+
+    const terceiro = criarPartidaLocal({ idDaPartida: 'backup-lote-3', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'Maer', classeDoPersonagem, presente })
+    const corrompido = { ...segundo, cartas: { ...segundo.cartas, fragmentos: -1 } }
+    await expect(repo.salvarVarias([terceiro, corrompido])).rejects.toThrow('cartas.fragmentos')
+    expect(await repo.obter(terceiro.idDaPartida)).toBeNull()
+  })
+
+  it('migra save v18 para v19, concedendo o primeiro pacote sem alterar o progresso', async () => {
+    const base = criarPartidaLocal({
+      idDaPartida: 'migra-v18-cartas', criadoEm: '2026-12-19T12:00:00.000Z',
+      versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente,
+    })
+    const antigo = { ...base, versaoDoEsquemaDaPartida: 18 as const, profissoes: { ...base.profissoes, mineracao: { nivel: 10, xp: 0, prestigio: 0 } } }
+    const repo = criarRepositorioDePartidasIndexedDb()
+    await repo.salvar(antigo as unknown as PartidaLocal)
+    const migrado = await repo.obter('migra-v18-cartas')
+    expect(migrado?.versaoDoEsquemaDaPartida).toBe(19)
+    expect(migrado?.cartas).toMatchObject({
+      pacotesDisponiveis: 2, fragmentos: 0, idsDasCartasObtidas: [], cartasEquipadasPorProfissao: {}, marcosDePacoteConcedidos: ['mineracao:10'],
+    })
+    expect(migrado?.personagem.ouro).toBe(base.personagem.ouro)
+    expect((await repo.obter('migra-v18-cartas'))?.cartas.pacotesDisponiveis).toBe(2)
+  })
+
   it('migra v12 para o Legado preservando os níveis, ouro e Brasas não gastas', async () => {
     const atual = criarPartidaLocal({
       idDaPartida: 'migra-v12-legado', criadoEm: '2026-11-03T12:00:00.000Z',
@@ -127,7 +161,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repositorio = criarRepositorioDePartidasIndexedDb()
     await repositorio.salvar(anterior as unknown as PartidaLocal)
     const migrado = await repositorio.obter('migra-v12-legado')
-    expect(migrado?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(migrado?.versaoDoEsquemaDaPartida).toBe(19)
     expect(migrado?.legado.distritos.ferreiro).toBe(2)
     expect(migrado?.legado.distritos.taverna).toBe(1)
     expect(migrado?.legado.creditosDeTransicao).toBe(9)
@@ -153,7 +187,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repo = criarRepositorioDePartidasIndexedDb()
     await repo.salvar(antigo as unknown as PartidaLocal)
     const atual = await repo.obter('migra-v15-terceiro-relogio')
-    expect(atual?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(atual?.versaoDoEsquemaDaPartida).toBe(19)
     expect(atual?.ocioso.atividadeAtiva).toEqual(primeira)
     expect(atual?.ocioso.atividadeSecundaria).toEqual(segunda)
     expect(atual?.ocioso.atividadeTerciaria).toBeNull()
@@ -188,7 +222,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repo = criarRepositorioDePartidasIndexedDb()
     await repo.salvar(antigo as unknown as PartidaLocal)
     const migrada = await repo.obter('migra-v14-producao-paralela')
-    expect(migrada?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(migrada?.versaoDoEsquemaDaPartida).toBe(19)
     expect(migrada?.fabricacao.receitaAtiva).toEqual(receitaAtiva)
     expect(migrada?.fabricacao.receitaSecundaria).toBeNull()
     expect(migrada?.personagem.ouro).toBe(121)
@@ -221,7 +255,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repositorio = criarRepositorioDePartidasIndexedDb()
     await repositorio.salvar(antigo as unknown as PartidaLocal)
     const migrado = await repositorio.obter('migra-v13-segundo-relogio')
-    expect(migrado?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(migrado?.versaoDoEsquemaDaPartida).toBe(19)
     expect(migrado?.ocioso.atividadeAtiva).toEqual(atividade)
     expect(migrado?.ocioso.atividadeSecundaria).toBeNull()
     expect(migrado?.profissoes.mineracao).toEqual({ nivel: 39, xp: 37, prestigio: 1 })
@@ -242,7 +276,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repositorio = criarRepositorioDePartidasIndexedDb()
     await repositorio.salvar(legado as unknown as PartidaLocal)
     const restaurado = await repositorio.obter('migra-v11')
-    expect(restaurado?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(restaurado?.versaoDoEsquemaDaPartida).toBe(19)
     expect(restaurado?.vigilia.sessoesConcluidas).toBe(0)
     expect(restaurado?.vigilia.saldoBrasas).toBe(0)
     expect(restaurado?.vigilia.sessaoAtiva).toBeNull()
@@ -291,7 +325,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repositorioAposRecarregar = criarRepositorioDePartidasIndexedDb()
     const carregado = await repositorioAposRecarregar.obter(partida.idDaPartida)
 
-    expect(carregado?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(carregado?.versaoDoEsquemaDaPartida).toBe(19)
     expect(carregado?.personagem.prestigio).toEqual({ nivel: 0, pontos: 0, idsDosNosDesbloqueados: [] })
     expect(carregado?.personagem.banco).toEqual({ inventario: [], itensDeEquipamento: [] })
     expect(carregado?.masmorra.contratoAceito).toBe(true)
@@ -330,7 +364,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const anelId = carregado?.personagem.equipamento.anel1
     const anel = carregado?.personagem.itensDeEquipamento.find((item) => item.idDaInstancia === anelId)
 
-    expect(carregado?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(carregado?.versaoDoEsquemaDaPartida).toBe(19)
     expect(carregado?.personagem.prestigio).toEqual({ nivel: 0, pontos: 0, idsDosNosDesbloqueados: [] })
     expect(anel?.idDaDefinicao).toBe("item.equipamento.viajante-anel")
     expect(carregado?.personagem.inventario.some((pilha) => pilha.idDaDefinicao === "item.equipamento.viajante-anel")).toBe(false)
@@ -357,7 +391,7 @@ describe("repositório de partidas em IndexedDB", () => {
     await repositorio.salvar(legado as unknown as PartidaLocal)
     const carregado = await repositorio.obter("legado-prestigio")
 
-    expect(carregado?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(carregado?.versaoDoEsquemaDaPartida).toBe(19)
     expect(carregado?.personagem.prestigio).toEqual({ nivel: 0, pontos: 0, idsDosNosDesbloqueados: [] })
   })
 
@@ -367,7 +401,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repositorio = criarRepositorioDePartidasIndexedDb()
     await repositorio.salvar({ ...legado, versaoDoEsquemaDaPartida: 10 } as unknown as PartidaLocal)
     const migrado = await repositorio.obter(original.idDaPartida)
-    expect(migrado?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(migrado?.versaoDoEsquemaDaPartida).toBe(19)
     expect(migrado?.jornada).toEqual(original.jornada)
     expect(migrado?.codice).toEqual({ idsDescobertos: ['classe.errante'] })
     expect(migrado?.desafios).toEqual({ idsConcluidos: [] })
@@ -380,7 +414,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repositorio = criarRepositorioDePartidasIndexedDb()
     await repositorio.salvar({ ...legado, versaoDoEsquemaDaPartida: 9 } as unknown as PartidaLocal)
     const migrado = await repositorio.obter(original.idDaPartida)
-    expect(migrado?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(migrado?.versaoDoEsquemaDaPartida).toBe(19)
     expect(migrado?.personagem).toEqual(original.personagem)
     expect(migrado?.jornada).toEqual({ meta: null, idsDasReceitasFabricadas: [] })
     if (!migrado) throw new Error("Partida ausente")
@@ -400,7 +434,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repo = criarRepositorioDePartidasIndexedDb()
     await repo.salvar(antiga as unknown as PartidaLocal)
     const migrada = await repo.obter('incursao-reabertura')
-    expect(migrada?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(migrada?.versaoDoEsquemaDaPartida).toBe(19)
     expect(migrada?.masmorra.incursaoAutomaticaAtiva).toBeNull()
     expect(migrada?.masmorra.dunLiathFacilConquistado).toBe(true)
     expect(migrada?.personagem.atributos).toEqual(base.personagem.atributos)
@@ -430,7 +464,7 @@ describe("repositório de partidas em IndexedDB", () => {
     const repo = criarRepositorioDePartidasIndexedDb()
     await repo.salvar(v17 as unknown as PartidaLocal)
     const atual = await repo.obter('grupo-migracao-v17')
-    expect(atual?.versaoDoEsquemaDaPartida).toBe(18)
+    expect(atual?.versaoDoEsquemaDaPartida).toBe(19)
     expect(atual?.grupo.idsDosParceirosAtivos).toEqual([])
     expect(atual?.grupo.marcoDeMira).toBe('desconhecida')
     expect(atual?.personagem.ouro).toBe(127)

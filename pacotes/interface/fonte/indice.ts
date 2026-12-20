@@ -8,5 +8,6 @@ export interface RepositorioDePartidasLocais {
   listar(): Promise<PartidaLocal[]>
   obter(idDaPartida: string): Promise<PartidaLocal | null>
   salvar(partida: PartidaLocal): Promise<void>
+  salvarVarias?(partidas: readonly PartidaLocal[]): Promise<void>
 }
 export type { CredenciaisDeEntrada, CadastroDeConta, ContaAutenticada, ProvedorDeAutenticacao } from './autenticacao'

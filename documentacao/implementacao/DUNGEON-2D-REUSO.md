@@ -41,3 +41,36 @@ O novo palco gera texturas com o código upstream e o motor Phaser. Phaser e Eve
 A revisão adapta `indexCells`, `selectAction` e o ramo de execução de `selectCell` do [store do Hexa Battle](https://github.com/itajaja/hb/blob/fe97718def25736a4000e93efca6894530ba0c86/src/ui/stageView/store.ts) (MIT). O original está em `documentacao/terceiros/hexa-battle`. A adaptação em `fonte/terceiros/hexaBattle/selecaoDeAlvos.ts` substitui coordenadas por IDs de opções e indexa apenas alvos disponíveis.
 
 Rotas, destino do Protetor e portão do chefe exibem opções e consequências antes da confirmação. A seleção é transitória. A confirmação chama os comandos de domínio e a fila de persistência existentes. Opções bloqueadas pelo requisito de item continuam visíveis com a razão do bloqueio.
+
+
+## Atualização do motor — Phaser 4.3.0
+
+Em 19/12/2026, o palco foi atualizado de Phaser 3.90.0 para Phaser 4.3.0. O motor é carregado sob demanda pelo React e permanece restrito à apresentação 2D da sala: decisões, mapas canônicos, encontros, recompensas, aleatoriedade e persistência continuam sob responsabilidade do domínio e dos serviços do Paralaxe.
+
+- `AUTO` permite usar WebGL quando disponível e preservar Canvas como fallback do próprio Phaser.
+- `Scale.FIT` e `CENTER_BOTH` ajustam o canvas ao espaço disponível sem alterar a resolução lógica da sala. `autoRound` e `pixelArt` preservam a intenção de pixel art.
+- O elemento hospedeiro mantém suas dimensões enquanto o canvas está carregando. Isso permite que o Scale Manager meça o container corretamente antes de exibir a cena.
+- O palco continua sem input e sem áudio; os comandos continuam nos controles acessíveis do React. O efeito do React destrói a instância Phaser no cleanup, evitando canvases órfãos ao trocar de sala.
+- Nenhum formato de save, versão de esquema, regra de combate ou catálogo de conteúdo foi alterado.
+
+### Resiliência do Playwright e build Android
+
+O teste de navegação da masmorra seleciona ações pelo texto visível e localiza a região de escolha pelo nome acessível (`Próxima rota`, `Escolha a próxima rota` ou `Portão do Bastião`), sem acoplar o roteiro aos nomes internos dos CSS Modules. As opções são identificadas pelo estado semântico `aria-pressed`; o teste confirma que a seleção foi aplicada e que o botão de confirmação habilitou antes de avançar. A checagem de progresso consulta as opções habilitadas dessas regiões sem depender de classes de estilo. Após confirmar, o Playwright aguarda o título da sala seguinte mudar para não confundir o bloqueio transitório durante a persistência com um travamento. Em viewports touch, a seleção, a limpeza e a confirmação usam `tap`, reproduzindo a interação por toque em vez de depender apenas de clique sintético desktop. Para ações de sala, o seletor ignora controles desabilitados (como `Resolver sala` enquanto uma escolha ainda aguarda confirmação). Quando não encontra ação, seleção ou rota, anexa ao erro a lista dos botões disponíveis para distinguir falha funcional de incompatibilidade do seletor.
+
+O build Android ativa cache Gradle e repete até três vezes a compilação quando repositórios Maven retornam falhas transitórias HTTP 429. Falhas persistentes continuam bloqueando o workflow.
+
+### Limite do playthrough automatizado
+
+Os mapas de Dún Liath possuem no máximo 20 salas por expedição. O Playwright reserva até duas etapas por sala (resolução e seleção de rota), mais quatro etapas de margem para decisões e retomadas, limitando a jornada a 44 etapas sem reduzir o número de salas que podem ser percorridas.
+
+### Continuidade do trabalho durante o risco
+
+Ao entrar em Dún Liath, os relógios de coleta e fabricação são congelados e o trabalho permanece salvo para retomada após o retorno. Esse estado não representa produção paralela durante a expedição. Por isso, a simulação de combate permite o trabalho preservado somente quando há uma expedição ativa; fora da masmorra, a restrição de interromper o trabalho antes de um combate normal permanece. O teste de domínio cobre os dois lados dessa regra.
+
+### Validação desta migração
+
+O teste unitário `criarOpcoesDoPalco.test.ts` verifica a escolha do renderer, o ajuste FIT, a centralização, a resolução lógica derivada da sala, o arredondamento de pixels e a ausência de input/áudio no motor. O CI da branch executa também análise estática, TypeScript, suíte de domínio/conteúdo/persistência/aplicação e build web.
+
+Para a homologação visual final, usar Chromium e o WebView Android em larguras estreitas e largas, alternar entre salas, resolver baú/encontro, navegar para outra tela e voltar. A aprovação dos testes automatizados não substitui a conferência visual em dispositivo físico.
+
+Referências: [Phaser 4.3.0 — changelog oficial](https://www.phaser.io/download/release/v4.3.0/changelog), [Scale Manager — guia oficial](https://www.phaser.io/oss/docs/phaser/concepts/scale-manager).

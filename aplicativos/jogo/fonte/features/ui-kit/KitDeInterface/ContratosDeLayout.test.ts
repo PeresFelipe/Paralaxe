@@ -17,6 +17,9 @@ function renderizarEstrutura(riscoAtivo = false) {
   const props: ComponentProps<typeof EstruturaDoJogo> = {
     partida,
     aoAbrirDebug: async () => {},
+    aoAbrirPacoteDeCartas: semEfeito,
+    aoConverterFragmentosEmPacote: semEfeito,
+    aoEquiparCarta: semEfeito,
     debugPendente: false, mensagem: null, tipoDaMensagem: 'informacao', ultimoResultadoDoTrabalho: null, riscoAtivo,
     aoDispensarMensagem: semEfeito, aoAlterarEstadoDeRisco: semEfeito, aoAlternarPartida: semEfeito,
     temaDaInterface: 'escuro', aoAlternarTema: semEfeito, prepararRisco: async () => partida,

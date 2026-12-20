@@ -7,20 +7,29 @@ on:
   pull_request:
     branches: [main, develop]
 
+permissions:
+  contents: read
+
 jobs:
   validar:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Obter código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Configurar Node
-        uses: actions/setup-node@v4
+      - name: Preparar Node.js 24 e pnpm do manifesto
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          node-version: '22'
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
 
       - name: Verificar idioma das alterações e mensagens de commit
         if: github.event_name == 'pull_request'
@@ -32,12 +41,6 @@ jobs:
       - name: Testar o verificador de idioma
         run: node --test ferramentas/verificarIdioma.test.mjs
 
-      - name: Ativar Corepack
-        run: corepack enable
-
-      - name: Instalar dependências
-        run: pnpm install --no-frozen-lockfile
-
       - name: Verificar cadência dos GIFs originais e derivados
         run: node --test ferramentas/prepararAnimacoesDeOficios.test.mjs
 
@@ -45,17 +48,13 @@ jobs:
         run: pnpm analisar
 
       - name: Verificar tipos
-        if: ${{ always() && !cancelled() }}
         run: pnpm verificar:tipos
 
       - name: Executar testes automatizados
-        if: ${{ always() && !cancelled() }}
         run: pnpm testar
 
       - name: Verificar créditos e licenças
-        if: ${{ always() && !cancelled() }}
         run: pnpm verificar:creditos
 
       - name: Compilar versão de produção
-        if: ${{ always() && !cancelled() }}
         run: pnpm compilar

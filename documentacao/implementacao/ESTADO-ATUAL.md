@@ -1,5 +1,17 @@
 # Estado atual da implementação
 
+## Atualização técnica — 20/12/2026
+
+A linha de evolução atualiza a renderização de Dún Liath para Phaser 4.3.0, acrescenta cartas complementares às sete profissões e backup JSON validado para saves locais. O esquema atual da partida é 19, com migração a partir do esquema 18 e concessão retroativa dos marcos de profissão.
+
+A CI foi modernizada para Node.js 24 e pnpm 12.3.4 por meio do `pnpm/setup` oficial, com versões de ações atualizadas e instalação congelada pelo lockfile. O pipeline inclui validação estática, tipos, testes, build, capturas responsivas, playthrough de Dún Liath e APK Android. O resultado dos workflows do commit de atualização deve ser consultado no próprio PR; esta documentação não considera uma execução pendente como aprovada.
+
+Os testes atuais também verificam a precisão fracionária dos bônus de tempo e o combate com trabalhos pausados dentro da expedição. O playthrough registra melhor os controles visíveis em telas sem avanço; o build Gradle possui cache e repetição limitada para respostas HTTP 429.
+
+
+A auditoria das branches e a consolidação da evolução técnica estão registradas em [CONSOLIDACAO-BRANCHES-2026-12-20.md](CONSOLIDACAO-BRANCHES-2026-12-20.md). O PR #8 foi redirecionado para `develop`; a integração aguarda a nova CI antes de ser considerada concluída.
+
+
 ## Projeto
 
 **Paralaxe** — título provisório.

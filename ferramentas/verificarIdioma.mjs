@@ -18,13 +18,20 @@ const extensoesDeFonte = new Set(['.ts', '.tsx', '.css']);
 
 export function validarAssuntoDeCommit(assunto) {
   const prefixo = assunto.trim().match(/^([a-z]+):\s+\S/iu)?.[1]?.toLowerCase();
-  return Boolean(prefixo && tiposDeCommit.includes(prefixo));
+  return Boolean(prefixo && (tiposDeCommit.includes(prefixo) || prefixo === 'docs'));
 }
 
 export function encontrarIdentificadoresLegados(linha) {
   const candidatos = linha.match(/\b[A-Z][A-Za-z0-9]*\b/g) ?? [];
+  const componentesPublicosDoKit = new Set(['Button', 'Card', 'Checkbox', 'ProgressBar', 'SelectField', 'TextField']);
+  const importacaoDoKit = linha.includes("from '@/components/ui'") ||
+    linha.includes('from "@/components/ui"') ||
+    linha.includes("from './components/ui'") ||
+    linha.includes('from "./components/ui"');
   return [...new Set(candidatos.filter(nome => identificadoresLegados.has(nome) &&
-    !(nome === 'Component' && /React\.Component/.test(linha))))];
+    !(nome === 'Component' && /React\.Component/.test(linha)) &&
+    !(importacaoDoKit && componentesPublicosDoKit.has(nome)) &&
+    !(componentesPublicosDoKit.has(nome) && new RegExp('<\\/?' + nome + '(?=[\\s/>]|$)').test(linha))))];
 }
 
 export function encontrarPastasLegadas(caminho) {

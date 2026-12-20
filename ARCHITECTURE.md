@@ -5,7 +5,7 @@ Este documento define as regras permanentes para a interface do jogo. Toda nova 
 ## Princípios
 
 - Telas montam componentes e conectam eventos; não definem estilos de controles nem implementam regras do jogo.
-- Todo botão de interface usa `Button` de `aplicativos/jogo/fonte/components/ui`. É proibido usar `<button>` diretamente em telas ou adicionar estilos de botão nelas.
+- Todo botão de interface usa `Button` de `aplicativos/jogo/fonte/components/ui`. É proibido usar `<button>` diretamente em telas ou adicionar estilos de botão nelas. Os nomes públicos existentes do kit (`Button`, `Card`, `Checkbox`, `ProgressBar`, `SelectField` e `TextField`) são permitidos somente como tags JSX; variáveis, tipos e novos identificadores continuam em português.
 - Cores, tipografia, espaçamentos, raios, sombras e transições vêm de `aplicativos/jogo/fonte/styles/tokens.css`. Não adicionar valores visuais hardcoded em telas ou componentes.
 - Componentes de `components/ui` são genéricos e não conhecem regras, estados ou vocabulário do jogo.
 - Estado, regras, operações e loop do jogo ficam em hooks, serviços e pacotes de domínio; componentes visuais só exibem dados e encaminham eventos tipados.
@@ -13,6 +13,20 @@ Este documento define as regras permanentes para a interface do jogo. Toda nova 
 - Cada componente reutilizável tem sua própria pasta com `Nome.tsx`, `Nome.module.css` e `index.ts`. Os componentes de UI também são exportados por `components/ui/index.ts`.
 - Não alterar lógica ou comportamento do jogo durante uma migração visual.
 - Breakpoints de `@media` e `@container` permanecem literais: o CSS não permite resolver custom properties nessas condições. As medidas usadas dentro das regras continuam vindo dos tokens.
+
+## Backup e persistência local
+
+- O backup é um envelope JSON versionado; a aplicação valida o lote inteiro antes de gravar.
+- IDs locais existentes são preservados sem sobrescrita. A restauração do IndexedDB usa uma transação única, e o esquema/limites estão documentados em `documentacao/implementacao/BACKUP-PARTIDAS-LOCAIS.md`.
+- O backup é local, não sincroniza nem transmite saves para servidor.
+
+## Renderização das cenas 2D
+
+- React é responsável pelo shell, navegação, acessibilidade, HUD e comandos.
+- Phaser 4.3.0 é uma dependência de apresentação: a cena da masmorra é carregada sob demanda e usa WebGL preferencial com fallback Canvas, escala FIT e pixels arredondados.
+- O motor não define regras, estado canônico, aleatoriedade, recompensas, progresso ou persistência. Esses contratos permanecem no domínio e nos serviços TypeScript, fora do canvas.
+- A troca de tela/sala deve destruir a instância Phaser no cleanup do efeito React. Não manter canvases globais ou criar uma segunda cópia do estado do jogo.
+- A configuração do palco e seu comportamento responsivo têm testes unitários específicos em `configurarPalcoDaMasmorra.test.ts` na raiz de `fonte/`.
 
 ## Estrutura de referência
 

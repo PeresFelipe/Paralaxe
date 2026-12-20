@@ -247,12 +247,18 @@ async function resolveRoom(page, run, viewport) {
     return
   }
 
-  const actions = page.getByRole('button', { name: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ })
+  // Botões do kit mantêm o texto visível, mas algumas variantes expõem um nome
+  // acessível composto por textos auxiliares; selecione a ação pelo conteúdo visível.
+  const actions = page.locator('button:visible:not(:disabled)').filter({
+    hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/,
+  })
   if (await actions.count()) {
-    const actionName = await label(actions.first())
+    const actionName = (await label(actions.first())).split(/\n/)[0]?.trim() ?? ''
     await actions.first().click()
     if (actionName === 'Entrar em combate') {
-      await page.getByRole('heading', { name: /^(Vitória|Derrota|Combate encerrado)$/ }).waitFor({ state: 'visible', timeout: 15000 })
+      // Combates são reproduzidos em tempo real; registre o estado ativo e espere a simulação.
+      await capture(page, viewport, run.phase, 'combate-em-andamento-' + slug(title))
+      await page.getByRole('heading', { name: /^(Vitória|Derrota|Combate encerrado)$/ }).waitFor({ state: 'visible', timeout: 80000 })
       const outcome = await label(page.locator('[class*="resultadoEncontro"] h3').last())
       run.combats.push({ room: title, outcome })
       await capture(page, viewport, run.phase, 'resultado-' + slug(title) + '-' + slug(outcome))
@@ -274,8 +280,12 @@ async function resolveRoom(page, run, viewport) {
     }
   }
 
-  const routeButtons = page.locator('section[class*="caminhos"] button[aria-pressed]:not(:disabled)')
-  if (!await routeButtons.count()) return
+  // Usa a região acessível da escolha, não nomes internos de CSS Modules.
+  const routeSection = page.getByRole('region').filter({
+    has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
+  }).first()
+  const routeButtons = routeSection.locator('button[aria-pressed]:visible:not(:disabled)')
+  if (!await routeSection.count() || !await routeButtons.count()) return
   const labels = await routeButtons.allTextContents()
   let index = 0
   if (title === 'Pátio Afundado') {
@@ -293,37 +303,73 @@ async function resolveRoom(page, run, viewport) {
     index = gate
   }
 
-  await routeButtons.nth(index).click()
+  const selecionarRota = async () => {
+    const opcao = routeButtons.nth(index)
+    await opcao.scrollIntoViewIfNeeded()
+    // Em viewports touch, exercita o gesto de toque do jogador em vez de
+    // depender apenas do clique sintético usado nos testes desktop.
+    if (viewport.isMobile) await opcao.tap()
+    else await opcao.click()
+    let pressionada = await opcao.getAttribute('aria-pressed')
+    if (pressionada !== 'true' && viewport.isMobile) {
+      await opcao.tap()
+      pressionada = await opcao.getAttribute('aria-pressed')
+    }
+    assert(pressionada === 'true', 'A rota não ficou selecionada em ' + viewport.id +
+      '. Botões da região: ' + (await routeSection.locator('button:visible').allTextContents()).join(' | '))
+  }
+  const confirmarRota = async (salaAnterior) => {
+    const confirmar = routeSection.getByRole('button', {
+      name: /^(Confirmar escolha|Seguir por esta rota|Abrir o portão)$/,
+    })
+    assert(await confirmar.count() === 1, 'Confirmação de rota não encontrada: ' + nome)
+    assert(await confirmar.isEnabled(), 'Confirmação de rota permaneceu desabilitada após a seleção: ' + nome)
+    if (viewport.isMobile) await confirmar.tap()
+    else await confirmar.click()
+    // A confirmação dispara a gravação da expedição. Aguarde a transição real
+    // da sala para não confundir os controles temporariamente desabilitados
+    // durante a persistência com uma expedição sem ação.
+    await page.waitForFunction((anterior) =>
+      document.querySelector('#masmorra-execucao-titulo')?.textContent?.trim() !== anterior,
+    salaAnterior, { timeout: 15000 })
+  }
+  await selecionarRota()
   if (!run.clearTested && title === 'Pátio Afundado') {
-    const clear = page.getByRole('button', { name: 'Limpar seleção', exact: true })
+    const clear = routeSection.getByRole('button', { name: 'Limpar seleção', exact: true })
     assert(await clear.isEnabled(), 'Limpar seleção não habilitou após escolher uma rota.')
-    await clear.click()
+    if (viewport.isMobile) await clear.tap()
+    else await clear.click()
     run.clearTested = true
-    await page.locator('section[class*="caminhos"] button[aria-pressed]:not(:disabled)').nth(index).click()
+    await selecionarRota()
   }
-  if (title === 'Porta do Último Vigia') {
-    await page.getByRole('button', { name: 'Abrir o portão', exact: true }).click()
-  } else {
-    await page.getByRole('button', { name: 'Seguir por esta rota', exact: true }).click()
-  }
+  await confirmarRota(title)
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible', timeout: 10000 })
   run.roomsAdvanced += 1
 }
 async function playExpedition(page, run, viewport) {
-  for (let count = 0; count < 28; count++) {
+  // Cada grafo procedural tem no máximo 20 salas. O roteiro usa até duas etapas
+  // por sala (resolver e escolher rota), mais quatro etapas para decisões/retomadas.
+  for (let etapa = 0; etapa < 44; etapa++) {
     if (run.ended) return
     await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible', timeout: 10000 })
     const before = await label(page.locator('#masmorra-execucao-titulo'))
     await resolveRoom(page, run, viewport)
     if (run.ended) return
     const after = await label(page.locator('#masmorra-execucao-titulo'))
+    const regioesDeRota = page.getByRole('region').filter({
+      has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
+    })
+    const rotasHabilitadas = regioesDeRota.locator('button[aria-pressed]:visible:not(:disabled)')
     if (before === after
-      && !await page.locator('section[class*="caminhos"] button[aria-pressed]').count()
-      && !await page.getByRole('button', { name: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ }).count()) {
-      throw new Error('A expedição ficou sem ação ou rota na sala: ' + before)
+      && !await rotasHabilitadas.count()
+      && !await page.locator('button:visible').filter({ hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ }).count()) {
+      const botoesVisiveis = (await page.locator('button:visible').allTextContents())
+        .map(texto => texto.replace(/\s+/g, ' ').trim()).filter(Boolean)
+      throw new Error('A expedição ficou sem ação ou rota na sala: ' + before +
+        '. Botões visíveis: ' + botoesVisiveis.join(' | '))
     }
   }
-  throw new Error('Limite de 28 salas alcançado sem encerrar a expedição.')
+  throw new Error('Limite de 44 etapas (20 salas × 2 etapas + 4 de margem) alcançado sem encerrar a expedição.')
 }
 async function runViewport(browser, viewport) {
   const context = await browser.newContext({
