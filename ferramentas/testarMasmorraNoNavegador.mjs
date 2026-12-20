@@ -280,7 +280,7 @@ async function resolveRoom(page, run, viewport) {
     }
   }
 
-  const routeButtons = page.locator('section[class*="caminhos"] button[aria-pressed]:not(:disabled)')
+  const routeButtons = page.locator('section[class*="caminhos"] div[class*="opcoes"] > button:visible:not(:disabled)')
   if (!await routeButtons.count()) return
   const labels = await routeButtons.allTextContents()
   let index = 0
@@ -305,7 +305,7 @@ async function resolveRoom(page, run, viewport) {
     assert(await clear.isEnabled(), 'Limpar seleção não habilitou após escolher uma rota.')
     await clear.click()
     run.clearTested = true
-    await page.locator('section[class*="caminhos"] button[aria-pressed]:not(:disabled)').nth(index).click()
+    await page.locator('section[class*="caminhos"] div[class*="opcoes"] > button:visible:not(:disabled)').nth(index).click()
   }
   if (title === 'Porta do Último Vigia') {
     await page.getByRole('button', { name: 'Abrir o portão', exact: true }).click()
@@ -326,7 +326,7 @@ async function playExpedition(page, run, viewport) {
     if (run.ended) return
     const after = await label(page.locator('#masmorra-execucao-titulo'))
     if (before === after
-      && !await page.locator('section[class*="caminhos"] button[aria-pressed]').count()
+      && !await page.locator('section[class*="caminhos"] div[class*="opcoes"] > button:visible').count()
       && !await page.locator('button:visible').filter({ hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ }).count()) {
       const botoesVisiveis = (await page.locator('button:visible').allTextContents())
         .map(texto => texto.replace(/\s+/g, ' ').trim()).filter(Boolean)
