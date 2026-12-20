@@ -281,7 +281,7 @@ async function resolveRoom(page, run, viewport) {
   }
 
   // Usa a região acessível da escolha, não nomes internos de CSS Modules.
-  const routeSection = page.getByRole('region', { name: /^(Escolha a próxima rota|Próxima rota)$/ })
+  const routeSection = page.getByRole('region', { name: /^(Escolha a próxima rota|Próxima rota|Portão do Bastião)$/ })
   const routeButtons = routeSection.locator('button[aria-pressed]:visible:not(:disabled)')
   if (!await routeSection.count() || !await routeButtons.count()) return
   const labels = await routeButtons.allTextContents()
@@ -346,8 +346,12 @@ async function playExpedition(page, run, viewport) {
     await resolveRoom(page, run, viewport)
     if (run.ended) return
     const after = await label(page.locator('#masmorra-execucao-titulo'))
+    const regioesDeRota = page.getByRole('region', {
+      name: /^(Escolha a próxima rota|Próxima rota|Portão do Bastião)$/,
+    })
+    const rotasHabilitadas = regioesDeRota.locator('button[aria-pressed]:visible:not(:disabled)')
     if (before === after
-      && !await page.locator('section[class*="caminhos"] div[class*="opcoes"] > button:visible').count()
+      && !await rotasHabilitadas.count()
       && !await page.locator('button:visible').filter({ hasText: /^(Entrar em combate|Resolver sala|Usar recuperação)$/ }).count()) {
       const botoesVisiveis = (await page.locator('button:visible').allTextContents())
         .map(texto => texto.replace(/\s+/g, ' ').trim()).filter(Boolean)
