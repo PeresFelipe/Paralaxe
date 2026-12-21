@@ -281,3 +281,22 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
  :root[data-tema="claro"] .jogo-barraLateral{background:var(--mundo-fundo-293105b9);border-top-color:var(--mundo-cor-02d98fff)}
  :root[data-tema="claro"] .principal-navegacao>button[aria-current=page]{background:var(--mundo-fundo-a07ba371);box-shadow:var(--mundo-sombra-e42d4ec6)}
 }
+
+
+/* Mobile HUD polish — safe-area, focus and compact resource readability. */
+@media(max-width:760px){
+  html{scroll-padding-top:var(--mundo-dimensao-93adb221);scroll-padding-bottom:calc(var(--mundo-valor-1ddc7903) + env(safe-area-inset-bottom))}
+  .game-shell{padding-bottom:calc(var(--mundo-valor-1ddc7903) + env(safe-area-inset-bottom))}
+  .jogo-barraLateral{padding-bottom:calc(var(--mundo-dimensao-a5a34a24) + env(safe-area-inset-bottom))}
+  .principal-navegacao>button{min-height:max(48px,var(--mundo-dimensao-11e844e0));touch-action:manipulation}
+  .principal-navegacao>button:focus-visible{outline:3px solid var(--ui-color-focus);outline-offset:2px;z-index:1}
+  .global-recursos>div{min-width:0}
+  .global-recursos dd{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .jogo-barraSuperior button[data-variant=icon]{touch-action:manipulation}
+}
+@media(max-width:390px){
+  .jogo-barraSuperior{gap:var(--mundo-dimensao-737253ca);padding-inline:var(--mundo-dimensao-737253ca)}
+  .global-recursos{gap:var(--mundo-dimensao-6bc19f97)}
+  .global-recursos>div{min-height:44px;padding:var(--mundo-dimensao-6bc19f97)}
+  .global-recursos dd{font-size:max(12px,var(--mundo-tipografia-c69d4253))}
+}
