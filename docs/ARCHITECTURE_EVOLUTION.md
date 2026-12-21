@@ -60,3 +60,9 @@
 - Os resíduos foram convertidos para tokens semânticos de dimensão, tipografia e camada já existentes, preservando o resultado visual pretendido.
 - O componente de barra do inventário já utiliza `ProgressBar`; as medidas da barra e seus raios também foram substituídos por tokens.
 - A nova execução do workflow é necessária para confirmar a análise e liberar typecheck, testes, créditos e build.
+
+## 2026-12-21 — Correção de sintaxe nos testes da extração de masmorra
+
+- Depois de corrigir as violações do analisador, o lint do pacote de domínio detectou um fechamento ausente no teste cumulativo de extração da masmorra.
+- A chave foi restaurada entre os cenários de retry de itens da bolsa e retry de transferência de equipamento; os dois casos permanecem separados dentro do mesmo `describe`.
+- O próximo workflow deve confirmar lint, tipos, suíte completa, créditos e build. O resultado ainda não está antecipado.

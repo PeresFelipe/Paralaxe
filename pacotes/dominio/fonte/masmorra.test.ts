@@ -191,6 +191,8 @@ describe("expedição na masmorra", () => {
     const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
     expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.saque.novo", quantidade: 1 })
     expect(extraido.masmorra.expedicaoAtiva).toBeNull()
+  })
+
   it("não transfere nem consome a sequência de equipamento quando a mochila está cheia; permite retry após liberar espaço", () => {
     const partidaBase = criarAceitoPartida()
     let partida = iniciarMasmorra(partidaBase, masmorra, 17, '2026-09-09T12:00:00.000Z')
