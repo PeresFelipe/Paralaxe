@@ -32,6 +32,34 @@
 - Fazer auditoria visual automatizada/real do dock e HUD em larguras 320–390 px e desktop, confirmar áreas de toque e truncamento de labels, e executar build/testes no runner do projeto antes de avançar para um redesign de maior alcance.
 
 
+## Execução adicional — acessibilidade em cores forçadas (21/12/2026)
+
+### Base lida antes do trabalho
+- Branch central: `features/automacaoIA`, HEAD `81c50f73215df0f0a09fc45002d9c2edfa66277b` (commit inicial de registro evolutivo). A branch foi confirmada ao vivo no GitHub; commits recentes e diretório de código/documentação consultados.
+- CSS central `aplicativos/jogo/fonte/mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `docs/DESIGN_SYSTEM.md`, `docs/UI_REDESIGN.md`, `docs/ASSET_CREDITS.md` revisados. Já existiam foco visível e um bloco parcial `forced-colors`; a melhoria amplia sua cobertura sem duplicar os estilos anteriores.
+- PR #11 `features/hud-mobile-legibilidade` e PR #12 `features/mobile-dock-safe-area` foram vistos como trabalho paralelo aberto; não foram alterados nem integrados.
+
+### Pesquisa e decisão
+- [W3C WCAG 2.2 — Contrast and Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color): sinalização de estado não deve depender somente da cor.
+- [Playwright — Accessibility testing](https://playwright.dev/docs/accessibility-testing): scanners ajudam a detectar violações comuns, mas não substituem avaliação manual.
+- [Apple HIG — Designing for games](https://appstoreguidelines.com/human-interface-guidelines/version/39/designing-for-games/): controles e menus devem permanecer legíveis em diferentes dispositivos e contextos.
+- Código/assets: sem dependência ou arte adicionada. Os packs fantasy encontrados foram registrados em `ASSET_CREDITS.md`, mas descartados por não serem necessários a esta correção de acessibilidade.
+- Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não foram usados: não houve confirmação de conexão por ferramentas nesta execução ou não eram necessários para a mudança CSS. GitHub Connector foi usado para leitura e commits remotos.
+
+### Implementação
+- Branch isolada: `features/reduced-motion-game-ui`, criada a partir do HEAD central informado.
+- `mundo-vivo.css`: em `forced-colors: active`, controles interativos recebem borda de cor do sistema; estados atuais/selecionados recebem indicação explícita `Highlight`; foco ganha outline de 2px com offset; controles desabilitados usam `GrayText`. Cobre botões, links, campos, roles button/tab e estados ARIA.
+- Sem alterações React, regras de jogo, persistência ou assets. CSS nativo, sem custo de bundle/dependência.
+
+### Validação e limitações
+- Inspeção estática do bloco CSS e confirmação do arquivo atualizado via GitHub Connector; diff restrito a CSS e documentação.
+- Build, typecheck, lint, unitários, Playwright/axe, navegação real, screenshot visual, Android/APK e teste em modo Windows High Contrast não executados neste ambiente remoto. O resultado de runtime permanece não verificado.
+- A semântica ARIA depende dos atributos já presentes nos componentes; nenhuma tela foi modificada para adicionar novos estados.
+
+### Continuidade
+- Próxima melhoria de maior impacto: auditoria de jornadas de inventário/equipamento/cartas com teclado e leitor de tela, conferindo foco após troca de painel, rótulos, status dinâmicos e alvos touch em 320–390 px.
+
+
 ## Execução de 21/12/2026 — Dock mobile e safe area
 
 ### Estado-base e auditoria
