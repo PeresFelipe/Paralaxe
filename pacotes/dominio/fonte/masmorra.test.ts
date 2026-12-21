@@ -164,6 +164,14 @@ describe("expedição na masmorra", () => {
     expect(mochilaCheia.personagem.inventario).toBe(inventarioOriginal)
     expect(mochilaCheia.masmorra.expedicaoAtiva).toBe(expedicaoOriginal)
     expect(mochilaCheia.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toEqual([{ idDaDefinicao: "item.saque.novo", quantidade: 1 }])
+
+    const comEspaco = {
+      ...mochilaCheia,
+      personagem: { ...mochilaCheia.personagem, inventario: mochilaCheia.personagem.inventario.slice(1) },
+    }
+    const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
+    expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.saque.novo", quantidade: 1 })
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
   })
 
 })
