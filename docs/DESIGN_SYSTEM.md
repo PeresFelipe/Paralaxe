@@ -39,3 +39,9 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 
 ## Movimento
 A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduced-motion` desativa os movimentos. Nenhuma animação calcula progresso ou altera save.
+
+
+## Assistente de criação — etapa atual acessível
+- Progresso em lista ordenada nativa com cinco etapas nomeadas; o item ativo usa `aria-current="step"`.
+- Os círculos preservam o tema fantasy e usam outline de foco da paleta/token existente para indicar visualmente a etapa corrente.
+- Sem nova dependência; sequência e estado continuam no React existente (`criacaoPasso`).
