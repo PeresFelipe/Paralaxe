@@ -40,6 +40,14 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 ## Movimento
 A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduced-motion` desativa os movimentos. Nenhuma animação calcula progresso ou altera save.
 
+## Inventário — contrato responsivo e touch (21/12/2026)
+
+- Slots e itens acionáveis devem ter altura mínima de 44 CSS px, sem impor uma largura mínima que provoque overflow em contêineres estreitos.
+- Textos de itens podem ter nomes compostos ou longos; conteúdo deve poder quebrar linhas e respeitar `min-inline-size: 0` nos grids.
+- A grade compacta mantém quatro colunas, a grade ampla mantém seis e a lista nomeada colapsa para uma coluna em viewports menores.
+- A inspeção selecionada e a ação assíncrona de equipar permanecem estados reais do componente; o refinamento CSS não substitui feedback de carregamento ou erro.
+- Referência: WCAG 2.2 Target Size (Enhanced), 44 × 44 CSS px (AAA); a regra foi aplicada como altura mínima, não como garantia de conformidade total do fluxo.
+
 
 ## Feedback acessível de filtros do inventário
 - Mensagens de resultado usam semântica `role="status"`, `aria-live="polite"` e `aria-atomic="true"`, sem roubar foco do jogador.
