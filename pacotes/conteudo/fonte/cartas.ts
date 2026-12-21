@@ -1,6 +1,6 @@
 import type { DefinicaoDeCartaDaProfissao } from '@paralaxe/dominio'
 
-/** Catálogo inicial: uma carta de maestria e uma de ritmo para cada profissão. */
+/** Catálogo inicial: duas especializações e uma carta híbrida para cada profissão. */
 export const CARTAS_DA_PROFISSAO: readonly DefinicaoDeCartaDaProfissao[] = [
   { id: 'carta.mineracao.veio-persistente', idDaProfissao: 'mineracao', nome: 'Veio Persistente', raridade: 'comum', descricao: 'A experiência da Mineração aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
   { id: 'carta.mineracao.golpe-preciso', idDaProfissao: 'mineracao', nome: 'Golpe Preciso', raridade: 'incomum', descricao: 'O ciclo de Mineração leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
@@ -16,4 +16,11 @@ export const CARTAS_DA_PROFISSAO: readonly DefinicaoDeCartaDaProfissao[] = [
   { id: 'carta.forja.cadencia-da-bigorna', idDaProfissao: 'forja', nome: 'Cadência da Bigorna', raridade: 'incomum', descricao: 'O ciclo da Forja leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
   { id: 'carta.culinaria.tempero-equilibrado', idDaProfissao: 'culinaria', nome: 'Tempero Equilibrado', raridade: 'comum', descricao: 'A experiência da Culinária aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
   { id: 'carta.culinaria.preparo-agil', idDaProfissao: 'culinaria', nome: 'Preparo Ágil', raridade: 'incomum', descricao: 'O ciclo da Culinária leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
+  { id: 'carta.mineracao.ritmo-e-maestria', idDaProfissao: 'mineracao', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Mineração recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
+  { id: 'carta.lenhador.ritmo-e-maestria', idDaProfissao: 'lenhador', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Lenhador recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
+  { id: 'carta.pesca.ritmo-e-maestria', idDaProfissao: 'pesca', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Pesca recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
+  { id: 'carta.herbologia.ritmo-e-maestria', idDaProfissao: 'herbologia', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Herbologia recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
+  { id: 'carta.metalurgia.ritmo-e-maestria', idDaProfissao: 'metalurgia', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Metalurgia recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
+  { id: 'carta.forja.ritmo-e-maestria', idDaProfissao: 'forja', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Forja recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
+  { id: 'carta.culinaria.ritmo-e-maestria', idDaProfissao: 'culinaria', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Culinária recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
 ] as const
