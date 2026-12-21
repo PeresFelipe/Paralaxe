@@ -11,6 +11,7 @@ import PainelDoBanco from "@/features/cidade/PainelDoBanco";
 import PainelDoCodice from "@/features/cidade/PainelDoCodice";
 import { iconeDeAtalhoPorId } from "@/iconesDosRecursos";
 import { rotulosDaInterface } from '@/rotulosDaInterface';
+import estilos from '@/estilosDeCidadeEAventura.module.css';
 import {
   obterDialogoDeBrann
 } from "@paralaxe/conteudo";
@@ -78,7 +79,7 @@ export default function ComponenteDaTelaDaCidade({
   if (telaDoJogo === "taverna") {
     const dialogo = obterDialogoDeBrann(partida);
     return (
-      <section className="funcionalidade-telaDoJogo">
+      <section className={`funcionalidade-telaDoJogo ${estilos.city}`}>
         <div className="telaDoJogo-tituloDaSecao">
           <div>
             <p className="secao-chamada">Cidade · Taverna</p>
@@ -153,7 +154,7 @@ export default function ComponenteDaTelaDaCidade({
     };
     const atual = texto[telaDoJogo];
     return (
-      <section className="funcionalidade-telaDoJogo">
+      <section className={`funcionalidade-telaDoJogo ${estilos.city}`}>
         <div className="telaDoJogo-tituloDaSecao">
           <div>
             <p className="secao-chamada">Cidade</p>
@@ -186,7 +187,7 @@ export default function ComponenteDaTelaDaCidade({
   }
 
   return (
-    <section className="funcionalidade-telaDoJogo">
+    <section className={`funcionalidade-telaDoJogo ${estilos.city}`}>
       <div className="telaDoJogo-tituloDaSecao">
         <div>
           <p className="secao-chamada">Cidade</p>
@@ -196,11 +197,11 @@ export default function ComponenteDaTelaDaCidade({
           </p>
         </div>
       </div>
-      <div className="cidade-visaoGeral-disposicao secao-espacamento">
+      <div className={`cidade-visaoGeral-disposicao secao-espacamento ${estilos.cityOverview}`}>
         <ResumoDaCidade partida={partida}
           aoAbrirProjetos={() => aoTelaDoJogo('reconstrucao')} />
         <p className="secao-chamada">Estabelecimentos</p>
-        <div className="cidade-localDoJogo-gradeVisual">
+        <div className={`cidade-localDoJogo-gradeVisual ${estilos.locations}`}>
           <Button variant="location" icon={<IconeDoJogo icone="livro-abrir" tamanho={32} />} onClick={() => aoTelaDoJogo("taverna")}>
             <strong>Taverna</strong>
             <span>Contratos e conversas</span>
@@ -222,7 +223,7 @@ export default function ComponenteDaTelaDaCidade({
             <span>Em desenvolvimento · consultar</span>
           </Button>
         </div>
-        <div className="cidade-arquivo">
+        <div className={estilos.archive}>
           <p className="secao-chamada">Arquivo e conhecimento</p>
           <Button
             variant="location"

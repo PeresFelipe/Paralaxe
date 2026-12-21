@@ -17,6 +17,8 @@ import { CenaDoOficio } from '../CenaDoOficio/CenaDoOficio'
 import estilos from './TelaDeAtividades.module.css'
 import PainelRapido from '@/features/navegacao/PainelRapido'
 import { obterSugestaoDePrioridadeDaJornada } from '@/services/sugestaoDePrioridade'
+import type { ResultadoDaAberturaDePacote } from '@paralaxe/dominio'
+import { Modal } from '@/components/ui/Modal'
 
 type PropriedadesDeTelaDeAtividades = {
   partida: PartidaLocal
@@ -37,7 +39,7 @@ type PropriedadesDeTelaDeAtividades = {
   aoResponderMinigame: (profissao: IdDaProfissao, resposta: number) => Promise<void>
   aoPararTrabalho: () => Promise<void>
   aoPrestigiarProfissao: (id: IdDaProfissao) => Promise<void>
-  aoAbrirPacoteDeCartas: () => Promise<void>
+  aoAbrirPacoteDeCartas: () => Promise<Pick<ResultadoDaAberturaDePacote, 'cartasReveladas' | 'cartasNovas' | 'fragmentosRecebidos'>>
   aoConverterFragmentosEmPacote: () => Promise<void>
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>
   aoTrilhaReceita: (idDaReceita: string) => Promise<void>
@@ -48,6 +50,8 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   const { executar: agir, pendente, mensagem: acaoErro, limparMensagem } = useAcaoAssincrona()
   const [busca, definirBusca] = useState('')
   const [mostrarBloqueados, definirMostrarBloqueados] = useState(false)
+  const [revelacaoDoPacote, definirRevelacaoDoPacote] = useState<Pick<ResultadoDaAberturaDePacote, 'cartasReveladas' | 'cartasNovas' | 'fragmentosRecebidos'> | null>(null)
+  const [abrindoPacote, definirAbrindoPacote] = useState(false)
   const [confirmacao, definirConfirmacao] = useState<{ nome: string; acao: () => Promise<void> } | null>(null)
   const progresso = partida.profissoes[profissaoSelecionada]
   const cartasDaProfissao = CARTAS_DA_PROFISSAO.filter(carta => carta.idDaProfissao === profissaoSelecionada)
@@ -167,31 +171,36 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
               {progresso.nivel >= NIVEL_MAXIMO_DE_PROFISSAO && progresso.prestigio < 3 ? <Button variant="primary" disabled={pendente || Boolean(partida.ocioso.atividadeAtiva || partida.ocioso.atividadeSecundaria || partida.ocioso.atividadeTerciaria || partida.fabricacao.receitaAtiva || partida.fabricacao.receitaSecundaria || partida.fabricacao.receitaTerciaria)} onClick={() => void agir(() => aoPrestigiarProfissao(profissaoSelecionada))}>Realizar Prestígio {progresso.prestigio + 1} · reiniciar ofício</Button> : null}
             </div>
           </div>
-          <Card appearance="soft" aria-label="Coleção de cartas da profissão">
-            <p className="secao-chamada">Especialização · Cartas</p>
-            <h2>Cartas de {rotulosDasProfissoes[profissaoSelecionada]}</h2>
-            <p className="atenuado">Cartas equipadas modificam o tempo dos ciclos ou a experiência desta profissão. Cada profissão possui um espaço.</p>
-            <div className="botao-linhaDeDados">
-              <strong>{partida.cartas.pacotesDisponiveis} pacote(s) · {partida.cartas.fragmentos} fragmento(s) · {partida.cartas.idsDasCartasObtidas.length}/14 cartas</strong>
-              <Button variant="primary" size="sm" disabled={pendente || partida.cartas.pacotesDisponiveis < 1} onClick={() => void agir(aoAbrirPacoteDeCartas)}>Abrir pacote</Button>
-              <Button variant="secondary" size="sm" disabled={pendente || partida.cartas.fragmentos < 3} onClick={() => void agir(aoConverterFragmentosEmPacote)}>Montar pacote · 3 fragmentos</Button>
+          <section className={estilos.collection} aria-label="Coleção de cartas da profissão">
+            <header className={estilos.collectionHeader}>
+              <div><p className={estilos.collectionEyebrow}>Arquivo dos ofícios · Coleção</p><h2>Cartas de {rotulosDasProfissoes[profissaoSelecionada]}</h2><p>Uma carta equipada especializa o ritmo ou a maestria deste ofício.</p></div>
+              <div className={estilos.collectionSeal} aria-label={`${cartasObtidas.length} de ${cartasDaProfissao.length} cartas deste ofício`}><strong>{cartasObtidas.length}<span>/{cartasDaProfissao.length}</span></strong><small>descobertas</small></div>
+            </header>
+            <div className={estilos.collectionLedger}>
+              <div className={estilos.collectionProgress}><div><span>Coleção completa</span><strong>{partida.cartas.idsDasCartasObtidas.length}/14</strong></div><ProgressBar value={partida.cartas.idsDasCartasObtidas.length} max={14} label="Progresso da coleção de cartas" /></div>
+              <div className={estilos.packResources}><div><IconeDoJogo icone="livro-abrir" tamanho={20} /><strong>{partida.cartas.pacotesDisponiveis}</strong><span>pacotes</span></div><div><IconeDoJogo icone="cristal-bruto" tamanho={20} /><strong>{partida.cartas.fragmentos}</strong><span>fragmentos</span></div></div>
+              <div className={estilos.packActions}>
+                <Button variant="primary" disabled={pendente || abrindoPacote || partida.cartas.pacotesDisponiveis < 1} aria-busy={abrindoPacote}
+                  onClick={() => { if (abrindoPacote || pendente) return; definirAbrindoPacote(true); void agir(async () => { const resultado = await aoAbrirPacoteDeCartas(); definirRevelacaoDoPacote(resultado) }).finally(() => definirAbrindoPacote(false)) }}>
+                  {abrindoPacote ? 'Abrindo arquivo…' : 'Abrir pacote'}
+                </Button>
+                <Button variant="secondary" disabled={pendente || abrindoPacote || partida.cartas.fragmentos < 3} onClick={() => void agir(aoConverterFragmentosEmPacote)}>Reunir 3 fragmentos</Button>
+              </div>
             </div>
             {cartasObtidas.length ? <div className={estilos.cardsGrid}>
               {cartasObtidas.map(carta => {
                 const equipada = cartaEquipada === carta.id
-                return <article className={estilos.professionCard} key={carta.id} data-rarity={carta.raridade}>
-                  <span className={estilos.cardRarity}>{carta.raridade === 'incomum' ? 'Incomum' : 'Comum'}</span>
-                  <h3>{carta.nome}</h3>
-                  <p>{carta.descricao}</p>
-                  <Button variant={equipada ? 'secondary' : 'primary'} size="sm" disabled={pendente}
-                    onClick={() => void agir(() => aoEquiparCarta(profissaoSelecionada, equipada ? null : carta.id))}>
-                    {equipada ? 'Remover carta' : cartaEquipada ? 'Substituir carta equipada' : 'Equipar carta'}
-                  </Button>
+                const efeito = carta.efeito.bonusXpPercentual > 0 ? `+${carta.efeito.bonusXpPercentual}% XP por ciclo` : `${carta.efeito.reducaoDeTempoPercentual}% menos tempo por ciclo`
+                return <article className={estilos.professionCard} key={carta.id} data-rarity={carta.raridade} data-equipped={equipada || undefined}>
+                  <div className={estilos.professionCardHead}><span className={estilos.cardRarity}>{carta.raridade === 'incomum' ? 'Incomum' : 'Comum'}</span>{equipada ? <span className={estilos.equippedSeal}>Em uso</span> : null}</div>
+                  <div className={estilos.professionCardEmblem}><IconeDoJogo icone={iconeDeProfissaoPorId[profissaoSelecionada]} tamanho={34} /></div>
+                  <h3>{carta.nome}</h3><p>{carta.descricao}</p><strong className={estilos.cardEffect}>{efeito}</strong>
+                  <Button variant={equipada ? 'secondary' : 'primary'} size="sm" disabled={pendente || abrindoPacote} onClick={() => void agir(() => aoEquiparCarta(profissaoSelecionada, equipada ? null : carta.id))}>{equipada ? 'Remover especialização' : cartaEquipada ? 'Substituir equipada' : 'Equipar carta'}</Button>
                 </article>
               })}
-            </div> : <p className="atenuado">Nenhuma carta descoberta para esta profissão. Abra um pacote para começar sua coleção.</p>}
-            <p className="atenuado">Pacotes também são concedidos ao alcançar os níveis 10, 20, …, 90 em cada profissão.</p>
-          </Card>
+            </div> : <div className={estilos.collectionEmpty}><IconeDoJogo icone="livro-abrir" tamanho={30} /><div><strong>Este fólio ainda está em branco.</strong><p>Abra um pacote para procurar as cartas de {rotulosDasProfissoes[profissaoSelecionada]}.</p></div></div>}
+            <p className={estilos.collectionNote}>Novos pacotes também chegam ao alcançar os níveis 10, 20, …, 90 de cada profissão. Repetidas se tornam fragmentos; três fragmentos formam outro pacote.</p>
+          </section>
           {minigame ? <Card appearance="soft" aria-label="Minigame opcional do Ofício">
             <p className="secao-chamada">Oportunidade opcional · {minigame.nome}</p>
             <h2>Desafio de {rotulosDasProfissoes[profissaoSelecionada]}</h2>
@@ -303,6 +312,11 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
           <p className={estilos.result}><span>Última conclusão</span><strong>{ultimoResultadoDoTrabalho ?? 'Os resultados da atividade aparecerão aqui.'}</strong></p>
         </div>
       </div>
+      {revelacaoDoPacote ? <Modal className={estilos.revealModal} labelledBy="titulo-revelacao-pacote" describedBy="descricao-revelacao-pacote" onClose={() => definirRevelacaoDoPacote(null)}>
+        <header className={estilos.revealHeader}><div><p className={estilos.collectionEyebrow}>Arquivo dos ofícios · Pacote aberto</p><h2 id="titulo-revelacao-pacote">Três cartas vieram à luz</h2><p id="descricao-revelacao-pacote">A abertura foi salva. Confira as descobertas e os efeitos de cada ofício.</p></div><Button variant="secondary" onClick={() => definirRevelacaoDoPacote(null)}>Fechar</Button></header>
+        <ol className={estilos.revealCards}>{revelacaoDoPacote.cartasReveladas.map((carta,indice)=>{const nova=revelacaoDoPacote.cartasNovas.some(item=>item.id===carta.id);const efeito=carta.efeito.bonusXpPercentual>0?`+${carta.efeito.bonusXpPercentual}% de XP por ciclo`:`${carta.efeito.reducaoDeTempoPercentual}% menos tempo por ciclo`;return <li className={estilos.revealCard} data-rarity={carta.raridade} data-new={nova||undefined} key={carta.id}><div className={estilos.professionCardHead}><span className={estilos.cardRarity}>{carta.raridade==='incomum'?'Incomum':'Comum'}</span><strong>{nova?'Nova descoberta':'Duplicata'}</strong></div><div className={estilos.professionCardEmblem}><IconeDoJogo icone={iconeDeProfissaoPorId[carta.idDaProfissao]} tamanho={42}/></div><p className={estilos.cardProfession}>{rotulosDasProfissoes[carta.idDaProfissao]}</p><h3>{carta.nome}</h3><p>{carta.descricao}</p><strong className={estilos.cardEffect}>{efeito}</strong><span className={estilos.cardIndex}>0{indice+1}/03</span></li>})}</ol>
+        <footer className={estilos.revealFooter}><div><strong>{revelacaoDoPacote.cartasNovas.length} novas cartas</strong><span>{revelacaoDoPacote.fragmentosRecebidos} fragmentos recuperados de duplicatas</span></div><Button variant="primary" onClick={() => definirRevelacaoDoPacote(null)}>Guardar descobertas</Button></footer>
+      </Modal> : null}
       {confirmacao ? <PainelRapido rotulo="Trocar trabalho principal" aoFechar={() => { if (!pendente) definirConfirmacao(null) }}>
         <h3>Iniciar {confirmacao.nome}?</h3>
         <p>Esta ação encerra os trabalhos abaixo. Os itens já obtidos permanecem no inventário.</p>

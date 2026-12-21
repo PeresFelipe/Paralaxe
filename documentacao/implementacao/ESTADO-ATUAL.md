@@ -146,3 +146,44 @@ Um teste com jogadores humano independente continua recomendado para avaliar rit
 - Supabase;
 - Tauri obrigatório;
 - expansão de conteúdo sem novo escopo definido.
+
+
+A revisão de UI/UX da branch redesign/paralaxe-cozy-ux-2026-12-20 (PR #9 para develop) também inclui refinamento dedicado da ficha de Personagem em aplicativos/jogo/fonte/estilosDePersonagem.module.css: abas horizontais acessíveis, visão geral responsiva, métricas e resumo de ofícios em superfícies próprias, e melhor hierarquia de equipamento/técnicas. Os mesmos dados, callbacks e contratos de partida são preservados. A validação do commit específico deve ser consultada no PR; a execução anterior verde não é reutilizada como prova deste novo commit.
+
+
+### CI do refinamento da ficha de Personagem — 20/12/2026
+
+O build do APK Android executado para a árvore de código do refinamento concluiu com sucesso. A primeira execução da validação estática parou antes de análise, tipos, testes, créditos e build porque a mensagem inicial do commit não seguia a convenção de idioma do repositório. A mensagem foi corrigida para o padrão `estilo: ...`, sem alterar a árvore de código; a validação completa precisa ser confirmada por nova execução no HEAD atualizado. O teste visual/playthrough também permanece sob acompanhamento.
+
+
+### Playthrough da Masmorra — sincronização com persistência — 20/12/2026
+
+A captura visual do commit inicial da ficha concluiu em desktop, tablet e celular. O teste de jogo avançou até Pátio Afundado e detectou que o roteiro consultava as rotas enquanto a gravação da resolução da sala ainda mantinha os botões temporariamente desabilitados. O script de Playwright foi ajustado para aguardar pelo menos uma opção acessível habilitada antes de continuar. A alteração atua somente na automação; o estado de domínio e a persistência do jogo não foram modificados. Nova execução necessária para confirmar a jornada completa.
+
+
+### Tokenização das camadas da ficha — 20/12/2026
+
+A análise arquitetural do primeiro passe identificou um `z-index: -1` literal no pseudoelemento decorativo do retrato. O valor foi promovido ao token compartilhado `--ui-z-surface-decoration` em `styles/tokens.css`, e o módulo da ficha passou a consumir o token. A mudança mantém o mesmo empilhamento visual e satisfaz a regra arquitetural de camadas tokenizadas. A nova CI ainda precisa confirmar análise, tipos, testes, créditos, build e o roteiro visual após as correções recentes.
+
+
+### Navegação compacta em tablet paisagem — 20/12/2026
+
+A captura 1024×768 mostrou rótulos da barra lateral quebrando em linhas estreitas. Em `android-mobile.css`, o trilho compacto agora mantém apenas os ícones visíveis entre 981 e 1250 px; cada destino continua nomeado por `aria-label` e `title` no componente React. O tablet retrato (721–980 px) mantém a faixa horizontal com os quatro destinos completos. A mudança corrige a apresentação, sem remover destinos nem callbacks.
+
+
+### Refinamento mobile da abertura de pacotes — 20/12/2026
+
+A revisão das capturas em 390×844 e 430×932 identificou que três cartas em duas colunas reduziam excessivamente a largura dos títulos e que o botão Fechar quebrava o rótulo. A folha de estilo de TelaDeAtividades agora usa uma coluna para a revelação em larguras até 560 px, dá ao título uma tipografia compacta de leitura e reserva largura estável para Fechar. A caixa de diálogo continua limitada à altura útil e rolável; as cartas mantêm indicação de raridade, nova descoberta/duplicata, profissão, efeito e índice. A animação continua desativada por prefers-reduced-motion. Nenhuma regra de sorteio, fragmentos ou persistência foi alterada.
+
+
+### Validação final do redesign — commit 4db2b1c — 20/12/2026
+
+Todos os workflows da branch concluíram com sucesso no HEAD `4db2b1c18e9adcbe0f7d4a26d4f99b0361b250cc`:
+
+- **Validação estática** — run [50650652196](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652196): verificação de idioma e cadência de GIFs, análise de arquitetura/CSS/dependências, verificação de tipos, testes automatizados, créditos/licenças e build de produção concluídos com sucesso.
+- **Android** — run [50650652233](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652233): build web, sincronização Capacitor/Android, compilação do APK debug, verificação da assinatura e publicação do artefato concluídas com sucesso. Artefato: `paralaxe-android-apk-debug`.
+- **Capturas e jornada** — run [50650652297](https://github.com/PeresFelipe/Paralaxe/actions/runs/50650652297): 40/40 capturas em cinco viewports (390×844, 430×932, 768×1024, 1024×768 e 1440×900), cobrindo oito estados; zero rolagem horizontal indevida. O roteiro de Dún Liath concluiu 146 capturas, com zero erros de página, zero erros de console e zero overflow horizontal.
+
+A captura da revelação do pacote no celular confirma cartas em coluna única até 560 px e rótulo do botão Fechar sem quebra. A captura do tablet 1024×768 confirma trilho lateral compacto com ícones, preservando nomes acessíveis via `aria-label` e `title`. O resumo visual e as evidências estão no artefato `paralaxe-evidencias-visuais-dungeon` do run 50650652297.
+
+A validação foi automatizada em CI; ainda não houve teste de interação manual em aparelho Android físico. Nenhuma regra de jogo, formato de save, IndexedDB, sorteio ou recompensa foi alterada.

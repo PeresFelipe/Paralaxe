@@ -21,6 +21,7 @@ import {
 
 
 import type { AbaDoPersonagem } from "@/features/navegacao/tiposDeNavegacao";
+import estilos from "@/estilosDePersonagem.module.css";
 /** Distribui abas de atributos, equipamentos, técnicas, inventário e prestígio usando os mesmos dados da partida. */
 export default function TelaDoPersonagem({
   partida,
@@ -50,7 +51,7 @@ export default function TelaDoPersonagem({
   );
 
   return (
-    <section className="funcionalidade-telaDoJogo">
+    <section className={`funcionalidade-telaDoJogo ${estilos.screen}`}>
       {mensagem ? <p role="alert">{mensagem}</p> : null}
       <div className="telaDoJogo-tituloDaSecao">
         <div>
@@ -59,7 +60,7 @@ export default function TelaDoPersonagem({
           <p className="atenuado">Toda jornada deixa suas marcas.</p>
         </div>
       </div>
-      <div className="subnavegacao" aria-label="Personagem">
+      <div className={`subnavegacao ${estilos.tabs}`} aria-label="Personagem">
         {(
           [
             ["visaoGeral", "Visão Geral"],
@@ -82,8 +83,8 @@ export default function TelaDoPersonagem({
       </div>
 
       {aba === "visaoGeral" ? (
-        <div className="personagem-disposicao">
-          <div className="personagem-efigie">
+        <div className={`personagem-disposicao ${estilos.overview}`}>
+          <div className={`personagem-efigie ${estilos.portrait}`}>
             <div className="retrato-marcador" aria-hidden="true" />
             <p className="efigie-rotulo">EQUIPAMENTO EM USO</p>
             <div className="equipado-suporte">
@@ -109,13 +110,13 @@ export default function TelaDoPersonagem({
                 ))}
             </div>
           </div>
-          <div className="visaoGeral-pilha">
+          <div className={`visaoGeral-pilha ${estilos.overviewStack}`}>
             <Card>
               <p className="secao-chamada">Seu legado</p>
               <h2>
                 {partida.personagem.nome} · Nível {partida.personagem.nivel}
               </h2>
-              <div className="informacoes-gradeVisual">
+              <div className={`informacoes-gradeVisual ${estilos.metrics}`}>
                 <div>
                   <span>XP geral</span>
                   <strong>{partida.personagem.xp}</strong>
@@ -136,9 +137,9 @@ export default function TelaDoPersonagem({
             </Card>
             <Card>
               <p className="secao-chamada">Domínio dos ofícios</p>
-              <div className="profissao-resumo-gradeVisual">
+              <div className={`profissao-resumo-gradeVisual ${estilos.professions}`}>
                 {Object.entries(partida.profissoes).map(([idDaProfissao, progresso]) => (
-                  <div key={idDaProfissao}>
+                  <div className={estilos.profession} key={idDaProfissao}>
                     <span className="profissao-resumo-rotulo">
                       <IconeDoJogo
                         icone={iconeDeProfissaoPorId[idDaProfissao as IdDaProfissao]}
@@ -163,7 +164,7 @@ export default function TelaDoPersonagem({
       ) : null}
 
       {aba === "equipamento" ? (
-        <div className="equipamento-gradeVisual-emExecucao">
+        <div className={`equipamento-gradeVisual-emExecucao ${estilos.equipmentGrid}`}>
           {partida.personagem.itensDeEquipamento.map((instancia) => {
             const definicao = obterDefinicaoDeEquipamento(instancia.idDaDefinicao);
             if (!definicao) return null;
@@ -180,7 +181,7 @@ export default function TelaDoPersonagem({
             );
             return (
               <article
-                className={`item-cartao ${equipado ? "selecionado-cartao" : ""}`}
+                className={`item-cartao ${estilos.equipmentCard} ${equipado ? "selecionado-cartao" : ""}`}
                 key={instancia.idDaInstancia}
               >
                 <div className="item-miniatura" aria-hidden="true">
@@ -236,7 +237,7 @@ export default function TelaDoPersonagem({
       ) : null}
 
       {aba === "tecnicas" ? (
-        <Card className="dense-painel">
+        <Card className={`dense-painel ${estilos.techniques}`}>
           <div className="painel-tituloDaSecao">
             <div>
               <p className="secao-chamada">Estilo</p>
@@ -244,14 +245,14 @@ export default function TelaDoPersonagem({
             </div>
             <span className="situacao-selo">ordem = prioridade real</span>
           </div>
-          <div className="tecnica-listar">
+          <div className={`tecnica-listar ${estilos.techniqueList}`}>
             {partida.personagem.espacosDeHabilidadesAtivas.map((habilidadeId, indice) => {
               const habilidade = habilidadeId
                 ? obterDefinicaoDeHabilidadeDeCombate(habilidadeId)
                 : null;
               return (
                 <div
-                  className="tecnica-linhaDeDados"
+                  className={`tecnica-linhaDeDados ${estilos.techniqueRow}`}
                   key={`${habilidadeId ?? "vazio"}-${indice}`}
                 >
                   <span className="prioridade-indice">{indice + 1}</span>
@@ -271,7 +272,7 @@ export default function TelaDoPersonagem({
       ) : null}
 
       {aba === "inventario" ? (
-        <Card className="inventario-painel">
+        <Card className={`inventario-painel ${estilos.inventoryPane}`}>
           <GradeDoInventario partida={partida} aoEquipar={aoEquipar} />
         </Card>
       ) : null}

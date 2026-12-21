@@ -14,10 +14,11 @@ function renderizarEstrutura(riscoAtivo = false) {
     versaoDoConteudo: 'teste', nomeDoPersonagem: 'Aedan', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
   const partida = iniciarAtividadeOciosa(base, ATIVIDADES_OCIOSAS_INICIAIS[0]!, base.criadoEm)
   const semEfeito = async () => {}
+  const semAberturaDePacote = async () => ({ cartasReveladas: [], cartasNovas: [], fragmentosRecebidos: 0 })
   const props: ComponentProps<typeof EstruturaDoJogo> = {
     partida,
     aoAbrirDebug: async () => {},
-    aoAbrirPacoteDeCartas: semEfeito,
+    aoAbrirPacoteDeCartas: semAberturaDePacote,
     aoConverterFragmentosEmPacote: semEfeito,
     aoEquiparCarta: semEfeito,
     debugPendente: false, mensagem: null, tipoDaMensagem: 'informacao', ultimoResultadoDoTrabalho: null, riscoAtivo,
@@ -80,6 +81,13 @@ describe('contratos de layout do Paralaxe', () => {
     expect(tela).toContain('className={estilos.layout}')
     expect(estilos).toMatch(/\.layout\s*\{\s*display:\s*grid;/)
     expect(estilos).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/)
+  })
+
+  it('mantém a faixa de coleção de cartas legível em larguras médias', () => {
+    const estilos = fonte('../../atividades/TelaDeAtividades/TelaDeAtividades.module.css')
+    expect(estilos).toContain('@media(max-width:900px)')
+    expect(estilos).toContain('.collectionLedger{grid-template-columns:minmax(0,1fr)}')
+    expect(estilos).toContain('.packActions>button{flex:1 1 var(--ui-size-layout-reading-compact);min-width:0;min-height:var(--ui-dimension-48px);white-space:normal}')
   })
 
   it('não mantém seletores legados sem componentes consumidores', () => {

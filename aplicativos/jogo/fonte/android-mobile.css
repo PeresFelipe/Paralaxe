@@ -430,6 +430,22 @@ body {
   padding: var(--ui-space-1) var(--ui-space-2);
 }
 
+/* Tablet paisagem com trilho compacto: ícones claros, nomes acessíveis e sem rótulos quebrados. */
+@media (min-width: 981px) and (max-width: 1250px) {
+  .game-shell .principal-navegacao > button {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .game-shell .principal-navegacao > button > [data-ui-slot="label"] {
+    display: none;
+  }
+
+  .game-shell .principal-navegacao > button > [aria-hidden="true"] {
+    margin-inline: auto;
+  }
+}
+
 /* Tablet: destinos em faixa horizontal, com os quatro rótulos completos. */
 @media (min-width: 721px) and (max-width: 980px) {
   :root { --jogo-trilho: var(--ui-dimension-0px); }

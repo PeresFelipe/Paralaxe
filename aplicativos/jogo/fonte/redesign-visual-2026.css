@@ -1,0 +1,465 @@
+/*
+ * Camada de refinamento visual Paralaxe — UI/UX 2026
+ * Adicionada após as folhas responsivas para unificar contraste, ritmo, superfícies,
+ * feedback e movimento. Não altera regras, estado ou persistência da gameplay.
+ */
+:root {
+  --px-visual-radius-card: var(--ui-radius-xl-compact);
+  --px-visual-radius-scene: var(--ui-radius-2xl);
+  --px-visual-ease: cubic-bezier(.2,.75,.25,1);
+  --px-visual-focus: 0 0 0 var(--ui-dimension-3px) color-mix(in srgb, var(--ui-color-primary) 35%, transparent);
+  --px-visual-edge: color-mix(in srgb, var(--ui-color-primary) 24%, var(--ui-color-border));
+  --px-visual-surface-glow: color-mix(in srgb, var(--ui-color-primary) 7%, transparent);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--ui-space-16);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 8% -10%, var(--ui-color-scene-warm-glow), transparent var(--ui-dimension-760px)),
+    radial-gradient(ellipse at 100% 12%, var(--ui-color-scene-cool-glow), transparent var(--ui-dimension-580px)),
+    var(--ui-color-background);
+  background-attachment: fixed;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.game-shell,
+.jogo-estrutura {
+  isolation: isolate;
+}
+
+.jogo-barraSuperior {
+  border-bottom: var(--ui-size-border) solid var(--px-visual-edge);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--ui-color-surface) 97%, var(--ui-color-primary)), var(--ui-color-surface));
+}
+
+.jogador-nome {
+  font-family: var(--ui-font-family-display);
+  font-weight: var(--ui-font-weight-semibold);
+  letter-spacing: var(--ui-letter-spacing-display);
+}
+
+.global-recursos > div {
+  position: relative;
+  border-color: var(--px-visual-edge);
+  background:
+    linear-gradient(155deg, var(--px-visual-surface-glow), transparent 72%),
+    var(--ui-color-surface);
+  transition: border-color var(--ui-transition-fast), background var(--ui-transition-fast), transform var(--ui-transition-fast);
+}
+
+.global-recursos > div > dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ui-font-weight-bold);
+  letter-spacing: var(--ui-letter-spacing-tight);
+}
+
+.jogo-conteudo {
+  --px-content-gap: var(--ui-space-4);
+}
+
+.jogo-conteudo .funcionalidade-telaDoJogo {
+  gap: var(--px-content-gap);
+}
+
+.funcionalidade-telaDoJogo > .telaDoJogo-tituloDaSecao {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+  padding-block: var(--ui-space-2) var(--ui-space-3);
+}
+
+.funcionalidade-telaDoJogo > .telaDoJogo-tituloDaSecao::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--ui-size-border);
+  background: linear-gradient(90deg, var(--ui-color-primary), var(--ui-color-border) 55%, transparent);
+  opacity: .65;
+}
+
+.funcionalidade-telaDoJogo h1,
+.funcionalidade-telaDoJogo h2,
+.funcionalidade-telaDoJogo h3 {
+  text-wrap: balance;
+}
+
+.funcionalidade-telaDoJogo p,
+.funcionalidade-telaDoJogo li {
+  line-height: var(--ui-line-height-relaxed);
+}
+
+.contexto-arte,
+.atividade-cena,
+.cidade-visaoGeral-disposicao > .contexto-arte,
+.aventura-visaoGeral-disposicao > .contexto-arte {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--px-visual-edge);
+  box-shadow: var(--ui-shadow-scene);
+}
+
+.contexto-arte::before,
+.atividade-cena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--ui-z-floating-content);
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 52%, color-mix(in srgb, var(--ui-color-scene-shadow) 70%, transparent));
+}
+
+.contexto-arte img,
+.atividade-cena img {
+  transform: scale(1.001);
+  transition: transform var(--ui-transition-panel) var(--px-visual-ease), filter var(--ui-transition-normal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contexto-arte:hover img,
+  .atividade-cena:hover img {
+    transform: scale(1.025);
+    filter: saturate(1.04);
+  }
+}
+
+/* Cada sistema conserva seu próprio ritmo: registros não herdam o mesmo cartão decorativo. */
+.companheiro-secao {
+  padding-block: var(--ui-space-3);
+  border: 0;
+  border-bottom: var(--ui-size-border) solid var(--px-visual-edge);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.item-cartao {
+  border-color: var(--px-visual-edge);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface-raised);
+  box-shadow: none;
+}
+.jornada-meta,
+.jornada-secao,
+.trabalho-ativo-cartao {
+  padding-block: var(--ui-space-3);
+  border: 0;
+  border-top: var(--ui-size-border) solid var(--px-visual-edge);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.atividade-cena-envoltorio {
+  border: var(--ui-size-border) solid var(--px-visual-edge);
+  border-radius: var(--px-visual-radius-scene);
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-navigation);
+}
+
+.subnavegacao > button,
+.subnavegacao > a {
+  border-radius: var(--ui-radius-pill);
+  transition: background var(--ui-transition-fast), color var(--ui-transition-fast), border-color var(--ui-transition-fast), transform var(--ui-transition-fast);
+  scroll-snap-align: start;
+}
+
+.subnavegacao > [aria-current="page"],
+.subnavegacao > button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--ui-color-primary) 60%, var(--ui-color-border));
+  background: var(--ui-color-primary-soft);
+  color: var(--ui-color-primary);
+}
+
+button,
+[role="button"],
+a,
+summary {
+  transition:
+    color var(--ui-transition-fast),
+    background-color var(--ui-transition-fast),
+    border-color var(--ui-transition-fast),
+    box-shadow var(--ui-transition-fast),
+    transform var(--ui-transition-fast);
+}
+
+button:focus-visible,
+[role="button"]:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: var(--ui-dimension-2px) solid var(--ui-color-focus);
+  outline-offset: var(--ui-dimension-3px);
+  box-shadow: var(--px-visual-focus);
+}
+
+button:active:not(:disabled),
+[role="button"]:active,
+.subnavegacao > a:active {
+  transform: translateY(var(--ui-dimension-1px)) scale(.985);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  filter: saturate(.55);
+}
+
+.jogo-conteudo button:not([data-variant="inventory"]):not([data-variant="navigation"]),
+.jogo-conteudo [role="button"],
+.jogo-conteudo summary {
+  min-height: var(--ui-dimension-44px);
+}
+
+.principal-navegacao {
+  border-color: var(--px-visual-edge);
+  background:
+    linear-gradient(140deg, color-mix(in srgb, var(--ui-color-primary) 8%, transparent), transparent 60%),
+    color-mix(in srgb, var(--ui-color-surface) 96%, transparent);
+}
+
+.principal-navegacao > button[aria-current="page"] {
+  color: var(--ui-color-primary);
+  border-color: color-mix(in srgb, var(--ui-color-primary) 60%, var(--ui-color-border));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ui-color-primary) 14%, transparent), transparent),
+    var(--ui-color-primary-soft);
+}
+
+.continuidade-barra {
+  border-color: var(--px-visual-edge);
+  background:
+    linear-gradient(140deg, color-mix(in srgb, var(--ui-color-primary) 7%, transparent), transparent 60%),
+    color-mix(in srgb, var(--ui-color-surface) 97%, transparent);
+}
+
+progress,
+.profissao-nivel-faixa progress {
+  accent-color: var(--ui-color-primary);
+}
+
+.jogo-aviso {
+  animation: px-aviso-chegar var(--ui-transition-screen-entry) var(--px-visual-ease) both;
+}
+
+.jogo-aviso--conquista {
+  box-shadow: var(--ui-shadow-lg), 0 0 var(--ui-dimension-28px) color-mix(in srgb, var(--ui-color-success) 10%, transparent);
+}
+
+.atividade-pronto,
+[data-meta-resumo] { color: var(--ui-color-text); }
+
+/* Em telas largas a Jornada já vive na coluna de contexto; evita duplicar o mesmo chamado no conteúdo. */
+@media (min-width: 1280px) {
+  .game-shell .jogo-conteudo [data-meta-resumo] { display: none; }
+}
+
+@keyframes px-aviso-chegar {
+  from { opacity: 0; transform: translateY(var(--ui-dimension-8px)) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes px-progresso-pulso {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.13); }
+}
+
+@media (min-width: 981px) {
+  .jogo-barraSuperior {
+    border-radius: 0 0 var(--ui-radius-2xl) var(--ui-radius-2xl);
+  }
+
+  .game-shell .jogo-conteudo {
+    padding-top: var(--ui-space-4);
+  }
+
+  .game-shell .contexto-arte,
+  .game-shell .atividade-cena {
+    border-radius: var(--px-visual-radius-scene);
+  }
+}
+
+@media (max-width: 720px) {
+  html { scroll-padding-top: var(--ui-space-30); }
+  .jogo-conteudo button:not([data-variant="navigation"]):not([data-variant="inventory"]),
+  .jogo-conteudo [role="button"],
+  .jogo-conteudo summary { min-height: var(--ui-dimension-48px); }
+
+  .jogo-barraSuperior {
+    border-radius: 0 0 var(--ui-radius-xl) var(--ui-radius-xl);
+  }
+
+  .global-recursos > div {
+    padding: var(--ui-space-2) var(--ui-space-1-5);
+  }
+
+  .global-recursos > div > dd {
+    font-size: var(--ui-font-size-sm);
+  }
+
+  .jogo-conteudo .funcionalidade-telaDoJogo {
+    gap: var(--ui-space-4);
+  }
+
+  .funcionalidade-telaDoJogo > .telaDoJogo-tituloDaSecao {
+    align-items: start;
+  }
+
+  .principal-navegacao {
+    min-height: var(--ui-dimension-68px);
+    padding: var(--ui-space-1);
+  }
+
+  .principal-navegacao > button {
+    min-height: var(--ui-dimension-56px);
+  }
+
+  .principal-navegacao > button > [data-ui-slot="label"] {
+    font-size: var(--ui-font-size-compact);
+    font-weight: var(--ui-font-weight-semibold);
+  }
+
+  .subnavegacao > button,
+  .subnavegacao > a {
+    min-height: var(--ui-dimension-48px);
+    padding-inline: var(--ui-space-3-5);
+  }
+
+  .jogo-aviso {
+    max-width: min(100%, var(--ui-dimension-500px));
+  }
+}
+
+@media (max-width: 380px) {
+  .global-recursos > div > dt:not(.recurso-simbolo) {
+    font-size: var(--ui-font-size-caption);
+    letter-spacing: var(--ui-letter-spacing-tight);
+  }
+
+  .principal-navegacao > button > [data-ui-slot="label"] {
+    font-size: var(--ui-font-size-caption-large);
+  }
+
+  .item-cartao,
+  .jornada-meta,
+  .jornada-secao,
+  .companheiro-secao {
+    padding: var(--ui-space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--ui-motion-reduced-duration) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--ui-motion-reduced-duration) !important;
+    scroll-behavior: auto !important;
+  }
+
+  .contexto-arte img,
+  .atividade-cena img {
+    transform: none !important;
+  }
+}
+
+/* Refinamento das telas de personagem, cidade e preparação: detalhes são parte do mundo, não dashboard. */
+.personagem-disposicao,
+.cidade-visaoGeral-disposicao,
+.aventura-visaoGeral-disposicao {
+  align-items: start;
+  gap: var(--ui-space-4);
+}
+.personagem-efigie {
+  border: var(--ui-size-border) solid var(--px-visual-edge);
+  border-radius: var(--ui-radius-2xl);
+  box-shadow: var(--ui-shadow-scene);
+  overflow: hidden;
+}
+.visaoGeral-pilha {
+  display: grid;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+.informacoes-gradeVisual > div {
+  min-width: 0;
+  padding: var(--ui-space-3);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background:
+    linear-gradient(140deg, var(--px-visual-surface-glow), transparent 68%),
+    var(--ui-color-surface-raised);
+}
+.informacoes-gradeVisual > div > span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+.informacoes-gradeVisual > div > strong {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--ui-font-size-xl);
+  letter-spacing: var(--ui-letter-spacing-tight);
+}
+.profissao-resumo-gradeVisual > div {
+  padding-block: var(--ui-space-2);
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+}
+.profissao-resumo-gradeVisual > div:last-child { border-bottom: 0; }
+.equipamento-gradeVisual-emExecucao .item-cartao {
+  border-color: var(--px-visual-edge);
+  background:
+    linear-gradient(140deg, var(--px-visual-surface-glow), transparent 62%),
+    var(--ui-color-surface-raised);
+}
+.equipamento-gradeVisual-emExecucao .selecionado-cartao {
+  border-color: color-mix(in srgb, var(--ui-color-primary) 62%, var(--ui-color-border));
+  box-shadow: inset 0 0 0 var(--ui-size-border) color-mix(in srgb, var(--ui-color-primary) 20%, transparent);
+}
+.tecnica-linhaDeDados {
+  border-bottom-color: var(--ui-color-border);
+}
+.tecnica-linhaDeDados:last-child { border-bottom: 0; }
+.prioridade-indice {
+  display: grid;
+  place-items: center;
+  width: var(--ui-dimension-32px);
+  height: var(--ui-dimension-32px);
+  flex: 0 0 auto;
+  border: var(--ui-size-border) solid var(--px-visual-edge);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ui-font-weight-bold);
+}
+.preparacao-resumo {
+  border-color: color-mix(in srgb, var(--ui-color-danger) 22%, var(--ui-color-border));
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--ui-color-danger) 6%, transparent), transparent 58%),
+    var(--ui-color-surface-raised);
+}
+.contexto-arte--risco,
+.contexto-arte--combate {
+  border-color: color-mix(in srgb, var(--ui-color-danger) 24%, var(--ui-color-border));
+}
+.contexto-arte--risco::before,
+.contexto-arte--combate::before {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-color-danger) 4%, transparent), transparent 45%, color-mix(in srgb, var(--ui-color-scene-shadow) 78%, transparent));
+}
+@media (max-width: 720px) {
+  .personagem-disposicao,
+  .cidade-visaoGeral-disposicao,
+  .aventura-visaoGeral-disposicao { gap: var(--ui-space-3); }
+  .informacoes-gradeVisual > div { padding: var(--ui-space-2-5); }
+  .informacoes-gradeVisual > div > strong { font-size: var(--ui-font-size-lg); }
+}

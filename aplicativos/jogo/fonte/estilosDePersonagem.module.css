@@ -1,0 +1,293 @@
+/* Refinamento local da ficha: leitura por hierarquia, sem esconder opções nem estados. */
+.screen {
+  gap: var(--ui-space-4);
+  min-inline-size: 0;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--ui-space-1-5);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block-end: var(--ui-space-3);
+  padding-block: 0 var(--ui-space-2);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabs > :global(button) {
+  flex: 0 0 auto;
+  min-block-size: var(--ui-dimension-44px);
+  scroll-snap-align: start;
+}
+
+.overview {
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.5fr);
+  align-items: stretch;
+  gap: var(--ui-space-4);
+}
+
+.portrait {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-3);
+  min-inline-size: 0;
+  padding: var(--ui-space-3-5);
+  overflow: hidden;
+  isolation: isolate;
+  border: var(--ui-size-border) solid var(--ui-color-border-strong);
+  border-radius: var(--ui-radius-xl);
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--ui-color-primary) 10%, transparent), transparent 58%),
+    var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-scene);
+}
+
+.portrait::before {
+  position: absolute;
+  z-index: var(--ui-z-surface-decoration);
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 12%, var(--ui-color-scene-warm-glow), transparent 62%),
+    linear-gradient(180deg, transparent 58%, var(--ui-color-scene-shadow));
+}
+
+.portrait :global(.retrato-marcador) {
+  inline-size: 100%;
+  max-inline-size: var(--ui-dimension-224px);
+  margin-inline: auto;
+  border-color: var(--ui-color-primary-outline);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: inset 0 0 0 var(--ui-size-border) color-mix(in srgb, var(--ui-color-primary) 12%, transparent);
+}
+
+.portrait :global(.efigie-rotulo) {
+  margin: 0;
+  color: var(--ui-color-warning-text);
+  font-size: var(--ui-font-size-2xs);
+  font-weight: var(--ui-font-weight-semibold);
+  letter-spacing: var(--ui-letter-spacing-wide);
+}
+
+.portrait :global(.equipado-suporte) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ui-dimension-48px), 1fr));
+  gap: var(--ui-space-2);
+  min-inline-size: 0;
+}
+
+.portrait :global(.equipado-suporte) > button {
+  min-inline-size: var(--ui-dimension-48px);
+  min-block-size: var(--ui-dimension-48px);
+}
+
+.overviewStack {
+  min-inline-size: 0;
+  gap: var(--ui-space-3);
+}
+
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+
+.metrics > div {
+  min-inline-size: 0;
+  min-block-size: var(--ui-dimension-68px);
+  align-content: center;
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-inline-start: var(--ui-size-border-strong) solid var(--ui-color-primary-outline);
+  border-radius: var(--ui-radius-sm);
+  background: linear-gradient(145deg, var(--ui-color-surface-raised), var(--ui-color-surface));
+}
+
+.metrics strong {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.professions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+
+.profession {
+  min-inline-size: 0;
+  min-block-size: var(--ui-dimension-48px);
+  padding: var(--ui-space-2);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-inline-start: var(--ui-size-border-strong) solid var(--ui-color-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface-raised);
+  transition: border-color var(--ui-transition-fast), background var(--ui-transition-fast), transform var(--ui-transition-fast);
+}
+
+.profession :global(.profissao-resumo-rotulo) {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1-5);
+  min-inline-size: 0;
+}
+
+.profession :global(.profissao-resumo-rotulo) > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.profession > strong {
+  flex: 0 0 auto;
+  color: var(--ui-color-warning-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.equipmentGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--ui-space-3);
+}
+
+.equipmentCard {
+  min-inline-size: 0;
+  align-items: center;
+  border-color: var(--ui-color-border-strong);
+  border-radius: var(--ui-radius-lg);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--ui-color-primary) 5%, transparent), transparent 58%),
+    var(--ui-color-surface);
+  transition: border-color var(--ui-transition-fast), background var(--ui-transition-fast), box-shadow var(--ui-transition-fast);
+}
+
+.equipmentCard:global(.selecionado-cartao) {
+  border-color: var(--ui-color-primary);
+  box-shadow: inset 0 0 0 var(--ui-size-border) var(--ui-color-primary-outline);
+}
+
+.techniques {
+  min-inline-size: 0;
+}
+
+.techniqueList {
+  gap: var(--ui-space-1);
+}
+
+.techniqueRow {
+  min-block-size: var(--ui-dimension-56px);
+  grid-template-columns: var(--ui-dimension-36px) minmax(0, 1fr);
+  padding-inline: var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  transition: background var(--ui-transition-fast);
+}
+
+.techniqueRow > span {
+  display: grid;
+  inline-size: var(--ui-dimension-32px);
+  min-block-size: var(--ui-dimension-32px);
+  place-items: center;
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-color-warning-text);
+  background: var(--ui-color-surface-raised);
+  font-variant-numeric: tabular-nums;
+}
+
+.techniqueRow > div {
+  min-inline-size: 0;
+}
+
+.techniqueRow small {
+  display: block;
+  margin-block-start: var(--ui-space-0-5);
+  color: var(--ui-color-text-muted);
+  line-height: var(--ui-line-height-normal);
+}
+
+.inventoryPane {
+  min-inline-size: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profession:hover {
+    border-color: var(--ui-color-primary-outline);
+    background: var(--ui-color-surface);
+  }
+
+  .equipmentCard:hover {
+    border-color: var(--ui-color-primary);
+  }
+
+  .techniqueRow:hover {
+    background: var(--ui-color-surface-raised);
+  }
+}
+
+@media (max-width: 980px) {
+  .overview {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: var(--ui-space-3);
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portrait {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ui-space-3);
+  }
+
+  .portrait :global(.retrato-marcador) {
+    max-inline-size: var(--ui-size-access-content);
+    aspect-ratio: 16 / 9;
+  }
+
+  .equipmentGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabs > :global(button) {
+    min-block-size: var(--ui-dimension-48px);
+  }
+}
+
+@media (max-width: 420px) {
+  .professions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profession {
+    min-block-size: var(--ui-dimension-48px);
+  }
+
+  .metrics {
+    gap: var(--ui-space-1-5);
+  }
+
+  .metrics > div {
+    padding: var(--ui-space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profession,
+  .equipmentCard,
+  .techniqueRow {
+    transition: none;
+  }
+
+  .tabs {
+    scroll-behavior: auto;
+  }
+}

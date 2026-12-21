@@ -255,6 +255,16 @@ async function resolveRoom(page, run, viewport) {
   if (await actions.count()) {
     const actionName = (await label(actions.first())).split(/\n/)[0]?.trim() ?? ''
     await actions.first().click()
+    if (actionName === 'Resolver sala') {
+      // A resolução atualiza a partida por uma gravação assíncrona. As rotas
+      // aparecem imediatamente, mas permanecem desabilitadas até a gravação terminar.
+      await page.waitForFunction(() =>
+        Array.from(document.querySelectorAll('button[aria-pressed]')).some(button => {
+          const bounds = button.getBoundingClientRect()
+          return bounds.width > 0 && bounds.height > 0 && !button.disabled
+        }),
+      null, { timeout: 15000 })
+    }
     if (actionName === 'Entrar em combate') {
       // Combates são reproduzidos em tempo real; registre o estado ativo e espere a simulação.
       await capture(page, viewport, run.phase, 'combate-em-andamento-' + slug(title))
@@ -281,9 +291,9 @@ async function resolveRoom(page, run, viewport) {
   }
 
   // Usa a região acessível da escolha, não nomes internos de CSS Modules.
-  const routeSection = page.getByRole('region').filter({
+  const routeSection = page.locator('section').filter({
     has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
-  }).first()
+  }).last().first()
   const routeButtons = routeSection.locator('button[aria-pressed]:visible:not(:disabled)')
   if (!await routeSection.count() || !await routeButtons.count()) return
   const labels = await routeButtons.allTextContents()
@@ -322,8 +332,8 @@ async function resolveRoom(page, run, viewport) {
     const confirmar = routeSection.getByRole('button', {
       name: /^(Confirmar escolha|Seguir por esta rota|Abrir o portão)$/,
     })
-    assert(await confirmar.count() === 1, 'Confirmação de rota não encontrada: ' + nome)
-    assert(await confirmar.isEnabled(), 'Confirmação de rota permaneceu desabilitada após a seleção: ' + nome)
+    assert(await confirmar.count() === 1, 'Confirmação de rota não encontrada na sala ' + salaAnterior)
+    assert(await confirmar.isEnabled(), 'Confirmação de rota permaneceu desabilitada após a seleção na sala ' + salaAnterior)
     if (viewport.isMobile) await confirmar.tap()
     else await confirmar.click()
     // A confirmação dispara a gravação da expedição. Aguarde a transição real
@@ -356,9 +366,9 @@ async function playExpedition(page, run, viewport) {
     await resolveRoom(page, run, viewport)
     if (run.ended) return
     const after = await label(page.locator('#masmorra-execucao-titulo'))
-    const regioesDeRota = page.getByRole('region').filter({
+    const regioesDeRota = page.locator('section').filter({
       has: page.locator('button[aria-pressed]:visible:not(:disabled)'),
-    })
+    }).last()
     const rotasHabilitadas = regioesDeRota.locator('button[aria-pressed]:visible:not(:disabled)')
     if (before === after
       && !await rotasHabilitadas.count()

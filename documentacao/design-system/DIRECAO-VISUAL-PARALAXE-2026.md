@@ -82,7 +82,7 @@ A cor de raridade deve continuar vinculada ao atributo textual. A versão atual 
 ## 7. Responsividade
 
 - **Desktop (≥1280 px):** trilho lateral, área de jogo e coluna de apoio; não deixar coluna central crescer só por haver espaço. Conteúdo usa perfil compacto/confortável/amplo já persistido.
-- **Tablet (721–1279 px):** trilho compacto por ícone, uma coluna de conteúdo; apoio migra para acessos de contexto.
+- **Tablet paisagem (981–1250 px):** trilho lateral compacto por ícone; os rótulos visuais são ocultados para impedir quebra em 88 px, enquanto `aria-label` e `title` preservam nomes acessíveis e dicas. **Tablet retrato (721–980 px):** faixa superior com os quatro destinos completos; conteúdo em uma coluna e painel de apoio recolhido.
 - **Mobile (≤720 px):** cabeçalho reordenado, quatro recursos compactos, dock inferior e fluxo de conteúdo de coluna única. A coleção vira objetos com largura legível e pode quebrar em 1–2 colunas; modais rolam internamente.
 - **Toque Android:** ações essenciais com alvo de pelo menos 48×48 dp e separação próxima de 8 dp sempre que o layout permitir, conforme guia oficial de acessibilidade Android. O alvo pode ser maior que o glifo visível.
 - Respeitar `env(safe-area-inset-*)`, landscape baixo e `prefers-reduced-motion`.
@@ -91,7 +91,16 @@ A cor de raridade deve continuar vinculada ao atributo textual. A versão atual 
 
 Movimento deve explicar uma mudança de estado: abrir/fechar uma consulta, revelar cartas, confirmar uma escolha ou atualizar progresso. Não animar cada cartão ao carregar. Revelação não pode atrasar a persistência: dados são gravados antes de mostrar o resultado. Com movimento reduzido, a informação aparece instantaneamente e controles continuam funcionando.
 
-## 9. Regras que não serão violadas
+## 9. Refinamento aplicado por feature (redesign de 20/12/2026)
+
+- **Ofícios:** linha de luz na bancada, chip de estado de atividade com ponto de vida sutil, catálogo com seleção atual explícita e cartas com faixa visual correspondente à raridade existente.
+- **Combate:** cartões de combatente/inimigo com contextos diferentes, ameaça em superfície semântica, barra de duração com preenchimento suave, vitória/resultado em tom de conclusão e derrota com tratamento de perigo.
+- **Inventário:** slots em grade, estado selecionado claro, espaços vazios de baixa prioridade e inspeção destacada; a capacidade e os itens são os mesmos dados de partida.
+- **Jornada:** diário com painel próprio, escolhas em linhas com marca de seleção, progresso mais legível e registros detalhados recolhidos quando não consultados.
+- **Ficha de personagem:** retrato e equipamento em uso separados das métricas gerais; abas horizontais em viewport estreito; ofícios, equipamento e técnicas organizados em superfícies próprias, com camadas decorativas controladas pelo token `--ui-z-surface-decoration`.
+- Todos os efeitos são CSS e tokens existentes; não introduzem runtime externo, novo asset, timer de gameplay ou mudança de domínio. Movimento do estado ativo respeita movimento reduzido.
+
+## 10. Regras que não serão violadas
 
 - Não criar recursos, estatísticas, raridades, cartas ou efeitos que não existam no domínio.
 - Não alterar regras, custos, sorteio, contratos, esquema de save ou migrações para resolver apresentação.
