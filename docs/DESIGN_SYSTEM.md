@@ -41,6 +41,12 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduced-motion` desativa os movimentos. Nenhuma animação calcula progresso ou altera save.
 
 
+## Assistente de criação — etapa atual acessível
+- Progresso em lista ordenada nativa com cinco etapas nomeadas; o item ativo usa `aria-current="step"`.
+- Os círculos preservam o tema fantasy e usam outline de foco da paleta/token existente para indicar visualmente a etapa corrente.
+- Sem nova dependência; sequência e estado continuam no React existente (`criacaoPasso`).
+
+
 ## Safe area e overlays mobile
 - O dock fixo em `max-width:760px` respeita `env(safe-area-inset-bottom, 0px)` no padding interno, mantendo o token de espaçamento original e elevando a área útil quando o dispositivo exige inset inferior.
 - O shell reserva o mesmo inset além do padding de conteúdo para impedir que o último conteúdo rolável termine sob o dock/área de gestos.
