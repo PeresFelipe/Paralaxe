@@ -158,4 +158,37 @@ describe("expedição na masmorra", () => {
     expect(extraido.masmorra.dunLiathFacilConquistado).toBe(false)
     expect(extraido.masmorra.contratoConcluido).toBe(false)
   })
+  it("falha a extração de forma atômica quando a bolsa não cabe e preserva a expedição para tentar novamente", () => {
+    const iniciado = iniciarMasmorra(criarAceitoPartida(), masmorra, 17, '2026-09-09T12:00:00.000Z')
+    const execucao = iniciado.masmorra.expedicaoAtiva
+    if (!execucao) throw new Error("expedição ausente")
+    const mochilaCheia = {
+      ...iniciado,
+      personagem: {
+        ...iniciado.personagem,
+        inventario: Array.from({ length: 24 }, (_, indice) => ({ idDaDefinicao: `item.teste.${indice}`, quantidade: 1 })),
+      },
+      masmorra: {
+        ...iniciado.masmorra,
+        expedicaoAtiva: {
+          ...execucao,
+          extracaoSeguraDisponivel: true,
+          bolsaDaExpedicao: [{ idDaDefinicao: "item.saque.novo", quantidade: 1 }],
+        },
+      },
+    }
+    const inventarioOriginal = mochilaCheia.personagem.inventario
+    const expedicaoOriginal = mochilaCheia.masmorra.expedicaoAtiva
+    expect(() => extrairExpedicaoDaMasmorra(mochilaCheia, '2026-09-09T12:00:01.000Z')).toThrow('O Inventário não possui capacidade para esse item.')
+    expect(mochilaCheia.personagem.inventario).toBe(inventarioOriginal)
+    expect(mochilaCheia.masmorra.expedicaoAtiva).toBe(expedicaoOriginal)
+    expect(mochilaCheia.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toEqual([{ idDaDefinicao: "item.saque.novo", quantidade: 1 }])
+
+    const comEspaco = {
+      ...mochilaCheia,
+      personagem: { ...mochilaCheia.personagem, inventario: mochilaCheia.personagem.inventario.slice(1) },
+    }
+    const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
+    expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.saque.novo", quantidade: 1 })
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
 })
