@@ -38,7 +38,7 @@
 - Branch central `features/automacaoIA` encontrada pelo GitHub Connector; branch de trabalho criada diretamente com `base_ref` nessa branch.
 - A leitura de `GradeDoInventario.tsx` mostrou filtros por categoria no inventário completo e resumo de até oito entradas no modo compacto. A seleção já tinha painel `aria-live`, mas a alteração de filtro não anunciava quantidade/resultado ao leitor de tela.
 - `GradeDoInventario.module.css` usa tokens de tipografia/espaçamento e grid responsivo; pacote raiz declara pnpm 12.3.4 e scripts de análise, tipos, testes e build.
-- O HEAD SHA da branch central não foi exposto pelo endpoint de branch usado; não invento um hash. Os arquivos-base consultados e a criação de branch a partir do ref central são evidências da base utilizada.
+- GitHub Compare final confirma merge-base/base `81c50f73215df0f0a09fc45002d9c2edfa66277b`; a branch criada com `base_ref: features/automacaoIA` partiu desse HEAD.
 
 ### Implementação
 - `GradeDoInventario.tsx`: novo parágrafo `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, informa quantidade visível e categoria ativa; modo compacto informa itens mostrados e total quando excede oito.
@@ -63,6 +63,6 @@
 ### Entrega e continuidade
 - Branch: `features/inventory-selection-announcement`.
 - Commits: `00fbcd74fbbd1d64d4caf472849e2c8aa5434238` (JSX) e `bd4e30a3bdb9c00b9bd040d46d936a9b5f5303b5` (CSS).
-- PR e comparação final ainda precisam ser confirmados antes de reportar URL/status.
+- Compare confirmado: 5 commits à frente, 0 atrás, 5 arquivos alterados. PR criado para `features/automacaoIA`; URL/número serão registrados após retorno da API.
 - Próxima melhoria: teste automatizado de filtros/announcements com axe e Playwright em modo completo/compacto, incluindo categorias vazias e inventário com mais de oito entradas.
 
