@@ -72,6 +72,14 @@ describe('Incursão Automática — núcleo determinístico', () => {
     expect(ativa.personagem.inventario).not.toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 })
   })
 
+  it('rejeita planos persistidos com chance, semente ou recompensa inválidas antes do sorteio', () => {
+    const plano = planejarIncursaoAutomatica('cautelosa', 0, 2, inicio, true)
+    expect(() => consultarResultadoDaIncursaoAutomatica({ ...plano, chanceDeSucesso: 1.1 }, plano.terminaEm)).toThrow('Chance')
+    expect(() => consultarResultadoDaIncursaoAutomatica({ ...plano, semente: -1 }, plano.terminaEm)).toThrow('Semente')
+    expect(() => consultarResultadoDaIncursaoAutomatica({ ...plano, recompensaPossivel: [{ idDaDefinicao: '', quantidade: 1 }] }, plano.terminaEm)).toThrow('Recompensa')
+    expect(() => consultarResultadoDaIncursaoAutomatica({ ...plano, recompensaPossivel: [{ idDaDefinicao: 'item.x', quantidade: 0 }] }, plano.terminaEm)).toThrow('Recompensa')
+  })
+
   it('limita chance máxima e rejeita dados inválidos', () => {
     expect(planejarIncursaoAutomatica('cautelosa', 5000, 0, inicio, true).chanceDeSucesso).toBe(0.94)
     expect(() => planejarIncursaoAutomatica('ousada', -1, 0, inicio, true)).toThrow('Poder')
