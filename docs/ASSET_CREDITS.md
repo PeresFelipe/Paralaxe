@@ -51,6 +51,14 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
 
 
+## Pesquisa de 21/12/2026 — UI de jogo e acessibilidade
+
+- [W3C WCAG 2.2 Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência para alvos touch ampliados.
+- [Block UI](https://github.com/malilion/BlockUI): projeto React/TypeScript declara MIT no README; artwork e ícones próprios do projeto. Pesquisado como padrão técnico, não incorporado devido à linguagem pixel/crafting e ausência de publicação npm indicada no README.
+- [Phaser PixUI](https://github.com/skhoroshavin/phaser-pixui): código declarado MIT; README separa explicitamente arte de demonstração de terceiros (licença comercial especial para Minifantasy UI, sem redistribuição; fontes/assets adicionais CC0). Não incorporado para evitar importar conteúdo de demo com termos distintos.
+- Nenhum asset ou código externo integrado nesta execução; sem novo crédito de arte no jogo. Licenças consultadas por README/página de origem, não auditoria jurídica de cada pacote.
+
+
 ## Pesquisa — acessibilidade visual e assets medievais (21/12/2026)
 
 ### Referências de implementação e design

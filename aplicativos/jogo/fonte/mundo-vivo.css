@@ -282,6 +282,28 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
  :root[data-tema="claro"] .principal-navegacao>button[aria-current=page]{background:var(--mundo-fundo-a07ba371);box-shadow:var(--mundo-sombra-e42d4ec6)}
 }
 
+/* Alvos de ação e foco explícito nas escolhas de equipamento e preparação.
+   Reforço visual/tátil sem alterar handlers ou regras do domínio. */
+.item-cartao button,.equipamento-gradeVisual-emExecucao button,
+.preparacao-cartoes button,.criacao-escolha-gradeVisual button{
+  min-height:max(44px,var(--mundo-dimensao-886618e5));
+  touch-action:manipulation;
+}
+.game-shell button:focus-visible,.game-shell a:focus-visible,
+.game-shell [role=button]:focus-visible,.game-shell input:focus-visible,
+.game-shell select:focus-visible,.game-shell textarea:focus-visible{
+  outline:2px solid var(--ui-color-primary);
+  outline-offset:3px;
+  scroll-margin-block:1rem;
+}
+.game-shell button[aria-pressed=true]:focus-visible,
+.game-shell button[aria-current=page]:focus-visible{
+  outline-style:double;
+}
+@media(prefers-reduced-motion:reduce){
+  .game-shell button,.game-shell a{scroll-behavior:auto;transition:none!important}
+}
+
 
 /* Compatibilidade de contraste: controles continuam identificáveis em modos de cores forçadas. */
 @media (forced-colors: active) {
