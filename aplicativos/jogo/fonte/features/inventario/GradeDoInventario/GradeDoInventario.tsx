@@ -26,7 +26,10 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
   const [pendente, definirPendente] = useState(false)
   const [erro, definirErro] = useState<string | null>(null)
   const legendaRef = useRef<HTMLDivElement>(null)
-  const espacosOcupados = obterUsoDeEspacosDoInventario(partida)\n  const limiteDeEspacos = obterLimiteDeEspacosDoInventario(partida)\n  const ocupacao = limiteDeEspacos > 0 ? Math.min(100, Math.round((espacosOcupados / limiteDeEspacos) * 100)) : 0\n  const equipado = new Set(Object.values(partida.personagem.equipamento))
+  const espacosOcupados = obterUsoDeEspacosDoInventario(partida)
+  const limiteDeEspacos = obterLimiteDeEspacosDoInventario(partida)
+  const ocupacao = limiteDeEspacos > 0 ? Math.min(100, Math.round((espacosOcupados / limiteDeEspacos) * 100)) : 0
+  const equipado = new Set(Object.values(partida.personagem.equipamento))
   // Pilhas usam o ID da definição; equipamentos usam o ID da instância para distinguir cópias com a mesma aparência.
   const itens = [
     ...partida.personagem.inventario.map((pilha) => ({
@@ -75,7 +78,14 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
   }
 
   return <div className={`${estilos.grid} ${compacto ? estilos.compact : ''}`}>
-    <div className={estilos.legend} ref={legendaRef} tabIndex={-1}>\n      <span>{compacto ? 'Na bolsa' : 'Bolsa do viajante'}</span>\n      <strong>{espacosOcupados} / {limiteDeEspacos} espaços</strong>\n    </div>\n    <div className={`${estilos.capacity} ${ocupacao >= 85 ? estilos.capacityWarn : ''}`} data-ocupacao={ocupacao >= 100 ? 'cheia' : ocupacao >= 85 ? 'alta' : 'normal'}>\n      <progress max={limiteDeEspacos || 1} value={espacosOcupados} aria-label="Espaços da mochila ocupados" />\n      <span>{ocupacao >= 100 ? 'Mochila cheia' : ocupacao >= 85 ? 'Pouco espaço restante' : `${ocupacao}% da mochila ocupada`}</span>\n    </div>
+    <div className={estilos.legend} ref={legendaRef} tabIndex={-1}>
+      <span>{compacto ? 'Na bolsa' : 'Bolsa do viajante'}</span>
+      <strong>{espacosOcupados} / {limiteDeEspacos} espaços</strong>
+    </div>
+    <div className={`${estilos.capacity} ${ocupacao >= 85 ? estilos.capacityWarn : ''}`} data-ocupacao={ocupacao >= 100 ? 'cheia' : ocupacao >= 85 ? 'alta' : 'normal'}>
+      <progress max={limiteDeEspacos || 1} value={espacosOcupados} aria-label="Espaços da mochila ocupados" />
+      <span>{ocupacao >= 100 ? 'Mochila cheia' : ocupacao >= 85 ? 'Pouco espaço restante' : `${ocupacao}% da mochila ocupada`}</span>
+    </div>
     {!compacto ? <div className={estilos.filters} aria-label="Filtrar inventário">
       {([["todos", 'Tudo'], ['material', 'Materiais'], ["consumivel", 'Outros itens'], ["equipamento", 'Equipamentos']] as const).map(([id, rotulo]) =>
         <Button key={id} variant="filter" aria-pressed={filtro === id} onClick={() => { definirFiltro(id); definirSelecionado(null) }}>{rotulo}</Button>)}
