@@ -28,6 +28,26 @@ describe('Incursão Automática — núcleo determinístico', () => {
     expect(consultarResultadoDaIncursaoAutomatica(plano, '2026-11-05T12:00:00Z')).toEqual(resultado)
   })
 
+  it('não permite concluir antes do início e rejeita término anterior ao início', () => {
+    const planoFuturo = planejarIncursaoAutomatica('cautelosa', 0, 1, '2026-11-04T13:00:00.000Z', true)
+    expect(consultarResultadoDaIncursaoAutomatica(planoFuturo, '2026-11-04T12:59:59.999Z')).toEqual({
+      concluida: false, sucesso: null, recompensa: [],
+    })
+
+    const linhaTemporalCorrompida = { ...planoFuturo, terminaEm: '2026-11-04T12:59:00.000Z' }
+    expect(() => consultarResultadoDaIncursaoAutomatica(
+      linhaTemporalCorrompida, '2026-11-04T14:00:00.000Z',
+    )).toThrow('linha temporal')
+  })
+
+  it('respeita o limite exato de início e só conclui no término planejado', () => {
+    const plano = planejarIncursaoAutomatica('cautelosa', 0, 1, inicio, true)
+    expect(consultarResultadoDaIncursaoAutomatica(plano, plano.iniciadaEm)).toEqual({
+      concluida: false, sucesso: null, recompensa: [],
+    })
+    expect(consultarResultadoDaIncursaoAutomatica(plano, plano.terminaEm).concluida).toBe(true)
+  })
+
   it('limita chance máxima e rejeita dados inválidos', () => {
     expect(planejarIncursaoAutomatica('cautelosa', 5000, 0, inicio, true).chanceDeSucesso).toBe(0.94)
     expect(() => planejarIncursaoAutomatica('ousada', -1, 0, inicio, true)).toThrow('Poder')
