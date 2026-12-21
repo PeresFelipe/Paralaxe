@@ -139,4 +139,37 @@ describe("expedição na masmorra", () => {
     expect(iniciado.masmorra.expedicaoAtiva?.recursos).toEqual(recursos)
   })
 
+  it("não transfere nem consome a sequência de equipamento quando a mochila está cheia; permite retry após liberar espaço", () => {
+    const partidaBase = criarAceitoPartida()
+    let partida = iniciarMasmorra(partidaBase, masmorra, 17, '2026-09-09T12:00:00.000Z')
+    const execucao = partida.masmorra.expedicaoAtiva
+    if (!execucao) throw new Error("expedição ausente")
+    const inventarioCheio = Array.from({ length: 24 }, (_, indice) => ({
+      idDaDefinicao: indice === 0 ? "item.consumivel.campo-preparacao" : `item.teste.${indice}`,
+      quantidade: indice === 0 ? 2 : 1,
+    }))
+    partida = {
+      ...partida,
+      personagem: { ...partida.personagem, inventario: inventarioCheio },
+      masmorra: { ...partida.masmorra, expedicaoAtiva: {
+        ...execucao, extracaoSeguraDisponivel: true, bolsaDaExpedicao: [],
+        equipamentosDaExpedicao: [{ idDaDefinicao: "arma.viagem-lanca", raridade: "comum", idsDosAfixos: [] }],
+      } },
+    }
+    const antes = partida
+    expect(() => extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:01.000Z'))
+      .toThrow('inventário não possui capacidade')
+    expect(partida).toEqual(antes)
+    expect(partida.masmorra.expedicaoAtiva?.equipamentosDaExpedicao).toHaveLength(1)
+    expect(partida.personagem.proximaSequenciaDeEquipamento).toBe(1)
+
+    const comEspaco = { ...partida, personagem: {
+      ...partida.personagem, inventario: partida.personagem.inventario.slice(1),
+    } }
+    const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
+    expect(extraido.personagem.itensDeEquipamento).toHaveLength(partida.personagem.itensDeEquipamento.length + 1)
+    expect(extraido.personagem.proximaSequenciaDeEquipamento).toBe(partida.personagem.proximaSequenciaDeEquipamento + 1)
+  })
+
 })
