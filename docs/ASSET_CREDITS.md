@@ -49,3 +49,11 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 - [W3C WAI — WCAG 2.2 Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): orientação de alvo mínimo de 44 × 44 CSS px (critério AAA). Aplicada como referência de usabilidade para dock touch, sem incorporação de código/asset externo.
 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
+
+
+## Pesquisa UI/UX — 21/12/2026
+
+- Kenney Fantasy UI Borders — Kenney; CC0 1.0 Universal, comercial e sem atribuição obrigatória; https://kenney-assets.itch.io/fantasy-ui-borders. Avaliado e descartado para esta alteração por estilo 9-slice distinto; nenhum asset copiado.
+- Kenney Game Assets All-in-1 — Kenney; CC0 1.0 Universal, uso comercial declarado; https://kenney.itch.io/kenney-game-assets. Candidato para seleção futura; nenhum bundle importado.
+- Apple HIG Games, MDN Mobile Accessibility e Vercel Web Interface Guidelines consultados para responsividade, legibilidade, foco e alvos touch; não são assets e nenhum código foi copiado.
+- Nenhum recurso visual/código externo novo incorporado nesta execução; HUD utiliza CSS e assets locais já existentes.
