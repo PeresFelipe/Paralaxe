@@ -39,3 +39,10 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 
 ## Movimento
 A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduced-motion` desativa os movimentos. Nenhuma animação calcula progresso ou altera save.
+
+
+## Feedback acessível de filtros do inventário
+- Mensagens de resultado usam semântica `role="status"`, `aria-live="polite"` e `aria-atomic="true"`, sem roubar foco do jogador.
+- O texto de quantidade usa tokens de tipografia, espaçamento e cor auxiliar; no modo compacto recebe escala reduzida, preservando legibilidade.
+- Estado informativo deve comunicar quantidade e categoria, sem duplicar mensagens de erro (`role="alert"`) nem modificar o estado de gameplay.
+
