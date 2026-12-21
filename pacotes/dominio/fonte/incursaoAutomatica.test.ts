@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { consultarResultadoDaIncursaoAutomatica, planejarIncursaoAutomatica } from './incursaoAutomatica'
+import { consultarResultadoDaIncursaoAutomatica, planejarIncursaoAutomatica, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica } from './incursaoAutomatica'
+import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
 
 const inicio = '2026-11-04T12:00:00.000Z'
 
@@ -37,8 +38,6 @@ describe('Incursão Automática — núcleo determinístico', () => {
 })
 
 
-import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
-import { iniciarIncursaoAutomatica, finalizarIncursaoAutomatica } from './incursaoAutomatica'
 
 const classeTeste: DefinicaoDeClasseDoPersonagem = {
   id: 'errante', nome: 'Errante', resumo: 'Classe de teste.',
