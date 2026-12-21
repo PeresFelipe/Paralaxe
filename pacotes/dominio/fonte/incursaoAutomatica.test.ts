@@ -35,3 +35,42 @@ describe('Incursão Automática — núcleo determinístico', () => {
     expect(() => planejarIncursaoAutomatica('ousada', 1, 0, 'invalido', true)).toThrow('Horário')
   })
 })
+
+
+import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
+import { iniciarIncursaoAutomatica, finalizarIncursaoAutomatica } from './incursaoAutomatica'
+
+const classeTeste: DefinicaoDeClasseDoPersonagem = {
+  id: 'errante', nome: 'Errante', resumo: 'Classe de teste.',
+  atributos: { vitalidade: 5, mente: 5, vigor: 5, forca: 5, destreza: 5, inteligencia: 5, fe: 5 },
+  equipamentosIniciais: { maoPrincipal: 'arma.viagem-lanca' }, idDaHabilidadeInicial: 'habilidade.abertura',
+}
+const presenteTeste: DefinicaoDePresente = { id: 'nenhum', nome: 'Nenhum', resumo: 'Sem presente.', concessoes: [] }
+function partidaComIncursaoConcluida() {
+  let partida = criarPartidaLocal({ idDaPartida: 'teste-incursao-atomica', criadoEm: inicio,
+    versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem: classeTeste,
+    presente: presenteTeste })
+  partida = { ...partida, masmorra: { ...partida.masmorra, dunLiathFacilConquistado: true } }
+  partida = iniciarIncursaoAutomatica(partida, 'cautelosa', 0, 0, inicio)
+  return { ...partida, personagem: { ...partida.personagem,
+    inventario: Array.from({ length: 24 }, (_, indice) => ({ idDaDefinicao: `material.teste-${indice}`, quantidade: 1 })) } }
+}
+
+describe('Incursão Automática — resgate transacional', () => {
+  it('preserva plano e inventário se a recompensa não couber, permite liberar espaço e resgatar uma única vez', () => {
+    const partida = partidaComIncursaoConcluida()
+    const antes = partida.personagem.inventario.map(pilha => ({ ...pilha }))
+    const agora = '2026-11-04T12:15:00.000Z'
+
+    expect(() => finalizarIncursaoAutomatica(partida, agora)).toThrow('capacidade')
+    expect(partida.personagem.inventario).toEqual(antes)
+    expect(partida.masmorra.incursaoAutomaticaAtiva).not.toBeNull()
+
+    const comEspaco = { ...partida, personagem: { ...partida.personagem, inventario: antes.slice(1) } }
+    const resgatada = finalizarIncursaoAutomatica(comEspaco, agora)
+    expect(resgatada.masmorra.incursaoAutomaticaAtiva).toBeNull()
+    expect(resgatada.personagem.inventario).toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 })
+    expect(resgatada.masmorra.ultimaIncursaoAutomatica?.sucesso).toBe(true)
+    expect(() => finalizarIncursaoAutomatica(resgatada, agora)).toThrow('Não existe Incursão Automática ativa')
+  })
+})
