@@ -72,7 +72,12 @@ export function consultarResultadoDaIncursaoAutomatica(
   plano: PlanoDeIncursaoAutomatica,
   agora: string,
 ): ResultadoDeIncursaoAutomatica {
-  if (instanteValido(agora) < instanteValido(plano.terminaEm)) {
+  const inicio = instanteValido(plano.iniciadaEm)
+  const termino = instanteValido(plano.terminaEm)
+  if (termino < inicio) throw new Error('A linha temporal da Incursão Automática é inválida.')
+  const instanteAtual = instanteValido(agora)
+  // Não conclui uma expedição antes de seu instante de início, mesmo com término adulterado.
+  if (instanteAtual < inicio || instanteAtual < termino) {
     return { concluida: false, sucesso: null, recompensa: [] }
   }
   // Multiplicação inteira definida: estável entre sessões e plataformas JS.
