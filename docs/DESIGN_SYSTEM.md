@@ -46,3 +46,38 @@ A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduce
 - O texto de quantidade usa tokens de tipografia, espaçamento e cor auxiliar; no modo compacto recebe escala reduzida, preservando legibilidade.
 - Estado informativo deve comunicar quantidade e categoria, sem duplicar mensagens de erro (`role="alert"`) nem modificar o estado de gameplay.
 
+
+
+## Indicador de capacidade da bolsa
+- O inventário usa um elemento HTML `progress` nativo, alimentado por valores reais de ocupação/limite do domínio, com nome acessível.
+- Estados de apresentação: verde (uso normal), âmbar (85%+; pouco espaço restante), vermelho (100%; mochila cheia). O texto explica o estado além da cor.
+- Em resumo compacto, a barra respeita largura do contêiner; em forced-colors usa Canvas/CanvasText/Highlight.
+- O indicador não modifica regras, limite, drop, fabricação ou persistência.
+
+
+## Assistente de criação — etapa atual acessível
+- Progresso em lista ordenada nativa com cinco etapas nomeadas; o item ativo usa `aria-current="step"`.
+- Os círculos preservam o tema fantasy e usam outline de foco da paleta/token existente para indicar visualmente a etapa corrente.
+- Sem nova dependência; sequência e estado continuam no React existente (`criacaoPasso`).
+
+
+## Safe area e overlays mobile
+- O dock fixo em `max-width:760px` respeita `env(safe-area-inset-bottom, 0px)` no padding interno, mantendo o token de espaçamento original e elevando a área útil quando o dispositivo exige inset inferior.
+- O shell reserva o mesmo inset além do padding de conteúdo para impedir que o último conteúdo rolável termine sob o dock/área de gestos.
+- Toast global mobile sobe pela reserva do dock e safe area, evitando sobreposição à navegação.
+- Fallback zero atende browsers que não reportam safe area; testar em aparelho real continua necessário.
+
+
+## Acessibilidade de escolhas interativas — 21/12/2026
+- Controles em cartões de equipamento, preparação e escolhas recebem altura mínima touch de 44px, preservando tokens quando maiores.
+- `:focus-visible` aplica contorno primário de 2px com offset e margem de scroll para evitar foco oculto; controles selecionados recebem contorno duplo quando focados.
+- `touch-action: manipulation` reduz atraso/gesto ambíguo em controles relevantes.
+- CSS respeita reduced motion; nenhuma lógica de jogo é animada ou modificada.
+- Referência: WCAG 2.2 Target Size Enhanced. A implementação é reforço pragmático e não certifica conformidade WCAG completa.
+
+
+## Acessibilidade em cores forçadas
+- O tema deve manter controles reconhecíveis quando o sistema substitui a paleta por cores de alto contraste.
+- Borda de sistema identifica componentes interativos; `Highlight` identifica foco e seleção atual; `GrayText` indica controles desabilitados.
+- Estados não devem depender exclusivamente de cor. Preservar rótulos, atributos ARIA e foco visível existentes.
+- CSS implementado em `mundo-vivo.css` sob `@media (forced-colors: active)`. Validar manualmente em Windows High Contrast/forced colors e teclado; teste de runtime ainda pendente.
