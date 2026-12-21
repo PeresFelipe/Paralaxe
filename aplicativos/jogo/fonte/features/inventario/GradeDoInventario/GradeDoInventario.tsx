@@ -11,7 +11,8 @@ import { obterIconeDoEquipamento, obterIconeDoItem } from '@/iconesDosRecursos'
 import { rotulosDosItens } from '@/rotulosDoJogo'
 import { Button } from '@/components/ui'
 import { mensagensDeErroDaInterface } from '@/rotulosDaInterface'
-import estilos from './GradeDoInventario.module.css'\nimport { obterPercentualDeOcupacao } from './obterPercentualDeOcupacao'
+import estilos from './GradeDoInventario.module.css'
+import { obterPercentualDeOcupacao } from './obterPercentualDeOcupacao'
 
 type Filtro = "todos" | 'material' | "consumivel" | "equipamento"
 
