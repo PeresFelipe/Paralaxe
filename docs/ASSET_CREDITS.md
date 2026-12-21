@@ -51,6 +51,20 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
 
 
+## Pesquisa de UI/UX e assets — 21/12/2026 (dock/safe area)
+
+| Referência | Autor/fonte | Licença/uso declarado na fonte | Decisão nesta execução |
+|---|---|---|---|
+| [W3C WCAG 2.2 Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced) | W3C | Padrão público de acessibilidade | Usado como referência de alvo touch; sem código/asset importado. |
+| [MDN CSS env()](https://developer.mozilla.org/en-US/docs/Web/CSS/env) | MDN / Mozilla | Documentação web pública | Referência técnica para `safe-area-inset-bottom` e fallback; CSS nativo. |
+| [Block UI](https://github.com/malilion/BlockUI) | malilion | README declara MIT | Pesquisado; não copiado por linguagem pixel/block incompatível com a arte diorama do Paralaxe e por não tratar safe area/overlay desta UI. |
+| [React + PixiJS RPG UI Kit](https://github.com/CesarAugustoAndrade/ui-pixi-rpg) | CesarAugustoAndrade | Licença não confirmada nesta leitura da página de apresentação | Apenas referência de arquitetura overlay; não incorporado nem redistribuído. |
+| [Fantasy UI Kit Lite](https://willosuna.itch.io/fantasy-ui-kit-lite) | Willosuna | Página declara uso comercial gratuito | Não baixado nem integrado; pixel art diverge da direção visual atual. |
+| [Classic Dark Fantasy RPG UI Kit](https://amompharetus.itch.io/classic-dark-fantasy-rpg-ui-kit) | Amompharetus | Página declara CC0 para gráficos/UI e SIL OFL 1.1 para fontes | Não integrado; nenhum arquivo baixado. Candidato para avaliação de estilo em outro ciclo. |
+
+Nenhum asset, fonte ou código externo foi integrado nesta execução. As páginas de candidatos foram pesquisadas; antes de qualquer uso futuro, verificar licença dentro do pacote baixado, aviso de autor, redistribuição e atribuição. A implementação atual usa apenas CSS nativo e os tokens/arte já presentes no projeto.
+
+
 ## Pesquisa de 21/12/2026 — UI de jogo e acessibilidade
 
 - [W3C WCAG 2.2 Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência para alvos touch ampliados.
