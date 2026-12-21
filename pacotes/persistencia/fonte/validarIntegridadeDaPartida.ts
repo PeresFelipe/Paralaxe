@@ -58,12 +58,15 @@ function equipamentos(valor: unknown, caminho: string, vistos: Set<unknown>) {
   }
 }
 /** Recusa números não persistíveis e referências cíclicas, inclusive em campos opcionais. */
-function numerosFinitos(valor: unknown, caminho: string, ancestrais = new Set<object>()) {
+const PROFUNDIDADE_MAXIMA_DA_PARTIDA = 256
+/** Impede saves/JSON hostis ou acidentalmente aninhados de esgotar a pilha durante a validação. */
+function numerosFinitos(valor: unknown, caminho: string, ancestrais = new Set<object>(), profundidade = 0) {
+  if (profundidade > PROFUNDIDADE_MAXIMA_DA_PARTIDA) falhar(`${caminho}: profundidade máxima excedida`)
   if (typeof valor === 'number' && !Number.isFinite(valor)) falhar(caminho)
   if (!valor || typeof valor !== 'object') return
   if (ancestrais.has(valor)) falhar(`${caminho}: referência circular`)
   ancestrais.add(valor)
-  for (const [chave, filho] of Object.entries(valor)) numerosFinitos(filho, `${caminho}.${chave}`, ancestrais)
+  for (const [chave, filho] of Object.entries(valor)) numerosFinitos(filho, `${caminho}.${chave}`, ancestrais, profundidade + 1)
   ancestrais.delete(valor)
 }
 export function validarIntegridadeDaPartida(valor: unknown): void {
