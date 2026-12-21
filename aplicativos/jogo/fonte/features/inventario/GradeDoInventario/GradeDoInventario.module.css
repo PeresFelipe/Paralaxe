@@ -111,7 +111,15 @@
   max-inline-size: min(100%, var(--ui-dimension-270px));
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.spaces > * { min-inline-size: 0; max-inline-size: 100%; }
+.spaces > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+}
+.spaces > * span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
 .emptySlot { min-inline-size: 0; min-block-size: 0; max-inline-size: 100%; }
 @media (max-width: 45rem) {
   .spaces {
@@ -132,11 +140,21 @@
 .inspection { background: var(--ui-color-surface-raised); border-left-color: var(--ui-color-primary); }
 .inspection > strong { color: var(--ui-color-text); font-family: var(--ui-font-family-body); font-weight: var(--ui-font-weight-semibold); }
 
-
 .namedSpaces {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ui-space-2);
+}
+.namedSpaces > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.namedSpaces > * span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 45rem) {
   .namedSpaces { grid-template-columns: minmax(0, 1fr); }
