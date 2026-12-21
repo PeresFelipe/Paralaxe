@@ -41,6 +41,13 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduced-motion` desativa os movimentos. Nenhuma animação calcula progresso ou altera save.
 
 
+## Indicador de capacidade da bolsa
+- O inventário usa um elemento HTML `progress` nativo, alimentado por valores reais de ocupação/limite do domínio, com nome acessível.
+- Estados de apresentação: verde (uso normal), âmbar (85%+; pouco espaço restante), vermelho (100%; mochila cheia). O texto explica o estado além da cor.
+- Em resumo compacto, a barra respeita largura do contêiner; em forced-colors usa Canvas/CanvasText/Highlight.
+- O indicador não modifica regras, limite, drop, fabricação ou persistência.
+
+
 ## Assistente de criação — etapa atual acessível
 - Progresso em lista ordenada nativa com cinco etapas nomeadas; o item ativo usa `aria-current="step"`.
 - Os círculos preservam o tema fantasy e usam outline de foco da paleta/token existente para indicar visualmente a etapa corrente.
