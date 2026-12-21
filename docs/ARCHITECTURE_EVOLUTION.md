@@ -66,3 +66,8 @@
 - Depois de corrigir as violações do analisador, o lint do pacote de domínio detectou um fechamento ausente no teste cumulativo de extração da masmorra.
 - A chave foi restaurada entre os cenários de retry de itens da bolsa e retry de transferência de equipamento; os dois casos permanecem separados dentro do mesmo `describe`.
 - O próximo workflow deve confirmar lint, tipos, suíte completa, créditos e build. O resultado ainda não está antecipado.
+
+### Fechamento do bloco de regressões da masmorra
+
+- A execução seguinte do lint ainda detectou o fechamento do `describe` externo ausente após os dois testes cumulativos de retry.
+- O fechamento foi restaurado explicitamente ao final de `masmorra.test.ts`; ambos os testes individuais permanecem fechados separadamente.
