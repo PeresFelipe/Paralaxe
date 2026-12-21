@@ -89,3 +89,9 @@ A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduce
 - Borda de sistema identifica componentes interativos; `Highlight` identifica foco e seleção atual; `GrayText` indica controles desabilitados.
 - Estados não devem depender exclusivamente de cor. Preservar rótulos, atributos ARIA e foco visível existentes.
 - CSS implementado em `mundo-vivo.css` sob `@media (forced-colors: active)`. Validar manualmente em Windows High Contrast/forced colors e teclado; teste de runtime ainda pendente.
+
+## Inventário — tokens e barra de capacidade
+
+- Barras semânticas usam o componente compartilhado `ProgressBar` de `components/ui`; não usar o elemento HTML `progress` diretamente em features.
+- Alvos touch, altura do trilho, raio pill e estilos de alto contraste usam tokens de dimensão e superfície do sistema.
+- Em ajustes de HUD/dock, valores de contorno, tipografia, espaçamento e camadas devem referenciar tokens; valores brutos em regras visuais comuns falham na análise arquitetural.
