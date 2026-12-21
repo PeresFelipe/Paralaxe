@@ -49,3 +49,16 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 - [W3C WAI — WCAG 2.2 Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): orientação de alvo mínimo de 44 × 44 CSS px (critério AAA). Aplicada como referência de usabilidade para dock touch, sem incorporação de código/asset externo.
 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
+
+
+## Pesquisa de UI/UX — 21/12/2026 (feedback de capacidade)
+
+| Fonte | Autor/licença anunciada na origem | Pesquisa/decisão | Integração |
+|---|---|---|---|
+| [Block UI](https://github.com/malilion/BlockUI) | Projeto malilion; README anuncia MIT e arte original | Referência React/TS para inventário e feedback de estado; estilo pixel/crafting não combina integralmente com Paralaxe | Nenhum código/asset copiado |
+| [React + PixiJS RPG UI Kit](https://github.com/CesarAugustoAndrade/ui-pixi-rpg) | Licença não assumida sem inspeção completa de LICENSE neste ciclo | Arquitetura overlay e HUD/inventory pesquisada; não é necessário adicionar Zustand/Motion ou bridge | Nenhuma integração; licença não tratada como autorização |
+| [Fantasy Pixel UI - 500](https://riclmbr.itch.io/fantasy-pixel-ui-500-rpg-pixel-art-ui-elements) | Página anuncia CC0 | Pacote amplo de UI fantasy; descartado por pixel art e escopo gráfico sem necessidade | Não baixado/integrado |
+| [Universal Indie UI Kit - Fantasy](https://immortalblizz.itch.io/fantasy-rpg-assets) | Página anuncia CC0 e uso comercial | Painéis parchment/hand-painted; descartado por mistura de linguagem visual | Não baixado/integrado |
+| [Dark Fantasy RPG Free Starter](https://parkeusung.itch.io/dark-fantasy-rpg-free-starter) | Página anuncia CC0 1.0 comercial | Ícones, 9-slice, VFX e SFX; não atende à barra de capacidade e pode introduzir outro estilo | Não baixado/integrado |
+
+A implementação usa HTML progress nativo, CSS local e estado derivado de funções do domínio já existentes. Sem asset/código externo novo. Páginas de pacote são declarações do distribuidor; antes de qualquer importação futura, revisar LICENSE.txt/termos incluídos no arquivo específico e registrar versão, atribuição, modificações e caminho.
