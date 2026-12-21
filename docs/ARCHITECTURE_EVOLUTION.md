@@ -53,3 +53,10 @@
 - Correção: o inventário passa a usar o componente público `ProgressBar`; alturas, raios, contornos, espaçamentos, peso e camadas passam a referenciar tokens existentes.
 - Os demais passos (typecheck, testes do workspace, créditos e build) foram ignorados pelo workflow após a falha de análise. Não são considerados aprovados.
 - Um novo push na branch central dispara nova execução; somente seus resultados poderão confirmar se a análise e as etapas restantes passaram.
+
+## 2026-12-21 — Ajustes residuais após segunda execução do analisador
+
+- A segunda execução reduziu as violações de 32 para 6, todas em `mundo-vivo.css`: segundo alvo de toque, contorno da etapa ativa, tamanho e espaçamento tipográfico dos recursos e contorno em cores forçadas.
+- Os resíduos foram convertidos para tokens semânticos de dimensão, tipografia e camada já existentes, preservando o resultado visual pretendido.
+- O componente de barra do inventário já utiliza `ProgressBar`; as medidas da barra e seus raios também foram substituídos por tokens.
+- A nova execução do workflow é necessária para confirmar a análise e liberar typecheck, testes, créditos e build.
