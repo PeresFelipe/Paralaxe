@@ -143,6 +143,19 @@
 }
 
 
+/* Feedback de filtros: texto discreto visualmente, anunciado por tecnologia assistiva. */
+.resultadoFiltro {
+  margin: 0 0 var(--ui-space-2-5);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+  line-height: var(--ui-line-height-spacious);
+}
+.compact .resultadoFiltro {
+  margin-bottom: var(--ui-space-1-5);
+  font-size: var(--ui-font-size-compact);
+}
+
+
 /* Feedback de capacidade: barra semântica, compacta e coerente com a bolsa medieval. */
 .capacity {
   display: grid;

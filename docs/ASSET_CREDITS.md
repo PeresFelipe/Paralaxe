@@ -51,6 +51,16 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
 
 
+## Pesquisa adicional — 21/12/2026 (anúncio acessível do inventário)
+
+- [Block UI — malilion](https://github.com/malilion/BlockUI): README e licença MIT consultados; componentes React/TypeScript e arte original; não copiado por linguagem block/pixel distinta.
+- [React + PixiJS RPG UI Kit](https://github.com/CesarAugustoAndrade/ui-pixi-rpg): overlay React/TS, HUD/inventory/dialog e arquitetura store/event bridge; não integrado, sem necessidade para live status nativo.
+- [RPG-Inventory-UI — PichotM](https://github.com/PichotM/RPG-Inventory-UI): repo arquivado, GPL-3.0 identificada; descartado por licença copyleft e idade.
+- [Divine Rush Mobile Game UI](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), publicado em 31/10/2026: referência de inventário responsivo, inspeção e ação contextual; artigo, não código/asset reutilizado.
+- Nenhum código, imagem, fonte, sprite, textura ou dependência de terceiros foi integrado nesta execução. O novo estado informativo usa JSX e CSS existentes do projeto.
+
+
+
 ## Pesquisa de UI/UX — 21/12/2026 (feedback de capacidade)
 
 | Fonte | Autor/licença anunciada na origem | Pesquisa/decisão | Integração |
