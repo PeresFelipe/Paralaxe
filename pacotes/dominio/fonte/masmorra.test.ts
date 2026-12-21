@@ -139,4 +139,23 @@ describe("expedição na masmorra", () => {
     expect(iniciado.masmorra.expedicaoAtiva?.recursos).toEqual(recursos)
   })
 
+
+  it("permite extração segura no ponto de recuperação sem premiar conclusão nem contrato", () => {
+    let partida = iniciarMasmorra(criarAceitoPartida(), masmorra, 21, '2026-09-09T12:00:00.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:01.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.esquerdo", '2026-09-09T12:00:02.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.recuperacao", '2026-09-09T12:00:04.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:05.000Z').partida
+    expect(partida.masmorra.expedicaoAtiva?.extracaoSeguraDisponivel).toBe(true)
+    expect(partida.masmorra.expedicaoAtiva?.concluido).toBe(false)
+    const extraido = extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:06.000Z')
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
+    expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.consumivel.campo-preparacao", quantidade: 5 })
+    expect(extraido.personagem.ouro).toBe(partida.personagem.ouro)
+    expect(extraido.personagem.xp).toBe(partida.personagem.xp)
+    expect(extraido.personagem.idsDasHabilidadesConhecidas).toEqual(partida.personagem.idsDasHabilidadesConhecidas)
+    expect(extraido.masmorra.dunLiathFacilConquistado).toBe(false)
+    expect(extraido.masmorra.contratoConcluido).toBe(false)
+  })
 })
