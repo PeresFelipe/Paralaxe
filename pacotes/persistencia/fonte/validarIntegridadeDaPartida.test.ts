@@ -62,3 +62,16 @@ describe('subsistemas retomáveis', () => {
     expect(() => validarIntegridadeDaPartida(atual)).toThrow('Partida inválida')
   })
 })
+
+  it('recusa estruturas excessivamente profundas antes de esgotar a pilha de execução', () => {
+    const atual = partida()
+    let aninhado: Record<string, unknown> = {}
+    const raiz = aninhado
+    for (let nivel = 0; nivel < 300; nivel++) {
+      const proximo: Record<string, unknown> = {}
+      aninhado.filho = proximo
+      aninhado = proximo
+    }
+    const corrompida = { ...atual, extensaoFutura: raiz }
+    expect(() => validarIntegridadeDaPartida(corrompida)).toThrow('profundidade máxima excedida')
+  })
