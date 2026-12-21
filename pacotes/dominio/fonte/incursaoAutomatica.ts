@@ -72,6 +72,18 @@ export function consultarResultadoDaIncursaoAutomatica(
   plano: PlanoDeIncursaoAutomatica,
   agora: string,
 ): ResultadoDeIncursaoAutomatica {
+  if (!PRESETS[plano.preset]) throw new Error('Preset de incursão desconhecido.')
+  if (!Number.isSafeInteger(plano.semente) || plano.semente < 0 || plano.semente > 0xffffffff) {
+    throw new Error('Semente de incursão inválida.')
+  }
+  if (!Number.isFinite(plano.chanceDeSucesso) || plano.chanceDeSucesso < 0 || plano.chanceDeSucesso > 1) {
+    throw new Error('Chance de incursão inválida.')
+  }
+  if (!Array.isArray(plano.recompensaPossivel) || plano.recompensaPossivel.some(item =>
+    !item || typeof item.idDaDefinicao !== 'string' || item.idDaDefinicao.trim().length === 0 ||
+    !Number.isSafeInteger(item.quantidade) || item.quantidade <= 0)) {
+    throw new Error('Recompensa de incursão inválida.')
+  }
   if (instanteValido(agora) < instanteValido(plano.terminaEm)) {
     return { concluida: false, sucesso: null, recompensa: [] }
   }
