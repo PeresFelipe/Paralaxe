@@ -233,3 +233,21 @@ A checagem CSS ignora comentários e mantém exceções somente para breakpoints
 ## Limite de profundidade na validação de saves
 
 A validação recursiva do agregado de partida aplica limite explícito de 256 níveis a todos os campos, inclusive extensões opcionais. Isso protege importação/restauração contra objetos excessivamente aninhados que poderiam esgotar a pilha JavaScript; a validação continua sem mutar o objeto e rejeita o save com erro de caminho. O limite não altera o esquema persistido nem a migração de saves legítimos, cuja estrutura é rasa.
+
+## Visão geral de pacotes e fronteiras — consolidação do PR #31
+
+#### Estado observado em 21/12/2026
+
+O workspace organiza o jogo em cinco pacotes: `@paralaxe/jogo` (React/Vite e composição), `@paralaxe/dominio` (regras e estado), `@paralaxe/conteudo` (catálogos), `@paralaxe/interface` (contratos compartilhados) e `@paralaxe/persistencia` (IndexedDB, migrações e compatibilidade). Phaser atua como renderizador de cenas; React mantém navegação, HUD e controles. IndexedDB conserva partidas locais, com esquema 19 e adaptador para saves históricos.
+
+#### Fronteiras verificadas
+
+O verificador `ferramentas/verificarArquitetura.mjs` impõe dependências unidirecionais: domínio não depende de pacotes internos; conteúdo/interface dependem do domínio; persistência depende de domínio/interface; jogo compõe todos. Persistência é conectada apenas em `aplicativos/jogo/fonte/principal.tsx`. Núcleo não importa React nem APIs de navegador. O verificador também detecta `any`, ciclos de módulos/pacotes e violações de tokens CSS.
+
+#### CI
+
+`.github/workflows/validar.yml` executa idioma, testes de ferramentas, análise arquitetural, TypeScript, testes de workspace, créditos e build. Antes desta evolução, seus filtros de push e pull_request cobriam somente `main` e `develop`, deixando PRs destinados a `features/automacaoIA` sem esse workflow. Esta mudança adiciona a branch central aos dois filtros.
+
+#### Limitações
+
+Descrição baseada em README, manifesto, stack documentada, workflow e verificador recuperados via GitHub Connector na branch central em 21/12/2026. Não foi possível baixar o workspace nem executar comandos locais neste runtime; esta documentação não substitui validação de CI.
