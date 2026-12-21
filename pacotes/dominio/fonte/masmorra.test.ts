@@ -225,3 +225,4 @@ describe("expedição na masmorra", () => {
     expect(extraido.personagem.itensDeEquipamento).toHaveLength(partida.personagem.itensDeEquipamento.length + 1)
     expect(extraido.personagem.proximaSequenciaDeEquipamento).toBe(partida.personagem.proximaSequenciaDeEquipamento + 1)
 })
+})
