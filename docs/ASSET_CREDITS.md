@@ -57,3 +57,67 @@ Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execuç�
 - [Classic Dark Fantasy RPG UI Kit — Amompharetus](https://amompharetus.itch.io/classic-dark-fantasy-rpg-ui-kit): autor declara CC0 para UI/arte e SIL OFL 1.1 para fontes; não baixado nem integrado.
 - [React BotW Grid Menu — Daryl Buckle](https://github.com/DarylBuckle/react-botw-grid-menu): MIT declarada; referência de inventário React, sem cópia.
 - Nenhum novo asset ou código externo integrado; plugins de design/asset não confirmados como conectados e não usados.
+
+
+## Pesquisa de UI/UX e assets — 21/12/2026 (dock/safe area)
+
+| Referência | Autor/fonte | Licença/uso declarado na fonte | Decisão nesta execução |
+|---|---|---|---|
+| [W3C WCAG 2.2 Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced) | W3C | Padrão público de acessibilidade | Usado como referência de alvo touch; sem código/asset importado. |
+| [MDN CSS env()](https://developer.mozilla.org/en-US/docs/Web/CSS/env) | MDN / Mozilla | Documentação web pública | Referência técnica para `safe-area-inset-bottom` e fallback; CSS nativo. |
+| [Block UI](https://github.com/malilion/BlockUI) | malilion | README declara MIT | Pesquisado; não copiado por linguagem pixel/block incompatível com a arte diorama do Paralaxe e por não tratar safe area/overlay desta UI. |
+| [React + PixiJS RPG UI Kit](https://github.com/CesarAugustoAndrade/ui-pixi-rpg) | CesarAugustoAndrade | Licença não confirmada nesta leitura da página de apresentação | Apenas referência de arquitetura overlay; não incorporado nem redistribuído. |
+| [Fantasy UI Kit Lite](https://willosuna.itch.io/fantasy-ui-kit-lite) | Willosuna | Página declara uso comercial gratuito | Não baixado nem integrado; pixel art diverge da direção visual atual. |
+| [Classic Dark Fantasy RPG UI Kit](https://amompharetus.itch.io/classic-dark-fantasy-rpg-ui-kit) | Amompharetus | Página declara CC0 para gráficos/UI e SIL OFL 1.1 para fontes | Não integrado; nenhum arquivo baixado. Candidato para avaliação de estilo em outro ciclo. |
+
+Nenhum asset, fonte ou código externo foi integrado nesta execução. As páginas de candidatos foram pesquisadas; antes de qualquer uso futuro, verificar licença dentro do pacote baixado, aviso de autor, redistribuição e atribuição. A implementação atual usa apenas CSS nativo e os tokens/arte já presentes no projeto.
+
+
+## Pesquisa de 21/12/2026 — UI de jogo e acessibilidade
+
+- [W3C WCAG 2.2 Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência para alvos touch ampliados.
+- [Block UI](https://github.com/malilion/BlockUI): projeto React/TypeScript declara MIT no README; artwork e ícones próprios do projeto. Pesquisado como padrão técnico, não incorporado devido à linguagem pixel/crafting e ausência de publicação npm indicada no README.
+- [Phaser PixUI](https://github.com/skhoroshavin/phaser-pixui): código declarado MIT; README separa explicitamente arte de demonstração de terceiros (licença comercial especial para Minifantasy UI, sem redistribuição; fontes/assets adicionais CC0). Não incorporado para evitar importar conteúdo de demo com termos distintos.
+- Nenhum asset ou código externo integrado nesta execução; sem novo crédito de arte no jogo. Licenças consultadas por README/página de origem, não auditoria jurídica de cada pacote.
+
+
+## Pesquisa — acessibilidade visual e assets medievais (21/12/2026)
+
+### Referências de implementação e design
+- [Playwright Accessibility Testing](https://playwright.dev/docs/accessibility-testing) — documentação oficial; recomenda automação combinada com avaliação manual. Consultada, sem dependência adicionada.
+- [W3C WCAG 2.2 — Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color) — base para reforçar estados selecionados/foco com bordas e indicadores não dependentes apenas de cor.
+- [Apple HIG — Designing for games](https://appstoreguidelines.com/human-interface-guidelines/version/39/designing-for-games/) — menus adaptáveis e legibilidade em proporções diferentes.
+
+### Assets pesquisados e descartados nesta execução
+- [Universal Indie UI Kit — Fantasy RPG](https://immortalblizz.itch.io/fantasy-rpg-assets), autor immortalblizz: página informa CC0 e uso comercial; não baixado/integrado, pois o escopo é CSS de acessibilidade e o estilo pintado não foi necessário.
+- [Claw & Blade — Medieval Assets](https://spirit-claw.itch.io/claw-and-blade), autor SpiritClaw: página informa uso comercial livre e sem atribuição; não integrado, por não haver demanda por sprites ou ícones nesta mudança.
+- [CC0 Medieval Pixel UI](https://top-bit-studios.itch.io/free-medieval-pixel-ui), Top Bit Studios: CC0 1.0; descartado por incompatibilidade de linguagem visual e ausência de necessidade de asset.
+- [Kingdom UI — Fantasy RPG UI Kit](https://pinewickstudio.itch.io/kingdom-ui-fantasy-rpg-ui-kit), Pinewick Studio: licença descrita como uso em jogos/apps comerciais, sem redistribuição standalone; não integrado nem adquirido.
+- [Dark Fantasy RPG UI Kit](https://arcanot.itch.io/dark-fantasy-rpg-ui-kit), Arcanot: página declara uso pessoal/comercial com restrição de redistribuição; não integrado nem adquirido.
+- [Cursed Essentials — Dark Fantasy UI Icons](https://eldrion-team.itch.io/cursed-essentials-free), Eldrion Team: página declara uso comercial e permite inclusão em jogo final, proibindo redistribuição do pack; não integrado.
+- Nenhum arquivo foi baixado, modificado ou redistribuído; portanto não há crédito de asset novo a incluir no jogo. Conferir licença e arquivo LICENSE junto ao pacote antes de qualquer integração futura.
+
+### Código e ferramentas
+- Nenhum código open source ou pacote de terceiros copiado/adicionado. Alteração CSS usa propriedades e cores de sistema nativas.
+- GitHub Connector foi usado para ler branch, arquivos, commits e PRs e persistir commits nesta branch. Outros plugins de design/pesquisa não foram confirmados como conectados ou não eram necessários.
+
+
+## Pesquisa UI/UX — 21/12/2026 (dock mobile e safe areas)
+
+- [Mobile App UI/UX Design Trends for 2026 — 9Falcons, 27/10/2026](https://www.9falcons.com/blogs/mobile-app-ui-ux-design-trends/): pesquisa sobre layout thumb-first e acessibilidade; usada como referência, sem copiar componentes ou assets.
+- [Mobile Gaming Trends 2026 — AppFollow](https://appfollow.io/blog/mobile-gaming-trends-2026): referência para UI diegética e acessibilidade em jogos mobile; somente pesquisa.
+- [W3C WCAG 2.2 — Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência de dimensão de alvo, não incorporada como código.
+- [2d-assets — Tiddybub](https://github.com/Tiddybub/2d-assets): catálogo CC0 declarado pelo mantenedor, com packs e `SOURCE.md`; descartado nesta mudança porque o problema é encaixe físico do dock no aparelho, não falta de arte. Licença e autoria devem ser verificadas por pack antes de eventual cópia.
+- [React Bits](https://github.com/DavidHDev/react-bits): componentes animados React, licença MIT + Commons Clause informada pelo projeto; descartado, pois não é necessário adicionar animação/dependência para corrigir safe area.
+- Nenhum asset, código externo ou dependência foi integrado. Plugin GitHub conectado foi usado para ler e editar o repositório; Figma/MagicPath/Context7/Firecrawl não foram usados nesta execução por não haver confirmação de conexão e por a melhoria ser CSS localizada.
+
+
+## Pesquisa complementar — 21/12/2026 (HUD mobile)
+
+- [W3C WCAG 2.2 — Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência de 44 × 44 CSS px para alvos de toque confortáveis; não é um requisito de tamanho para texto do HUD, mas fundamenta manter controles touch robustos.
+- [MDN — CSS environment variables / safe-area-inset](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Environment_variables/Using): documentação de insets para manter elementos fixos fora de áreas recortadas e barras do dispositivo. A branch já possui uso de `env(safe-area-inset-bottom)`; mantido, sem alteração redundante.
+- [Kenney — Fantasy UI Borders](https://kenney-assets.itch.io/fantasy-ui-borders): página do autor declara CC0 1.0 Universal, uso comercial permitido e atribuição opcional. Pesquisado e não integrado nesta execução: bordas e sprites de janela não resolvem a necessidade de legibilidade tipográfica do HUD e poderiam conflitar com o visual atual.
+- [Kenney — Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit): referência de assets medievais CC0 consultada; não incorporada por ser um kit 3D, sem relação direta com a mudança CSS.
+- [Radix UI Primitives](https://github.com/radix-ui/primitives): projeto React/TypeScript com foco em acessibilidade e personalização, licença MIT declarada na origem. Não incorporado: a melhoria usa CSS existente, sem nova interação/componente nem dependência.
+- [OpenIdle-Engine](https://github.com/simonfruehauf/OpenIdle-Engine): referência de engine/UI de idle em React/TypeScript; não incorporada para manter a arquitetura e domínio próprios.
+- Nenhum código, asset, fonte ou dependência de terceiros foi copiado/integrado neste ciclo. GitHub connector foi usado para inspeção, branch, commits e PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não foram usados (não expostos como ferramentas conectadas nesta execução ou sem necessidade para ajuste pontual de CSS).
