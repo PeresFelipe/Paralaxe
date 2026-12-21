@@ -58,3 +58,75 @@
 
 ### Continuidade
 - Próxima melhoria de maior impacto: auditoria de jornadas de inventário/equipamento/cartas com teclado e leitor de tela, conferindo foco após troca de painel, rótulos, status dinâmicos e alvos touch em 320–390 px.
+
+
+## Execução de 21/12/2026 — Dock mobile e safe area
+
+### Estado-base e auditoria
+- Branch central consultada: `features/automacaoIA`; branch de trabalho criada a partir dela: `features/mobile-dock-safe-area`.
+- A branch central existe e o conteúdo remoto atual foi lido via GitHub Connector antes da criação da branch: `README.md`, `package.json`, `Aplicativo.tsx`, `mundo-vivo.css`, `tokens.css`, `UI_REDESIGN.md`, `DESIGN_SYSTEM.md`, `ASSET_CREDITS.md` e este histórico.
+- O shell mantém navegação lateral no desktop e dock de quatro destinos fixo no mobile (breakpoint 760px). A regra já protege altura de toque com `min-height: max(48px, token)`, porém o dock inferior só usava padding tokenizado, sem somar a safe area inferior dos aparelhos com home indicator/gestos.
+- O conector confirmou a branch e commits recentes do repo, mas a ferramenta de busca de commits não expôs diretamente o SHA tip do ref central; o SHA exato do HEAD inicial fica não confirmado nesta execução.
+
+### Pesquisa e decisões
+- Pesquisa atual sobre mobile thumb-first, acessibilidade, feedback de jogo e UI diegética; links e decisões/descartes estão em `docs/ASSET_CREDITS.md`.
+- Não foram adicionados componentes genéricos, bibliotecas de animação ou arte: a correção é estrutural e aproveita o shell já existente.
+
+### Implementação
+- `aplicativos/jogo/fonte/mundo-vivo.css`: o dock fixo mobile soma `env(safe-area-inset-bottom, 0px)` ao padding inferior, mantendo o espaçamento original e evitando que navegação fique colada/oculta pela área de gesto do sistema.
+- Não houve alteração de domínio, gameplay, balanceamento, dados, persistência, navegação funcional ou integração Phaser.
+
+### Validação e limitações
+- Verificação estática por leitura do seletor CSS e confirmação da alteração no commit remoto.
+- Não houve runner local/browser neste fluxo do conector: pnpm, build, testes, Playwright, inspeção visual, Android/APK e console não foram executados. A compatibilidade visual real em aparelho permanece pendente de CI/preview.
+- Não se afirma aprovação de workflow nem inspeção visual.
+
+### Entrega
+- Branch: `features/mobile-dock-safe-area`.
+- Commit CSS: `4eb69207b6d3af0d81c56cee9c8dfa313c4571ae`.
+- Documentação e créditos de pesquisa atualizados em commits subsequentes.
+- PR para `features/automacaoIA` será aberto após completar os registros; não fazer merge.
+
+### Próxima oportunidade
+- Capturar jornadas reais em 320–390px, landscape mobile, tablet e desktop, medir dock/labels e validar safe areas Android com Playwright e APK em aparelho/emulador.
+
+
+## Execução de 21/12/2026 — legibilidade dos valores no HUD mobile
+
+### Estado real inicial e escopo
+- Branch central consultada diretamente via GitHub: `features/automacaoIA`.
+- HEAD inicial: `81c50f73215df0f0a09fc45002d9c2edfa66277b` (`docs: iniciar registro evolutivo UI UX`).
+- Histórico recente verificado: alvo de toque no HUD (commit `1f3a62f`), dock mobile (commit `effe957`), pesquisa de licença/acessibilidade e documentação da UI. Nenhum PR aberto com destino a `features/automacaoIA` no momento da auditoria.
+- Inspecionados `package.json`, `README.md`, `Aplicativo.tsx`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `styles/tokens.css`, `UI_REDESIGN.md`, `DESIGN_SYSTEM.md`, guia de capturas Playwright e workflow `.github/workflows/validar.yml`.
+- Shell React/CSS preserva navegação desktop e dock mobile de quatro áreas, HUD com Vida/Mana/Fôlego/Moeda, temas claro/escuro e área segura inferior; os quatro recursos continuam sendo dados reais da partida, sem mudança no domínio ou save.
+- Achado: no breakpoint mobile, rótulos de recursos do HUD eram estilizados com 7px, dificultando leitura rápida em telas pequenas. A correção foi localizada, sem mexer na densidade ou na estrutura de 4 colunas.
+
+### Pesquisa e decisões
+- [W3C WCAG 2.2 Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): 44 × 44 CSS px é critério AAA para tamanho de alvos interativos; referência para controles, não uma regra para tamanho de texto.
+- [W3C WCAG 2.2 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum): 24 × 24 CSS px como mínimo AA com exceções de espaçamento.
+- [MDN env() / safe area](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Environment_variables/Using): confirma abordagem existente com `safe-area-inset-bottom`; sem alteração redundante.
+- [Kenney Fantasy UI Borders](https://kenney-assets.itch.io/fantasy-ui-borders): CC0 1.0 Universal e comercial permitido declarado pelo autor; não utilizado, pois asset gráfico não melhora o contraste/legibilidade do texto.
+- [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit): kit medieval CC0 pesquisado; descartado para este ciclo por ser recurso 3D fora do escopo de HUD CSS.
+- [Radix UI Primitives](https://github.com/radix-ui/primitives): React/TypeScript, foco em acessibilidade e MIT; estudado, não integrado pois não há componente/behavior novo que justifique dependência.
+- [OpenIdle-Engine](https://github.com/simonfruehauf/OpenIdle-Engine): referência idle React/TS; sem cópia para preservar arquitetura própria.
+- GitHub connector usado para fonte remota, estado, branch, arquivos e commits. Figma/MagicPath/Context7/Firecrawl/Canva/fal/Magnific/PostHog/Mixpanel/Notion não foram usados; não estavam disponíveis como conectores acionáveis nesta execução ou não eram necessários ao escopo.
+- Sem código ou asset de terceiros incorporado.
+
+### Implementação
+- Branch isolada: `features/hud-mobile-legibilidade`, criada a partir do HEAD central acima.
+- `aplicativos/jogo/fonte/mundo-vivo.css`: no breakpoint até 760px, rótulos dos quatro recursos agora usam `font-size: max(9px, token)` em vez de token fixo de 7px e `letter-spacing: 0`. Melhora leitura de “Vida”, “Mana”, “Fôlego” e “Moeda” mantendo grid compacto e valores existentes.
+- Nenhuma alteração em gameplay, balanceamento, economia, progressão, persistência, save ou integração Phaser.
+
+### Validação e limitações
+- Inspeção estática do JSX do HUD, regra CSS mobile, tokens, layout e área segura; alteração fica restrita a um seletor CSS existente.
+- Tentei obter clone local para rodar pnpm/build/testes; bloqueio externo confirmado: `git clone` falhou por DNS/rede (`Could not resolve host: github.com`). Portanto, build, TypeScript, lint, testes, captura Playwright, inspeção visual real, Web/Android e runtime não foram executados; não declarar como aprovados.
+- GitHub Actions não iniciou checks para este PR: o workflow `.github/workflows/validar.yml` está configurado somente para PR/push em `main` e `develop`, não para PR com base `features/automacaoIA`. O status combinado do head retornou sem statuses/checks. Existe um run anterior no commit inicial central que falhou no passo de verificação de idioma; os passos restantes foram pulados, não é resultado deste diff.
+- Próximo passo de validação é executar workflow e capturas em 320/390/430px, checar quebra/overflow do rótulo Fôlego e tema claro/escuro.
+
+### Entrega
+- Commit CSS: `351faba642fe084b4fdb658547a060dcf008f988`.
+- Commit de pesquisa/licenças: `42353dccbafec366a6d7425451995e4b548b99bd`.
+- Registro desta execução será commitado antes do PR. PR destinado exclusivamente a `features/automacaoIA`; não mesclar nesta execução.
+
+### Continuidade
+- Prioridade seguinte: validação visual real e auditoria dos elementos compactos do HUD em largura 320–390px e escala de texto ampliada, para encontrar overflow/legibilidade sem esconder estado de personagem.
