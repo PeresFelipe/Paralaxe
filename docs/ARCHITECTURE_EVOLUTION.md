@@ -30,3 +30,18 @@
 - **Testes:** adiciona caso determinístico com estrutura de 300 níveis; execução local não disponível neste fluxo remoto. CI/runner ainda precisa confirmar build, tipos, lint e suite.
 - **Limitações:** limite 256 é uma proteção genérica; não foi medida performance em navegador nem executado benchmark.
 - **Próxima oportunidade:** ampliar testes de fronteira do importador de backup e executar matriz completa de CI com dados de migração legado.
+
+## 2026-12-21 — Consolidação da fila de PRs da branch central
+
+- **Branch de destino:** `features/automacaoIA`.
+- **Lote integrado:** PRs #11 a #34 (24 PRs), todos confirmados como mesclados pelo GitHub.
+- **UI, acessibilidade e mobile:** #11, #12, #14, #15, #17, #18 e #33 — legibilidade do HUD, safe area, movimento/acessibilidade, alvos de toque, stepper semântico, foco e leitura de recursos em telas estreitas.
+- **Persistência e segurança:** #13 — limite de profundidade na validação de saves e teste de regressão.
+- **CI e arquitetura:** #16 e #31 — workflow de validação habilitado para a branch central; #31 complementou a documentação de pacotes e fronteiras, sem duplicar os filtros já aplicados.
+- **Inventário:** #19, #21 e #24 — ocupação/capacidade, anúncios acessíveis de filtros e alvos touch responsivos.
+- **Cartas:** #20, #22 e #23 — cartas híbridas e regressões de pacote, sorteio, aplicação em atividade/receita, remoção e marcos de profissão.
+- **Masmorra:** #25, #26 e #27 — extração segura, falha atômica por capacidade e retry de transferência de equipamento.
+- **Incursão Automática:** #28, #29, #30 e #32 — capacidade cumulativa, resgate transacional/idempotente, validação de plano persistido e integridade temporal; ADR registrado em `docs/adr/ADR-2026-12-21-linha-temporal-incursao.md`.
+- **Continuidade:** #34 — congelamento e retomada dos três espaços de trabalho preservando progresso parcial e seleção.
+- **Método de integração:** squash merge com SHA esperado. Em PRs com sobreposição, a branch foi atualizada sobre o estado corrente da central e os trechos foram combinados sem forçar atualização destrutiva. Documentação funcional, de UI, arquitetura, segurança e gameplay foi consolidada nos arquivos correspondentes.
+- **Validação:** no último levantamento após o lote, a busca de PRs abertos retornou zero. O workflow `Validar versão 0.1` foi disparado para o commit de integração e estava `queued`; os checks não devem ser considerados aprovados até o GitHub Actions concluir. Vitest, typecheck, lint, build e playtest não foram executados manualmente neste runtime.
