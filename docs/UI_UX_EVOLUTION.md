@@ -32,6 +32,37 @@
 - Fazer auditoria visual automatizada/real do dock e HUD em larguras 320–390 px e desktop, confirmar áreas de toque e truncamento de labels, e executar build/testes no runner do projeto antes de avançar para um redesign de maior alcance.
 
 
+## Execução de 21/12/2026 — Dock mobile e safe area
+
+### Estado-base e auditoria
+- Branch central consultada: `features/automacaoIA`; branch de trabalho criada a partir dela: `features/mobile-dock-safe-area`.
+- A branch central existe e o conteúdo remoto atual foi lido via GitHub Connector antes da criação da branch: `README.md`, `package.json`, `Aplicativo.tsx`, `mundo-vivo.css`, `tokens.css`, `UI_REDESIGN.md`, `DESIGN_SYSTEM.md`, `ASSET_CREDITS.md` e este histórico.
+- O shell mantém navegação lateral no desktop e dock de quatro destinos fixo no mobile (breakpoint 760px). A regra já protege altura de toque com `min-height: max(48px, token)`, porém o dock inferior só usava padding tokenizado, sem somar a safe area inferior dos aparelhos com home indicator/gestos.
+- O conector confirmou a branch e commits recentes do repo, mas a ferramenta de busca de commits não expôs diretamente o SHA tip do ref central; o SHA exato do HEAD inicial fica não confirmado nesta execução.
+
+### Pesquisa e decisões
+- Pesquisa atual sobre mobile thumb-first, acessibilidade, feedback de jogo e UI diegética; links e decisões/descartes estão em `docs/ASSET_CREDITS.md`.
+- Não foram adicionados componentes genéricos, bibliotecas de animação ou arte: a correção é estrutural e aproveita o shell já existente.
+
+### Implementação
+- `aplicativos/jogo/fonte/mundo-vivo.css`: o dock fixo mobile soma `env(safe-area-inset-bottom, 0px)` ao padding inferior, mantendo o espaçamento original e evitando que navegação fique colada/oculta pela área de gesto do sistema.
+- Não houve alteração de domínio, gameplay, balanceamento, dados, persistência, navegação funcional ou integração Phaser.
+
+### Validação e limitações
+- Verificação estática por leitura do seletor CSS e confirmação da alteração no commit remoto.
+- Não houve runner local/browser neste fluxo do conector: pnpm, build, testes, Playwright, inspeção visual, Android/APK e console não foram executados. A compatibilidade visual real em aparelho permanece pendente de CI/preview.
+- Não se afirma aprovação de workflow nem inspeção visual.
+
+### Entrega
+- Branch: `features/mobile-dock-safe-area`.
+- Commit CSS: `4eb69207b6d3af0d81c56cee9c8dfa313c4571ae`.
+- Documentação e créditos de pesquisa atualizados em commits subsequentes.
+- PR para `features/automacaoIA` será aberto após completar os registros; não fazer merge.
+
+### Próxima oportunidade
+- Capturar jornadas reais em 320–390px, landscape mobile, tablet e desktop, medir dock/labels e validar safe areas Android com Playwright e APK em aparelho/emulador.
+
+
 ## Execução de 21/12/2026 — legibilidade dos valores no HUD mobile
 
 ### Estado real inicial e escopo
