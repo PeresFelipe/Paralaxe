@@ -5,7 +5,7 @@ on:
   push:
     branches: [main, develop, features/automacaoIA]
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, features/automacaoIA]
 
 permissions:
   contents: read
