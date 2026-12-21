@@ -114,7 +114,7 @@
 .spaces > * {
   min-inline-size: 0;
   max-inline-size: 100%;
-  min-block-size: 44px;
+  min-block-size: var(--ui-dimension-44px);
 }
 .spaces > * span {
   min-inline-size: 0;
@@ -148,7 +148,7 @@
 .namedSpaces > * {
   min-inline-size: 0;
   max-inline-size: 100%;
-  min-block-size: 44px;
+  min-block-size: var(--ui-dimension-44px);
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -189,24 +189,24 @@
   display: block;
   inline-size: 100%;
   min-inline-size: 0;
-  block-size: max(var(--ui-size-border-emphasis), 0.5rem);
+  block-size: max(var(--ui-size-border-emphasis), var(--ui-size-progress-track));
   overflow: hidden;
   appearance: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ui-radius-pill);
   background: var(--ui-color-surface-sunken);
 }
 .capacity progress::-webkit-progress-bar {
-  border-radius: 999px;
+  border-radius: var(--ui-radius-pill);
   background: var(--ui-color-surface-sunken);
 }
 .capacity progress::-webkit-progress-value {
-  border-radius: 999px;
+  border-radius: var(--ui-radius-pill);
   background: var(--ui-color-success);
   
 }
 .capacity progress::-moz-progress-bar {
-  border-radius: 999px;
+  border-radius: var(--ui-radius-pill);
   background: var(--ui-color-success);
 }
 .capacityWarn { color: var(--ui-color-warning-text); }
@@ -220,7 +220,7 @@
 }
 @media (forced-colors: active) {
   .capacity progress,
-  .capacity progress::-webkit-progress-bar { background: Canvas; border: 1px solid CanvasText; }
+  .capacity progress::-webkit-progress-bar { background: Canvas; border: var(--ui-dimension-1px) solid CanvasText; }
   .capacity progress::-webkit-progress-value,
   .capacity progress::-moz-progress-bar { background: Highlight; }
 }

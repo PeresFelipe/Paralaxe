@@ -9,7 +9,7 @@ import { obterLimiteDeEspacosDoInventario, obterUsoDeEspacosDoInventario, obterV
 import { IconeDoJogo } from '@/components/jogo'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/iconesDosRecursos'
 import { rotulosDosItens } from '@/rotulosDoJogo'
-import { Button } from '@/components/ui'
+import { Button, ProgressBar } from '@/components/ui'
 import { mensagensDeErroDaInterface } from '@/rotulosDaInterface'
 import estilos from './GradeDoInventario.module.css'
 import { obterPercentualDeOcupacao } from './obterPercentualDeOcupacao'
@@ -84,7 +84,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
       <strong>{espacosOcupados} / {limiteDeEspacos} espaços</strong>
     </div>
     <div className={`${estilos.capacity} ${ocupacao >= 85 ? estilos.capacityWarn : ''}`} data-ocupacao={ocupacao >= 100 ? 'cheia' : ocupacao >= 85 ? 'alta' : 'normal'}>
-      <progress max={limiteDeEspacos || 1} value={espacosOcupados} aria-label="Espaços da mochila ocupados" />
+      <ProgressBar max={limiteDeEspacos || 1} value={espacosOcupados} label="Espaços da mochila ocupados" />
       <span>{ocupacao >= 100 ? 'Mochila cheia' : ocupacao >= 85 ? 'Pouco espaço restante' : `${ocupacao}% da mochila ocupada`}</span>
     </div>
     <p className={estilos.resultadoFiltro} role="status" aria-live="polite" aria-atomic="true">

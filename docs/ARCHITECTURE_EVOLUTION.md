@@ -45,3 +45,11 @@
 - **Continuidade:** #34 — congelamento e retomada dos três espaços de trabalho preservando progresso parcial e seleção.
 - **Método de integração:** squash merge com SHA esperado. Em PRs com sobreposição, a branch foi atualizada sobre o estado corrente da central e os trechos foram combinados sem forçar atualização destrutiva. Documentação funcional, de UI, arquitetura, segurança e gameplay foi consolidada nos arquivos correspondentes.
 - **Validação:** no último levantamento após o lote, a busca de PRs abertos retornou zero. O workflow `Validar versão 0.1` foi disparado para o commit de integração e estava `queued`; os checks não devem ser considerados aprovados até o GitHub Actions concluir. Vitest, typecheck, lint, build e playtest não foram executados manualmente neste runtime.
+
+## 2026-12-21 — Correção do primeiro resultado de CI após consolidação dos PRs
+
+- O workflow `Validar versão 0.1` (run `50874434634`, commit `88f214a2468e63f115199e62f211c3a32ac9b8f0`) concluiu com falha em `pnpm analisar`.
+- A falha apontou uso direto de `<progress>` fora de `components/ui` no inventário e medidas/estilos CSS literais em `GradeDoInventario.module.css` e `mundo-vivo.css`.
+- Correção: o inventário passa a usar o componente público `ProgressBar`; alturas, raios, contornos, espaçamentos, peso e camadas passam a referenciar tokens existentes.
+- Os demais passos (typecheck, testes do workspace, créditos e build) foram ignorados pelo workflow após a falha de análise. Não são considerados aprovados.
+- Um novo push na branch central dispara nova execução; somente seus resultados poderão confirmar se a análise e as etapas restantes passaram.
