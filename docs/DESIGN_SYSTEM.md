@@ -47,3 +47,10 @@ A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduce
 - `touch-action: manipulation` reduz atraso/gesto ambíguo em controles relevantes.
 - CSS respeita reduced motion; nenhuma lógica de jogo é animada ou modificada.
 - Referência: WCAG 2.2 Target Size Enhanced. A implementação é reforço pragmático e não certifica conformidade WCAG completa.
+
+
+## Acessibilidade em cores forçadas
+- O tema deve manter controles reconhecíveis quando o sistema substitui a paleta por cores de alto contraste.
+- Borda de sistema identifica componentes interativos; `Highlight` identifica foco e seleção atual; `GrayText` indica controles desabilitados.
+- Estados não devem depender exclusivamente de cor. Preservar rótulos, atributos ARIA e foco visível existentes.
+- CSS implementado em `mundo-vivo.css` sob `@media (forced-colors: active)`. Validar manualmente em Windows High Contrast/forced colors e teclado; teste de runtime ainda pendente.
