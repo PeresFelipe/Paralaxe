@@ -124,8 +124,27 @@ export function finalizarIncursaoAutomatica(partida: PartidaLocal, agora: string
   if (!resultado.concluida || resultado.sucesso === null) {
     throw new Error('A Incursão Automática ainda está em andamento.')
   }
+  // Validar sobre uma projeção cumulativa: cada recompensa aceita ocupa espaço para
+  // as seguintes. Validar todas contra a partida original permitiria overflow quando
+  // duas definições novas disputassem o mesmo último espaço.
+  const partidaProjetada: PartidaLocal = {
+    ...partida,
+    personagem: {
+      ...partida.personagem,
+      inventario: partida.personagem.inventario.map(pilha => ({ ...pilha })),
+    },
+  }
   for (const item of resultado.recompensa) {
-    verificarCapacidadeParaPilhaNoInventario(partida, item.idDaDefinicao, item.quantidade)
+    verificarCapacidadeParaPilhaNoInventario(partidaProjetada, item.idDaDefinicao, item.quantidade)
+    const existente = partidaProjetada.personagem.inventario.find(pilha => pilha.idDaDefinicao === item.idDaDefinicao)
+    const inventarioProjetado = existente
+      ? partidaProjetada.personagem.inventario.map(pilha =>
+          pilha.idDaDefinicao === item.idDaDefinicao
+            ? { ...pilha, quantidade: pilha.quantidade + item.quantidade }
+            : pilha,
+        )
+      : [...partidaProjetada.personagem.inventario, { ...item }]
+    partidaProjetada.personagem.inventario = inventarioProjetado
   }
   const inventario = partida.personagem.inventario.map(pilha => ({ ...pilha }))
   for (const item of resultado.recompensa) {
