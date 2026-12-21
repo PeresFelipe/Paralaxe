@@ -1,8 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { consultarResultadoDaIncursaoAutomatica, planejarIncursaoAutomatica, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica } from './incursaoAutomatica'
+import { consultarResultadoDaIncursaoAutomatica, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica, planejarIncursaoAutomatica } from './incursaoAutomatica'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
 
 const inicio = '2026-11-04T12:00:00.000Z'
+
+const classe: DefinicaoDeClasseDoPersonagem = {
+  id: 'errante', nome: 'Errante', resumo: 'Teste',
+  atributos: { vitalidade: 5, mente: 5, vigor: 5, forca: 5, destreza: 5, inteligencia: 5, fe: 5 },
+  equipamentosIniciais: { maoPrincipal: 'arma.viagem-lanca' },
+  idDaHabilidadeInicial: 'habilidade.abertura',
+}
+const presente: DefinicaoDePresente = { id: 'nenhum', nome: 'Nenhum', resumo: 'Sem presente', concessoes: [] }
+function partidaComMochilaQuaseCheia() {
+  const partida = criarPartidaLocal({
+    idDaPartida: 'teste-incursao-capacidade', criadoEm: inicio, versaoDoConteudo: '0.1.0-dev',
+    nomeDoPersonagem: 'Ailith', classeDoPersonagem: classe, presente,
+  })
+  return {
+    ...partida,
+    masmorra: { ...partida.masmorra, dunLiathFacilConquistado: true },
+    personagem: {
+      ...partida.personagem,
+      inventario: Array.from({ length: 23 }, (_, indice) => ({
+        idDaDefinicao: 'item.teste.capacidade-' + indice, quantidade: 1,
+      })),
+    },
+  }
+}
 
 describe('Incursão Automática — núcleo determinístico', () => {
   it('exige conclusão da Fácil antes de liberar o modo separado', () => {
@@ -29,13 +53,31 @@ describe('Incursão Automática — núcleo determinístico', () => {
     expect(consultarResultadoDaIncursaoAutomatica(plano, '2026-11-05T12:00:00Z')).toEqual(resultado)
   })
 
+  it('valida recompensas cumulativamente e preserva a incursão quando o total excede a capacidade', () => {
+    const partida = partidaComMochilaQuaseCheia()
+    const plano = planejarIncursaoAutomatica('cautelosa', 5000, 0, inicio, true)
+    const planoComDuasPilhas = {
+      ...plano,
+      recompensaPossivel: [
+        { idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 },
+        { idDaDefinicao: 'item.dun-liath.sucata', quantidade: 1 },
+      ],
+    }
+    expect(consultarResultadoDaIncursaoAutomatica(planoComDuasPilhas, planoComDuasPilhas.terminaEm).sucesso).toBe(true)
+    const ativa = { ...partida, masmorra: { ...partida.masmorra, incursaoAutomaticaAtiva: planoComDuasPilhas } }
+    expect(() => finalizarIncursaoAutomatica(ativa, planoComDuasPilhas.terminaEm))
+      .toThrow('O Inventário não possui capacidade para esse item.')
+    expect(ativa.masmorra.incursaoAutomaticaAtiva).toEqual(planoComDuasPilhas)
+    expect(ativa.personagem.inventario).toHaveLength(23)
+    expect(ativa.personagem.inventario).not.toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 })
+  })
+
   it('limita chance máxima e rejeita dados inválidos', () => {
     expect(planejarIncursaoAutomatica('cautelosa', 5000, 0, inicio, true).chanceDeSucesso).toBe(0.94)
     expect(() => planejarIncursaoAutomatica('ousada', -1, 0, inicio, true)).toThrow('Poder')
     expect(() => planejarIncursaoAutomatica('ousada', 1, -1, inicio, true)).toThrow('Semente')
     expect(() => planejarIncursaoAutomatica('ousada', 1, 0, 'invalido', true)).toThrow('Horário')
   })
-})
 
 
 
@@ -72,4 +114,5 @@ describe('Incursão Automática — resgate transacional', () => {
     expect(resgatada.masmorra.ultimaIncursaoAutomatica?.sucesso).toBe(true)
     expect(() => finalizarIncursaoAutomatica(resgatada, agora)).toThrow('Não existe Incursão Automática ativa')
   })
+})
 })
