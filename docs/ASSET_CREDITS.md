@@ -153,3 +153,10 @@ Nenhum asset, fonte ou código externo foi integrado nesta execução. As págin
 - [Radix UI Primitives](https://github.com/radix-ui/primitives): projeto React/TypeScript com foco em acessibilidade e personalização, licença MIT declarada na origem. Não incorporado: a melhoria usa CSS existente, sem nova interação/componente nem dependência.
 - [OpenIdle-Engine](https://github.com/simonfruehauf/OpenIdle-Engine): referência de engine/UI de idle em React/TypeScript; não incorporada para manter a arquitetura e domínio próprios.
 - Nenhum código, asset, fonte ou dependência de terceiros foi copiado/integrado neste ciclo. GitHub connector foi usado para inspeção, branch, commits e PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não foram usados (não expostos como ferramentas conectadas nesta execução ou sem necessidade para ajuste pontual de CSS).
+
+## Pesquisa UI/UX — 21/12/2026
+
+- Kenney Fantasy UI Borders — Kenney; CC0 1.0 Universal, comercial e sem atribuição obrigatória; https://kenney-assets.itch.io/fantasy-ui-borders. Avaliado e descartado para esta alteração por estilo 9-slice distinto; nenhum asset copiado.
+- Kenney Game Assets All-in-1 — Kenney; CC0 1.0 Universal, uso comercial declarado; https://kenney.itch.io/kenney-game-assets. Candidato para seleção futura; nenhum bundle importado.
+- Apple HIG Games, MDN Mobile Accessibility e Vercel Web Interface Guidelines consultados para responsividade, legibilidade, foco e alvos touch; não são assets e nenhum código foi copiado.
+- Nenhum recurso visual/código externo novo incorporado nesta execução; HUD utiliza CSS e assets locais já existentes.
