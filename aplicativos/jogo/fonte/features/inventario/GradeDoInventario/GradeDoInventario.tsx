@@ -11,7 +11,7 @@ import { obterIconeDoEquipamento, obterIconeDoItem } from '@/iconesDosRecursos'
 import { rotulosDosItens } from '@/rotulosDoJogo'
 import { Button } from '@/components/ui'
 import { mensagensDeErroDaInterface } from '@/rotulosDaInterface'
-import estilos from './GradeDoInventario.module.css'
+import estilos from './GradeDoInventario.module.css'\nimport { obterPercentualDeOcupacao } from './obterPercentualDeOcupacao'
 
 type Filtro = "todos" | 'material' | "consumivel" | "equipamento"
 
@@ -28,7 +28,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
   const legendaRef = useRef<HTMLDivElement>(null)
   const espacosOcupados = obterUsoDeEspacosDoInventario(partida)
   const limiteDeEspacos = obterLimiteDeEspacosDoInventario(partida)
-  const ocupacao = limiteDeEspacos > 0 ? Math.min(100, Math.round((espacosOcupados / limiteDeEspacos) * 100)) : 0
+  const ocupacao = obterPercentualDeOcupacao(espacosOcupados, limiteDeEspacos)
   const equipado = new Set(Object.values(partida.personagem.equipamento))
   // Pilhas usam o ID da definição; equipamentos usam o ID da instância para distinguir cópias com a mesma aparência.
   const itens = [
