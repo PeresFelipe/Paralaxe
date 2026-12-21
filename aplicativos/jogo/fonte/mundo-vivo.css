@@ -281,3 +281,42 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
  :root[data-tema="claro"] .jogo-barraLateral{background:var(--mundo-fundo-293105b9);border-top-color:var(--mundo-cor-02d98fff)}
  :root[data-tema="claro"] .principal-navegacao>button[aria-current=page]{background:var(--mundo-fundo-a07ba371);box-shadow:var(--mundo-sombra-e42d4ec6)}
 }
+
+
+/* Compatibilidade de contraste: controles continuam identificáveis em modos de cores forçadas. */
+@media (forced-colors: active) {
+  .game-shell button,
+  .game-shell a,
+  .game-shell input,
+  .game-shell select,
+  .game-shell textarea,
+  .game-shell [role="button"],
+  .game-shell [role="tab"] {
+    forced-color-adjust: auto;
+    border-color: ButtonText;
+  }
+
+  .game-shell button:focus-visible,
+  .game-shell a:focus-visible,
+  .game-shell input:focus-visible,
+  .game-shell select:focus-visible,
+  .game-shell textarea:focus-visible,
+  .game-shell [role="button"]:focus-visible,
+  .game-shell [role="tab"]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .principal-navegacao > button[aria-current="page"],
+  .game-shell [aria-pressed="true"],
+  .game-shell [aria-selected="true"] {
+    border: 2px solid Highlight;
+    color: Highlight;
+  }
+
+  .game-shell button:disabled,
+  .game-shell [aria-disabled="true"] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}
