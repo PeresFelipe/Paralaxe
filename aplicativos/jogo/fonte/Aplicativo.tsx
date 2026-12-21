@@ -254,16 +254,18 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
         ) : null}
       </header>
       <section className="criacao-etapa">
-        <div
-          className="criacao-progresso"
-          aria-label={`Etapa ${criacaoPasso + 1} de 5`}
-        >
-          {[0, 1, 2, 3, 4].map((passo) => (
-            <span key={passo} className={passo <= criacaoPasso ? "ativo" : ""}>
+        <ol className="criacao-progresso" aria-label="Etapas da criação do personagem">
+          {["Modo", "Nome", "Classe inicial", "Presente", "Confirmação"].map((etapa, passo) => (
+            <li
+              key={etapa}
+              aria-label={etapa}
+              aria-current={passo === criacaoPasso ? "step" : undefined}
+              className={passo <= criacaoPasso ? "ativo" : ""}
+            >
               {passo + 1}
-            </span>
+            </li>
           ))}
-        </div>
+        </ol>
 
         {/* Assistente de cinco etapas: modo, nome, classe, presente e confirmação. As escolhas ainda não criam a partida. */}
         {criacaoPasso === 0 ? (

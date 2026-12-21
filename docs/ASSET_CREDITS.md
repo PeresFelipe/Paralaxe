@@ -51,6 +51,14 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
 
 
+## Pesquisa de UI fantasy e código — 21/12/2026
+
+- [Fantasy RPG UI Kit Free Sample — StationSupply](https://stationsupply.itch.io/fantasy-rpg-ui-kit-free-sample): autor declara uso pessoal/comercial e proíbe redistribuição dos arquivos; não incorporado.
+- [Classic Dark Fantasy RPG UI Kit — Amompharetus](https://amompharetus.itch.io/classic-dark-fantasy-rpg-ui-kit): autor declara CC0 para UI/arte e SIL OFL 1.1 para fontes; não baixado nem integrado.
+- [React BotW Grid Menu — Daryl Buckle](https://github.com/DarylBuckle/react-botw-grid-menu): MIT declarada; referência de inventário React, sem cópia.
+- Nenhum novo asset ou código externo integrado; plugins de design/asset não confirmados como conectados e não usados.
+
+
 ## Pesquisa de UI/UX e assets — 21/12/2026 (dock/safe area)
 
 | Referência | Autor/fonte | Licença/uso declarado na fonte | Decisão nesta execução |
