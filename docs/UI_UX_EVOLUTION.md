@@ -71,3 +71,5 @@
 - `obterPercentualDeOcupacao.test.ts`: casos para bolsa vazia, proporção, limiar 85%, cheio/sobre-lotado, limite zero/negativo, NaN/Infinity e ocupação negativa.
 - Commit confirmado: `7b19b3d4df9a879849d71c6522aa63756e0dd11c` (helper), `56c21e20511b00bec6900da8056ff32c47f56808` (testes), `0504df00bfbd8e23f4c9f0bc7ae25f0fc7f0e3cc` (integração).
 - Os testes foram escritos e persistidos, mas não executados localmente; resultado de Vitest permanece não verificado até CI.
+
+- Revisão final do diff PR encontrou import concatenado por escape literal; corrigido em `7b828b1aabbae3006a519b73f259708d45cf9d32`. Releitura remota confirmou import em linha própria e ausência de sequência literal `\\n` no TSX. Este é um check textual, não substitui compilação.
