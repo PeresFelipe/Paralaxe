@@ -139,6 +139,58 @@ describe("expedição na masmorra", () => {
     expect(iniciado.masmorra.expedicaoAtiva?.recursos).toEqual(recursos)
   })
 
+
+  it("permite extração segura no ponto de recuperação sem premiar conclusão nem contrato", () => {
+    let partida = iniciarMasmorra(criarAceitoPartida(), masmorra, 21, '2026-09-09T12:00:00.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:01.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.esquerdo", '2026-09-09T12:00:02.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.recuperacao", '2026-09-09T12:00:04.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:05.000Z').partida
+    expect(partida.masmorra.expedicaoAtiva?.extracaoSeguraDisponivel).toBe(true)
+    expect(partida.masmorra.expedicaoAtiva?.concluido).toBe(false)
+    const extraido = extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:06.000Z')
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
+    expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.consumivel.campo-preparacao", quantidade: 5 })
+    expect(extraido.personagem.ouro).toBe(partida.personagem.ouro)
+    expect(extraido.personagem.xp).toBe(partida.personagem.xp)
+    expect(extraido.personagem.idsDasHabilidadesConhecidas).toEqual(partida.personagem.idsDasHabilidadesConhecidas)
+    expect(extraido.masmorra.dunLiathFacilConquistado).toBe(false)
+    expect(extraido.masmorra.contratoConcluido).toBe(false)
+  })
+  it("falha a extração de forma atômica quando a bolsa não cabe e preserva a expedição para tentar novamente", () => {
+    const iniciado = iniciarMasmorra(criarAceitoPartida(), masmorra, 17, '2026-09-09T12:00:00.000Z')
+    const execucao = iniciado.masmorra.expedicaoAtiva
+    if (!execucao) throw new Error("expedição ausente")
+    const mochilaCheia = {
+      ...iniciado,
+      personagem: {
+        ...iniciado.personagem,
+        inventario: Array.from({ length: 24 }, (_, indice) => ({ idDaDefinicao: `item.teste.${indice}`, quantidade: 1 })),
+      },
+      masmorra: {
+        ...iniciado.masmorra,
+        expedicaoAtiva: {
+          ...execucao,
+          extracaoSeguraDisponivel: true,
+          bolsaDaExpedicao: [{ idDaDefinicao: "item.saque.novo", quantidade: 1 }],
+        },
+      },
+    }
+    const inventarioOriginal = mochilaCheia.personagem.inventario
+    const expedicaoOriginal = mochilaCheia.masmorra.expedicaoAtiva
+    expect(() => extrairExpedicaoDaMasmorra(mochilaCheia, '2026-09-09T12:00:01.000Z')).toThrow('O Inventário não possui capacidade para esse item.')
+    expect(mochilaCheia.personagem.inventario).toBe(inventarioOriginal)
+    expect(mochilaCheia.masmorra.expedicaoAtiva).toBe(expedicaoOriginal)
+    expect(mochilaCheia.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toEqual([{ idDaDefinicao: "item.saque.novo", quantidade: 1 }])
+
+    const comEspaco = {
+      ...mochilaCheia,
+      personagem: { ...mochilaCheia.personagem, inventario: mochilaCheia.personagem.inventario.slice(1) },
+    }
+    const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
+    expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.saque.novo", quantidade: 1 })
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
   it("não transfere nem consome a sequência de equipamento quando a mochila está cheia; permite retry após liberar espaço", () => {
     const partidaBase = criarAceitoPartida()
     let partida = iniciarMasmorra(partidaBase, masmorra, 17, '2026-09-09T12:00:00.000Z')
@@ -170,6 +222,4 @@ describe("expedição na masmorra", () => {
     expect(extraido.masmorra.expedicaoAtiva).toBeNull()
     expect(extraido.personagem.itensDeEquipamento).toHaveLength(partida.personagem.itensDeEquipamento.length + 1)
     expect(extraido.personagem.proximaSequenciaDeEquipamento).toBe(partida.personagem.proximaSequenciaDeEquipamento + 1)
-  })
-
 })
