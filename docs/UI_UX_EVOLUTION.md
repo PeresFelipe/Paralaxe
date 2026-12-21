@@ -60,7 +60,8 @@
 
 ### Validação e limitações
 - Inspeção estática do JSX do HUD, regra CSS mobile, tokens, layout e área segura; alteração fica restrita a um seletor CSS existente.
-- Build, TypeScript, lint, testes, captura Playwright, inspeção visual real, Web/Android e runtime não executados nesta sessão de conector; não declarar como aprovados. CI do commit ainda não foi disparado/confirmado no momento da documentação.
+- Tentei obter clone local para rodar pnpm/build/testes; bloqueio externo confirmado: `git clone` falhou por DNS/rede (`Could not resolve host: github.com`). Portanto, build, TypeScript, lint, testes, captura Playwright, inspeção visual real, Web/Android e runtime não foram executados; não declarar como aprovados.
+- GitHub Actions não iniciou checks para este PR: o workflow `.github/workflows/validar.yml` está configurado somente para PR/push em `main` e `develop`, não para PR com base `features/automacaoIA`. O status combinado do head retornou sem statuses/checks. Existe um run anterior no commit inicial central que falhou no passo de verificação de idioma; os passos restantes foram pulados, não é resultado deste diff.
 - Próximo passo de validação é executar workflow e capturas em 320/390/430px, checar quebra/overflow do rótulo Fôlego e tema claro/escuro.
 
 ### Entrega
