@@ -158,24 +158,24 @@
   display: block;
   inline-size: 100%;
   min-inline-size: 0;
-  block-size: var(--ui-dimension-8px);
+  block-size: max(var(--ui-size-border-emphasis), 0.5rem);
   overflow: hidden;
   appearance: none;
   border: 0;
-  border-radius: var(--ui-radius-full);
+  border-radius: 999px;
   background: var(--ui-color-surface-sunken);
 }
 .capacity progress::-webkit-progress-bar {
-  border-radius: var(--ui-radius-full);
+  border-radius: 999px;
   background: var(--ui-color-surface-sunken);
 }
 .capacity progress::-webkit-progress-value {
-  border-radius: var(--ui-radius-full);
+  border-radius: 999px;
   background: var(--ui-color-success);
-  transition: inline-size var(--ui-transition-state);
+  
 }
 .capacity progress::-moz-progress-bar {
-  border-radius: var(--ui-radius-full);
+  border-radius: 999px;
   background: var(--ui-color-success);
 }
 .capacityWarn { color: var(--ui-color-warning-text); }
