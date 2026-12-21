@@ -64,3 +64,10 @@
 - O requisito de 40 min ativos não é mensurável pelo runtime; não afirmado.
 - Próxima: criar testes de renderização com inventário 0%, 84%, 85%, 99% e cheio, checar screen reader/forced colors e capturas mobile/desktop; validar que compact mode mantém barra legível.
 - PR para `features/automacaoIA` será aberto após comparação final; nenhum merge.
+
+
+### Cobertura automatizada adicionada
+- `obterPercentualDeOcupacao.ts`: cálculo visual isolado, sanitiza entradas não finitas/limite inválido e limita somente a representação a 0–100%, sem mexer no valor de espaços do domínio.
+- `obterPercentualDeOcupacao.test.ts`: casos para bolsa vazia, proporção, limiar 85%, cheio/sobre-lotado, limite zero/negativo, NaN/Infinity e ocupação negativa.
+- Commit confirmado: `7b19b3d4df9a879849d71c6522aa63756e0dd11c` (helper), `56c21e20511b00bec6900da8056ff32c47f56808` (testes), `0504df00bfbd8e23f4c9f0bc7ae25f0fc7f0e3cc` (integração).
+- Os testes foram escritos e persistidos, mas não executados localmente; resultado de Vitest permanece não verificado até CI.
