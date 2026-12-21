@@ -104,4 +104,58 @@ describe("continuidade durante risco", () => {
     expect(retomado.ocioso.atividadeAtiva?.idDaDefinicaoDaAtividade).toBe(atividade.id)
     expect(retomado.ocioso.atividadeAtiva?.processadoPorUltimoEm).toBe('2026-09-10T10:20:00.000Z')
   })
+
+  it("congela principal, secundária e terciária sem perder fração acumulada nem seleção", () => {
+    const partida = criarTrabalhandoAceitoPartida()
+    partida.ocioso.atividadeSecundaria = {
+      idDaDefinicaoDaAtividade: "atividade.test.mineracao.secundaria",
+      iniciadoEm: '2026-09-10T10:00:03.000Z',
+      processadoPorUltimoEm: '2026-09-10T10:04:00.000Z',
+      segundosRestantes: 1.25,
+    }
+    partida.ocioso.atividadeTerciaria = {
+      idDaDefinicaoDaAtividade: "atividade.test.mineracao.terciaria",
+      iniciadoEm: '2026-09-10T10:00:04.000Z',
+      processadoPorUltimoEm: '2026-09-10T10:04:30.000Z',
+      segundosRestantes: 0.75,
+    }
+    partida.ocioso.atividadeAtiva!.segundosRestantes = 1.5
+
+    const pausado = pausarTrabalhoAtualDuranteRisco(partida, '2026-09-10T10:05:00.000Z')
+
+    expect(pausado.ocioso.atividadeAtiva).toMatchObject({
+      idDaDefinicaoDaAtividade: atividade.id, processadoPorUltimoEm: '2026-09-10T10:05:00.000Z', segundosRestantes: 1.5,
+    })
+    expect(pausado.ocioso.atividadeSecundaria).toMatchObject({
+      idDaDefinicaoDaAtividade: "atividade.test.mineracao.secundaria", processadoPorUltimoEm: '2026-09-10T10:05:00.000Z', segundosRestantes: 1.25,
+    })
+    expect(pausado.ocioso.atividadeTerciaria).toMatchObject({
+      idDaDefinicaoDaAtividade: "atividade.test.mineracao.terciaria", processadoPorUltimoEm: '2026-09-10T10:05:00.000Z', segundosRestantes: 0.75,
+    })
+    expect(partida.ocioso.atividadeSecundaria?.processadoPorUltimoEm).toBe('2026-09-10T10:04:00.000Z')
+  })
+
+  it("retoma os três espaços no mesmo instante seguro, mantendo seus tempos parciais", () => {
+    const partida = criarTrabalhandoAceitoPartida()
+    partida.ocioso.atividadeSecundaria = {
+      idDaDefinicaoDaAtividade: "atividade.test.mineracao.secundaria",
+      iniciadoEm: '2026-09-10T10:00:03.000Z',
+      processadoPorUltimoEm: '2026-09-10T10:04:00.000Z',
+      segundosRestantes: 1.25,
+    }
+    partida.ocioso.atividadeTerciaria = {
+      idDaDefinicaoDaAtividade: "atividade.test.mineracao.terciaria",
+      iniciadoEm: '2026-09-10T10:00:04.000Z',
+      processadoPorUltimoEm: '2026-09-10T10:04:30.000Z',
+      segundosRestantes: 0.75,
+    }
+    const risco = pausarTrabalhoAtualDuranteRisco(partida, '2026-09-10T10:05:00.000Z')
+    const retomado = retomarTrabalhoAposRisco(risco, '2026-09-10T10:20:00.000Z')
+
+    for (const slot of [retomado.ocioso.atividadeAtiva, retomado.ocioso.atividadeSecundaria, retomado.ocioso.atividadeTerciaria]) {
+      expect(slot?.processadoPorUltimoEm).toBe('2026-09-10T10:20:00.000Z')
+    }
+    expect(retomado.ocioso.atividadeSecundaria?.segundosRestantes).toBe(1.25)
+    expect(retomado.ocioso.atividadeTerciaria?.segundosRestantes).toBe(0.75)
+  })
 })
