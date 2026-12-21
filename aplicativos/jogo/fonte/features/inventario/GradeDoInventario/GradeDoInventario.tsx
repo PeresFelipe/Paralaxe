@@ -76,6 +76,9 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
 
   return <div className={`${estilos.grid} ${compacto ? estilos.compact : ''}`}>
     <div className={estilos.legend} ref={legendaRef} tabIndex={-1}><span>{compacto ? 'Na bolsa' : 'Bolsa do viajante'}</span><strong>{obterUsoDeEspacosDoInventario(partida)} / {obterLimiteDeEspacosDoInventario(partida)} espaços</strong></div>
+    <p className={estilos.resultadoFiltro} role="status" aria-live="polite" aria-atomic="true">
+      {filtro === "todos" ? `Mostrando ${visivel.length} ${visivel.length === 1 ? 'item' : 'itens'}${compacto && exibido.length > visivel.length ? ` de ${exibido.length}` : ''}.` : `${exibido.length} ${exibido.length === 1 ? 'item encontrado' : 'itens encontrados'} em ${filtro === 'material' ? 'Materiais' : filtro === 'consumivel' ? 'Outros itens' : 'Equipamentos'}.`}
+    </p>
     {!compacto ? <div className={estilos.filters} aria-label="Filtrar inventário">
       {([["todos", 'Tudo'], ['material', 'Materiais'], ["consumivel", 'Outros itens'], ["equipamento", 'Equipamentos']] as const).map(([id, rotulo]) =>
         <Button key={id} variant="filter" aria-pressed={filtro === id} onClick={() => { definirFiltro(id); definirSelecionado(null) }}>{rotulo}</Button>)}
