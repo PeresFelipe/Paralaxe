@@ -144,7 +144,7 @@ progress::-moz-progress-bar{border-radius:var(--mundo-dimensao-07f8fac7);backgro
 .global-recursos{grid-template-columns:var(--mundo-dimensao-4509b9c7);gap:var(--mundo-dimensao-485188c3)}.global-recursos>div{padding:var(--mundo-dimensao-27fa8bb9)}
 }
 @media(max-width:760px){
-html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}.game-shell{display:flex;min-height:100dvh;flex-direction:column;overflow:visible;padding-bottom:var(--mundo-valor-1ddc7903)}.game-shell::after{inset:0}
+html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}.game-shell{display:flex;min-height:100dvh;flex-direction:column;overflow:visible;padding-bottom:calc(var(--mundo-valor-1ddc7903) + env(safe-area-inset-bottom, 0px))}.game-shell::after{inset:0}
 .jogo-barraSuperior{position:sticky;top:0;z-index:var(--mundo-camada-6132348c);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--mundo-dimensao-fd2a529c);padding:var(--mundo-dimensao-93adb221)}
 .jogador-identidade{gap:var(--mundo-dimensao-6bc19f97)}.avatar-marcador{width:var(--mundo-dimensao-ce5896d9);height:var(--mundo-dimensao-ce5896d9);flex-basis:var(--mundo-dimensao-ce5896d9)}.avatar-marcador svg{width:var(--mundo-dimensao-a1b5e518);height:var(--mundo-dimensao-a1b5e518)}
 .jogador-nome{max-width:38vw;font-size:var(--mundo-tipografia-14dd9244)}.jogador-identidade>div:last-child>span{font-size:var(--mundo-tipografia-09ecf550)}
@@ -166,7 +166,7 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 .funcionalidade-telaDoJogo{gap:var(--mundo-dimensao-de8c6ea0)}.subnavegacao{margin-inline:var(--mundo-valor-7818cf20);padding:var(--mundo-dimensao-d9ba3bc8)}.subnavegacao>button{min-height:var(--mundo-dimensao-886618e5);padding-inline:var(--mundo-valor-0ea70d05);font-size:var(--mundo-tipografia-c69d4253)}
 .personagem-disposicao{grid-template-columns:minmax(0,1fr)}.personagem-efigie{min-height:var(--mundo-dimensao-b3f553f4)}.retrato-marcador{inset:var(--mundo-dimensao-04a961f5)}
 .aventura-visaoGeral-disposicao,.cidade-contexto-disposicao{grid-template-columns:minmax(0,1fr)}.contexto-arte{min-height:var(--mundo-dimensao-484e993d)}
-.jogo-aviso{right:var(--mundo-dimensao-9b1459ac);bottom:var(--mundo-dimensao-e3681bad);width:var(--mundo-dimensao-ff72d976)}
+.jogo-aviso{right:var(--mundo-dimensao-9b1459ac);bottom:calc(var(--mundo-dimensao-e3681bad) + var(--mundo-valor-1ddc7903) + env(safe-area-inset-bottom, 0px));width:var(--mundo-dimensao-ff72d976)}
 .entrada-estrutura,.ausente-retorno-tela{min-height:100dvh;padding:var(--mundo-dimensao-4b98bdd4);background-attachment:scroll}
 .entrada-cabecalho{align-items:flex-start;flex-direction:column}.criacao-foco{padding:var(--mundo-dimensao-706634a3)}.criacao-escolha-gradeVisual{grid-template-columns:minmax(0,1fr)}
 .botao-linhaDeDados>button{min-height:var(--mundo-dimensao-886618e5)}

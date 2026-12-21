@@ -41,6 +41,13 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduced-motion` desativa os movimentos. Nenhuma animação calcula progresso ou altera save.
 
 
+## Safe area e overlays mobile
+- O dock fixo em `max-width:760px` respeita `env(safe-area-inset-bottom, 0px)` no padding interno, mantendo o token de espaçamento original e elevando a área útil quando o dispositivo exige inset inferior.
+- O shell reserva o mesmo inset além do padding de conteúdo para impedir que o último conteúdo rolável termine sob o dock/área de gestos.
+- Toast global mobile sobe pela reserva do dock e safe area, evitando sobreposição à navegação.
+- Fallback zero atende browsers que não reportam safe area; testar em aparelho real continua necessário.
+
+
 ## Acessibilidade de escolhas interativas — 21/12/2026
 - Controles em cartões de equipamento, preparação e escolhas recebem altura mínima touch de 44px, preservando tokens quando maiores.
 - `:focus-visible` aplica contorno primário de 2px com offset e margem de scroll para evitar foco oculto; controles selecionados recebem contorno duplo quando focados.
