@@ -343,3 +343,19 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
     border-color: GrayText;
   }
 }
+
+ 
+/* Refinos adicionais de foco e leitura do HUD em mobile. Safe area já tratada acima. */
+@media(max-width:760px){
+  html{scroll-padding-top:var(--mundo-dimensao-93adb221);scroll-padding-bottom:calc(var(--mundo-valor-1ddc7903) + env(safe-area-inset-bottom, 0px))}
+  .principal-navegacao>button{touch-action:manipulation}
+  .principal-navegacao>button:focus-visible{outline:3px solid var(--ui-color-focus);outline-offset:2px;z-index:1}
+  .global-recursos dd{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .jogo-barraSuperior button[data-variant=icon]{touch-action:manipulation}
+}
+@media(max-width:390px){
+  .jogo-barraSuperior{gap:var(--mundo-dimensao-737253ca);padding-inline:var(--mundo-dimensao-737253ca)}
+  .global-recursos{gap:var(--mundo-dimensao-6bc19f97)}
+  .global-recursos>div{min-height:44px;padding:var(--mundo-dimensao-6bc19f97)}
+  .global-recursos dd{font-size:max(12px,var(--mundo-tipografia-c69d4253))}
+}
