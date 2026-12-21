@@ -141,3 +141,55 @@
 @media (max-width: 45rem) {
   .namedSpaces { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Feedback de capacidade: barra semântica, compacta e coerente com a bolsa medieval. */
+.capacity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-block: 0 var(--ui-space-3-5);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-2xs);
+  line-height: var(--ui-line-height-normal);
+}
+.capacity progress {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--ui-dimension-8px);
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-surface-sunken);
+}
+.capacity progress::-webkit-progress-bar {
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-surface-sunken);
+}
+.capacity progress::-webkit-progress-value {
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-success);
+  transition: inline-size var(--ui-transition-state);
+}
+.capacity progress::-moz-progress-bar {
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-success);
+}
+.capacityWarn { color: var(--ui-color-warning-text); }
+.capacityWarn progress::-webkit-progress-value,
+.capacityWarn progress::-moz-progress-bar { background: var(--ui-color-warning); }
+.capacity[data-ocupacao="cheia"] { color: var(--ui-color-danger-text); font-weight: var(--ui-font-weight-semibold); }
+.capacity[data-ocupacao="cheia"] progress::-webkit-progress-value,
+.capacity[data-ocupacao="cheia"] progress::-moz-progress-bar { background: var(--ui-color-danger); }
+@media (prefers-reduced-motion: reduce) {
+  .capacity progress::-webkit-progress-value { transition: none; }
+}
+@media (forced-colors: active) {
+  .capacity progress,
+  .capacity progress::-webkit-progress-bar { background: Canvas; border: 1px solid CanvasText; }
+  .capacity progress::-webkit-progress-value,
+  .capacity progress::-moz-progress-bar { background: Highlight; }
+}
