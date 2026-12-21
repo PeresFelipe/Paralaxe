@@ -158,7 +158,7 @@ describe("expedição na masmorra", () => {
     }
     const antes = partida
     expect(() => extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:01.000Z'))
-      .toThrow('inventário não possui capacidade')
+      .toThrow('sem espaços livres para equipamento')
     expect(partida).toEqual(antes)
     expect(partida.masmorra.expedicaoAtiva?.equipamentosDaExpedicao).toHaveLength(1)
     expect(partida.personagem.proximaSequenciaDeEquipamento).toBe(1)
