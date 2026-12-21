@@ -30,3 +30,31 @@
 
 ### Próxima oportunidade
 - Fazer auditoria visual automatizada/real do dock e HUD em larguras 320–390 px e desktop, confirmar áreas de toque e truncamento de labels, e executar build/testes no runner do projeto antes de avançar para um redesign de maior alcance.
+
+
+## Execução — 21/12/2026: leitura do HUD e safe area mobile
+
+### Base e auditoria
+- Branch central consultada: `features/automacaoIA`; branch isolada criada a partir do ref central atual via GitHub Connector. README descreve React em `aplicativos/jogo/fonte`, domínio/persistência separados e validação por pnpm.
+- Arquivos lidos: `mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `docs/UX-GDD.md`, `docs/ASSET_CREDITS.md`, `docs/DESIGN_SYSTEM.md`, `docs/UI_REDESIGN.md` e guia de capturas Playwright.
+- O shell usa rail desktop e dock inferior mobile de quatro destinos. A regra mobile já tinha min-height de 48px; o HUD reduz dados auxiliares em telas estreitas e a navegação fixa precisava respeitar safe-area e foco durante rolagem.
+
+### Pesquisa e decisões
+- Apple HIG Designing for Games (consultada em 21/12/2026): menus responsivos a aspect ratio, texto legível e controles de toque adequados. https://developer.apple.com/design/human-interface-guidelines/designing-for-games/
+- MDN Mobile accessibility checklist (consultada em 21/12/2026): contraste WCAG AA, foco lógico e controles acionáveis. https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Mobile_accessibility_checklist
+- Vercel Web Interface Guidelines (consultada em 21/12/2026): foco visível e alvos mobile ≥44px. https://vercel.com/design/guidelines
+- Kenney Fantasy UI Borders CC0 1.0 comercial avaliado, não integrado por ser kit 9-slice de outra linguagem visual e não resolver a melhoria de HUD. https://kenney-assets.itch.io/fantasy-ui-borders
+- Kenney All-in-1 CC0 1.0 comercial consultado; sem importar bundle grande sem seleção de arquivos. https://kenney.itch.io/kenney-game-assets
+- Nenhum código ou asset externo foi incorporado. Context7, Figma, MagicPath, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não foram usados: não houve integração confirmada ou necessidade comprovada nesta mudança. GitHub Connector foi usado para leitura e escrita remota.
+
+### Implementação
+- `aplicativos/jogo/fonte/mundo-vivo.css`: scroll-padding para HUD/dock fixos, padding inferior usando `env(safe-area-inset-bottom)`, foco visível com contorno reforçado no dock, touch-action para ações mobile, valores tabulares com quebra segura e espaçamento refinado em largura ≤390px.
+- Preserva callbacks, estado, navegação, recursos, tema e gameplay. Nenhum domínio, save, economia ou persistência alterado.
+
+### Validação e limites
+- CSS e componentes/documentação foram lidos via GitHub Connector antes da edição; gravação remota retornou commit confirmado.
+- Build, TypeScript, lint, Vitest, Playwright/capturas, inspeção visual de navegador, Android/APK e CI não foram executados neste runtime remoto. Requerem runner ou ambiente local; não alegar aprovação.
+- 40 minutos de duração ativa não são mensuráveis pelo conector; não alegados.
+
+### Continuidade
+- Próxima melhoria: inspeção das 35 capturas Playwright em 5 viewports, comparando HUD/dock, clipping, foco e safe-area; corrigir regressões reais e executar workflow de validação.
