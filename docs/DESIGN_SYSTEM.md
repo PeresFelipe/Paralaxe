@@ -39,3 +39,11 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 
 ## Movimento
 A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduced-motion` desativa os movimentos. Nenhuma animação calcula progresso ou altera save.
+
+
+## Acessibilidade de escolhas interativas — 21/12/2026
+- Controles em cartões de equipamento, preparação e escolhas recebem altura mínima touch de 44px, preservando tokens quando maiores.
+- `:focus-visible` aplica contorno primário de 2px com offset e margem de scroll para evitar foco oculto; controles selecionados recebem contorno duplo quando focados.
+- `touch-action: manipulation` reduz atraso/gesto ambíguo em controles relevantes.
+- CSS respeita reduced motion; nenhuma lógica de jogo é animada ou modificada.
+- Referência: WCAG 2.2 Target Size Enhanced. A implementação é reforço pragmático e não certifica conformidade WCAG completa.
