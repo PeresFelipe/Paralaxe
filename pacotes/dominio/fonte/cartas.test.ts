@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DefinicaoDeCartaDaProfissao } from './cartas'
 import {
-  abrirPacoteDeCartas, aplicarCartaNaAtividade, converterFragmentosEmPacote,
+  abrirPacoteDeCartas, aplicarCartaNaAtividade, aplicarCartaNaReceita, converterFragmentosEmPacote,
   criarEstadoInicialDeCartas, equiparCartaDaProfissao, concederPacotesPorMarcosDeProfissao,
 } from './cartas'
 import type { DefinicaoDeAtividadeOciosa } from './ocioso'
@@ -127,4 +127,50 @@ describe('cartas complementares às profissões', () => {
       xpDeProfissaoPorAcao: 12,
     })
   })
+
+  it('não muta partida nem catálogo ao abrir pacote e mantém o sorteio independente da ordem do catálogo', () => {
+    const base = partidaComCartas([], 2)
+    const idsAntes = [...base.cartas.idsDasCartasObtidas]
+    const catalogoAntes = cartas.map(c => c.id)
+    const a = abrirPacoteDeCartas(base, cartas, 9876, '2026-12-20T01:00:00.000Z')
+    const b = abrirPacoteDeCartas(base, [...cartas].reverse(), 9876, '2026-12-20T02:00:00.000Z')
+    expect(a.cartasReveladas.map(c => c.id)).toEqual(b.cartasReveladas.map(c => c.id))
+    expect(base.cartas.pacotesDisponiveis).toBe(2)
+    expect(base.cartas.idsDasCartasObtidas).toEqual(idsAntes)
+    expect(cartas.map(c => c.id)).toEqual(catalogoAntes)
+  })
+
+  it('aplica bônus da carta equipada também à receita, sem mutar definição original', () => {
+    const carta = obterCartaDoTeste('carta.mineracao.xp')
+    const equipada = equiparCartaDaProfissao(partidaComCartas([carta.id], 0), 'mineracao', carta.id, cartas, '2026-12-20T01:00:00.000Z')
+    const receita = {
+      id: 'receita.mineracao.teste', idDaProfissao: 'mineracao', nome: 'Teste',
+      nivelExigidoDaProfissao: 1, segundosPorAcao: 50, xpDeProfissaoPorAcao: 10,
+      ingredientes: [], saida: { tipo: 'item' as const, idDaDefinicao: 'material.cloch', nome: 'Pedra', quantidade: 1 },
+    }
+    expect(aplicarCartaNaReceita(equipada, receita, cartas)).toMatchObject({ segundosPorAcao: 50, xpDeProfissaoPorAcao: 12 })
+    expect(receita.xpDeProfissaoPorAcao).toBe(10)
+    expect(receita.segundosPorAcao).toBe(50)
+  })
+
+  it('permite remover carta equipada sem alterar descobertas ou pacotes', () => {
+    const id = 'carta.mineracao.xp'
+    const equipada = equiparCartaDaProfissao(partidaComCartas([id], 2, 1), 'mineracao', id, cartas, '2026-12-20T01:00:00.000Z')
+    const removida = equiparCartaDaProfissao(equipada, 'mineracao', null, cartas, '2026-12-20T02:00:00.000Z')
+    expect(removida.cartas.cartasEquipadasPorProfissao).toEqual({})
+    expect(removida.cartas.idsDasCartasObtidas).toEqual([id])
+    expect(removida.cartas).toMatchObject({ pacotesDisponiveis: 2, fragmentos: 1 })
+  })
+
+  it('concede todos os marcos atravessados em um salto de nível e não duplica os já registrados', () => {
+    const antes = partidaComCartas([], 0)
+    const depois = { ...antes, profissoes: { ...antes.profissoes,
+      mineracao: { ...antes.profissoes.mineracao, nivel: 30 },
+    } }
+    const resultado = concederPacotesPorMarcosDeProfissao(antes, depois)
+    expect(resultado.cartas.pacotesDisponiveis).toBe(3)
+    expect(resultado.cartas.marcosDePacoteConcedidos).toEqual(['mineracao:10', 'mineracao:20', 'mineracao:30'])
+    expect(concederPacotesPorMarcosDeProfissao(resultado, depois).cartas.pacotesDisponiveis).toBe(3)
+  })
+
 })
