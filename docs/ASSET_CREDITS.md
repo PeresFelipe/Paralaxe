@@ -59,3 +59,14 @@ Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execuç�
 - [2d-assets — Tiddybub](https://github.com/Tiddybub/2d-assets): catálogo CC0 declarado pelo mantenedor, com packs e `SOURCE.md`; descartado nesta mudança porque o problema é encaixe físico do dock no aparelho, não falta de arte. Licença e autoria devem ser verificadas por pack antes de eventual cópia.
 - [React Bits](https://github.com/DavidHDev/react-bits): componentes animados React, licença MIT + Commons Clause informada pelo projeto; descartado, pois não é necessário adicionar animação/dependência para corrigir safe area.
 - Nenhum asset, código externo ou dependência foi integrado. Plugin GitHub conectado foi usado para ler e editar o repositório; Figma/MagicPath/Context7/Firecrawl não foram usados nesta execução por não haver confirmação de conexão e por a melhoria ser CSS localizada.
+
+
+## Pesquisa complementar — 21/12/2026 (HUD mobile)
+
+- [W3C WCAG 2.2 — Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência de 44 × 44 CSS px para alvos de toque confortáveis; não é um requisito de tamanho para texto do HUD, mas fundamenta manter controles touch robustos.
+- [MDN — CSS environment variables / safe-area-inset](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Environment_variables/Using): documentação de insets para manter elementos fixos fora de áreas recortadas e barras do dispositivo. A branch já possui uso de `env(safe-area-inset-bottom)`; mantido, sem alteração redundante.
+- [Kenney — Fantasy UI Borders](https://kenney-assets.itch.io/fantasy-ui-borders): página do autor declara CC0 1.0 Universal, uso comercial permitido e atribuição opcional. Pesquisado e não integrado nesta execução: bordas e sprites de janela não resolvem a necessidade de legibilidade tipográfica do HUD e poderiam conflitar com o visual atual.
+- [Kenney — Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit): referência de assets medievais CC0 consultada; não incorporada por ser um kit 3D, sem relação direta com a mudança CSS.
+- [Radix UI Primitives](https://github.com/radix-ui/primitives): projeto React/TypeScript com foco em acessibilidade e personalização, licença MIT declarada na origem. Não incorporado: a melhoria usa CSS existente, sem nova interação/componente nem dependência.
+- [OpenIdle-Engine](https://github.com/simonfruehauf/OpenIdle-Engine): referência de engine/UI de idle em React/TypeScript; não incorporada para manter a arquitetura e domínio próprios.
+- Nenhum código, asset, fonte ou dependência de terceiros foi copiado/integrado neste ciclo. GitHub connector foi usado para inspeção, branch, commits e PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não foram usados (não expostos como ferramentas conectadas nesta execução ou sem necessidade para ajuste pontual de CSS).
