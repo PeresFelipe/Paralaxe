@@ -49,3 +49,24 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 - [W3C WAI — WCAG 2.2 Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): orientação de alvo mínimo de 44 × 44 CSS px (critério AAA). Aplicada como referência de usabilidade para dock touch, sem incorporação de código/asset externo.
 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
+
+
+## Pesquisa — acessibilidade visual e assets medievais (21/12/2026)
+
+### Referências de implementação e design
+- [Playwright Accessibility Testing](https://playwright.dev/docs/accessibility-testing) — documentação oficial; recomenda automação combinada com avaliação manual. Consultada, sem dependência adicionada.
+- [W3C WCAG 2.2 — Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color) — base para reforçar estados selecionados/foco com bordas e indicadores não dependentes apenas de cor.
+- [Apple HIG — Designing for games](https://appstoreguidelines.com/human-interface-guidelines/version/39/designing-for-games/) — menus adaptáveis e legibilidade em proporções diferentes.
+
+### Assets pesquisados e descartados nesta execução
+- [Universal Indie UI Kit — Fantasy RPG](https://immortalblizz.itch.io/fantasy-rpg-assets), autor immortalblizz: página informa CC0 e uso comercial; não baixado/integrado, pois o escopo é CSS de acessibilidade e o estilo pintado não foi necessário.
+- [Claw & Blade — Medieval Assets](https://spirit-claw.itch.io/claw-and-blade), autor SpiritClaw: página informa uso comercial livre e sem atribuição; não integrado, por não haver demanda por sprites ou ícones nesta mudança.
+- [CC0 Medieval Pixel UI](https://top-bit-studios.itch.io/free-medieval-pixel-ui), Top Bit Studios: CC0 1.0; descartado por incompatibilidade de linguagem visual e ausência de necessidade de asset.
+- [Kingdom UI — Fantasy RPG UI Kit](https://pinewickstudio.itch.io/kingdom-ui-fantasy-rpg-ui-kit), Pinewick Studio: licença descrita como uso em jogos/apps comerciais, sem redistribuição standalone; não integrado nem adquirido.
+- [Dark Fantasy RPG UI Kit](https://arcanot.itch.io/dark-fantasy-rpg-ui-kit), Arcanot: página declara uso pessoal/comercial com restrição de redistribuição; não integrado nem adquirido.
+- [Cursed Essentials — Dark Fantasy UI Icons](https://eldrion-team.itch.io/cursed-essentials-free), Eldrion Team: página declara uso comercial e permite inclusão em jogo final, proibindo redistribuição do pack; não integrado.
+- Nenhum arquivo foi baixado, modificado ou redistribuído; portanto não há crédito de asset novo a incluir no jogo. Conferir licença e arquivo LICENSE junto ao pacote antes de qualquer integração futura.
+
+### Código e ferramentas
+- Nenhum código open source ou pacote de terceiros copiado/adicionado. Alteração CSS usa propriedades e cores de sistema nativas.
+- GitHub Connector foi usado para ler branch, arquivos, commits e PRs e persistir commits nesta branch. Outros plugins de design/pesquisa não foram confirmados como conectados ou não eram necessários.
