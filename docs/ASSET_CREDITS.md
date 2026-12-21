@@ -49,3 +49,12 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 - [W3C WAI — WCAG 2.2 Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): orientação de alvo mínimo de 44 × 44 CSS px (critério AAA). Aplicada como referência de usabilidade para dock touch, sem incorporação de código/asset externo.
 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
+
+## Pesquisa e créditos — 21/12/2026 (inventário mobile)
+
+- [Mekai UI](https://ui.mekaigames.com/get-started/introduction): documentação declara 53 componentes gratuitos MIT, incluindo controles animados de jogo; pesquisado, sem código copiado.
+- [Block UI](https://github.com/malilion/BlockUI): README declara MIT para componentes e arte original; pesquisado, sem integração por incompatibilidade pixel/block com a direção fantasy medieval do Paralaxe e por pacote npm ainda não publicado segundo a fonte consultada.
+- [React Bits](https://www.reactbits.dev/get-started/introduction): licença informada MIT + Commons Clause; pesquisado, sem integração, pois animações não resolvem overflow e a licença restringe redistribuição dos componentes.
+- [W3C WCAG 2.2 Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência de acessibilidade, não asset/código reutilizado.
+- Nenhuma arte, ícone, fonte, textura, sprite ou código de terceiros foi incorporado nesta execução. O inventário continua usando assets e tokens locais existentes; não há crédito adicional de arquivo.
+- GitHub Connector foi utilizado para inspecionar/gravar o repositório. Context7, Figma, MagicPath, Canva, Firecrawl, fal/Magnific, Notion e PostHog/Mixpanel não foram utilizados; conexão útil não confirmada nesta execução.
