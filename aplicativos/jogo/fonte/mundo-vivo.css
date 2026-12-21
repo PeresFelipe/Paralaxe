@@ -149,10 +149,10 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 .jogador-identidade{gap:var(--mundo-dimensao-6bc19f97)}.avatar-marcador{width:var(--mundo-dimensao-ce5896d9);height:var(--mundo-dimensao-ce5896d9);flex-basis:var(--mundo-dimensao-ce5896d9)}.avatar-marcador svg{width:var(--mundo-dimensao-a1b5e518);height:var(--mundo-dimensao-a1b5e518)}
 .jogador-nome{max-width:38vw;font-size:var(--mundo-tipografia-14dd9244)}.jogador-identidade>div:last-child>span{font-size:var(--mundo-tipografia-09ecf550)}
 .global-recursos-grupo{gap:var(--mundo-dimensao-485188c3);flex-wrap:wrap}.global-recursos{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:var(--mundo-dimensao-737253ca)}
-.global-recursos>div{grid-template-columns:var(--mundo-dimensao-6dbbcf6a);column-gap:var(--mundo-dimensao-737253ca);padding:var(--mundo-dimensao-09f85dd6);border-radius:var(--mundo-dimensao-27fa8bb9)}.global-recursos dt{font-size:var(--mundo-tipografia-3cbce18a);letter-spacing:var(--mundo-tipografia-1df196a3)}
+.global-recursos>div{grid-template-columns:var(--mundo-dimensao-6dbbcf6a);column-gap:var(--mundo-dimensao-737253ca);padding:var(--mundo-dimensao-09f85dd6);border-radius:var(--mundo-dimensao-27fa8bb9)}.global-recursos dt{font-size:max(9px,var(--mundo-tipografia-3cbce18a));letter-spacing:0}
 .global-recursos dt.recurso-simbolo{width:var(--mundo-dimensao-4f9e249b);height:var(--mundo-dimensao-347d72c4)}.global-recursos dt.recurso-simbolo svg{width:var(--mundo-dimensao-de8c6ea0);height:var(--mundo-dimensao-de8c6ea0)}
 .global-recursos dd{font-size:var(--mundo-tipografia-c69d4253)}.recurso-qualificador{display:none}.jogo-trabalho-acesso,.jogo-barraSuperior button[data-variant=icon]{min-width:var(--mundo-dimensao-10b61006);min-height:var(--mundo-dimensao-10b61006)}
-.jogo-barraLateral{position:fixed;inset:auto 0 0;z-index:var(--mundo-camada-ed378e1e);display:block;width:100%;min-height:0;padding:var(--mundo-dimensao-a5a34a24);border:0;border-top:var(--mundo-cor-37a60c52);background:var(--mundo-fundo-29dd8c41);box-shadow:var(--mundo-sombra-11bc3a19);backdrop-filter:var(--mundo-valor-69e09bbe)}
+.jogo-barraLateral{position:fixed;inset:auto 0 0;z-index:var(--mundo-camada-ed378e1e);display:block;width:100%;min-height:0;padding:var(--mundo-dimensao-a5a34a24);padding-bottom:calc(var(--mundo-dimensao-a5a34a24) + env(safe-area-inset-bottom, 0px));border:0;border-top:var(--mundo-cor-37a60c52);background:var(--mundo-fundo-29dd8c41);box-shadow:var(--mundo-sombra-11bc3a19);backdrop-filter:var(--mundo-valor-69e09bbe)}
 .jogo-marca,.reino-situacao,.barraLateral-notaDeRodape{display:none}.principal-navegacao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--mundo-dimensao-485188c3)}
 .principal-navegacao>button{display:flex;min-width:0;min-height:max(48px,var(--mundo-dimensao-11e844e0));flex-direction:column;align-items:center;justify-content:center;gap:var(--mundo-dimensao-96936bb4);padding:var(--mundo-dimensao-78418bf1);border-radius:var(--mundo-dimensao-6bc19f97)}
 .principal-navegacao>button:hover:not(:disabled){transform:none}.principal-navegacao>button[aria-current=page]{border-color:transparent;box-shadow:var(--mundo-sombra-3ef05435);background:var(--mundo-fundo-ce6ea9ac)}
@@ -280,4 +280,65 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 @media(max-width:760px){
  :root[data-tema="claro"] .jogo-barraLateral{background:var(--mundo-fundo-293105b9);border-top-color:var(--mundo-cor-02d98fff)}
  :root[data-tema="claro"] .principal-navegacao>button[aria-current=page]{background:var(--mundo-fundo-a07ba371);box-shadow:var(--mundo-sombra-e42d4ec6)}
+}
+
+/* Alvos de ação e foco explícito nas escolhas de equipamento e preparação.
+   Reforço visual/tátil sem alterar handlers ou regras do domínio. */
+.item-cartao button,.equipamento-gradeVisual-emExecucao button,
+.preparacao-cartoes button,.criacao-escolha-gradeVisual button{
+  min-height:max(44px,var(--mundo-dimensao-886618e5));
+  touch-action:manipulation;
+}
+.game-shell button:focus-visible,.game-shell a:focus-visible,
+.game-shell [role=button]:focus-visible,.game-shell input:focus-visible,
+.game-shell select:focus-visible,.game-shell textarea:focus-visible{
+  outline:2px solid var(--ui-color-primary);
+  outline-offset:3px;
+  scroll-margin-block:1rem;
+}
+.game-shell button[aria-pressed=true]:focus-visible,
+.game-shell button[aria-current=page]:focus-visible{
+  outline-style:double;
+}
+@media(prefers-reduced-motion:reduce){
+  .game-shell button,.game-shell a{scroll-behavior:auto;transition:none!important}
+}
+
+
+/* Compatibilidade de contraste: controles continuam identificáveis em modos de cores forçadas. */
+@media (forced-colors: active) {
+  .game-shell button,
+  .game-shell a,
+  .game-shell input,
+  .game-shell select,
+  .game-shell textarea,
+  .game-shell [role="button"],
+  .game-shell [role="tab"] {
+    forced-color-adjust: auto;
+    border-color: ButtonText;
+  }
+
+  .game-shell button:focus-visible,
+  .game-shell a:focus-visible,
+  .game-shell input:focus-visible,
+  .game-shell select:focus-visible,
+  .game-shell textarea:focus-visible,
+  .game-shell [role="button"]:focus-visible,
+  .game-shell [role="tab"]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .principal-navegacao > button[aria-current="page"],
+  .game-shell [aria-pressed="true"],
+  .game-shell [aria-selected="true"] {
+    border: 2px solid Highlight;
+    color: Highlight;
+  }
+
+  .game-shell button:disabled,
+  .game-shell [aria-disabled="true"] {
+    color: GrayText;
+    border-color: GrayText;
+  }
 }
