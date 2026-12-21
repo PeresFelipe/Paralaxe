@@ -49,3 +49,13 @@ A ausência de incorporação é intencional: a cena SVG nova foi criada para o 
 - [W3C WAI — WCAG 2.2 Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): orientação de alvo mínimo de 44 × 44 CSS px (critério AAA). Aplicada como referência de usabilidade para dock touch, sem incorporação de código/asset externo.
 
 Nenhum novo código de terceiros ou arquivo de arte foi integrado nesta execução; as referências foram documentadas e descartadas/retidas para oportunidades futuras.
+
+
+## Pesquisa UI/UX — 21/12/2026 (dock mobile e safe areas)
+
+- [Mobile App UI/UX Design Trends for 2026 — 9Falcons, 27/10/2026](https://www.9falcons.com/blogs/mobile-app-ui-ux-design-trends/): pesquisa sobre layout thumb-first e acessibilidade; usada como referência, sem copiar componentes ou assets.
+- [Mobile Gaming Trends 2026 — AppFollow](https://appfollow.io/blog/mobile-gaming-trends-2026): referência para UI diegética e acessibilidade em jogos mobile; somente pesquisa.
+- [W3C WCAG 2.2 — Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência de dimensão de alvo, não incorporada como código.
+- [2d-assets — Tiddybub](https://github.com/Tiddybub/2d-assets): catálogo CC0 declarado pelo mantenedor, com packs e `SOURCE.md`; descartado nesta mudança porque o problema é encaixe físico do dock no aparelho, não falta de arte. Licença e autoria devem ser verificadas por pack antes de eventual cópia.
+- [React Bits](https://github.com/DavidHDev/react-bits): componentes animados React, licença MIT + Commons Clause informada pelo projeto; descartado, pois não é necessário adicionar animação/dependência para corrigir safe area.
+- Nenhum asset, código externo ou dependência foi integrado. Plugin GitHub conectado foi usado para ler e editar o repositório; Figma/MagicPath/Context7/Firecrawl não foram usados nesta execução por não haver confirmação de conexão e por a melhoria ser CSS localizada.
