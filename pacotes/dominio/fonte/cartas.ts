@@ -77,9 +77,24 @@ export function abrirPacoteDeCartas(
 
   const sorteio = criarGeradorDeCartas(semente)
   const restantes = [...catalogo].sort((a, b) => a.id.localeCompare(b.id))
+  if (new Set(restantes.map(carta => carta.id)).size !== restantes.length) {
+    throw new Error('O catálogo não pode repetir IDs de carta.')
+  }
+  if (restantes.some(carta => !carta.id || !['comum', 'incomum'].includes(carta.raridade))) {
+    throw new Error('O catálogo contém carta sem identidade ou raridade válida.')
+  }
   const reveladas: DefinicaoDeCartaDaProfissao[] = []
+  // Pesos de raridade: comum 4, incomum 1. Sorteio ponderado sem reposição evita
+  // duplicatas na mesma abertura e mantém as três cartas como escolha/revelação.
+  const pesoDaRaridade = (carta: DefinicaoDeCartaDaProfissao) => carta.raridade === 'incomum' ? 1 : 4
   for (let indice = 0; indice < 3; indice += 1) {
-    const posicao = Math.floor(sorteio() * restantes.length)
+    const pesoTotal = restantes.reduce((total, carta) => total + pesoDaRaridade(carta), 0)
+    let sorteioPonderado = sorteio() * pesoTotal
+    let posicao = restantes.length - 1
+    for (let candidato = 0; candidato < restantes.length; candidato += 1) {
+      sorteioPonderado -= pesoDaRaridade(restantes[candidato]!)
+      if (sorteioPonderado < 0) { posicao = candidato; break }
+    }
     const carta = restantes.splice(posicao, 1)[0]
     if (carta) reveladas.push(carta)
   }
