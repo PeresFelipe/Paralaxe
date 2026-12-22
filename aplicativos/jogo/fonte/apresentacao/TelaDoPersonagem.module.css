@@ -1,0 +1,107 @@
+/* Personagem: efigie, progressão, equipamentos e técnicas como partes do mesmo legado. */
+.raiz {
+  display: grid;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+.abas {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--ui-space-2);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+.abas > :global(button) {
+  flex: 0 0 auto;
+  min-height: var(--ui-dimension-44px);
+  scroll-snap-align: start;
+}
+.visaoGeral {
+  align-items: stretch;
+}
+.visaoGeral :global(.personagem-efigie) {
+  min-height: var(--ui-size-character-effigy-height);
+  background-position: center;
+}
+.visaoGeral :global(.visaoGeral-pilha) {
+  min-width: 0;
+}
+.visaoGeral :global(.informacoes-gradeVisual) > div {
+  display: grid;
+  min-height: var(--ui-dimension-64px);
+  align-content: center;
+  gap: var(--ui-space-1);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-raised);
+}
+.visaoGeral :global(.profissao-resumo-gradeVisual) > div {
+  min-height: var(--ui-dimension-44px);
+  padding: var(--ui-space-2);
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+}
+.equipamentos {
+  min-width: 0;
+  align-items: stretch;
+}
+.equipamento {
+  align-content: start;
+  min-height: 100%;
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-color-surface-raised);
+  transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast), transform var(--ui-transition-fast);
+}
+.equipamento[data-equipado='true'] {
+  border-color: var(--ui-color-primary);
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-md);
+}
+.equipamento :global(.item-miniatura) {
+  min-width: 0;
+  min-height: var(--ui-dimension-88px);
+  background: radial-gradient(circle at 50% 25%, var(--ui-color-surface-raised), var(--ui-color-surface-sunken));
+}
+.equipamento :global(.item-cartaoCorpo) {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-2);
+}
+.equipamento :global(.botao-linhaDeDados) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.tecnicas {
+  min-width: 0;
+}
+.tecnicas :global(.tecnica-listar) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+.tecnicas :global(.tecnica-linhaDeDados) {
+  min-height: var(--ui-dimension-64px);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-raised);
+}
+.inventario {
+  min-width: 0;
+}
+@media (max-width: 45rem) {
+  .abas {
+    margin-inline: calc(-1 * var(--ui-space-2));
+    padding-inline: var(--ui-space-2);
+  }
+  .equipamentos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tecnicas :global(.tecnica-listar) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .equipamento { transition: none; }
+}

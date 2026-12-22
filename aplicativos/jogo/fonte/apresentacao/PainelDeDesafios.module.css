@@ -1,0 +1,68 @@
+/* Desafios: marcos legíveis da jornada, com progresso e conclusão visíveis no mesmo bloco. */
+.raiz {
+  display: grid;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+.resumo {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-4);
+  border-color: var(--ui-color-primary);
+  background: var(--ui-color-surface-raised);
+}
+.resumo h2 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-family-display);
+  font-size: var(--ui-font-size-2xl);
+  font-variant-numeric: tabular-nums;
+}
+.grade {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-size-challenge-card-min-width)), 1fr));
+  align-items: stretch;
+  gap: var(--ui-space-3);
+}
+.desafio {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-shadow-sm);
+}
+.cabecalhoDesafio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+.cabecalhoDesafio p { margin: 0; }
+.cabecalhoDesafio strong {
+  flex: 0 0 auto;
+  color: var(--ui-color-warning-text);
+  font-size: var(--ui-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.desafio h2 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-family-display);
+  font-size: var(--ui-font-size-lg);
+  line-height: var(--ui-line-height-tight);
+}
+.desafio > p { margin: 0; }
+.contagem {
+  justify-self: end;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.concluido { border-color: var(--ui-color-success-border); }
+.concluido .cabecalhoDesafio strong { color: var(--ui-color-success); }
+.emAndamento { border-color: var(--ui-color-border); }
+@media (max-width: 30rem) {
+  .desafio { padding: var(--ui-space-3); }
+}

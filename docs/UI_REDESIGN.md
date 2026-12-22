@@ -62,3 +62,19 @@ A implementação desta branch reutiliza o próprio domínio e componentes do Pa
 ## Cartas — abertura visual e coleção (branch features/abertura-visual-cartas)
 
 A área Cartas foi separada da tela de Atividades e passou a integrar a navegação principal. A tela contém catálogo do pacote de profissões, abertura individual de três cartas, resumo da recompensa persistida e coleção com filtros por raridade/profissão, detalhes e equipamento. O tratamento visual segue a fantasia sombria acolhedora com capas, versos e ilustrações originais. O resultado da abertura é persistido pelo fluxo existente antes da apresentação; revelar todas apenas acelera a animação. Consulte docs/CARDS_OPENING.md para arquitetura, limites do catálogo e assets.
+
+
+## Refatoração de áreas ilustradas — 22/12/2026
+
+A tela de Atividades passou a apresentar Mineração, Lenhador, Pesca, Herbologia, Metalurgia, Forja e Culinária como áreas ilustradas agrupadas em Coleta e Produção. A área consultada cresce no mesmo grupo e revela arte em movimento, resumo de nível/XP e status; os controles completos de atividade continuam abaixo, no mesmo contexto. O catálogo de recursos/receitas recebeu grade adaptativa e mantém todas as operações já existentes.
+
+A escolha técnica foi CSS Grid + transições por tokens + imagens PNG/GIF já existentes. Não foi adicionada Motion, PixiJS ou nova instância Phaser: para sete blocos, a expansão por grid e transformações discretas não justifica peso de runtime adicional. A implementação completa de gameplay permanece nos serviços/domínio. A validação local e capturas reais permanecem pendentes, como registrado no estado atual.
+
+
+## Segunda camada da refatoração — 22/12/2026
+
+A branch estende o novo padrão de mundo vivo a Personagem, Inventário, Equipamentos, Cidade, Aventura, Combate, Desafios e Cartas. Cada tela mantém sua estrutura adequada: efigie/atributos e abas para Personagem; grade inspecionável para Inventário; peças com estado equipado para Equipamentos; panorama responsivo e serviços ilustrados para Cidade; destinos diferenciados para Aventura; cena contextual para Combate; progresso de coleção para Desafios; códice por profissão para Cartas.
+
+As telas existentes continuam controlando suas ações e estados. Componentes visuais não escrevem no save nem definem regras de domínio. Não foram inventadas páginas de Missões/Estatísticas, porque não existem como destinos independentes no código atual. A galeria de cartas continua acessível pela tela de Atividades por profissão.
+
+A checagem estática conferiu os nomes de classes e tokens dos módulos adicionados. Testes de runtime, screenshots reais e validação em WebView aguardam ambiente executável.

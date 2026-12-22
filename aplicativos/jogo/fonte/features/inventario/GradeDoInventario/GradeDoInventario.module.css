@@ -225,3 +225,62 @@
   .capacity progress::-webkit-progress-value,
   .capacity progress::-moz-progress-bar { background: Highlight; }
 }
+
+
+/* Inventário: slots ilustrados com estados de inspeção claros e painel integrado. */
+.namedSpaces > :global(button) {
+  display: grid;
+  min-height: var(--ui-dimension-88px);
+  align-content: center;
+  justify-items: start;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text);
+  text-align: start;
+  transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast);
+}
+.namedSpaces > :global(button:hover:not(:disabled)) {
+  border-color: var(--ui-color-border-strong);
+  background: var(--ui-color-surface);
+}
+.namedSpaces > :global(button[aria-pressed='true']) {
+  border-color: var(--ui-color-primary);
+  background: var(--ui-color-primary-soft);
+  box-shadow: var(--ui-shadow-sm);
+}
+.namedSpaces > :global(button) > :global(span[aria-hidden='true']) {
+  display: grid;
+  width: var(--ui-dimension-48px);
+  height: var(--ui-dimension-48px);
+  place-items: center;
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-sunken);
+}
+.namedSpaces > :global(button) > :global([data-ui-slot='label']) {
+  min-width: 0;
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-semibold);
+  line-height: var(--ui-line-height-normal);
+}
+.inspection {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-4);
+  border-inline-start: var(--ui-size-border-emphasis) solid var(--ui-color-primary);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-raised);
+}
+.inspection > strong {
+  font-family: var(--ui-font-family-display);
+  font-size: var(--ui-font-size-lg);
+}
+.inspection p { margin: 0; }
+.inspection > button { justify-self: start; min-height: var(--ui-dimension-44px); }
+@media (prefers-reduced-motion: reduce) {
+  .namedSpaces > :global(button) { transition: none; }
+}

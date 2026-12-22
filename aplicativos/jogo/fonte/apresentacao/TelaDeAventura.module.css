@@ -1,0 +1,70 @@
+/* Aventura: destinos com hierarquia espacial própria, sem transformar o mapa em formulário. */
+.raiz {
+  display: grid;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+.visaoGeral {
+  align-items: stretch;
+}
+.cena {
+  min-height: var(--ui-size-adventure-scene-height);
+  border-color: var(--ui-color-border-strong);
+  box-shadow: var(--ui-shadow-md);
+}
+.destinos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: stretch;
+  gap: var(--ui-space-3);
+}
+.destino {
+  position: relative;
+  min-width: 0;
+  min-height: var(--ui-size-adventure-destination-min-height);
+  align-content: start;
+  padding: var(--ui-space-4);
+  overflow: hidden;
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-color-surface-raised);
+  transition: border-color var(--ui-transition-normal), box-shadow var(--ui-transition-normal), transform var(--ui-transition-normal);
+}
+.destino::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--ui-size-border-emphasis);
+  background: var(--ui-color-border-strong);
+  content: '';
+}
+.destino:hover {
+  border-color: var(--ui-color-primary);
+  box-shadow: var(--ui-shadow-md);
+}
+.servico::before { background: var(--ui-color-warning); }
+.masmorra::before { background: var(--ui-color-danger); }
+.grupo::before { background: var(--ui-color-success); }
+.desafios::before { background: var(--ui-color-primary); }
+.destino :global(.secao-chamada) {
+  margin: 0;
+  letter-spacing: var(--ui-letter-spacing-wide);
+}
+.destino :global(h2) {
+  font-family: var(--ui-font-family-display);
+  font-size: var(--ui-font-size-xl);
+  line-height: var(--ui-line-height-tight);
+}
+.destino :global(.informacao-linhaDeDados) {
+  padding-block: var(--ui-space-2);
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
+  font-variant-numeric: tabular-nums;
+}
+.destino :global(button) {
+  justify-self: start;
+  min-height: var(--ui-dimension-44px);
+}
+@media (max-width: 52rem) {
+  .destinos { grid-template-columns: minmax(0, 1fr); }
+  .destino { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .destino { transition: none; }
+}
