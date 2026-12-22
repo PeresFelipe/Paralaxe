@@ -79,3 +79,5 @@
 - A CI do HEAD de integração aprovou análise arquitetural e CSS Modules, mas `pnpm verificar:tipos` encontrou inferência estreita no BFS do novo teste de grafo: a fila foi inferida como array do literal `sala.entrada`, embora receba IDs de outras salas.
 - Correção: declarar a fila como `string[]`, mantendo o conjunto de visitadas tipado e a verificação de alcance do chefe.
 - Testes, lint, TypeScript e build ainda dependem da próxima execução do GitHub Actions; o resultado anterior não é considerado aprovação completa.
+
+- A segunda execução de tipos identificou a mesma inferência literal nas chaves do `Map` de salas do teste de Dún Liath. O mapa agora declara chave `string` e valor como união das definições de sala, compatível com as arestas do grafo.

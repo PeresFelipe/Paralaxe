@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { DUN_LIATH_FACIL } from './masmorra'
 
 describe('desvio opcional do Posto do Sinaleiro', () => {
-  const salas = new Map(DUN_LIATH_FACIL.salas.map((sala) => [sala.id, sala]))
+  const salas = new Map<string, (typeof DUN_LIATH_FACIL.salas)[number]>(
+    DUN_LIATH_FACIL.salas.map((sala): [string, (typeof DUN_LIATH_FACIL.salas)[number]] => [sala.id, sala]),
+  )
 
   it('mantém a rota direta e oferece um combate extra que converge para a Galeria de Pedra', () => {
     const deposito = salas.get('sala.depositos')
