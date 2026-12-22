@@ -496,3 +496,5 @@ Uma rota opcional com risco legível dá ao jogador controle sobre a exposição
 - O gerador não remove salas nem altera o grafo original fora das substituições procedurais documentadas; o mapa tutorial continua imutável.
 
 - A verificação de rotas procedurais foi ampliada de 15–20 para 15–21 salas: o encontro opcional adicional do Posto do Sinaleiro torna possível um caminho de 21 salas. O limite continua explícito e é conferido em 128 sementes; não é uma remoção da proteção de duração da expedição.
+
+- Nova execução da matriz de 128 sementes encontrou um caminho válido de 22 salas após a inclusão do combate opcional do Sinaleiro. O teto foi atualizado para 22, mantendo o piso de 15 salas, o alcance obrigatório do chefe e a verificação de que a armadilha procedural é alcançável sem ser obrigatória em todos os caminhos.
