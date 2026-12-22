@@ -12,7 +12,9 @@ const base = process.env.PARALAXE_URL ?? 'http://127.0.0.1:4173'
 const saida = resolve(process.env.PARALAXE_EVIDENCIAS ?? join(raiz, 'artefatos', 'validacao-visual', 'jornadas'))
 
 const viewports = [
-  { id: 'celular-390x844', nome: 'Celular · compacto', largura: 390, altura: 844, isMobile: true, hasTouch: true },
+  { id: 'celular-320x568', nome: 'Celular · mínimo', largura: 320, altura: 568, isMobile: true, hasTouch: true },
+  { id: 'celular-360x640', nome: 'Celular · compacto', largura: 360, altura: 640, isMobile: true, hasTouch: true },
+  { id: 'celular-390x844', nome: 'Celular · padrão', largura: 390, altura: 844, isMobile: true, hasTouch: true },
   { id: 'celular-430x932', nome: 'Celular · amplo', largura: 430, altura: 932, isMobile: true, hasTouch: true },
   { id: 'tablet-768x1024', nome: 'Tablet · retrato', largura: 768, altura: 1024, isMobile: true, hasTouch: true },
   { id: 'tablet-1024x768', nome: 'Tablet · paisagem', largura: 1024, altura: 768, isMobile: true, hasTouch: true },
@@ -65,6 +67,40 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     dialogoAberto: Boolean(document.querySelector('dialog[open], [role="dialog"]')),
   }))
 
+  const auditoriaDeControles = await page.evaluate(() => {
+    const seletores = 'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])'
+    const controles = [...document.querySelectorAll(seletores)]
+      .filter(elemento => {
+        const estilo = getComputedStyle(elemento)
+        return estilo.display !== 'none' && estilo.visibility !== 'hidden' && elemento.getClientRects().length > 0
+      })
+    const medir = elemento => {
+      const caixa = elemento.getBoundingClientRect()
+      const texto = elemento.textContent?.trim() ?? ''
+      const rotulo = elemento.getAttribute('aria-label')?.trim()
+        || elemento.getAttribute('aria-labelledby')
+        || elemento.getAttribute('title')?.trim()
+        || elemento.labels?.[0]?.textContent?.trim()
+        || texto
+      return {
+        elemento: elemento.tagName.toLowerCase(),
+        rotulo: Boolean(rotulo),
+        largura: Math.round(caixa.width * 100) / 100,
+        altura: Math.round(caixa.height * 100) / 100,
+        menorQue44px: caixa.width < 44 || caixa.height < 44,
+        focoVisivel: elemento.matches(':focus-visible'),
+      }
+    }
+    const itens = controles.map(medir)
+    return {
+      total: itens.length,
+      semRotulo: itens.filter(item => !item.rotulo).length,
+      menoresQue44px: itens.filter(item => item.menorQue44px).length,
+      controles: itens,
+      preferenciaMovimentoReduzido: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    }
+  })
+
   const item = {
     viewportId: viewport.id,
     dispositivo: viewport.nome,
@@ -75,6 +111,7 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     tela: estado.nome,
     arquivo: nomeArquivo,
     ...dimensoes,
+    auditoriaDeControles,
   }
   if (dimensoes.rolagemHorizontal) {
     throw new Error(`Rolagem horizontal no documento: ${viewport.nome} · ${estado.nome}.`)
@@ -86,6 +123,12 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     estado: estado.id,
     errosPagina: page.__errosPagina,
     errosConsole: page.__errosConsole,
+    auditoriaDeControles: {
+      total: auditoriaDeControles.total,
+      semRotulo: auditoriaDeControles.semRotulo,
+      menoresQue44px: auditoriaDeControles.menoresQue44px,
+      preferenciaMovimentoReduzido: auditoriaDeControles.preferenciaMovimentoReduzido,
+    },
   })
   console.log('Capturado: ' + nomeArquivo)
 }
@@ -138,6 +181,44 @@ async function validarNavegacaoDoViewport(page, viewport) {
   }
 }
 
+async function validarAcessoPorTeclado(page) {
+  const navegacao = page.locator('nav[aria-label="Navegação principal"]')
+  const botoes = await navegacao.getByRole('button').all()
+  const nomesEsperados = await Promise.all(botoes.map(botao => botao.getAttribute('aria-label')))
+  if (nomesEsperados.some(nome => !nome?.trim())) {
+    throw new Error('A navegação principal contém botão sem nome acessível explícito.')
+  }
+
+  // Começa no documento, como um jogador que usa teclado sem apontador.
+  await page.locator('body').click({ position: { x: 1, y: 1 }, force: true })
+  const encontrados = new Set()
+  for (let passo = 0; passo < 45; passo++) {
+    await page.keyboard.press('Tab')
+    const ativo = await page.evaluate(() => {
+      const elemento = document.activeElement
+      if (!(elemento instanceof HTMLButtonElement)) return null
+      const navegacao = elemento.closest('nav[aria-label="Navegação principal"]')
+      if (!navegacao) return null
+      const estilo = getComputedStyle(elemento)
+      return {
+        nome: elemento.getAttribute('aria-label') || elemento.innerText.trim(),
+        focoVisivel: estilo.outlineStyle !== 'none' && estilo.outlineWidth !== '0px',
+      }
+    })
+    if (ativo) {
+      encontrados.add(ativo.nome)
+      if (!ativo.focoVisivel) {
+        throw new Error('Botão da navegação sem indicador de foco visível: ' + ativo.nome)
+      }
+    }
+    if (encontrados.size === botoes.length) break
+  }
+
+  if (encontrados.size !== botoes.length) {
+    throw new Error(`Navegação por Tab alcançou ${encontrados.size}/${botoes.length} destinos principais.`)
+  }
+}
+
 async function navegarPara(page, nome, destino) {
   await page.locator('nav[aria-label="Navegação principal"]')
     .getByRole('button', { name: new RegExp(nome, 'i') })
@@ -173,6 +254,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
 
     await criarPersonagemDeTeste(page)
     await validarNavegacaoDoViewport(page, viewport)
+    await validarAcessoPorTeclado(page)
     await registrarCaptura(page, viewport, estados[1], resultados, diagnosticos)
 
     await navegarPara(page, 'Atividades', 'atividades')
