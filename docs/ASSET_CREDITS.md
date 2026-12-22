@@ -198,6 +198,23 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
 
 
+## Pesquisa de UI/UX e assets — Phaser reduced motion (22/12/2026)
+
+### Referências técnicas consultadas
+- Phaser 4.3 AnimationManager: https://phaser.io/oss/docs/api-documentation/class/animations-animationmanager — API `globalTimeScale`; referência de código, não licença de asset. Nenhum trecho foi copiado.
+- Phaser Animation concepts: https://docs.phaser.io/phaser/concepts/animations — orientação sobre frames, sprites e tempo de animação.
+- W3C WCAG Animation from Interactions: https://w3c.github.io/wcag/understanding/animation-from-interactions — orientação acessível.
+- MDN prefers-reduced-motion: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion — referência browser.
+
+### Assets fantasy/medievais pesquisados, não integrados
+- Kenney Castle Kit: https://kenney-assets.itch.io/castle-kit — autor Kenney; página do autor declara CC0 1.0 Universal, uso comercial permitido, modificação/uso sem atribuição obrigatória. Kit 3D, não apropriado à alteração de escala de animação Phaser 2D; não baixado nem incluído.
+- Kenney Retro Medieval Kit: https://kenney-assets.itch.io/retro-medieval-kit — autor Kenney; página declara CC0 1.0 Universal e uso comercial. Modelos 3D/texturas, descartados por não serem necessários à acessibilidade de movimento.
+- Nenhum arquivo de arte, sprite, textura, VFX, fonte ou código externo foi baixado/copied/integrado nesta execução. Não há crédito de asset novo no runtime.
+- Licenças verificadas na página original do autor/distribuidor, não revisão jurídica dos pacotes; nenhum pacote foi obtido.
+
+GitHub Connector usado para leitura e commits. Web search usado para pesquisa pública. Context7/Figma/MagicPath/Firecrawl/Canva/fal/Magnific/PostHog/Mixpanel/Notion não utilizados; conexão útil não confirmada.
+
+
 ## Pesquisa de assets — 22/12/2026 (validação de teclado/foco)
 
 - [Kenney Castle Kit](https://kenney-assets.itch.io/castle-kit), autor Kenney: página original declara CC0 1.0 Universal, uso em projetos comerciais, edição e atribuição opcional. Consultado; não baixado/integrado porque não há necessidade visual na feature de acessibilidade.
