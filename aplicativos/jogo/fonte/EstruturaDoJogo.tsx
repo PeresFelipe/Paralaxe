@@ -17,6 +17,7 @@ import {
   type DistribuicaoDeAtributos,
   type IdDaProfissao,
   type PartidaLocal,
+  type ResultadoDaAberturaDePacote,
   type PrioridadeDeOficio
 } from "@paralaxe/dominio";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -44,6 +45,7 @@ const TelaDoPersonagem = lazy(() => import("./features/personagem/TelaDoPersonag
 const ComponenteDaTelaDeAventura = lazy(() => import("./features/aventura/TelaDeAventura"));
 const ComponenteDaTelaDaCidade = lazy(() => import("./features/cidade/TelaDaCidade"));
 const TelaDeAtividades = lazy(() => import("./features/atividades/TelaDeAtividades"));
+const TelaDeCartas = lazy(() => import("./cartas"));
 const TelaDeConfiguracoes = lazy(() => import("./configuracoes/TelaDeConfiguracoes"));
 
 /** Contrato entre a coordenação da partida e suas telas. Alterações são enviadas pelos callbacks, não ao IndexedDB. */
@@ -58,7 +60,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoAlternarPartida: () => void;
   aoSairDoAcesso?: () => Promise<void>;
   aoAbrirDebug: () => Promise<void>;
-  aoAbrirPacoteDeCartas: () => Promise<void>;
+  aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;
@@ -181,7 +183,7 @@ export default function EstruturaDoJogo({
   const chaveDaTela = partida.idDaPartida;
   // Configurações fica fora da lista restaurável: ao reabrir a partida (ou voltar de "Escolher personagem"), o jogo abre numa tela de jogo.
   const [destino, definirDestino] = usePreferenciaDeTela<DestinoPrincipal>(
-    `${chaveDaTela}.destino`, restaurarTela ? "personagem" : "aventura", ["personagem", "atividades", "aventura", "cidade"], restaurarTela,
+    `${chaveDaTela}.destino`, restaurarTela ? "personagem" : "aventura", ["personagem", "atividades", "cartas", "aventura", "cidade"], restaurarTela,
   );
   const [personagemAba, definirPersonagemAba] = usePreferenciaDeTela<AbaDoPersonagem>(
     `${chaveDaTela}.personagem`, "visaoGeral", ["visaoGeral", "atributos", "equipamento", "tecnicas", "inventario", "prestigio"],
@@ -399,6 +401,7 @@ export default function EstruturaDoJogo({
             [
               ["personagem", "Personagem", "elmo-barbuta", "Seu legado"],
               ["atividades", "Atividades", "picareta", "Ofícios e recursos"],
+              ["cartas", "Cartas", "livro-abrir", "Pacotes e coleção"],
               ["aventura", "Aventura", "espada-longa", "Além dos portões"],
               ["cidade", "Cidade", "livro-abrir", "Abrigo e comércio"],
             ] as const
@@ -574,14 +577,20 @@ export default function EstruturaDoJogo({
               aoResponderMinigame={aoResponderMinigame}
               aoPararTrabalho={aoPararTrabalho}
               aoPrestigiarProfissao={aoPrestigiarProfissao}
-              aoAbrirPacoteDeCartas={aoAbrirPacoteDeCartas}
-              aoConverterFragmentosEmPacote={aoConverterFragmentosEmPacote}
-              aoEquiparCarta={aoEquiparCarta}
               aoTrilhaReceita={async (idDaReceita) => {
                 if (partida.jornada.meta?.idDaDefinicaoDaReceita !== idDaReceita)
                   await aoEscolherMetaDaJornada(idDaReceita);
                 definirRapidoPainel("jornada");
               }}
+            />
+          ) : null}
+
+          {destino === "cartas" ? (
+            <TelaDeCartas
+              partida={partida}
+              aoAbrirPacoteDeCartas={aoAbrirPacoteDeCartas}
+              aoConverterFragmentosEmPacote={aoConverterFragmentosEmPacote}
+              aoEquiparCarta={aoEquiparCarta}
             />
           ) : null}
 

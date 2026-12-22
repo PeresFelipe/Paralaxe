@@ -29,6 +29,13 @@ const estados = [
   { id: '04-cidade', nome: 'Cidade' },
   { id: '05-jornada', nome: 'Jornada · painel rápido' },
   { id: '06-inventario', nome: 'Inventário · acesso contextual' },
+  { id: '07-cartas-pacotes', nome: 'Cartas · catálogo de pacotes' },
+  { id: '08-cartas-abertura', nome: 'Cartas · pacote aberto e cartas seladas' },
+  { id: '09-cartas-primeira-revelacao', nome: 'Cartas · primeira revelação' },
+  { id: '10-cartas-segunda-revelacao', nome: 'Cartas · segunda revelação' },
+  { id: '11-cartas-terceira-revelacao', nome: 'Cartas · terceira revelação' },
+  { id: '12-cartas-resumo', nome: 'Cartas · resumo do pacote' },
+  { id: '13-cartas-colecao', nome: 'Cartas · coleção e detalhes' },
 ]
 
 function escaparHtml(valor) {
@@ -54,7 +61,8 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
   await page.waitForTimeout(250)
   const nomeArquivo = viewport.id + '--' + estado.id + '.png'
   const caminho = join(saida, nomeArquivo)
-  await page.screenshot({ path: caminho, fullPage: true, animations: 'disabled' })
+  const permitirAnimacoes = estado.id.includes('cartas-')
+  await page.screenshot({ path: caminho, fullPage: true, animations: permitirAnimacoes ? 'allow' : 'disabled' })
 
   const dimensoes = await page.evaluate(() => ({
     janela: { largura: window.innerWidth, altura: window.innerHeight },
@@ -163,9 +171,10 @@ async function validarNavegacaoDoViewport(page, viewport) {
   const navegacao = page.locator('nav[aria-label="Navegação principal"]')
   await navegacao.waitFor({ state: 'visible' })
   const totalDestinos = await navegacao.getByRole('button').count()
-  if (totalDestinos !== 4) {
-    throw new Error(`A navegação principal deveria mostrar quatro destinos; encontrados: ${totalDestinos}.`)
+  if (totalDestinos !== 5) {
+    throw new Error(`A navegação principal deveria mostrar cinco destinos, incluindo Cartas; encontrados: ${totalDestinos}.`)
   }
+  await navegacao.getByRole('button', { name: /Cartas/i }).waitFor({ state: 'visible' })
 
   if (viewport.largura <= 720) {
     const posicaoDoDock = await navegacao.evaluate(elemento => {
@@ -236,7 +245,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     isMobile: viewport.isMobile,
     hasTouch: viewport.hasTouch,
     colorScheme: 'dark',
-    reducedMotion: 'reduce',
+    reducedMotion: 'no-preference',
   })
   const page = await contexto.newPage()
   page.setDefaultTimeout(12000)
@@ -301,6 +310,82 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     null, { timeout: 10000 })
     await aguardarTela(page)
     await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
+
+    // Fluxo integral de Cartas, usando o pacote e as recompensas reais do save descartável.
+    await navegarPara(page, 'Cartas', 'cartas')
+    await page.getByRole('heading', { name: 'Pacotes disponíveis' }).waitFor({ state: 'visible' })
+    await registrarCaptura(page, viewport, estados[7], resultados, diagnosticos)
+
+    // Semente fixa apenas no contexto descartável do Playwright; o domínio executa o sorteio real.
+    await page.evaluate(() => {
+      const geradorOriginal = window.crypto.getRandomValues.bind(window.crypto)
+      Object.defineProperty(window.crypto, 'getRandomValues', {
+        configurable: true,
+        value: valores => {
+          Object.defineProperty(window.crypto, 'getRandomValues', {
+            configurable: true,
+            value: geradorOriginal,
+          })
+          valores[0] = 1
+          return valores
+        },
+      })
+    })
+    await page.getByRole('button', { name: 'Abrir pacote', exact: true }).click()
+    await page.getByRole('heading', { name: 'Uma descoberta de cada vez' }).waitFor({ state: 'visible' })
+    await page.getByRole('button', { name: 'Revelar carta 1', exact: true }).waitFor({ state: 'visible' })
+    await registrarCaptura(page, viewport, estados[8], resultados, diagnosticos)
+
+    const simbolosAnimados = [
+      'ilustracao-veio-persistente',
+      'ilustracao-ritmo-pesca',
+      'ilustracao-ritmo-culinaria',
+    ]
+    let capturouIlustracaoAnimada = false
+    for (let indice = 1; indice <= 3; indice += 1) {
+      await page.getByRole('button', { name: 'Revelar carta ' + indice, exact: true }).click()
+      await page.getByRole('button', { name: /revelada$/i }).nth(indice - 1).waitFor({ state: 'visible' })
+      await registrarCaptura(page, viewport, estados[8 + indice], resultados, diagnosticos)
+
+      const seletorAnimado = simbolosAnimados
+        .map(simbolo => 'svg use[href$="#' + simbolo + '"]')
+        .join(', ')
+      if (!capturouIlustracaoAnimada && await page.locator(seletorAnimado).count() > 0) {
+        const evidenciaAnimada = {
+          id: '14-cartas-ilustracao-animada',
+          nome: 'Cartas · ilustração animada em movimento',
+        }
+        await page.locator(seletorAnimado).first().scrollIntoViewIfNeeded()
+        await registrarCaptura(page, viewport, evidenciaAnimada, resultados, diagnosticos)
+        capturouIlustracaoAnimada = true
+      }
+    }
+
+    await page.getByRole('heading', { name: 'Pacote aberto', exact: true }).waitFor({ state: 'visible' })
+    await registrarCaptura(page, viewport, estados[12], resultados, diagnosticos)
+    await page.getByRole('button', { name: 'Ver coleção', exact: true }).click()
+    await page.getByRole('heading', { name: 'Coleção', exact: true }).waitFor({ state: 'visible' })
+
+    const cartasDescobertas = await page.locator('button[aria-label*="Comum"], button[aria-label*="Incomum"]').evaluateAll(elementos =>
+      elementos.map(elemento => elemento.getAttribute('aria-label'))
+        .filter(rotulo => rotulo && rotulo !== 'Carta ainda não descoberta'),
+    )
+    const primeiraDescoberta = cartasDescobertas[0]
+    if (!primeiraDescoberta) throw new Error('O pacote não revelou nenhuma carta consultável na coleção.')
+    await page.getByRole('button', { name: primeiraDescoberta, exact: true }).click()
+    await page.getByRole('button', { name: /Equipar carta|Remover carta|Substituir carta equipada/ }).waitFor({ state: 'visible' })
+    await registrarCaptura(page, viewport, estados[13], resultados, diagnosticos)
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    if (!await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      throw new Error('O navegador não ativou prefers-reduced-motion para a validação.')
+    }
+    const animacaoDaIlustracao = await page.locator('svg:has(use[href$="#ilustracao-ritmo-culinaria"])')
+      .evaluate(elemento => getComputedStyle(elemento).animationName)
+    if (animacaoDaIlustracao !== 'none') {
+      throw new Error('A ilustração SVG não desativou a animação com movimento reduzido.')
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
   } finally {
     await contexto.close()
   }

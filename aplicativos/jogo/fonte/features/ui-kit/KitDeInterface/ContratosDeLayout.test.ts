@@ -14,10 +14,13 @@ function renderizarEstrutura(riscoAtivo = false) {
     versaoDoConteudo: 'teste', nomeDoPersonagem: 'Aedan', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
   const partida = iniciarAtividadeOciosa(base, ATIVIDADES_OCIOSAS_INICIAIS[0]!, base.criadoEm)
   const semEfeito = async () => {}
+  const abrirPacoteDeTeste: ComponentProps<typeof EstruturaDoJogo>['aoAbrirPacoteDeCartas'] = async (_idDoPacote: string) => {
+    throw new Error('A abertura não é executada no teste de renderização do shell.')
+  }
   const props: ComponentProps<typeof EstruturaDoJogo> = {
     partida,
     aoAbrirDebug: async () => {},
-    aoAbrirPacoteDeCartas: semEfeito,
+    aoAbrirPacoteDeCartas: abrirPacoteDeTeste,
     aoConverterFragmentosEmPacote: semEfeito,
     aoEquiparCarta: semEfeito,
     debugPendente: false, mensagem: null, tipoDaMensagem: 'informacao', ultimoResultadoDoTrabalho: null, riscoAtivo,
@@ -127,11 +130,12 @@ describe('contratos de layout do Paralaxe', () => {
     expect((secao.match(/<dt class="recurso-simbolo/g) ?? []).length).toBe(4)
     expect((secao.match(/<dd>/g) ?? []).length).toBe(4)
     expect(secao).not.toContain('<button')
-    // O atalho do cabeçalho (celular) vem depois da lista; a entrada do trilho fica numa navegação própria, fora do dock de quatro destinos.
+    // O atalho do cabeçalho (celular) vem depois da lista; Configurações fica fora do dock de cinco destinos.
     const atalho = html.search(/<button(?=[^>]*jogo-configuracoes-acesso)(?=[^>]*aria-label="Configurações")/)
     expect(atalho).toBeGreaterThan(html.indexOf('</dl>'))
     const principal = html.match(/<nav class="principal-navegacao" aria-label="Navegação principal">[\s\S]*?<\/nav>/)?.[0] ?? ''
-    expect((principal.match(/<button\b/g) ?? []).length).toBe(4)
+    expect((principal.match(/<button\b/g) ?? []).length).toBe(5)
+    expect(principal).toContain('Cartas')
     expect(html).toMatch(/<nav class="principal-navegacao barraLateral-sistema" aria-label="Sistema">[\s\S]*?aria-label="Configurações"/)
   })
 
