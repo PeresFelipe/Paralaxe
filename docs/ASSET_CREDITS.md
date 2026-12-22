@@ -196,3 +196,14 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - [Divine Rush — Mobile Game UI System](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), Daniel Boeppler, publicado 31/10/2026: referência de design de interface e vocabulário compartilhado de telas, não asset/código reutilizado.
 - Nenhum asset, imagem, sprite, fonte, textura, VFX ou código de terceiros foi baixado ou integrado nesta execução. O controle utiliza ícone e componentes do Paralaxe já existentes.
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
+
+
+## Pesquisa de assets e UI — preferência de movimento sincronizada (22/12/2026)
+
+- Kenney, [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): autor Kenney; página declara CC0 1.0 Universal e uso comercial sem atribuição obrigatória. Pesquisado, não baixado/integrado por não resolver preferência de animação.
+- Kenney, [Scribble Dungeons](https://kenney-assets.itch.io/scribble-dungeons): autor Kenney; página declara CC0 1.0 Universal, sprites/tiles e vetores para RPG. Não integrado por incompatibilidade de finalidade visual.
+- ParkEusung, [Dark Fantasy RPG Icons & UI — Free Starter](https://parkeusung.itch.io/dark-fantasy-rpg-free-starter): página declara CC0 1.0 para uso pessoal/comercial, ícones, 9-slice e spritesheets VFX; candidato de UI/VFX, descartado nesta melhoria por não corrigir o estado contraditório da preferência.
+- PtDesigns, [Medieval Village](https://ptdesigns.itch.io/medieval-village-pixel-art-props-tiles): página declara CC0, props e tiles; não integrado por estilo/escopo.
+- [W3C SCR40](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR40) e [C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39.html): técnicas de acessibilidade, não assets.
+- Nenhum arquivo de arte, fonte, VFX, spritesheet ou código de terceiros foi baixado ou incluído nesta execução; a implementação utiliza APIs nativas.
+- GitHub Connector utilizado para leitura/branch/commits/PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e analytics dispensados por conexão não confirmada ou falta de necessidade para esta correção.
