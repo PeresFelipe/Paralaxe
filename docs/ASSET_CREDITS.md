@@ -196,3 +196,11 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - [Divine Rush — Mobile Game UI System](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), Daniel Boeppler, publicado 31/10/2026: referência de design de interface e vocabulário compartilhado de telas, não asset/código reutilizado.
 - Nenhum asset, imagem, sprite, fonte, textura, VFX ou código de terceiros foi baixado ou integrado nesta execução. O controle utiliza ícone e componentes do Paralaxe já existentes.
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
+
+
+## Pesquisa UI/UX e assets — diálogo Jornada (22/12/2026)
+- Playwright Accessibility Testing/Input: documentação oficial consultada; nenhum código copiado.
+- Intopia Dialog focus: referência para foco contextual e retorno ao acionador; não se presume focus trap/restore no runtime.
+- Apple HIG Games: menus responsivos a aspect ratios.
+- Kenney Castle Kit e Fantasy Town Kit: autor Kenney, CC0 segundo catálogo pesquisado; descartados por não serem necessários ao teste de diálogo. Nenhum download ou arte integrada.
+- Sem dependências, código, imagem, sprite, textura, fonte ou VFX de terceiros incorporados. GitHub Connector usado para leitura/gravação; ferramentas de design/asset/analytics dispensadas por conexão/necessidade não confirmada.

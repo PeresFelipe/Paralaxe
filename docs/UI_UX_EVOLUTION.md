@@ -514,3 +514,26 @@
 ### Continuidade
 - Rodar `pnpm verificar` e `pnpm compilar`, testar armazenamento bloqueado/privado e verificar a persistência ao navegar para fora e voltar às configurações.
 - Inspecionar animações do panorama, feedback de atividade, progress bars e Phaser em reduced motion; ampliar seleção de elementos animados se a captura real revelar algum movimento contínuo não contemplado.
+
+
+## Execução UI/UX — ciclo do diálogo Jornada (22/12/2026)
+
+### Base e auditoria
+- Branch central features/automacaoIA, HEAD confirmado por Compare: 502190cf161daca19d4c7fbe2dd06cecda6579ce; base/head idênticos.
+- Lidos README, ESTADO-ATUAL.md, roteiro Playwright, docs UI/UX e créditos, EstruturaDoJogo.tsx. O roteiro cobre cinco viewports e sete estados; Jornada abre via [data-meta-resumo] e fecha por botão nomeado. Antes, aguardava heading/visibilidade e clicava sem confirmar o estado pós-fechamento.
+- PR #51 já trabalha teclado na navegação; não alterei PRs de outros agentes. PRs abertos #43–#51 consultados ao vivo.
+
+### Implementação
+- Ferramentas/capturarJornadasVisuais.mjs: exige dialog visível, heading Jornada, botão Fechar Jornada visível e habilitado; após captura e clique, espera dialog oculto e confirma acionador original visível. Aplica a cada viewport.
+- Erros discriminam controle desabilitado e diálogo que não desaparece. Sem mudanças em runtime, Phaser, gameplay, domínio, combate, economia, progressão ou saves.
+
+### Pesquisa
+- Playwright Accessibility Testing (docs oficiais), Playwright Input/Keyboard, Intopia Dialog focus, Apple HIG Designing for Games e Divine Rush mobile UI (31/10/2026) consultados em 22/12/2026.
+- Kenney Castle Kit e Fantasy Town Kit pesquisados; autor Kenney, CC0 conforme catálogo. Não baixados/integrados: arte não agrega ao teste funcional do diálogo.
+- GitHub Connector usado para leitura/escrita; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, analytics e Notion não usados, conexão útil não confirmada.
+
+### Validação e limites
+- Confirmados: HEAD/base, branch criada sobre SHA central e gravação do script via GitHub Connector.
+- Não executados: Node/pnpm, lint, TypeScript, testes, Playwright/Chromium, capturas, inspeção visual, Android/APK. CI precisa confirmar comportamento real.
+- 40 minutos ativos não mensuráveis; não alegados.
+- Continuidade: testar foco inicial/retorno ao acionador após inspecionar implementação real do componente de diálogo; não presumir focus trap/restore sem evidência.
