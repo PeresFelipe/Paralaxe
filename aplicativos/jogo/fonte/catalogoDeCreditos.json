@@ -789,27 +789,48 @@
       "creditosComplementares": []
     },
     {
-      "id": "cartas-ilustracoes-originais",
-      "grupo": "projeto",
-      "titulo": "Atlas vetorial de cartas — Paralaxe",
+      "id": "cartas-ilustracoes-em-pixel",
+      "grupo": "interface",
+      "titulo": "Ilustrações das cartas — Paralaxe",
       "autores": [
         {
           "nome": "Projeto Paralaxe",
           "url": null
+        },
+        {
+          "nome": "Matt Firth (shikashipx)",
+          "url": "https://shikashipx.itch.io/"
         }
       ],
-      "contribuicao": "21 ilustrações vetoriais originais, uma para cada carta do catálogo atual, com movimentos SVG internos e suporte a prefers-reduced-motion.",
+      "contribuicao": "21 ilustrações animadas em pixel art, uma para cada carta, com versão parada para movimento reduzido.",
       "licenca": {
-        "nome": "Produção original do projeto",
-        "url": null
+        "nome": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
       },
-      "origem": null,
-      "modificacoes": "Desenhado especificamente para o sistema visual de cartas; não contém arte copiada de outros jogos ou pacotes.",
-      "avisos": [],
-      "arquivos": [
-        "/arte/cartas/ilustracoes.svg"
+      "origem": "https://shikashipx.itch.io/shikashis-fantasy-icons-pack",
+      "modificacoes": "Ícones do Shikashi's Fantasy Icons Pack girados, espelhados e animados sobre cenários, luzes e objetos desenhados pelo Paralaxe.",
+      "avisos": [
+        {
+          "rotulo": "Atribuição local",
+          "url": "/arte/icones/shikashi/LICENSE.txt"
+        },
+        {
+          "rotulo": "Aviso original do pacote",
+          "url": "/creditos/shikashi-aviso-original.txt"
+        }
       ],
-      "creditosComplementares": []
+      "arquivos": [
+        "/arte/cartas/ilustracoes/"
+      ],
+      "creditosComplementares": [
+        {
+          "nome": "Desenhos-base: game-icons.net",
+          "url": "https://game-icons.net/",
+          "licenca": "CC BY 3.0",
+          "urlLicenca": "https://creativecommons.org/licenses/by/3.0/",
+          "observacao": "A origem e a licença dos desenhos-base são preservadas conforme o aviso original do pacote."
+        }
+      ]
     },
     {
       "id": "cartas-pacote-oficios-original",

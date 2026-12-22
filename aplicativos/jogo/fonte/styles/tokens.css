@@ -24,7 +24,6 @@
   --ui-transition-cards-burst: 1250ms ease;
   --ui-transition-cards-particles: 1600ms ease-out;
   --ui-transition-cards-flip: 720ms cubic-bezier(.2,.8,.2,1);
-  --ui-transition-cards-art: 2500ms ease-in-out;
 
   /* Entrada do jogo: dimensões e composição compartilhadas. */
   --ui-size-access-max: 76rem;

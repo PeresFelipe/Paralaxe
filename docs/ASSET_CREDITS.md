@@ -301,11 +301,11 @@ GitHub Connector usado para leitura e commits. Web search usado para pesquisa p�
 - GitHub Connector foi usado para ler/gravar o repositório; web search público consultado. Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e PostHog/Mixpanel não foram usados nesta execução: conexão/necessidade útil não confirmada.
 
 
-## Cartas do Paralaxe — atlas vetorial (22/12/2026)
+## Cartas do Paralaxe (22/12/2026)
 
 | Recurso | Autor/origem | Licença/origem | Caminho | Observações |
 |---|---|---|---|---|
-| Atlas vetorial de 21 ilustrações | Arte original desenhada para Paralaxe nesta implementação | SVG original do projeto; sem assets de terceiros | aplicativos/jogo/publico/arte/cartas/ilustracoes.svg | 21 símbolos com cenas próprias e identidade por profissão. |
+| 21 ilustrações animadas em pixel art | Ícones de Matt Firth (shikashipx), desenhos-base de game-icons.net; cenário, luz e animação do Paralaxe | CC BY 4.0 (desenhos-base CC BY 3.0) | aplicativos/jogo/publico/arte/cartas/ilustracoes/ | GIF e PNG por carta, gerados por ferramentas/montarIlustracoesDasCartas.py. |
 | Pacote de Ofícios | Arte vetorial original do projeto | SVG original do projeto | aplicativos/jogo/publico/arte/cartas/pacote-oficios.svg | Invólucro ilustrado do tipo de pacote atual. |
 | Verso de carta | Arte vetorial original do projeto | SVG original do projeto | aplicativos/jogo/publico/arte/cartas/verso-carta.svg | Emblema radial dourado e ameixa. |
 
