@@ -112,6 +112,7 @@ async function verifyDebugIsolation(page) {
 }
 async function startWork(page, viewport) {
   await nav(page, 'Atividades', 'atividades')
+  await page.getByRole('button', { name: 'Mineração', exact: true }).click()
   const collect = page.getByRole('button', { name: /^Coletar / }).first()
   await collect.waitFor({ state: 'visible' })
   const workLabel = await label(collect)
