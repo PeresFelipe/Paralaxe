@@ -16,7 +16,7 @@ Em cada viewport, o fluxo cria uma partida fictícia isolada e registra sete est
 6. Jornada, no painel rápido.
 7. Inventário — painel rápido em celular/tablet e aba completa no desktop.
 
-A matriz atual usa cinco viewports: celular 390 × 844 e 430 × 932; tablet 768 × 1024 e 1024 × 768; desktop 1440 × 900. São 35 imagens PNG por execução completa.
+A matriz atual usa sete viewports: celular compacto 320 × 568 e 360 × 640; celular 390 × 844 e 430 × 932; tablet 768 × 1024 e 1024 × 768; desktop 1440 × 900. São 49 imagens PNG por execução completa. Os dois tamanhos adicionais ajudam a detectar cortes, sobreposição com o dock e conteúdo inacessível em altura/largura reduzidas.
 
 ## Isolamento dos dados
 
