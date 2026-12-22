@@ -15,3 +15,7 @@ Verificado em: 22/12/2026
 No jogo: /arte/mapa-da-cidade/. O terreno combina as peças originais de 16 x 16; as figuras
 foram apenas renomeadas. Todas receberam cores de entardecer. Barco, cristal, vagonete,
 peixe e cais são desenhos do Paralaxe. Montagem: ferramentas/montarMapaDaCidade.py.
+
+Também em /arte/cenas-em-pixel/: Taverna, Mercado, Ferreiro, Relicário e Dún Liath reúnem peças
+de Tiny Town, Tiny Farm e Tiny Dungeon com cenário, luz e animação do Paralaxe.
+Montagem: ferramentas/montarCenasEmPixel.py. O retrato de Brann não usa peças do pacote.

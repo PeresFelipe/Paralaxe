@@ -6,18 +6,15 @@
 .reservaVisual > span { font-size: var(--ui-font-size-display-large); }
 .reservaVisual small { color: var(--ui-color-text-muted); }
 .legenda { position: absolute; display: flex; gap: var(--ui-space-2); align-items: center; left: var(--ui-space-3); bottom: var(--ui-space-3); background: var(--ui-color-scene-shadow); color: var(--ui-color-text-on-scene); border-radius: var(--ui-radius-md); padding: var(--ui-space-2) var(--ui-space-3); font-weight: var(--ui-font-weight-bold); font-size: var(--ui-font-size-sm); max-width: 90%; }
-.legenda img { object-fit: contain; width: var(--ui-size-control-sm); height: var(--ui-size-control-sm); }
 .resumo { display: grid; min-width: 0; gap: var(--ui-space-4); }
 .cartaoPrincipal { display: grid; gap: var(--ui-space-4); min-width: 0; }
 .tituloDeSecao { display: flex; gap: var(--ui-space-3); align-items: center; }
-.tituloDeSecao img { width: var(--ui-size-control-sm); height: var(--ui-size-control-sm); object-fit: contain; }
 .tituloDeSecao h2 { margin: var(--ui-space-0); }
 .estatisticas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
 .estatisticas > div { display: grid; align-content: start; gap: var(--ui-space-1); min-width: 0; padding: var(--ui-space-3); background: var(--ui-color-surface-sunken); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); }
 .estatisticas strong { font-size: var(--ui-font-size-lg); font-variant-numeric: tabular-nums; }
 .estatisticas span { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
 .destaqueProjeto { display: flex; gap: var(--ui-space-3); align-items: center; background: var(--ui-color-surface-sunken); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); }
-.destaqueProjeto img { width: var(--ui-size-control-sm); height: var(--ui-size-control-sm); object-fit: contain; flex: 0 0 auto; }
 .destaqueProjeto div { display: grid; gap: var(--ui-space-1); min-width: 0; }
 .destaqueProjeto span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
 .cabecalhoProjetos { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-3); margin-block: var(--ui-space-4); }
@@ -28,7 +25,6 @@
 .projeto { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
 .projeto > button { align-self: end; margin-top: auto; }
 .topoProjeto { display: flex; align-items: center; gap: var(--ui-space-3); }
-.topoProjeto img { object-fit: contain; width: var(--ui-size-control-sm); height: var(--ui-size-control-sm); flex: 0 0 auto; }
 .topoProjeto h2 { margin: var(--ui-space-0); font-size: var(--ui-font-size-lg); overflow-wrap: anywhere; }
 .estado { font-weight: bold; color: var(--ui-color-text); }
 .estado[data-situacao='pronto'] { color: var(--ui-color-success); }
@@ -66,7 +62,6 @@
 .imagemResponsiva, .imagemFinal { inline-size: 100%; block-size: 100%; }
 .imagemFinal { object-fit: contain; }
 .legenda { max-inline-size: calc(100% - var(--ui-space-6)); overflow-wrap: break-word; }
-.legenda img { flex: 0 0 auto; max-inline-size: 100%; }
 .grade {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-270px)), 1fr));
 }

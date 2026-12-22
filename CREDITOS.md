@@ -155,5 +155,5 @@ A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já pro
 | Recurso | Autor | Licença | Uso |
 | --- | --- | --- | --- |
 | Particle Pack 1.1 | [Kenney](https://kenney.nl/assets/particle-pack) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Sete texturas de luz e névoa, reduzidas e convertidas para WebP. [Licença original](aplicativos/jogo/publico/arte/efeitos/kenney/LICENSE.txt) e [proveniência](aplicativos/jogo/publico/creditos/efeitos-kenney.txt). |
-| Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle | [Kenney](https://kenney.nl/assets/tiny-town) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Terreno, construções, moradores e animais do mapa da Cidade Livre. [Proveniência](aplicativos/jogo/publico/creditos/mapa-kenney.txt). |
+| Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle | [Kenney](https://kenney.nl/assets/tiny-town) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Terreno, construções, moradores e animais do mapa da Cidade Livre; peças das cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath. [Proveniência](aplicativos/jogo/publico/creditos/mapa-kenney.txt). |
 | Brasão, torre, barco, cristal, vagonete, peixe e cais | Projeto Paralaxe | Produção do projeto | Desenhos feitos para o jogo em SVG, PNG e código. |

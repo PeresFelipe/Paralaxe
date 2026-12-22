@@ -879,7 +879,7 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "origem": "https://kenney.nl/assets/tiny-town",
-      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo.",
+      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann é desenho do projeto.",
       "avisos": [
         {
           "rotulo": "Licença e proveniência",
@@ -887,7 +887,8 @@
         }
       ],
       "arquivos": [
-        "/arte/mapa-da-cidade/"
+        "/arte/mapa-da-cidade/",
+        "/arte/cenas-em-pixel/"
       ],
       "creditosComplementares": []
     }

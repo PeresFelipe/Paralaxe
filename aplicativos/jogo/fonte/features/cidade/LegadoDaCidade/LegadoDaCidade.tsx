@@ -1,5 +1,5 @@
 import { IconeDoJogo } from "@/components/jogo"
-import { obterIconeDoItem } from "@/iconesDosRecursos"
+import { obterIconeDoItem, type NomeDoIconeDoJogo } from "@/iconesDosRecursos"
 /** Cidade Viva: apresentação de projetos, sem temporizadores ou regras de economia no React. */
 import { useMemo, useState } from 'react'
 import { Button, Card, ProgressBar } from '@/components/ui'
@@ -9,10 +9,9 @@ import AtmosferaDaCena from '@/vida/AtmosferaDaCena'
 import estilos from './LegadoDaCidade.module.css'
 
 export interface AcoesDoLegado { aoConcluirProjeto: (idDoProjeto: string) => Promise<void> }
-const CAMINHO = '/arte/cidade/interface/'
-const ICONES: Record<IdDoDistrito, string> = {
-  praca: 'cidade-reconstrucao.png', taverna: 'icone-taverna.png', ferreiro: 'icone-ferreiro.png', mercado: 'icone-mercado.png',
-  banco: 'icone-banco.png', relicario: 'icone-relicario.png', codice: 'icone-codice.png', muralhas: 'cidade-reconstrucao.png',
+const ICONES: Record<IdDoDistrito, NomeDoIconeDoJogo> = {
+  praca: 'reconstrucao', taverna: 'caneca', ferreiro: 'ferreiro', mercado: 'barraca',
+  banco: 'bau', relicario: 'sacrario', codice: 'livro-abrir', muralhas: 'torre',
 }
 const ROTULOS: Record<SituacaoDoProjeto, string> = {
   bloqueado: 'Bloqueado', disponivel: 'Faltam materiais', pronto: 'Pronto para restaurar', concluido: 'Concluído',
@@ -41,7 +40,7 @@ export function CenaDaCidade({ partida }: { partida: PartidaLocal }) {
         </div>
       )}
       <AtmosferaDaCena lanternas />
-      <div className={estilos.legenda}><img src={`${CAMINHO}emblema-estagio-${estagio}.png`} alt="" loading="lazy" decoding="async" /><span>{nome}</span></div>
+      <div className={estilos.legenda}><IconeDoJogo icone={`emblema-${estagio}`} tamanho={40} /><span>{nome}</span></div>
     </div>
   )
 }
@@ -63,7 +62,7 @@ export function ResumoDaCidade({ partida, aoAbrirProjetos }: { partida: PartidaL
       <CenaDaCidade partida={partida} />
       <Card appearance="soft" className={estilos.cartaoPrincipal}>
         <div className={estilos.tituloDeSecao}>
-          <img src={`${CAMINHO}cidade-reconstrucao.png`} alt="" decoding="async" />
+          <IconeDoJogo icone="reconstrucao" tamanho={40} />
           <div><p className="secao-chamada">CIDADE VIVA · RECONSTRUÇÃO</p><h2>Legado da Cidade Livre</h2></div>
         </div>
         <p className="atenuado">{ESTAGIOS_DA_CIDADE[estagio].descricao} Cada projeto concluído deixa uma marca em seu refúgio.</p>
@@ -77,7 +76,7 @@ export function ResumoDaCidade({ partida, aoAbrirProjetos }: { partida: PartidaL
         ) : <p role="status" className={estilos.celebracao}>A Cidade Livre alcançou seu último grande estágio. Ainda é possível terminar seus distritos.</p>}
         {projetoEmDestaque ? (
           <div className={estilos.destaqueProjeto}>
-            <img src={`${CAMINHO}${ICONES[projetoEmDestaque.definicao.distrito]}`} alt="" loading="lazy" decoding="async" />
+            <IconeDoJogo icone={ICONES[projetoEmDestaque.definicao.distrito]} tamanho={40} />
             <div><strong>{projetoEmDestaque.definicao.nome}</strong><span>{ROTULOS[projetoEmDestaque.consulta.situacao]} · {projetoEmDestaque.definicao.descricao}</span></div>
           </div>
         ) : <p className={estilos.celebracao}>Todos os distritos foram restaurados. Seu legado permanece.</p>}
@@ -130,7 +129,7 @@ export function PainelDeProjetos({ partida, aoVoltar, aoConcluirProjeto }: { par
       <CenaDaCidade partida={partida} />
       <div className={estilos.cabecalhoProjetos}>
         <div><strong>{total} de 32 melhorias</strong><p className="atenuado">{ESTAGIOS_DA_CIDADE[estagio].nome}</p></div>
-        <img className={estilos.ornamento} src={`${CAMINHO}cidade-progresso.png`} alt="" loading="lazy" decoding="async" />
+        <img className={estilos.ornamento} src="/arte/cidade/interface/cidade-progresso.png" alt="" loading="lazy" decoding="async" />
       </div>
       {conquista ? <Card className={estilos.celebracao}>
         <p role="status"><strong>{conquista.titulo} restaurado!</strong> {conquista.texto}</p>
@@ -147,7 +146,7 @@ export function PainelDeProjetos({ partida, aoVoltar, aoConcluirProjeto }: { par
         {listados.map(({ definicao: projeto, consulta }) => (
           <Card appearance="soft" key={projeto.id} className={estilos.projeto}>
             <div className={estilos.topoProjeto}>
-              <img src={`${CAMINHO}${ICONES[projeto.distrito]}`} alt="" loading="lazy" decoding="async" />
+              <IconeDoJogo icone={ICONES[projeto.distrito]} tamanho={40} />
               <div><p className="secao-chamada">{DISTRITOS_DA_CIDADE.find(d => d.id === projeto.distrito)?.nome} · Nível {projeto.nivel}/4</p><h2>{projeto.nome}</h2></div>
             </div>
             <p className="atenuado">{projeto.descricao}</p>

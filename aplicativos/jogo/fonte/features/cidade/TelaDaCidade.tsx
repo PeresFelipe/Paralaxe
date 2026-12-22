@@ -19,7 +19,8 @@ import {
 
 
 import type { TelaDaCidade } from "@/features/navegacao/tiposDeNavegacao";
-import AtmosferaDaCena from "@/vida/AtmosferaDaCena";
+import { IconeDoJogo } from "@/components/jogo";
+import CenaEmPixel from "@/vida/CenaEmPixel";
 import MapaVivo from "@/vida/mapa/MapaVivo";
 import estilos from "../../apresentacao/TelaDaCidade.module.css";
 /** Encaminha os serviços implementados e apresenta o contexto dos locais ainda sem mecânica funcional. */
@@ -99,16 +100,12 @@ export default function ComponenteDaTelaDaCidade({
         </div>
         <div className="cidade-contexto-disposicao">
           <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-            <div className="vida-panorama vida-profundidade" />
-            <AtmosferaDaCena lanternas />
+            <CenaEmPixel cena="taverna" />
             <span>Taverna da Cidade Livre</span>
           </div>
           <Card className="pnj-cartao">
-            <div
-              className="retrato-marcador retrato-marcador--pnj"
-              aria-hidden="true"
-            >
-              <span>PNJ 4:5</span>
+            <div className={estilos.retratoDoPnj} aria-hidden="true">
+              <CenaEmPixel cena="brann" />
             </div>
             <div>
               <p className="secao-chamada">
@@ -175,8 +172,7 @@ export default function ComponenteDaTelaDaCidade({
           </Button>
         </div>
         <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-          <div className="vida-panorama vida-profundidade" />
-          <AtmosferaDaCena lanternas />
+          <CenaEmPixel cena={telaDoJogo === "ferreiro" ? "ferreiro" : "relicario"} />
           <span>{atual.titulo}</span>
         </div>
         <Card appearance="soft">
@@ -215,23 +211,23 @@ export default function ComponenteDaTelaDaCidade({
         <div className="cidade-estabelecimentos">
           <p className="secao-chamada">Estabelecimentos</p>
           <div className="cidade-localDoJogo-gradeVisual">
-            <Button variant="location" className={estilos.local} icon={<img className={estilos.iconeLocal} src="/arte/cidade/interface/icone-taverna.png" alt="" loading="lazy" decoding="async" />} onClick={() => aoTelaDoJogo("taverna")}>
+            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="caneca" tamanho={44} />} onClick={() => aoTelaDoJogo("taverna")}>
               <strong>Taverna</strong>
               <span>Contratos e conversas</span>
             </Button>
-            <Button variant="location" className={estilos.local} icon={<img className={estilos.iconeLocal} src="/arte/cidade/interface/icone-mercado.png" alt="" loading="lazy" decoding="async" />} onClick={() => aoTelaDoJogo("mercado")}>
+            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="barraca" tamanho={44} />} onClick={() => aoTelaDoJogo("mercado")}>
               <strong>Mercado</strong>
               <span>Compra e venda</span>
             </Button>
-            <Button variant="location" className={estilos.local} icon={<img className={estilos.iconeLocal} src="/arte/cidade/interface/icone-ferreiro.png" alt="" loading="lazy" decoding="async" />} onClick={() => aoTelaDoJogo("ferreiro")}>
+            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="ferreiro" tamanho={44} />} onClick={() => aoTelaDoJogo("ferreiro")}>
               <strong>Ferreiro</strong>
               <span>Em desenvolvimento · consultar</span>
             </Button>
-            <Button variant="location" className={estilos.local} icon={<img className={estilos.iconeLocal} src="/arte/cidade/interface/icone-banco.png" alt="" loading="lazy" decoding="async" />} onClick={() => aoTelaDoJogo("banco")}>
+            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="bau" tamanho={44} />} onClick={() => aoTelaDoJogo("banco")}>
               <strong>Banco</strong>
               <span>Armazenamento seguro</span>
             </Button>
-            <Button variant="location" className={estilos.local} icon={<img className={estilos.iconeLocal} src="/arte/cidade/interface/icone-relicario.png" alt="" loading="lazy" decoding="async" />} onClick={() => aoTelaDoJogo("relicario")}>
+            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="sacrario" tamanho={44} />} onClick={() => aoTelaDoJogo("relicario")}>
               <strong>Relicário</strong>
               <span>Em desenvolvimento · consultar</span>
             </Button>
@@ -241,7 +237,8 @@ export default function ComponenteDaTelaDaCidade({
           <p className="secao-chamada">Arquivo e conhecimento</p>
           <Button
             variant="location"
-            icon={<img className={estilos.iconeLocal} src="/arte/cidade/interface/icone-codice.png" alt="" loading="lazy" decoding="async" />}
+            className={estilos.local}
+            icon={<IconeDoJogo icone="livro-abrir" tamanho={44} />}
             onClick={() => aoTelaDoJogo("codice")}
           >
             <strong>Arquivo de descobertas</strong>
