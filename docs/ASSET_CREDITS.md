@@ -196,3 +196,11 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - [Divine Rush — Mobile Game UI System](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), Daniel Boeppler, publicado 31/10/2026: referência de design de interface e vocabulário compartilhado de telas, não asset/código reutilizado.
 - Nenhum asset, imagem, sprite, fonte, textura, VFX ou código de terceiros foi baixado ou integrado nesta execução. O controle utiliza ícone e componentes do Paralaxe já existentes.
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
+
+
+## Pesquisa de assets — 22/12/2026 (validação de teclado/foco)
+
+- [Kenney Castle Kit](https://kenney-assets.itch.io/castle-kit), autor Kenney: página original declara CC0 1.0 Universal, uso em projetos comerciais, edição e atribuição opcional. Consultado; não baixado/integrado porque não há necessidade visual na feature de acessibilidade.
+- [Kenney Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit), autor Kenney: página original declara CC0 1.0 Universal e uso comercial. Consultado; não baixado/integrado pelo mesmo motivo (UI de diálogo/teclado não requer tiles/ambiente).
+- Nenhum arquivo externo, sprite, fonte, VFX ou código de terceiros incorporado nesta execução. Não há novo crédito de asset runtime; fontes são registro de pesquisa e descarte.
+- Fontes técnicas de acessibilidade (Intopia, Playwright, Chrome Developers, MDN e W3C) são documentação/referência, não assets licenciáveis importados.
