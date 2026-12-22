@@ -146,3 +146,8 @@ Um teste com jogadores humano independente continua recomendado para avaliar rit
 - Supabase;
 - Tauri obrigatório;
 - expansão de conteúdo sem novo escopo definido.
+
+
+## Abertura visual de cartas — branch de implementação
+
+A implementação em features/abertura-visual-cartas introduz a seção independente Cartas, com Pacotes e Coleção. O domínio atual oferece um pacote de cartas de profissões e 21 cartas (comum/incomum); não foram criados tipos, probabilidades, raridades ou recompensas fictícias. A tela revela o resultado já persistido pelo hook, carta por carta. O estado visual da animação é transitório e não participa do save. As ilustrações originais foram adicionadas em atlas SVG com 21 cenas vetoriais, capa SVG e verso SVG. A execução visual e a captura Playwright ainda precisam ser verificadas no checkout local; esta anotação não as declara concluídas.

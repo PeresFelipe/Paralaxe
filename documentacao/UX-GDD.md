@@ -1870,3 +1870,8 @@ Permanecem deliberadamente abertos para protótipo de alta fidelidade e teste co
 - detalhes de acessibilidade dependentes dos componentes e tecnologia escolhidos.
 
 Esses refinamentos podem alterar a aparência concreta sem reabrir os princípios e a arquitetura aprovados, salvo evidência de problema estrutural.
+
+
+## Cartas — descoberta, revelação e coleção
+
+A experiência de cartas é uma área própria na navegação principal, não uma atividade. O catálogo usa o pacote real do domínio, revela as três cartas uma a uma e apresenta as recompensas depois que a alteração persistente foi confirmada. O jogador pode acelerar a sequência sem alterar o resultado. A coleção permite consultar cartas descobertas, raridades existentes, profissões, efeitos e equipamento. IDs de cartas, fragmentos, pacotes e cartas equipadas continuam no save canônico.
