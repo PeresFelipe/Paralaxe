@@ -47,6 +47,7 @@
   align-items: stretch;
 }
 .equipamento {
+  grid-template-columns: var(--ui-dimension-88px) minmax(0, 1fr);
   align-content: start;
   min-height: 100%;
   border-radius: var(--ui-radius-xl);

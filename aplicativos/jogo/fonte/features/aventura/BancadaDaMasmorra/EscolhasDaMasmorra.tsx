@@ -11,15 +11,17 @@ export interface EscolhaDaMasmorra {
   confirmar?: string
 }
 
-export default function EscolhasDaMasmorra({ titulo, escolhas, ocupado, aoConfirmar }: {
+export default function EscolhasDaMasmorra({ titulo, escolhas, ocupado, selecionada, aoSelecionar, aoConfirmar }: {
   titulo: string
   escolhas: readonly EscolhaDaMasmorra[]
   ocupado: boolean
+  /** Seleção compartilhada com as portas da cena. */
+  selecionada: string | null
+  aoSelecionar: (id: string | null) => void
   aoConfirmar: (id: string) => Promise<void>
 }) {
   const rotulo = useId()
   const [erro, definirErro] = useState(false)
-  const [selecionada, definirSelecionada] = useState<string | null>(null)
   const escolha = escolhas.find(item => item.id === selecionada && !item.bloqueio)
   const acao = selectAction({
     targets: () => escolhas.filter(item => !item.bloqueio).map(item => item.id),
@@ -44,7 +46,7 @@ export default function EscolhasDaMasmorra({ titulo, escolhas, ocupado, aoConfir
         variant="route"
         aria-pressed={escolha?.id === item.id}
         disabled={ocupado || Boolean(item.bloqueio)}
-        onClick={() => { definirErro(false); definirSelecionada(item.id) }}
+        onClick={() => { definirErro(false); aoSelecionar(item.id) }}
       >
         <strong>{item.titulo}</strong>
         {escolha?.id === item.id && <small aria-hidden="true">Selecionada</small>}
@@ -62,7 +64,7 @@ export default function EscolhasDaMasmorra({ titulo, escolhas, ocupado, aoConfir
       >
         {escolha?.confirmar ?? 'Confirmar escolha'}
       </Button>
-      <Button variant="secondary" disabled={ocupado || !escolha} onClick={() => { definirErro(false); definirSelecionada(null) }}>
+      <Button variant="secondary" disabled={ocupado || !escolha} onClick={() => { definirErro(false); aoSelecionar(null) }}>
         Limpar seleção
       </Button>
     </div>

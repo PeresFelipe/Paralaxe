@@ -1,0 +1,44 @@
+/**
+ * @file Personalidade de movimento de cada ícone do jogo.
+ * O tipo exige uma entrada por ícone: um símbolo novo não compila sem um gesto definido.
+ */
+import type { NomeDoIconeDoJogo } from '@/iconesDosRecursos'
+
+export type EfeitoDoIcone =
+  | 'lamina' | 'escudo' | 'metal' | 'gema' | 'moeda' | 'fogo' | 'liquido' | 'folha'
+  | 'pulsar' | 'respirar' | 'trabalhar' | 'nadar' | 'folhear' | 'girar' | 'balancar'
+
+export const efeitoPorIcone: Record<NomeDoIconeDoJogo, EfeitoDoIcone> = {
+  'espada-longa': 'lamina', 'espada-gladio': 'lamina', adaga: 'lamina', lanca: 'lamina',
+  'escudo-madeira': 'escudo', 'escudo-quadriculado': 'escudo', broquel: 'escudo',
+  'armadura-ferro': 'metal', 'armadura-sobreposta': 'metal', 'elmo-barbuta': 'metal',
+  'manopla-metal': 'metal', 'botas-aco': 'metal', chave: 'metal', minerio: 'metal', clava: 'metal',
+  anel: 'gema', pedraRunica: 'gema', 'cristal-bruto': 'gema', 'orbe-azul': 'gema',
+  'cajado-mago': 'gema', 'cajado-verde': 'gema',
+  'ouro-lingote': 'moeda', 'coroa-moeda': 'moeda',
+  'caldeirao-fogo': 'fogo', ferreiro: 'fogo',
+  'pocao-verde': 'liquido', 'pocao-vermelho': 'liquido', 'frasco-vermelho': 'liquido', 'cozido-peixe': 'liquido',
+  erva: 'folha', capa: 'folha', 'tunica-verde': 'folha', 'armadura-couro': 'folha', torre: 'balancar',
+  caneca: 'liquido', barraca: 'balancar', sacrario: 'gema', reconstrucao: 'trabalhar',
+  'emblema-0': 'balancar', 'emblema-1': 'balancar', 'emblema-2': 'balancar', 'emblema-3': 'balancar', 'emblema-4': 'balancar',
+  coracao: 'pulsar', pulmoes: 'respirar',
+  picareta: 'trabalhar', machado: 'trabalhar', almofariz: 'trabalhar', 'pesca-vara': 'trabalhar', arco: 'trabalhar',
+  peixe: 'nadar', truta: 'nadar', 'livro-abrir': 'folhear', opcoes: 'girar',
+  pedra: 'balancar', madeira: 'balancar', 'viga-madeira': 'balancar', 'manopla-couro': 'balancar',
+  'botas-couro': 'balancar', mochila: 'balancar', bau: 'balancar', equipe: 'balancar',
+  aparencia: 'balancar', largura: 'balancar', depositar: 'balancar', retirar: 'balancar',
+}
+
+const efeitosComReflexo: ReadonlySet<EfeitoDoIcone> = new Set(['lamina', 'escudo', 'metal', 'gema', 'moeda'])
+
+/** Metais e gemas recebem uma faixa de luz recortada na silhueta do próprio desenho. */
+export function temReflexo(efeito: EfeitoDoIcone) {
+  return efeitosComReflexo.has(efeito)
+}
+
+/** Defasagem estável por ícone e tamanho: os brilhos não acontecem todos no mesmo instante. */
+export function obterAtrasoDoEfeito(semente: string) {
+  let soma = 0
+  for (const letra of semente) soma = (soma * 31 + letra.charCodeAt(0)) % 6100
+  return `-${(soma / 1000).toFixed(2)}s`
+}

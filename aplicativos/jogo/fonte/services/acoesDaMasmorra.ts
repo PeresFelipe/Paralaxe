@@ -1,6 +1,6 @@
 /** Casos de uso de Dún Liath: cada comando deriva a transição da partida recebida pela fila. */
 import {
-  DUN_LIATH_FACIL, obterDefinicaoDeMasmorra, obterConjuntoDeHabilidadesAntesDaMasmorra,
+  DUN_LIATH_FACIL, obterDefinicaoDeEquipamento, obterDefinicaoDeMasmorra, obterConjuntoDeHabilidadesAntesDaMasmorra,
   obterDefinicaoDeAtividadeOciosa, obterDefinicaoDeReceitaDeFabricacao,
 } from '@paralaxe/conteudo'
 import {
@@ -9,11 +9,15 @@ import {
   gerarDunLiathProcedural, iniciarMasmorraComContinuidade, resolverSalaDaMasmorra,
   retomarTrabalhoAposRisco, extrairExpedicaoDaMasmorra, escolherCaminhoNaMasmorra,
   decidirDestinoDoProtetor, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica, cancelarIncursaoAutomatica,
-  type DefinicaoDeMasmorra, type PartidaLocal, type ResultadoDeCombate, type DificuldadeDaMasmorra, type PresetDeIncursao,
+  type AcoesDoJogadorNaSala, type PontoDeBusca, type DefinicaoDeMasmorra, type PartidaLocal, type ResultadoDeCombate, type DificuldadeDaMasmorra, type PresetDeIncursao,
 } from '@paralaxe/dominio'
 import { catalogoDeCombate } from './combateDaEstrada'
+import { descreverAchado, nomearItem } from '@/vida/masmorra/achados'
 export const catalogoDaMasmorra = { ...catalogoDeCombate, obterDefinicaoDeMasmorra }
-export interface ResultadoDaAcaoDaMasmorra { partida: PartidaLocal; mensagem: string; combate?: ResultadoDeCombate }
+export interface ResultadoDaAcaoDaMasmorra { partida: PartidaLocal; mensagem: string; combate?: ResultadoDeCombate
+  /** O que a cena mostra sobre o ponto tocado ao resolver a sala. */
+  descoberta?: { ponto: PontoDeBusca | null; texto: string | null; bom: boolean }
+}
 export type AcaoDaMasmorra = (atual: PartidaLocal, agora: string) => ResultadoDaAcaoDaMasmorra
 
 export function mapaDaMasmorra(partida: PartidaLocal): DefinicaoDeMasmorra {
@@ -46,18 +50,37 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
       mensagem: `Dún Liath iniciada. ${ativoTrabalhoRotulo(atual)} foi pausada e será retomada ao voltar à segurança.` }
   }
 }
-export const resolverSala: AcaoDaMasmorra = (atual, agora) => {
+/** Nomes do que entrou na Bolsa nesta sala, na ordem em que foi guardado. */
+function listarSaqueNovo(antes: PartidaLocal, depois: PartidaLocal) {
+  const [a, d] = [antes.masmorra.expedicaoAtiva, depois.masmorra.expedicaoAtiva]
+  if (!a || !d) return []
+  const pilhas = d.bolsaDaExpedicao.flatMap(pilha => {
+    const ganho = pilha.quantidade - (a.bolsaDaExpedicao.find(item => item.idDaDefinicao === pilha.idDaDefinicao)?.quantidade ?? 0)
+    return ganho > 0 ? [`${ganho > 1 ? `${ganho}× ` : ''}${nomearItem(pilha.idDaDefinicao)}`] : []
+  })
+  return [...pilhas, ...d.equipamentosDaExpedicao.slice(a.equipamentosDaExpedicao.length)
+    .map(item => obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao)]
+}
+export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra => (atual, agora) => {
   const mapa = mapaDaMasmorra(atual)
   const sala = mapa.salas.find(s => s.id === atual.masmorra.expedicaoAtiva?.idDaSalaAtual)
   if (!sala) throw new Error('Não existe sala ativa para resolver.')
-  const resolvida = resolverSalaDaMasmorra(atual, mapa, catalogoDaMasmorra, agora)
+  const resolvida = resolverSalaDaMasmorra(atual, mapa, catalogoDaMasmorra, agora, acoes)
   const proxima = resolvida.partida.masmorra.expedicaoAtiva ? resolvida.partida : retomarTrabalhoAposRisco(resolvida.partida, agora)
+  const saque = listarSaqueNovo(atual, resolvida.partida)
+  const achado = resolvida.achado ? descreverAchado(resolvida.achado) : null
+  const vidaPerdida = Math.round((atual.masmorra.expedicaoAtiva?.recursos.vida ?? 0) - (resolvida.partida.masmorra.expedicaoAtiva?.recursos.vida ?? 0))
+  const naBolsa = saque.length ? ` Na Bolsa: ${saque.join(', ')}.` : ''
   const mensagem = !resolvida.partida.masmorra.expedicaoAtiva
     ? 'A expedição terminou em derrota. A Bolsa foi perdida. Sua atividade automática anterior foi retomada.'
     : sala.id === 'sala.fairtheoir' && resolvida.resultadoDeCombate?.desfecho === 'vitoria'
-      ? 'Fairtheoir caiu. Retorne em segurança para assegurar o conclusão e o saques.'
-      : resolvida.resultadoDeCombate ? `${sala.nome} resolvida · ${resolvida.resultadoDeCombate.xpConcedido} XP. Saques encontrado permanece em risco.` : `${sala.nome} resolvida.`
-  return { partida: proxima, mensagem, ...(resolvida.resultadoDeCombate ? { combate: resolvida.resultadoDeCombate } : {}) }
+      ? 'Fairtheoir caiu. Retorne em segurança para assegurar a conclusão e os saques.'
+      : resolvida.resultadoDeCombate ? `${sala.nome} resolvida · ${resolvida.resultadoDeCombate.xpConcedido} XP.${naBolsa || ' Saques encontrados permanecem em risco.'}`
+        : achado ? `${sala.nome}: ${achado.frase}`
+          : sala.tipo === 'armadilha' ? (vidaPerdida > 0 ? `${sala.nome}: a travessia custou ${vidaPerdida} de Vida.` : `${sala.nome}: você passou ileso.`)
+            : `${sala.nome} resolvida.${naBolsa}`
+  return { partida: proxima, mensagem, ...(resolvida.resultadoDeCombate ? { combate: resolvida.resultadoDeCombate } : {}),
+    descoberta: { ponto: achado ? acoes.pontoVasculhado ?? null : null, texto: achado?.curto ?? saque[0] ?? null, bom: achado?.bom ?? saque.length > 0 } }
 }
 export const seguirCaminho = (id: string): AcaoDaMasmorra => (atual, agora) => ({
   partida: escolherCaminhoNaMasmorra(atual, mapaDaMasmorra(atual), id, agora),

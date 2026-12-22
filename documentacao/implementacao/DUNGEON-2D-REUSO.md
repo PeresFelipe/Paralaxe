@@ -74,3 +74,28 @@ O teste unitário `criarOpcoesDoPalco.test.ts` verifica a escolha do renderer, o
 Para a homologação visual final, usar Chromium e o WebView Android em larguras estreitas e largas, alternar entre salas, resolver baú/encontro, navegar para outra tela e voltar. A aprovação dos testes automatizados não substitui a conferência visual em dispositivo físico.
 
 Referências: [Phaser 4.3.0 — changelog oficial](https://www.phaser.io/download/release/v4.3.0/changelog), [Scale Manager — guia oficial](https://www.phaser.io/oss/docs/phaser/concepts/scale-manager).
+
+## Sala jogável e luta ao vivo — 22/12/2026
+
+Esta revisão substitui a cena estática. As texturas procedurais de `AssetGenerator.ts` e o renderizador de tiles do Dungeon Crawler Now foram removidos; o gerador e os estados de sala continuam no mapa explorado.
+
+| Origem | Código reaproveitado | Adaptação |
+|---|---|---|
+| ROT.js 2.2.1, BSD-3-Clause | `src/path/astar.ts` e `path.ts` | `fonte/terceiros/rotJs/buscaDeCaminho.ts`: função única, quatro direções, retorno em lista, TypeScript estrito. |
+
+- `ferramentas/montarSpritesDaMasmorra.py` gera heróis (32×32), inimigos (48×48), objetos, sete salas (240×144) e os cartazes de encontro em GIF e PNG 1920×1080, com os corpos dos heróis do Tiny Dungeon, da Kenney (CC0), e o restante em desenho próprio.
+- `fonte/vida/masmorra/palcoVivo.ts` mantém um único motor durante a expedição e remonta a cena a cada sala. O palco agora recebe toque, sem impedir a rolagem da página.
+- Tudo o que se toca na sala também existe em botões. Com movimento reduzido, a cena troca de estado sem animação e os cartazes usam PNG.
+
+### Regras
+
+| Mecânica | Regra |
+|---|---|
+| Luta | Continua automática. A simulação roda antes e o registro é reproduzido; cada decisão refaz a luta a partir do instante atual. O resultado é gravado no fim. |
+| Guarda | Custa 8% do Fôlego máximo, dura 1,2 s, recarrega em 4 s e atrasa a próxima ação em 0,6 s. Reduz o golpe à metade; erguida até 0,4 s antes dele, deixa passar 15% e o inimigo recebe 25% mais dano por 2 s. |
+| Consumível | Os dois espaços podem ser usados na hora escolhida, além do uso automático. |
+| Armadilha | Parar o marcador na faixa clara evita o dano; na faixa ao redor, ou passando devagar, o dano cai à metade. A Destreza alarga a faixa. |
+| Vasculhar | Nas salas de evento, um lugar por sala: 25% nada, 10% farpas (4% da Vida), 25% Vida (8%), 25% Fôlego (20%), 15% uma sucata. |
+| Sala do chefe | Depois de entrar, só se sai pelo resultado da luta. Sem isso, recarregar a página durante a luta permitiria fugir de uma derrota. |
+
+O formato do save não mudou. Fechar o jogo no meio de uma luta a descarta: ao voltar, a sala continua por resolver.

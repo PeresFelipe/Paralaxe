@@ -45,7 +45,7 @@
   background: var(--ui-color-surface-sunken);
 }
 
-.icone img {
+.icone :is(img, :global(.jogo-icone)) {
   width: var(--ui-dimension-32px);
   height: var(--ui-dimension-32px);
 }

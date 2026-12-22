@@ -6,9 +6,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { criarRepositorioDePartidasIndexedDb, serializarBackupDePartidas, lerBackupDePartidas } from '@paralaxe/persistencia'
 import EntradaDoJogo from './features/acesso/EntradaDoJogo'
+import CamadaDeVida from './vida/CamadaDeVida'
 import { KitDeInterface } from './features/ui-kit/KitDeInterface'
 import './styles/tokens.css'
 import './mundo-vivo.css'
+import './vida/vida.css'
 
 const raizElemento = document.getElementById('raiz')
 const repositorioDePartidas = criarRepositorioDePartidasIndexedDb()
@@ -17,6 +19,7 @@ if (!raizElemento) throw new Error('Elemento #raiz não encontrado.')
 
 createRoot(raizElemento).render(
   <StrictMode>
+    <CamadaDeVida />
     {import.meta.env.DEV && window.location.pathname === '/ui-kit'
       ? <KitDeInterface />
       : <EntradaDoJogo repositorioDePartidas={repositorioDePartidas}
