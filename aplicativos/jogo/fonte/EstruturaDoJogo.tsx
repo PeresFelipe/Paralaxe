@@ -22,13 +22,12 @@ import {
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
 import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from "./services/visualizacaoDoTrabalho";
-import { MODOS_DE_LARGURA, proximoModoDeLargura, rotuloDoModoDeLargura, type ModoDeLargura } from "./features/navegacao/modosDeLargura";
+import { MODOS_DE_LARGURA, type ModoDeLargura } from "./features/navegacao/modosDeLargura";
 import { usePreferenciaDeTela } from "./hooks/usePreferenciaDeTela";
 
 import { IconeDoJogo } from "./components/jogo";
 import CreditosDosRecursos from "./components/jogo/CreditosDosRecursos";
 import { Button, Card } from "./components/ui";
-import { MenuDeOpcoes, type OpcaoDeMenu } from "./components/ui/MenuDeOpcoes/MenuDeOpcoes";
 import { SeloDeNavegacao } from "./components/ui/SeloDeNavegacao/SeloDeNavegacao";
 import {
   type AcoesDoLegado
@@ -45,6 +44,7 @@ const TelaDoPersonagem = lazy(() => import("./features/personagem/TelaDoPersonag
 const ComponenteDaTelaDeAventura = lazy(() => import("./features/aventura/TelaDeAventura"));
 const ComponenteDaTelaDaCidade = lazy(() => import("./features/cidade/TelaDaCidade"));
 const TelaDeAtividades = lazy(() => import("./features/atividades/TelaDeAtividades"));
+const TelaDeConfiguracoes = lazy(() => import("./configuracoes/TelaDeConfiguracoes"));
 
 /** Contrato entre a coordenação da partida e suas telas. Alterações são enviadas pelos callbacks, não ao IndexedDB. */
 type PropriedadesDeEstruturaDoJogo = {
@@ -179,6 +179,7 @@ export default function EstruturaDoJogo({
   // Preferências de interface não modificam o save; risco persistido sempre prevalece.
   const restaurarTela = !partida.masmorra.expedicaoAtiva && !partida.masmorra.incursaoAutomaticaAtiva;
   const chaveDaTela = partida.idDaPartida;
+  // Configurações fica fora da lista restaurável: ao reabrir a partida (ou voltar de "Escolher personagem"), o jogo abre numa tela de jogo.
   const [destino, definirDestino] = usePreferenciaDeTela<DestinoPrincipal>(
     `${chaveDaTela}.destino`, restaurarTela ? "personagem" : "aventura", ["personagem", "atividades", "aventura", "cidade"], restaurarTela,
   );
@@ -304,56 +305,6 @@ export default function EstruturaDoJogo({
 
   const principalClasse = `game-shell ${focadoRisco ? "jogo-estrutura--risco" : ""} ${preparacaoAtivo && !focadoRisco ? "jogo-estrutura--preparacao" : ""}`;
 
-  // Única configuração do menu: novas opções são acrescentadas nesta lista, sem alterar o componente.
-  const opcoesDoMenu: readonly OpcaoDeMenu[] = [
-    {
-      id: "alternar-tema",
-      grupo: "Aparência",
-      titulo: temaDaInterface === "escuro" ? "Ativar tema claro" : "Ativar tema escuro",
-      descricao: `Tema atual: ${temaDaInterface}. Preferência salva neste navegador.`,
-      icone: <IconeDoJogo icone="aparencia" tamanho={21} />,
-      acao: aoAlternarTema,
-    },
-    {
-      id: "largura-leitura",
-      grupo: "Aparência",
-      titulo: `Largura de leitura: ${rotuloDoModoDeLargura[larguraDeLeitura]}`,
-      descricao: "Alternar entre foco, confortável e ampla em telas maiores. Não modifica o personagem.",
-      icone: <IconeDoJogo icone="largura" tamanho={21} />,
-      acao: () => definirLarguraDeLeitura(atual => proximoModoDeLargura(atual)),
-    },
-    {
-      id: "debug-maximo",
-      grupo: "Testes",
-      titulo: debugPendente ? "Preparando debug…" : partida.depuracao ? "Repor tudo no máximo" : "Debug: tudo no máximo",
-      descricao: focadoRisco
-        ? "Disponível ao retornar a um lugar seguro."
-        : partida.depuracao
-          ? "Restaura progressão e estoques desta partida de teste."
-          : "Abre uma cópia de teste com tudo liberado. Seu personagem atual é preservado.",
-      icone: <IconeDoJogo icone="opcoes" tamanho={21} />,
-      desabilitada: focadoRisco || debugPendente,
-      acao: () => { void aoAbrirDebug(); },
-    },
-    {
-      id: "personagens",
-      grupo: "Partida",
-      titulo: "Escolher personagem",
-      descricao: focadoRisco
-        ? "Indisponível durante combate ou expedição."
-        : "Voltar aos personagens salvos sem apagar o progresso.",
-      icone: <IconeDoJogo icone="elmo-barbuta" tamanho={21} />,
-      desabilitada: focadoRisco || debugPendente,
-      acao: aoAlternarPartida,
-    },
-    ...(aoSairDoAcesso ? [{
-      id: "sair-acesso", grupo: "Acesso", titulo: "Sair do acesso local",
-      descricao: "Voltar à entrada. Seus personagens permanecem salvos.",
-      desabilitada: focadoRisco || debugPendente,
-      acao: () => { void aoSairDoAcesso(); },
-    }] : []),
-  ];
-
   return (
     <div className={principalClasse} data-destination={destino} data-largura={larguraDeLeitura}>
       <a className="pular-ligacao" href="#jogo-conteudo">
@@ -419,7 +370,18 @@ export default function EstruturaDoJogo({
               {numeroDeTrabalhosAtivos}
             </Button>
           ) : null}
-          <MenuDeOpcoes itens={opcoesDoMenu} iconeDoGatilho={<IconeDoJogo icone="opcoes" tamanho={20} />} />
+          {/* No celular o trilho vira o dock de quatro abas; este botão é a entrada das Configurações ali. No desktop ele fica oculto. */}
+          <Button
+            className="jogo-configuracoes-acesso"
+            variant="icon"
+            disabled={focadoRisco}
+            aria-label="Configurações"
+            title="Configurações"
+            aria-current={destino === "configuracoes" ? "page" : undefined}
+            onClick={() => ir("configuracoes")}
+          >
+            <IconeDoJogo icone="opcoes" tamanho={32} />
+          </Button>
         </div>
       </header>
 
@@ -460,6 +422,23 @@ export default function EstruturaDoJogo({
               </span>
             </Button>
           ))}
+        </nav>
+        {/* Fora da navegação principal: o dock móvel continua com quatro destinos. */}
+        <nav className="principal-navegacao barraLateral-sistema" aria-label="Sistema">
+          <Button
+            variant="navigation"
+            icon={<IconeDoJogo icone="opcoes" tamanho={32} />}
+            disabled={focadoRisco}
+            title="Configurações"
+            aria-label="Configurações"
+            aria-current={destino === "configuracoes" ? "page" : undefined}
+            onClick={() => ir("configuracoes")}
+          >
+            <span>
+              Configurações
+              <small>Aparência e partida</small>
+            </span>
+          </Button>
         </nav>
         <div
           className={`reino-situacao ${focadoRisco ? "reino-situacao--risco" : ""}`}
@@ -522,7 +501,7 @@ export default function EstruturaDoJogo({
           ) : null}
           <LimiteDeErroDaTela key={destino}>
           <Suspense fallback={<p role="status">Carregando tela…</p>}>
-          {!focadoRisco ? (
+          {!focadoRisco && destino !== "configuracoes" ? (
             <ResumoDaMetaDaJornada
               partida={partida}
               aoAbrir={() => definirRapidoPainel("jornada")}
@@ -630,6 +609,23 @@ export default function EstruturaDoJogo({
               aoRetirarPilhaDoBanco={aoRetirarPilhaDoBanco}
               aoDepositarEquipamentoNoBanco={aoDepositarEquipamentoNoBanco}
               aoRetirarEquipamentoDoBanco={aoRetirarEquipamentoDoBanco}
+            />
+          ) : null}
+
+          {destino === "configuracoes" ? (
+            <TelaDeConfiguracoes
+              tema={temaDaInterface}
+              aoEscolherTema={(tema) => { if (tema !== temaDaInterface) aoAlternarTema(); }}
+              largura={larguraDeLeitura}
+              aoEscolherLargura={definirLarguraDeLeitura}
+              nomeDoPersonagem={partida.personagem.nome}
+              resumoDoPersonagem={`${nomeDaClasse ?? "Aventureiro"} · Nível ${partida.personagem.nivel}`}
+              partidaDeTeste={Boolean(partida.depuracao)}
+              bloqueado={focadoRisco}
+              debugPendente={debugPendente}
+              aoEscolherPersonagem={aoAlternarPartida}
+              aoAbrirDebug={() => { void aoAbrirDebug(); }}
+              aoSairDoAcesso={aoSairDoAcesso ? () => { void aoSairDoAcesso(); } : undefined}
             />
           ) : null}
           <div className="movel-creditos">

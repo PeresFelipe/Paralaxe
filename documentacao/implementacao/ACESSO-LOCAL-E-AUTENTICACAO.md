@@ -8,7 +8,7 @@ A entrada do Paralaxe passa pela tela de acesso antes da seleção/criação de 
 - **Lembrar usuário**: consentimento desmarcado por padrão. Guarda apenas o identificador em `paralaxe.usuario-lembrado`. Desmarcar apaga essa preferência; a próxima visita pede nova entrada, sem login automático.
 - **Criar usuário** e **Esqueci a senha**: telas completas, navegáveis e acessíveis, com aviso de indisponibilidade e campos/envio desabilitados.
 - **Google**: botão desabilitado com explicação visível, sem SDK externo, pop-up, redirecionamento ou requisição.
-- **Sair do acesso local**: disponível nas telas iniciais e no menu de opções da partida. Aguarda a fila de gravação, preserva os saves e respeita os bloqueios de risco/operação.
+- **Sair do acesso local**: disponível nas telas iniciais e na página Configurações da partida (grupo Acesso). Aguarda a fila de gravação, preserva os saves e respeita os bloqueios de risco/operação.
 - Erro de armazenamento de preferência não impede jogar localmente.
 
 ## Limite de confiança

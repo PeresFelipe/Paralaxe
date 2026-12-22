@@ -33,7 +33,7 @@
 
 .titulo em {
   flex: 0 0 auto;
-  color: var(--ui-color-border-strong);
+  color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-xs);
   font-style: normal;
   font-variant-numeric: tabular-nums;
@@ -129,6 +129,8 @@
   color: var(--ui-color-text-muted);
 }
 .explicacao summary {
+  min-height: var(--ui-size-control-sm);
+  align-content: center;
   cursor: pointer;
   color: var(--ui-color-text);
   font-weight: var(--ui-font-weight-semibold);

@@ -8,7 +8,8 @@
   /* A folha tem seis quadros e repete o primeiro no fim: seis passos exatos fecham o loop. */
   background-size: 700% 100%;
   image-rendering: pixelated;
-  animation: joanna-idle var(--ui-transition-character-idle) steps(6, end) infinite;
+  /* O token já traz duração e passos; repetir steps() deixava o atalho inválido e as quatro folhas paradas. */
+  animation: var(--ui-transition-character-idle) infinite joanna-idle;
 }
 
 @keyframes joanna-idle {
@@ -46,7 +47,8 @@
   }
 }
 
-.gif { display: block; justify-self: center; width: var(--ui-dimension-80px); height: var(--ui-dimension-80px); object-fit: contain; image-rendering: pixelated; }
+/* Os GIFs trazem muita margem transparente: a escala iguala o tamanho do personagem ao das folhas sem mudar o espaço reservado. */
+.gif { display: block; justify-self: center; width: var(--ui-dimension-80px); height: var(--ui-dimension-80px); object-fit: contain; image-rendering: pixelated; scale: var(--ui-scale-retrato-gif); }
 .texto { display: grid; align-content: center; gap: var(--ui-space-2); min-width: 0; overflow-wrap: break-word; }
 .texto > span { display: block; color: var(--ui-color-text-muted); font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-sm); font-weight: var(--ui-font-weight-regular); line-height: var(--ui-line-height-normal); }
 @media (max-width: 30rem) {

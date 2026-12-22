@@ -41,7 +41,7 @@
 
 .total small {
   color: var(--ui-color-text-muted);
-  font-size: var(--ui-font-size-3xs);
+  font-size: var(--ui-font-size-2xs);
 }
 
 .gate {

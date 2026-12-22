@@ -34,11 +34,11 @@ async function waitGame(page) {
   if (emRisco) {
     await page.locator('.risco-estado-faixa').waitFor({ state: 'visible', timeout: 10000 })
   } else {
-    await page.locator('nav.principal-navegacao').waitFor({ state: 'visible', timeout: 10000 })
+    await page.locator('nav[aria-label="Navegação principal"]').waitFor({ state: 'visible', timeout: 10000 })
   }
 }
 async function nav(page, name, destination) {
-  await page.locator('nav.principal-navegacao')
+  await page.locator('nav[aria-label="Navegação principal"]')
     .getByRole('button', { name: new RegExp(name, 'i') }).click()
   await page.waitForFunction(value =>
     document.querySelector('.game-shell')?.getAttribute('data-destination') === value,
@@ -80,9 +80,15 @@ async function createPlayer(page) {
   await page.getByRole('button', { name: 'Criar personagem', exact: true }).click()
   await waitGame(page)
 }
+// Configurações é uma página: no desktop a entrada fica no trilho lateral; no celular, no cabeçalho.
+// Só uma das duas fica visível em cada largura, então o nome exato basta.
+async function openSettings(page) {
+  await page.getByRole('button', { name: 'Configurações', exact: true }).click()
+  await page.getByRole('heading', { name: 'Configurações', level: 1 }).waitFor({ state: 'visible' })
+}
 async function openDebug(page) {
-  await page.getByRole('button', { name: 'Abrir opções do jogo' }).click()
-  const item = page.getByRole('menuitem', { name: /Debug: tudo no máximo/ })
+  await openSettings(page)
+  const item = page.getByRole('button', { name: /Debug: tudo no máximo/ })
   assert(await item.isEnabled(), 'Debug deveria estar habilitado em local seguro.')
   await item.click()
   await page.waitForFunction(() =>
@@ -91,8 +97,8 @@ async function openDebug(page) {
   await waitGame(page)
 }
 async function verifyDebugIsolation(page) {
-  await page.getByRole('button', { name: 'Abrir opções do jogo' }).click()
-  await page.getByRole('menuitem', { name: 'Escolher personagem' }).click()
+  await openSettings(page)
+  await page.getByRole('button', { name: 'Escolher personagem', exact: true }).click()
   await page.getByRole('heading', { name: 'Escolha um personagem' }).waitFor({ state: 'visible' })
   const original = page.getByRole('button', { name: /^Explorador de Masmorra,/ })
   const debug = page.getByRole('button', { name: /^\[DEBUG\] Explorador de Masmorra,/ })
@@ -156,7 +162,7 @@ async function enterDungeon(page, viewport, testBack, testDifficulties) {
   await capture(page, viewport, 'expedicao', 'entrada')
 }
 async function verifyRiskControlsAndReload(page, viewport) {
-  const navBar = page.locator('nav.principal-navegacao')
+  const navBar = page.locator('nav[aria-label="Navegação principal"]')
   if (await navBar.isVisible()) {
     assert(await navBar.locator('button').count() === 4, 'Navegação principal deveria ter quatro destinos; encontrados: ' + await navBar.locator('button').count())
     for (const button of await navBar.locator('button').all()) {
@@ -167,12 +173,13 @@ async function verifyRiskControlsAndReload(page, viewport) {
     // A faixa de risco deve permanecer visível para explicar o bloqueio.
     await page.locator('.risco-estado-faixa').waitFor({ state: 'visible', timeout: 10000 })
   }
-  await page.getByRole('button', { name: 'Abrir opções do jogo' }).click()
-  const reset = page.getByRole('menuitem', { name: /Repor tudo no máximo/ })
-  const switchCharacter = page.getByRole('menuitem', { name: 'Escolher personagem' })
-  assert(await reset.isDisabled(), 'Repor Debug deveria estar bloqueado durante o risco.')
-  assert(await switchCharacter.isDisabled(), 'Escolher personagem deveria estar bloqueado durante o risco.')
-  await page.keyboard.press('Escape')
+  // Debug e troca de personagem moram na página de Configurações, que segue o mesmo bloqueio da navegação.
+  const settings = page.getByRole('button', { name: 'Configurações', exact: true })
+  const visibleSettings = await settings.count()
+  assert(visibleSettings <= 1, 'Mais de uma entrada de Configurações visível ao mesmo tempo: ' + visibleSettings)
+  if (visibleSettings === 1) {
+    assert(await settings.isDisabled(), 'Configurações deveria estar bloqueado durante o risco.')
+  }
   await capture(page, viewport, 'expedicao', 'bloqueios-durante-risco')
 
   const roomBefore = await label(page.locator('#masmorra-execucao-titulo'))
