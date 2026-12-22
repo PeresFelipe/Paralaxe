@@ -414,3 +414,67 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
     animation: none !important;
   }
 }
+
+
+/* Resiliência de conteúdo: telas estreitas, zoom e textos longos.
+   Não reduz informação nem altera a navegação/estado do jogo. */
+.game-shell,
+.game-shell main,
+.game-shell section,
+.game-shell [data-ui="card"] {
+  min-width: 0;
+}
+.game-shell h1,
+.game-shell h2,
+.game-shell h3,
+.game-shell p,
+.game-shell dt,
+.game-shell dd,
+.game-shell button,
+.game-shell label,
+.game-shell [data-ui="card"] {
+  overflow-wrap: anywhere;
+}
+.game-shell img,
+.game-shell svg,
+.game-shell canvas {
+  max-width: 100%;
+}
+.game-shell input,
+.game-shell select,
+.game-shell textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+.game-shell .botao-linhaDeDados,
+.game-shell .jogo-acoes,
+.game-shell .jornada-acoes,
+.game-shell .equipamento-acoes {
+  flex-wrap: wrap;
+}
+@media (max-width: 360px) {
+  .game-shell .botao-linhaDeDados > *,
+  .game-shell .jogo-acoes > *,
+  .game-shell .jornada-acoes > *,
+  .game-shell .equipamento-acoes > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .game-shell [data-ui="card"] {
+    padding-inline: var(--ui-space-3);
+  }
+}
+@media (orientation: landscape) {
+  .game-shell .jogo-barraLateral,
+  .game-shell .principal-navegacao {
+    max-height: var(--ui-layout-landscape-navigation-max-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (forced-colors: active) {
+  .game-shell img,
+  .game-shell svg {
+    forced-color-adjust: auto;
+  }
+}
