@@ -384,3 +384,41 @@
 
 ### Continuidade
 - Próxima melhoria: inspeção das 35 capturas Playwright em 5 viewports, comparando HUD/dock, clipping, foco e safe-area; corrigir regressões reais e executar workflow de validação.
+
+
+## Execução de 21/12/2026 — Movimento reduzido global no shell do jogo
+
+### Base e auditoria
+- Branch central features/automacaoIA; SHA-base usado para criar a branch de trabalho: 190678e235d13d8b0978fbe40d086d1db8345940, confirmado como base_sha no PR aberto #37.
+- Branch de trabalho: features/reduced-motion-game-ui, criada explicitamente a partir desse SHA.
+- Inspecionados ao vivo via GitHub Connector: README.md, package.json, ARCHITECTURE.md, documentacao/UX-GDD.md, documentacao/implementacao/ESTADO-ATUAL.md, documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md, Aplicativo.tsx, mundo-vivo.css, GradeDoInventario.tsx, CSS do inventário, docs/UI_UX_EVOLUTION.md e docs/ASSET_CREDITS.md.
+- Fluxos confirmados: acesso/seleção, personagem, atividades ociosas, aventura/masmorra, cidade, inventário, banco, mercado, cartas e configurações; React concentra navegação/HUD, Phaser apresenta masmorra, IndexedDB e domínio mantêm estado canônico.
+- CSS existente tinha regra de movimento reduzido restrita a botões e links; esta melhoria amplia cobertura sem tocar regras ou dados.
+
+### Pesquisa e decisões
+- [Apple HIG — Designing for games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games/) (consultado em 21/12/2026): legibilidade, controles acessíveis e layouts adaptáveis.
+- [Google Playables — Design best practices](https://developers.google.com/youtube/gaming/playables/certification/best_practices_design) (consultado em 21/12/2026): alvos touch de 48 dp e estados de controles.
+- [Motion for React](https://motion.dev/docs/react) (consultado em 21/12/2026): biblioteca open source de animação; não adicionada, pois CSS resolve o caso sem novo runtime.
+- [Kenney Game Assets All-in-1](https://kenney.itch.io/kenney-game-assets) (consultado em 21/12/2026): autor Kenney declara CC0 1.0 e uso comercial sem atribuição; não importado porque arte não agrega ao escopo. Registro em docs/ASSET_CREDITS.md.
+- [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit) e [catálogo CC0](https://github.com/TMHSDigital/Free-Game-Dev-Assets/blob/main/catalog/3d/kenney-fantasy-town-kit.md): kit medieval 3D pesquisado, não baixado nem incorporado por não ser recurso de acessibilidade de movimento.
+- Sem código/asset externo copiado; nenhum pacote novo.
+
+### Implementação
+- aplicativos/jogo/fonte/mundo-vivo.css: media query prefers-reduced-motion: reduce cobre shell e descendentes, pseudo-elementos, animação, duração de transição e rolagem suave. Feedback e estados continuam presentes, mas movimento CSS fica instantâneo/limitado.
+- Sem alterações em gameplay, saves, IndexedDB, balanceamento, navegação ou contrato Phaser; apenas apresentação CSS.
+
+### Validação e limitações
+- Inspeção remota confirmou que a regra anterior era restrita a .game-shell button,.game-shell a; nova regra amplia cobertura do shell.
+- Clone local tentado, falhou por DNS/rede: Could not resolve host: github.com. pnpm, typecheck, lint, testes, build, navegador, Playwright, Android/APK e inspeção visual não executados.
+- Duração ativa de 40 minutos não mensurável nesta execução; não alego cumprimento.
+- Phaser anima conteúdo interno do canvas; esta alteração CSS não desliga animações da cena. Suporte dedicado precisa ser adicionado ao contrato de apresentação em ciclo futuro, sem tocar domínio.
+
+### Ferramentas e plugins
+- GitHub Connector: leitura da branch/arquivos/PR #37/base SHA, criação de branch e escrita dos arquivos.
+- Web search: Apple HIG, Google Playables, Motion e Kenney; fontes e decisões acima.
+- Context7, Figma, Product Design, MagicPath, Canva, Magnific/fal, Firecrawl, PostHog/Mixpanel e Notion: não usados; conexão útil não confirmada e escopo não exigiu.
+- Superpowers: não consultado; trabalho realizado com inspeção do repo e fontes oficiais.
+
+### Entrega
+- CSS e documentação enviados à branch de trabalho pelo GitHub Connector. Commits/PR serão reportados após confirmação remota.
+- Próxima melhoria de maior impacto: suporte de redução de movimento na apresentação Phaser de masmorra e validação Playwright com a preferência ativada.

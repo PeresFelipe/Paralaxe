@@ -359,3 +359,21 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
   .global-recursos>div{min-height:var(--ui-dimension-44px);padding:var(--mundo-dimensao-6bc19f97)}
   .global-recursos dd{font-size:var(--mundo-tipografia-37aef84e)}
 }
+
+
+/* Movimento reduzido cobre todo o shell React/HUD, mantendo feedback e estados. */
+@media (prefers-reduced-motion: reduce) {
+  .game-shell,
+  .game-shell *,
+  .game-shell *::before,
+  .game-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: var(--ui-motion-reduced-duration) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--ui-motion-reduced-duration) !important;
+  }
+  .game-shell [data-animated],
+  .game-shell .progresso-animado {
+    animation: none !important;
+  }
+}

@@ -211,11 +211,12 @@ describe("expedição na masmorra", () => {
       } },
     }
     const antes = partida
+    const sequenciaAntesDaTentativa = partida.personagem.proximaSequenciaDeEquipamento
     expect(() => extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:01.000Z'))
       .toThrow('sem espaços livres para equipamento')
     expect(partida).toEqual(antes)
     expect(partida.masmorra.expedicaoAtiva?.equipamentosDaExpedicao).toHaveLength(1)
-    expect(partida.personagem.proximaSequenciaDeEquipamento).toBe(1)
+    expect(partida.personagem.proximaSequenciaDeEquipamento).toBe(sequenciaAntesDaTentativa)
 
     const comEspaco = { ...partida, personagem: {
       ...partida.personagem, inventario: partida.personagem.inventario.slice(1),
