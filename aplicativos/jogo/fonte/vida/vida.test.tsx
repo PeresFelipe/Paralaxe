@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -10,6 +10,7 @@ import { efeitoPorIcone, obterAtrasoDoEfeito } from './efeitosDosIcones'
 import { calcularQuantidadeDeBrasas, criarParticulas } from './motorDeParticulas'
 import { ALTURA_DO_MAPA, enquadrar, LARGURA_DO_MAPA, LUGARES_DO_MAPA, obterDadosDoLugar } from './mapa/lugaresDoMapa'
 import MapaVivo from './mapa/MapaVivo'
+import { obterCaminhoDaCena, type NomeDaCena } from './CenaEmPixel'
 
 const partida = criarPartidaLocal({ idDaPartida: 'mapa', criadoEm: '2026-12-22T12:00:00.000Z', versaoDoConteudo: 'teste',
   nomeDoPersonagem: 'Aedan', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
@@ -31,6 +32,15 @@ describe('ícones vivos', () => {
     expect(renderToStaticMarkup(<IconeDoJogo icone="chave" alt="Chave" />)).toMatch(/^<span(?![^>]*aria-hidden)[^>]*><img[^>]*alt="Chave"/)
   })
   it('usa defasagem estável', () => expect(obterAtrasoDoEfeito('espada')).toBe(obterAtrasoDoEfeito('espada')))
+})
+
+describe('cenas em pixel art', () => {
+  it.each(['taverna', 'mercado', 'ferreiro', 'relicario', 'dun-liath', 'brann'] satisfies NomeDaCena[])('%s tem 1080 linhas, doze quadros e versão imóvel', (cena) => {
+    const [gif, png] = [false, true].map(imovel => readFileSync(fileURLToPath(new URL(`../../publico${obterCaminhoDaCena(cena, imovel)}`, import.meta.url))))
+    expect(gif!.readUInt16LE(8)).toBe(1080)
+    expect(png!.readUInt32BE(20)).toBe(1080)
+    expect(gif!.toString('latin1').split('\x21\xf9\x04')).toHaveLength(13)
+  })
 })
 
 describe('partículas', () => {

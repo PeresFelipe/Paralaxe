@@ -3,7 +3,7 @@
  * Exibe as ofertas do catálogo e o saldo atual; a regra de compra no domínio calcula
  * a nova partida com débito e entrega, que é enviada ao callback de persistência.
  */
-import AtmosferaDaCena from '@/vida/AtmosferaDaCena'
+import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useState } from 'react'
 import { OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ } from '@paralaxe/conteudo'
 import { obterUsoDeEspacosDoInventario, obterLimiteDeEspacosDoInventario, type PartidaLocal } from '@paralaxe/dominio'
@@ -60,9 +60,8 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVoltar }:
         </div>
       </div>
 
-      <div className={`contexto-arte contexto-arte--compacto ${estilos.art}`} aria-hidden="true">
-        <div className="vida-panorama vida-profundidade" />
-        <AtmosferaDaCena lanternas />
+      <div className="contexto-arte" aria-hidden="true">
+        <CenaEmPixel cena="mercado" />
         <span>Mercado da Cidade Livre</span>
       </div>
       <p className="atenuado">Inventário: {obterUsoDeEspacosDoInventario(partida)} / {obterLimiteDeEspacosDoInventario(partida)} espaços. A compra entrega o item na bolsa.</p>

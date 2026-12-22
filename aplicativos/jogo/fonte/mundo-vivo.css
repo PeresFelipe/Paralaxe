@@ -123,7 +123,7 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .personagem-disposicao{display:grid;grid-template-columns:var(--mundo-dimensao-08d50f39);gap:var(--mundo-dimensao-347d72c4)}
 .personagem-efigie{position:relative;display:flex;min-height:var(--mundo-dimensao-943f1652);flex-direction:column;align-items:center;justify-content:end;padding:var(--mundo-dimensao-347d72c4);overflow:hidden;border:var(--mundo-cor-37aee460);border-radius:var(--mundo-dimensao-61818e6f);background:var(--mundo-fundo-4197f68e)}
 .personagem-efigie::after{position:absolute;inset:35% 0 0;pointer-events:none;background:var(--mundo-fundo-a02e232e);content:""}
-.retrato-marcador{position:absolute;inset:var(--mundo-dimensao-3c3a5b39);background-position:center 30%;background-repeat:no-repeat;background-size:contain;image-rendering:pixelated;filter:var(--mundo-sombra-02cbb5aa)}
+
 .efigie-rotulo{position:relative;z-index:var(--mundo-camada-2daafc3b);margin:var(--mundo-dimensao-a550ab3c);color:var(--mundo-cor-2b8b606f);font-size:var(--mundo-tipografia-09ecf550);font-weight:var(--mundo-tipografia-afe536b3);letter-spacing:var(--mundo-tipografia-9bcaea2c)}
 .equipado-suporte{position:relative;z-index:var(--mundo-camada-2daafc3b);display:flex;gap:var(--mundo-dimensao-6bc19f97)}.equipado-suporte>button{width:var(--mundo-dimensao-ab8730cf);height:var(--mundo-dimensao-ab8730cf);border:var(--mundo-cor-5c8491f4);border-radius:var(--mundo-dimensao-6bc19f97);background:var(--mundo-fundo-b294ac27);color:var(--mundo-cor-1a12e725)}
 .visaoGeral-pilha{display:grid;align-content:start;gap:var(--mundo-dimensao-e6da409d);min-width:0}.informacoes-gradeVisual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mundo-dimensao-6bc19f97)}
@@ -131,7 +131,7 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .informacoes-gradeVisual span{display:block;color:var(--mundo-cor-f427fcaf);font-size:var(--mundo-tipografia-5805f558)}.informacoes-gradeVisual strong{color:var(--mundo-cor-530b07c8);font:var(--mundo-tipografia-5ede1f3e);font-variant-numeric:tabular-nums}
 .aventura-visaoGeral-disposicao,.cidade-contexto-disposicao{display:grid;grid-template-columns:var(--mundo-dimensao-68c3c28f);gap:var(--mundo-dimensao-de8c6ea0);min-width:0}
 .contexto-arte{position:relative;min-height:var(--mundo-dimensao-b7a1f1ce);overflow:hidden;border:var(--mundo-cor-0a7bcf6f);border-radius:var(--mundo-dimensao-61818e6f);background-color:var(--mundo-cor-298f0717);background-position:center;background-size:cover}
-.contexto-arte--cidade{background-image:url("/arte/cidade/cidade-estagio-0.webp")}.contexto-arte--aventura{background-image:url("/arte/cena-aventura.png")}
+.contexto-arte--aventura{background-image:url("/arte/cena-aventura.png")}
 .contexto-arte::after{position:absolute;inset:35% 0 0;background:var(--mundo-fundo-b8efd5fc);content:""}
 /* Legenda da arte: a regra saiu com a folha antiga e o rótulo caía sem estilo no canto superior da cena. */
 .contexto-arte>span{position:absolute;left:var(--ui-space-4);bottom:var(--ui-space-3);z-index:var(--ui-z-conteudo);color:var(--ui-color-text-on-scene);font:var(--ui-font-weight-semibold) var(--ui-font-size-2xs) var(--ui-font-family-display);letter-spacing:var(--ui-letter-spacing-wide)}
@@ -194,7 +194,7 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 .mundo-vivo-ilustracao{object-position:52% center}.sessao-resumo>[data-ui=card]{padding:var(--mundo-dimensao-e6da409d)}.sessao-resumo>[data-ui=card] h2{font-size:var(--mundo-tipografia-2ffe441b)}.sessao-resumo .atenuado{font-size:var(--mundo-tipografia-c69d4253)}
 .telaDoJogo-tituloDaSecao{align-items:flex-start;flex-direction:column;gap:var(--mundo-dimensao-9b1459ac);padding-bottom:var(--mundo-valor-2f4dbbef)}.destaque-titulo{font-size:var(--mundo-tipografia-b23e1e7c)}
 .funcionalidade-telaDoJogo{gap:var(--mundo-dimensao-de8c6ea0)}.subnavegacao{margin-inline:var(--mundo-valor-7818cf20);padding:var(--mundo-dimensao-d9ba3bc8)}.subnavegacao>button{min-height:var(--mundo-dimensao-886618e5);padding-inline:var(--mundo-valor-0ea70d05);font-size:var(--mundo-tipografia-c69d4253)}
-.personagem-disposicao{grid-template-columns:minmax(0,1fr)}.personagem-efigie{min-height:var(--mundo-dimensao-b3f553f4)}.retrato-marcador{inset:var(--mundo-dimensao-04a961f5)}
+.personagem-disposicao{grid-template-columns:minmax(0,1fr)}.personagem-efigie{min-height:var(--mundo-dimensao-b3f553f4)}
 .aventura-visaoGeral-disposicao,.cidade-contexto-disposicao{grid-template-columns:minmax(0,1fr)}.contexto-arte{min-height:var(--mundo-dimensao-484e993d)}
 .jogo-aviso{right:var(--mundo-dimensao-9b1459ac);bottom:calc(var(--mundo-dimensao-e3681bad) + var(--mundo-valor-1ddc7903) + env(safe-area-inset-bottom, var(--ui-dimension-0px)));width:var(--mundo-dimensao-ff72d976)}
 .entrada-estrutura,.ausente-retorno-tela{min-height:100dvh;padding:var(--mundo-dimensao-4b98bdd4);background-attachment:scroll}

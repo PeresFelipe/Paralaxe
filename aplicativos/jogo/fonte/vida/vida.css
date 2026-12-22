@@ -35,6 +35,7 @@ button[data-variant='primary']:not(:disabled)::before { position: absolute; inse
 
 /* Cenas: panorama com deriva lenta, névoa em duas profundidades e lanternas. */
 .vida-panorama { position: absolute; inset: -6%; background: inherit; }
+.vida-cena-em-pixel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
 .vida-panorama, .vida-deriva { animation: vidaDeriva var(--vida-tempo-deriva) infinite alternate; }
 @keyframes vidaDeriva { from { transform: scale(1.02); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
 .vida-atmosfera { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }

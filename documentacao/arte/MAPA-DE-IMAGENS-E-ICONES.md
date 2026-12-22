@@ -155,6 +155,8 @@ As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de 
 
 ## Cidade
 
+> Atualização de 22/12/2026: `cidade-reconstrucao.png`, `emblema-estagio-0..4.png` e `icone-*.png` foram removidos por estarem cortados. Os substitutos ficam em `arte/icones/paralaxe/` (`reconstrucao`, `emblema-0..4`, `caneca`, `barraca`, `sacrario`); Ferreiro, Banco e Códice usam os ícones já existentes `ferreiro`, `bau` e `livro-abrir`. As cenas animadas ficam em `arte/cenas-em-pixel/`.
+
 | Nome | Arquivo no repositório / saída gerada | URL no jogo | Uso | Ponto do código |
 | --- | --- | --- | --- | --- |
 | cidade-estagio-0.webp | [aplicativos/jogo/publico/arte/cidade/cidade-estagio-0.webp](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/publico/arte/cidade/cidade-estagio-0.webp) | `/arte/cidade/cidade-estagio-0.webp` | Cena da Cidade Livre — estágio 0 | [cidadeEvolutiva.ts:47](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/pacotes/conteudo/fonte/cidadeEvolutiva.ts#L47); [LegadoDaCidade.tsx:25](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/features/cidade/LegadoDaCidade/LegadoDaCidade.tsx#L25); [LegadoDaCidade.tsx:35](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/features/cidade/LegadoDaCidade/LegadoDaCidade.tsx#L35) |
