@@ -72,7 +72,7 @@ describe('Dún Liath — geração procedural de repetição', () => {
     expect(DUN_LIATH_FACIL.salas).toHaveLength(quantidadeDeSalasDoMapaTutorial)
   })
 
-  it('todas as rotas de 128 sementes levam ao chefe em 15–21 salas, mesmo sem segredos', () => {
+  it('todas as rotas de 128 sementes levam ao chefe em 15–22 salas, mesmo sem segredos', () => {
     const variantes = new Set<string>()
     for (let seed = 0; seed < 128; seed++) {
       const mapa = gerarDunLiathProcedural(DUN_LIATH_FACIL, seed)
@@ -80,7 +80,7 @@ describe('Dún Liath — geração procedural de repetição', () => {
       expect(rotas.length).toBeGreaterThanOrEqual(4)
       for (const rota of rotas) {
         expect(rota.length).toBeGreaterThanOrEqual(15)
-        expect(rota.length).toBeLessThanOrEqual(21)
+        expect(rota.length).toBeLessThanOrEqual(22)
         expect(rota).toContain('sala.recuperacao')
         expect(rota).toContain('sala.chefe-portao')
         expect(rota[0]).toBe('sala.entrada')

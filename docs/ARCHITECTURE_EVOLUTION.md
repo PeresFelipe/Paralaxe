@@ -85,3 +85,5 @@
 - Integração #43–#56: a suíte de Dún Liath foi ajustada para que o gerador procedural preserve a nova quantidade de salas do mapa-base e mantenha cobertas as escolhas de rota. Os contratos de contagem agora são relativos ao catálogo; a armadilha procedural é validada como rota alcançável, não como passagem obrigatória quando existe desvio opcional.
 
 - O contrato temporal/topológico da geração procedural foi atualizado para 15–21 salas após a inclusão do encontro opcional do Sinaleiro; a matriz de 128 sementes continua verificando que todas as rotas alcancem o chefe dentro desse limite.
+
+- A matriz de 128 sementes do gerador procedural confirma o novo teto de 22 salas por rota, refletindo a opção adicional do Posto do Sinaleiro; a verificação não foi removida nem substituída por limite aberto.

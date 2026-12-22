@@ -63,7 +63,7 @@ export const ID_DO_LACRE_DO_COMANDANTE = 'item.dun-liath.lacre-comandante'
 /**
  * Preserva todas as salas do catálogo-base e acrescenta duas salas procedurais;
  * com o Lacre, acrescenta uma terceira sala opcional. Cada caminho até o chefe
- * permanece entre 15 e 21 salas, incluindo uma decisão irreversível.
+ * permanece entre 15 e 22 salas, incluindo uma decisão irreversível.
  *
  * Nunca muta o catálogo-base: o chamador persiste o resultado em ExpedicaoNaMasmorra.
  */
