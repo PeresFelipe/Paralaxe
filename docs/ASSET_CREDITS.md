@@ -160,3 +160,10 @@ Nenhum asset, fonte ou código externo foi integrado nesta execução. As págin
 - Kenney Game Assets All-in-1 — Kenney; CC0 1.0 Universal, uso comercial declarado; https://kenney.itch.io/kenney-game-assets. Candidato para seleção futura; nenhum bundle importado.
 - Apple HIG Games, MDN Mobile Accessibility e Vercel Web Interface Guidelines consultados para responsividade, legibilidade, foco e alvos touch; não são assets e nenhum código foi copiado.
 - Nenhum recurso visual/código externo novo incorporado nesta execução; HUD utiliza CSS e assets locais já existentes.
+
+
+## Pesquisa de assets — 21/12/2026 (acessibilidade de movimento)
+
+- [Kenney Game Assets All-in-1](https://kenney.itch.io/kenney-game-assets) — autor Kenney; página declara CC0 1.0, uso comercial e edição/remix permitidos, sem atribuição obrigatória. Pesquisado como catálogo de recursos medievais; não baixado/integrado porque a melhoria é acessibilidade de movimento e nenhum recurso gráfico foi necessário.
+- [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit) — autor Kenney; catálogo consultado registra CC0 1.0 e uso comercial. Kit de cenário 3D, não pertinente a prefers-reduced-motion; não baixado/integrado.
+- Nenhum arquivo de arte, fonte, sprite, VFX ou código externo foi adicionado nesta execução. Licenças registradas como candidatos de pesquisa, não como licença de asset presente no build.
