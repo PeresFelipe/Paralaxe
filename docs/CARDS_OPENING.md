@@ -36,6 +36,10 @@ O atlas é um SVG original com 21 símbolos de cena, um para cada carta. O miner
 - Quaternius — 3D Card Kit: pacote oficial informa CC0; os modelos 3D não foram incorporados nesta experiência 2D.
 - As ilustrações incorporadas são arte vetorial original do projeto; não foram copiadas cartas ou marcas de outros jogos.
 
-## Validação pendente
+## Validação e evidências
 
-O checkout local não foi disponibilizado neste ambiente. O teste unitário de cobertura do atlas está incluído, mas a execução de testes, compilação, Playwright, Android WebView e capturas reais ainda precisa ocorrer em um ambiente com o projeto instalado. Esses passos não são declarados como concluídos.
+A execução automática #546, no commit b2338bab4da46e210f6eead6f54dda261b009a7a, passou em verificação de idioma, análise de arquitetura/CSS/dependências, tipagem e testes (130 testes do aplicativo). Ela interrompeu antes da compilação porque o catálogo geral de créditos ainda não tinha três entradas dos SVGs. As entradas individuais foram acrescentadas em catalogoDeCreditos.json; uma execução automática posterior ainda precisa confirmar créditos e build.
+
+O script ferramentas/capturarJornadasVisuais.mjs foi ampliado para capturar as sete etapas do fluxo de Cartas em sete viewports e verificar a preferência de movimento reduzido. Ele usa um save descartável e uma semente fixa apenas no contexto de captura para tornar a ilustração animada reproduzível; o jogo continua usando a semente criptográfica normal. O script e os documentos estão versionados, mas as capturas reais não foram produzidas aqui porque não há checkout local executável, Vite ou navegador Playwright disponível nesta sessão.
+
+A compatibilidade com Android WebView e APK também permanece pendente: o projeto Android nativo é gerado pelos workflows Capacitor 8 e não está versionado nesta branch. Esses passos não são declarados como concluídos.

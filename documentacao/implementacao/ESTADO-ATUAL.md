@@ -151,3 +151,13 @@ Um teste com jogadores humano independente continua recomendado para avaliar rit
 ## Abertura visual de cartas — branch de implementação
 
 A implementação em features/abertura-visual-cartas introduz a seção independente Cartas, com Pacotes e Coleção. O domínio atual oferece um pacote de cartas de profissões e 21 cartas (comum/incomum); não foram criados tipos, probabilidades, raridades ou recompensas fictícias. A tela revela o resultado já persistido pelo hook, carta por carta. O estado visual da animação é transitório e não participa do save. As ilustrações originais foram adicionadas em atlas SVG com 21 cenas vetoriais, capa SVG e verso SVG. A execução visual e a captura Playwright ainda precisam ser verificadas no checkout local; esta anotação não as declara concluídas.
+
+
+## Validação técnica da seção Cartas — 22/12/2026
+
+- A análise automática de arquitetura, CSS Modules, dependências e idioma passou no commit b2338bab4da46e210f6eead6f54dda261b009a7a.
+- A verificação de tipos passou nesse commit após a atualização do contrato do callback de abertura e do mock de layout.
+- Os testes automatizados passaram nesse commit: 28 arquivos e 130 testes no aplicativo, incluindo os três testes de mapeamento das 21 ilustrações.
+- A verificação de créditos falhou nesse commit porque os três SVGs novos ainda não tinham registros no catálogo JSON. Foram adicionados registros individuais para atlas, capa e verso; a confirmação do verificador e a compilação dependem de uma execução automática posterior.
+- A matriz Playwright agora inclui as sete etapas de Cartas em sete viewports, mas ainda não foi executada e não há capturas reais anexadas.
+- Não foi produzido APK nem validado Android WebView nesta branch. O empacotamento nativo é gerado durante os workflows Capacitor 8; a base atual do PR não aciona o workflow Android e não foi feito disparo manual.
