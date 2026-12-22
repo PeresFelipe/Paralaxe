@@ -414,3 +414,54 @@ A rota cria escolha legível de risco/retorno antes de luta conhecida: com recur
 - Teste de conteúdo escrito, não executado em runner. TypeScript, oxlint, Vitest, build, Playwright e playtest não executados via checkout local. Checks da branch/PR pendentes.
 - Tempo ativo mínimo de 40 minutos não medido de forma confiável; não alegado.
 - Risco: validar grafo/geração das dificuldades e resolver possível conflito de mapa com PR #48 antes do merge. Não fazer merge nesta execução.
+
+
+## Evolução de gameplay — desvio de armadilha no Arsenal de Dún Liath (22/12/2026)
+
+### Auditoria e base
+- Branch central consultada: `features/automacaoIA`; base confirmada pelo PR #47 como `502190cf161daca19d4c7fbe2dd06cecda6579ce`.
+- Branch de trabalho criada diretamente a partir de `features/automacaoIA`: `features/masmorra-desvio-armadilha-arsenal`.
+- Arquivos consultados: `pacotes/conteudo/fonte/masmorra.ts`, `pacotes/dominio/fonte/masmorra.ts`, `pacotes/dominio/fonte/masmorra.test.ts`, `pacotes/dominio/fonte/cartas.ts`, `pacotes/dominio/fonte/ocioso.ts`, `aplicativos/jogo/fonte/EstruturaDoJogo.tsx`, `documentacao/GDD.md`, `package.json`.
+- O domínio já reconhece salas `armadilha`, usa `fracaoDeDanoDaArmadilha` com limite máximo de 20%, dano não letal, recursos de expedição e `pistasDasSaidas`. A tela de aventura consome o grafo de rotas existente; não foi criado UI/state paralelo.
+- PR #46 já propõe desvio secreto com Lacre no Arquivo Partido; esta feature não toca esse trecho nem altera o item/requisito.
+
+### Mudança integrada
+- Arsenal Abandonado oferece a rota direta para Intendência ou o Corredor de Dardos opcional.
+- O corredor aplica 8% da Vida máxima como dano de expedição, limitado a deixar pelo menos 1 de Vida, conforme o resolvedor de armadilhas já existente.
+- O caminho perigoso converge à Intendência; a rota direta continua intacta e não sofre penalidade.
+- A escolha afeta recursos persistidos da expedição; não cria save field, item, moeda, drop ou alteração de economia.
+- Teste de domínio cobre escolha do desvio, dano esperado, não letalidade, marcação de sala resolvida e convergência à rota segura.
+
+### Rationale de design
+Uma rota opcional com risco legível dá ao jogador controle sobre a exposição ao perigo e permite decidir com base nos recursos atuais. O dano de 8% da Vida máxima é um parâmetro inicial conservador, abaixo do teto de 20% do sistema; não foi simulado em todas as dificuldades nem calibrado com telemetry. A recuperação existente antes do chefe recompõe recursos, sem tornar a armadilha uma barreira permanente.
+
+### Pesquisa pública e assets
+- Dinks Gaming, “How to make dungeon risk and reward a real decision”, atualizado 13/10/2026: alternativas opcionais com stakes claros tornam risco-recompensa uma decisão do jogador: https://dinksgaming.com/articles/dungeon-risk-reward-design/
+- Machinations, “How to design idle games”, consultado 22/12/2026: progressão offline precisa coexistir com escolhas e participação ativa que alterem a estratégia: https://machinations.io/articles/idle-games-and-how-to-design-them
+- Codex Game Dev Library, playbook idle/incremental, revisão 29/08/2026: escolhas devem ser significativas e progressão/recompensa testadas contra persistência e economia: https://github.com/cloverwoodstudio/codex-game-dev-library/blob/main/guides/genres/idle-incremental.md
+- Assets de dungeon pesquisados: Kenney Scribble Dungeons (CC0 1.0, 256+ sprites e fonte vetorial) https://kenney-assets.itch.io/scribble-dungeons; Kenney Isometric Dungeon Tiles (CC0 1.0, tiles, personagem e amostras) https://kenney-assets.itch.io/isometric-dungeon-tiles; Cole Foster Voxel Dungeon Sprites & Tiles (CC0, atualização 16/12/2026, sprites, criaturas, loot e VFX) https://colefoster.itch.io/voxel-dungeon-pack.
+- Nenhum asset foi baixado ou integrado: esta alteração é uma escolha e regra de domínio no mapa 2D/interface existente; os packs pesquisados têm direção pixel/voxel/isométrica distinta e não são necessários para feedback de rota já suportado pelo mapa. Sem crédito novo em `docs/ASSET_CREDITS.md`.
+
+### Ferramentas e validação
+- GitHub Connector usado para branch, fetch remoto, leitura, commits de arquivos e futura confirmação do PR.
+- Web search consultado em 22/12/2026; fontes e licenças acima registradas.
+- Context7/Firecrawl dispensados: não há mudança de framework, API ou dependência; pesquisa web direta cobriu o rationale.
+- Teste escrito, ainda não executado por Vitest nesta sessão remota. TypeScript, `pnpm verificar`, análise, build, Playwright e playtest não executados; CI do PR precisa confirmar.
+- Tempo técnico ativo de 40 minutos não é mensurável por ferramenta confiável; não alegado. Sem merge.
+
+### Riscos
+- O parâmetro 8% deve ser avaliado com recursos reais de personagem e curvas de dificuldade; o teste cobre a regra isolada, não simulação de runs completas.
+- Conferir apresentação de pista/descrição na tela de aventura e validar saves com expedição ativa no runner.
+
+
+## Evolução de gameplay — 22/12/2026 (desvio da Câmara do Comandante)
+
+- **Base consultada:** branch central `features/automacaoIA`; arquivos remotos lidos pelo GitHub Connector: `pacotes/dominio/fonte/masmorra.ts` (blob `e035bb0192cabdaff16926e420b803902a17c9dc`), `pacotes/dominio/fonte/masmorra.test.ts` (blob `485fb159cfaa7f9e916c1ffdfbd146c30b06dce0`), `pacotes/conteudo/fonte/masmorra.ts` (blob `6f644978795ff61f1bb817b49df8fdd77bd012d9`), `documentacao/GDD.md` e `package.json`.
+- **Decisão:** adicionar à rota do Arquivo Partido uma câmara opcional que exige o Lacre do Comandante (recompensa de primeira conclusão da dificuldade Impossível). A rota principal continua livre; a sala secreta concede a sucata já prevista pelo resolvedor de sala secreta. A regra de requisito já existe no domínio, portanto não altera formato do save nem inventa uma nova moeda.
+- **Impacto jogável:** cria motivo para revisitar Dún Liath após obter o Lacre e uma escolha de desvio entre caminho direto e saque extra sob risco. A bolsa continua provisória até extração; derrota mantém a regra existente de perda.
+- **Teste adicionado:** sem lacre, o caminho opcional é recusado; com o item, o jogador acessa a câmara e recebe sucata na bolsa. Teste escrito via edição remota; não executado localmente.
+- **Pesquisa de design (22/12/2026):** Machinations, “How to design idle games” (atualizado 03/07/2024), recomenda loop ativo, retorno/offline equilibrado e escolhas de recompensa significativas: https://machinations.io/articles/idle-games-and-how-to-design-them. PWR Build, “How to make an idle game”, publicado 14/12/2026, defende upgrades e novas camadas de decisão em vez de crescimento numérico isolado: https://pwr.build/guides/how-to-make-an-idle-game. Playbook incremental, revisão 29/08/2026, alerta contra escolhas falsas e sugere decisões que desbloqueiam camada nova: https://github.com/cloverwoodstudio/codex-game-dev-library/blob/main/guides/genres/idle-incremental.md.
+- **Assets:** Kenney Retro Medieval Kit consultado; página declara CC0 1.0 e uso comercial: https://kenney-assets.itch.io/retro-medieval-kit. Não baixado/integrado: pacote 3D não agrega à rota de domínio e direção 2D/interface do jogo. Nenhum crédito de asset novo.
+- **Ferramentas:** GitHub Connector usado para ler branch/arquivos e preparar alterações remotas. Web usada para pesquisa atual. Context7/Firecrawl/design/analytics dispensados: alteração utiliza contratos de domínio existentes e não depende de API nem telemetria.
+- **Validação:** teste adicionado, mas Vitest, TypeScript, análise, build e regressão visual não executados neste runtime. Requer checkout local/dependências para validar antes do merge.
+- **Tempo ativo de 40 minutos:** não verificável; não alegado. Sem merge.

@@ -196,3 +196,51 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - [Divine Rush — Mobile Game UI System](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), Daniel Boeppler, publicado 31/10/2026: referência de design de interface e vocabulário compartilhado de telas, não asset/código reutilizado.
 - Nenhum asset, imagem, sprite, fonte, textura, VFX ou código de terceiros foi baixado ou integrado nesta execução. O controle utiliza ícone e componentes do Paralaxe já existentes.
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
+
+
+## Pesquisa de assets e UI — preferência de movimento sincronizada (22/12/2026)
+
+- Kenney, [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): autor Kenney; página declara CC0 1.0 Universal e uso comercial sem atribuição obrigatória. Pesquisado, não baixado/integrado por não resolver preferência de animação.
+- Kenney, [Scribble Dungeons](https://kenney-assets.itch.io/scribble-dungeons): autor Kenney; página declara CC0 1.0 Universal, sprites/tiles e vetores para RPG. Não integrado por incompatibilidade de finalidade visual.
+- ParkEusung, [Dark Fantasy RPG Icons & UI — Free Starter](https://parkeusung.itch.io/dark-fantasy-rpg-free-starter): página declara CC0 1.0 para uso pessoal/comercial, ícones, 9-slice e spritesheets VFX; candidato de UI/VFX, descartado nesta melhoria por não corrigir o estado contraditório da preferência.
+- PtDesigns, [Medieval Village](https://ptdesigns.itch.io/medieval-village-pixel-art-props-tiles): página declara CC0, props e tiles; não integrado por estilo/escopo.
+- [W3C SCR40](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR40) e [C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39.html): técnicas de acessibilidade, não assets.
+- Nenhum arquivo de arte, fonte, VFX, spritesheet ou código de terceiros foi baixado ou incluído nesta execução; a implementação utiliza APIs nativas.
+- GitHub Connector utilizado para leitura/branch/commits/PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e analytics dispensados por conexão não confirmada ou falta de necessidade para esta correção.
+
+
+## Pesquisa complementar — 22/12/2026 (CI da preferência de movimento)
+- [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit), Kenney, catálogo declara CC0 1.0 e uso comercial: pesquisa atual em 22/12/2026. Kit de cenário medieval, descartado porque controle de movimento não necessita arte; nenhum arquivo baixado/integrado.
+- [Kenney Fantasy UI Borders](https://kenney-assets.itch.io/fantasy-ui-borders), Kenney, página declara CC0 1.0 Universal, uso comercial e atribuição opcional: pesquisado; não integrado por não resolver a validação de CI nem sincronização de preferência.
+- [Pixelore](https://github.com/dudusotero/pixelore): sistema React de UI de jogo com motion-aware, licença declarada no projeto; pesquisado como referência, não copiado para evitar outra linguagem pixel e dependência.
+- Nenhum asset/código externo incorporado. GitHub Connector foi usado para ler e persistir o repositório; pesquisa pública web feita em 22/12/2026. Figma/MagicPath/Context7/Firecrawl/Canva/fal/Magnific/analytics/Notion não foram usados; conexão útil não confirmada.
+
+
+## Pesquisa de assets e UI — preferência de movimento sincronizada (22/12/2026)
+
+- Kenney, [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): autor Kenney; página declara CC0 1.0 Universal e uso comercial sem atribuição obrigatória. Pesquisado, não baixado/integrado por não resolver preferência de animação.
+- Kenney, [Scribble Dungeons](https://kenney-assets.itch.io/scribble-dungeons): autor Kenney; página declara CC0 1.0 Universal, sprites/tiles e vetores para RPG. Não integrado por incompatibilidade de finalidade visual.
+- ParkEusung, [Dark Fantasy RPG Icons & UI — Free Starter](https://parkeusung.itch.io/dark-fantasy-rpg-free-starter): página declara CC0 1.0 para uso pessoal/comercial, ícones, 9-slice e spritesheets VFX; candidato de UI/VFX, descartado nesta melhoria por não corrigir o estado contraditório da preferência.
+- PtDesigns, [Medieval Village](https://ptdesigns.itch.io/medieval-village-pixel-art-props-tiles): página declara CC0, props e tiles; não integrado por estilo/escopo.
+- [W3C SCR40](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR40) e [C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39.html): técnicas de acessibilidade, não assets.
+- Nenhum arquivo de arte, fonte, VFX, spritesheet ou código de terceiros foi baixado ou incluído nesta execução; a implementação utiliza APIs nativas.
+- GitHub Connector utilizado para leitura/branch/commits/PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e analytics dispensados por conexão não confirmada ou falta de necessidade para esta correção.
+
+
+## Pesquisa e descarte — 22/12/2026 · matrizes de UX mobile compacta
+
+- [Kenney Platformer Pack Medieval](https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval): autor listado Kenney; página de catálogo declara CC0 (domínio público) e uso livre em jogos. Candidato de sprites fantasy, não baixado nem incorporado: a feature expande cobertura de captura/QA e não precisa alterar a identidade visual nem introduzir arte.
+- [Playwright Accessibility Testing](https://playwright.dev/docs/accessibility-testing): documentação do pipeline/teste consultada; referência técnica, não asset.
+- [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines) e [W3C Mobile Accessibility Mapping](https://www.w3.org/TR/mobile-accessibility-mapping/): referências de UX/acessibilidade, sem código ou mídia reutilizada.
+- Nenhum asset, fonte, spritesheet, textura, VFX, ilustração ou código de terceiros foi baixado/integrado nesta execução. Não houve necessidade de novos créditos de recursos incorporados.
+- GitHub Connector foi usado para estado remoto, leitura e commits. Plugins de design/asset/analytics (Figma, MagicPath, Canva, fal/Magnific, PostHog/Mixpanel, Notion, Context7 e Firecrawl) não foram utilizados; disponibilidade útil não foi confirmada.
+
+
+## Pesquisa de assets e referências — 21/12/2026 (diagnóstico UI/UX)
+
+- [Kenney Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit) — autor Kenney; página original declara CC0 1.0 Universal, uso comercial permitido, atribuição não exigida; pacote de modelos/tiles 3D de fantasia medieval. Não baixado nem integrado: diagnóstico de acessibilidade DOM não demanda arte e a integração 3D seria inadequada ao pipeline de interface React/CSS.
+- [Kenney Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit) — autor Kenney; página original declara CC0 1.0 Universal e uso comercial; modelos OBJ/FBX/glTF com texturas. Não baixado nem integrado pelo mesmo motivo.
+- [W3C WCAG 2.2 Target Size Minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) e [Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): padrões/referências públicos, não código ou assets incorporados.
+- [MDN — Media queries for accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using_for_accessibility): documentação técnica consultada; sem código copiado.
+- Nenhum asset, fonte, imagem, sprite, textura, ícone ou código externo foi baixado/incorporado nesta execução. A mudança é instrumentação do Playwright no script de validação existente; nenhum crédito adicional de arquivo é necessário.
+- GitHub Connector foi usado para ler/gravar o repositório; web search público consultado. Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e PostHog/Mixpanel não foram usados nesta execução: conexão/necessidade útil não confirmada.
