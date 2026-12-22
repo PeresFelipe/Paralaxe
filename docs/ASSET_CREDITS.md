@@ -198,6 +198,17 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
 
 
+## Pesquisa de assets e UI — preferência de movimento sincronizada (22/12/2026)
+
+- Kenney, [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): autor Kenney; página declara CC0 1.0 Universal e uso comercial sem atribuição obrigatória. Pesquisado, não baixado/integrado por não resolver preferência de animação.
+- Kenney, [Scribble Dungeons](https://kenney-assets.itch.io/scribble-dungeons): autor Kenney; página declara CC0 1.0 Universal, sprites/tiles e vetores para RPG. Não integrado por incompatibilidade de finalidade visual.
+- ParkEusung, [Dark Fantasy RPG Icons & UI — Free Starter](https://parkeusung.itch.io/dark-fantasy-rpg-free-starter): página declara CC0 1.0 para uso pessoal/comercial, ícones, 9-slice e spritesheets VFX; candidato de UI/VFX, descartado nesta melhoria por não corrigir o estado contraditório da preferência.
+- PtDesigns, [Medieval Village](https://ptdesigns.itch.io/medieval-village-pixel-art-props-tiles): página declara CC0, props e tiles; não integrado por estilo/escopo.
+- [W3C SCR40](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR40) e [C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39.html): técnicas de acessibilidade, não assets.
+- Nenhum arquivo de arte, fonte, VFX, spritesheet ou código de terceiros foi baixado ou incluído nesta execução; a implementação utiliza APIs nativas.
+- GitHub Connector utilizado para leitura/branch/commits/PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e analytics dispensados por conexão não confirmada ou falta de necessidade para esta correção.
+
+
 ## Pesquisa e descarte — 22/12/2026 · matrizes de UX mobile compacta
 
 - [Kenney Platformer Pack Medieval](https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval): autor listado Kenney; página de catálogo declara CC0 (domínio público) e uso livre em jogos. Candidato de sprites fantasy, não baixado nem incorporado: a feature expande cobertura de captura/QA e não precisa alterar a identidade visual nem introduzir arte.

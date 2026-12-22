@@ -4,7 +4,7 @@
  * encaminham os callbacks da estrutura, sem tocar o save diretamente.
  */
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { usePreferenciaDeMovimentoReduzido } from './preferenciaMovimentoReduzido';
 import { IconeDoJogo } from "@/components/jogo";
 import { Button, Card } from "@/components/ui";
 import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/features/navegacao/modosDeLargura";
@@ -30,16 +30,6 @@ export type PropriedadesDaTelaDeConfiguracoes = {
 };
 
 const ROTULOS_DO_TEMA: Record<TemaDaInterface, string> = { escuro: "Escuro", claro: "Claro" };
-const CHAVE_DA_PREFERENCIA_DE_MOVIMENTO = "paralaxe-preferencia-movimento-reduzido";
-
-function lerPreferenciaDeMovimento(): boolean {
-  try {
-    return window.localStorage.getItem(CHAVE_DA_PREFERENCIA_DE_MOVIMENTO) === "sim";
-  } catch {
-    return false;
-  }
-}
-
 /** Uma linha de ajuste: ícone emoldurado, nome, explicação e o controle à direita. */
 function LinhaDeAjuste({ id, icone, titulo, descricao, children }: {
   id: string;
@@ -78,16 +68,7 @@ export default function TelaDeConfiguracoes({
   aoSairDoAcesso,
 }: PropriedadesDaTelaDeConfiguracoes) {
   const acoesIndisponiveis = bloqueado || debugPendente;
-  const [movimentoReduzido, definirMovimentoReduzido] = useState(lerPreferenciaDeMovimento);
-
-  useEffect(() => {
-    document.documentElement.dataset.preferenciaMovimento = movimentoReduzido ? "reduzido" : "normal";
-    try {
-      window.localStorage.setItem(CHAVE_DA_PREFERENCIA_DE_MOVIMENTO, movimentoReduzido ? "sim" : "nao");
-    } catch {
-      // A preferência continua aplicada nesta sessão quando o armazenamento está indisponível.
-    }
-  }, [movimentoReduzido]);
+  const { movimentoReduzido, definirMovimentoReduzido } = usePreferenciaDeMovimentoReduzido();
 
   return (
     <section className="funcionalidade-telaDoJogo" aria-labelledby="configuracoes-titulo">
@@ -134,7 +115,7 @@ export default function TelaDeConfiguracoes({
               variant="secondary"
               aria-pressed={movimentoReduzido}
               aria-describedby="configuracoes-movimento-descricao"
-              onClick={() => definirMovimentoReduzido(valor => !valor)}
+              onClick={() => definirMovimentoReduzido(!movimentoReduzido)}
             >
               Movimento reduzido: {movimentoReduzido ? "ativo" : "inativo"}
             </Button>
