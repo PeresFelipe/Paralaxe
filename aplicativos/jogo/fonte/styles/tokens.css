@@ -435,6 +435,7 @@
   --vida-retrato-base: 6.5rem;
   --vida-retrato-altura: 12rem;
   --vida-retrato-altura-compacta: 7rem;
+  --vida-retrato-altura-estreita: 9.5rem;
   --vida-sem-atraso: 0s;
   --vida-tempo-camera: 1100ms cubic-bezier(.22, .9, .24, 1);
   --vida-tempo-fumaca: 3.9s ease-out;

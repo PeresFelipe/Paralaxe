@@ -1,8 +1,8 @@
 /* Herói em pixel art: tamanhos partem da altura do palco para servir à ficha e ao combate. */
-.palco { position: absolute; inset: 0 0 var(--vida-retrato-base); display: grid; place-items: end center; cursor: pointer; --altura: var(--vida-retrato-altura); }
+.palco { position: absolute; inset: 0 0 var(--vida-retrato-base); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: end center; cursor: pointer; --altura: var(--vida-retrato-altura); }
 .compacto { inset: 0 0 0 45%; cursor: default; --altura: var(--vida-retrato-altura-compacta); }
 .palco > * { grid-area: 1 / 1; }
-.halo { width: 80%; aspect-ratio: 1; align-self: center; border-radius: 50%; background: radial-gradient(circle, var(--vida-cor-halo), transparent 65%); animation: haloRespira var(--vida-tempo-halo) infinite; }
+.halo { height: 100%; max-width: 80%; aspect-ratio: 1; align-self: center; border-radius: 50%; background: radial-gradient(circle, var(--vida-cor-halo), transparent 65%); animation: haloRespira var(--vida-tempo-halo) infinite; }
 .compacto .halo { display: none; }
 .sombra { width: calc(var(--altura) * .7); height: calc(var(--altura) * .1); border-radius: 50%; background: radial-gradient(closest-side, var(--vida-cor-sombra), transparent); animation: sombraRespira var(--vida-tempo-respiro) infinite; }
 .heroi { display: grid; height: var(--altura); place-items: end center; transform-origin: 50% 100%; animation: heroiRespira var(--vida-tempo-respiro) infinite; }
@@ -22,3 +22,5 @@
 @keyframes haloRespira { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.05); } }
 :global(html[data-preferencia-movimento='reduzido']) .palco * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .palco * { animation: none !important; } }
+/* Na ficha de uma coluna o palco é mais baixo; o herói cabe inteiro acima do equipamento. */
+@media (max-width: 45rem) { .palco:not(.compacto) { --altura: var(--vida-retrato-altura-estreita); } }

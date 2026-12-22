@@ -231,3 +231,8 @@
   .combateCena > img,
   .preparacaoCena > img { transform: none; }
 }
+/* Em telas estreitas a legenda sobe para não cobrir o herói. */
+@media (max-width: 45rem) {
+  .combateCena > span,
+  .preparacaoCena > span { align-self: start; }
+}
