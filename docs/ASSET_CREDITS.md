@@ -198,6 +198,14 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
 
 
+## Pesquisa UI/UX e assets — diálogo Jornada (22/12/2026)
+- Playwright Accessibility Testing/Input: documentação oficial consultada; nenhum código copiado.
+- Intopia Dialog focus: referência para foco contextual e retorno ao acionador; não se presume focus trap/restore no runtime.
+- Apple HIG Games: menus responsivos a aspect ratios.
+- Kenney Castle Kit e Fantasy Town Kit: autor Kenney, CC0 segundo catálogo pesquisado; descartados por não serem necessários ao teste de diálogo. Nenhum download ou arte integrada.
+- Sem dependências, código, imagem, sprite, textura, fonte ou VFX de terceiros incorporados. GitHub Connector usado para leitura/gravação; ferramentas de design/asset/analytics dispensadas por conexão/necessidade não confirmada.
+
+
 ## Pesquisa de acessibilidade e UI de jogo — auditoria de teclado (22/12/2026)
 
 - [W3C WCAG 2.2 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) e [Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html): critérios de interação e foco pesquisados; não são assets.
