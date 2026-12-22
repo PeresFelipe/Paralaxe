@@ -95,7 +95,7 @@ function CartaDaColecao({
 
 export type PropriedadesDeTelaDeCartas = {
   partida: PartidaLocal;
-  aoAbrirPacoteDeCartas: () => Promise<ResultadoDaAberturaDePacote>;
+  aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
 };
@@ -134,13 +134,13 @@ export default function TelaDeCartas({
   const cartasReveladas = resultado?.cartasReveladas ?? [];
   const aberturaCompleta = Boolean(resultado && indiceRevelado >= cartasReveladas.length - 1);
 
-  async function abrirPacote() {
+  async function abrirPacote(idDoPacote: string) {
     if (ocupado || partida.cartas.pacotesDisponiveis < 1) return;
     definirOcupado(true);
     definirErro(null);
     try {
       // O callback só retorna depois de persistir a alteração canônica da partida.
-      const aberturaConfirmada = await aoAbrirPacoteDeCartas();
+      const aberturaConfirmada = await aoAbrirPacoteDeCartas(idDoPacote);
       definirResultado(aberturaConfirmada);
       definirIndiceRevelado(-1);
       definirCartaSelecionadaId(null);
@@ -319,7 +319,7 @@ export default function TelaDeCartas({
                 <span><strong>{partida.cartas.fragmentos}</strong><small>fragmentos</small></span>
               </div>
               <div className={estilos.acoesDoPacote}>
-                <Button variant="primary" loading={ocupado} disabled={partida.cartas.pacotesDisponiveis < 1} onClick={() => void abrirPacote()}>
+                <Button variant="primary" loading={ocupado} disabled={partida.cartas.pacotesDisponiveis < 1} onClick={() => void abrirPacote(pacote.id)}>
                   {ocupado ? "Preparando..." : "Abrir pacote"}
                 </Button>
                 <Button variant="secondary" loading={ocupado} disabled={partida.cartas.fragmentos < 3} onClick={() => void converterFragmentos()}>

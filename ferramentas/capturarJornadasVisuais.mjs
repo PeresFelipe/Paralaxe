@@ -318,9 +318,14 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
 
     // Semente fixa apenas no contexto descartável do Playwright; o domínio executa o sorteio real.
     await page.evaluate(() => {
+      const geradorOriginal = window.crypto.getRandomValues.bind(window.crypto)
       Object.defineProperty(window.crypto, 'getRandomValues', {
         configurable: true,
         value: valores => {
+          Object.defineProperty(window.crypto, 'getRandomValues', {
+            configurable: true,
+            value: geradorOriginal,
+          })
           valores[0] = 1
           return valores
         },

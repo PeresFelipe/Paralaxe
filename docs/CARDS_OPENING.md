@@ -4,7 +4,7 @@
 
 - A navegação principal inclui Cartas, separada de Atividades, no desktop e no dock móvel.
 - A área contém as abas Pacotes e Coleção.
-- O catálogo apresenta o único pacote de cartas atualmente existente no domínio: Pacote de Ofícios.
+- O catálogo apresenta o único pacote de cartas atualmente existente no domínio: Pacote de Ofícios. Cada descritor fornece um ID estável ao callback; o ponto de composição valida o ID e recusa tipos ainda não cadastrados, sem abrir acidentalmente o pacote de Ofícios para outro botão.
 - A abertura apresenta as três cartas individualmente, com verso próprio e flip 3D. Revelar todas acelera a apresentação, sem alterar recompensas.
 - A coleção usa IDs persistidos, filtros por raridade e profissão, efeitos reais e ações de equipamento.
 
@@ -12,11 +12,11 @@
 
 A função do domínio abrirPacoteDeCartas continua responsável pela semente, seleção ponderada, cartas sem repetição no pacote, raridades e conversão de duplicatas em fragmentos. O hook salva a partida antes de retornar o resultado à tela. A animação recebe somente o resultado confirmado e não chama o sorteio. Recarregar ou interromper a tela perde apenas a sequência visual em memória; não devolve o pacote nem contabiliza a recompensa novamente.
 
-O save registra IDs descobertos, não cópias individuais. Por isso, a coleção não inventa contagem de cópias: duplicatas aparecem no resultado e são representadas pelo saldo de fragmentos.
+O save registra IDs descobertos, não cópias individuais. Por isso, a coleção não inventa contagem de cópias: duplicatas aparecem no resultado e são convertidas em fragmentos pela regra atual do domínio. Armazenar cópias exigiria alterar essa regra de gameplay e migrar o formato do save; não foi feito nesta entrega.
 
 ## Catálogo e raridades
 
-O domínio atual contém 21 cartas, sete profissões e duas raridades (comum e incomum). A interface utiliza as mesmas categorias e os efeitos reais. O catálogo visual está organizado para receber mais descritores, mas novos tipos de pacote só devem aparecer quando existirem também no domínio.
+O domínio atual contém um único tipo de pacote (oficios), 21 cartas, sete profissões e duas raridades (comum e incomum). A tela e o callback recebem o ID do pacote, mas adicionar outro tipo ainda exige cadastro e saldo por tipo no domínio/persistência; o save atual possui somente um contador global de pacotes. A interface utiliza as mesmas categorias e os efeitos reais. O catálogo visual está organizado para receber mais descritores, mas novos tipos de pacote só devem aparecer quando existirem também no domínio.
 
 ## Arte e movimento
 

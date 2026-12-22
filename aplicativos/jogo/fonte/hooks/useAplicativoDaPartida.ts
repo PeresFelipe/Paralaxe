@@ -361,7 +361,8 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   }
 
   /** Abre um pacote no save, registrando cartas e duplicatas na mesma gravação atômica. */
-  async function tratarAbrirPacoteDeCartas() {
+  async function tratarAbrirPacoteDeCartas(idDoPacote: string) {
+    if (idDoPacote !== 'oficios') throw new Error('Tipo de pacote ainda não disponível no domínio: ' + idDoPacote)
     const semente = new Uint32Array(1)
     if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(semente)
     else semente[0] = Date.now() >>> 0

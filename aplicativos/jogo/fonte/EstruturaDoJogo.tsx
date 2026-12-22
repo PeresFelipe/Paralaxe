@@ -60,7 +60,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoAlternarPartida: () => void;
   aoSairDoAcesso?: () => Promise<void>;
   aoAbrirDebug: () => Promise<void>;
-  aoAbrirPacoteDeCartas: () => Promise<ResultadoDaAberturaDePacote>;
+  aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;
