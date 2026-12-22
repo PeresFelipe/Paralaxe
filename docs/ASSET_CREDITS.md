@@ -196,3 +196,12 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - [Divine Rush — Mobile Game UI System](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), Daniel Boeppler, publicado 31/10/2026: referência de design de interface e vocabulário compartilhado de telas, não asset/código reutilizado.
 - Nenhum asset, imagem, sprite, fonte, textura, VFX ou código de terceiros foi baixado ou integrado nesta execução. O controle utiliza ícone e componentes do Paralaxe já existentes.
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
+
+
+## Pesquisa e descarte — 22/12/2026 · matrizes de UX mobile compacta
+
+- [Kenney Platformer Pack Medieval](https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval): autor listado Kenney; página de catálogo declara CC0 (domínio público) e uso livre em jogos. Candidato de sprites fantasy, não baixado nem incorporado: a feature expande cobertura de captura/QA e não precisa alterar a identidade visual nem introduzir arte.
+- [Playwright Accessibility Testing](https://playwright.dev/docs/accessibility-testing): documentação do pipeline/teste consultada; referência técnica, não asset.
+- [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines) e [W3C Mobile Accessibility Mapping](https://www.w3.org/TR/mobile-accessibility-mapping/): referências de UX/acessibilidade, sem código ou mídia reutilizada.
+- Nenhum asset, fonte, spritesheet, textura, VFX, ilustração ou código de terceiros foi baixado/integrado nesta execução. Não houve necessidade de novos créditos de recursos incorporados.
+- GitHub Connector foi usado para estado remoto, leitura e commits. Plugins de design/asset/analytics (Figma, MagicPath, Canva, fal/Magnific, PostHog/Mixpanel, Notion, Context7 e Firecrawl) não foram utilizados; disponibilidade útil não foi confirmada.

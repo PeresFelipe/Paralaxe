@@ -12,7 +12,9 @@ const base = process.env.PARALAXE_URL ?? 'http://127.0.0.1:4173'
 const saida = resolve(process.env.PARALAXE_EVIDENCIAS ?? join(raiz, 'artefatos', 'validacao-visual', 'jornadas'))
 
 const viewports = [
-  { id: 'celular-390x844', nome: 'Celular · compacto', largura: 390, altura: 844, isMobile: true, hasTouch: true },
+  { id: 'celular-320x568', nome: 'Celular · mínimo', largura: 320, altura: 568, isMobile: true, hasTouch: true },
+  { id: 'celular-360x640', nome: 'Celular · compacto', largura: 360, altura: 640, isMobile: true, hasTouch: true },
+  { id: 'celular-390x844', nome: 'Celular · padrão', largura: 390, altura: 844, isMobile: true, hasTouch: true },
   { id: 'celular-430x932', nome: 'Celular · amplo', largura: 430, altura: 932, isMobile: true, hasTouch: true },
   { id: 'tablet-768x1024', nome: 'Tablet · retrato', largura: 768, altura: 1024, isMobile: true, hasTouch: true },
   { id: 'tablet-1024x768', nome: 'Tablet · paisagem', largura: 1024, altura: 768, isMobile: true, hasTouch: true },
