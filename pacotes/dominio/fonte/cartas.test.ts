@@ -144,4 +144,15 @@ describe('cartas complementares às profissões', () => {
     expect(concederPacotesPorMarcosDeProfissao(resultado, depois).cartas.pacotesDisponiveis).toBe(3)
   })
 
+
+  it('recupera marcos não registrados em save com profissão já acima dos níveis', () => {
+    const partida = partidaComCartas([], 0)
+    const comNivelAlto = { ...partida, profissoes: { ...partida.profissoes,
+      mineracao: { ...partida.profissoes.mineracao, nivel: 30 },
+    } }
+    const resultado = concederPacotesPorMarcosDeProfissao(comNivelAlto, comNivelAlto)
+    expect(resultado.cartas.pacotesDisponiveis).toBe(3)
+    expect(resultado.cartas.marcosDePacoteConcedidos).toEqual(['mineracao:10', 'mineracao:20', 'mineracao:30'])
+    expect(concederPacotesPorMarcosDeProfissao(resultado, comNivelAlto).cartas.pacotesDisponiveis).toBe(3)
+  })
 })
