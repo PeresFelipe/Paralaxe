@@ -381,3 +381,36 @@ Raridade já era um atributo apresentado no catálogo, mas não influenciava a a
 - A regressão de extração da masmorra verificava uma sequência de equipamento fixa; o teste passou a comparar com o valor anterior real, preservando a garantia de atomicidade.
 - Cobertura revisada: salto de profissão até nível 30 concede três pacotes e nova consulta não duplica; mochila cheia não consome saque nem sequência de equipamento.
 - Evidência: logs de Actions dos PRs #35–#41; falha inicial `cartas.test.ts` e `masmorra.test.ts`, corrigidas nas branches em revisão. TypeScript e arquitetura passam nas execuções após os ajustes; testes aguardam nova CI.
+
+
+## 2026-12-22 — Desvio opcional pelo Posto do Sinaleiro
+
+### Base e auditoria
+- Branch central consultada: `features/automacaoIA`, base/HEAD confirmado no PR `502190cf161daca19d4c7fbe2dd06cecda6579ce`. Commit recente consultado no histórico: `018e1733332126cbe702d2d580ca733479902247` (correção do seletor do playthrough de Dún Liath; 20/12/2026).
+- Arquivos revisados via GitHub Connector: `pacotes/dominio/fonte/masmorra.ts`, `pacotes/dominio/fonte/masmorra.test.ts`, `pacotes/conteudo/fonte/masmorra.ts`, `pacotes/dominio/fonte/combate.ts`, `pacotes/dominio/fonte/cartas.ts`, `pacotes/dominio/fonte/incursaoAutomatica.ts`, `pacotes/dominio/fonte/ocioso.ts`, `documentacao/GDD.md`, `package.json`, `docs/ASSET_CREDITS.md`.
+- O domínio já resolve salas com `idDaDefinicaoDoInimigo` via simulador, persiste recursos entre encontros e aplica XP/saque normais; seleção de rota já deriva de `idsDasProximasSalas` e impede revisita. Não foi criado sistema paralelo.
+- PR #48 (desvio de armadilha no Arsenal) permanece aberto Draft, não foi alterado nem integrado. Esta feature é distinta, mas ambos podem tocar o mapa declarativo; possível conflito deve ser resolvido pelo agente integrador.
+
+### Implementação
+- Depósito Vazio agora oferece rota direta à Galeria de Pedra ou desvio pelo Posto do Sinaleiro.
+- Posto é combate opcional contra `inimigo.crubach`, depois converge à Galeria. Custa recursos/tempo de encontro extra e usa resultados normais de combate, XP e chance existente de equipamento; nenhuma tabela/recompensa especial foi inventada.
+- Caminho anterior permanece disponível, chefe continua alcançável e nenhum campo de save foi adicionado.
+- Teste em `pacotes/conteudo/fonte/masmorra.test.ts`: valida a saída direta/alternativa, identidade do combate e convergência, todas as arestas e alcançabilidade do chefe.
+
+### Rationale
+A rota cria escolha legível de risco/retorno antes de luta conhecida: com recursos baixos, evitar o vigia; preparado, aceitar encontro extra e aproveitar chance normal de XP/equipamento. Reforça gestão de recursos entre salas e exploração sem obrigar jogador a fazer conteúdo adicional.
+
+### Pesquisa pública (22/12/2026)
+- [Dungeon Depths: Idle RPG — Google Play](https://play.google.com/store/apps/details?id=se.thirdact.dungeon_depths), página consultada hoje: expedições offline, odds explícitas, loot e escolhas/interrupções durante runs; referência de risco/preparação, sem código copiado.
+- [Corefall: Idle Dungeon RPG — Steam](https://store.steampowered.com/app/4243240/), página consultada hoje (publicação indicada como quatro semanas antes): loot de dungeon, builds/skill tree e progressão automática com planejamento ativo; design, sem incorporação.
+- [DepthLoot — Steam](https://store.steampowered.com/app/4637840/Depthloot/), página consultada hoje: caminhos, loot crescente e decisão de extração/risco; inspiração, sem reproduzir regras/assets.
+- [Kenney Platformer Pack Medieval — GDevelop](https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval-kenney-platformer-pack-medieval), página consultada hoje: Kenney, 276 sprites, CC0/public domain e uso em jogos declarado. Não baixado/integrado: regra de rota não necessita visual novo.
+- [Kenney Retro Medieval Kit — itch.io](https://kenney-assets.itch.io/retro-medieval-kit), página do autor consultada hoje: CC0 1.0 Universal, uso comercial, atribuição opcional; pacote 3D descartado por incompatibilidade com direção 2D/interface.
+- [GeorgeQLe/assets-2d-castle](https://github.com/GeorgeQLe/assets-2d-castle), catálogo consultado hoje, anuncia packs Kenney CC0-1.0 e licença por pacote; não integrado por falta de demanda visual.
+
+### Ferramentas e validação
+- GitHub Connector usado para confirmar branch central/commit, ler código/documentos, criar branch isolada e gravar mapa, teste e docs em commits separados. Nenhum commit na central.
+- Pesquisa web usada. Context7, Firecrawl, Superpowers, Figma/MagicPath, geradores visuais e analytics não acionados: não necessários para regra declarativa/grafo sem API ou asset novo; conexão específica não confirmada.
+- Teste de conteúdo escrito, não executado em runner. TypeScript, oxlint, Vitest, build, Playwright e playtest não executados via checkout local. Checks da branch/PR pendentes.
+- Tempo ativo mínimo de 40 minutos não medido de forma confiável; não alegado.
+- Risco: validar grafo/geração das dificuldades e resolver possível conflito de mapa com PR #48 antes do merge. Não fazer merge nesta execução.
