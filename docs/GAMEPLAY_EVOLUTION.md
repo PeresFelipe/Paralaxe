@@ -381,3 +381,25 @@ Raridade já era um atributo apresentado no catálogo, mas não influenciava a a
 - A regressão de extração da masmorra verificava uma sequência de equipamento fixa; o teste passou a comparar com o valor anterior real, preservando a garantia de atomicidade.
 - Cobertura revisada: salto de profissão até nível 30 concede três pacotes e nova consulta não duplica; mochila cheia não consome saque nem sequência de equipamento.
 - Evidência: logs de Actions dos PRs #35–#41; falha inicial `cartas.test.ts` e `masmorra.test.ts`, corrigidas nas branches em revisão. TypeScript e arquitetura passam nas execuções após os ajustes; testes aguardam nova CI.
+
+
+## 2026-12-22 — Desvio opcional da Estante Oculta em Dún Liath
+
+### Auditoria e integração
+- Branch central consultada: `features/automacaoIA`; branch de trabalho criada a partir da referência central atual: `features/rota-arquivo-oculto-dun-liath`.
+- Arquivos auditados via GitHub Connector: `pacotes/conteudo/fonte/masmorra.ts`, `pacotes/dominio/fonte/masmorra.ts`, `pacotes/dominio/fonte/masmorra.test.ts`, `docs/GAMEPLAY_EVOLUTION.md`, `documentacao/GDD.md` e `package.json`.
+- O domínio já despacha salas pelo tipo; `secreta` entrega uma pilha de sucata provisória na bolsa, descartada em derrota e transferida somente na extração. A sala Arsenal já era tesouro de equipamento; sua saída única não oferecia escolha local.
+- Alteração: o Arsenal agora oferece rota direta à Intendência ou desvio pela Estante Oculta, que retorna à Intendência. O tipo `secreta` reutiliza a recompensa de sucata e a proteção de saque existente; não cria novo recurso, campo de save, regra de combate ou migração.
+- Compatibilidade: IDs novos só aparecem no grafo canônico de conteúdo; saves de expedições ativas mantêm o snapshot de grafo persistido. Caminho direto permanece e a rota converge antes da progressão ao chefe.
+
+### Design e rationale
+- A bifurcação cria uma decisão simples de exploração: caminho conhecido e curto versus sala secreta com recompensa adicional exposta ao risco já existente. O jogador escolhe, não há recompensa automática nem alteração de dificuldade.
+- Pesquisa pública em 22/12/2026: Machinations, *How to design idle games*, recomenda combinar progresso passivo com decisões estratégicas ativas e escolhas de recompensa: https://machinations.io/articles/idle-games-and-how-to-design-them . Oxford, *Introduction to Game Design — Player Motivation*, destaca objetivos visíveis, recompensas de conhecimento e escolhas de agência: https://oxford.edu.eu/training/introduction-to-game-design/3/ .
+- Assets: Kenney Game Assets All-in-1 (Kenney; página original atualizada em 10/12/2026) declara CC0 1.0 Universal e uso comercial sem atribuição: https://kenney.itch.io/kenney-game-assets . Não baixado/integrado: esta mudança é grafo e regra de conteúdo, e o texto ambiental usa a descrição declarativa já suportada; sprite adicional não oferece vantagem funcional. Não há crédito novo de asset.
+- GitHub Connector usado para leitura, branch e commits remotos. Context7/Firecrawl e ferramentas de prototipagem não foram usados; nenhuma API/dependência nova ou analytics necessária.
+
+### Testes e limitações
+- Novo teste de conteúdo: verifica as duas saídas do Arsenal, tipo secreto, convergência à Intendência, continuidade até o chefe, IDs únicos e integridade de todas as arestas.
+- Teste escrito/gravadado no repositório via Connector; Vitest, TypeScript, lint, build, Playwright e playtest **não executados neste runtime**. CI/checks ainda precisam ser consultados após PR.
+- Diff, commits e PR serão confirmados via GitHub Connector. Tempo ativo de 40 minutos não é mensurável com evidência confiável; não alegado.
+- Risco restante: testar a apresentação das duas opções no fluxo real da expedição e confirmar que o texto/pista da saída é exposto corretamente pela tela.
