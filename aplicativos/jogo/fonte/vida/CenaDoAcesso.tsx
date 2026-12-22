@@ -2,7 +2,7 @@
  * Cidade Livre atrás do acesso. O palco mantém a proporção da ilustração em qualquer janela,
  * então cada chama fica sobre o fogo desenhado naquele ponto. Posições em porcentagem da arte.
  */
-import AtmosferaDaCena from '@/vida/AtmosferaDaCena'
+import AtmosferaDaCena from './AtmosferaDaCena'
 import estilos from './CenaDoAcesso.module.css'
 
 const FOGOS = [
