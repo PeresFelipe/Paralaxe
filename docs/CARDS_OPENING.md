@@ -38,8 +38,17 @@ O atlas é um SVG original com 21 símbolos de cena, um para cada carta. O miner
 
 ## Validação e evidências
 
-A execução automática #546, no commit b2338bab4da46e210f6eead6f54dda261b009a7a, passou em verificação de idioma, análise de arquitetura/CSS/dependências, tipagem e testes (130 testes do aplicativo). Ela interrompeu antes da compilação porque o catálogo geral de créditos ainda não tinha três entradas dos SVGs. As entradas individuais foram acrescentadas em catalogoDeCreditos.json; uma execução automática posterior ainda precisa confirmar créditos e build.
+O workflow automático de PR **#555**, no commit `2fa211f9740d2f2f51de4534b18eae7c63b6133e`, terminou com sucesso em todas as etapas:
 
-O script ferramentas/capturarJornadasVisuais.mjs foi ampliado para capturar as sete etapas do fluxo de Cartas em sete viewports e verificar a preferência de movimento reduzido. Ele usa um save descartável e uma semente fixa apenas no contexto de captura para tornar a ilustração animada reproduzível; o jogo continua usando a semente criptográfica normal. O script e os documentos estão versionados, mas as capturas reais não foram produzidas aqui porque não há checkout local executável, Vite ou navegador Playwright disponível nesta sessão.
+- Verificação de idioma, cadência de animações e análise arquitetural/CSS/dependências aprovadas.
+- 245 arquivos TS/TSX, 5 pacotes e 37 folhas CSS analisados; 37 importações CSS Modules e 441 acessos conferidos.
+- Tipagem TypeScript aprovada.
+- Testes automatizados: 28 arquivos e 130 testes aprovados.
+- Créditos/licenças: 152 recursos visuais, 29 contribuições e 29 avisos locais verificados.
+- Compilação de produção com TypeScript e Vite concluída.
 
-A compatibilidade com Android WebView e APK também permanece pendente: o projeto Android nativo é gerado pelos workflows Capacitor 8 e não está versionado nesta branch. Esses passos não são declarados como concluídos.
+O workflow executa os componentes que formam o script raiz `pnpm verificar` (`pnpm analisar`, `pnpm verificar:tipos`, `pnpm testar` e `pnpm verificar:creditos`) como etapas separadas; o comando agregado não foi invocado literalmente.
+
+O script `ferramentas/capturarJornadasVisuais.mjs` foi ampliado para capturar sete etapas de Cartas em sete viewports e verificar movimento reduzido. Usa um save descartável e uma semente fixa somente no contexto de captura para tornar a ilustração animada reproduzível; o jogo mantém a semente criptográfica normal. O script está versionado, mas as capturas reais ainda não foram produzidas nesta sessão: o checkout local não pôde ser obtido e não foi executado um navegador Playwright contra o Vite. Não há imagens reais da aplicação anexadas.
+
+A compatibilidade com Android WebView e APK também permanece pendente: o projeto nativo é gerado pelos workflows Capacitor 8 e não está versionado nesta branch. O PR tem como base `features/automacaoIA`, que não é alvo dos workflows de APK; nenhum workflow foi disparado manualmente. Esses passos não são declarados como concluídos.
