@@ -95,3 +95,9 @@ A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduce
 - Barras semânticas usam o componente compartilhado `ProgressBar` de `components/ui`; não usar o elemento HTML `progress` diretamente em features.
 - Alvos touch, altura do trilho, raio pill e estilos de alto contraste usam tokens de dimensão e superfície do sistema.
 - Em ajustes de HUD/dock, valores de contorno, tipografia, espaçamento e camadas devem referenciar tokens; valores brutos em regras visuais comuns falham na análise arquitetural.
+
+
+## Recuperação de cena com motor externo
+- Montagem assíncrona Phaser deve apresentar loading via status e falha via alert, informar continuidade das ações alternativas e oferecer retry se o ciclo de montagem for seguro.
+- Retry recria apenas a camada visual, cancela/destrói instância anterior e mantém geometria, estado de expedição e callbacks intactos.
+- Botão com foco visível, altura mínima 44px e largura fluida para telas estreitas; usar tokens do tema.
