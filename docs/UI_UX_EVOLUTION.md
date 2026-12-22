@@ -514,3 +514,32 @@
 ### Continuidade
 - Rodar `pnpm verificar` e `pnpm compilar`, testar armazenamento bloqueado/privado e verificar a persistência ao navegar para fora e voltar às configurações.
 - Inspecionar animações do panorama, feedback de atividade, progress bars e Phaser em reduced motion; ampliar seleção de elementos animados se a captura real revelar algum movimento contínuo não contemplado.
+
+
+## Execução UI/UX — 22/12/2026: teclado e restauração de foco da Jornada (reaplicação com CI PT-BR)
+
+### Base e auditoria remota
+- Branch central encontrada: `features/automacaoIA`; a busca de branches pelo GitHub Connector retornou essa ref. O workflow do PR #53 fez checkout do merge `3c73dd5d521ad73712d6ae0fa5babaf8dd34c3a9`, juntando head `995a4c5ed70f81a1a78bb53f9e603414552edb80` à base `502190cf161daca19d4c7fbe2dd06cecda6579ce`.
+- Arquivos lidos na central: `package.json`, `.github/workflows/validar.yml`, `ferramentas/capturarJornadasVisuais.mjs`, este histórico e `docs/ASSET_CREDITS.md`.
+- A jornada captura login, criação fictícia, navegação, painel Jornada e Inventário em cinco viewports. A validação já fecha o diálogo pelo botão, mas faltava verificar Escape e foco restaurado em runtime.
+
+### Falha CI comprovada e decisão
+- Workflow 488, run `51030921957`, job `157554453916`, falhou no passo 5 “Verificar idioma das alterações e mensagens de commit” antes de testes, análise, tipos e build.
+- Log literal: `Mensagem de commit fora do padrão em português: "testes visuais: validar Escape e retorno de foco na Jornada".`
+- Correção: reaplicar a validação na branch nova com assunto de commit no padrão aceito pelo verificador (`teste:`), sem mexer no verificador nem relaxar política PT-BR.
+
+### Pesquisa (22/12/2026)
+- [Intopia — Accessibility Testing with Playwright](https://intopia.github.io/exercise/accessibility-testing-with-playwright.html): verificar foco entrando no diálogo e voltando ao acionador; consultado, sem código copiado.
+- [Playwright — Accessibility Testing](https://playwright.dev/docs/next/accessibility-testing): combinar testes automáticos e avaliação manual; consultado, sem dependência adicionada.
+- [Chrome Developers — Focus traps](https://developer.chrome.com/docs/lighthouse/accessibility/focus-traps/), [MDN Keyboard accessibility](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Keyboard) e [W3C WCAG 2.1 No Keyboard Trap](https://www.w3.org/WAI/WCAG21/Understanding/no-keyboard-trap): Escape/teclado e saída de contexto sem foco preso.
+- [Kenney Castle Kit](https://kenney-assets.itch.io/castle-kit): Kenney, CC0 1.0, comercial, atribuição opcional; [Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit), Kenney, CC0 1.0, comercial. Consultados e descartados porque diálogo e foco são interação sem necessidade de arte; não baixados nem integrados.
+- GitHub Connector foi usado para leitura de branch, arquivos, PRs e logs CI. Figma/MagicPath/Context7/Firecrawl/Canva/analytics não foram usados; não havia necessidade demonstrada de prototipação ou nova dependência nesta correção de QA.
+
+### Implementação e validação
+- `ferramentas/capturarJornadasVisuais.mjs`: após fechar Jornada pelo botão, reabre, envia Escape, aguarda ocultação, verifica acionador visível e exige `document.activeElement` igual ao acionador. Falha com mensagem de diagnóstico caso o foco não retorne.
+- Branch de trabalho: `features/validacao-foco-jornada-ptbr`, criada da ref central atual pelo GitHub Connector. Commit do roteiro confirmado: `eb05c6f218afec50d6b1b3283dd56e99087865de`.
+- Teste local/Playwright, build, TypeScript, lint e inspeção visual não executados nesta sessão remota. O resultado da CI ainda não foi disparado/confirmado para esta branch.
+- Tempo ativo de 40 minutos não é mensurável por este runtime; não alegado. Nenhuma alteração de gameplay, domínio, balanceamento ou save.
+
+### Continuidade
+- Confirmar CI da branch/PR, depois revisar os outros diálogos customizados para Escape e foco de retorno com evidência, sem duplicar a verificação da Jornada.
