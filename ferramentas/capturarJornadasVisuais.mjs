@@ -280,6 +280,16 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await dialogoJornada.waitFor({ state: 'hidden', timeout: 10000 })
     if (!(await atalhoJornada.isVisible())) throw new Error('Diálogo Jornada fechou, mas o acionador original não retornou visível.')
 
+    // Verifica o caminho de teclado: Escape fecha o diálogo e devolve o foco ao acionador.
+    await atalhoJornada.click()
+    await dialogoJornada.waitFor({ state: 'visible', timeout: 10000 })
+    await page.keyboard.press('Escape')
+    await dialogoJornada.waitFor({ state: 'hidden', timeout: 10000 })
+    const focoRestaurado = await atalhoJornada.evaluate(elemento => document.activeElement === elemento)
+    if (!focoRestaurado) {
+      throw new Error('Ao fechar Jornada com Escape, o foco não retornou ao acionador original.')
+    }
+
     await navegarPara(page, 'Personagem', 'personagem')
     const abaInventario = page.locator('.subnavegacao').getByRole('button', { name: 'Inventário', exact: true })
     await abaInventario.waitFor({ state: 'visible', timeout: 10000 })
