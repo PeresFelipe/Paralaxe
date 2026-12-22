@@ -4,7 +4,7 @@ import { IconeDoJogo } from '@/components/jogo'
 import CreditosDosRecursos from '@/components/jogo/CreditosDosRecursos'
 import { LIMITE_DO_IDENTIFICADOR, normalizarIdentificador, type PreferenciasDeAcesso } from '@/services/acessoLocal'
 import BrasaoDoParalaxe from '@/vida/BrasaoDoParalaxe'
-import CenaDoAcesso from './CenaDoAcesso'
+import CenaDoAcesso from '@/vida/CenaDoAcesso'
 import estilos from './TelaDeAcesso.module.css'
 
 type PaginaDeAcesso = 'entrar' | 'cadastro' | 'recuperar'
