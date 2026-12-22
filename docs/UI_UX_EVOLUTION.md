@@ -514,3 +514,35 @@
 ### Continuidade
 - Rodar `pnpm verificar` e `pnpm compilar`, testar armazenamento bloqueado/privado e verificar a persistência ao navegar para fora e voltar às configurações.
 - Inspecionar animações do panorama, feedback de atividade, progress bars e Phaser em reduced motion; ampliar seleção de elementos animados se a captura real revelar algum movimento contínuo não contemplado.
+
+
+## Execução UI/UX — diagnóstico de acessibilidade das jornadas (21/12/2026)
+
+### Base real consultada antes do trabalho
+- Branch central encontrada pelo conector GitHub: `features/automacaoIA`.
+- Último commit retornado na busca do repositório: `018e1733332126cbe702d2d580ca733479902247` — `teste: corrigir seletor de rotas do playthrough da masmorra` (20/12/2026). A busca de commits é por repositório, não prova por si só que esse SHA é o HEAD da branch.
+- Arquivos lidos na ref central: `README.md`, `docs/UI_UX_EVOLUTION.md`, `docs/ASSET_CREDITS.md`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `package.json`, `aplicativos/jogo/package.json`, `.github/workflows/validar.yml`, `ferramentas/capturarJornadasVisuais.mjs` e `features/navegacao/modosDeLargura.ts`.
+- O pipeline existente já captura 35 estados (7 jornadas × 5 viewports), usa contexto de navegador isolado, reduz movimento, registra erros de console/runtime e detecta overflow horizontal; não tinha diagnóstico explícito de nomes acessíveis ou dimensões de hit target por controle.
+- Branch de trabalho criada via conector: `features/jornadas-ux-a11y-diagnostics`, a partir da ref central.
+
+### Pesquisa e decisões
+- [W3C WCAG 2.2 — Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html): critério AA 2.5.8 usa alvo de 24 × 24 CSS px ou exceções; referência normativa, não implica que todos os controles precisem medir 44 px.
+- [W3C WCAG 2.2 — Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): 44 × 44 CSS px como critério AAA; usado como métrica de conforto touch do projeto, não como falha normativa automática.
+- [W3C WAI — CSS C39: prefers-reduced-motion](https://www.w3.org/WAI/WCAG22/Techniques/css/C39): confirma uso da preferência do sistema para reduzir movimento não essencial.
+- [MDN — Media queries for accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using_for_accessibility) (consultado em 21/12/2026): exemplos de redução de animação e implicações para acessibilidade/desempenho.
+- [Kenney Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit) e [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): páginas originais declaram CC0 1.0 e uso comercial; kits 3D/modelos, não úteis ao diagnóstico DOM/React, portanto não baixados nem integrados.
+- Não foi copiado código de terceiros nem adicionada dependência. GitHub Connector foi usado para leitura e gravação. Web search público foi usado; Context7/Figma/MagicPath/Firecrawl/Canva/Magnific/fal/PostHog/Mixpanel/Notion não foram usados, pois não foi confirmada conexão útil nesta execução.
+
+### Implementação
+- `ferramentas/capturarJornadasVisuais.mjs`: cada screenshot agora inclui uma auditoria DOM de controles visíveis (botões, links, campos, controles ARIA e elementos tabindex), medindo dimensões, presença de nome/rotulagem básica, contagem de alvos menores que 44 CSS px e estado `prefers-reduced-motion`.
+- O manifesto de cada jornada inclui os dados detalhados; diagnóstico resumido registra totais por viewport/estado.
+- Os resultados são métricas de triagem, não conformidade automática WCAG: a detecção de nome é heurística, 44 px é referência de conforto/AAA, e não se verifica contraste nem árvore acessível completa. O foco visível é apenas registrado se já estiver no estado :focus-visible durante a captura, não é teste completo de teclado.
+- Nenhuma alteração no jogo, gameplay, save, domínio, economia, navegação real ou assets.
+
+### Validação e limitações
+- Confirmado pelo GitHub Connector: branch criada e commit remoto do script `ea19f3d5f0c327cc280e1910494c57b8d866359c`.
+- Não executados nesta sessão: Node syntax check, Playwright, Vite preview, build, TypeScript, oxlint, Vitest, capturas, APK ou inspeção visual de navegador. O runtime atual permite editar/consultar GitHub, não executar o projeto local; portanto a alteração requer CI/execução real antes de ser considerada validada.
+- A duração de 40 minutos ativos não é mensurável neste runtime; não afirmo cumprimento.
+
+### Continuidade
+- Próxima etapa de alto impacto: executar o relatório em cinco viewports e integrar axe-core ou uma verificação equivalente licenciada MIT, com fluxo real de teclado/foco e triagem dos controles abaixo de 44 px; corrigir no UI somente achados reproduzidos e confirmar via Playwright/CI.
