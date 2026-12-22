@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from "react";
 import { usePreferenciaDeMovimentoReduzido } from './preferenciaMovimentoReduzido';
-import { IconeDoJogo } from "@/components/jogo";
+import { CreditosDosRecursos, IconeDoJogo } from "@/components/jogo";
 import { Button, Card } from "@/components/ui";
 import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/features/navegacao/modosDeLargura";
 import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";
@@ -52,7 +52,7 @@ function LinhaDeAjuste({ id, icone, titulo, descricao, children }: {
   );
 }
 
-/** Agrupa as preferências em Aparência, Partida, Acesso e Testes, mostrando sempre a escolha atual. */
+/** Agrupa as preferências em Aparência, Acessibilidade, Partida, Acesso, Testes e Sobre, mostrando sempre a escolha atual. */
 export default function TelaDeConfiguracoes({
   tema,
   aoEscolherTema,
@@ -162,6 +162,14 @@ export default function TelaDeConfiguracoes({
             <Button variant="secondary" disabled={acoesIndisponiveis} aria-describedby="configuracoes-debug-descricao" onClick={aoAbrirDebug}>
               {debugPendente ? "Preparando debug…" : partidaDeTeste ? "Repor tudo no máximo" : "Debug: tudo no máximo"}
             </Button>
+          </LinhaDeAjuste>
+        </Card>
+
+        {/* Único acesso aos créditos dentro do jogo; fora dele, ficam na tela de acesso. */}
+        <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-sobre">
+          <h2 id="configuracoes-sobre">Sobre</h2>
+          <LinhaDeAjuste id="configuracoes-creditos" icone="livro-abrir" titulo="Quem fez a arte e o código" descricao="Autores e licenças das imagens, fontes e projetos usados no jogo.">
+            <CreditosDosRecursos />
           </LinhaDeAjuste>
         </Card>
       </div>

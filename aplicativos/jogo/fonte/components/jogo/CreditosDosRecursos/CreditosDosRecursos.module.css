@@ -27,12 +27,6 @@
   outline-offset: var(--ui-space-1);
 }
 
-:global(.jogo-companheiro) .trigger {
-  padding: 0 var(--ui-space-1-5);
-  margin: 0;
-  font-size: var(--ui-font-size-compact);
-}
-
 .dialog {
   box-sizing: border-box;
   width: min(var(--ui-size-dialog-lg), calc(100vw - var(--ui-space-8)));
@@ -162,7 +156,7 @@ body:has(.dialog[open]) {
 .references {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--ui-space-1) var(--ui-space-3);
   margin-top: var(--ui-space-3);
   font-size: var(--ui-font-size-xs);
@@ -181,15 +175,17 @@ body:has(.dialog[open]) {
 }
 
 .references a,
+.references .license,
 .footer a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
   min-height: var(--ui-size-control-sm);
   padding-block: var(--ui-space-1);
 }
 
-.license {
-  padding: var(--ui-space-1) var(--ui-space-2);
-  min-height: var(--ui-size-control-sm);
+.references .license {
+  padding-inline: var(--ui-space-2);
   border: var(--ui-size-border) solid var(--ui-color-border-strong);
   border-radius: var(--ui-radius-sm);
   color: var(--ui-color-text);

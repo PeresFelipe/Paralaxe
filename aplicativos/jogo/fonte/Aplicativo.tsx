@@ -16,7 +16,6 @@ import {
   type PartidaLocal,
 } from "@paralaxe/dominio";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
-import CreditosDosRecursos from "./components/jogo/CreditosDosRecursos";
 import { IconeDoJogo } from "./components/jogo";
 import EstruturaDoJogo from "./EstruturaDoJogo";
 import EstadoDoJogoWeb from "./features/aplicativo-web/EstadoDoJogoWeb";
@@ -423,7 +422,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
         ) : null}
       </section>
       {aoSairDoAcesso ? <Button variant="ghost" disabled={ehSalvando || ehPreparandoDebug} onClick={() => void encerrarAcessoLocal(aoSairDoAcesso)}>Sair do acesso local</Button> : null}
-        <CreditosDosRecursos />
     </main>
   );
 }
