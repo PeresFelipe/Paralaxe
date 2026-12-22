@@ -37,22 +37,16 @@ type PropriedadesDeTelaDeAtividades = {
   aoResponderMinigame: (profissao: IdDaProfissao, resposta: number) => Promise<void>
   aoPararTrabalho: () => Promise<void>
   aoPrestigiarProfissao: (id: IdDaProfissao) => Promise<void>
-  aoAbrirPacoteDeCartas: () => Promise<void>
-  aoConverterFragmentosEmPacote: () => Promise<void>
-  aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>
   aoTrilhaReceita: (idDaReceita: string) => Promise<void>
 }
 
 /** Filtra o catálogo pela profissão selecionada e combina requisitos com o inventário para explicar as ações disponíveis. */
-export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoAbrirPacoteDeCartas, aoConverterFragmentosEmPacote, aoEquiparCarta, aoTrilhaReceita }: PropriedadesDeTelaDeAtividades) {
+export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita }: PropriedadesDeTelaDeAtividades) {
   const { executar: agir, pendente, mensagem: acaoErro, limparMensagem } = useAcaoAssincrona()
   const [busca, definirBusca] = useState('')
   const [mostrarBloqueados, definirMostrarBloqueados] = useState(false)
   const [confirmacao, definirConfirmacao] = useState<{ nome: string; acao: () => Promise<void> } | null>(null)
   const progresso = partida.profissoes[profissaoSelecionada]
-  const cartasDaProfissao = CARTAS_DA_PROFISSAO.filter(carta => carta.idDaProfissao === profissaoSelecionada)
-  const cartasObtidas = cartasDaProfissao.filter(carta => partida.cartas.idsDasCartasObtidas.includes(carta.id))
-  const cartaEquipada = partida.cartas.cartasEquipadasPorProfissao[profissaoSelecionada] ?? null
   const proximoNivelXp = obterXpDeProfissaoParaProximoNivel(progresso.nivel)
   const atividades: readonly DefinicaoDeAtividadeOciosa[] = ATIVIDADES_OCIOSAS_INICIAIS.filter((atividade) => atividade.idDaProfissao === profissaoSelecionada)
   // Reforço precisa de uma instância escolhida; sua entrada permanece em Personagem → Equipamento.
@@ -167,31 +161,6 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
               {progresso.nivel >= NIVEL_MAXIMO_DE_PROFISSAO && progresso.prestigio < 3 ? <Button variant="primary" disabled={pendente || Boolean(partida.ocioso.atividadeAtiva || partida.ocioso.atividadeSecundaria || partida.ocioso.atividadeTerciaria || partida.fabricacao.receitaAtiva || partida.fabricacao.receitaSecundaria || partida.fabricacao.receitaTerciaria)} onClick={() => void agir(() => aoPrestigiarProfissao(profissaoSelecionada))}>Realizar Prestígio {progresso.prestigio + 1} · reiniciar ofício</Button> : null}
             </div>
           </div>
-          <Card appearance="soft" aria-label="Coleção de cartas da profissão">
-            <p className="secao-chamada">Especialização · Cartas</p>
-            <h2>Cartas de {rotulosDasProfissoes[profissaoSelecionada]}</h2>
-            <p className="atenuado">Cartas equipadas modificam o tempo dos ciclos ou a experiência desta profissão. Cada profissão possui um espaço.</p>
-            <div className="botao-linhaDeDados">
-              <strong>{partida.cartas.pacotesDisponiveis} pacote(s) · {partida.cartas.fragmentos} fragmento(s) · {partida.cartas.idsDasCartasObtidas.length}/14 cartas</strong>
-              <Button variant="primary" size="sm" disabled={pendente || partida.cartas.pacotesDisponiveis < 1} onClick={() => void agir(aoAbrirPacoteDeCartas)}>Abrir pacote</Button>
-              <Button variant="secondary" size="sm" disabled={pendente || partida.cartas.fragmentos < 3} onClick={() => void agir(aoConverterFragmentosEmPacote)}>Montar pacote · 3 fragmentos</Button>
-            </div>
-            {cartasObtidas.length ? <div className={estilos.cardsGrid}>
-              {cartasObtidas.map(carta => {
-                const equipada = cartaEquipada === carta.id
-                return <article className={estilos.professionCard} key={carta.id} data-rarity={carta.raridade}>
-                  <span className={estilos.cardRarity}>{carta.raridade === 'incomum' ? 'Incomum' : 'Comum'}</span>
-                  <h3>{carta.nome}</h3>
-                  <p>{carta.descricao}</p>
-                  <Button variant={equipada ? 'secondary' : 'primary'} size="sm" disabled={pendente}
-                    onClick={() => void agir(() => aoEquiparCarta(profissaoSelecionada, equipada ? null : carta.id))}>
-                    {equipada ? 'Remover carta' : cartaEquipada ? 'Substituir carta equipada' : 'Equipar carta'}
-                  </Button>
-                </article>
-              })}
-            </div> : <p className="atenuado">Nenhuma carta descoberta para esta profissão. Abra um pacote para começar sua coleção.</p>}
-            <p className="atenuado">Pacotes também são concedidos ao alcançar os níveis 10, 20, …, 90 em cada profissão.</p>
-          </Card>
           {minigame ? <Card appearance="soft" aria-label="Minigame opcional do Ofício">
             <p className="secao-chamada">Oportunidade opcional · {minigame.nome}</p>
             <h2>Desafio de {rotulosDasProfissoes[profissaoSelecionada]}</h2>

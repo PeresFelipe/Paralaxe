@@ -66,3 +66,8 @@ A saída padrão é `artefatos/validacao-visual/jornadas`. É possível sobrescr
 ## Limites
 
 As capturas verificam a renderização das jornadas e registram possíveis indícios de rolagem horizontal. Elas não atestam sozinhas acessibilidade, comportamento de todos os controles, desempenho, nem compatibilidade com todas as versões de Android. Para validar o APK, ainda é necessária uma rodada complementar em emulador e/ou aparelho físico.
+
+
+## Tela Cartas — evidência pendente nesta branch
+
+A nova seção Cartas ainda não foi adicionada à matriz automatizada de capturas. A matriz existente cobre sete jornadas de navegação e não possui estado de abertura com três revelações encadeadas. Depois de executar o jogo, adicionar capturas reais da aba Pacotes, do verso do pacote, das três cartas reveladas e da Coleção em celular e desktop. Não reutilizar mockups ou estudos gerados como evidência de execução.
