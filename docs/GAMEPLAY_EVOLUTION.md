@@ -419,3 +419,16 @@ Uma rota opcional com risco legível dá ao jogador controle sobre a exposição
 ### Riscos
 - O parâmetro 8% deve ser avaliado com recursos reais de personagem e curvas de dificuldade; o teste cobre a regra isolada, não simulação de runs completas.
 - Conferir apresentação de pista/descrição na tela de aventura e validar saves com expedição ativa no runner.
+
+
+## Evolução de gameplay — 22/12/2026 (desvio da Câmara do Comandante)
+
+- **Base consultada:** branch central `features/automacaoIA`; arquivos remotos lidos pelo GitHub Connector: `pacotes/dominio/fonte/masmorra.ts` (blob `e035bb0192cabdaff16926e420b803902a17c9dc`), `pacotes/dominio/fonte/masmorra.test.ts` (blob `485fb159cfaa7f9e916c1ffdfbd146c30b06dce0`), `pacotes/conteudo/fonte/masmorra.ts` (blob `6f644978795ff61f1bb817b49df8fdd77bd012d9`), `documentacao/GDD.md` e `package.json`.
+- **Decisão:** adicionar à rota do Arquivo Partido uma câmara opcional que exige o Lacre do Comandante (recompensa de primeira conclusão da dificuldade Impossível). A rota principal continua livre; a sala secreta concede a sucata já prevista pelo resolvedor de sala secreta. A regra de requisito já existe no domínio, portanto não altera formato do save nem inventa uma nova moeda.
+- **Impacto jogável:** cria motivo para revisitar Dún Liath após obter o Lacre e uma escolha de desvio entre caminho direto e saque extra sob risco. A bolsa continua provisória até extração; derrota mantém a regra existente de perda.
+- **Teste adicionado:** sem lacre, o caminho opcional é recusado; com o item, o jogador acessa a câmara e recebe sucata na bolsa. Teste escrito via edição remota; não executado localmente.
+- **Pesquisa de design (22/12/2026):** Machinations, “How to design idle games” (atualizado 03/07/2024), recomenda loop ativo, retorno/offline equilibrado e escolhas de recompensa significativas: https://machinations.io/articles/idle-games-and-how-to-design-them. PWR Build, “How to make an idle game”, publicado 14/12/2026, defende upgrades e novas camadas de decisão em vez de crescimento numérico isolado: https://pwr.build/guides/how-to-make-an-idle-game. Playbook incremental, revisão 29/08/2026, alerta contra escolhas falsas e sugere decisões que desbloqueiam camada nova: https://github.com/cloverwoodstudio/codex-game-dev-library/blob/main/guides/genres/idle-incremental.md.
+- **Assets:** Kenney Retro Medieval Kit consultado; página declara CC0 1.0 e uso comercial: https://kenney-assets.itch.io/retro-medieval-kit. Não baixado/integrado: pacote 3D não agrega à rota de domínio e direção 2D/interface do jogo. Nenhum crédito de asset novo.
+- **Ferramentas:** GitHub Connector usado para ler branch/arquivos e preparar alterações remotas. Web usada para pesquisa atual. Context7/Firecrawl/design/analytics dispensados: alteração utiliza contratos de domínio existentes e não depende de API nem telemetria.
+- **Validação:** teste adicionado, mas Vitest, TypeScript, análise, build e regressão visual não executados neste runtime. Requer checkout local/dependências para validar antes do merge.
+- **Tempo ativo de 40 minutos:** não verificável; não alegado. Sem merge.
