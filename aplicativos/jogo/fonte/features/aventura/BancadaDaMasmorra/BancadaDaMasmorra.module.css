@@ -107,7 +107,7 @@
   font-size: var(--ui-font-size-xs);
 }
 
-.linhaSaque span {
+.linhaSaque > span + span {
   flex: 1;
   min-inline-size: 0;
   overflow-wrap: anywhere;

@@ -241,7 +241,7 @@ async function resolveRoom(page, run, viewport) {
       await option.click()
       const confirm = run.protector === 'Poupar' ? 'Poupar o Protetor' : 'Atacar o Protetor'
       await page.getByRole('button', { name: confirm, exact: true }).click()
-      await page.getByRole('button', { name: 'Resolver sala', exact: true }).waitFor({ state: 'visible' })
+      await page.getByRole('button', { name: 'Seguir em frente', exact: true }).waitFor({ state: 'visible' })
       await capture(page, viewport, run.phase, 'protetor-' + run.protector.toLowerCase())
     }
   }
@@ -266,7 +266,7 @@ async function resolveRoom(page, run, viewport) {
   // Botões do kit mantêm o texto visível, mas algumas variantes expõem um nome
   // acessível composto por textos auxiliares; selecione a ação pelo conteúdo visível.
   const actions = page.locator('button:visible:not(:disabled)').filter({
-    hasText: /Entrar em combate|Resolver sala|Usar recuperação/i,
+    hasText: /Entrar em combate|Vasculhar|Usar recuperação|Abrir o baú|Atravessar agora|Seguir em frente/i,
   })
   if (await actions.count()) {
     const actionName = (await label(actions.first())).split(/\n/)[0]?.trim() ?? ''
@@ -274,7 +274,19 @@ async function resolveRoom(page, run, viewport) {
     await aguardarMasmorraLivre(page)
     if (actionName === 'Entrar em combate') {
       // Combates são reproduzidos em tempo real; registre o estado ativo e espere a simulação.
+      await page.getByRole('group', { name: 'Estado da luta' }).waitFor({ state: 'visible' })
+      const guarda = page.getByRole('button', { name: 'Erguer guarda', exact: true })
+      if (run.combats.length === 0) {
+        // A primeira luta é assistida até o fim, com uma guarda; as demais exercitam o atalho.
+        await page.locator('button:not([aria-disabled="true"])').filter({ hasText: 'Erguer guarda' }).click()
+        await page.getByRole('button', { name: /^Guarda em \d+s$/ }).waitFor({ state: 'visible' })
+        assert(await guarda.count() === 0, 'A guarda não entrou em recarga depois de usada.')
+      }
       await capture(page, viewport, run.phase, 'combate-em-andamento-' + slug(title))
+      if (run.combats.length > 0) {
+        const pular = page.getByRole('button', { name: 'Pular luta', exact: true })
+        if (await pular.isVisible() && await pular.isEnabled()) await pular.click({ timeout: 1500 }).catch(() => {})
+      }
       await page.getByRole('heading', { name: /^(Vitória|Derrota|Combate encerrado)$/ }).waitFor({ state: 'visible', timeout: 80000 })
       const outcome = await label(page.locator('[class*="resultadoEncontro"] h3').last())
       run.combats.push({ room: title, outcome })
@@ -379,7 +391,7 @@ async function playExpedition(page, run, viewport) {
     })
     const rotasHabilitadas = regioesDeRota.locator('button[aria-pressed]:visible:not(:disabled)')
     const acoesDeSala = page.locator('button:visible:not(:disabled)').filter({
-      hasText: /(?:Entrar em combate|Resolver sala|Usar recuperação|Seguir adiante|Confirmar escolha|Abrir o portão)/i,
+      hasText: /(?:Entrar em combate|Vasculhar|Usar recuperação|Abrir o baú|Atravessar agora|Seguir em frente|Seguir adiante|Confirmar escolha|Abrir o portão)/i,
     })
     if (before === after
       && !await rotasHabilitadas.count()

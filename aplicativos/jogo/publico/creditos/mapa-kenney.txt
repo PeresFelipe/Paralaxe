@@ -19,3 +19,7 @@ peixe e cais são desenhos do Paralaxe. Montagem: ferramentas/montarMapaDaCidade
 Também em /arte/cenas-em-pixel/: Taverna, Mercado, Ferreiro, Relicário e Dún Liath reúnem peças
 de Tiny Town, Tiny Farm e Tiny Dungeon com cenário, luz e animação do Paralaxe.
 Montagem: ferramentas/montarCenasEmPixel.py. O retrato de Brann não usa peças do pacote.
+
+Também em /arte/masmorra/: os corpos dos heróis partem de Tiny Dungeon. Armas, poses, inimigos,
+objetos e salas são desenhos do Paralaxe.
+Montagem: ferramentas/montarSpritesDaMasmorra.py.

@@ -3,13 +3,17 @@
  * O saque permanece separado do inventário seguro até a extração. Uma derrota descarta
  * a expedição, mas pode preservar a decisão narrativa sobre o Protetor.
  */
-import type { CatalogoDeConteudoDeCombate, EntradaDoRegistroDeCombate, ResultadoDeCombate, RecursosDeCombate } from './combate'
+import type { CatalogoDeConteudoDeCombate, EntradaDoRegistroDeCombate, IntervencaoDeCombate, ResultadoDeCombate, RecursosDeCombate } from './combate'
 import { aplicarResultadoDeCombate, simularCombate } from './combate'
 import type { InstanciaDeEquipamento, RaridadeDoEquipamento } from './equipamento'
 import type { PartidaLocal } from './personagem'
 import type { PlanoDeIncursaoAutomatica, ResumoDaIncursaoAutomatica } from './incursaoAutomatica'
 import { verificarCapacidadeParaEquipamentoNoInventario, verificarCapacidadeParaPilhaNoInventario } from './armazenamento'
 import { adaptarInimigoParaDificuldade } from './perfisDeDunLiath'
+import {
+  aplicarAchadoAosRecursos, FRACAO_DO_DANO_NA_TRAVESSIA, salaPermiteBusca, sortearAchadoDaBusca,
+  type AchadoDaBusca, type DesempenhoNaTravessia, type PontoDeBusca,
+} from './interacoesDaMasmorra'
 
 export type TipoDeSalaDaMasmorra =
   | "entrada"
@@ -106,6 +110,14 @@ export interface CatalogoDeConteudoDaMasmorra extends CatalogoDeConteudoDeCombat
 export interface ResolucaoDaSalaDaMasmorra {
   partida: PartidaLocal
   resultadoDeCombate?: ResultadoDeCombate
+  achado?: AchadoDaBusca
+}
+
+/** O que o jogador fez na sala. Sem ação alguma, valem o combate automático e as consequências integrais. */
+export interface AcoesDoJogadorNaSala {
+  intervencoes?: readonly IntervencaoDeCombate[]
+  travessia?: DesempenhoNaTravessia
+  pontoVasculhado?: PontoDeBusca
 }
 
 const IDS_DOS_AFIXOS = [
@@ -200,6 +212,7 @@ function simularFairtheoirEncontro(
   catalogo: CatalogoDeConteudoDeCombate,
   semente: number,
   recursosIniciais: RecursosDeCombate,
+  intervencoes: readonly IntervencaoDeCombate[],
 ): ResultadoDeCombate {
   const fase1 = simularCombate(
     partida,
@@ -208,6 +221,8 @@ function simularFairtheoirEncontro(
     semente,
     180,
     recursosIniciais,
+    undefined,
+    intervencoes,
   )
   if (fase1.desfecho !== "vitoria") return fase1
 
@@ -226,6 +241,10 @@ function simularFairtheoirEncontro(
     (semente ^ 0x9e3779b9) >>> 0,
     180,
     fase1.jogador,
+    undefined,
+    // O relógio da segunda fase recomeça em zero; só as decisões posteriores à transição pertencem a ela.
+    intervencoes.filter((intervencao) => intervencao.instanteEmSegundos > fase1.duracaoEmSegundos)
+      .map((intervencao) => ({ ...intervencao, instanteEmSegundos: intervencao.instanteEmSegundos - fase1.duracaoEmSegundos })),
   )
   const faseTransicaoEm = fase1.duracaoEmSegundos
 
@@ -463,6 +482,7 @@ function resolverCombateSala(
   sala: DefinicaoDeSalaDaMasmorra,
   aleatorio: () => number,
   agora: string,
+  intervencoes: readonly IntervencaoDeCombate[],
 ): { partida: PartidaLocal; execucao: ExpedicaoNaMasmorra; resultadoDeCombate: ResultadoDeCombate } {
   if (!sala.idDaDefinicaoDoInimigo) throw new Error('Sala não possui inimigo.')
 
@@ -471,7 +491,7 @@ function resolverCombateSala(
   const ehFairtheoir = sala.id === "sala.fairtheoir"
   const catalogoDoEncontro = catalogoEscaladoParaDificuldade(catalogo, execucao.dificuldade)
   const resultadoDeCombate = ehFairtheoir
-    ? simularFairtheoirEncontro(partida, catalogoDoEncontro, encontroSemente, execucao.recursos)
+    ? simularFairtheoirEncontro(partida, catalogoDoEncontro, encontroSemente, execucao.recursos, intervencoes)
     : simularCombate(
         partida,
         catalogoDoEncontro,
@@ -479,6 +499,8 @@ function resolverCombateSala(
         encontroSemente,
         180,
         execucao.recursos,
+        undefined,
+        intervencoes,
       )
 
   if (resultadoDeCombate.desfecho !== "vitoria") {
@@ -567,6 +589,7 @@ export function resolverSalaDaMasmorra(
   masmorra: DefinicaoDeMasmorra,
   catalogo: CatalogoDeConteudoDaMasmorra,
   agora: string,
+  acoes: AcoesDoJogadorNaSala = {},
 ): ResolucaoDaSalaDaMasmorra {
   const execucao = partida.masmorra.expedicaoAtiva
   if (!execucao) throw new Error("Nenhuma Expedição na Masmorra ativa.")
@@ -584,6 +607,7 @@ export function resolverSalaDaMasmorra(
   let proximoPartida = partida
   let proximoExecucao = execucao
   let resultadoDeCombate: ResultadoDeCombate | null = null
+  let achado: AchadoDaBusca | null = null
 
   if (sala.idDaDefinicaoDoInimigo) {
     const combateResolucao = resolverCombateSala(
@@ -594,6 +618,7 @@ export function resolverSalaDaMasmorra(
       sala,
       aleatorio,
       agora,
+      acoes.intervencoes ?? [],
     )
     resultadoDeCombate = combateResolucao.resultadoDeCombate
 
@@ -610,9 +635,20 @@ export function resolverSalaDaMasmorra(
   if (sala.tipo === "armadilha") {
     const fracao = Math.min(0.20, Math.max(0, sala.fracaoDeDanoDaArmadilha ?? 0.08))
     const dano = Math.min(Math.max(0, proximoExecucao.recursos.vida - 1),
-      Math.max(1, Math.ceil(proximoExecucao.recursos.vidaMaxima * fracao)))
+      Math.ceil(Math.max(1, Math.ceil(proximoExecucao.recursos.vidaMaxima * fracao)) *
+        FRACAO_DO_DANO_NA_TRAVESSIA[acoes.travessia ?? 'falha']))
     proximoExecucao = { ...proximoExecucao,
       recursos: { ...proximoExecucao.recursos, vida: proximoExecucao.recursos.vida - dano } }
+  }
+
+  // Vasculhar é opcional e escolhe um único ponto, porque a sala só é resolvida uma vez.
+  if (acoes.pontoVasculhado !== undefined && salaPermiteBusca(sala)) {
+    achado = sortearAchadoDaBusca(execucao.semente, execucao.idsDasSalasVisitadas.length, acoes.pontoVasculhado, execucao.recursos)
+    proximoExecucao = { ...proximoExecucao,
+      recursos: aplicarAchadoAosRecursos(proximoExecucao.recursos, achado),
+      bolsaDaExpedicao: achado.tipo === 'sucata'
+        ? adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', achado.quantidade)
+        : proximoExecucao.bolsaDaExpedicao }
   }
 
   // O Arquivo Selado oferece um registro histórico, sem gerar Relíquia automaticamente.
@@ -686,7 +722,11 @@ export function resolverSalaDaMasmorra(
     masmorra: { ...proximoPartida.masmorra, expedicaoAtiva: proximoExecucao },
   }
 
-  return resultadoDeCombate ? { partida: resolvidoPartida, resultadoDeCombate } : { partida: resolvidoPartida }
+  return {
+    partida: resolvidoPartida,
+    ...(resultadoDeCombate ? { resultadoDeCombate } : {}),
+    ...(achado ? { achado } : {}),
+  }
 }
 
 /** Registra uma escolha única na sala apropriada; a resolução da sala exige que ela já tenha sido tomada. */
@@ -738,6 +778,10 @@ export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string)
   if (!execucao) throw new Error("Nenhuma Expedição na Masmorra ativa.")
   if (!execucao.extracaoSeguraDisponivel && !execucao.concluido) {
     throw new Error('A retirada segura ainda não está disponível.')
+  }
+  // Atravessar o portão é a decisão final: sem isto, recarregar durante a luta permitiria fugir com a Bolsa.
+  if (!execucao.concluido && execucao.idDaSalaAtual === 'sala.fairtheoir') {
+    throw new Error('O portão se fechou. Só há saída depois de enfrentar Fairtheoir.')
   }
 
   let inventario = partida.personagem.inventario

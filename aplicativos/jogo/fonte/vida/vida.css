@@ -68,3 +68,7 @@ button[data-variant='primary']:not(:disabled)::before { position: absolute; inse
 html[data-preferencia-movimento='reduzido'] :is(.vida-particulas, .vida-nevoa, .vida-valor-variacao, .brasao-luz, .brasao-estrela),
 html[data-preferencia-movimento='reduzido'] button[data-variant='primary']::before { display: none; }
 html[data-preferencia-movimento='reduzido'] :is(.vida-panorama, .vida-deriva) { animation: none !important; }
+
+/* Na expedição a mesma mensagem já aparece na tela; o aviso flutuante cobriria a sala e os comandos. Conquistas só somem durante a luta. */
+body:has(#masmorra-execucao-titulo) .jogo-aviso:not(.jogo-aviso--conquista),
+body:has([data-luta-em-exibicao]) .jogo-aviso { display: none; }

@@ -668,17 +668,43 @@
           "url": "https://github.com/JohnVonDrashek/dungeon-crawler-now"
         }
       ],
-      "contribuicao": "Gerador, estados, rotinas de texturas procedurais e renderização de tiles das salas.",
+      "contribuicao": "Gerador e estados das salas usados no mapa explorado de Dún Liath.",
       "licenca": {
         "nome": "MIT",
         "url": "/creditos/dungeon-crawler-now.txt"
       },
       "origem": "https://github.com/JohnVonDrashek/dungeon-crawler-now",
-      "modificacoes": "Texturas copiadas de AssetGenerator. O renderizador de GameSceneInit foi recortado para a sala atual e conectado ao domínio do Paralaxe.",
+      "modificacoes": "Quantidade de salas configurável, dimensões validadas, embaralhamento determinístico e estado derivado da expedição do Paralaxe.",
       "avisos": [
         {
           "rotulo": "Copyright e licença MIT integral",
           "url": "/creditos/dungeon-crawler-now.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "rot-js",
+      "grupo": "tecnologia",
+      "titulo": "ROT.js 2.2.1",
+      "autores": [
+        {
+          "nome": "Ondřej Žára",
+          "url": "https://github.com/ondras/rot.js"
+        }
+      ],
+      "contribuicao": "Busca de caminho A* que leva o personagem até o ponto tocado nas salas de Dún Liath.",
+      "licenca": {
+        "nome": "BSD-3-Clause",
+        "url": "/creditos/rot-js-BSD.txt"
+      },
+      "origem": "https://github.com/ondras/rot.js",
+      "modificacoes": "Classes reunidas em uma função, quatro direções, retorno em lista e TypeScript estrito.",
+      "avisos": [
+        {
+          "rotulo": "Copyright e licença BSD integral",
+          "url": "/creditos/rot-js-BSD.txt"
         }
       ],
       "arquivos": [],
@@ -888,7 +914,8 @@
       ],
       "arquivos": [
         "/arte/mapa-da-cidade/",
-        "/arte/cenas-em-pixel/"
+        "/arte/cenas-em-pixel/",
+        "/arte/masmorra/"
       ],
       "creditosComplementares": []
     }

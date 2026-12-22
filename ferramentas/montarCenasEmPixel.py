@@ -349,23 +349,23 @@ def brann(t):
     return c.iluminar((.8, .72, .74), [(2, 40, 52 + brilho(t), (.42, .28, .12))], 6)
 
 
-def salvar(nome, quadros, escala):
+def salvar(nome, quadros, escala, destino=CENAS):
     """Paleta única entre os quadros: sem cintilação de cor e com arquivo menor."""
     folha = Image.new('RGB', (quadros[0].width * len(quadros), quadros[0].height))
     for i, q in enumerate(quadros): folha.paste(q, (i * q.width, 0))
     folha = folha.quantize(120, dither=Image.Dither.NONE)
-    CENAS.mkdir(parents=True, exist_ok=True); FOLHAS.mkdir(parents=True, exist_ok=True)
+    destino.mkdir(parents=True, exist_ok=True); FOLHAS.mkdir(parents=True, exist_ok=True)
     folha.save(FOLHAS / f'{nome}.png', optimize=True)
     l, a = quadros[0].size
     grandes = [folha.crop((i * l, 0, (i + 1) * l, a)).resize((l * escala, a * escala), Image.Resampling.NEAREST) for i in range(len(quadros))]
-    grandes[0].save(CENAS / f'{nome}.png', optimize=True)
+    grandes[0].save(destino / f'{nome}.png', optimize=True)
     # Cada quadro guarda apenas os pixels que mudaram; o índice 127 fica reservado à transparência.
     pontos = [np.asarray(g) for g in grandes]; paleta = grandes[0].getpalette()
     parciais = [grandes[0]]
     for antes, depois in zip(pontos, pontos[1:]):
         parcial = Image.fromarray(np.where(antes == depois, 127, depois).astype('uint8')); parcial.putpalette(paleta); parciais.append(parcial)
-    parciais[0].save(CENAS / f'{nome}.gif', save_all=True, append_images=parciais[1:], duration=ATRASO, loop=0, optimize=False, disposal=1, transparency=127)
-    print(nome, grandes[0].size, f'{(CENAS / f"{nome}.gif").stat().st_size // 1024} KB')
+    parciais[0].save(destino / f'{nome}.gif', save_all=True, append_images=parciais[1:], duration=ATRASO, loop=0, optimize=False, disposal=1, transparency=127)
+    print(nome, grandes[0].size, f'{(destino / f"{nome}.gif").stat().st_size // 1024} KB')
 
 
 # --- Ícones 32 x 32 -------------------------------------------------------------------------------------------------
@@ -444,8 +444,9 @@ def icone_emblema(estagio):
     return contornar(i)
 
 
-for nome, cena in (('taverna', taverna), ('mercado', mercado), ('ferreiro', ferreiro), ('relicario', relicario), ('dun-liath', dun_liath)):
-    salvar(nome, [cena(t) for t in range(QUADROS)], 6)
-salvar('brann', [brann(t) for t in range(QUADROS)], 18)
-for nome, icone in ({'caneca': icone_caneca(), 'barraca': icone_barraca(), 'sacrario': icone_sacrario(), 'reconstrucao': icone_reconstrucao()} | {f'emblema-{e}': icone_emblema(e) for e in range(5)}).items():
-    icone.save(ICONES / f'{nome}.png', optimize=True)
+if __name__ == '__main__':
+    for nome, cena in (('taverna', taverna), ('mercado', mercado), ('ferreiro', ferreiro), ('relicario', relicario), ('dun-liath', dun_liath)):
+        salvar(nome, [cena(t) for t in range(QUADROS)], 6)
+    salvar('brann', [brann(t) for t in range(QUADROS)], 18)
+    for nome, icone in ({'caneca': icone_caneca(), 'barraca': icone_barraca(), 'sacrario': icone_sacrario(), 'reconstrucao': icone_reconstrucao()} | {f'emblema-{e}': icone_emblema(e) for e in range(5)}).items():
+        icone.save(ICONES / f'{nome}.png', optimize=True)
