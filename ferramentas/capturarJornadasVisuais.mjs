@@ -316,6 +316,16 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await page.getByRole('heading', { name: 'Pacotes disponíveis' }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[7], resultados, diagnosticos)
 
+    // Semente fixa apenas no contexto descartável do Playwright; o domínio executa o sorteio real.
+    await page.evaluate(() => {
+      Object.defineProperty(window.crypto, 'getRandomValues', {
+        configurable: true,
+        value: valores => {
+          valores[0] = 1
+          return valores
+        },
+      })
+    })
     await page.getByRole('button', { name: 'Abrir pacote', exact: true }).click()
     await page.getByRole('heading', { name: 'Uma descoberta de cada vez' }).waitFor({ state: 'visible' })
     await page.getByRole('button', { name: 'Revelar carta 1', exact: true }).waitFor({ state: 'visible' })
@@ -351,7 +361,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await page.getByRole('button', { name: 'Ver coleção', exact: true }).click()
     await page.getByRole('heading', { name: 'Coleção', exact: true }).waitFor({ state: 'visible' })
 
-    const cartasDescobertas = await page.locator('button[aria-label]').evaluateAll(elementos =>
+    const cartasDescobertas = await page.locator('button[aria-label*="Comum"], button[aria-label*="Incomum"]').evaluateAll(elementos =>
       elementos.map(elemento => elemento.getAttribute('aria-label'))
         .filter(rotulo => rotulo && rotulo !== 'Carta ainda não descoberta'),
     )
@@ -364,6 +374,11 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     if (!await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       throw new Error('O navegador não ativou prefers-reduced-motion para a validação.')
+    }
+    const animacaoDaIlustracao = await page.locator('svg:has(use[href$="#ilustracao-ritmo-culinaria"])')
+      .evaluate(elemento => getComputedStyle(elemento).animationName)
+    if (animacaoDaIlustracao !== 'none') {
+      throw new Error('A ilustração SVG não desativou a animação com movimento reduzido.')
     }
     await page.emulateMedia({ reducedMotion: 'no-preference' })
   } finally {
