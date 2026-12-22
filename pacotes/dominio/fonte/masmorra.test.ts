@@ -41,7 +41,8 @@ const masmorra: DefinicaoDeMasmorra = {
   salas: [
     { id: "sala.iniciar", nome: 'Entrada', tipo: "entrada", idsDasProximasSalas: ["sala.esquerdo", "sala.right"] },
     { id: "sala.esquerdo", nome: 'Esquerda', tipo: "evento", idsDasProximasSalas: ["sala.recuperacao"] },
-    { id: "sala.right", nome: 'Direita', tipo: "evento", idsDasProximasSalas: ["sala.recuperacao"] },
+    { id: "sala.right", nome: 'Direita', tipo: "evento", idsDasProximasSalas: ["sala.secreta"] },
+    { id: "sala.secreta", nome: "Câmara Trancada", tipo: "secreta", requisitoDeItemParaEntrar: "item.lacre-teste", idsDasProximasSalas: ["sala.recuperacao"] },
     { id: "sala.recuperacao", nome: 'Recuperação', tipo: "recuperacao", idsDasProximasSalas: [] },
   ],
 }
@@ -88,6 +89,27 @@ describe("expedição na masmorra", () => {
     expect(esquerdo.masmorra.expedicaoAtiva?.ramificacoesEscolhidas["sala.iniciar"]).toBe("sala.esquerdo")
     expect(esquerdo.masmorra.expedicaoAtiva?.idsDasSalasVisitadas).toEqual(["sala.iniciar", "sala.esquerdo"])
     expect(() => escolherCaminhoNaMasmorra(esquerdo, masmorra, "sala.right", '2026-09-09T12:00:03.000Z')).toThrow()
+  })
+
+  it("bloqueia desvio secreto sem lacre e libera o acesso quando o item está no inventário", () => {
+    let partida = iniciarMasmorra(criarAceitoPartida(), masmorra, 31, '2026-09-09T12:00:00.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:01.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.right", '2026-09-09T12:00:02.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
+    expect(() => escolherCaminhoNaMasmorra(partida, masmorra, "sala.secreta", '2026-09-09T12:00:04.000Z'))
+      .toThrow('A passagem permanece selada')
+
+    const comLacre = {
+      ...partida,
+      personagem: {
+        ...partida.personagem,
+        inventario: [...partida.personagem.inventario, { idDaDefinicao: "item.lacre-teste", quantidade: 1 }],
+      },
+    }
+    const acesso = escolherCaminhoNaMasmorra(comLacre, masmorra, "sala.secreta", '2026-09-09T12:00:04.000Z')
+    expect(acesso.masmorra.expedicaoAtiva?.idDaSalaAtual).toBe("sala.secreta")
+    const resolvida = resolverSalaDaMasmorra(acesso, masmorra, catalogo, '2026-09-09T12:00:05.000Z').partida
+    expect(resolvida.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toContainEqual({ idDaDefinicao: "item.dun-liath.sucata", quantidade: 1 })
   })
 
   it("impede resolver a mesma sala duas vezes", () => {
