@@ -514,3 +514,200 @@
 ### Continuidade
 - Rodar `pnpm verificar` e `pnpm compilar`, testar armazenamento bloqueado/privado e verificar a persistência ao navegar para fora e voltar às configurações.
 - Inspecionar animações do panorama, feedback de atividade, progress bars e Phaser em reduced motion; ampliar seleção de elementos animados se a captura real revelar algum movimento contínuo não contemplado.
+
+
+## Execução de 22/12/2026 — Preferência de movimento sincronizada com o sistema
+
+### Base ao vivo e auditoria
+- Branch central consultada: `features/automacaoIA`; HEAD inicial `502190cf161daca19d4c7fbe2dd06cecda6579ce` (commit de acessibilidade: preferência persistente de movimento reduzido).
+- Últimos commits revisados: `f101cd53` responsividade compacta; `5ca3426` ponderação de raridade de pacotes; `5175ed05` integridade de plano persistido de incursão; `502190cf` preferência de movimento reduzido.
+- Estrutura consultada: React 19 + TypeScript, CSS global Mundo Vivo + CSS Modules, Phaser 4.3, IndexedDB, telas lazy de personagem/aventura/cidade/atividades/configurações, monorepo pnpm; scripts `compilar`, `analisar`, `verificar:tipos`, `testar`, `verificar`, `validar:visual:jornadas`.
+- Arquivos lidos: `Aplicativo.tsx`, `EstruturaDoJogo.tsx`, `principal.tsx`, `mundo-vivo.css`, tokens, tela de configurações, CSS e teste, hook de tema, docs de UI/UX, design system, créditos e matriz Playwright. Gameplay, save, navegação e Phaser não foram alterados.
+- Falha UX identificada: CSS respeitava a preferência do sistema, mas o botão de configurações inicializava como “inativo” quando não havia valor salvo. A indicação podia contradizer a preferência ativa do SO e o estado não acompanhava alterações da configuração do sistema enquanto a tela permanecia aberta.
+
+### Pesquisa e decisão
+- [W3C WCAG 2.2 SCR40 — reduced motion via JavaScript](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR40): usar `matchMedia` para detectar e reagir à preferência do usuário; técnica consultada em 22/12/2026.
+- [W3C WCAG 2.2 C39 — reduced motion via CSS](https://www.w3.org/WAI/WCAG22/Techniques/css/C39.html): manter CSS media query como camada independente de proteção.
+- [web.dev — Motion accessibility](https://web.dev/learn/accessibility/motion): oferecer opção explícita e acompanhar sem assumir preferência universal; consultado em 22/12/2026.
+- [Playwright — Accessibility testing](https://playwright.dev/docs/accessibility-testing): testes automatizados são úteis, mas não substituem avaliação manual.
+- Assets pesquisados: Kenney Retro Medieval Kit (CC0, comercial) https://kenney-assets.itch.io/retro-medieval-kit; Kenney Scribble Dungeons (CC0, comercial) https://kenney-assets.itch.io/scribble-dungeons; Dark Fantasy RPG Free Starter de ParkEusung (página declara CC0 1.0 comercial) https://parkeusung.itch.io/dark-fantasy-rpg-free-starter; Medieval Village de PtDesigns (CC0) https://ptdesigns.itch.io/medieval-village-pixel-art-props-tiles. Não baixados/integrados: a melhoria é de sincronização de preferência e não necessita arte.
+- Sem código ou dependência externa copiada. O hook usa React, Storage e MediaQueryList nativos.
+
+### Implementação
+- Novo `aplicativos/jogo/fonte/hooks/usePreferenciaDeMovimentoReduzido.ts`: lê escolha explícita salva (`sim/nao`) com prioridade; sem escolha, usa `matchMedia('(prefers-reduced-motion: reduce)')`; falhas de localStorage não impedem fallback; listeners sincronizam mudanças do SO somente enquanto não houver escolha explícita; atualiza data attribute global; grava escolha manual com fallback em memória.
+- `TelaDeConfiguracoes.tsx`: consome hook compartilhado, removendo leitura/escrita isolada e estado que divergia do sistema.
+- Novo `usePreferenciaDeMovimentoReduzido.test.ts`: cobre preferência de sistema no primeiro uso, precedência de escolha salva, armazenamento bloqueado e valor inválido.
+- Mantém CSS existente, controle `aria-pressed`, animações essenciais e estados de jogo; não toca save nem regra de gameplay.
+
+### Validação e limitações
+- Testes adicionados, mas não executados neste ambiente remoto. Build, TypeScript, lint, Vitest local, browser/Playwright, console, Android e inspeção visual permanecem pendentes.
+- CI recente da branch central teve sucesso no workflow `Validar versão 0.1` para commit `502190cf`; é evidência da base, não da branch desta mudança.
+- Duração ativa de 40 minutos não é mensurável neste runtime; não alego cumprimento.
+- GitHub Connector usado para branch, leitura, commits, comparação e PR. Plugins de design/analytics/arte não utilizados: não confirmada conexão útil e não necessários ao escopo. Nenhum asset externo integrado.
+
+### Continuidade
+- CI/runner deve executar Vitest + TypeScript + build; testar alteração do setting OS enquanto Configurações está aberta, toggle manual que sobrevive a mudança do OS, reload e localStorage bloqueado.
+- Fazer inspeção Playwright em desktop/mobile e confirmar que estado anunciado pelo botão acompanha CSS efetivo e que feedback não essencial fica reduzido.
+
+
+### Correção de integração CI — verificador de idioma
+- CI do PR #45 executou instalação de dependências e falhou antes dos testes/build: `verificarIdioma.mjs` rejeitou arquivos novos no diretório `hooks` por usar nome de pasta em inglês. Log confirmado no workflow run 50970222440 / job 157353532670.
+- Movi hook e teste para `aplicativos/jogo/fonte/configuracoes/TelaDeConfiguracoes/preferenciaMovimentoReduzido.ts` e `preferenciaMovimentoReduzido.test.ts`, diretório e nomes coerentes com a regra PT-BR do repo; atualizei import e removi arquivos da pasta anterior.
+- Correção enviada ao head do PR; CI reinicia. Não alego que o verificador passou até nova saída confirmar.
+
+
+### Diagnóstico CI e correção — 22/12/2026
+- Run GitHub Actions 50970346371 (job 157353929948) concluiu com falha em `pnpm verificar:tipos`; instalação, verificador de idioma, testes do verificador, cadência GIF e análise arquitetural/CSS passaram. Testes automatizados, créditos e build foram skipped por falha anterior.
+- Log TypeScript confirmou em `TelaDeConfiguracoes.tsx`: TS2304 `useEffect` não encontrado; TS2304 `CHAVE_DA_PREFERENCIA_DE_MOVIMENTO` não encontrada; TS7006 `valor` implicitamente any; TS2345 setter do hook recebe boolean, não callback funcional.
+- Corrigi o componente para confiar somente no hook: removi o efeito duplicado de persistência/atributo global (já gerido pelo hook), removi imports React não utilizados e passei o valor booleano explícito `!movimentoReduzido` ao setter.
+- Commit de correção remoto confirmado: `99f0091dac5c7d355473c167efa8fb9ff44e95e9`. O novo CI ainda precisa executar; não declaro tipos/testes/build aprovados até resultado posterior.
+- Pesquisa desta execução: [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion), [web.dev accessibility/motion](https://web.dev/learn/accessibility/motion), [Motion useReducedMotion](https://motion.dev/docs/react-use-reduced-motion), [Mobile game UI trends](https://appfollow.io/blog/mobile-gaming-trends-2026), [2026 Game UI trends](https://www.wandr.studio/blog/game-ui-design-trends-2026). Assets CC0 Kenney Retro Medieval Kit e Hexagon Kit pesquisados; não integrados por não serem relevantes ao bug de acessibilidade.
+- Pesquisa pública realizada em 22/12/2026. GitHub Connector usado para consultar arquivos, PR e logs e corrigir commit. Figma/MagicPath/Context7/Firecrawl/Canva/Magnific/fal/analytics/Notion não usados; conexão/necessidade não confirmada. Sem inspeção visual ou build local nesta execução.
+- 40 minutos de trabalho ativo não mensuráveis por este runtime; não alego cumprimento.
+
+
+## Execução UI/UX — corrigir bloqueio de idioma do PR de movimento reduzido (22/12/2026)
+
+### Base e auditoria ao vivo
+- Branch central `features/automacaoIA` localizada pelo GitHub Connector; SHA-base confirmado `502190cf161daca19d4c7fbe2dd06cecda6579ce`.
+- PR #45 consultado ao vivo, aberto e não merged. Compare confirma 13 commits na branch, 0 atrás da base e diff de cinco arquivos: tela de Configurações, hook/teste da preferência, docs de evolução e créditos.
+- Workflow run `50978130753` concluído com failure; job `157379460131`. Log: instalação congelada passou; etapa `Verificar idioma das alterações e mensagens de commit` falhou com mensagem exata `fix: corrigir integração da preferência de movimento reduzido`. Testes de idioma, análise, tipos, testes, créditos e build foram skipped após esse bloqueio.
+- Branch original foi inspecionada como trabalho próprio de acessibilidade e permanece feature pertinente. Problema é metadado do commit, não código de runtime.
+
+### Decisão e recuperação
+- Reapliquei os cinco arquivos funcionais/documentais da feature sobre a branch central limpa, mantendo conteúdo e testes e usando commits em português. Isso elimina mensagens de commit inválidas no range novo; nenhuma mudança em gameplay, saves, regras, dependências ou assets.
+- A preferência mantém escolha explícita `sim/nao` sobre o sistema; `matchMedia` como fallback inicial; sincronização do SO sem escolha explícita; fallback em memória se localStorage falhar; testes para os quatro cenários.
+- CI novo precisa confirmar se os commits e o diff passam. Não declarar aprovação ainda.
+
+### Pesquisa atual (22/12/2026)
+- [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion): preferência de sistema para reduzir movimento; consulta atual.
+- [web.dev Motion Accessibility](https://web.dev/learn/accessibility/motion): orientação de animação acessível e preferência de movimento; consulta atual.
+- [Motion useReducedMotion](https://motion.dev/docs/react-use-reduced-motion): referência React para reduzir motion; sem código copiado/dependência instalada.
+- [Apple HIG Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility): reduzir animação automática/repetitiva, zoom e escala; consulta atual.
+- [Moveset — Accessible animation in React/Expo](https://moveset.dev/blog/reduced-motion-accessibility/), publicado recentemente: substituições calmas preservam feedback de estado; referência, não código reutilizado.
+- [Pixelore](https://github.com/dudusotero/pixelore): design system React para jogos, inventário/HUD e reduced motion; pesquisado, sem integração por linguagem pixel incompatível e sem necessidade de nova dependência.
+- Assets Kenney CC0 medieval/fantasy consultados; nenhum selecionado porque a feature é acessibilidade e recuperação de CI, não arte. Decisão registrada em `docs/ASSET_CREDITS.md`.
+
+### Validação e limitações
+- Confirmado: branch central presente; arquivos e diff remoto lidos; workflow/job e log de falha consultados; branch de recuperação criada a partir do SHA-base com implementação/teste/docs reaplicados. Não executado localmente: pnpm, TypeScript, testes, build, Playwright, inspeção visual, Android/APK. CI posterior é necessário.
+- Duração de 40 minutos ativos não pode ser medida com confiabilidade nesta execução; não alego cumprimento.
+- GitHub Connector usado explicitamente para branch, commits, arquivos, compare, PR e workflow logs. Web search público usado. Outros plugins de design/analytics/asset não confirmados como conectados e não usados.
+
+### Continuidade
+- CI completo deve validar idioma, tipos, testes e build; se idioma passar, resolver eventuais erros posteriores. Depois validar comportamento em navegador com mudança da preferência do SO, escolha manual, reload e storage bloqueado; testar cena Phaser/animações em mobile.
+
+
+## Execução de 22/12/2026 — Preferência de movimento sincronizada com o sistema
+
+### Base ao vivo e auditoria
+- Branch central consultada: `features/automacaoIA`; HEAD inicial `502190cf161daca19d4c7fbe2dd06cecda6579ce` (commit de acessibilidade: preferência persistente de movimento reduzido).
+- Últimos commits revisados: `f101cd53` responsividade compacta; `5ca3426` ponderação de raridade de pacotes; `5175ed05` integridade de plano persistido de incursão; `502190cf` preferência de movimento reduzido.
+- Estrutura consultada: React 19 + TypeScript, CSS global Mundo Vivo + CSS Modules, Phaser 4.3, IndexedDB, telas lazy de personagem/aventura/cidade/atividades/configurações, monorepo pnpm; scripts `compilar`, `analisar`, `verificar:tipos`, `testar`, `verificar`, `validar:visual:jornadas`.
+- Arquivos lidos: `Aplicativo.tsx`, `EstruturaDoJogo.tsx`, `principal.tsx`, `mundo-vivo.css`, tokens, tela de configurações, CSS e teste, hook de tema, docs de UI/UX, design system, créditos e matriz Playwright. Gameplay, save, navegação e Phaser não foram alterados.
+- Falha UX identificada: CSS respeitava a preferência do sistema, mas o botão de configurações inicializava como “inativo” quando não havia valor salvo. A indicação podia contradizer a preferência ativa do SO e o estado não acompanhava alterações da configuração do sistema enquanto a tela permanecia aberta.
+
+### Pesquisa e decisão
+- [W3C WCAG 2.2 SCR40 — reduced motion via JavaScript](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR40): usar `matchMedia` para detectar e reagir à preferência do usuário; técnica consultada em 22/12/2026.
+- [W3C WCAG 2.2 C39 — reduced motion via CSS](https://www.w3.org/WAI/WCAG22/Techniques/css/C39.html): manter CSS media query como camada independente de proteção.
+- [web.dev — Motion accessibility](https://web.dev/learn/accessibility/motion): oferecer opção explícita e acompanhar sem assumir preferência universal; consultado em 22/12/2026.
+- [Playwright — Accessibility testing](https://playwright.dev/docs/accessibility-testing): testes automatizados são úteis, mas não substituem avaliação manual.
+- Assets pesquisados: Kenney Retro Medieval Kit (CC0, comercial) https://kenney-assets.itch.io/retro-medieval-kit; Kenney Scribble Dungeons (CC0, comercial) https://kenney-assets.itch.io/scribble-dungeons; Dark Fantasy RPG Free Starter de ParkEusung (página declara CC0 1.0 comercial) https://parkeusung.itch.io/dark-fantasy-rpg-free-starter; Medieval Village de PtDesigns (CC0) https://ptdesigns.itch.io/medieval-village-pixel-art-props-tiles. Não baixados/integrados: a melhoria é de sincronização de preferência e não necessita arte.
+- Sem código ou dependência externa copiada. O hook usa React, Storage e MediaQueryList nativos.
+
+### Implementação
+- Novo `aplicativos/jogo/fonte/hooks/usePreferenciaDeMovimentoReduzido.ts`: lê escolha explícita salva (`sim/nao`) com prioridade; sem escolha, usa `matchMedia('(prefers-reduced-motion: reduce)')`; falhas de localStorage não impedem fallback; listeners sincronizam mudanças do SO somente enquanto não houver escolha explícita; atualiza data attribute global; grava escolha manual com fallback em memória.
+- `TelaDeConfiguracoes.tsx`: consome hook compartilhado, removendo leitura/escrita isolada e estado que divergia do sistema.
+- Novo `usePreferenciaDeMovimentoReduzido.test.ts`: cobre preferência de sistema no primeiro uso, precedência de escolha salva, armazenamento bloqueado e valor inválido.
+- Mantém CSS existente, controle `aria-pressed`, animações essenciais e estados de jogo; não toca save nem regra de gameplay.
+
+### Validação e limitações
+- Testes adicionados, mas não executados neste ambiente remoto. Build, TypeScript, lint, Vitest local, browser/Playwright, console, Android e inspeção visual permanecem pendentes.
+- CI recente da branch central teve sucesso no workflow `Validar versão 0.1` para commit `502190cf`; é evidência da base, não da branch desta mudança.
+- Duração ativa de 40 minutos não é mensurável neste runtime; não alego cumprimento.
+- GitHub Connector usado para branch, leitura, commits, comparação e PR. Plugins de design/analytics/arte não utilizados: não confirmada conexão útil e não necessários ao escopo. Nenhum asset externo integrado.
+
+### Continuidade
+- CI/runner deve executar Vitest + TypeScript + build; testar alteração do setting OS enquanto Configurações está aberta, toggle manual que sobrevive a mudança do OS, reload e localStorage bloqueado.
+- Fazer inspeção Playwright em desktop/mobile e confirmar que estado anunciado pelo botão acompanha CSS efetivo e que feedback não essencial fica reduzido.
+
+
+### Correção de integração CI — verificador de idioma
+- CI do PR #45 executou instalação de dependências e falhou antes dos testes/build: `verificarIdioma.mjs` rejeitou arquivos novos no diretório `hooks` por usar nome de pasta em inglês. Log confirmado no workflow run 50970222440 / job 157353532670.
+- Movi hook e teste para `aplicativos/jogo/fonte/configuracoes/TelaDeConfiguracoes/preferenciaMovimentoReduzido.ts` e `preferenciaMovimentoReduzido.test.ts`, diretório e nomes coerentes com a regra PT-BR do repo; atualizei import e removi arquivos da pasta anterior.
+- Correção enviada ao head do PR; CI reinicia. Não alego que o verificador passou até nova saída confirmar.
+
+
+### Diagnóstico CI e correção — 22/12/2026
+- Run GitHub Actions 50970346371 (job 157353929948) concluiu com falha em `pnpm verificar:tipos`; instalação, verificador de idioma, testes do verificador, cadência GIF e análise arquitetural/CSS passaram. Testes automatizados, créditos e build foram skipped por falha anterior.
+- Log TypeScript confirmou em `TelaDeConfiguracoes.tsx`: TS2304 `useEffect` não encontrado; TS2304 `CHAVE_DA_PREFERENCIA_DE_MOVIMENTO` não encontrada; TS7006 `valor` implicitamente any; TS2345 setter do hook recebe boolean, não callback funcional.
+- Corrigi o componente para confiar somente no hook: removi o efeito duplicado de persistência/atributo global (já gerido pelo hook), removi imports React não utilizados e passei o valor booleano explícito `!movimentoReduzido` ao setter.
+- Commit de correção remoto confirmado: `99f0091dac5c7d355473c167efa8fb9ff44e95e9`. O novo CI ainda precisa executar; não declaro tipos/testes/build aprovados até resultado posterior.
+- Pesquisa desta execução: [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion), [web.dev accessibility/motion](https://web.dev/learn/accessibility/motion), [Motion useReducedMotion](https://motion.dev/docs/react-use-reduced-motion), [Mobile game UI trends](https://appfollow.io/blog/mobile-gaming-trends-2026), [2026 Game UI trends](https://www.wandr.studio/blog/game-ui-design-trends-2026). Assets CC0 Kenney Retro Medieval Kit e Hexagon Kit pesquisados; não integrados por não serem relevantes ao bug de acessibilidade.
+- Pesquisa pública realizada em 22/12/2026. GitHub Connector usado para consultar arquivos, PR e logs e corrigir commit. Figma/MagicPath/Context7/Firecrawl/Canva/Magnific/fal/analytics/Notion não usados; conexão/necessidade não confirmada. Sem inspeção visual ou build local nesta execução.
+- 40 minutos de trabalho ativo não mensuráveis por este runtime; não alego cumprimento.
+
+
+## Execução de 22/12/2026 — cobertura visual de celulares compactos
+
+### Base viva e auditoria
+- Branch central confirmada pelo GitHub Connector: `features/automacaoIA`; comparação de refs retornou `identical` com `502190cf161daca19d4c7fbe2dd06cecda6579ce` (0 ahead/behind). Branch criada diretamente desse SHA: `features/jornadas-compactas-mobile`.
+- Arquivos lidos na central: `README.md`, `package.json`, `docs/UI_UX_EVOLUTION.md`, `docs/UI_REDESIGN.md`, `docs/DESIGN_SYSTEM.md`, `docs/ASSET_CREDITS.md`, `documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md`, `ferramentas/capturarJornadasVisuais.mjs`. O README descreve React/Vite, pacotes domínio/conteúdo/persistência/interface, IndexedDB e scripts `pnpm verificar`, `pnpm compilar`, `pnpm validar:visual:jornadas`.
+- A captura existente cobria 390×844, 430×932, dois tablets e 1440×900; em 7 jornadas totalizava 35 imagens. A jornada usa navegador real, contexto isolado por viewport, criação de personagem fictício e asserts de navegação/dock/rolagem horizontal. Os dispositivos de 320×568 e 360×640 estavam ausentes.
+- Inventário antigo consultado em caminhos esperados foi 404 nesta branch; não usei nomes antigos de componentes como base de implementação.
+
+### Pesquisa atual e decisões
+- [Playwright Accessibility Testing](https://playwright.dev/docs/accessibility-testing), documentação consultada em 22/12/2026: recomenda automatização complementar e ressalta que scanners não substituem avaliação manual. A feature amplia matriz de renderização responsiva, não declara acessibilidade conformada.
+- [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines), consultadas em 22/12/2026: operação por teclado, foco visível e hit targets mobile de 44px; referência para futura inspeção dos estados reais.
+- [W3C Mobile Accessibility Mapping](https://www.w3.org/TR/mobile-accessibility-mapping/): acessibilidade mobile considera navegação, gestos, orientação e consistência; reforça não depender de gestos complexos.
+- [Kenney Platformer Pack Medieval](https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval): página lista Kenney e CC0; sprite pack não foi incorporado porque a mudança é de cobertura de QA, não de renderização de arte. Nenhum arquivo foi baixado.
+- Pesquisa open-source/teste: Playwright já é o pipeline documentado; nenhuma dependência nova foi necessária. GitHub Connector foi usado para confirmar branch/commit, ler arquivos, criar branch e persistir commits. Context7, Figma, MagicPath, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel, Notion e Superpowers não foram usados; conexão/necessidade útil não foi confirmada.
+
+### Implementação
+- `ferramentas/capturarJornadasVisuais.mjs`: adiciona viewports reais de 320×568 e 360×640, ambos mobile/touch. A execução passa de 5 para 7 viewports e de 35 para 49 capturas esperadas (7 estados × 7 tamanhos).
+- `documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md`: atualiza matriz, total de evidências e motivo de inclusão dos tamanhos compactos.
+- `docs/ASSET_CREDITS.md`: registra pesquisa, licenças/candidatos descartados e ausência de incorporação.
+- Escopo de ferramenta e documentação; nenhuma mecânica, regra, economia, combate, save ou código da UI runtime foi alterado.
+
+### Validação e limites
+- Confirmado remotamente: criação da branch e dois commits GitHub sequenciais; diff base central permanece apenas nesta branch de trabalho.
+- Não executados nesta sessão remota: pnpm install, análise, TypeScript, testes, build, Playwright/Chromium, capturas, inspeção visual, Android/APK ou runtime. Portanto, o comportamento de layout em 320×568 e 360×640 ainda depende de execução do workflow. CI/status não foi confirmado como sucesso.
+- O tempo ativo de 40 minutos não é mensurável por esta ferramenta; não alego cumprimento.
+- Plugins e pesquisa são referências de processo, não evidência de conformidade. O novo tamanho de tela pode revelar regressões existentes; a captura deve ser executada e os achados corrigidos numa próxima etapa.
+
+### Entrega
+- Base: `features/automacaoIA` @ `502190cf161daca19d4c7fbe2dd06cecda6579ce`.
+- Branch: `features/jornadas-compactas-mobile`.
+- Commits: `0fcdd8fae9da31f786c87044c3b7dcc481410c29` (matriz) e `3594bbe36f9df2068b231716fb89cf33ade298c3` (documentação).
+- Próxima melhoria: executar captura 49/49, analisar clipping e dock em 320×568, adicionar verificações de foco/teclado e corrigir defeitos reproduzidos sem mexer em gameplay.
+
+
+## Execução UI/UX — diagnóstico de acessibilidade das jornadas (21/12/2026)
+
+### Base real consultada antes do trabalho
+- Branch central encontrada pelo conector GitHub: `features/automacaoIA`.
+- Último commit retornado na busca do repositório: `018e1733332126cbe702d2d580ca733479902247` — `teste: corrigir seletor de rotas do playthrough da masmorra` (20/12/2026). A busca de commits é por repositório, não prova por si só que esse SHA é o HEAD da branch.
+- Arquivos lidos na ref central: `README.md`, `docs/UI_UX_EVOLUTION.md`, `docs/ASSET_CREDITS.md`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `package.json`, `aplicativos/jogo/package.json`, `.github/workflows/validar.yml`, `ferramentas/capturarJornadasVisuais.mjs` e `features/navegacao/modosDeLargura.ts`.
+- O pipeline existente já captura 35 estados (7 jornadas × 5 viewports), usa contexto de navegador isolado, reduz movimento, registra erros de console/runtime e detecta overflow horizontal; não tinha diagnóstico explícito de nomes acessíveis ou dimensões de hit target por controle.
+- Branch de trabalho criada via conector: `features/jornadas-ux-a11y-diagnostics`, a partir da ref central.
+
+### Pesquisa e decisões
+- [W3C WCAG 2.2 — Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html): critério AA 2.5.8 usa alvo de 24 × 24 CSS px ou exceções; referência normativa, não implica que todos os controles precisem medir 44 px.
+- [W3C WCAG 2.2 — Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): 44 × 44 CSS px como critério AAA; usado como métrica de conforto touch do projeto, não como falha normativa automática.
+- [W3C WAI — CSS C39: prefers-reduced-motion](https://www.w3.org/WAI/WCAG22/Techniques/css/C39): confirma uso da preferência do sistema para reduzir movimento não essencial.
+- [MDN — Media queries for accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using_for_accessibility) (consultado em 21/12/2026): exemplos de redução de animação e implicações para acessibilidade/desempenho.
+- [Kenney Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit) e [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): páginas originais declaram CC0 1.0 e uso comercial; kits 3D/modelos, não úteis ao diagnóstico DOM/React, portanto não baixados nem integrados.
+- Não foi copiado código de terceiros nem adicionada dependência. GitHub Connector foi usado para leitura e gravação. Web search público foi usado; Context7/Figma/MagicPath/Firecrawl/Canva/Magnific/fal/PostHog/Mixpanel/Notion não foram usados, pois não foi confirmada conexão útil nesta execução.
+
+### Implementação
+- `ferramentas/capturarJornadasVisuais.mjs`: cada screenshot agora inclui uma auditoria DOM de controles visíveis (botões, links, campos, controles ARIA e elementos tabindex), medindo dimensões, presença de nome/rotulagem básica, contagem de alvos menores que 44 CSS px e estado `prefers-reduced-motion`.
+- O manifesto de cada jornada inclui os dados detalhados; diagnóstico resumido registra totais por viewport/estado.
+- Os resultados são métricas de triagem, não conformidade automática WCAG: a detecção de nome é heurística, 44 px é referência de conforto/AAA, e não se verifica contraste nem árvore acessível completa. O foco visível é apenas registrado se já estiver no estado :focus-visible durante a captura, não é teste completo de teclado.
+- Nenhuma alteração no jogo, gameplay, save, domínio, economia, navegação real ou assets.
+
+### Validação e limitações
+- Confirmado pelo GitHub Connector: branch criada e commit remoto do script `ea19f3d5f0c327cc280e1910494c57b8d866359c`.
+- Não executados nesta sessão: Node syntax check, Playwright, Vite preview, build, TypeScript, oxlint, Vitest, capturas, APK ou inspeção visual de navegador. O runtime atual permite editar/consultar GitHub, não executar o projeto local; portanto a alteração requer CI/execução real antes de ser considerada validada.
+- A duração de 40 minutos ativos não é mensurável neste runtime; não afirmo cumprimento.
+
+### Continuidade
+- Próxima etapa de alto impacto: executar o relatório em cinco viewports e integrar axe-core ou uma verificação equivalente licenciada MIT, com fluxo real de teclado/foco e triagem dos controles abaixo de 44 px; corrigir no UI somente achados reproduzidos e confirmar via Playwright/CI.
