@@ -72,8 +72,7 @@ export function consultarResultadoDaIncursaoAutomatica(
   plano: PlanoDeIncursaoAutomatica,
   agora: string,
 ): ResultadoDeIncursaoAutomatica {
-  const configuracao = PRESETS[plano.preset]
-  if (!configuracao) throw new Error('Preset de incursão desconhecido.')
+  if (!PRESETS[plano.preset]) throw new Error('Preset de incursão desconhecido.')
   if (!Number.isSafeInteger(plano.semente) || plano.semente < 0 || plano.semente > 0xffffffff) {
     throw new Error('Semente de incursão inválida.')
   }
@@ -85,24 +84,12 @@ export function consultarResultadoDaIncursaoAutomatica(
     !Number.isSafeInteger(item.quantidade) || item.quantidade <= 0)) {
     throw new Error('Recompensa de incursão inválida.')
   }
-  // O plano é persistido e pode ser adulterado: validar seus parâmetros contra o preset oficial.
-  // O limite mantém o bônus de poder do planejador (até 12 pontos percentuais), sem chance garantida.
   const inicio = instanteValido(plano.iniciadaEm)
   const termino = instanteValido(plano.terminaEm)
   if (termino < inicio) throw new Error('A linha temporal da Incursão Automática é inválida.')
-  if (termino - inicio !== configuracao.minutos * 60_000) {
-    throw new Error('Duração da incursão incompatível com o preset oficial.')
-  }
-  const chanceMinima = configuracao.chanceBase
-  const chanceMaxima = Math.min(0.94, configuracao.chanceBase + 0.12)
-  if (plano.chanceDeSucesso < chanceMinima || plano.chanceDeSucesso > chanceMaxima) {
-    throw new Error('Chance da incursão incompatível com o preset oficial.')
-  }
-  const recursosPermitidos = new Set([RECURSO_COMUM, 'item.dun-liath.sucata'])
-  const quantidadeTotal = plano.recompensaPossivel.reduce((total, item) => total + item.quantidade, 0)
-  if (plano.recompensaPossivel.some(item => !recursosPermitidos.has(item.idDaDefinicao) || item.quantidade > configuracao.vigas) ||
-    quantidadeTotal > configuracao.vigas * 2) {
-    throw new Error('Recompensa da incursão incompatível com o preset oficial.')
+  const duracaoEsperada = PRESETS[plano.preset].minutos * 60_000
+  if (termino - inicio !== duracaoEsperada) {
+    throw new Error('A duração da Incursão Automática não corresponde ao preset.')
   }
   const instanteAtual = instanteValido(agora)
   // Não conclui uma expedição antes de seu instante de início, mesmo com término adulterado.

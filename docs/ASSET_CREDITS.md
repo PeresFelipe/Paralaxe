@@ -184,3 +184,15 @@ Pesquisa exploratória, sem integração nesta execução (melhoria implementada
 - ColdVibeGames, Fantasy RPG World — https://coldvibegames.itch.io/fantasy-rpg-world — autor declara uso comercial e modificação; proíbe revender/distribuir pack como asset. Não integrado: cenário/arte não é necessário para responsividade.
 - Pixelore UI — https://pixelore-ui.vercel.app/ — biblioteca React de interface para jogos consultada; licença e dependência não incorporadas nesta mudança.
 Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito visual novo se aplica ao runtime.
+
+
+## Pesquisa UI/UX e assets — preferência de movimento reduzido (21/12/2026)
+
+- [Motion for React — Accessibility](https://motion.dev/docs/react-accessibility) e [useReducedMotion](https://motion.dev/docs/react-use-reduced-motion): documentação técnica pesquisada; nenhum código copiado nem dependência instalada. A implementação usa CSS/React já presentes.
+- [React — ViewTransition (pt-BR)](https://pt-br.react.dev/reference/react/ViewTransition): documentação pesquisada, sem código copiado.
+- Kenney, [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): autor Kenney; página declara CC0 1.0 Universal, uso comercial permitido, atribuição opcional. Candidato de ambiente 3D, descartado para preferência de movimento; não baixado nem incluído.
+- Kenney, [Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit): autor Kenney; página declara CC0 1.0 Universal e uso comercial. Kit de tiles/ambiente, não pertinente ao controle de animações; não baixado nem incluído.
+- Kenney, [Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit): referência de cenário medieval CC0 consultada; não incorporada por não ser necessária para acessibilidade de movimento.
+- [Divine Rush — Mobile Game UI System](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), Daniel Boeppler, publicado 31/10/2026: referência de design de interface e vocabulário compartilhado de telas, não asset/código reutilizado.
+- Nenhum asset, imagem, sprite, fonte, textura, VFX ou código de terceiros foi baixado ou integrado nesta execução. O controle utiliza ícone e componentes do Paralaxe já existentes.
+- GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
