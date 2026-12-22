@@ -385,6 +385,8 @@
   --ui-shadow-text-on-art: 0 1px 3px rgb(0 0 0 / 76%);
   /* Duração quase nula usada pela preferência de movimento reduzido. */
   --ui-motion-reduced-duration: 0.01ms;
+  /* Limite vertical para navegação em landscape de baixa altura. */
+  --ui-layout-landscape-navigation-max-height: 38dvh;
   --ui-transition-fast: 120ms ease;
   --ui-transition-normal: 180ms ease;
   --ui-transition-slow: 260ms ease;
