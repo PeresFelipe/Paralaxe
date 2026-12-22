@@ -197,8 +197,8 @@
   overflow: hidden;
   isolation: isolate;
 }
-.combateCena img,
-.preparacaoCena img {
+.combateCena > img,
+.preparacaoCena > img {
   position: absolute;
   inset: 0;
   z-index: var(--ui-layer-scene-art);
@@ -228,6 +228,11 @@
   text-transform: uppercase;
 }
 @media (prefers-reduced-motion: reduce) {
-  .combateCena img,
-  .preparacaoCena img { transform: none; }
+  .combateCena > img,
+  .preparacaoCena > img { transform: none; }
+}
+/* Em telas estreitas a legenda sobe para não cobrir o herói. */
+@media (max-width: 45rem) {
+  .combateCena > span,
+  .preparacaoCena > span { align-self: start; }
 }

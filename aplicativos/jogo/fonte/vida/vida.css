@@ -1,0 +1,74 @@
+/* Paralaxe vivo: movimento global da interface. Durações, cores e medidas ficam em styles/tokens.css. */
+.vida-particulas { position: fixed; inset: 0; z-index: var(--vida-camada-particulas); width: 100%; height: 100%; pointer-events: none; }
+
+/* Entrada das telas: os blocos sobem em sequência a cada troca de destino ou aba. */
+.funcionalidade-telaDoJogo > *, .sessao-resumo > [data-ui='card'] { animation: vidaSurgir var(--vida-tempo-entrada) backwards; }
+.funcionalidade-telaDoJogo > :nth-child(2) { animation-delay: var(--vida-degrau); }
+.funcionalidade-telaDoJogo > :nth-child(n + 3), .sessao-resumo > [data-ui='card']:last-child { animation-delay: calc(var(--vida-degrau) * 2); }
+.item-cartao, .aventura-cartao { animation: vidaSurgir var(--vida-tempo-entrada) backwards; }
+.item-cartao:nth-child(2), .aventura-cartao:nth-child(2) { animation-delay: var(--vida-degrau); }
+.item-cartao:nth-child(3), .aventura-cartao:nth-child(3) { animation-delay: calc(var(--vida-degrau) * 2); }
+.item-cartao:nth-child(n + 4), .aventura-cartao:nth-child(n + 4) { animation-delay: calc(var(--vida-degrau) * 3); }
+@keyframes vidaSurgir { from { opacity: 0; transform: translateY(var(--ui-dimension-14px)); } }
+
+/* Cartões inclinam na direção do ponteiro e recebem um foco de luz. */
+[data-vida-foco] { position: relative; transform: perspective(var(--vida-perspectiva)) rotateX(var(--vida-rx)) rotateY(var(--vida-ry)) !important; will-change: transform; }
+[data-vida-foco]::after { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; content: ''; background: radial-gradient(circle at var(--vida-luz-x) var(--vida-luz-y), var(--vida-cor-foco), transparent 55%); }
+
+/* Botões cedem ao toque; a ação principal tem um reflexo que atravessa o dourado. */
+button:not(:disabled):active { scale: .97; }
+button[data-variant='primary']:not(:disabled) { position: relative; overflow: hidden; }
+button[data-variant='primary']:not(:disabled)::before { position: absolute; inset: 0; pointer-events: none; content: ''; background: linear-gradient(105deg, transparent 38%, var(--vida-cor-reflexo) 50%, transparent 62%); transform: translateX(-110%); animation: vidaReflexo var(--vida-tempo-reflexo-botao) infinite; }
+@keyframes vidaReflexo { 0%, 62% { transform: translateX(-110%); } 88%, 100% { transform: translateX(110%); } }
+.principal-navegacao > button[aria-current='page'] .jogo-icone { animation: vidaFlutuar var(--vida-tempo-respiro) infinite; }
+@keyframes vidaFlutuar { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8%; } }
+.reino-situacao .reino-leve { animation: vidaSinal var(--vida-tempo-respiro) infinite; }
+@keyframes vidaSinal { 50% { opacity: .45; scale: .8; } }
+
+/* Recursos do cabeçalho */
+.vida-valor { position: relative; display: inline-block; }
+.vida-valor-pulso { display: inline-block; animation: vidaPulso var(--vida-tempo-pulso); }
+.vida-valor-variacao { position: absolute; bottom: 60%; left: 100%; color: var(--ui-color-success); font-size: var(--ui-font-size-xs); font-weight: var(--ui-font-weight-bold); white-space: nowrap; pointer-events: none; opacity: 0; animation: vidaSubir var(--vida-tempo-variacao); }
+.vida-valor-variacao[data-perda='true'] { color: var(--ui-color-danger-text); }
+@keyframes vidaPulso { 35% { transform: scale(1.35); color: var(--ui-color-warning); } }
+@keyframes vidaSubir { 0% { opacity: 0; transform: translateY(60%); } 20%, 65% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120%); } }
+
+/* Cenas: panorama com deriva lenta, névoa em duas profundidades e lanternas. */
+.vida-panorama { position: absolute; inset: -6%; background: inherit; }
+.vida-cena-em-pixel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.vida-panorama, .vida-deriva { animation: vidaDeriva var(--vida-tempo-deriva) infinite alternate; }
+@keyframes vidaDeriva { from { transform: scale(1.02); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
+.vida-atmosfera { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vida-nevoa { position: absolute; inset: 40% -60% -25%; background: url('/arte/efeitos/kenney/fumaca.webp') 0 50% / auto 130% repeat-x; opacity: .2; animation: vidaNevoa var(--vida-tempo-nevoa) infinite alternate; }
+.vida-nevoa--perto { inset: 60% -60% -35%; opacity: .26; animation-duration: var(--vida-tempo-nevoa-perto); animation-direction: alternate-reverse; }
+@keyframes vidaNevoa { from { transform: translateX(-14%); } to { transform: translateX(14%); } }
+.vida-lanternas { position: absolute; inset: 0; background: radial-gradient(circle at 22% 42%, var(--vida-cor-lanterna), transparent 22%), radial-gradient(circle at 74% 36%, var(--vida-cor-lanterna), transparent 26%); mix-blend-mode: screen; animation: vidaChama var(--vida-tempo-chama) infinite; }
+@keyframes vidaChama { 0%, 100% { opacity: .75; } 18% { opacity: .5; } 31% { opacity: .9; } 52% { opacity: .6; } 70% { opacity: 1; } 84% { opacity: .65; } }
+
+/* Brasão */
+.brasao { overflow: visible; }
+.brasao-eco { opacity: .75; animation: brasaoEco var(--vida-tempo-halo) infinite; }
+.brasao-eco--ambar { animation-direction: reverse; }
+.brasao-espada { transform-origin: 50% 65%; animation: brasaoEspada var(--vida-tempo-halo) infinite; }
+.brasao-luz { transform: skewX(-18deg); animation: brasaoLuz var(--vida-tempo-reflexo) infinite; }
+.brasao-estrela { transform-box: fill-box; transform-origin: center; animation: vidaEstrela var(--vida-tempo-reflexo) infinite; }
+@keyframes brasaoEco { 0%, 100% { transform: translate(-3%, -1%); } 50% { transform: translate(3%, 1%); } }
+@keyframes brasaoEspada { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
+@keyframes brasaoLuz { 0%, 55% { transform: translateX(0) skewX(-18deg); } 85%, 100% { transform: translateX(170%) skewX(-18deg); } }
+@keyframes vidaEstrela { 0%, 68%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 80% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+
+/* Avisos de conquista */
+.jogo-aviso { animation: vidaAviso var(--vida-tempo-entrada); }
+@keyframes vidaAviso { from { opacity: 0; transform: translateX(12%) scale(.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vida-particulas, .vida-nevoa, .vida-valor-variacao, .brasao-luz, .brasao-estrela { display: none; }
+  button[data-variant='primary']::before { display: none; }
+}
+html[data-preferencia-movimento='reduzido'] :is(.vida-particulas, .vida-nevoa, .vida-valor-variacao, .brasao-luz, .brasao-estrela),
+html[data-preferencia-movimento='reduzido'] button[data-variant='primary']::before { display: none; }
+html[data-preferencia-movimento='reduzido'] :is(.vida-panorama, .vida-deriva) { animation: none !important; }
+
+/* Na expedição a mesma mensagem já aparece na tela; o aviso flutuante cobriria a sala e os comandos. Conquistas só somem durante a luta. */
+body:has(#masmorra-execucao-titulo) .jogo-aviso:not(.jogo-aviso--conquista),
+body:has([data-luta-em-exibicao]) .jogo-aviso { display: none; }

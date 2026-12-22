@@ -21,6 +21,8 @@ import {
 
 
 import type { AbaDoPersonagem } from "@/features/navegacao/tiposDeNavegacao";
+import RetratoVivo from "@/vida/RetratoVivo";
+import { celebrar } from "@/vida/eventosDeVida";
 import estilos from "../../apresentacao/TelaDoPersonagem.module.css";
 /** Distribui abas de atributos, equipamentos, técnicas, inventário e prestígio usando os mesmos dados da partida. */
 export default function TelaDoPersonagem({
@@ -85,7 +87,7 @@ export default function TelaDoPersonagem({
       {aba === "visaoGeral" ? (
         <div className={`personagem-disposicao ${estilos.visaoGeral}`}>
           <div className="personagem-efigie">
-            <div className="retrato-marcador" aria-hidden="true" />
+            <RetratoVivo idDaClasse={partida.personagem.idDaClasse} />
             <p className="efigie-rotulo">EQUIPAMENTO EM USO</p>
             <div className="equipado-suporte">
               {partida.personagem.itensDeEquipamento
@@ -208,7 +210,13 @@ export default function TelaDoPersonagem({
                       variant="secondary"
                       size="sm"
                       disabled={equipado || pendente}
-                      onClick={() => void executar(() => aoEquipar(instancia.idDaInstancia))}
+                      onClick={(evento) => {
+                        const cartao = evento.currentTarget.closest("article");
+                        void executar(async () => {
+                          await aoEquipar(instancia.idDaInstancia);
+                          celebrar(cartao, "corte");
+                        });
+                      }}
                     >
                       {equipado ? "Equipado" : "Equipar"}
                     </Button>

@@ -251,7 +251,7 @@
         "url": null
       },
       "origem": null,
-      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026.",
+      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026. Brasão do Paralaxe (escudo e espada, em SVG e PNG) e ícone da torre da Cidade Livre desenhados para o jogo em 22/12/2026.",
       "avisos": [
         {
           "rotulo": "Registro de origem",
@@ -288,7 +288,8 @@
         "/icones/paralaxe-192.png",
         "/icones/paralaxe-512.png",
         "/arte/cidade/",
-        "/arte/ui/vale-paralaxe-viva.svg"
+        "/arte/ui/vale-paralaxe-viva.svg",
+        "/arte/icones/paralaxe/"
       ],
       "creditosComplementares": []
     },
@@ -667,17 +668,43 @@
           "url": "https://github.com/JohnVonDrashek/dungeon-crawler-now"
         }
       ],
-      "contribuicao": "Gerador, estados, rotinas de texturas procedurais e renderização de tiles das salas.",
+      "contribuicao": "Gerador e estados das salas usados no mapa explorado de Dún Liath.",
       "licenca": {
         "nome": "MIT",
         "url": "/creditos/dungeon-crawler-now.txt"
       },
       "origem": "https://github.com/JohnVonDrashek/dungeon-crawler-now",
-      "modificacoes": "Texturas copiadas de AssetGenerator. O renderizador de GameSceneInit foi recortado para a sala atual e conectado ao domínio do Paralaxe.",
+      "modificacoes": "Quantidade de salas configurável, dimensões validadas, embaralhamento determinístico e estado derivado da expedição do Paralaxe.",
       "avisos": [
         {
           "rotulo": "Copyright e licença MIT integral",
           "url": "/creditos/dungeon-crawler-now.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "rot-js",
+      "grupo": "tecnologia",
+      "titulo": "ROT.js 2.2.1",
+      "autores": [
+        {
+          "nome": "Ondřej Žára",
+          "url": "https://github.com/ondras/rot.js"
+        }
+      ],
+      "contribuicao": "Busca de caminho A* que leva o personagem até o ponto tocado nas salas de Dún Liath.",
+      "licenca": {
+        "nome": "BSD-3-Clause",
+        "url": "/creditos/rot-js-BSD.txt"
+      },
+      "origem": "https://github.com/ondras/rot.js",
+      "modificacoes": "Classes reunidas em uma função, quatro direções, retorno em lista e TypeScript estrito.",
+      "avisos": [
+        {
+          "rotulo": "Copyright e licença BSD integral",
+          "url": "/creditos/rot-js-BSD.txt"
         }
       ],
       "arquivos": [],
@@ -827,6 +854,68 @@
       "avisos": [],
       "arquivos": [
         "/arte/cartas/verso-carta.svg"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "efeitos-kenney",
+      "grupo": "interface",
+      "titulo": "Particle Pack 1.1",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Faíscas, brasas, golpes, magia e névoa das animações da interface.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney.nl/assets/particle-pack",
+      "modificacoes": "Sete texturas reduzidas e convertidas para WebP; a cor é aplicada pelo jogo durante a exibição.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/efeitos/kenney/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/efeitos-kenney.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/efeitos/kenney/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "mapa-kenney",
+      "grupo": "interface",
+      "titulo": "Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Terreno, construções, moradores e animais do mapa da Cidade Livre.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney.nl/assets/tiny-town",
+      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann é desenho do projeto.",
+      "avisos": [
+        {
+          "rotulo": "Licença e proveniência",
+          "url": "/creditos/mapa-kenney.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/mapa-da-cidade/",
+        "/arte/cenas-em-pixel/",
+        "/arte/masmorra/"
       ],
       "creditosComplementares": []
     }

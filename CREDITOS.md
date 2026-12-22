@@ -143,9 +143,17 @@ A entrada do jogo reutiliza o ornamento dourado do **Dark Ages UI**, de [Hypnobi
 
 Versões, caminhos e modificações: `documentacao/implementacao/DUNGEON-2D-REUSO.md`.
 
-A revisão da cena de Dún Liath usa as texturas procedurais de `AssetGenerator.ts` e o ramo de renderização de tiles simples de `GameSceneInit.ts`, do Dungeon Crawler Now (MIT). Phaser 3.90.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
+A sala jogável de Dún Liath usa a busca de caminho A* do [ROT.js 2.2.1](https://github.com/ondras/rot.js), de Ondřej Žára, BSD-3-Clause, adaptada em `fonte/terceiros/rotJs`; aviso integral em `aplicativos/jogo/publico/creditos/rot-js-BSD.txt`. Phaser 3.90.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
 
 
 ### Áreas ilustradas de Atividades — 22/12/2026
 
 A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já produzidas para o Paralaxe em `aplicativos/jogo/publico/arte/atividades`: uma imagem PNG estática por profissão e a animação GIF correspondente. Os arquivos animados são carregados somente no bloco selecionado; o recurso `prefers-reduced-motion` mantém a versão estática. Nenhum asset externo foi incorporado nesta refatoração. As versões `*-suave.gif` são saídas derivadas, não versionadas no repositório, geradas por `ferramentas/prepararAnimacoesDeOficios.mjs` a partir dos sete GIFs originais. Elas também são cobertas pelo crédito de ambientação e listadas no catálogo porque a preparação/teste do projeto as gera antes da verificação de créditos e do build.
+
+## Jogo vivo — 22/12/2026
+
+| Recurso | Autor | Licença | Uso |
+| --- | --- | --- | --- |
+| Particle Pack 1.1 | [Kenney](https://kenney.nl/assets/particle-pack) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Sete texturas de luz e névoa, reduzidas e convertidas para WebP. [Licença original](aplicativos/jogo/publico/arte/efeitos/kenney/LICENSE.txt) e [proveniência](aplicativos/jogo/publico/creditos/efeitos-kenney.txt). |
+| Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle | [Kenney](https://kenney.nl/assets/tiny-town) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Terreno, construções, moradores e animais do mapa da Cidade Livre; peças das cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath; corpos dos heróis nas salas da masmorra. [Proveniência](aplicativos/jogo/publico/creditos/mapa-kenney.txt). |
+| Brasão, torre, barco, cristal, vagonete, peixe e cais | Projeto Paralaxe | Produção do projeto | Desenhos feitos para o jogo em SVG, PNG e código. |

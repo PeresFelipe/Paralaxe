@@ -20,11 +20,6 @@
   letter-spacing:var(--ui-oficios-linha-115);
 }
 
-:global(.atividades-telaDoJogo) .pageTitle :global(.jogo-icone) {
-  width: var(--ui-oficios-medida-98);
-  height: var(--ui-oficios-medida-98);
-  flex: 0 0 auto;
-}
 
 /* A arte fica ao lado do progresso em telas largas, sem crescer com a janela. */
 :global(.atividades-telaDoJogo) .stage {
@@ -396,3 +391,14 @@
   line-height: var(--ui-line-height-normal);
 }
 .professionCard :global(button) { justify-self: start; min-height: var(--ui-dimension-44px); }
+
+/* Painel do ofício aberto pelos quadrados. */
+.painel { animation: abrir-oficio var(--ui-transition-normal); }
+.painelTitulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); margin-block-end: var(--ui-space-3); }
+.painelTitulo h2 { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; color: var(--ui-color-text); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); }
+.painelTitulo button { margin-inline-start: auto; }
+.workbench .levelStrip:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.convite { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+@keyframes abrir-oficio { from { opacity: 0; transform: translateY(calc(-1 * var(--ui-space-3))); } }
+:global(html[data-preferencia-movimento='reduzido']) .painel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .painel { animation: none; } }

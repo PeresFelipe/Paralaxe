@@ -1,8 +1,17 @@
-import { useEffect, useRef } from 'react';
+import CenaEmPixel from '@/vida/CenaEmPixel'
+import { useEffect, useMemo, useRef, useState } from 'react';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
 import CenaDaMasmorra from "../CenaDaMasmorra/CenaDaMasmorra";
 import { nomesDasDificuldades, useMasmorra, type PropriedadesDaMasmorra } from "@/hooks/useMasmorra";
-import { ativoTrabalhoRotulo } from "@/services/acoesDaMasmorra";
+import { ativoTrabalhoRotulo, catalogoDaMasmorra, resolverSala } from "@/services/acoesDaMasmorra";
+import { nomearItem } from '@/vida/masmorra/achados';
+import { PONTOS_DE_BUSCA } from '@/vida/masmorra/disposicaoDaSala';
+import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/vida/masmorra/PainelDaLuta';
+import type { AlvoDoPalco, ControleDoPalco } from '@/vida/masmorra/palcoVivo';
+import { lerMomentoDaLuta } from '@/vida/masmorra/reproducaoDaLuta';
+import TravessiaDaArmadilha from '@/vida/masmorra/TravessiaDaArmadilha';
+import { useLuta } from '@/vida/masmorra/useLuta';
+import estilosDaLuta from '@/vida/masmorra/masmorra.module.css';
 /**
  * @file Fluxo de Dún Liath: contrato, preparação segura, expedição por salas e retorno.
  * A viagem ativa vive na partida persistida; mensagem, preparação e último resultado
@@ -13,11 +22,11 @@ import { Button, Card, ProgressBar } from "@/components/ui";
 import { obterIconeDoEquipamento, obterIconeDoItem } from "@/iconesDosRecursos";
 import { rotulosDaInterface } from "@/rotulosDaInterface";
 import {
-  DUN_LIATH_FACIL,
   obterDefinicaoDeEquipamento
 } from "@paralaxe/conteudo";
 import {
-  type DefinicaoDeSalaDaMasmorra
+  adaptarInimigoParaDificuldade, salaPermiteBusca,
+  type AcoesDoJogadorNaSala, type DefinicaoDeSalaDaMasmorra
 } from "@paralaxe/dominio";
 import estilos from "./BancadaDaMasmorra.module.css";
 
@@ -69,25 +78,10 @@ function salaRotulo(sala: DefinicaoDeSalaDaMasmorra) {
   return `${sala.nome}${sufixo}`;
 }
 
-/** Traduz os saques conhecidos para apresentação, mantendo o ID visível como alternativa quando faltar rótulo. */
-function itemRotulo(idDaDefinicao: string) {
-  const rotulos: Record<string, string> = {
-    "item.tratado-fragmento": "Fragmento do Tratado",
-    "item.guarnicao-suprimento-registroDeDados": "Registro de Suprimentos",
-    "item.dun-liath.viga": "Viga de Dún Liath",
-    "item.dun-liath.sucata": "Sucata de Dún Liath",
-    "item.dun-liath.lacre-comandante": "Lacre do Comandante",
-    "item.dun-liath.registro-arquivo": "Registro do Arquivo Selado",
-    "item.fairtheoir-fragmento": "Fragmento de Fairtheoir",
-    "item.consumivel.campo-preparacao": "Preparado de Campo",
-  };
-  return rotulos[idDaDefinicao] ?? idDaDefinicao;
-}
-
 /** Escolhe a apresentação conforme preparação, viagem ativa e sala atual; não mantém uma segunda cópia da expedição. */
 export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   const { partida, aoRetorno } = props;
-  const { mensagem, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
+  const { ultimaResposta, mensagem, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
     preparando, definirPreparando, presetDeIncursao, definirPresetDeIncursao, execucao, incursaoAtiva, resultadoDaIncursao,
     progressoDaIncursao, relogioIncursao, nomesDosPresets, dificuldadesDisponiveis, mapaDaExpedicao, atualSala, salaResolvido,
     tratarAceitarContrato, tratarIniciar, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair,
@@ -101,6 +95,33 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
     }
     salaAnterior.current = idDaSala;
   }, [idDaSala]);
+  const palco = useRef<ControleDoPalco | null>(null);
+  const cenaRef = useRef<HTMLDivElement>(null);
+  const [selecao, definirSelecao] = useState<{ sala: string; rota: string } | null>(null);
+  const rotaSelecionada = selecao && selecao.sala === idDaSala ? selecao.rota : null;
+  const selecionarRota = (rota: string | null) => definirSelecao(rota && idDaSala ? { sala: idDaSala, rota } : null);
+  const ouvinte = useMemo(() => ({
+    acontecer: (...argumentos: Parameters<ControleDoPalco['acontecer']>) => palco.current?.acontecer(...argumentos),
+    encerrar: (resultado: Parameters<ControleDoPalco['encerrarLuta']>[0]) => palco.current?.encerrarLuta(resultado),
+  }), []);
+  const luta = useLuta({
+    ouvinte,
+    // A mesma transição que será gravada produz a luta exibida; aqui a partida resultante é descartada.
+    simular: (intervencoes) => {
+      const { combate } = resolverSala({ intervencoes })(partida, partida.atualizadoEm);
+      if (!combate) throw new Error('A sala atual não tem combate.');
+      return combate;
+    },
+    gravar: (intervencoes) => tratarResolver({ intervencoes }, true),
+  });
+  const momento = luta.resultado && execucao ? lerMomentoDaLuta(luta.resultado, luta.instante, execucao.recursos) : null;
+  const golpePerto = momento?.segundosAteOGolpe != null && momento.segundosAteOGolpe <= 0.3;
+  useEffect(() => { if (golpePerto) palco.current?.ameacar(true); }, [golpePerto]);
+  const chavesTrancadas = atualSala?.idsDasProximasSalas.filter((id) => {
+    const requisito = mapaDaExpedicao.salas.find((sala) => sala.id === id)?.requisitoDeItemParaEntrar;
+    return requisito && !partida.personagem.inventario.some((item) => item.idDaDefinicao === requisito && item.quantidade > 0);
+  }).join('|') ?? '';
+  const portasTrancadas = useMemo(() => chavesTrancadas ? chavesTrancadas.split('|') : [], [chavesTrancadas]);
   if (falhaAoRetomar) return <section className="funcionalidade-telaDoJogo">
     <h2 className="destaque-titulo">Retomada pendente</h2>
     <p role="alert">{mensagem}</p>
@@ -142,7 +163,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
 
         <div className="preparacao-disposicao">
           <div className="contexto-arte contexto-arte--risco" aria-hidden="true">
-            <span>ARTE 16:9 · DÚN LIATH</span>
+            <CenaEmPixel cena="dun-liath" />
+            <span>Dún Liath</span>
           </div>
           <Card as="aside" className="preparacao-resumo">
             <p className="secao-chamada">Estado do personagem</p>
@@ -253,7 +275,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             label="Progresso da Incursão Automática" />
           <p className="atenuado">
             Recompensa possível: {incursaoAtiva.recompensaPossivel.map(item =>
-              item.quantidade + '× ' + itemRotulo(item.idDaDefinicao)).join(', ')}.
+              item.quantidade + '× ' + nomearItem(item.idDaDefinicao)).join(', ')}.
             A chance e o saque ficam fixos na partida. Sem recompensas exclusivas do Chefe ou Relíquias.
           </p>
           <div className="botao-linhaDeDados">
@@ -297,7 +319,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
         </div>
 
         <div className="contexto-arte contexto-arte--masmorra" aria-hidden="true">
-          <span>ARTE 16:9 · DÚN LIATH</span>
+          <CenaEmPixel cena="dun-liath" />
+            <span>Dún Liath</span>
         </div>
         {mensagem ? (
           <p className="emLinha-mensagem" role="status">
@@ -414,13 +437,55 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   }
 
   const emChefePortao = atualSala.id === "sala.chefe-portao";
+  const noChefe = atualSala.id === "sala.fairtheoir";
+  const bloqueado = ocupado || luta.ativa;
+  const aguardaDecisao = atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor;
+  const temBusca = salaPermiteBusca(atualSala);
+  const obterInimigo = (id: string) => {
+    const base = catalogoDaMasmorra.obterDefinicaoDeInimigo(id);
+    return base ? adaptarInimigoParaDificuldade(base, execucao.dificuldade) : null;
+  };
+  const inimigo = atualSala.idDaDefinicaoDoInimigo
+    ? obterInimigo(momento?.segundaFase ? 'inimigo.fairtheoir-fase2' : atualSala.idDaDefinicaoDoInimigo) : null;
+  const inimigoDoCartaz = atualSala.idDaDefinicaoDoInimigo?.replace(/^inimigo\./, '').replace(/-fase1$/, '');
+  const pocoes = partida.combate.preferencias.espacosDeConsumiveis.flatMap(({ idDaDefinicao }, espaco): PocaoDaLuta[] => {
+    const nome = idDaDefinicao ? catalogoDaMasmorra.obterDefinicaoDeConsumivel(idDaDefinicao)?.nome : null;
+    if (!idDaDefinicao || !nome) return [];
+    const total = [...partida.personagem.inventario, ...execucao.bolsaDaExpedicao]
+      .reduce((soma, pilha) => soma + (pilha.idDaDefinicao === idDaDefinicao ? pilha.quantidade : 0), 0);
+    const usadas = luta.resultado?.registro.filter((entrada) => entrada.tipo === 'consumivel'
+      && entrada.instanteEmSegundos <= luta.instante && entrada.mensagem.startsWith(`${nome}:`)).length ?? 0;
+    return [{ espaco: espaco as 0 | 1, idDaDefinicao, nome, quantidade: total - usadas }];
+  });
+  const resolver = (acoes: AcoesDoJogadorNaSala = {}) => { if (!bloqueado) void tratarResolver(acoes); };
+  function lutar() {
+    if (bloqueado) return;
+    luta.iniciar();
+    palco.current?.iniciarLuta();
+    cenaRef.current?.scrollIntoView({ block: 'center' });
+  }
+  /** Toques na sala seguem as mesmas regras dos botões; bifurcações e o portão pedem um segundo toque. */
+  function tocarNaSala(alvo: AlvoDoPalco) {
+    if (bloqueado || !atualSala) return;
+    if (alvo.tipo === 'porta') {
+      if (!salaResolvido) {
+        if (!aguardaDecisao && (atualSala.tipo === 'evento' || atualSala.tipo === 'entrada')) resolver();
+      } else if (!portasTrancadas.includes(alvo.id)) {
+        if (rotaSelecionada === alvo.id || (!ramoEscolha && !emChefePortao)) void tratarCaminho(alvo.id, false);
+        else selecionarRota(alvo.id);
+      }
+    } else if (!salaResolvido) {
+      if (alvo.tipo === 'busca') resolver({ pontoVasculhado: alvo.ponto });
+      else if (atualSala.idDaDefinicaoDoInimigo) lutar();
+      else if (!aguardaDecisao) resolver();
+    }
+  }
   const ramoEscolha = salaResolvido && atualSala.idsDasProximasSalas.length > 1;
   const rotas = atualSala.idsDasProximasSalas.flatMap((id) => {
     const sala = mapaDaExpedicao.salas.find(candidata => candidata.id === id);
     if (!sala) return [];
     const requisito = sala.requisitoDeItemParaEntrar;
-    const bloqueada = requisito && !partida.personagem.inventario.some(item =>
-      item.idDaDefinicao === requisito && item.quantidade > 0);
+    const bloqueada = requisito && portasTrancadas.includes(id);
     const titulo = atualSala.pistasDasSaidas?.[id] ?? (
       id === 'sala.alojamentos' ? 'Marcas recentes atravessam a poeira rumo ao quartel.'
         : id === 'sala.administracao' ? 'Uma porta antiga traz o selo corroído da guarnição.'
@@ -429,7 +494,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
     return [{
       id, titulo, confirmar: 'Seguir por esta rota',
       detalhe: ramoEscolha ? 'Confirmar fecha a alternativa nesta expedição.' : 'Seguir adiante.',
-      ...(bloqueada ? { bloqueio: `Requer ${itemRotulo(requisito)}.` } : {}),
+      ...(bloqueada ? { bloqueio: `Requer ${nomearItem(requisito)}.` } : {}),
     }];
   });
 
@@ -464,7 +529,12 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
 
       <div className={estilos.execucaoGrade}>
         <div>
-          <CenaDaMasmorra mapa={mapaDaExpedicao} expedicao={execucao} sala={atualSala} />
+          <div ref={cenaRef}>
+            <CenaDaMasmorra mapa={mapaDaExpedicao} expedicao={execucao} sala={atualSala} classe={partida.personagem.idDaClasse}
+              portasTrancadas={portasTrancadas} portaSelecionada={rotaSelecionada} ultimaResposta={ultimaResposta} controle={palco} aoTocar={tocarNaSala}
+              barras={momento && inimigo ? <BarrasDaLuta nome={partida.personagem.nome} recursos={execucao.recursos} momento={momento} inimigo={inimigo} /> : null}
+              comandos={momento ? <ComandosDaLuta luta={luta} momento={momento} pocoes={pocoes} /> : null} />
+          </div>
           <Card className={estilos.salaPainel}>
             <p className="secao-chamada">Sala atual</p>
             <h3>{salaRotulo(atualSala)}</h3>
@@ -504,29 +574,58 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                     { id: 'poupado', titulo: 'Poupar', confirmar: 'Poupar o Protetor', detalhe: 'Deixar a criatura viver.' },
                   ]}
                   ocupado={ocupado}
+                  selecionada={rotaSelecionada}
+                  aoSelecionar={selecionarRota}
                   aoConfirmar={id => tratarProtetor(id === 'morto' ? 'morto' : 'poupado')}
                 />
               </div>
             ) : null}
 
-            {!salaResolvido ? (
-              <Button
-                variant="primary"
-                size="sm"
-                disabled={
-                  ocupado ||
-                  (atualSala.id === "sala.protetor" &&
-                    !execucao.decisaoSobreOProtetor)
-                }
-                onClick={() => void tratarResolver()}
-              >
-                {atualSala.idDaDefinicaoDoInimigo
-                  ? "Entrar em combate"
-                  : atualSala.tipo === "recuperacao"
-                    ? "Usar recuperação"
-                    : "Resolver sala"}
-              </Button>
+            {!salaResolvido && !luta.ativa && inimigo && inimigoDoCartaz ? (
+              <div className={estilosDaLuta.encontro}>
+                <div className={estilosDaLuta.cartaz}><CenaEmPixel cena={`encontro-${inimigoDoCartaz}`} /></div>
+                <div>
+                  <h4>{inimigo.nome}</h4>
+                  <p className="atenuado">
+                    {inimigo.habilidades.some((habilidade) => habilidade.segundosDeAvisoDeAtaque)
+                      ? 'Anuncia seus golpes mais fortes. A guarda erguida na hora certa quase anula o dano e o deixa exposto.'
+                      : 'Ataca rápido e sem aviso. Acompanhe a barra do próximo golpe para erguer a guarda.'}
+                  </p>
+                </div>
+              </div>
             ) : null}
+            {!salaResolvido && atualSala.tipo === "armadilha" ? (
+              <TravessiaDaArmadilha
+                destreza={partida.personagem.atributos.destreza}
+                semente={execucao.semente + execucao.idsDasSalasVisitadas.length}
+                ocupado={bloqueado}
+                aoAtravessar={(travessia) => resolver({ travessia })}
+              />
+            ) : !salaResolvido ? (
+              <div className={estilosDaLuta.acoes}>
+                {temBusca ? PONTOS_DE_BUSCA.map(({ nome }, ponto) => (
+                  <Button key={nome} variant="secondary" size="sm" disabled={bloqueado}
+                    onClick={() => resolver({ pontoVasculhado: ponto as 0 | 1 | 2 })}>
+                    Vasculhar {nome.toLowerCase()}
+                  </Button>
+                )) : null}
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={bloqueado || aguardaDecisao}
+                  onClick={() => atualSala.idDaDefinicaoDoInimigo ? lutar() : resolver()}
+                >
+                  {atualSala.idDaDefinicaoDoInimigo
+                    ? "Entrar em combate"
+                    : atualSala.tipo === "recuperacao"
+                      ? "Usar recuperação"
+                      : atualSala.tipo === "tesouro" || atualSala.tipo === "secreta"
+                        ? "Abrir o baú"
+                        : temBusca ? "Seguir sem vasculhar" : "Seguir em frente"}
+                </Button>
+              </div>
+            ) : null}
+            {!salaResolvido && temBusca ? <p className="atenuado pequeno-texto">Só há tempo para vasculhar um lugar antes de seguir.</p> : null}
           </Card>
 
           {resultadoDeCombate ? (
@@ -553,6 +652,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               titulo={ramoEscolha ? "Escolha a próxima rota" : "Próxima rota"}
               escolhas={rotas}
               ocupado={ocupado}
+              selecionada={rotaSelecionada}
+              aoSelecionar={selecionarRota}
               aoConfirmar={tratarCaminho}
             />
           )}
@@ -572,6 +673,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 })),
               ]}
               ocupado={ocupado}
+              selecionada={rotaSelecionada}
+              aoSelecionar={selecionarRota}
               aoConfirmar={id => id === 'extrair' ? tratarExtrair(true) : tratarCaminho(id)}
             />
           )}
@@ -608,7 +711,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             {execucao.bolsaDaExpedicao.map((pilha) => (
               <div className={estilos.linhaSaque} key={pilha.idDaDefinicao}>
                 <IconeDoJogo icone={obterIconeDoItem(pilha.idDaDefinicao)} tamanho={24} />
-                <span>{itemRotulo(pilha.idDaDefinicao)}</span>
+                <span>{nomearItem(pilha.idDaDefinicao)}</span>
                 <strong>×{pilha.quantidade}</strong>
               </div>
             ))}
@@ -629,7 +732,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             <p className="secao-chamada">Rota descoberta</p>
             <div className={estilos.percurso}>
               {execucao.idsDasSalasVisitadas.map((salaId, indice) => {
-                const sala = DUN_LIATH_FACIL.salas.find(
+                const sala = mapaDaExpedicao.salas.find(
                   (candidato) => candidato.id === salaId,
                 );
                 return (
@@ -648,11 +751,11 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             ) : null}
           </Card>
 
-          {execucao.extracaoSeguraDisponivel && !execucao.concluido && !emChefePortao ? (
+          {execucao.extracaoSeguraDisponivel && !execucao.concluido && !emChefePortao && !noChefe ? (
             <Button
               variant="secondary"
               fullWidth
-              disabled={ocupado}
+              disabled={bloqueado}
               onClick={() => void tratarExtrair()}
             >
               Retirar em segurança

@@ -8,3 +8,9 @@ Favicon e ícones de instalação integram a identidade visual do projeto.
 Esses recursos não são atribuídos aos artistas dos pacotes do itch.io.
 Este registro identifica a origem do material; não concede uma licença
 Creative Commons nem altera os direitos e termos aplicáveis a cada recurso.
+
+Jogo vivo (22/12/2026): brasão do Paralaxe (favicon.svg e icones/paralaxe-192/512.png),
+ícone da torre (arte/icones/paralaxe/torre.png) e as figuras barco, cristal,
+vagonete, peixe e cais do mapa da Cidade Livre, produzidos para o projeto.
+Ícones caneca, barraca, sacrario, reconstrucao e emblema-0 a 4 (arte/icones/paralaxe/) e o
+retrato de Brann (arte/cenas-em-pixel/brann.gif e .png), também produzidos para o projeto.

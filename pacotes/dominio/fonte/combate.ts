@@ -154,8 +154,34 @@ export interface EntradaDoRegistroDeCombate {
     | "situacao"
     | "postura"
     | "resultado"
+    | "guarda"
   mensagem: string
+  /** Dano aplicado por esta entrada, para a apresentação dos golpes. */
+  dano?: number
+  critico?: boolean
+  /** Fotografia dos recursos logo após o acontecimento; a tela não recalcula a luta. */
+  estado?: { vida: number; mana: number; folego: number; vidaDoInimigo: number }
 }
+
+/** Decisão tomada durante a luta. Entra no relógio da simulação e nunca concede uma ação extra. */
+export interface IntervencaoDeCombate {
+  instanteEmSegundos: number
+  tipo: 'guarda' | 'consumivel'
+  /** Espaço do consumível; sem uso na guarda. */
+  espaco?: 0 | 1
+}
+
+/** Guarda ativa: gasta Fôlego, atrasa a próxima ação e reduz o próximo golpe direto recebido na janela. */
+export const GUARDA_ATIVA = {
+  duracaoEmSegundos: 1.2,
+  janelaPerfeitaEmSegundos: 0.4,
+  recargaEmSegundos: 4,
+  fracaoDeFolego: 0.08,
+  atrasoDaAcaoEmSegundos: 0.6,
+  multiplicadorDeDano: 0.5,
+  multiplicadorPerfeito: 0.15,
+  vulnerabilidadeDoInimigo: { multiplicador: 1.25, duracaoEmSegundos: 2 },
+} as const
 
 /** Resultado transitório completo: inclui registro para apresentação e consumos a debitar da partida. */
 export interface ResultadoDeCombate {
@@ -616,6 +642,7 @@ export function simularCombate(
   maximoDuracaoSegundos = 180,
   recursosIniciais?: RecursosDeCombate,
   manualConsumivelEspacoIndice?: 0 | 1,
+  intervencoes: readonly IntervencaoDeCombate[] = [],
 ): ResultadoDeCombate {
   // Na expedição, a continuidade já congelou os relógios do trabalho; o combate
   // não pode transformar essa atividade preservada em produção paralela.
@@ -654,6 +681,36 @@ export function simularCombate(
   let avisoDeAtaque: EstadoDoAvisoDeAtaque | null = null
   let segundoFolegoUsado = false
   let inabalavelUsado = false
+  // Intervenções em ordem: acrescentar uma no instante T preserva tudo o que aconteceu antes de T.
+  const filaDeIntervencoes = [...intervencoes].sort((a, b) => a.instanteEmSegundos - b.instanteEmSegundos)
+  let guardaDesde = Number.NEGATIVE_INFINITY
+  let guardaAte = Number.NEGATIVE_INFINITY
+  let guardaProntaEm = 0
+  let atordoadoAte = 0
+
+  /** Guarda cada entrada com os recursos já atualizados. */
+  function registrar(entrada: EntradaDoRegistroDeCombate) {
+    registro.push({ ...entrada, estado: { vida: recursos.vida, mana: recursos.mana, folego: recursos.folego, vidaDoInimigo } })
+  }
+
+  /** Executa as decisões que vencem no instante atual; pedidos inválidos são ignorados sem custo. */
+  function aplicarIntervencoes() {
+    while (filaDeIntervencoes[0] && filaDeIntervencoes[0].instanteEmSegundos <= agora + EPSILON) {
+      const intervencao = filaDeIntervencoes.shift()!
+      if (intervencao.tipo === 'consumivel') {
+        manualPendente = intervencao.espaco ?? null
+        continue
+      }
+      const custo = recursos.folegoMaximo * GUARDA_ATIVA.fracaoDeFolego
+      if (guardaProntaEm > agora + EPSILON || atordoadoAte > agora + EPSILON || recursos.folego < custo) continue
+      recursos.folego -= custo
+      guardaDesde = agora
+      guardaAte = agora + GUARDA_ATIVA.duracaoEmSegundos
+      guardaProntaEm = agora + GUARDA_ATIVA.recargaEmSegundos
+      jogadorProntoEm = Math.max(jogadorProntoEm, agora) + GUARDA_ATIVA.atrasoDaAcaoEmSegundos
+      registrar({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'guarda', mensagem: 'Você ergue a guarda.' })
+    }
+  }
 
   /** Aplica mitigação única de Inabalável e o Segundo Fôlego sem permitir que ele reverta uma derrota. */
   function receberDano(dano: number) {
@@ -666,7 +723,7 @@ export function simularCombate(
       segundoFolegoUsado = true
       recursos.vida = Math.min(recursos.vidaMaxima, recursos.vida + Math.round(recursos.vidaMaxima * 0.2))
       recursos.folego = Math.min(recursos.folegoMaximo, recursos.folego + Math.round(recursos.folegoMaximo * 0.2))
-      registro.push({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'habilidade', mensagem: 'Segundo Fôlego restaura Vida e Fôlego.' })
+      registrar({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'habilidade', mensagem: 'Segundo Fôlego restaura Vida e Fôlego.' })
     }
   }
 
@@ -696,6 +753,17 @@ export function simularCombate(
     if (danoReducao && danoReducao.expiraEm > agora + EPSILON) {
       finalDano *= danoReducao.multiplicador
       if (danoReducao.consumirAoAcertarDiretamente) danoReducao = null
+    }
+    if (guardaAte > agora + EPSILON) {
+      const perfeita = agora - guardaDesde <= GUARDA_ATIVA.janelaPerfeitaEmSegundos + EPSILON
+      finalDano *= perfeita ? GUARDA_ATIVA.multiplicadorPerfeito : GUARDA_ATIVA.multiplicadorDeDano
+      guardaAte = Number.NEGATIVE_INFINITY
+      if (perfeita) {
+        const { multiplicador, duracaoEmSegundos } = GUARDA_ATIVA.vulnerabilidadeDoInimigo
+        temporizadoInimigoMultiplicadores.push({ multiplicador, expiraEm: agora + duracaoEmSegundos })
+      }
+      registrar({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'guarda', mensagem: perfeita
+        ? `Guarda perfeita! ${inimigo.nome} fica exposto.` : 'A guarda absorve parte do golpe.' })
     }
     return Math.max(1, Math.round(finalDano))
   }
@@ -747,7 +815,7 @@ export function simularCombate(
     estado.valor += recebido
     estado.aplicadoPorUltimoEm = agora
     estado.avaliadoPorUltimoEm = agora
-    registro.push({
+    registrar({
       instanteEmSegundos: agora,
       agente: 'system',
       tipo: "situacao",
@@ -760,10 +828,11 @@ export function simularCombate(
       if (aplicacao.situacao === "sangramento") {
         const dano = Math.max(1, Math.round(recursos.vida * 0.08))
         receberDano(dano)
-        registro.push({ instanteEmSegundos: agora, agente: 'system', tipo: "situacao", mensagem: `Sangramento causa ${dano} de dano.` })
+        registrar({ instanteEmSegundos: agora, agente: 'system', tipo: "situacao", mensagem: `Sangramento causa ${dano} de dano.`, dano })
       } else if (aplicacao.situacao === "atordoamento") {
         jogadorProntoEm = Math.max(jogadorProntoEm, agora) + 1.5
-        registro.push({ instanteEmSegundos: agora, agente: 'system', tipo: "situacao", mensagem: 'Atordoamento pausa a ação por 1,5 s.' })
+        atordoadoAte = agora + 1.5
+        registrar({ instanteEmSegundos: agora, agente: 'system', tipo: "situacao", mensagem: 'Atordoamento pausa a ação por 1,5 s.' })
       } else if (aplicacao.situacao === "veneno") {
         venenoAte = agora + 10
       } else if (aplicacao.situacao === "queimadura") {
@@ -790,7 +859,7 @@ export function simularCombate(
         multiplicador: habilidade.vulnerabilidadeApos.multiplicadorDoDanoRecebido,
         expiraEm: agora + habilidade.vulnerabilidadeApos.duracaoEmSegundos,
       })
-      registro.push({
+      registrar({
         instanteEmSegundos: agora,
         agente: "inimigo",
         tipo: "postura",
@@ -834,7 +903,7 @@ export function simularCombate(
       disponivelInventario.set(espaco.idDaDefinicao, (disponivelInventario.get(espaco.idDaDefinicao) ?? 0) - 1)
       consumido.set(espaco.idDaDefinicao, (consumido.get(espaco.idDaDefinicao) ?? 0) + 1)
       if (candidato.manual) manualPendente = null
-      registro.push({
+      registrar({
         instanteEmSegundos: agora,
         agente: "jogador",
         tipo: "consumivel",
@@ -852,7 +921,7 @@ export function simularCombate(
       recursos.vida = Math.min(recursos.vidaMaxima, recursos.vida + (habilidade.restaurar.vida ?? 0))
       recursos.mana = Math.min(recursos.manaMaxima, recursos.mana + (habilidade.restaurar.mana ?? 0))
       recursos.folego = Math.min(recursos.folegoMaximo, recursos.folego + (habilidade.restaurar.folego ?? 0))
-      registro.push({
+      registrar({
         instanteEmSegundos: agora,
         agente: "jogador",
         tipo: "habilidade",
@@ -863,7 +932,7 @@ export function simularCombate(
     if (habilidade.melhoriaDeEvasao) {
       evasaoBonus = habilidade.melhoriaDeEvasao.bonus
       evasaoAte = agora + habilidade.melhoriaDeEvasao.duracaoEmSegundos
-      registro.push({
+      registrar({
         instanteEmSegundos: agora,
         agente: "jogador",
         tipo: "habilidade",
@@ -877,7 +946,7 @@ export function simularCombate(
         expiraEm: agora + habilidade.melhoriaDeReducaoDeDano.duracaoEmSegundos,
         consumirAoAcertarDiretamente: habilidade.melhoriaDeReducaoDeDano.consumirAoAcertarDiretamente ?? false,
       }
-      registro.push({
+      registrar({
         instanteEmSegundos: agora,
         agente: "jogador",
         tipo: "habilidade",
@@ -890,7 +959,8 @@ export function simularCombate(
   // Isso permite resolver a luta inteira sem temporizadores do navegador.
   while (agora <= maximoDuracaoSegundos + EPSILON && recursos.vida > 0 && vidaDoInimigo > 0) {
     const avisoDeAtaqueEm = avisoDeAtaque?.resolveEm ?? Number.POSITIVE_INFINITY
-    const proximoTempo = Math.min(jogadorProntoEm, inimigoProntoEm, avisoDeAtaqueEm, maximoDuracaoSegundos)
+    const intervencaoEm = Math.max(agora, filaDeIntervencoes[0]?.instanteEmSegundos ?? Number.POSITIVE_INFINITY)
+    const proximoTempo = Math.min(jogadorProntoEm, inimigoProntoEm, avisoDeAtaqueEm, intervencaoEm, maximoDuracaoSegundos)
     if (!Number.isFinite(proximoTempo)) break
 
     agora = proximoTempo
@@ -901,6 +971,8 @@ export function simularCombate(
     ultimoTempo = agora
     if (recursos.vida <= 0) break
 
+    aplicarIntervencoes()
+
     // Um ataque anunciado que vence neste instante é resolvido antes das demais ações simultâneas.
     if (avisoDeAtaque && Math.abs(avisoDeAtaque.resolveEm - agora) <= EPSILON) {
       const habilidade = avisoDeAtaque.habilidade
@@ -908,10 +980,10 @@ export function simularCombate(
         const mitigado = inimigo.poder * (habilidade.multiplicadorDeDano ?? 0) * (1 - mitigacao(jogadorDefesa(), inimigo.nivelDeCombate))
         const dano = recebidoAgoraDiretoDano(mitigado)
         receberDano(dano)
-        registro.push({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${habilidade.nome} e causa ${dano} de dano.` })
+        registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${habilidade.nome} e causa ${dano} de dano.`, dano })
         aposInimigoAcerto(habilidade)
       } else {
-        registro.push({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${habilidade.nome}, mas erra.` })
+        registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${habilidade.nome}, mas erra.` })
       }
       avisoDeAtaque = null
       inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos * (habilidade.multiplicadorDoProximoIntervalo ?? 1)
@@ -936,7 +1008,7 @@ export function simularCombate(
           jogadorRecargas.set(habilidade.id, agora + habilidade.segundosDeRecarga)
 
           if (avisoDeAtaque && habilidade.podeInterromper && avisoDeAtaque.habilidade.interrompivel) {
-            registro.push({ instanteEmSegundos: agora, agente: "jogador", tipo: "interromper", mensagem: `${habilidade.nome} interrompe ${avisoDeAtaque.habilidade.nome}.` })
+            registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "interromper", mensagem: `${habilidade.nome} interrompe ${avisoDeAtaque.habilidade.nome}.` })
             avisoDeAtaque = null
             inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos
           }
@@ -947,7 +1019,7 @@ export function simularCombate(
             const curar = Math.round(habilidade.curar.poderBase + escalonamentoContribuicao(estatisticas.atributos, habilidade.curar.escalonamento))
             const recuperado = Math.min(curar, recursos.vidaMaxima - recursos.vida)
             recursos.vida += recuperado
-            registro.push({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} recupera ${recuperado} de Vida.` })
+            registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} recupera ${recuperado} de Vida.` })
           } else if (habilidade.dano) {
             if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao, habilidade.dano.bonusDePrecisaoEmPontosPercentuais ?? 0)) {
               const bruto =
@@ -963,9 +1035,9 @@ export function simularCombate(
                 inimigoDanoMultiplicador(habilidade.dano.tipoDeDano),
               )
               vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
-              registro.push({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.` })
+              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
             } else {
-              registro.push({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} erra.` })
+              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} erra.` })
             }
           }
         } else {
@@ -973,9 +1045,9 @@ export function simularCombate(
             const bruto = estatisticas.poderDoAtaqueBasico + escalonamentoContribuicao(estatisticas.atributos, estatisticas.escalonamentoDaArma)
             const sorteado = sortearDano(bruto, inimigo.defesa, partida.personagem.nivel, estatisticas.chanceDeCritico, aleatorio, inimigoDanoMultiplicador(estatisticas.tipoDeDanoBasico))
             vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
-            registro.push({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: `Ataque básico causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.` })
+            registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: `Ataque básico causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
           } else {
-            registro.push({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: 'Ataque básico erra.' })
+            registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: 'Ataque básico erra.' })
           }
         }
       }
@@ -994,22 +1066,22 @@ export function simularCombate(
         if (pronto.multiplicadorDoDanoRecebidoPeloProprio !== undefined) {
           const duracao = pronto.duracaoDoEfeitoProprioEmSegundos ?? 0
           temporizadoInimigoMultiplicadores.push({ multiplicador: pronto.multiplicadorDoDanoRecebidoPeloProprio, expiraEm: agora + duracao })
-          registro.push({ instanteEmSegundos: agora, agente: "inimigo", tipo: "postura", mensagem: `${inimigo.nome} usa ${pronto.nome} por ${duracao}s.` })
+          registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "postura", mensagem: `${inimigo.nome} usa ${pronto.nome} por ${duracao}s.` })
           inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos
         } else if ((pronto.segundosDeAvisoDeAtaque ?? 0) > 0) {
           avisoDeAtaque = { habilidade: pronto, resolveEm: agora + (pronto.segundosDeAvisoDeAtaque ?? 0) }
           // Enquanto prepara o golpe, o inimigo aguarda resolveEm em vez de ganhar outra ação comum.
           inimigoProntoEm = Number.POSITIVE_INFINITY
-          registro.push({ instanteEmSegundos: agora, agente: "inimigo", tipo: "avisoDeAtaque", mensagem: `${inimigo.nome} prepara ${pronto.nome} por ${pronto.segundosDeAvisoDeAtaque}s.` })
+          registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "avisoDeAtaque", mensagem: `${inimigo.nome} prepara ${pronto.nome} por ${pronto.segundosDeAvisoDeAtaque}s.` })
         } else {
           if (aleatorio() < acertoChance(inimigo.precisao, jogadorEvasao())) {
             const mitigado = inimigo.poder * (pronto.multiplicadorDeDano ?? 0) * (1 - mitigacao(jogadorDefesa(), inimigo.nivelDeCombate))
             const dano = recebidoAgoraDiretoDano(mitigado)
             receberDano(dano)
-            registro.push({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${pronto.nome} e causa ${dano} de dano.` })
+            registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${pronto.nome} e causa ${dano} de dano.`, dano })
             aposInimigoAcerto(pronto)
           } else {
-            registro.push({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${pronto.nome}, mas erra.` })
+            registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${pronto.nome}, mas erra.` })
           }
           inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos * (pronto.multiplicadorDoProximoIntervalo ?? 1)
         }
@@ -1018,9 +1090,9 @@ export function simularCombate(
           const mitigado = inimigo.poder * (1 - mitigacao(jogadorDefesa(), inimigo.nivelDeCombate))
           const dano = recebidoAgoraDiretoDano(mitigado)
           receberDano(dano)
-          registro.push({ instanteEmSegundos: agora, agente: "inimigo", tipo: "basico", mensagem: `${inimigo.nome} causa ${dano} de dano.` })
+          registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "basico", mensagem: `${inimigo.nome} causa ${dano} de dano.`, dano })
         } else {
-          registro.push({ instanteEmSegundos: agora, agente: "inimigo", tipo: "basico", mensagem: `${inimigo.nome} erra.` })
+          registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "basico", mensagem: `${inimigo.nome} erra.` })
         }
         inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos
       }
@@ -1032,7 +1104,7 @@ export function simularCombate(
   // O resultado encerra a simulação; somente a etapa de aplicação posterior altera o progresso salvo.
   const desfecho: ResultadoDeCombate["desfecho"] = vidaDoInimigo <= 0 ? "vitoria" : recursos.vida <= 0 ? "derrota" : "tempoEsgotado"
   const xpConcedido = desfecho === "vitoria" ? inimigo.recompensaDeXp : 0
-  registro.push({
+  registrar({
     instanteEmSegundos: agora,
     agente: 'system',
     tipo: "resultado",

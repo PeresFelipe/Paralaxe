@@ -21,6 +21,9 @@ import {
   type PrioridadeDeOficio
 } from "@paralaxe/dominio";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import BrasaoDoParalaxe from "@/vida/BrasaoDoParalaxe";
+import ValorVivo from "@/vida/ValorVivo";
+import { celebrar } from "@/vida/eventosDeVida";
 import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
 import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from "./services/visualizacaoDoTrabalho";
 import { MODOS_DE_LARGURA, type ModoDeLargura } from "./features/navegacao/modosDeLargura";
@@ -191,6 +194,8 @@ export default function EstruturaDoJogo({
   const [profissaoSelecionada, definirSelecionadoProfissao] = usePreferenciaDeTela<IdDaProfissao>(
     `${chaveDaTela}.oficio`, ativoTrabalho(partida)?.idDaProfissao ?? "mineracao", ["mineracao", "lenhador", "pesca", "herbologia", "metalurgia", "forja", "culinaria"],
   );
+  // A tela de Atividades abre só com os quadrados; atalhos para um ofício já o trazem expandido.
+  const [oficioAberto, definirOficioAberto] = useState(false);
   const [aventuraTelaDoJogo, definirAventuraTelaDoJogo] = usePreferenciaDeTela<TelaDeAventura>(
     `${chaveDaTela}.aventura`, restaurarTela ? "visaoGeral" : "masmorra", ["visaoGeral", "servico", "masmorra", "desafios", "grupo"], restaurarTela,
   );
@@ -288,6 +293,7 @@ export default function EstruturaDoJogo({
   function abrirProfissao(profissao: IdDaProfissao) {
     if (focadoRisco) return;
     definirSelecionadoProfissao(profissao);
+    definirOficioAberto(true);
     ir("atividades");
   }
 
@@ -304,6 +310,12 @@ export default function EstruturaDoJogo({
     ir("cidade");
     definirCidadeTelaDoJogo("taverna");
   }
+
+  // Conquistas ganham um estouro sobre o próprio aviso, sem alterar a mensagem anunciada.
+  const avisoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (mensagem && tipoDaMensagem === "conquista") celebrar(avisoRef.current, "conquista");
+  }, [mensagem, tipoDaMensagem]);
 
   const principalClasse = `game-shell ${focadoRisco ? "jogo-estrutura--risco" : ""} ${preparacaoAtivo && !focadoRisco ? "jogo-estrutura--preparacao" : ""}`;
 
@@ -334,28 +346,28 @@ export default function EstruturaDoJogo({
                 <IconeDoJogo icone={iconeDoPainelPorId.vidaMaxima} tamanho={19} />
               </dt>
               <dt>Vida <span className="recurso-qualificador">máx.</span></dt>
-              <dd>{estatisticas.vidaMaxima}</dd>
+              <dd><ValorVivo valor={estatisticas.vidaMaxima} /></dd>
             </div>
             <div>
               <dt className="recurso-simbolo mana-simbolo" aria-hidden="true">
                 <IconeDoJogo icone={iconeDoPainelPorId.manaMaxima} tamanho={19} />
               </dt>
               <dt>Mana <span className="recurso-qualificador">máx.</span></dt>
-              <dd>{estatisticas.manaMaxima}</dd>
+              <dd><ValorVivo valor={estatisticas.manaMaxima} /></dd>
             </div>
             <div>
               <dt className="recurso-simbolo folego-simbolo" aria-hidden="true">
                 <IconeDoJogo icone={iconeDoPainelPorId.folegoMaximo} tamanho={19} />
               </dt>
               <dt>Fôlego <span className="recurso-qualificador">máx.</span></dt>
-              <dd>{estatisticas.folegoMaximo}</dd>
+              <dd><ValorVivo valor={estatisticas.folegoMaximo} /></dd>
             </div>
             <div>
               <dt className="recurso-simbolo moeda-simbolo" aria-hidden="true">
                 <IconeDoJogo icone={iconeDoPainelPorId.ouro} tamanho={19} />
               </dt>
               <dt>Moeda</dt>
-              <dd>{partida.personagem.ouro}</dd>
+              <dd><ValorVivo valor={partida.personagem.ouro} /></dd>
             </div>
           </dl>
           {numeroDeTrabalhosAtivos > 0 && !focadoRisco ? (
@@ -390,7 +402,7 @@ export default function EstruturaDoJogo({
       <aside className="jogo-barraLateral" aria-label="Menu do jogo">
         <div className="jogo-marca">
           <span className="marca-simbolo" aria-hidden="true">
-            <IconeDoJogo icone="espada-longa" tamanho={48} />
+            <BrasaoDoParalaxe tamanho={48} />
           </span>
           <strong>PARALAXE</strong>
           <small>CRÔNICAS DA CIDADE LIVRE</small>
@@ -403,7 +415,7 @@ export default function EstruturaDoJogo({
               ["atividades", "Atividades", "picareta", "Ofícios e recursos"],
               ["cartas", "Cartas", "livro-abrir", "Pacotes e coleção"],
               ["aventura", "Aventura", "espada-longa", "Além dos portões"],
-              ["cidade", "Cidade", "livro-abrir", "Abrigo e comércio"],
+              ["cidade", "Cidade", "torre", "Abrigo e comércio"],
             ] as const
           ).map(([id, rotulo, icone, detalhe]) => (
             <Button
@@ -562,7 +574,11 @@ export default function EstruturaDoJogo({
               partida={partida}
               ultimoResultadoDoTrabalho={ultimoResultadoDoTrabalho}
               profissaoSelecionada={profissaoSelecionada}
-              aoSelecionarProfissao={definirSelecionadoProfissao}
+              aberto={oficioAberto}
+              aoSelecionarProfissao={(profissao) => {
+                if (profissao) definirSelecionadoProfissao(profissao);
+                definirOficioAberto(profissao !== null);
+              }}
               aoIniciarAtividade={aoIniciarAtividade}
               aoIniciarAtividadeSecundaria={aoIniciarAtividadeSecundaria}
               aoPararAtividadeSecundaria={aoPararAtividadeSecundaria}
@@ -612,6 +628,7 @@ export default function EstruturaDoJogo({
               telaDoJogo={cidadeTelaDoJogo}
               aoTelaDoJogo={definirCidadeTelaDoJogo}
               aoAbrirAventura={() => abrirAventura("masmorra")}
+              aoAbrirProfissao={abrirProfissao}
               aoConcluirProjeto={aoConcluirProjeto}
               aoComprarOfertaDoMercado={aoComprarOfertaDoMercado}
               aoDepositarPilhaNoBanco={aoDepositarPilhaNoBanco}
@@ -679,6 +696,8 @@ export default function EstruturaDoJogo({
 
       {mensagem ? (
         <div
+          ref={avisoRef}
+          key={mensagem}
           className={`jogo-aviso ${tipoDaMensagem === "conquista" ? "jogo-aviso--conquista" : ""}`}
           role="status"
           aria-live="polite"

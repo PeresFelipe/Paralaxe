@@ -12,8 +12,6 @@
 }
 
 @media (max-width: 720px) {
-  .art { display: none; }
-
   .offers {
     grid-template-columns: 1fr;
   }
