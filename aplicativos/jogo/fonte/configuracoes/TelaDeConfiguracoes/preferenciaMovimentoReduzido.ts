@@ -43,6 +43,7 @@ export function usePreferenciaDeMovimentoReduzido() {
 
   useEffect(() => {
     document.documentElement.dataset.preferenciaMovimento = movimentoReduzido ? 'reduzido' : 'normal'
+    window.dispatchEvent(new CustomEvent('paralaxe-preferencia-movimento', { detail: movimentoReduzido }))
   }, [movimentoReduzido])
 
   useEffect(() => {

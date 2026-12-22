@@ -516,6 +516,39 @@
 - Inspecionar animações do panorama, feedback de atividade, progress bars e Phaser em reduced motion; ampliar seleção de elementos animados se a captura real revelar algum movimento contínuo não contemplado.
 
 
+## Execução UI/UX — preferência de movimento propagada ao palco Phaser (22/12/2026)
+
+### Estado-base confirmado antes da alteração
+- Branch central `features/automacaoIA`, HEAD `502190cf161daca19d4c7fbe2dd06cecda6579ce`, commit `acessibilidade: adicionar preferência persistente de movimento reduzido` (API GitHub Branches/Commits).
+- Lidos via GitHub Connector: `README.md`, `package.json`, `aplicativos/jogo/package.json`, `TelaDeConfiguracoes.tsx`, `TelaDeConfiguracoes.test.tsx`, `PalcoDaMasmorra.tsx`, `CenaDaMasmorra.tsx`, CSS da cena, `mundo-vivo.css`, `docs/UI_UX_EVOLUTION.md` e `docs/ASSET_CREDITS.md`; árvore React/TS, componentes, inventário, aventura e configurações consultada.
+- O controle local de movimento reduzido já persistia em localStorage e definia `document.documentElement.dataset.preferenciaMovimento`, mas a cena Phaser não recebia mudanças feitas durante sua vida. O palco cria o jogo dinamicamente por import assíncrono e já tem cleanup via destroy.
+- PRs abertos observados #55 (foco/Escape), #54 (ramo de exploração), #53, #52 e #51. Não alterados, fechados ou integrados.
+
+### Pesquisa e decisão
+- [Phaser 4.3 AnimationManager](https://phaser.io/oss/docs/api-documentation/class/animations-animationmanager): documentação oficial de `globalTimeScale`, escala global de passagem de tempo de animações; aplicada para zerar/retomar animação de quadros do palco. Não afirma controlar tweens ou render loop inteiro.
+- [Phaser Animation concepts](https://docs.phaser.io/phaser/concepts/animations): explica animações de sprites e pausa/retomada; pesquisa técnica, sem copiar código de terceiros.
+- [W3C WCAG — Animation from Interactions](https://w3c.github.io/wcag/understanding/animation-from-interactions): recomenda permitir desligar animação não essencial iniciada por interação; referência de acessibilidade.
+- [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion): referência para preferência de movimento no sistema/navegador.
+- Assets: [Kenney Castle Kit](https://kenney-assets.itch.io/castle-kit), autor Kenney, página declara CC0 1.0, uso comercial permitido e atribuição opcional; [Kenney Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit), autor Kenney, CC0 1.0 comercial. Pesquisados, não baixados/integrados: são kits 3D e não resolvem animação acessível no canvas 2D.
+- Nenhum código, dependência ou asset externo integrado. Solução usa API Phaser instalada e evento DOM nativo.
+
+### Implementação
+- `usePreferenciaDeMovimentoReduzido.ts`: após atualizar o dataset em cada mudança (inclusive preferência do sistema), dispara `paralaxe-preferencia-movimento` com boolean no detail.
+- `PalcoDaMasmorra/PalcoDaMasmorra.tsx`: a cena lê a preferência inicial do dataset, atualiza `this.anims.globalTimeScale` em runtime quando o evento é disparado e remove listener no shutdown da cena.
+- Mantém estado da partida, salas, combate, geração do mapa, persistência e callbacks intactos; reduz apenas escala de animação Phaser, não gameplay nem o loop geral.
+
+### Validação e limitações
+- Executado e confirmado: branch central/commit, leitura remota dos arquivos, pesquisa web, branch isolada criada no SHA central, dois commits de código confirmados via GitHub Connector.
+- Não executado: pnpm verificar/compilar, TypeScript, oxlint, Vitest, navegador, Playwright, inspeção visual, runtime Phaser, Web e Android/APK. Sem alegar aprovação de CI.
+- Cobertura de teste ainda pendente: teste unitário da função de sincronização/escala ou integração controlada da cena com preferência alternada durante renderização. A cena atual do palco é assíncrona e exige harness Phaser para verificar sem browser.
+- 40 minutos de trabalho ativo não mensuráveis neste runtime; não alegados.
+- GitHub Connector usado para inspeção, branch e commits. Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não usados; não foi confirmada conexão útil.
+
+### Continuidade
+- Adicionar teste integrado da alternância normal/reduzido durante cena Phaser ativa e após desmontagem, confirmando remoção do listener e restauração da escala.
+- Auditar efeitos/tweens de outras cenas Phaser separadamente; esta entrega só controla o AnimationManager do palco da masmorra.
+
+
 ## Execução UI/UX — 22/12/2026: teclado e restauração de foco da Jornada (reaplicação com CI PT-BR)
 
 ### Base e auditoria remota
