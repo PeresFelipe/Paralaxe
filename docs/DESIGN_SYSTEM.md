@@ -101,3 +101,16 @@ A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduce
 - Montagem assíncrona Phaser deve apresentar loading via status e falha via alert, informar continuidade das ações alternativas e oferecer retry se o ciclo de montagem for seguro.
 - Retry recria apenas a camada visual, cancela/destrói instância anterior e mantém geometria, estado de expedição e callbacks intactos.
 - Botão com foco visível, altura mínima 44px e largura fluida para telas estreitas; usar tokens do tema.
+
+
+## Cartas colecionáveis — componentes de apresentação
+
+- A experiência usa a seção independente Cartas, com catálogo, abertura guiada, filtro de coleção e painel de detalhes.
+- Os estados cromáticos ficam restritos às raridades atuais do domínio (comum e incomum); a moldura não cria raridade nova.
+- Ilustrações usam atlas SVG de 21 cenas com elementos vetoriais animados, com respeito a prefers-reduced-motion.
+- O verso é SVG original; o flip usa CSS 3D. Nenhuma biblioteca de animação adicional foi adicionada.
+
+
+## Tokens do sistema de cartas
+
+O catálogo e a abertura usam tokens semânticos dedicados para largura de cartas, proporções do pacote, profundidade, sombras de raridade e durações de movimento. Esses valores ficam em `styles/tokens.css`; os módulos CSS da área de cartas usam apenas referências a tokens, incluindo em sombras, foco e animações. A coleção mantém as duas raridades existentes sem introduzir categorias no domínio.

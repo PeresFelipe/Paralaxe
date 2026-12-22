@@ -66,3 +66,12 @@ A saída padrão é `artefatos/validacao-visual/jornadas`. É possível sobrescr
 ## Limites
 
 As capturas verificam a renderização das jornadas e registram possíveis indícios de rolagem horizontal. Elas não atestam sozinhas acessibilidade, comportamento de todos os controles, desempenho, nem compatibilidade com todas as versões de Android. Para validar o APK, ainda é necessária uma rodada complementar em emulador e/ou aparelho físico.
+
+
+## Tela Cartas — matriz Playwright
+
+A matriz foi estendida com sete estados reais de Cartas em cada viewport: catálogo de pacotes, pacote aberto com três versos, primeira revelação, segunda revelação, terceira revelação, resumo e coleção com uma carta descoberta selecionada. Quando o sorteio do pacote real revelar uma das três cartas com animação SVG interna, o script gera também uma captura adicional da ilustração em movimento.
+
+As capturas de Cartas permitem animações CSS durante a evidência; as outras jornadas continuam com animações desativadas para estabilidade. Os contextos usam `prefers-reduced-motion: no-preference` para registrar o movimento e alternam para `reduce` ao final para confirmar que a preferência do navegador é reconhecida. A navegação agora espera cinco destinos principais, incluindo Cartas.
+
+**Execução real pendente:** o script requer o Vite disponível em `PARALAXE_URL` (padrão `http://127.0.0.1:4173`) e Playwright instalado. A matriz está preparada, mas não há capturas anexadas até a execução de `pnpm validar:visual:jornadas` e a inspeção das imagens resultantes. Não reutilizar mockups ou estudos gerados como evidência do jogo executável.

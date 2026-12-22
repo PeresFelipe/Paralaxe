@@ -57,3 +57,8 @@ Inspeção arquitetural e de arquivos via GitHub concluída. Não foram executad
 - [OpenIdle-Engine](https://github.com/simonfruehauf/OpenIdle-Engine): engine idle modular com licença MIT anunciada. Foi avaliado como referência de apresentação de tarefas/recursos; não foi incorporado para não substituir ou duplicar o domínio e persistência próprios do Paralaxe.
 
 A implementação desta branch reutiliza o próprio domínio e componentes do Paralaxe, mais CSS/SVG original. As referências serviram para decisões de composição e não autorizam copiar arte, marca ou personagens dos jogos citados.
+
+
+## Cartas — abertura visual e coleção (branch features/abertura-visual-cartas)
+
+A área Cartas foi separada da tela de Atividades e passou a integrar a navegação principal. A tela contém catálogo do pacote de profissões, abertura individual de três cartas, resumo da recompensa persistida e coleção com filtros por raridade/profissão, detalhes e equipamento. O tratamento visual segue a fantasia sombria acolhedora com capas, versos e ilustrações originais. O resultado da abertura é persistido pelo fluxo existente antes da apresentação; revelar todas apenas acelera a animação. Consulte docs/CARDS_OPENING.md para arquitetura, limites do catálogo e assets.
