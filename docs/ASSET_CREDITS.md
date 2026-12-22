@@ -173,3 +173,14 @@ Nenhum asset, fonte ou código externo foi integrado nesta execução. As págin
 - Kenney Fantasy UI Borders https://getassetpack.com/asset/fantasy-ui-borders: Kenney (Assets), CC0 1.0; comercial, edição e redistribuição permitidos; mais de 130 sprites 9-slice. Consultado e descartado; não baixado nem integrado.
 - Kenney Medieval Platformer Pack https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval-kenney-platformer-pack-medieval: Kenney, CC0, 276 assets. Consultado e descartado por não atender à recuperação de cena. Nenhum arquivo copiado.
 - Apple HIG e Google Playables são referências de acessibilidade, não assets. Nenhum código/arte externo integrado. GitHub Connector usado para leitura e commits remotos; plugins de design/analytics/arte não utilizados por conexão ou necessidade não confirmadas.
+
+
+## Pesquisa de assets — responsividade compacta (21/12/2026)
+
+Pesquisa exploratória, sem integração nesta execução (melhoria implementada em CSS, não arte):
+- Kenney, Fantasy UI Borders — https://kenney-assets.itch.io/fantasy-ui-borders — CC0 1.0 Universal; comercial, edição e redistribuição permitidas, atribuição opcional. Não importado: sprites 9-slice não corrigem overflow/layout.
+- urulla2085, Medieval Fantasy UI — https://urulla2085.itch.io/medieval-fantasy-ui — licença de uso comercial mediante compra; permite modificar, proíbe revenda/alegar autoria. Não adquirido/integrado.
+- Arcanot, Dark Fantasy RPG UI Kit — https://arcanot.itch.io/dark-fantasy-rpg-ui-kit — autor declara uso pessoal/comercial; proíbe redistribuição standalone. Não integrado: pacote pixel art não relacionado à falha de layout.
+- ColdVibeGames, Fantasy RPG World — https://coldvibegames.itch.io/fantasy-rpg-world — autor declara uso comercial e modificação; proíbe revender/distribuir pack como asset. Não integrado: cenário/arte não é necessário para responsividade.
+- Pixelore UI — https://pixelore-ui.vercel.app/ — biblioteca React de interface para jogos consultada; licença e dependência não incorporadas nesta mudança.
+Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito visual novo se aplica ao runtime.

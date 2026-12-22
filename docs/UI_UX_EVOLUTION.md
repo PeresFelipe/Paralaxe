@@ -453,3 +453,33 @@
 
 ### Continuidade
 - Próxima melhoria: testar palco Phaser em viewports estreitos e landscape, escala/resize e reduced-motion.
+
+
+## Execução UI/UX — 21/12/2026: resiliência de conteúdo em viewports compactos
+
+### Base consultada
+- Branch central: `features/automacaoIA`; HEAD lido antes de iniciar: `190678e235d13d8b0978fbe40d086d1db8345940` (commit `fix: fechar suite de testes da masmorra`, 21/12/2026 19:00 UTC).
+- Último commit central corrigiu fechamento de suite em `pacotes/dominio/fonte/masmorra.test.ts`; sem mudança de gameplay pretendida nesta execução.
+- Árvore consultada via GitHub Connector: React/TS em `aplicativos/jogo/fonte`, shell em `Aplicativo.tsx`, mundo e painéis em `EstruturaDoJogo.tsx`, estilos globais em `mundo-vivo.css`; docs de Android, arquitetura, design system, redesign, créditos e histórico UX.
+- A branch `features/responsividade-conteudo-jogo` foi criada a partir do SHA acima.
+
+### Auditoria e pesquisa pública (21/12/2026)
+- Apple HIG — Designing for Games: https://developer.apple.com/design/human-interface-guidelines/designing-for-games/ — orientação para adaptação a diferentes aspect ratios e texto legível.
+- MDN Mobile Accessibility Checklist: https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Mobile_accessibility_checklist — acessibilidade mobile, contraste e navegação.
+- W3C WCAG 2.2 Target Size: https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced — alvo touch; referência já usada no sistema.
+- Pixelore UI (React para jogos, HUD/inventário e motion-aware): https://pixelore-ui.vercel.app/ — consultado como referência; não adicionado para evitar novo sistema visual/dependência.
+- Assets pesquisados: Kenney Fantasy UI Borders CC0 1.0 (https://kenney-assets.itch.io/fantasy-ui-borders); Medieval Fantasy UI de urulla2085, licença comercial via compra (https://urulla2085.itch.io/medieval-fantasy-ui); Dark Fantasy RPG UI Kit de Arcanot, licença comercial declarada (https://arcanot.itch.io/dark-fantasy-rpg-ui-kit); Fantasy RPG World de ColdVibeGames, comercial com restrição de redistribuição (https://coldvibegames.itch.io/fantasy-rpg-world).
+- Nenhum pacote visual foi integrado: assets raster/tilesheet exigiriam seleção, download e avaliação de encaixe visual; a melhoria desta execução é layout CSS e não justifica adicionar arte decorativa ou dependência. Não há asset novo, portanto sem crédito de asset incorporado.
+
+### Implementação
+- `aplicativos/jogo/fonte/mundo-vivo.css`: regras defensivas de min-width, quebra de texto longo, limites de mídia/form controls, wrap de linhas de ações, modo 360px com ações em largura integral e navegação rolável em landscape de baixa altura.
+- Evita overflow/ocultação em conteúdo textual extenso e amplia espaço útil de toque em aparelhos estreitos; mantém handlers, estados, destino, save e domínio intocados.
+
+### Validação e evidências
+- Commit remoto confirmado após update CSS: `db5b25c5884840c7db0ea7f10142e3b59be7772b`.
+- Não foi executado runner local: build, TypeScript, lint, testes, Playwright/capturas, inspeção visual browser, Android/APK e CI não confirmados nesta execução. A alteração ainda precisa de captura real em 320/360/390/430px e landscape.
+- Não há medição confiável de tempo ativo; não alego cumprir 40 minutos.
+- Plugins: GitHub Connector utilizado para leitura/branch/commit; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não foram usados (não há confirmação de conexão nesta execução e não eram necessários para CSS de layout).
+
+### Continuidade
+- Validar 320×568, 360×640, 390×844, 430×932, landscape 667×375 e zoom 200% via Playwright; checar se seletores de linha de ação existem em todos os fluxos e ajustar apenas com evidência de clipping.
