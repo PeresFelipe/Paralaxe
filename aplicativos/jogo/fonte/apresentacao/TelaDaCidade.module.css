@@ -1,0 +1,41 @@
+/* Cidade Livre: distritos como lugares reconhecíveis, com arte original e estados legíveis. */
+.raiz { display: grid; gap: var(--ui-space-4); min-width: 0; }
+.visaoGeral { align-items: stretch; }
+.raiz :global(.cidade-estabelecimentos),
+.raiz :global(.cidade-arquivo) { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
+.raiz :global(.cidade-estabelecimentos > .secao-chamada),
+.raiz :global(.cidade-arquivo > .secao-chamada) { margin: 0; }
+.raiz :global(.cidade-localDoJogo-gradeVisual) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); }
+.local {
+ position: relative; display: grid; min-width: 0; min-height: var(--ui-size-city-location-min-height); align-content: center; justify-items: start;
+ gap: var(--ui-space-2); padding: var(--ui-space-3); overflow: hidden; border: var(--ui-size-border) solid var(--ui-color-border);
+ border-radius: var(--ui-radius-xl); background: var(--ui-color-surface-raised); color: var(--ui-color-text); text-align: start;
+ transition: border-color var(--ui-transition-normal), background-color var(--ui-transition-normal), box-shadow var(--ui-transition-normal), transform var(--ui-transition-normal);
+}
+.local:hover:not(:disabled) { border-color: var(--ui-color-primary); background: var(--ui-color-surface); box-shadow: var(--ui-shadow-md); transform: translateY(calc(-1 * var(--ui-space-0-5))); }
+.local:focus-visible { outline: var(--ui-size-focus-ring) solid var(--ui-color-focus); outline-offset: var(--ui-space-1); }
+.local > :global([aria-hidden='true']) {
+ display: grid; width: var(--ui-dimension-56px); height: var(--ui-dimension-56px); place-items: center;
+ border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-sunken);
+}
+.iconeLocal { display: block; width: 100%; height: 100%; padding: var(--ui-space-1); object-fit: contain; }
+.local > :global([data-ui-slot='label']) { display: grid; gap: var(--ui-space-1); min-width: 0; text-align: start; }
+.local strong { color: var(--ui-color-text); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-lg); line-height: var(--ui-line-height-tight); }
+.local > :global([data-ui-slot='label']) > span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); line-height: var(--ui-line-height-normal); }
+.raiz :global(.cidade-contexto-disposicao) { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.raiz :global(.contexto-arte--cidade) { min-height: var(--ui-size-city-scene-height); }
+.raiz :global(.pnj-cartao) { align-items: center; border-color: var(--ui-color-border-strong); background: var(--ui-color-surface-raised); }
+.raiz :global(.pnj-cartao .retrato-marcador) {
+ flex: 0 0 var(--ui-dimension-112px); width: var(--ui-dimension-112px); min-height: var(--ui-dimension-140px);
+ border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background-color: var(--ui-color-surface-sunken);
+}
+@media (max-width: 52rem) {
+ .raiz :global(.cidade-localDoJogo-gradeVisual) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .raiz :global(.cidade-contexto-disposicao) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 30rem) {
+ .raiz :global(.cidade-localDoJogo-gradeVisual) { grid-template-columns: minmax(0, 1fr); }
+ .local { min-height: 0; grid-template-columns: var(--ui-dimension-56px) minmax(0, 1fr); align-items: center; }
+ .local > :global([aria-hidden='true']) { grid-row: span 2; }
+}
+@media (prefers-reduced-motion: reduce) { .local { transition: none; } }

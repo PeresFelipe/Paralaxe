@@ -82,8 +82,9 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
       {salvando ? <p role="status">Salvando resultado do combate…</p> : null}
       {!executando && !resultado ? (
         <div className="preparacao-disposicao">
-          <div className="contexto-arte contexto-arte--risco" aria-hidden="true">
-            <span>ARTE 16:9 · ESTRADA BAIXA</span>
+          <div className={`contexto-arte contexto-arte--risco ${estilos.preparacaoCena}`} aria-hidden="true">
+            <img src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
+            <span>Estrada Baixa · local do encontro</span>
           </div>
           <Card as="aside" className="preparacao-resumo">
             <p className="secao-chamada">Preparação leve</p>
@@ -124,8 +125,9 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               {executando ? "COMBATE ATIVO · IDLE PAUSADO" : "RESULTADO"}
             </strong>
           </div>
-          <div className="contexto-arte contexto-arte--combate" aria-hidden="true">
-            <span>ARTE / CENA DE COMBATE</span>
+          <div className={`contexto-arte contexto-arte--combate ${estilos.combateCena}`} aria-hidden="true">
+            <img src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
+            <span>Estrada Baixa · encontro em andamento</span>
           </div>
 
           <div className={estilos.combatGrid}>

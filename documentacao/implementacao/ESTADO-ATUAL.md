@@ -168,3 +168,23 @@ A implementação em features/abertura-visual-cartas introduz a seção independ
 O workflow #555, associado ao commit 2fa211f9740d2f2f51de4534b18eae7c63b6133e, concluiu com sucesso todas as etapas: idioma, testes dos verificadores, análise de arquitetura/CSS/dependências, tipagem, testes automatizados, créditos/licenças e compilação de produção. Foram aprovados 28 arquivos de teste/130 testes no aplicativo e o catálogo registrou 152 recursos visuais, 29 contribuições e 29 avisos locais. O comando agregado pnpm verificar não foi invocado literalmente; suas quatro etapas constituintes foram executadas pelo workflow e passaram.
 
 A matriz Playwright agora contém as sete etapas de Cartas, porém não foi executada contra o jogo nesta sessão. Não há capturas reais anexadas. Também não foi gerado APK nem testado Android WebView: o workflow de APK não tem a branch-base features/automacaoIA entre seus gatilhos e não foi feito disparo manual.
+
+
+## Refatoração visual de Atividades — branch `features/redesign-areas-ilustradas` (22/12/2026)
+
+Implementado nesta branch: seletor em grade ilustrada para as quatro profissões de Coleta e três de Produção; expansão do bloco consultado; nome, cena, nível, XP, barra proporcional e estado de trabalho; layouts compactos e expansivos para mobile/desktop; catálogo de recursos/receitas com apresentação em blocos; uso dos sete GIFs suavizados `*-suave.gif`, gerados por `prepararAnimacoesDeOficios.mjs` a partir dos GIFs originais durante a preparação; fallback PNG para movimento reduzido. A troca da profissão consultada continua sem acionar callbacks de início/parada.
+
+A implementação preserva os comandos e os dados existentes na tela: trabalho principal/secundário/terciário, prioridade, prestígio, minigame, cartas equipadas, ingredientes, requisitos, busca, filtro de bloqueados, comparação de equipamento e acompanhamento da Jornada. Não houve alteração dos pacotes de domínio, conteúdo ou persistência para introduzir mecânicas.
+
+**Validação automatizada do PR #58:** o workflow [Validar versão 0.1 — execução 51094659028](https://github.com/PeresFelipe/Paralaxe/actions/runs/51094659028) concluiu com sucesso. `pnpm analisar`, `pnpm verificar:tipos`, `pnpm testar` (27 arquivos, 127 testes), `pnpm verificar:creditos` e `pnpm compilar` passaram; junto aos testes de idioma e cadência dos GIFs. O script agregado `pnpm verificar` não foi invocado como wrapper, mas todos os seus comandos constituintes foram executados individualmente e passaram. A execução local não foi possível porque o clone deste ambiente não resolveu `github.com`.
+
+
+## Continuação da refatoração visual — revisão 22/12/2026
+
+Além da grade ilustrada em Atividades, a branch agora inclui estilos específicos para Personagem, Equipamentos, Inventário, Cidade, Aventura, Combate e Desafios. As abas de Personagem possuem faixa horizontal acessível; visão geral, peças equipadas, técnicas e bolsa receberam hierarquia visual própria. A Cidade reutiliza a cena evolutiva existente (desktop e mobile) e os ícones originais dos estabelecimentos. A visão geral da Aventura diferencia serviço, masmorra, grupo e desafios. O combate usa a paisagem existente de Aventura como contexto, e os desafios exibem progresso e estado em blocos.
+
+A grade do Inventário recebeu estados de seleção e inspeção mais claros; os cards de profissão receberam tratamento de coleção. A implementação não alterou dados, regras ou persistência.
+
+**Limites de escopo confirmados no código:** não existe destino independente de Cartas, Missões ou Estatísticas na navegação atual. A coleção de cartas integra Atividades; o sistema de Desafios é o destino relacionado a marcos. Não foi criado conteúdo novo para preencher essas lacunas.
+
+**Validação:** a execução automática [#51094659028](https://github.com/PeresFelipe/Paralaxe/actions/runs/51094659028) passou por idioma, arquitetura/CSS/dependências, tipos, 127 testes automatizados, créditos/licenças e compilação de produção. A conferência estática de classes CSS Modules e tokens também passou. O ambiente local não resolveu `github.com`, portanto não houve execução local de Playwright ou WebView. `pnpm validar:visual` e `pnpm validar:visual:jornadas`, inspeção em navegador real, Android WebView e capturas de desktop/mobile permanecem pendentes.

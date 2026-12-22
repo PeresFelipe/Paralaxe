@@ -114,3 +114,25 @@ A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduce
 ## Tokens do sistema de cartas
 
 O catálogo e a abertura usam tokens semânticos dedicados para largura de cartas, proporções do pacote, profundidade, sombras de raridade e durações de movimento. Esses valores ficam em `styles/tokens.css`; os módulos CSS da área de cartas usam apenas referências a tokens, incluindo em sombras, foco e animações. A coleção mantém as duas raridades existentes sem introduzir categorias no domínio.
+
+
+## Grade ilustrada para áreas de jogo (Atividades)
+
+- O componente específico `SeletorDeOficios` agrupa profissões por intenção de jogo e expande o bloco selecionado no próprio fluxo.
+- O botão da biblioteca oficial fornece interação por teclado, estado `aria-pressed` e foco visível. A barra de XP fornece `role=progressbar` e valores numéricos.
+- A grade reduz o número de GIFs em movimento: PNG nas opções não selecionadas e GIF derivado `*-suave.gif` somente no item consultado. O Vite gera os derivados a partir dos originais; `<source media="(prefers-reduced-motion: reduce)">` mantém a versão estática.
+- Tokens adicionados em `styles/tokens.css` controlam dimensões do bloco, área da imagem, gap e transição. CSS Modules contém os estilos específicos.
+- O catálogo de recursos/receitas usa blocos responsivos, sem esconder requisitos, quantidades ou comandos existentes.
+
+
+## Extensão de composição por finalidade — 22/12/2026
+
+- **Personagem:** visão geral do legado, abas móveis e itens equipados recebem classes de apresentação específicas; o domínio permanece fonte dos atributos e estado de equipamento.
+- **Inventário:** slots nomeados recebem seleção visual, painel de inspeção persistente no contexto e destaque para o equipamento selecionado.
+- **Cidade:** estabelecimentos são blocos de lugar com arte de ícone específica já creditada. A cena panorâmica permanece um componente próprio e é selecionada a partir do estágio real da cidade.
+- **Aventura:** destinos de serviço, masmorra, grupo e desafios recebem acentos distintos em vez de quatro cartões intercambiáveis.
+- **Combate:** a cena de encontro reaproveita arte ambiental existente; imagens são decorativas, com texto de localização separado e legível.
+- **Desafios:** cartões deixam o progresso numérico e o estado de conclusão visíveis.
+- **Cartas:** acabamento de coleção por profissão, sem criar um destino separado enquanto a rota de cartas permanece dentro de Atividades.
+
+Todos os ajustes usam CSS Modules e tokens já existentes. Não foram criadas novas regras de domínio, dados de itens, estatísticas, destinos ou recompensas. As rotas Missões e Estatísticas não existem no mapa de navegação atual; Desafios é o destino funcional de marcos e a coleção de cartas permanece em Atividades.
