@@ -514,3 +514,33 @@
 ### Continuidade
 - Rodar `pnpm verificar` e `pnpm compilar`, testar armazenamento bloqueado/privado e verificar a persistência ao navegar para fora e voltar às configurações.
 - Inspecionar animações do panorama, feedback de atividade, progress bars e Phaser em reduced motion; ampliar seleção de elementos animados se a captura real revelar algum movimento contínuo não contemplado.
+
+
+## Execução UI/UX — diálogo Jornada por teclado (22/12/2026)
+
+### Base e auditoria
+- Branch central obrigatória: `features/automacaoIA`; branch isolada criada por referência direta: `features/jornada-dialogo-teclado`.
+- Inspecionados via GitHub Connector: `EstruturaDoJogo.tsx`, `package.json`, `ferramentas/capturarJornadasVisuais.mjs`, `docs/UI_UX_EVOLUTION.md` e `docs/ASSET_CREDITS.md`.
+- A jornada de captura já abre o painel rápido Jornada, exige heading acessível e fecha por botão. O fluxo ainda não cobria Escape nem retorno de foco ao acionador.
+- A estrutura do jogo mantém consultas rápidas em estado transitório, sem criar cópia da partida; a melhoria fica no roteiro Playwright, não toca gameplay nem persistência.
+
+### Implementação
+- `ferramentas/capturarJornadasVisuais.mjs`: depois do fechamento por botão, reabre Jornada, pressiona Escape, espera o diálogo ficar oculto e confirma que o foco retornou ao acionador `[data-meta-resumo]`. Falha explícita se o ciclo não ocorrer.
+- A validação é executada no roteiro existente em seus cinco viewports (celular compacto/amplo, tablet retrato/paisagem e desktop) e nos contextos isolados por viewport.
+
+### Pesquisa e escolhas
+- [WAI-ARIA APG Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): foco dentro do modal, contenção de Tab, Escape e foco de retorno.
+- [Intopia — Accessibility testing with Playwright](https://intopia.github.io/exercise/accessibility-testing-with-playwright.html): verificar foco inicial e retorno ao acionador.
+- [Playwright Accessibility Testing](https://playwright.dev/docs/accessibility-testing): combinar teste automatizado e avaliação manual; teste de foco não substitui auditoria com leitor de tela.
+- [Orange Accessibility Guidelines — Dialogs](https://a11y-guidelines.orange.com/en/articles/dialogs/1/): ressalta diferenças entre dialog nativo e modal customizado; validar comportamento real sem presumir que role/aria implementam interação.
+- [Kenney Castle Kit](https://kenney-assets.itch.io/castle-kit), Kenney, CC0 1.0, comercial permitido; [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit), Kenney, CC0 1.0, comercial permitido. Consultados e descartados: teste de teclado/foco não exige arte nem recurso gráfico.
+- GitHub Connector utilizado para leitura, branch e commit remoto. Figma, MagicPath, Context7, Firecrawl, Superpowers, Canva, fal/Magnific, Notion e analytics não foram usados; nenhuma integração útil confirmada ou necessidade de design/asset para este escopo de QA.
+
+### Validação e limites
+- GitHub Connector confirmou branch criada e commit do roteiro. Testes Playwright, Node/pnpm, build, TypeScript, lint, captura, inspeção visual, console/runtime e Android não executados neste ambiente remoto; CI/runtime ainda precisa executar o novo cenário.
+- O teste é uma verificação funcional de teclado/foco em browser, não uma auditoria completa WCAG nem garantia de suporte a leitores de tela.
+- Nenhum código externo, asset, fonte, sprite ou dependência foi integrado. Nenhuma alteração de domínio, combate, economia, progressão ou save.
+- 40 minutos de atividade técnica não foram mensuráveis; não alego cumprimento.
+
+### Continuidade
+- Próxima melhoria: se a execução revelar falha, corrigir o componente PainelRapido para Escape/foco de retorno com testes unitários de ciclo de montagem/desmontagem e verificação de inert/scroll lock; em seguida, executar matriz Playwright e inspeção visual.
