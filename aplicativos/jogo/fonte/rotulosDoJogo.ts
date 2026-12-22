@@ -2,7 +2,7 @@
  * @file Rótulos e agrupamentos usados na apresentação de profissões e itens.
  * Os IDs continuam sendo as chaves do domínio; estes textos não definem receitas nem recompensas.
  */
-import type { IdDaProfissao } from "@paralaxe/dominio";
+import type { EspacoDeEquipamento, EstiloDeCombate, IdDaProfissao } from "@paralaxe/dominio";
 import { ATIVIDADES_DE_PRESTIGIO, RECEITAS_DE_PRESTIGIO } from "@paralaxe/conteudo";
 
 /** Nomes legíveis com acentuação para todas as profissões. */
@@ -100,6 +100,35 @@ export const rotulosDosItens: Record<string, string> = {
   "item.tratado-fragmento": "Fragmento do Tratado",
 
   "item.dun-liath.sucata": "Sucata de Dún Liath",
+  "item.dun-liath.registro-suprimentos": "Registro de Suprimentos",
+  "item.dun-liath.fragmento-tratado": "Fragmento do Tratado",
 
   "item.dun-liath.registro-arquivo": "Registro do Arquivo Selado",  "item.dun-liath.lacre-comandante": "Lacre do Comandante",  "item.fairtheoir-fragmento": "Fragmento de Fairtheoir",
 };
+
+/** Espaços de equipamento como aparecem na tela; a chave é o identificador do domínio. */
+export const rotulosDosEspacos: Record<EspacoDeEquipamento, string> = {
+  cabeca: "Cabeça",
+  peitoral: "Peitoral",
+  luvas: "Luvas",
+  pernas: "Pernas",
+  botas: "Botas",
+  maoPrincipal: "Mão principal",
+  maoSecundaria: "Mão secundária",
+  amuleto: "Amuleto",
+  anel1: "Anel 1",
+  anel2: "Anel 2",
+  ferramentaMineracao: "Ferramenta de Mineração",
+  ferramentaLenhador: "Ferramenta de Lenhador",
+  ferramentaPesca: "Ferramenta de Pesca",
+  ferramentaHerbologia: "Ferramenta de Herbologia",
+};
+
+export const rotulosDosEstilos: Record<EstiloDeCombate, string> = {
+  agressivo: "Agressivo",
+  defensivo: "Defensivo",
+  misto: "Misto",
+};
+
+/** Recursos gastos pelas Técnicas. */
+export const rotulosDosRecursos: Record<string, string> = { vida: "Vida", mana: "Mana", folego: "Fôlego" };

@@ -131,7 +131,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
               <strong>Nível {progresso.nivel}</strong>
               {proximoNivelXp ? <><ProgressBar max={proximoNivelXp} value={progresso.xp} label={`XP de ${rotulosDasProfissoes[profissaoSelecionada]} até o próximo nível`} /><span>{progresso.xp} / {proximoNivelXp} XP</span></> : <span>Nível máximo da versão · {progresso.xp} XP</span>}
               {progresso.prestigio >= 2 && ativoProfissao === profissaoSelecionada ? (
-                <div aria-label="Prioridade dos trabalhos">
+                <div className={estilos.prioridade} role="group" aria-label="Prioridade dos trabalhos">
                   <p className="secao-chamada">Prestígio II · Prioridade dos trabalhos</p>
                   {(['equilibrado', 'principal', 'secundaria'] as const).map(opcao => {
                     const atual = ocioso ? partida.ocioso.prioridade ?? 'equilibrado' : partida.fabricacao.prioridade ?? 'equilibrado'

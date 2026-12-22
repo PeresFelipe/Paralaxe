@@ -105,3 +105,14 @@
     white-space: normal;
   }
 }
+
+/* A largura da coluna, e não a da janela, decide se as ações cabem ao lado do nome. */
+.listCard { container-type: inline-size; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-2); }
+.row :global(.botao-linhaDeDados) { flex-wrap: nowrap; justify-content: stretch; }
+.row :global(.botao-linhaDeDados) > * { flex: 1 1 0; }
+.itemLabel strong { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+@container (min-width: 28rem) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .row :global(.botao-linhaDeDados) > * { flex: 0 1 auto; }
+}
