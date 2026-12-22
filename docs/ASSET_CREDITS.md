@@ -205,3 +205,13 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines) e [W3C Mobile Accessibility Mapping](https://www.w3.org/TR/mobile-accessibility-mapping/): referências de UX/acessibilidade, sem código ou mídia reutilizada.
 - Nenhum asset, fonte, spritesheet, textura, VFX, ilustração ou código de terceiros foi baixado/integrado nesta execução. Não houve necessidade de novos créditos de recursos incorporados.
 - GitHub Connector foi usado para estado remoto, leitura e commits. Plugins de design/asset/analytics (Figma, MagicPath, Canva, fal/Magnific, PostHog/Mixpanel, Notion, Context7 e Firecrawl) não foram utilizados; disponibilidade útil não foi confirmada.
+
+
+## Pesquisa de assets e referências — 21/12/2026 (diagnóstico UI/UX)
+
+- [Kenney Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit) — autor Kenney; página original declara CC0 1.0 Universal, uso comercial permitido, atribuição não exigida; pacote de modelos/tiles 3D de fantasia medieval. Não baixado nem integrado: diagnóstico de acessibilidade DOM não demanda arte e a integração 3D seria inadequada ao pipeline de interface React/CSS.
+- [Kenney Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit) — autor Kenney; página original declara CC0 1.0 Universal e uso comercial; modelos OBJ/FBX/glTF com texturas. Não baixado nem integrado pelo mesmo motivo.
+- [W3C WCAG 2.2 Target Size Minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) e [Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): padrões/referências públicos, não código ou assets incorporados.
+- [MDN — Media queries for accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using_for_accessibility): documentação técnica consultada; sem código copiado.
+- Nenhum asset, fonte, imagem, sprite, textura, ícone ou código externo foi baixado/incorporado nesta execução. A mudança é instrumentação do Playwright no script de validação existente; nenhum crédito adicional de arquivo é necessário.
+- GitHub Connector foi usado para ler/gravar o repositório; web search público consultado. Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e PostHog/Mixpanel não foram usados nesta execução: conexão/necessidade útil não confirmada.

@@ -67,6 +67,40 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     dialogoAberto: Boolean(document.querySelector('dialog[open], [role="dialog"]')),
   }))
 
+  const auditoriaDeControles = await page.evaluate(() => {
+    const seletores = 'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])'
+    const controles = [...document.querySelectorAll(seletores)]
+      .filter(elemento => {
+        const estilo = getComputedStyle(elemento)
+        return estilo.display !== 'none' && estilo.visibility !== 'hidden' && elemento.getClientRects().length > 0
+      })
+    const medir = elemento => {
+      const caixa = elemento.getBoundingClientRect()
+      const texto = elemento.textContent?.trim() ?? ''
+      const rotulo = elemento.getAttribute('aria-label')?.trim()
+        || elemento.getAttribute('aria-labelledby')
+        || elemento.getAttribute('title')?.trim()
+        || elemento.labels?.[0]?.textContent?.trim()
+        || texto
+      return {
+        elemento: elemento.tagName.toLowerCase(),
+        rotulo: Boolean(rotulo),
+        largura: Math.round(caixa.width * 100) / 100,
+        altura: Math.round(caixa.height * 100) / 100,
+        menorQue44px: caixa.width < 44 || caixa.height < 44,
+        focoVisivel: elemento.matches(':focus-visible'),
+      }
+    }
+    const itens = controles.map(medir)
+    return {
+      total: itens.length,
+      semRotulo: itens.filter(item => !item.rotulo).length,
+      menoresQue44px: itens.filter(item => item.menorQue44px).length,
+      controles: itens,
+      preferenciaMovimentoReduzido: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    }
+  })
+
   const item = {
     viewportId: viewport.id,
     dispositivo: viewport.nome,
@@ -77,6 +111,7 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     tela: estado.nome,
     arquivo: nomeArquivo,
     ...dimensoes,
+    auditoriaDeControles,
   }
   if (dimensoes.rolagemHorizontal) {
     throw new Error(`Rolagem horizontal no documento: ${viewport.nome} · ${estado.nome}.`)
@@ -88,6 +123,12 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     estado: estado.id,
     errosPagina: page.__errosPagina,
     errosConsole: page.__errosConsole,
+    auditoriaDeControles: {
+      total: auditoriaDeControles.total,
+      semRotulo: auditoriaDeControles.semRotulo,
+      menoresQue44px: auditoriaDeControles.menoresQue44px,
+      preferenciaMovimentoReduzido: auditoriaDeControles.preferenciaMovimentoReduzido,
+    },
   })
   console.log('Capturado: ' + nomeArquivo)
 }
