@@ -299,3 +299,21 @@ GitHub Connector usado para leitura e commits. Web search usado para pesquisa p�
 - [MDN — Media queries for accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using_for_accessibility): documentação técnica consultada; sem código copiado.
 - Nenhum asset, fonte, imagem, sprite, textura, ícone ou código externo foi baixado/incorporado nesta execução. A mudança é instrumentação do Playwright no script de validação existente; nenhum crédito adicional de arquivo é necessário.
 - GitHub Connector foi usado para ler/gravar o repositório; web search público consultado. Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e PostHog/Mixpanel não foram usados nesta execução: conexão/necessidade útil não confirmada.
+
+
+## Cartas do Paralaxe — atlas vetorial (22/12/2026)
+
+| Recurso | Autor/origem | Licença/origem | Caminho | Observações |
+|---|---|---|---|---|
+| Atlas vetorial de 21 ilustrações | Arte original desenhada para Paralaxe nesta implementação | SVG original do projeto; sem assets de terceiros | aplicativos/jogo/publico/arte/cartas/ilustracoes.svg | 21 símbolos com cenas próprias e identidade por profissão. |
+| Pacote de Ofícios | Arte vetorial original do projeto | SVG original do projeto | aplicativos/jogo/publico/arte/cartas/pacote-oficios.svg | Invólucro ilustrado do tipo de pacote atual. |
+| Verso de carta | Arte vetorial original do projeto | SVG original do projeto | aplicativos/jogo/publico/arte/cartas/verso-carta.svg | Emblema radial dourado e ameixa. |
+
+### Código e pacotes avaliados
+
+- BetterTyped/react-cards-opening: arquivo LICENSE.md conferido; MIT, conforme arquivo de licença. Foram estudados CardPack, CardOpening, estados e efeitos. Nenhum código, dependência ou asset foi copiado.
+- Derylfabiensyah/TCG-cards: README declara MIT, mas não foi localizado arquivo LICENSE na árvore consultada nem metadados de licença reconhecidos. Conteúdo de TCG externo foi descartado; nenhum código ou arte foi copiado.
+- Quaternius — 3D Card Kit Fantasy: página do autor identifica CC0; avaliado, mas não incorporado porque modelos 3D não eram necessários para esta experiência 2D.
+- Tiddybub/2d-assets: avaliado como catálogo agregador; nenhum arquivo específico foi selecionado ou copiado.
+
+Nenhuma dependência ou arte de terceiros foi adicionada por esta implementação. Os SVGs novos são recursos vetoriais originais do projeto.

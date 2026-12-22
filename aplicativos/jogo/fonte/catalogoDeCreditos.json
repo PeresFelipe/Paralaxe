@@ -760,6 +760,75 @@
       ],
       "arquivos": [],
       "creditosComplementares": []
+    },
+    {
+      "id": "cartas-ilustracoes-originais",
+      "grupo": "projeto",
+      "titulo": "Atlas vetorial de cartas — Paralaxe",
+      "autores": [
+        {
+          "nome": "Projeto Paralaxe",
+          "url": null
+        }
+      ],
+      "contribuicao": "21 ilustrações vetoriais originais, uma para cada carta do catálogo atual, com movimentos SVG internos e suporte a prefers-reduced-motion.",
+      "licenca": {
+        "nome": "Produção original do projeto",
+        "url": null
+      },
+      "origem": null,
+      "modificacoes": "Desenhado especificamente para o sistema visual de cartas; não contém arte copiada de outros jogos ou pacotes.",
+      "avisos": [],
+      "arquivos": [
+        "/arte/cartas/ilustracoes.svg"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "cartas-pacote-oficios-original",
+      "grupo": "projeto",
+      "titulo": "Capa do Pacote de Ofícios — Paralaxe",
+      "autores": [
+        {
+          "nome": "Projeto Paralaxe",
+          "url": null
+        }
+      ],
+      "contribuicao": "Invólucro vetorial original do pacote de cartas de profissões existente no domínio.",
+      "licenca": {
+        "nome": "Produção original do projeto",
+        "url": null
+      },
+      "origem": null,
+      "modificacoes": "SVG desenhado para a área Cartas, com identidade Dark Cozy Fantasy.",
+      "avisos": [],
+      "arquivos": [
+        "/arte/cartas/pacote-oficios.svg"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "cartas-verso-original",
+      "grupo": "projeto",
+      "titulo": "Verso das cartas — Paralaxe",
+      "autores": [
+        {
+          "nome": "Projeto Paralaxe",
+          "url": null
+        }
+      ],
+      "contribuicao": "Verso vetorial comum utilizado durante as revelações individuais dos pacotes.",
+      "licenca": {
+        "nome": "Produção original do projeto",
+        "url": null
+      },
+      "origem": null,
+      "modificacoes": "Emblema radial e moldura desenhados especificamente para o sistema de cartas.",
+      "avisos": [],
+      "arquivos": [
+        "/arte/cartas/verso-carta.svg"
+      ],
+      "creditosComplementares": []
     }
   ]
 }

@@ -1,5 +1,31 @@
 /* Fonte única para os valores visuais compartilhados da interface. */
 :root {
+  /* Sistema visual de pacotes e coleção de cartas. */
+  --ui-size-cards-stat-min-width: 6rem;
+  --ui-size-cards-tab-min-width: 8.5rem;
+  --ui-size-cards-package-column-min: 13rem;
+  --ui-size-cards-package-min-height: 22rem;
+  --ui-size-cards-package-art-width: 17rem;
+  --ui-size-cards-package-art-max-height: 21rem;
+  --ui-size-cards-package-counter-min-width: 6.25rem;
+  --ui-size-cards-opening-max-width: 56rem;
+  --ui-size-cards-detail-column-min: 14rem;
+  --ui-size-cards-detail-column-max: 19rem;
+  --ui-size-cards-grid-item-min: 9.25rem;
+  --ui-size-cards-empty-detail-height: 13rem;
+  --ui-size-cards-perspective: 900px;
+  --ui-shadow-cards-header: 0 1rem 2.5rem var(--ui-color-card-shadow);
+  --ui-shadow-cards-package: 0 .9rem 2rem var(--ui-color-card-shadow);
+  --ui-shadow-cards-reveal: 0 .75rem 1.6rem var(--ui-color-card-shadow);
+  --ui-shadow-cards-common-rarity: 0 0 0 var(--ui-size-border) color-mix(in srgb,var(--ui-color-warning) 42%,transparent),0 0 1.7rem color-mix(in srgb,var(--ui-color-warning) 18%,transparent);
+  --ui-shadow-cards-uncommon-rarity: 0 0 1.6rem color-mix(in srgb,var(--ui-color-resource-mana) 30%,transparent);
+  --ui-shadow-cards-label: 0 2px 12px var(--ui-color-card-shadow);
+  --ui-transition-cards-package-pulse: 4500ms ease-in-out;
+  --ui-transition-cards-burst: 1250ms ease;
+  --ui-transition-cards-particles: 1600ms ease-out;
+  --ui-transition-cards-flip: 720ms cubic-bezier(.2,.8,.2,1);
+  --ui-transition-cards-art: 2500ms ease-in-out;
+
   /* Entrada do jogo: dimensões e composição compartilhadas. */
   --ui-size-access-max: 76rem;
   --ui-size-access-content: 25rem;
@@ -1219,7 +1245,6 @@
   --mundo-fundo-a07ba371: #e3d9c1;
   --mundo-sombra-e42d4ec6: inset 0 -2px #9a6b2d;
 }
-
 /* Navegação ilustrada dos ofícios e blocos de consulta. */
 :root {
   --ui-profession-grid-gap: var(--ui-space-3);

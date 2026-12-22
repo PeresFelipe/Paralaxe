@@ -52,3 +52,9 @@ Não há rotas/telas independentes para Missões ou Estatísticas na navegação
 ## Verificações
 
 Checagem estática via GitHub: as referências de classe dos CSS Modules novos correspondem às classes definidas e as variáveis CSS usadas pelos módulos novos estão presentes em `styles/tokens.css`. As cenas da Cidade e os ícones dos estabelecimentos já existiam e estão registrados no catálogo de créditos. O CI automático [#51094659028](https://github.com/PeresFelipe/Paralaxe/actions/runs/51094659028) passou por idioma, testes de scripts, análise de arquitetura, tipos, 127 testes, créditos/licenças e compilação de produção. O script agregado `pnpm verificar` não foi invocado diretamente; seus quatro comandos constituintes foram executados individualmente com sucesso. `pnpm validar:visual`, `pnpm validar:visual:jornadas`, Playwright em navegador real, Android WebView e capturas reais não foram executados. O clone local falhou por indisponibilidade de resolução de `github.com`.
+
+## Integração com Cartas — 22/12/2026
+
+A integração com a base `features/automacaoIA` preserva a seção independente Cartas introduzida pelo PR #57 e incorpora a refatoração visual desta entrega. A resolução combinou os tokens CSS dos dois trabalhos sem nomes duplicados, manteve os registros de assets de Cartas no catálogo de créditos e reuniu as seções acrescentadas aos documentos de UX, Android, Design System, redesign, estado atual e evidências Playwright. O commit original desta refatoração permanece na ancestralidade do commit de integração.
+
+A atualização da branch solicita nova execução automática das verificações configuradas para o PR. A validação visual Playwright e a compatibilidade real com Android WebView continuam pendentes até execução em navegador/aparelho; esta resolução não as declara concluídas. Nenhum workflow foi iniciado manualmente.
