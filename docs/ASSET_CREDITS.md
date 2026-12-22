@@ -196,3 +196,13 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - [Divine Rush — Mobile Game UI System](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), Daniel Boeppler, publicado 31/10/2026: referência de design de interface e vocabulário compartilhado de telas, não asset/código reutilizado.
 - Nenhum asset, imagem, sprite, fonte, textura, VFX ou código de terceiros foi baixado ou integrado nesta execução. O controle utiliza ícone e componentes do Paralaxe já existentes.
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
+
+
+## Pesquisa de assets e referências — 21/12/2026 (diagnóstico UI/UX)
+
+- [Kenney Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit) — autor Kenney; página original declara CC0 1.0 Universal, uso comercial permitido, atribuição não exigida; pacote de modelos/tiles 3D de fantasia medieval. Não baixado nem integrado: diagnóstico de acessibilidade DOM não demanda arte e a integração 3D seria inadequada ao pipeline de interface React/CSS.
+- [Kenney Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit) — autor Kenney; página original declara CC0 1.0 Universal e uso comercial; modelos OBJ/FBX/glTF com texturas. Não baixado nem integrado pelo mesmo motivo.
+- [W3C WCAG 2.2 Target Size Minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) e [Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): padrões/referências públicos, não código ou assets incorporados.
+- [MDN — Media queries for accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using_for_accessibility): documentação técnica consultada; sem código copiado.
+- Nenhum asset, fonte, imagem, sprite, textura, ícone ou código externo foi baixado/incorporado nesta execução. A mudança é instrumentação do Playwright no script de validação existente; nenhum crédito adicional de arquivo é necessário.
+- GitHub Connector foi usado para ler/gravar o repositório; web search público consultado. Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e PostHog/Mixpanel não foram usados nesta execução: conexão/necessidade útil não confirmada.
