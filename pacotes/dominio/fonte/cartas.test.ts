@@ -112,7 +112,7 @@ describe('cartas complementares às profissões', () => {
     const carta = obterCartaDoTeste('carta.mineracao.xp')
     const equipada = equiparCartaDaProfissao(partidaComCartas([carta.id], 0), 'mineracao', carta.id, cartas, '2026-12-20T01:00:00.000Z')
     const receita = {
-      id: 'receita.mineracao.teste', idDaProfissao: 'mineracao', nome: 'Teste',
+      id: 'receita.mineracao.teste', idDaProfissao: 'mineracao' as const, nome: 'Teste',
       nivelExigidoDaProfissao: 1, segundosPorAcao: 50, xpDeProfissaoPorAcao: 10,
       ingredientes: [], saida: { tipo: 'item' as const, idDaDefinicao: 'material.cloch', nome: 'Pedra', quantidade: 1 },
     }
@@ -131,7 +131,10 @@ describe('cartas complementares às profissões', () => {
   })
 
   it('concede todos os marcos atravessados em um salto de nível e não duplica os já registrados', () => {
-    const antes = partidaComCartas([], 0)
+    const partidaInicial = partidaComCartas([], 0)
+    const antes = { ...partidaInicial, profissoes: { ...partidaInicial.profissoes,
+      mineracao: { ...partidaInicial.profissoes.mineracao, nivel: 9 },
+    } }
     const depois = { ...antes, profissoes: { ...antes.profissoes,
       mineracao: { ...antes.profissoes.mineracao, nivel: 30 },
     } }

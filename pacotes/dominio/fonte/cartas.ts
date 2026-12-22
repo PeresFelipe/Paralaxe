@@ -2,7 +2,7 @@
  * @file Coleção de cartas complementares às sete profissões.
  * A abertura é determinística e os efeitos alteram somente velocidade e XP do trabalho da profissão.
  */
-import type { DefinicaoDeAtividadeOciosa, IdDaProfissao } from './ocioso'
+import { IDS_DAS_PROFISSOES, type DefinicaoDeAtividadeOciosa, type IdDaProfissao } from './ocioso'
 import type { DefinicaoDeReceitaDeFabricacao } from './fabricacao'
 import type { PartidaLocal } from './personagem'
 
@@ -192,16 +192,16 @@ export function aplicarCartaNaReceita(
 }
 
 /** Concede um pacote uma única vez a cada dez níveis permanentes alcançados em cada profissão. */
-export function concederPacotesPorMarcosDeProfissao(antes: PartidaLocal, depois: PartidaLocal): PartidaLocal {
+export function concederPacotesPorMarcosDeProfissao(_antes: PartidaLocal, depois: PartidaLocal): PartidaLocal {
   const marcos = new Set(depois.cartas.marcosDePacoteConcedidos)
   const novosMarcos: string[] = []
-  const profissoes = Object.keys(depois.profissoes) as IdDaProfissao[]
-  for (const profissao of profissoes) {
-    const nivelAnterior = antes.profissoes[profissao]?.nivel ?? 1
-    const nivelAtual = depois.profissoes[profissao]?.nivel ?? nivelAnterior
+  // Recompensa marcos ainda não registrados também em saves antigos que já carregam nível alto.
+  // O conjunto persistido impede que a verificação retroativa duplique pacotes.
+  for (const profissao of IDS_DAS_PROFISSOES) {
+    const nivelAtual = depois.profissoes[profissao]?.nivel ?? 1
     for (let nivel = 10; nivel <= 90; nivel += 10) {
       const idMarco = profissao + ':' + nivel
-      if (nivelAnterior < nivel && nivelAtual >= nivel && !marcos.has(idMarco)) {
+      if (nivelAtual >= nivel && !marcos.has(idMarco)) {
         marcos.add(idMarco)
         novosMarcos.push(idMarco)
       }

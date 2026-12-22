@@ -339,3 +339,10 @@ Idle/RPG com múltiplas linhas de produção precisa manter um contrato consiste
 
 #### Próximo risco
 Executar o teste e suíte completa em runner, e avaliar com dados reais de Prestígio II/slots desbloqueados se o pipeline de processamento também mantém ordem e atomicidade entre slots quando o inventário fica sem capacidade.
+
+
+### Regressão de marcos de cartas e expedição (21/12/2026)
+- A validação da CI encontrou um teste de marcos que não concedia pacotes para níveis altos quando o save não tinha marcadores persistidos. O domínio agora concede os marcos alcançados que ainda não estão registrados, usando o conjunto de IDs para impedir duplicação.
+- A regressão de extração da masmorra verificava uma sequência de equipamento fixa; o teste passou a comparar com o valor anterior real, preservando a garantia de atomicidade.
+- Cobertura revisada: salto de profissão até nível 30 concede três pacotes e nova consulta não duplica; mochila cheia não consome saque nem sequência de equipamento.
+- Evidência: logs de Actions dos PRs #35–#41; falha inicial `cartas.test.ts` e `masmorra.test.ts`, corrigidas nas branches em revisão. TypeScript e arquitetura passam nas execuções após os ajustes; testes aguardam nova CI.

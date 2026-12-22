@@ -87,6 +87,10 @@ export function consultarResultadoDaIncursaoAutomatica(
   const inicio = instanteValido(plano.iniciadaEm)
   const termino = instanteValido(plano.terminaEm)
   if (termino < inicio) throw new Error('A linha temporal da Incursão Automática é inválida.')
+  const duracaoEsperada = PRESETS[plano.preset].minutos * 60_000
+  if (termino - inicio !== duracaoEsperada) {
+    throw new Error('A duração da Incursão Automática não corresponde ao preset.')
+  }
   const instanteAtual = instanteValido(agora)
   // Não conclui uma expedição antes de seu instante de início, mesmo com término adulterado.
   if (instanteAtual < inicio || instanteAtual < termino) {
