@@ -17,6 +17,7 @@ import {
   type DistribuicaoDeAtributos,
   type IdDaProfissao,
   type PartidaLocal,
+  type ResultadoDaAberturaDePacote,
   type PrioridadeDeOficio
 } from "@paralaxe/dominio";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -59,7 +60,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoAlternarPartida: () => void;
   aoSairDoAcesso?: () => Promise<void>;
   aoAbrirDebug: () => Promise<void>;
-  aoAbrirPacoteDeCartas: () => Promise<ReturnType<typeof import("@paralaxe/dominio").abrirPacoteDeCartas>>;
+  aoAbrirPacoteDeCartas: () => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;
