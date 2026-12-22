@@ -22,7 +22,10 @@ type PropriedadesDeTelaDeAtividades = {
   partida: PartidaLocal
   ultimoResultadoDoTrabalho: string | null
   profissaoSelecionada: IdDaProfissao
-  aoSelecionarProfissao: (profissao: IdDaProfissao) => void
+  /** Falso enquanto só os quadrados aparecem; o ofício selecionado permanece lembrado. */
+  aberto: boolean
+  /** Abre um ofício; null recolhe o painel sem alterar o trabalho em curso. */
+  aoSelecionarProfissao: (profissao: IdDaProfissao | null) => void
   aoIniciarAtividade: (id: string) => Promise<void>
   aoIniciarAtividadeSecundaria: (id: string) => Promise<void>
   aoPararAtividadeSecundaria: () => Promise<void>
@@ -41,7 +44,7 @@ type PropriedadesDeTelaDeAtividades = {
 }
 
 /** Filtra o catálogo pela profissão selecionada e combina requisitos com o inventário para explicar as ações disponíveis. */
-export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita }: PropriedadesDeTelaDeAtividades) {
+export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aberto, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita }: PropriedadesDeTelaDeAtividades) {
   const { executar: agir, pendente, mensagem: acaoErro, limparMensagem } = useAcaoAssincrona()
   const [busca, definirBusca] = useState('')
   const [mostrarBloqueados, definirMostrarBloqueados] = useState(false)
@@ -63,8 +66,8 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   const ativoProfissao = ocioso?.idDaProfissao ?? fabricar?.idDaProfissao
   const possuido = (id: string) => partida.personagem.inventario.find((pilha) => pilha.idDaDefinicao === id)?.quantidade ?? 0
 
-  /** Troca a consulta e limpa o erro anterior, sem chamar início, parada ou persistência de atividade. */
-  function escolherProfissao(profissao: IdDaProfissao) {
+  /** Troca ou recolhe a consulta e limpa o erro anterior, sem chamar início, parada ou persistência de atividade. */
+  function escolherProfissao(profissao: IdDaProfissao | null) {
     limparMensagem()
     definirBusca('')
     aoSelecionarProfissao(profissao)
@@ -83,17 +86,21 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   return (
     <section className="funcionalidade-telaDoJogo atividades-telaDoJogo" aria-label="Atividades">
       <div className="telaDoJogo-tituloDaSecao">
-        <div><p className="secao-chamada">Ofícios da Cidade Livre</p><h1 className={`destaque-titulo ${estilos.pageTitle}`}><IconeDoJogo icone={iconeDeProfissaoPorId[profissaoSelecionada]} tamanho={24} />{rotulosDasProfissoes[profissaoSelecionada]}</h1></div>
-        <span className={`atividade-estado ${ativoProfissao === profissaoSelecionada ? "atividade-estado--executando" : ''}`}>{ativoProfissao === profissaoSelecionada ? 'EM ATIVIDADE' : 'EM CONSULTA'}</span>
+        <div><p className="secao-chamada">Ofícios da Cidade Livre</p><h1 className={`destaque-titulo ${estilos.pageTitle}`}>Atividades</h1></div>
       </div>
       <div className={estilos.layout}>
-        <SeletorDeOficios selecionado={profissaoSelecionada} profissoes={partida.profissoes} emCurso={ativoProfissao} aoSelecionar={escolherProfissao} />
-        <div className="atividades-areaDeTrabalho" aria-busy={pendente}>
+        <SeletorDeOficios aberto={aberto ? profissaoSelecionada : null} emCurso={ativoProfissao} idDoPainel="painel-do-oficio" aoAlternar={escolherProfissao} />
+        {aberto ? <section key={profissaoSelecionada} id="painel-do-oficio" className={`atividades-areaDeTrabalho ${estilos.painel}`} aria-labelledby="titulo-do-oficio" aria-busy={pendente}>
+          <div className={estilos.painelTitulo}>
+            <h2 id="titulo-do-oficio"><IconeDoJogo icone={iconeDeProfissaoPorId[profissaoSelecionada]} tamanho={24} />{rotulosDasProfissoes[profissaoSelecionada]}</h2>
+            {ativoProfissao === profissaoSelecionada ? <span className="atividade-estado atividade-estado--executando">EM ATIVIDADE</span> : null}
+            <Button variant="ghost" size="sm" onClick={() => escolherProfissao(null)}>Recolher</Button>
+          </div>
           <div className={estilos.workbench}>
-            <div className={`atividade-etapa ${estilos.stage}`}>
-              <CenaDoOficio profissao={profissaoSelecionada} legenda={atividades[0]?.nome ?? rotulosDasProfissoes[profissaoSelecionada]} emAtividade={ativoProfissao === profissaoSelecionada} />
+            {/* A cena só ocupa espaço no ofício em que há trabalho; nos demais, as opções vêm primeiro. */}
+            {ativoProfissao === profissaoSelecionada ? <div className={`atividade-etapa ${estilos.stage}`}>
+              <CenaDoOficio profissao={profissaoSelecionada} legenda={atividades[0]?.nome ?? rotulosDasProfissoes[profissaoSelecionada]} emAtividade />
               <div className={`atividade-atualizado ${estilos.currentActivity}`}>
-                {ativoProfissao === profissaoSelecionada ? <>
                   <IndicadorDeProgressoOcioso partida={partida} />
                   {secundaria ? <div aria-label="Coleta secundária em andamento">
                     <p className="secao-chamada">Trabalho secundário · Coleta</p>
@@ -115,16 +122,11 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                     <IndicadorDeProgressoOcioso partida={partida} espaco="terciaria" compacto />
                     <Button variant="secondary" size="sm" disabled={pendente} onClick={() => void agir(aoPararReceitaTerciaria)}>Parar terceira produção</Button>
                   </div> : null}
-                </> : <div className="atividade-pronto">
-                  <h2>{receitas.length ? 'Escolha uma receita' : 'Escolha um recurso'}</h2>
-                  <p>{trabalho ? `${trabalho} continua em curso. Iniciar uma nova tarefa substitui a atual.` : receitas.length ? 'Confira os materiais e inicie a produção.' : 'Escolha um recurso abaixo e inicie a coleta.'}</p>
-                  {ativoProfissao ? <div className="atividade-pronto-atalho"><Button variant="secondary" size="sm" onClick={() => escolherProfissao(ativoProfissao)}>Ver atividade em curso →</Button></div> : null}
-                </div>}
                 <div className="atividade-atualizado-acoes">
-                  {ativoProfissao === profissaoSelecionada ? <Button variant="secondary" disabled={pendente} onClick={() => void agir(aoPararTrabalho)}>Parar atividade</Button> : null}
+                  <Button variant="secondary" disabled={pendente} onClick={() => void agir(aoPararTrabalho)}>Parar atividade</Button>
                 </div>
               </div>
-            </div>
+            </div> : null}
             <div className={`profissao-nivel-faixa ${estilos.levelStrip}`}>
               <strong>Nível {progresso.nivel}</strong>
               {proximoNivelXp ? <><ProgressBar max={proximoNivelXp} value={progresso.xp} label={`XP de ${rotulosDasProfissoes[profissaoSelecionada]} até o próximo nível`} /><span>{progresso.xp} / {proximoNivelXp} XP</span></> : <span>Nível máximo da versão · {progresso.xp} XP</span>}
@@ -270,7 +272,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
             {!atividades.length && !receitas.length ? <Card><h2>Sem receitas disponíveis</h2><p className="atenuado">As melhorias de equipamentos desta configuração ficam em Personagem → Equipamento.</p></Card> : null}
           </div>
           <p className={estilos.result}><span>Última conclusão</span><strong>{ultimoResultadoDoTrabalho ?? 'Os resultados da atividade aparecerão aqui.'}</strong></p>
-        </div>
+        </section> : <p className={estilos.convite}>Toque em um ofício para ver o que ele coleta ou produz.</p>}
       </div>
       {confirmacao ? <PainelRapido rotulo="Trocar trabalho principal" aoFechar={() => { if (!pendente) definirConfirmacao(null) }}>
         <h3>Iniciar {confirmacao.nome}?</h3>

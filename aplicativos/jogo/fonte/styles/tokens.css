@@ -586,7 +586,6 @@
   --ui-oficios-medida-95: 12rem;
   --ui-oficios-fonte-96: var(--ui-oficios-medida-93);
   --ui-oficios-titulo-97: clamp(1.25rem, 1.1rem + 0.65vw, 1.65rem);
-  --ui-oficios-medida-98: 1.5rem;
   --ui-oficios-medida-99: 720px;
   --ui-oficios-medida-100: 440px;
   --ui-oficios-medida-101: 45rem;
@@ -1295,12 +1294,7 @@
 }
 /* Navegação ilustrada dos ofícios e blocos de consulta. */
 :root {
-  --ui-profession-grid-gap: var(--ui-space-3);
-  --ui-profession-tile-min-height: 11rem;
-  --ui-profession-tile-image-height: 8.25rem;
-  --ui-profession-tile-image-height-compact: 5.5rem;
-  --ui-profession-tile-image-expanded-height: 18rem;
-  --ui-profession-tile-image-expanded-compact: 10rem;
+  --ui-profession-tile-size: 6rem;
   --ui-profession-transition: var(--ui-transition-normal);
   --ui-size-resource-tile-min: 18rem;
 }

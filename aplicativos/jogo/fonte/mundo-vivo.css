@@ -219,7 +219,6 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 .campo-pilha{display:grid;gap:var(--mundo-dimensao-6bc19f97);margin:var(--mundo-dimensao-5e85bb22);color:var(--ui-color-text-muted);font-size:var(--mundo-tipografia-37aef84e);font-weight:var(--mundo-tipografia-f41e9f72)}
 .campo-pilha input,.campo-pilha select{border:var(--mundo-valor-728b9d82);border-radius:var(--mundo-dimensao-fd2a529c);background:var(--ui-color-surface);color:var(--ui-color-text)}
 .campo-pilha :is(input,select)[aria-invalid=true]{border-color:var(--ui-color-danger)}
-.secao-espacamento .atividade-pronto-atalho{margin-top:var(--mundo-valor-c0b66ef4)}
 .profissao-resumo-gradeVisual{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--mundo-dimensao-b6e8d5be)}
 .profissao-resumo-gradeVisual>div{min-width:0;overflow-wrap:anywhere;padding:var(--mundo-dimensao-fd2a529c);border:var(--mundo-valor-60ecadaf);border-radius:var(--mundo-dimensao-6bc19f97);background:var(--mundo-fundo-d4c6d903)}
 .profissao-resumo-gradeVisual span,.profissao-resumo-rotulo>span{color:var(--ui-color-text-muted);font-size:var(--mundo-tipografia-5805f558)}
@@ -236,8 +235,6 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 .atividade-cena img,.atividade-cena picture{display:block;width:100%;height:100%;object-fit:cover}
 .atividade-cena-legenda{margin:var(--mundo-dimensao-670035e1);color:var(--ui-color-text-muted);text-align:center;font:var(--mundo-tipografia-39ef4ee2)}
 .atividade-atualizado{display:flex;min-width:0;min-height:0;flex-direction:column;justify-content:space-between;align-content:start;gap:var(--mundo-dimensao-7842f3a2)}
-.atividade-pronto{color:var(--ui-color-text)}.atividade-pronto h2{margin:var(--mundo-dimensao-d3ccebe1);color:var(--ui-color-text);font-size:var(--mundo-tipografia-beec8e20)}
-.atividade-pronto>p:not(.secao-chamada){color:var(--ui-color-text-muted)}
 .profissao-nivel-faixa{display:flex;align-items:center;flex-wrap:wrap;gap:var(--mundo-dimensao-9ae316ed);padding:var(--mundo-dimensao-71d8eb15);border-bottom:var(--mundo-valor-728b9d82);font-size:var(--mundo-tipografia-a6464549)}
 .profissao-nivel-faixa progress{flex:var(--mundo-valor-719bc1ea);min-width:var(--mundo-dimensao-f15e3cba);max-width:100%;height:var(--mundo-dimensao-6bc19f97)}
 .preparacao-disposicao{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--mundo-dimensao-de8c6ea0)}
@@ -308,7 +305,7 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 :root[data-tema="claro"] .game-shell button[data-variant=ghost]{color:var(--mundo-cor-78c3dc78)}
 :root[data-tema="claro"] .game-shell button[data-variant=tab]{color:var(--mundo-cor-c5059730)}
 :root[data-tema="claro"] .game-shell button[data-variant=tab][aria-pressed=true]{background:var(--mundo-fundo-c5956e7c);color:var(--mundo-cor-650b4665)}
-:root[data-tema="claro"] .atividade-pronto,:root[data-tema="claro"] .item-cartaoCorpo h3,:root[data-tema="claro"] .tecnica-linhaDeDados{color:var(--mundo-cor-f34d947a)}
+:root[data-tema="claro"] .item-cartaoCorpo h3,:root[data-tema="claro"] .tecnica-linhaDeDados{color:var(--mundo-cor-f34d947a)}
 :root[data-tema="claro"] .item-cartao,:root[data-tema="claro"] .jornada-secao,:root[data-tema="claro"] .informacoes-gradeVisual>div{background:var(--mundo-fundo-a373a9ce);border-color:var(--mundo-cor-224ec706)}
 :root[data-tema="claro"] dialog{background:var(--ui-color-surface);color:var(--ui-color-text)}
 :root[data-tema="claro"] .entrada-estrutura,:root[data-tema="claro"] .ausente-retorno-tela{background:var(--mundo-fundo-b5820525)}

@@ -194,6 +194,8 @@ export default function EstruturaDoJogo({
   const [profissaoSelecionada, definirSelecionadoProfissao] = usePreferenciaDeTela<IdDaProfissao>(
     `${chaveDaTela}.oficio`, ativoTrabalho(partida)?.idDaProfissao ?? "mineracao", ["mineracao", "lenhador", "pesca", "herbologia", "metalurgia", "forja", "culinaria"],
   );
+  // A tela de Atividades abre só com os quadrados; atalhos para um ofício já o trazem expandido.
+  const [oficioAberto, definirOficioAberto] = useState(false);
   const [aventuraTelaDoJogo, definirAventuraTelaDoJogo] = usePreferenciaDeTela<TelaDeAventura>(
     `${chaveDaTela}.aventura`, restaurarTela ? "visaoGeral" : "masmorra", ["visaoGeral", "servico", "masmorra", "desafios", "grupo"], restaurarTela,
   );
@@ -291,6 +293,7 @@ export default function EstruturaDoJogo({
   function abrirProfissao(profissao: IdDaProfissao) {
     if (focadoRisco) return;
     definirSelecionadoProfissao(profissao);
+    definirOficioAberto(true);
     ir("atividades");
   }
 
@@ -571,7 +574,11 @@ export default function EstruturaDoJogo({
               partida={partida}
               ultimoResultadoDoTrabalho={ultimoResultadoDoTrabalho}
               profissaoSelecionada={profissaoSelecionada}
-              aoSelecionarProfissao={definirSelecionadoProfissao}
+              aberto={oficioAberto}
+              aoSelecionarProfissao={(profissao) => {
+                if (profissao) definirSelecionadoProfissao(profissao);
+                definirOficioAberto(profissao !== null);
+              }}
               aoIniciarAtividade={aoIniciarAtividade}
               aoIniciarAtividadeSecundaria={aoIniciarAtividadeSecundaria}
               aoPararAtividadeSecundaria={aoPararAtividadeSecundaria}
