@@ -1,0 +1,114 @@
+/* Página de configurações: grupos empilhados, cada ajuste em uma linha com ícone, explicação e controle. */
+.grupos {
+  display: grid;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+
+/* O grupo mede o próprio espaço: em colunas estreitas o controle desce para baixo do texto. */
+.grupo {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.grupo > h2 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font: var(--ui-font-weight-regular) var(--ui-font-size-lg)/var(--ui-line-height-compact) var(--ui-font-family-display);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icone texto controle";
+  align-items: center;
+  column-gap: var(--ui-space-3);
+  row-gap: var(--ui-space-2-5);
+  padding-block: var(--ui-space-3);
+}
+
+.linha + .linha {
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
+}
+
+/* Mesma moldura dos ícones do trilho lateral, para a página falar a língua da navegação. */
+.icone {
+  grid-area: icone;
+  display: grid;
+  width: var(--ui-dimension-36px);
+  height: var(--ui-dimension-36px);
+  place-items: center;
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface-sunken);
+}
+
+.icone img {
+  width: var(--ui-dimension-32px);
+  height: var(--ui-dimension-32px);
+}
+
+.texto {
+  grid-area: texto;
+  display: grid;
+  gap: var(--ui-space-0-5);
+  min-width: 0;
+}
+
+.texto h3 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font: var(--ui-font-weight-semibold) var(--ui-font-size-md)/var(--ui-line-height-normal) var(--ui-font-family-body);
+  overflow-wrap: anywhere;
+}
+
+.texto p {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-sm);
+  line-height: var(--ui-line-height-normal);
+  text-wrap: pretty;
+}
+
+.controle {
+  grid-area: controle;
+  justify-self: end;
+  min-width: 0;
+}
+
+/* Trilho rebaixado: as opções não marcadas não têm borda própria, então é o trilho que mostra que formam um único seletor. */
+.escolhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-sunken);
+}
+
+/* Cartão estreito: o controle ocupa a linha inteira abaixo do texto, e as opções dividem o trilho sem quebrar linha. */
+@container (max-width: 34rem) {
+  .linha {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "icone texto"
+      "controle controle";
+  }
+
+  /* Botões de ação mantêm a largura do rótulo; só os seletores preenchem a linha. */
+  .controle {
+    justify-self: stretch;
+  }
+
+  .escolhas {
+    flex-wrap: nowrap;
+  }
+
+  .escolhas > button {
+    flex: 1 1 0;
+    padding-inline: var(--ui-space-2);
+  }
+}

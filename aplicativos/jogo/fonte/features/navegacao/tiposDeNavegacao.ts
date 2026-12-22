@@ -1,4 +1,4 @@
-export type DestinoPrincipal = "personagem" | "atividades" | "aventura" | "cidade";
+export type DestinoPrincipal = "personagem" | "atividades" | "aventura" | "cidade" | "configuracoes";
 export type AbaDoPersonagem =
   | "visaoGeral"
   | "atributos"

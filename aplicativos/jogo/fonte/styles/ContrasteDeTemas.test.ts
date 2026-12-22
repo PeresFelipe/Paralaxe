@@ -38,4 +38,35 @@ describe('contraste das superfícies principais (WCAG AA)', () => {
       expect(contraste(resolver(token), superficie), token).toBeGreaterThanOrEqual(4.5)
     }
   })
+
+  // Pares usados juntos pelos componentes: avisos, conclusões, ações e textos sobre superfícies elevadas.
+  it.each(['escuro', 'claro'])('%s: pares semânticos de texto e superfície mantêm contraste mínimo', tema => {
+    const tokenDoTema = (token: string) => tema === 'claro'
+      ? '--mundo-tema-claro-' + token.slice(2)
+      : token
+    const resolver = (token: string) => corHexadecimal(tokens, tokenDoTema(token))
+    for (const [texto, fundo] of [
+      ['--ui-color-warning-text', '--ui-color-warning-surface'],
+      ['--ui-color-warning-text', '--ui-color-surface-raised'],
+      ['--ui-color-text', '--ui-color-warning-surface'],
+      ['--ui-color-text-muted', '--ui-color-success-surface'],
+      ['--ui-color-text-muted', '--ui-color-danger-surface'],
+      ['--ui-color-danger-text', '--ui-color-danger-surface'],
+      ['--ui-color-success', '--ui-color-success-surface'],
+      ['--ui-color-text', '--ui-color-success-surface'],
+      ['--ui-color-success', '--ui-color-surface'],
+      ['--ui-color-text-muted', '--ui-color-surface-raised'],
+      ['--ui-color-text-muted', '--ui-color-surface-sunken'],
+      ['--ui-color-primary-text', '--ui-color-primary'],
+      ['--ui-color-text', '--ui-color-field'],
+      ['--ui-color-field-placeholder', '--ui-color-field'],
+    ] as const) {
+      expect(contraste(resolver(texto), resolver(fundo)), texto + ' / ' + fundo).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it.each(['escuro', 'claro'])('%s: borda dos campos mantém contraste não textual de 3:1', tema => {
+    const resolver = (token: string) => corHexadecimal(tokens, tema === 'claro' ? '--mundo-tema-claro-' + token.slice(2) : token)
+    expect(contraste(resolver('--ui-color-field-border'), resolver('--ui-color-field'))).toBeGreaterThanOrEqual(3)
+  })
 })

@@ -75,7 +75,7 @@ body:has(.dialog[open]) {
 
 .brand {
   margin: 0 0 var(--ui-space-1);
-  color: var(--ui-color-warning);
+  color: var(--ui-color-warning-text);
   font: var(--ui-font-size-lg)/var(--ui-line-height-normal) var(--ui-font-family-display);
 }
 
@@ -211,6 +211,8 @@ body:has(.dialog[open]) {
 }
 
 .technology summary {
+  min-height: var(--ui-size-control-sm);
+  align-content: center;
   padding-block: var(--ui-space-3);
   color: var(--ui-color-text);
   cursor: pointer;

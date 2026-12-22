@@ -119,7 +119,7 @@ describe('contratos de layout do Paralaxe', () => {
     expect(css).toContain('@media(max-width:760px)')
   })
 
-  it('preserva a estrutura semântica do HUD e o botão de opções fora da lista de descrições', () => {
+  it('preserva a estrutura semântica do HUD e o acesso às Configurações fora da lista de descrições', () => {
     const html = renderizarEstrutura()
     const secao = html.match(/<dl class="global-recursos"[\s\S]*?<\/dl>/)?.[0] ?? ''
     expect(secao).toContain('aria-label="Estado global do personagem"')
@@ -127,7 +127,19 @@ describe('contratos de layout do Paralaxe', () => {
     expect((secao.match(/<dt class="recurso-simbolo/g) ?? []).length).toBe(4)
     expect((secao.match(/<dd>/g) ?? []).length).toBe(4)
     expect(secao).not.toContain('<button')
-    expect(html.indexOf('Opções')).toBeGreaterThan(html.indexOf('</dl>'))
+    // O atalho do cabeçalho (celular) vem depois da lista; a entrada do trilho fica numa navegação própria, fora do dock de quatro destinos.
+    const atalho = html.search(/<button(?=[^>]*jogo-configuracoes-acesso)(?=[^>]*aria-label="Configurações")/)
+    expect(atalho).toBeGreaterThan(html.indexOf('</dl>'))
+    const principal = html.match(/<nav class="principal-navegacao" aria-label="Navegação principal">[\s\S]*?<\/nav>/)?.[0] ?? ''
+    expect((principal.match(/<button\b/g) ?? []).length).toBe(4)
+    expect(html).toMatch(/<nav class="principal-navegacao barraLateral-sistema" aria-label="Sistema">[\s\S]*?aria-label="Configurações"/)
+  })
+
+  it('bloqueia as duas entradas de Configurações durante o risco, como os demais destinos', () => {
+    const html = renderizarEstrutura(true)
+    const entradas = html.match(/<button[^>]*aria-label="Configurações"[^>]*>/g) ?? []
+    expect(entradas).toHaveLength(2)
+    for (const entrada of entradas) expect(entrada).toMatch(/\sdisabled=""/)
   })
 
   it('pré-aplica o tema salvo e atualiza a cor da barra do navegador', () => {

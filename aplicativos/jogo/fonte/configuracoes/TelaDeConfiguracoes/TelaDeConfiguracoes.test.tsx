@@ -1,0 +1,66 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import TelaDeConfiguracoes, { type PropriedadesDaTelaDeConfiguracoes } from './TelaDeConfiguracoes'
+
+const nada = () => {}
+
+function renderizar(ajustes: Partial<PropriedadesDaTelaDeConfiguracoes> = {}) {
+  return renderToStaticMarkup(
+    <TelaDeConfiguracoes
+      tema="escuro"
+      aoEscolherTema={nada}
+      largura="normal"
+      aoEscolherLargura={nada}
+      nomeDoPersonagem="Aldren"
+      resumoDoPersonagem="Guerreiro · Nível 3"
+      partidaDeTeste={false}
+      bloqueado={false}
+      debugPendente={false}
+      aoEscolherPersonagem={nada}
+      aoAbrirDebug={nada}
+      aoSairDoAcesso={nada}
+      {...ajustes}
+    />,
+  )
+}
+
+/** Extrai o botão cujo texto visível é exatamente o rótulo informado. */
+function botao(html: string, rotulo: string) {
+  return Array.from(html.matchAll(/<button\b[^>]*>(?:(?!<\/button>).)*<\/button>/g), m => m[0])
+    .find(trecho => trecho.replace(/<[^>]+>/g, '') === rotulo) ?? ''
+}
+
+describe('página de configurações', () => {
+  it('é uma página com título próprio e os quatro grupos de ajustes', () => {
+    const html = renderizar()
+    expect(html).toContain('<h1 class="destaque-titulo" id="configuracoes-titulo">Configurações</h1>')
+    for (const grupo of ['Aparência', 'Partida', 'Acesso', 'Testes']) expect(html).toContain(`>${grupo}</h2>`)
+  })
+
+  it('mostra a escolha atual de tema e largura em vez de um alternador', () => {
+    const html = renderizar({ tema: 'claro', largura: 'ampla' })
+    expect(botao(html, 'Claro')).toContain('aria-pressed="true"')
+    expect(botao(html, 'Escuro')).toContain('aria-pressed="false"')
+    expect(botao(html, 'Ampla')).toContain('aria-pressed="true"')
+    expect(botao(html, 'Foco')).toContain('aria-pressed="false"')
+    expect(botao(html, 'Confortável')).toContain('aria-pressed="false"')
+  })
+
+  it('bloqueia troca de personagem, saída e debug durante combate ou expedição', () => {
+    const html = renderizar({ bloqueado: true })
+    for (const rotulo of ['Escolher personagem', 'Sair do acesso local', 'Debug: tudo no máximo']) {
+      expect(botao(html, rotulo)).toMatch(/\sdisabled=""/)
+    }
+    expect(html).toContain('Indisponível durante combate ou expedição.')
+    expect(html).toContain('Disponível ao retornar a um lugar seguro.')
+    // Aparência continua disponível: não altera a partida.
+    expect(botao(html, 'Claro')).not.toMatch(/\sdisabled=""/)
+  })
+
+  it('oferece repor a partida de teste e omite o acesso local quando não há sessão', () => {
+    const html = renderizar({ partidaDeTeste: true, aoSairDoAcesso: undefined })
+    expect(botao(html, 'Repor tudo no máximo')).not.toBe('')
+    expect(html).not.toContain('Sair do acesso local')
+    expect(html).not.toContain('>Acesso</h2>')
+  })
+})

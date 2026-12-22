@@ -43,7 +43,7 @@
 .rotuloMarca {
   color: var(--ui-cor-hex-aebfbe);
   font-family: var(--ui-font-family-body);
-  font-size: var(--ui-medida-rem-0-625);
+  font-size: var(--ui-medida-rem-0-6875);
   font-weight: var(--ui-font-weight-bold);
   letter-spacing: var(--ui-medida-em-0-2);
 }
@@ -289,6 +289,7 @@
   padding-block: var(--ui-space-3);
 }
 .importBackup {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -304,10 +305,14 @@
 }
 .importBackup:hover { border-color: var(--ui-color-primary); background: var(--ui-color-surface-raised); }
 .importBackup:focus-within { outline: var(--ui-size-focus-ring) solid var(--ui-color-focus); outline-offset: var(--ui-space-1); }
+/* Campo de arquivo visualmente oculto: o rótulo inteiro é o alvo de toque. */
 .importBackup input {
   position: absolute;
-  width: var(--ui-size-access-logo);
-  height: var(--ui-size-access-logo);
+  width: var(--ui-size-border);
+  height: var(--ui-size-border);
+  margin: calc(-1 * var(--ui-size-border));
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

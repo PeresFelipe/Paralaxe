@@ -199,28 +199,30 @@ export default function ComponenteDaTelaDaCidade({
       <div className="cidade-visaoGeral-disposicao secao-espacamento">
         <ResumoDaCidade partida={partida}
           aoAbrirProjetos={() => aoTelaDoJogo('reconstrucao')} />
-        <p className="secao-chamada">Estabelecimentos</p>
-        <div className="cidade-localDoJogo-gradeVisual">
-          <Button variant="location" icon={<IconeDoJogo icone="livro-abrir" tamanho={32} />} onClick={() => aoTelaDoJogo("taverna")}>
-            <strong>Taverna</strong>
-            <span>Contratos e conversas</span>
-          </Button>
-          <Button variant="location" icon={<IconeDoJogo icone="coroa-moeda" tamanho={32} />} onClick={() => aoTelaDoJogo("mercado")}>
-            <strong>Mercado</strong>
-            <span>Compra e venda</span>
-          </Button>
-          <Button variant="location" icon={<IconeDoJogo icone="ferreiro" tamanho={32} />} onClick={() => aoTelaDoJogo("ferreiro")}>
-            <strong>Ferreiro</strong>
-            <span>Em desenvolvimento · consultar</span>
-          </Button>
-          <Button variant="location" icon={<IconeDoJogo icone={iconeDeAtalhoPorId.banco} tamanho={32} />} onClick={() => aoTelaDoJogo("banco")}>
-            <strong>Banco</strong>
-            <span>Armazenamento seguro</span>
-          </Button>
-          <Button variant="location" icon={<IconeDoJogo icone="pedraRunica" tamanho={32} />} onClick={() => aoTelaDoJogo("relicario")}>
-            <strong>Relicário</strong>
-            <span>Em desenvolvimento · consultar</span>
-          </Button>
+        <div className="cidade-estabelecimentos">
+          <p className="secao-chamada">Estabelecimentos</p>
+          <div className="cidade-localDoJogo-gradeVisual">
+            <Button variant="location" icon={<IconeDoJogo icone="livro-abrir" tamanho={32} />} onClick={() => aoTelaDoJogo("taverna")}>
+              <strong>Taverna</strong>
+              <span>Contratos e conversas</span>
+            </Button>
+            <Button variant="location" icon={<IconeDoJogo icone="coroa-moeda" tamanho={32} />} onClick={() => aoTelaDoJogo("mercado")}>
+              <strong>Mercado</strong>
+              <span>Compra e venda</span>
+            </Button>
+            <Button variant="location" icon={<IconeDoJogo icone="ferreiro" tamanho={32} />} onClick={() => aoTelaDoJogo("ferreiro")}>
+              <strong>Ferreiro</strong>
+              <span>Em desenvolvimento · consultar</span>
+            </Button>
+            <Button variant="location" icon={<IconeDoJogo icone={iconeDeAtalhoPorId.banco} tamanho={32} />} onClick={() => aoTelaDoJogo("banco")}>
+              <strong>Banco</strong>
+              <span>Armazenamento seguro</span>
+            </Button>
+            <Button variant="location" icon={<IconeDoJogo icone="pedraRunica" tamanho={32} />} onClick={() => aoTelaDoJogo("relicario")}>
+              <strong>Relicário</strong>
+              <span>Em desenvolvimento · consultar</span>
+            </Button>
+          </div>
         </div>
         <div className="cidade-arquivo">
           <p className="secao-chamada">Arquivo e conhecimento</p>
