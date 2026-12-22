@@ -32,6 +32,13 @@
   --ui-size-access-logo: clamp(2rem, 3vw, 2.75rem);
   --ui-size-access-heading: clamp(2.4rem, 4vw, 4rem);
   --ui-size-access-title: clamp(1.7rem, 2.8vw, 2.3rem);
+  --ui-font-size-acesso-marca-estreita: 9vw;
+  --ui-font-size-acesso-marca-deitada: 5vw;
+  --acesso-cor-fogo-nucleo: rgb(255 214 140 / 78%);
+  --acesso-cor-fogo-halo: rgb(255 138 48 / 42%);
+  --acesso-tempo-profundidade: 420ms;
+  --acesso-tempo-fumaca: 11s;
+  --acesso-tempo-passeio: 48s;
   --ui-access-scene: url('/arte/cidade/cidade-estagio-0.webp');
   --ui-access-scene-overlay: linear-gradient(180deg, rgb(8 15 16 / 55%), rgb(8 15 16 / 20%) 35%, rgb(8 15 16 / 94%));
   --ui-access-scene-inset: inset 0 0 8rem rgb(8 15 16 / 40%);
