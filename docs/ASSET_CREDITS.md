@@ -198,6 +198,14 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
 
 
+## Pesquisa de assets — 22/12/2026 (validação de teclado/foco)
+
+- [Kenney Castle Kit](https://kenney-assets.itch.io/castle-kit), autor Kenney: página original declara CC0 1.0 Universal, uso em projetos comerciais, edição e atribuição opcional. Consultado; não baixado/integrado porque não há necessidade visual na feature de acessibilidade.
+- [Kenney Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit), autor Kenney: página original declara CC0 1.0 Universal e uso comercial. Consultado; não baixado/integrado pelo mesmo motivo (UI de diálogo/teclado não requer tiles/ambiente).
+- Nenhum arquivo externo, sprite, fonte, VFX ou código de terceiros incorporado nesta execução. Não há novo crédito de asset runtime; fontes são registro de pesquisa e descarte.
+- Fontes técnicas de acessibilidade (Intopia, Playwright, Chrome Developers, MDN e W3C) são documentação/referência, não assets licenciáveis importados.
+
+
 ## Pesquisa UI/UX e assets — diálogo Jornada por teclado (22/12/2026)
 
 - [WAI-ARIA APG Dialog Modal](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): padrão de interação acessível; referência, sem código copiado.
