@@ -82,6 +82,7 @@ export default function TelaDeConfiguracoes({
 
   useEffect(() => {
     document.documentElement.dataset.preferenciaMovimento = movimentoReduzido ? "reduzido" : "normal";
+    window.dispatchEvent(new CustomEvent("paralaxe-preferencia-movimento", { detail: movimentoReduzido }));
     try {
       window.localStorage.setItem(CHAVE_DA_PREFERENCIA_DE_MOVIMENTO, movimentoReduzido ? "sim" : "nao");
     } catch {

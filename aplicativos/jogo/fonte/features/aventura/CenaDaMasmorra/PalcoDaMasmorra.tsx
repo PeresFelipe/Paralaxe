@@ -50,6 +50,18 @@ export default function PalcoDaMasmorra({ geometria, sala, resolvida }: {
               if (cancelado) return
 
               try {
+                const aplicarPreferenciaDeMovimento = (evento?: Event) => {
+                  const reduzido = evento instanceof CustomEvent
+                    ? evento.detail === true
+                    : document.documentElement.dataset.preferenciaMovimento === 'reduzido'
+                  this.anims.globalTimeScale = reduzido ? 0 : 1
+                }
+                aplicarPreferenciaDeMovimento()
+                window.addEventListener('paralaxe-preferencia-movimento', aplicarPreferenciaDeMovimento)
+                this.events.once('shutdown', () => {
+                  window.removeEventListener('paralaxe-preferencia-movimento', aplicarPreferenciaDeMovimento)
+                })
+
                 const assets = new AssetGenerator(this)
                 assets.createPlayerAssets()
                 assets.createFloorAndWallAssets()
