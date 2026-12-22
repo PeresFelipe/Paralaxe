@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CARTAS_DA_PROFISSAO } from "@paralaxe/conteudo";
 import type {
   DefinicaoDeCartaDaProfissao,
@@ -9,7 +9,8 @@ import type {
 } from "@paralaxe/dominio";
 import { Button } from "@/components/ui";
 import { rotulosDasProfissoes } from "@/rotulosDoJogo";
-import { obterEstiloDaIlustracao } from "./obterPosicaoDoAtlas";
+import { useMovimentoReduzido } from "@/vida/useMovimentoReduzido";
+import { obterIlustracaoDaCarta } from "./obterIlustracaoDaCarta";
 import estilos from "./TelaDeCartas.module.css";
 
 type AbaDeCartas = "pacotes" | "colecao";
@@ -43,18 +44,15 @@ function obterEfeitoDaCarta(carta: DefinicaoDeCartaDaProfissao) {
 }
 
 function IlustracaoDaCarta({ carta }: { carta: DefinicaoDeCartaDaProfissao }) {
-  const arte = obterEstiloDaIlustracao(carta.id);
-  if (!arte) {
-    return <span className={estilos.ilustracaoAusente} aria-label="Ilustração ainda não cadastrada">?</span>;
-  }
-
+  const reduzido = useMovimentoReduzido();
   return (
-    <div className={estilos.ilustracao} role="img" aria-label={"Ilustração de " + carta.nome}>
-      <svg className={arte.animada ? estilos.ilustracaoSvg + " " + estilos.ilustracaoAnimada : estilos.ilustracaoSvg} viewBox="0 0 220 140" aria-hidden="true" focusable="false">
-        <use href={"/arte/cartas/ilustracoes.svg#" + arte.simbolo} />
-      </svg>
+    <span className={estilos.ilustracao} role="img" aria-label={"Ilustração de " + carta.nome}>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcSet={obterIlustracaoDaCarta(carta.id, true)} />
+        <img src={obterIlustracaoDaCarta(carta.id, reduzido)} alt="" decoding="async" />
+      </picture>
       <span className={estilos.ilustracaoVinheta} aria-hidden="true" />
-    </div>
+    </span>
   );
 }
 
@@ -132,7 +130,18 @@ export default function TelaDeCartas({
     ? partida.cartas.cartasEquipadasPorProfissao[cartaSelecionada.idDaProfissao] ?? null
     : null;
   const cartasReveladas = resultado?.cartasReveladas ?? [];
+  const secaoDaAbertura = useRef<HTMLElement>(null);
   const aberturaCompleta = Boolean(resultado && indiceRevelado >= cartasReveladas.length - 1);
+
+  // Virar uma carta desabilita o botão que tinha o foco; sem isto, o teclado voltaria ao início da página.
+  useEffect(() => {
+    if (!resultado) return;
+    const secao = secaoDaAbertura.current;
+    const alvo = aberturaCompleta
+      ? secao?.querySelector<HTMLElement>("[data-foco-ao-concluir]")
+      : secao?.querySelector<HTMLElement>("[data-carta-selada]:not(:disabled)");
+    alvo?.focus({ preventScroll: true });
+  }, [resultado, indiceRevelado, aberturaCompleta]);
 
   async function abrirPacote(idDoPacote: string) {
     if (ocupado || partida.cartas.pacotesDisponiveis < 1) return;
@@ -193,7 +202,7 @@ export default function TelaDeCartas({
   const quantidadeDeDuplicadas = cartasReveladas.length - quantidadeDeNovas;
 
   return (
-    <main className={estilos.tela} aria-labelledby="titulo-cartas">
+    <section className={estilos.tela} aria-labelledby="titulo-cartas">
       <header className={estilos.cabecalho}>
         <div>
           <p className={estilos.chamada}>O relicário do colecionador</p>
@@ -219,7 +228,7 @@ export default function TelaDeCartas({
       {erro ? <p className={estilos.erro} role="alert">{erro}</p> : null}
 
       {resultado ? (
-        <section className={estilos.abertura} aria-labelledby="titulo-abertura">
+        <section ref={secaoDaAbertura} className={estilos.abertura} aria-labelledby="titulo-abertura">
           <div className={estilos.aberturaCabecalho}>
             <div>
               <p className={estilos.chamada}>O selo foi rompido</p>
@@ -245,6 +254,7 @@ export default function TelaDeCartas({
                     variant="ghost"
                     className={estilos.cartaRevelacao + " " + classeDaRaridade + (revelada ? " " + estilos.cartaVirada : "")}
                     disabled={revelada || ocupado || indice !== indiceRevelado + 1}
+                    data-carta-selada={revelada ? undefined : ""}
                     aria-label={revelada ? carta.nome + " revelada" : "Revelar carta " + (indice + 1)}
                     onClick={() => definirIndiceRevelado(indice)}
                   >
@@ -252,9 +262,8 @@ export default function TelaDeCartas({
                       <>
                         <span className={estilos.cartaArte}><IlustracaoDaCarta carta={carta} /></span>
                         <span className={estilos.faceDaCarta}>
-                          <small>{rotuloDaRaridade(carta.raridade)}</small>
+                          <small>{rotuloDaRaridade(carta.raridade)} · {rotulosDasProfissoes[carta.idDaProfissao]}</small>
                           <strong>{carta.nome}</strong>
-                          <span>{carta.descricao}</span>
                           <span className={estilos.efeitoRevelado}>{obterEfeitoDaCarta(carta)}</span>
                           <em>{nova ? "Nova descoberta" : "Duplicata convertida"}</em>
                         </span>
@@ -285,7 +294,7 @@ export default function TelaDeCartas({
                 <Button variant="secondary" onClick={() => { definirResultado(null); definirIndiceRevelado(-1); definirAba("pacotes"); }}>
                   Voltar aos pacotes
                 </Button>
-                <Button variant="primary" onClick={encerrarAbertura}>Ver coleção</Button>
+                <Button variant="primary" data-foco-ao-concluir="" onClick={encerrarAbertura}>Ver coleção</Button>
               </div>
             </div>
           ) : (
@@ -300,7 +309,7 @@ export default function TelaDeCartas({
             <div>
               <p className={estilos.chamada}>Uma pequena cerimônia</p>
               <h2 id="titulo-pacotes">Pacotes disponíveis</h2>
-              <p>O conteúdo é decidido pelo domínio antes da animação; abrir o invólucro nunca altera o sorteio.</p>
+              <p>Rompa o selo e vire as cartas uma a uma. Repetidas viram fragmentos; três fragmentos montam outro pacote.</p>
             </div>
           </div>
           {PACOTES_VISUAIS.map(pacote => (
@@ -326,14 +335,10 @@ export default function TelaDeCartas({
                   Montar pacote · 3 fragmentos
                 </Button>
               </div>
-              <p className={estilos.notaDoPacote}>Pacotes também são concedidos pelos marcos de nível das profissões. Nenhum gasto de ouro ou item adicional é necessário.</p>
+              <p className={estilos.notaDoPacote}>Cada profissão concede um pacote a cada dez níveis, do 10 ao 90. Abrir não custa ouro nem itens.</p>
             </div>
           </article>
           ))}
-          <div className={estilos.notaCatalogo}>
-            <strong>Uma coleção que cresce com o mundo</strong>
-            <p>Novos tipos de pacote podem ser adicionados ao catálogo sem alterar o fluxo de abertura ou a coleção. Neste momento, o jogo fornece o pacote de cartas de profissões do domínio.</p>
-          </div>
         </section>
       ) : (
         <section className={estilos.colecao} aria-labelledby="titulo-colecao">
@@ -382,7 +387,7 @@ export default function TelaDeCartas({
                   <h3>{cartaSelecionada.nome}</h3>
                   <span className={estilos.seloDeRaridade}>{rotuloDaRaridade(cartaSelecionada.raridade)}</span>
                   <p>{cartaSelecionada.descricao}</p>
-                  <p className={estilos.efeitoDaCarta}><strong>Efeito real</strong><br />{obterEfeitoDaCarta(cartaSelecionada)}</p>
+                  <p className={estilos.efeitoDaCarta}><strong>Efeito</strong><br />{obterEfeitoDaCarta(cartaSelecionada)}</p>
                   <p className={estilos.equipamentoDaCarta}>
                     {cartaEquipada === cartaSelecionada.id ? "Esta carta está equipada nesta profissão." : cartaEquipada ? "Outra carta ocupa o espaço desta profissão." : "Nenhuma carta desta profissão está equipada."}
                   </p>
@@ -406,6 +411,6 @@ export default function TelaDeCartas({
           </div>
         </section>
       )}
-    </main>
+    </section>
   );
 }

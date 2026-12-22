@@ -360,7 +360,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     }
   }
 
-  /** Abre um pacote no save, registrando cartas e duplicatas na mesma gravação atômica. */
+  /** Abre um pacote no save, em uma gravação atômica. Não avisa o resultado: a tela revela as cartas uma a uma. */
   async function tratarAbrirPacoteDeCartas(idDoPacote: string) {
     if (idDoPacote !== 'oficios') throw new Error('Tipo de pacote ainda não disponível no domínio: ' + idDoPacote)
     const semente = new Uint32Array(1)
@@ -371,12 +371,6 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       const resultado = abrirPacoteDeCartas(atual, CARTAS_DA_PROFISSAO, semente[0] ?? 0, new Date().toISOString())
       abertura.resultado = resultado
       return resultado.partida
-    }, () => {
-      const resultado = abertura.resultado
-      if (!resultado) return 'Pacote aberto.'
-      const novas = resultado.cartasNovas.map(carta => carta.nome)
-      const repetidas = resultado.fragmentosRecebidos ? ' ' + resultado.fragmentosRecebidos + ' duplicata(s) convertida(s) em fragmentos.' : ''
-      return 'Pacote aberto: ' + (novas.length ? novas.join(', ') : 'nenhuma carta nova') + '.' + repetidas + ' Reveladas: ' + resultado.cartasReveladas.map(carta => carta.nome).join(', ') + '.'
     })
     if (!abertura.resultado) throw new Error('A abertura não retornou um resultado confirmado.')
     return abertura.resultado

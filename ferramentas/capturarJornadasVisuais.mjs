@@ -336,20 +336,13 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await page.getByRole('button', { name: 'Revelar carta 1', exact: true }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[8], resultados, diagnosticos)
 
-    const simbolosAnimados = [
-      'ilustracao-veio-persistente',
-      'ilustracao-ritmo-pesca',
-      'ilustracao-ritmo-culinaria',
-    ]
+    const seletorAnimado = 'img[src^="/arte/cartas/ilustracoes/"][src$=".gif"]'
     let capturouIlustracaoAnimada = false
     for (let indice = 1; indice <= 3; indice += 1) {
       await page.getByRole('button', { name: 'Revelar carta ' + indice, exact: true }).click()
       await page.getByRole('button', { name: /revelada$/i }).nth(indice - 1).waitFor({ state: 'visible' })
       await registrarCaptura(page, viewport, estados[8 + indice], resultados, diagnosticos)
 
-      const seletorAnimado = simbolosAnimados
-        .map(simbolo => 'svg use[href$="#' + simbolo + '"]')
-        .join(', ')
       if (!capturouIlustracaoAnimada && await page.locator(seletorAnimado).count() > 0) {
         const evidenciaAnimada = {
           id: '14-cartas-ilustracao-animada',
@@ -380,11 +373,10 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     if (!await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       throw new Error('O navegador não ativou prefers-reduced-motion para a validação.')
     }
-    const animacaoDaIlustracao = await page.locator('svg:has(use[href$="#ilustracao-ritmo-culinaria"])')
-      .evaluate(elemento => getComputedStyle(elemento).animationName)
-    if (animacaoDaIlustracao !== 'none') {
-      throw new Error('A ilustração SVG não desativou a animação com movimento reduzido.')
-    }
+    const ilustracoes = page.locator('img[src^="/arte/cartas/ilustracoes/"]')
+    await page.waitForFunction(() => [...document.querySelectorAll('img[src^="/arte/cartas/ilustracoes/"]')]
+      .every(imagem => imagem.complete && imagem.naturalWidth > 0 && imagem.currentSrc.endsWith('.png')))
+    if (await ilustracoes.count() === 0) throw new Error('A coleção não mostrou nenhuma ilustração de carta.')
     await page.emulateMedia({ reducedMotion: 'no-preference' })
   } finally {
     await contexto.close()

@@ -13,4 +13,4 @@ Cada profissão mantém as cartas especializadas existentes (+12% XP ou -8% temp
 - Os efeitos são deliberadamente menores que as opções puras; a soma dos dois percentuais fica em até 15 pontos.
 
 ## Testes
-O teste de catálogo verifica 21 IDs únicos, três definições por profissão, valores híbridos e limites numéricos. Execução do Vitest e validação completa ainda pendentes nesta branch; não tratar como aprovada até CI/local.
+O teste de catálogo verifica 21 IDs únicos, três definições por profissão, valores híbridos e limites numéricos.
