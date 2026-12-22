@@ -14,7 +14,7 @@ function renderizarEstrutura(riscoAtivo = false) {
     versaoDoConteudo: 'teste', nomeDoPersonagem: 'Aedan', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
   const partida = iniciarAtividadeOciosa(base, ATIVIDADES_OCIOSAS_INICIAIS[0]!, base.criadoEm)
   const semEfeito = async () => {}
-  const abrirPacoteDeTeste: ComponentProps<typeof EstruturaDoJogo>['aoAbrirPacoteDeCartas'] = async () => {
+  const abrirPacoteDeTeste: ComponentProps<typeof EstruturaDoJogo>['aoAbrirPacoteDeCartas'] = async (_idDoPacote: string) => {
     throw new Error('A abertura não é executada no teste de renderização do shell.')
   }
   const props: ComponentProps<typeof EstruturaDoJogo> = {
