@@ -56,6 +56,12 @@ describe('mapa vivo', () => {
     expect(y - ALTURA_DO_MAPA / 2 / zoom).toBeGreaterThanOrEqual(-0.001)
     expect(y + ALTURA_DO_MAPA / 2 / zoom).toBeLessThanOrEqual(ALTURA_DO_MAPA + 0.001)
   })
+  it('só usa imagens do mapa que existem em disco', () => {
+    const html = renderToStaticMarkup(<MapaVivo partida={partida} aoVisitar={() => {}} />)
+    const imagens = [...new Set([...html.matchAll(/href="([^"]+)"/g)].map(([, caminho]) => caminho))]
+    expect(imagens.length).toBeGreaterThan(20)
+    for (const imagem of imagens) expect(existsSync(fileURLToPath(new URL(`../../publico${imagem}`, import.meta.url))), imagem).toBe(true)
+  })
   it('mostra dados reais da partida e um botão acessível por lugar', () => {
     const mina = LUGARES_DO_MAPA.find(lugar => lugar.id === 'mineracao')!
     expect(obterDadosDoLugar(mina, partida)).toEqual([

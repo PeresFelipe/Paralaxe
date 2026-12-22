@@ -862,6 +862,34 @@
         "/arte/efeitos/kenney/"
       ],
       "creditosComplementares": []
+    },
+    {
+      "id": "mapa-kenney",
+      "grupo": "interface",
+      "titulo": "Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Terreno, construções, moradores e animais do mapa da Cidade Livre.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney.nl/assets/tiny-town",
+      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo.",
+      "avisos": [
+        {
+          "rotulo": "Licença e proveniência",
+          "url": "/creditos/mapa-kenney.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/mapa-da-cidade/"
+      ],
+      "creditosComplementares": []
     }
   ]
 }

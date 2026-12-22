@@ -24,46 +24,42 @@
 
 /* Vida do cenário. Distâncias e defasagens chegam de cada figura por --dx, --dy e --atraso. */
 .quadro[data-parado='sim'] * { animation-play-state: paused; }
-.fumaca, .copa, .andar, .passada, .clarao, .cintilar, .onda, .nado, .barco, .broto, .pastar, .centelha, .runa, .toldo, .bandeira, .trabalhador, .descanso { transform-box: fill-box; transform-origin: center; animation-delay: var(--atraso, var(--vida-sem-atraso)); }
-.vagonete, .carroca, .nuvem, .passaros { animation-delay: var(--atraso, var(--vida-sem-atraso)); }
+.fumaca, .andar, .clarao, .cintilar, .onda, .nado, .barco, .pastar, .centelha, .trabalhador { transform-box: fill-box; transform-origin: center; }
+.pixels image { image-rendering: pixelated; }
+.pulo { transform-box: fill-box; transform-origin: 50% 100%; animation: pular var(--vida-tempo-pulo) infinite; }
+.quadroUm { animation: alternar var(--vida-tempo-bandeira) infinite; }
+.quadroDois { opacity: 0; animation: alternar var(--vida-tempo-bandeira) infinite reverse; }
+.reflexoDaAgua { opacity: 0; animation: refletir var(--vida-tempo-agua) infinite; }
 .fumaca { opacity: 0; animation: fumegar var(--vida-tempo-fumaca) infinite; }
-.copa { animation: vento var(--vida-tempo-halo) infinite; }
-.golpeada { animation: golpe var(--vida-tempo-trabalho) infinite; }
 .andar { animation: irEVoltar var(--vida-tempo-caminhada) infinite alternate; }
 .pastar { animation: pastar var(--vida-tempo-caminhada) infinite alternate; }
-.passada { transform-box: fill-box; transform-origin: center; animation: vento var(--vida-tempo-passo) infinite; }
 .clarao { animation: tremular var(--vida-tempo-chama) infinite; }
 .cintilar { animation: cintilar var(--vida-tempo-reflexo) infinite; }
 .onda { animation: ondular var(--vida-tempo-fumaca) infinite; }
 .nado { animation: nadar var(--vida-tempo-nado) infinite; }
 .barco { animation: irEVoltar var(--vida-tempo-halo) infinite alternate; }
-.broto { transform-origin: 50% 100%; animation: brotar var(--vida-tempo-respiro) infinite; }
 .centelha { animation: saltar var(--vida-tempo-coracao) infinite; }
-.runa { animation: rodar var(--vida-tempo-engrenagem) infinite; }
-.toldo { animation: ondear var(--vida-tempo-respiro) infinite; }
-.bandeira { transform-origin: 0 50%; animation: ondear var(--vida-tempo-respiro) infinite; }
-.trabalhador { animation: trabalhar var(--vida-tempo-trabalho) infinite; }
-.descanso { animation: vento var(--vida-tempo-respiro) infinite; }
+.trabalhador { transform-origin: 20% 90%; animation: trabalhar var(--vida-tempo-trabalho) infinite; }
 .vagonete { animation: irEVoltar var(--vida-tempo-nado) infinite alternate; }
 .carroca { animation: atravessar var(--vida-tempo-deriva-linear) infinite; }
 .nuvem { animation: atravessar var(--vida-tempo-nuvem) infinite; }
 .passaros { animation: atravessar var(--vida-tempo-passaros) infinite; }
 
+.reflexoDaAgua, .fumaca, .andar, .clarao, .cintilar, .onda, .nado, .barco, .pastar, .centelha, .vagonete, .carroca, .nuvem, .passaros { animation-delay: var(--atraso, var(--vida-sem-atraso)); }
+
 @keyframes subir { from { opacity: 0; transform: translateY(24%); } }
 @keyframes contorno { 50% { stroke-opacity: .55; } }
+@keyframes pular { 0%, 49% { transform: translateY(0); } 50%, 100% { transform: translateY(-6.25%); } }
+@keyframes alternar { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes refletir { 0%, 100% { opacity: 0; } 40%, 60% { opacity: .75; } 100% { transform: translateX(var(--dx)); } }
 @keyframes fumegar { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: .55; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.6); } }
-@keyframes vento { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.045) rotate(3deg); } }
-@keyframes golpe { 0%, 45%, 100% { transform: rotate(0deg); } 52% { transform: rotate(7deg); } 62% { transform: rotate(-4deg); } 72% { transform: rotate(2deg); } }
 @keyframes irEVoltar { to { transform: translate(var(--dx), var(--dy)); } }
 @keyframes pastar { 0%, 18% { transform: translate(0, 0); } 48%, 62% { transform: translate(var(--dx), 0); } 100% { transform: translate(var(--dx), var(--dy)); } }
 @keyframes tremular { 0%, 100% { opacity: .8; transform: scale(1); } 30% { opacity: .55; transform: scale(.92); } 60% { opacity: 1; transform: scale(1.06); } }
 @keyframes cintilar { 0%, 60%, 100% { opacity: 0; transform: scale(.2); } 78% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
 @keyframes ondular { 0% { opacity: 0; transform: scale(.25); } 30% { opacity: .7; } 100% { opacity: 0; transform: scale(1.25); } }
 @keyframes nadar { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); } }
-@keyframes brotar { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
 @keyframes saltar { 0% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
-@keyframes rodar { to { transform: rotate(360deg); } }
-@keyframes ondear { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(3deg) scaleX(.95); } }
 @keyframes trabalhar { 0%, 100% { transform: rotate(-18deg); } 45% { transform: rotate(14deg); } 60% { transform: rotate(8deg); } }
 @keyframes atravessar { to { transform: translate(var(--dx), var(--dy)); } }
 

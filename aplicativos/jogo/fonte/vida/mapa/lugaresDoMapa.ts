@@ -7,6 +7,8 @@ import { obterProgressoDoTrabalho } from '@/services/visualizacaoDoTrabalho'
 import type { NomeDoIconeDoJogo } from '@/iconesDosRecursos'
 import type { TelaDaCidade } from '@/features/navegacao/tiposDeNavegacao'
 
+/** Cada bloco do terreno tem 16 pixels de arte e ocupa 30 unidades do desenho. */
+export const BLOCO = 30
 export const LARGURA_DO_MAPA = 1200
 export const ALTURA_DO_MAPA = 900
 
@@ -24,17 +26,17 @@ export type LugarDoMapa = {
 }
 
 export const LUGARES_DO_MAPA: readonly LugarDoMapa[] = [
-  { id: 'praca', nome: 'Praça', icone: 'torre', resumo: 'O coração da Cidade Livre, reerguido projeto a projeto.', acao: 'Ver projetos de reconstrução', area: { x: 480, y: 345, largura: 220, altura: 210 }, destino: { tipo: 'cidade', tela: 'reconstrucao' }, distrito: 'praca' },
-  { id: 'taverna', nome: 'Taverna', icone: 'pocao-vermelho', resumo: 'Contratos e conversas ao redor do fogo de Brann.', acao: 'Entrar na Taverna', area: { x: 640, y: 215, largura: 180, altura: 180 }, destino: { tipo: 'cidade', tela: 'taverna' }, distrito: 'taverna' },
-  { id: 'mercado', nome: 'Mercado', icone: 'coroa-moeda', resumo: 'Barracas, moedas e ofertas de passagem.', acao: 'Visitar o Mercado', area: { x: 365, y: 500, largura: 180, altura: 180 }, destino: { tipo: 'cidade', tela: 'mercado' }, distrito: 'mercado' },
-  { id: 'ferreiro', nome: 'Ferreiro', icone: 'ferreiro', resumo: 'A bigorna ainda canta. Serviços em desenvolvimento.', acao: 'Consultar o Ferreiro', area: { x: 365, y: 25, largura: 180, altura: 180 }, destino: { tipo: 'cidade', tela: 'ferreiro' }, distrito: 'ferreiro' },
-  { id: 'banco', nome: 'Banco', icone: 'bau', resumo: 'Armazenamento seguro para o que não cabe na bolsa.', acao: 'Abrir o Banco', area: { x: 365, y: 215, largura: 180, altura: 180 }, destino: { tipo: 'cidade', tela: 'banco' }, distrito: 'banco' },
-  { id: 'relicario', nome: 'Relicário', icone: 'pedraRunica', resumo: 'Runas antigas despertam. Serviços em desenvolvimento.', acao: 'Consultar o Relicário', area: { x: 640, y: 25, largura: 180, altura: 180 }, destino: { tipo: 'cidade', tela: 'relicario' }, distrito: 'relicario' },
-  { id: 'portoes', nome: 'Portões', icone: 'espada-longa', resumo: 'Além da muralha, a estrada leva a Dún Liath.', acao: 'Ver Dún Liath', area: { x: 440, y: 695, largura: 300, altura: 180 }, destino: { tipo: 'aventura' }, distrito: 'muralhas' },
-  { id: 'mineracao', nome: 'Mina', icone: 'picareta', resumo: 'Veios minerais e galerias sob a montanha.', acao: 'Ir para Mineração', area: { x: 25, y: 25, largura: 320, altura: 370 }, destino: { tipo: 'oficio', profissao: 'mineracao' } },
-  { id: 'lenhador', nome: 'Bosque', icone: 'machado', resumo: 'Troncos antigos, seiva e o eco do machado.', acao: 'Ir para Lenhador', area: { x: 845, y: 25, largura: 330, altura: 370 }, destino: { tipo: 'oficio', profissao: 'lenhador' } },
-  { id: 'pesca', nome: 'Lago', icone: 'pesca-vara', resumo: 'Águas calmas, cardumes e uma velha doca.', acao: 'Ir para Pesca', area: { x: 845, y: 500, largura: 330, altura: 375 }, destino: { tipo: 'oficio', profissao: 'pesca' } },
-  { id: 'herbologia', nome: 'Campo', icone: 'erva', resumo: 'Canteiros de ervas entre ovelhas e cercas.', acao: 'Ir para Herbologia', area: { x: 25, y: 500, largura: 320, altura: 375 }, destino: { tipo: 'oficio', profissao: 'herbologia' } },
+  { id: 'praca', nome: 'Praça', icone: 'torre', resumo: 'O coração da Cidade Livre, reerguido projeto a projeto.', acao: 'Ver projetos de reconstrução', area: { x: 510, y: 360, largura: 180, altura: 180 }, destino: { tipo: 'cidade', tela: 'reconstrucao' }, distrito: 'praca' },
+  { id: 'taverna', nome: 'Taverna', icone: 'pocao-vermelho', resumo: 'Contratos e conversas ao redor do fogo de Brann.', acao: 'Entrar na Taverna', area: { x: 645, y: 195, largura: 180, altura: 162 }, destino: { tipo: 'cidade', tela: 'taverna' }, distrito: 'taverna' },
+  { id: 'mercado', nome: 'Mercado', icone: 'coroa-moeda', resumo: 'Barracas, moedas e ofertas de passagem.', acao: 'Visitar o Mercado', area: { x: 345, y: 534, largura: 210, altura: 156 }, destino: { tipo: 'cidade', tela: 'mercado' }, distrito: 'mercado' },
+  { id: 'ferreiro', nome: 'Ferreiro', icone: 'ferreiro', resumo: 'A bigorna ainda canta. Serviços em desenvolvimento.', acao: 'Consultar o Ferreiro', area: { x: 375, y: 42, largura: 180, altura: 144 }, destino: { tipo: 'cidade', tela: 'ferreiro' }, distrito: 'ferreiro' },
+  { id: 'banco', nome: 'Banco', icone: 'bau', resumo: 'Armazenamento seguro para o que não cabe na bolsa.', acao: 'Abrir o Banco', area: { x: 375, y: 195, largura: 180, altura: 165 }, destino: { tipo: 'cidade', tela: 'banco' }, distrito: 'banco' },
+  { id: 'relicario', nome: 'Relicário', icone: 'pedraRunica', resumo: 'Runas antigas despertam. Serviços em desenvolvimento.', acao: 'Consultar o Relicário', area: { x: 645, y: 15, largura: 180, altura: 150 }, destino: { tipo: 'cidade', tela: 'relicario' }, distrito: 'relicario' },
+  { id: 'portoes', nome: 'Portões', icone: 'espada-longa', resumo: 'Além da muralha, a estrada leva a Dún Liath.', acao: 'Ver Dún Liath', area: { x: 375, y: 678, largura: 450, altura: 168 }, destino: { tipo: 'aventura' }, distrito: 'muralhas' },
+  { id: 'mineracao', nome: 'Mina', icone: 'picareta', resumo: 'Veios minerais e galerias sob a montanha.', acao: 'Ir para Mineração', area: { x: 21, y: 21, largura: 348, altura: 366 }, destino: { tipo: 'oficio', profissao: 'mineracao' } },
+  { id: 'lenhador', nome: 'Bosque', icone: 'machado', resumo: 'Troncos antigos, seiva e o eco do machado.', acao: 'Ir para Lenhador', area: { x: 828, y: 12, largura: 354, altura: 384 }, destino: { tipo: 'oficio', profissao: 'lenhador' } },
+  { id: 'pesca', nome: 'Lago', icone: 'pesca-vara', resumo: 'Águas calmas, cardumes e uma velha doca.', acao: 'Ir para Pesca', area: { x: 855, y: 525, largura: 324, altura: 354 }, destino: { tipo: 'oficio', profissao: 'pesca' } },
+  { id: 'herbologia', nome: 'Campo', icone: 'erva', resumo: 'Canteiros de ervas entre ovelhas e cercas.', acao: 'Ir para Herbologia', area: { x: 18, y: 498, largura: 318, altura: 378 }, destino: { tipo: 'oficio', profissao: 'herbologia' } },
 ]
 
 export type Camera = { x: number; y: number; zoom: number }
