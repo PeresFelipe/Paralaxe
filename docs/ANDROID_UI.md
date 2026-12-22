@@ -23,3 +23,21 @@ Revisão: 20/12/2026
 
 ## Validação pendente
 Não foi compilado APK nem houve teste num aparelho Android. As regras de área segura, empilhamento e dock precisam ser verificadas visualmente em diferentes resoluções e densidades físicas.
+
+
+## Refatoração de telas e alvos móveis — 22/12/2026
+
+- Personagem: trilho horizontal de abas com rolagem natural, mantendo cada alvo de toque com a altura mínima definida pelo sistema.
+- Equipamentos: grade que colapsa para uma coluna em telas estreitas, com estado equipado real destacado.
+- Inventário: grade de itens e painel de inspeção responsivos; filtros podem quebrar sem transbordar.
+- Cidade: ícones de estabelecimento com versões leves e layout que passa de duas colunas para uma em aparelhos estreitos. A cena evolutiva usa os arquivos `cidade-estagio-N-mobile.webp` já disponíveis por meio de `CenaDaCidade`.
+- Aventura e Desafios: cards com largura mínima flexível, que se empilham em telas estreitas.
+- Combate: grade de combatentes e consumíveis colapsa para uma coluna; a paisagem decorativa não cobre textos nem controles.
+- Movimento reduzido: transições dos novos módulos são desativadas sob `prefers-reduced-motion`.
+
+A inspeção em aparelho Android/WebView e capturas de 390 px continuam pendentes porque o runtime local não está acessível nesta sessão. Safe areas e navegação geral permanecem controladas pelo shell existente; não houve mudança de barras do sistema, Capacitor ou persistência.
+
+
+## Verificação de produção — 22/12/2026
+
+O workflow automático do PR #58 executou \`pnpm compilar\` com sucesso ([execução #51094659028](https://github.com/PeresFelipe/Paralaxe/actions/runs/51094659028)). Isso valida a compilação web e não equivale à geração de APK nem à inspeção do Android WebView em aparelho/emulador. A validação visual em Android, safe areas e capturas reais continuam pendentes.

@@ -57,3 +57,19 @@ Inspeção arquitetural e de arquivos via GitHub concluída. Não foram executad
 - [OpenIdle-Engine](https://github.com/simonfruehauf/OpenIdle-Engine): engine idle modular com licença MIT anunciada. Foi avaliado como referência de apresentação de tarefas/recursos; não foi incorporado para não substituir ou duplicar o domínio e persistência próprios do Paralaxe.
 
 A implementação desta branch reutiliza o próprio domínio e componentes do Paralaxe, mais CSS/SVG original. As referências serviram para decisões de composição e não autorizam copiar arte, marca ou personagens dos jogos citados.
+
+
+## Refatoração de áreas ilustradas — 22/12/2026
+
+A tela de Atividades passou a apresentar Mineração, Lenhador, Pesca, Herbologia, Metalurgia, Forja e Culinária como áreas ilustradas agrupadas em Coleta e Produção. A área consultada cresce no mesmo grupo e revela arte em movimento, resumo de nível/XP e status; os controles completos de atividade continuam abaixo, no mesmo contexto. O catálogo de recursos/receitas recebeu grade adaptativa e mantém todas as operações já existentes.
+
+A escolha técnica foi CSS Grid + transições por tokens + imagens PNG/GIF já existentes. Não foi adicionada Motion, PixiJS ou nova instância Phaser: para sete blocos, a expansão por grid e transformações discretas não justifica peso de runtime adicional. A implementação completa de gameplay permanece nos serviços/domínio. A validação local e capturas reais permanecem pendentes, como registrado no estado atual.
+
+
+## Segunda camada da refatoração — 22/12/2026
+
+A branch estende o novo padrão de mundo vivo a Personagem, Inventário, Equipamentos, Cidade, Aventura, Combate, Desafios e Cartas. Cada tela mantém sua estrutura adequada: efigie/atributos e abas para Personagem; grade inspecionável para Inventário; peças com estado equipado para Equipamentos; panorama responsivo e serviços ilustrados para Cidade; destinos diferenciados para Aventura; cena contextual para Combate; progresso de coleção para Desafios; códice por profissão para Cartas.
+
+As telas existentes continuam controlando suas ações e estados. Componentes visuais não escrevem no save nem definem regras de domínio. Não foram inventadas páginas de Missões/Estatísticas, porque não existem como destinos independentes no código atual. A galeria de cartas continua acessível pela tela de Atividades por profissão.
+
+A checagem estática conferiu os nomes de classes e tokens dos módulos adicionados. Testes de runtime, screenshots reais e validação em WebView aguardam ambiente executável.

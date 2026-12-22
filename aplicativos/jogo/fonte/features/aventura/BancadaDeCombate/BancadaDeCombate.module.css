@@ -185,3 +185,49 @@
 .combatGrid .enemy {
   border-color: var(--ui-color-danger-border);
 }
+
+
+/* A Estrada Baixa passa a usar a cena ilustrada existente em vez de um quadro textual vazio. */
+.combateCena,
+.preparacaoCena {
+  position: relative;
+  display: grid;
+  min-height: var(--ui-size-combat-scene-height);
+  align-items: end;
+  overflow: hidden;
+  isolation: isolate;
+}
+.combateCena img,
+.preparacaoCena img {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ui-layer-scene-art);
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.combateCena::after,
+.preparacaoCena::after {
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: var(--ui-layer-scene-gradient);
+  background: linear-gradient(transparent, var(--ui-color-scene-deep));
+  content: '';
+}
+.combateCena > span,
+.preparacaoCena > span {
+  position: relative;
+  margin: var(--ui-space-3);
+  color: var(--ui-color-text-on-scene);
+  font-family: var(--ui-font-family-display);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-semibold);
+  letter-spacing: var(--ui-letter-spacing-wide);
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .combateCena img,
+  .preparacaoCena img { transform: none; }
+}

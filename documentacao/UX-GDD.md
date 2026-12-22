@@ -1870,3 +1870,25 @@ Permanecem deliberadamente abertos para protótipo de alta fidelidade e teste co
 - detalhes de acessibilidade dependentes dos componentes e tecnologia escolhidos.
 
 Esses refinamentos podem alterar a aparência concreta sem reabrir os princípios e a arquitetura aprovados, salvo evidência de problema estrutural.
+
+
+## Navegação ilustrada de Atividades — revisão de 22/12/2026
+
+A entrada de Atividades apresenta os sete ofícios como áreas reconhecíveis do mundo, agrupadas em **Coleta** e **Produção**. Cada área usa a arte própria da profissão, nome, nível, XP e um indicador de trabalho ativo quando aplicável. A seleção é feita diretamente por toque ou clique; o bloco selecionado ocupa a largura do grupo e amplia a cena, mantendo o conteúdo e as ações da profissão no mesmo contexto.
+
+A área selecionada para consulta **não é** a atividade em execução. Trocar de bloco altera apenas a consulta: não inicia, interrompe, substitui nem persiste trabalho. O estado de trabalho continua vindo da partida/domínio e os comandos de iniciar/parar permanecem nos controles já existentes, incluindo os fluxos principal, secundário, terciário, prioridade, prestígio, minigames, fabricação, receitas e Jornada.
+
+Recursos e receitas são organizados visualmente em blocos adaptáveis, sem retirar busca, filtro de desbloqueios, requisitos, materiais, quantidades, comparação de equipamento ou ações. Em Android, a área selecionada se empilha verticalmente e os controles mantêm alvos de toque de pelo menos 44 px; em telas largas, a arte e os dados ficam lado a lado. A navegação não depende de dropdown. A arte estática é usada para áreas não selecionadas e para `prefers-reduced-motion`; o GIF suavizado `*-suave.gif`, derivado na preparação do Vite a partir do original, é carregado sob demanda apenas na profissão consultada.
+
+O contexto visual deve acelerar o reconhecimento sem competir com a tarefa. A ilustração não introduz novas regras, itens, recompensas, estados de bloqueio ou recursos de gameplay.
+
+
+## Extensão da linguagem de áreas visuais — Personagem, Cidade e Aventura (22/12/2026)
+
+A linguagem de mundo vivo deve variar conforme a responsabilidade de cada área. Em Personagem, a efigie e o resumo do legado formam a âncora; abas horizontais conduzem a atributos, equipamento, técnicas, inventário e prestígio. Equipamentos são apresentados como peças inspecionáveis, destacando o item equipado e preservando comparação e reforço. O Inventário continua em grade de slots com inspeção contextual e ação de equipar, sem levar a uma página separada para consultar um objeto.
+
+Na Cidade, a cena de evolução é a fonte visual central: `ResumoDaCidade` seleciona o estágio real do legado e oferece panorama responsivo (incluindo as variantes verticais). Estabelecimentos usam os ícones ilustrados originais de Taverna, Mercado, Ferreiro, Banco, Relicário e Códice. Serviços em desenvolvimento continuam identificados como indisponíveis; o visual não sugere mecânicas que ainda não existem.
+
+Na Aventura, Estrada Baixa, Dún Liath, Grupo e Desafios são destinos distintos, com hierarquia visual própria e estado derivado da partida. O painel de Combate reaproveita a paisagem já existente de Aventura para situar o encontro, sem inventar inimigos, recompensas ou cenas de combate não existentes. Desafios usam a progressão real do catálogo e identificam conclusão e andamento.
+
+A coleção de cartas permanece integrada à tela de Atividades por profissão, que é onde os comandos de pacote, equipar e especialização já existem. Não há uma rota independente de Cartas no roteador desta versão. Também não há uma tela independente de Missões: o destino funcional existente é Desafios. A direção visual não deve inventar destinos, catálogos ou conteúdos ausentes do domínio.
