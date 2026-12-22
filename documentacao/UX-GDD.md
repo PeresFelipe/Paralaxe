@@ -1872,6 +1872,11 @@ Permanecem deliberadamente abertos para protótipo de alta fidelidade e teste co
 Esses refinamentos podem alterar a aparência concreta sem reabrir os princípios e a arquitetura aprovados, salvo evidência de problema estrutural.
 
 
+## Cartas — descoberta, revelação e coleção
+
+A experiência de cartas é uma área própria na navegação principal, não uma atividade. O catálogo usa o pacote real do domínio, revela as três cartas uma a uma e apresenta as recompensas depois que a alteração persistente foi confirmada. O jogador pode acelerar a sequência sem alterar o resultado. A coleção permite consultar cartas descobertas, raridades existentes, profissões, efeitos e equipamento. IDs de cartas, fragmentos, pacotes e cartas equipadas continuam no save canônico.
+
+
 ## Navegação ilustrada de Atividades — revisão de 22/12/2026
 
 A entrada de Atividades apresenta os sete ofícios como áreas reconhecíveis do mundo, agrupadas em **Coleta** e **Produção**. Cada área usa a arte própria da profissão, nome, nível, XP e um indicador de trabalho ativo quando aplicável. A seleção é feita diretamente por toque ou clique; o bloco selecionado ocupa a largura do grupo e amplia a cena, mantendo o conteúdo e as ações da profissão no mesmo contexto.

@@ -148,6 +148,28 @@ Um teste com jogadores humano independente continua recomendado para avaliar rit
 - expansão de conteúdo sem novo escopo definido.
 
 
+## Abertura visual de cartas — branch de implementação
+
+A implementação em features/abertura-visual-cartas introduz a seção independente Cartas, com Pacotes e Coleção. O domínio atual oferece um pacote de cartas de profissões e 21 cartas (comum/incomum); não foram criados tipos, probabilidades, raridades ou recompensas fictícias. A tela revela o resultado já persistido pelo hook, carta por carta. O estado visual da animação é transitório e não participa do save. As ilustrações originais foram adicionadas em atlas SVG com 21 cenas vetoriais, capa SVG e verso SVG. A execução visual e a captura Playwright ainda precisam ser verificadas no checkout local; esta anotação não as declara concluídas.
+
+
+## Validação técnica da seção Cartas — 22/12/2026
+
+- A análise automática de arquitetura, CSS Modules, dependências e idioma passou no commit b2338bab4da46e210f6eead6f54dda261b009a7a.
+- A verificação de tipos passou nesse commit após a atualização do contrato do callback de abertura e do mock de layout.
+- Os testes automatizados passaram nesse commit: 28 arquivos e 130 testes no aplicativo, incluindo os três testes de mapeamento das 21 ilustrações.
+- A verificação de créditos falhou nesse commit porque os três SVGs novos ainda não tinham registros no catálogo JSON. Foram adicionados registros individuais para atlas, capa e verso; a confirmação do verificador e a compilação dependem de uma execução automática posterior.
+- A matriz Playwright agora inclui as sete etapas de Cartas em sete viewports, mas ainda não foi executada e não há capturas reais anexadas.
+- Não foi produzido APK nem validado Android WebView nesta branch. O empacotamento nativo é gerado durante os workflows Capacitor 8; a base atual do PR não aciona o workflow Android e não foi feito disparo manual.
+
+
+## Resultado da validação automática do PR #57 — 22/12/2026
+
+O workflow #555, associado ao commit 2fa211f9740d2f2f51de4534b18eae7c63b6133e, concluiu com sucesso todas as etapas: idioma, testes dos verificadores, análise de arquitetura/CSS/dependências, tipagem, testes automatizados, créditos/licenças e compilação de produção. Foram aprovados 28 arquivos de teste/130 testes no aplicativo e o catálogo registrou 152 recursos visuais, 29 contribuições e 29 avisos locais. O comando agregado pnpm verificar não foi invocado literalmente; suas quatro etapas constituintes foram executadas pelo workflow e passaram.
+
+A matriz Playwright agora contém as sete etapas de Cartas, porém não foi executada contra o jogo nesta sessão. Não há capturas reais anexadas. Também não foi gerado APK nem testado Android WebView: o workflow de APK não tem a branch-base features/automacaoIA entre seus gatilhos e não foi feito disparo manual.
+
+
 ## Refatoração visual de Atividades — branch `features/redesign-areas-ilustradas` (22/12/2026)
 
 Implementado nesta branch: seletor em grade ilustrada para as quatro profissões de Coleta e três de Produção; expansão do bloco consultado; nome, cena, nível, XP, barra proporcional e estado de trabalho; layouts compactos e expansivos para mobile/desktop; catálogo de recursos/receitas com apresentação em blocos; uso dos sete GIFs suavizados `*-suave.gif`, gerados por `prepararAnimacoesDeOficios.mjs` a partir dos GIFs originais durante a preparação; fallback PNG para movimento reduzido. A troca da profissão consultada continua sem acionar callbacks de início/parada.

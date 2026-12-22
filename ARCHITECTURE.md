@@ -228,3 +228,8 @@ O verificador de arquitetura aplica a seguinte matriz ao código-fonte e aos man
 O domínio, conteúdo e contratos não podem importar React nem acessar APIs do navegador. O domínio permanece sem dependências externas de infraestrutura. A persistência é conectada no único ponto de composição, `aplicativos/jogo/fonte/principal.tsx`. Ciclos de módulos e pacotes são proibidos.
 
 A checagem CSS ignora comentários e mantém exceções somente para breakpoints em `@media`/`@container`, nos quais custom properties não podem ser usadas. Medidas negativas, cores, tipografia, pesos, camadas e durações em regras comuns devem referenciar tokens definidos em `styles/tokens.css`.
+
+
+## Seção independente Cartas
+
+A navegação principal inclui o destino cartas, independente de Atividades. A tela é responsável apenas por apresentação, filtros, seleção e comandos tipados. O hook da partida chama o domínio para abrir o pacote e retorna o resultado somente após a persistência; o componente não calcula recompensas. Consulte docs/CARDS_OPENING.md para fluxo, atlas de arte e limitações atuais.

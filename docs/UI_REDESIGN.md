@@ -59,6 +59,11 @@ Inspeção arquitetural e de arquivos via GitHub concluída. Não foram executad
 A implementação desta branch reutiliza o próprio domínio e componentes do Paralaxe, mais CSS/SVG original. As referências serviram para decisões de composição e não autorizam copiar arte, marca ou personagens dos jogos citados.
 
 
+## Cartas — abertura visual e coleção (branch features/abertura-visual-cartas)
+
+A área Cartas foi separada da tela de Atividades e passou a integrar a navegação principal. A tela contém catálogo do pacote de profissões, abertura individual de três cartas, resumo da recompensa persistida e coleção com filtros por raridade/profissão, detalhes e equipamento. O tratamento visual segue a fantasia sombria acolhedora com capas, versos e ilustrações originais. O resultado da abertura é persistido pelo fluxo existente antes da apresentação; revelar todas apenas acelera a animação. Consulte docs/CARDS_OPENING.md para arquitetura, limites do catálogo e assets.
+
+
 ## Refatoração de áreas ilustradas — 22/12/2026
 
 A tela de Atividades passou a apresentar Mineração, Lenhador, Pesca, Herbologia, Metalurgia, Forja e Culinária como áreas ilustradas agrupadas em Coleta e Produção. A área consultada cresce no mesmo grupo e revela arte em movimento, resumo de nível/XP e status; os controles completos de atividade continuam abaixo, no mesmo contexto. O catálogo de recursos/receitas recebeu grade adaptativa e mantém todas as operações já existentes.
