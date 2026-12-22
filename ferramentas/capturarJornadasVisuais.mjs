@@ -181,6 +181,44 @@ async function validarNavegacaoDoViewport(page, viewport) {
   }
 }
 
+async function validarAcessoPorTeclado(page) {
+  const navegacao = page.locator('nav[aria-label="Navegação principal"]')
+  const botoes = await navegacao.getByRole('button').all()
+  const nomesEsperados = await Promise.all(botoes.map(botao => botao.getAttribute('aria-label')))
+  if (nomesEsperados.some(nome => !nome?.trim())) {
+    throw new Error('A navegação principal contém botão sem nome acessível explícito.')
+  }
+
+  // Começa no documento, como um jogador que usa teclado sem apontador.
+  await page.locator('body').click({ position: { x: 1, y: 1 }, force: true })
+  const encontrados = new Set()
+  for (let passo = 0; passo < 45; passo++) {
+    await page.keyboard.press('Tab')
+    const ativo = await page.evaluate(() => {
+      const elemento = document.activeElement
+      if (!(elemento instanceof HTMLButtonElement)) return null
+      const navegacao = elemento.closest('nav[aria-label="Navegação principal"]')
+      if (!navegacao) return null
+      const estilo = getComputedStyle(elemento)
+      return {
+        nome: elemento.getAttribute('aria-label') || elemento.innerText.trim(),
+        focoVisivel: estilo.outlineStyle !== 'none' && estilo.outlineWidth !== '0px',
+      }
+    })
+    if (ativo) {
+      encontrados.add(ativo.nome)
+      if (!ativo.focoVisivel) {
+        throw new Error('Botão da navegação sem indicador de foco visível: ' + ativo.nome)
+      }
+    }
+    if (encontrados.size === botoes.length) break
+  }
+
+  if (encontrados.size !== botoes.length) {
+    throw new Error(`Navegação por Tab alcançou ${encontrados.size}/${botoes.length} destinos principais.`)
+  }
+}
+
 async function navegarPara(page, nome, destino) {
   await page.locator('nav[aria-label="Navegação principal"]')
     .getByRole('button', { name: new RegExp(nome, 'i') })
@@ -216,6 +254,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
 
     await criarPersonagemDeTeste(page)
     await validarNavegacaoDoViewport(page, viewport)
+    await validarAcessoPorTeclado(page)
     await registrarCaptura(page, viewport, estados[1], resultados, diagnosticos)
 
     await navegarPara(page, 'Atividades', 'atividades')
