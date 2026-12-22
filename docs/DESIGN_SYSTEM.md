@@ -109,3 +109,8 @@ A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduce
 - Os estados cromáticos ficam restritos às raridades atuais do domínio (comum e incomum); a moldura não cria raridade nova.
 - Ilustrações usam atlas SVG de 21 cenas com elementos vetoriais animados, com respeito a prefers-reduced-motion.
 - O verso é SVG original; o flip usa CSS 3D. Nenhuma biblioteca de animação adicional foi adicionada.
+
+
+## Tokens do sistema de cartas
+
+O catálogo e a abertura usam tokens semânticos dedicados para largura de cartas, proporções do pacote, profundidade, sombras de raridade e durações de movimento. Esses valores ficam em `styles/tokens.css`; os módulos CSS da área de cartas usam apenas referências a tokens, incluindo em sombras, foco e animações. A coleção mantém as duas raridades existentes sem introduzir categorias no domínio.
