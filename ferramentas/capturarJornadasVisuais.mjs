@@ -285,6 +285,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await dialogoJornada.waitFor({ state: 'visible', timeout: 10000 })
     await page.keyboard.press('Escape')
     await dialogoJornada.waitFor({ state: 'hidden', timeout: 10000 })
+    await atalhoJornada.waitFor({ state: 'visible' })
     const focoRestaurado = await atalhoJornada.evaluate(elemento => document.activeElement === elemento)
     if (!focoRestaurado) {
       throw new Error('Ao fechar Jornada com Escape, o foco não retornou ao acionador original.')
