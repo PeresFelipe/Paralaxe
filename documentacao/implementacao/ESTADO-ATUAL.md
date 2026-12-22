@@ -161,3 +161,10 @@ A implementação em features/abertura-visual-cartas introduz a seção independ
 - A verificação de créditos falhou nesse commit porque os três SVGs novos ainda não tinham registros no catálogo JSON. Foram adicionados registros individuais para atlas, capa e verso; a confirmação do verificador e a compilação dependem de uma execução automática posterior.
 - A matriz Playwright agora inclui as sete etapas de Cartas em sete viewports, mas ainda não foi executada e não há capturas reais anexadas.
 - Não foi produzido APK nem validado Android WebView nesta branch. O empacotamento nativo é gerado durante os workflows Capacitor 8; a base atual do PR não aciona o workflow Android e não foi feito disparo manual.
+
+
+## Resultado da validação automática do PR #57 — 22/12/2026
+
+O workflow #555, associado ao commit 2fa211f9740d2f2f51de4534b18eae7c63b6133e, concluiu com sucesso todas as etapas: idioma, testes dos verificadores, análise de arquitetura/CSS/dependências, tipagem, testes automatizados, créditos/licenças e compilação de produção. Foram aprovados 28 arquivos de teste/130 testes no aplicativo e o catálogo registrou 152 recursos visuais, 29 contribuições e 29 avisos locais. O comando agregado pnpm verificar não foi invocado literalmente; suas quatro etapas constituintes foram executadas pelo workflow e passaram.
+
+A matriz Playwright agora contém as sete etapas de Cartas, porém não foi executada contra o jogo nesta sessão. Não há capturas reais anexadas. Também não foi gerado APK nem testado Android WebView: o workflow de APK não tem a branch-base features/automacaoIA entre seus gatilhos e não foi feito disparo manual.
