@@ -341,6 +341,41 @@ Idle/RPG com múltiplas linhas de produção precisa manter um contrato consiste
 Executar o teste e suíte completa em runner, e avaliar com dados reais de Prestígio II/slots desbloqueados se o pipeline de processamento também mantém ordem e atomicidade entre slots quando o inventário fica sem capacidade.
 
 
+## Evolução — distribuição ponderada de raridade nos pacotes de cartas
+
+### Base verificada
+- Branch central lida: `features/automacaoIA`, HEAD `190678e235d13d8b0978fbe40d086d1db8345940` (21/12/2026 19:00:10 UTC; mensagem `fix: fechar suite de testes da masmorra`).
+- Commits imediatamente anteriores: `d817594` (retry da extração), `61966e0` (HUD mobile), `bf07055` (inventário/HUD), `68a9698` (registro de PRs #11–#34).
+- `pacotes/dominio/fonte/cartas.ts` tinha sorteio uniforme por carta, apesar de expor `raridade: comum | incomum`. `cartas.test.ts` já cobre determinismo, três cartas distintas, duplicatas, equipar e marcos de pacotes.
+- PR aberto identificado: #35, base `features/automacaoIA`, head `features/incursao-duracao-integridade`. Nenhuma alteração nele.
+
+### Alteração
+- Branch de trabalho: `features/pacotes-raridade-peso`, criada a partir do HEAD central acima.
+- Pacote continua revelando três cartas distintas e com semente reproduzível, mas sorteia com peso 4 para `comum` e 1 para `incomum`, sem reposição.
+- Catálogo com IDs repetidos ou raridade desconhecida é rejeitado antes de consumir o pacote.
+- Save não mudou: pesos são regra de abertura, sem campo persistido ou migração. Recompensas, fragmentos, efeitos e equipar permanecem iguais.
+- Teste determinístico percorre 300 sementes, confirma três IDs únicos, ocorrência de incomuns abaixo de 100/900 revelações e rejeição de ID duplicado. A expectativa é um contrato de distribuição, não uma alegação de telemetria ou balanceamento final.
+
+### Rationale e riscos
+Raridade já era um atributo apresentado no catálogo, mas não influenciava a aquisição; a regra uniforme deixava a classificação sem impacto no loop de coleção. O peso comum 4:1 estabelece diferença legível sem bloquear a descoberta incomum. É um primeiro ajuste de design e precisa ser calibrado com o tamanho real do catálogo e ritmo de concessão de pacotes; não altera a taxa de pacotes concedidos.
+
+### Pesquisa pública — 21/12/2026
+- Guia de RPG e cartas, revisão de estrutura de aquisição, raridade, pool inicial e knobs de balanceamento: https://github.com/SCKOROT/game-design-document-creater/blob/master/references/genre-templates.md
+- Codex Game Dev Library, guia idle/incremental revisado em 29/08/2026: trata aquisição/recompensa e economia como loops que devem ser simulados, não apenas escolhidos por intuição: https://github.com/cloverwoodstudio/codex-game-dev-library/blob/main/guides/genres/idle-incremental.md
+- Referências orientam o rationale; não foi baixado nem incorporado asset externo. Nenhum asset é necessário para esta mudança de regra de domínio.
+
+### Ferramentas e validação
+- GitHub Connector usado explicitamente para branch, commits, PR, árvore, código, testes e gravação dos arquivos na branch de trabalho.
+- Web search consultado nesta execução; Context7/Firecrawl dispensados por não haver alteração de API/framework.
+- Código e teste foram gravados em commits remotos separados; execução local de Vitest, TypeScript, lint, build e playtest não disponível neste runtime. CI do PR ainda precisa ser verificada.
+- Tempo ativo de 40 minutos não é mensurável com precisão; não alegado.
+
+### Próximos riscos
+- Verificar distribuição com o catálogo completo e eventual feedback da UI que já exibe raridade.
+- Executar testes do pacote, suíte workspace e build; revisar distribuição junto à economia de pacotes/fragmentos.
+- Não fazer merge: integração pertence à automação arquitetural.
+
+
 ### Regressão de marcos de cartas e expedição (21/12/2026)
 - A validação da CI encontrou um teste de marcos que não concedia pacotes para níveis altos quando o save não tinha marcadores persistidos. O domínio agora concede os marcos alcançados que ainda não estão registrados, usando o conjunto de IDs para impedir duplicação.
 - A regressão de extração da masmorra verificava uma sequência de equipamento fixa; o teste passou a comparar com o valor anterior real, preservando a garantia de atomicidade.
