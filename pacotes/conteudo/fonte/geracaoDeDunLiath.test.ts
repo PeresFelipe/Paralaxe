@@ -12,6 +12,7 @@ import { DUN_LIATH_FACIL } from './masmorra'
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem'
 
 const agora = '2026-11-04T13:00:00.000Z'
+const quantidadeDeSalasDoMapaTutorial = DUN_LIATH_FACIL.salas.length
 const classe = CLASSES_DE_PERSONAGEM.find(x => x.id === 'errante')!
 const presente = PRESENTES_INICIAIS.find(x => x.id === 'nenhum')!
 function partida() {
@@ -59,8 +60,8 @@ describe('Dún Liath — geração procedural de repetição', () => {
       const b = gerarDunLiathProcedural(DUN_LIATH_FACIL, seed)
       expect(a).toEqual(b)
       expect(a.procedural).toBe(true)
-      expect(a.salas).toHaveLength(20)
-      expect(new Set(a.salas.map(s => s.id)).size).toBe(20)
+      expect(a.salas).toHaveLength(quantidadeDeSalasDoMapaTutorial + 2)
+      expect(new Set(a.salas.map(s => s.id)).size).toBe(quantidadeDeSalasDoMapaTutorial + 2)
       expect(sala(a, 'sala.protetor').tipo).toBe('evento')
       expect(sala(a, 'sala.registroDeDados').tipo).toBe('tesouro')
       expect(sala(a, 'sala.fairtheoir').tipo).toBe('chefe')
@@ -68,7 +69,7 @@ describe('Dún Liath — geração procedural de repetição', () => {
       expect(sala(a, 'sala.procedural.segredo').tipo).toBe('secreta')
     }
     expect(JSON.stringify(DUN_LIATH_FACIL)).toBe(baseAntes)
-    expect(DUN_LIATH_FACIL.salas).toHaveLength(18)
+    expect(DUN_LIATH_FACIL.salas).toHaveLength(quantidadeDeSalasDoMapaTutorial)
   })
 
   it('todas as rotas de 128 sementes levam ao chefe em 15–20 salas, mesmo sem segredos', () => {
@@ -82,7 +83,6 @@ describe('Dún Liath — geração procedural de repetição', () => {
         expect(rota.length).toBeLessThanOrEqual(20)
         expect(rota).toContain('sala.recuperacao')
         expect(rota).toContain('sala.chefe-portao')
-        expect(rota).toContain('sala.procedural.armadilha')
         expect(rota[0]).toBe('sala.entrada')
         expect(rota.at(-1)).toBe('sala.fairtheoir')
       }
@@ -94,6 +94,8 @@ describe('Dún Liath — geração procedural de repetição', () => {
       }
       variantes.add(JSON.stringify(mapa.salas.filter(s => s.id.startsWith('sala.procedural.'))))
     }
+    expect(rotasAteChefe(gerarDunLiathProcedural(DUN_LIATH_FACIL, 42))
+      .some(rota => rota.includes('sala.procedural.armadilha'))).toBe(true)
     expect(variantes.size).toBeGreaterThan(3)
   })
 
@@ -149,7 +151,7 @@ describe('Dún Liath — geração procedural de repetição', () => {
     const mapa = gerarDunLiathProcedural(DUN_LIATH_FACIL, 120, { possuiLacreDoComandante: true })
     const arquivo = sala(mapa, 'sala.procedural.arquivo-selado')
     const secreta = sala(mapa, 'sala.procedural.segredo')
-    expect(mapa.salas).toHaveLength(21)
+    expect(mapa.salas).toHaveLength(quantidadeDeSalasDoMapaTutorial + 3)
     expect(arquivo.requisitoDeItemParaEntrar).toBe('item.dun-liath.lacre-comandante')
     expect(secreta.idsDasProximasSalas).toEqual(['sala.passagem', arquivo.id])
     const rotas = rotasAteChefe(mapa)

@@ -81,3 +81,5 @@
 - Testes, lint, TypeScript e build ainda dependem da próxima execução do GitHub Actions; o resultado anterior não é considerado aprovação completa.
 
 - A segunda execução de tipos identificou a mesma inferência literal nas chaves do `Map` de salas do teste de Dún Liath. O mapa agora declara chave `string` e valor como união das definições de sala, compatível com as arestas do grafo.
+
+- Integração #43–#56: a suíte de Dún Liath foi ajustada para que o gerador procedural preserve a nova quantidade de salas do mapa-base e mantenha cobertas as escolhas de rota. Os contratos de contagem agora são relativos ao catálogo; a armadilha procedural é validada como rota alcançável, não como passagem obrigatória quando existe desvio opcional.
