@@ -26,7 +26,7 @@ describe('desvio opcional do Posto do Sinaleiro', () => {
     }
 
     const visitadas = new Set<string>()
-    const fila = [DUN_LIATH_FACIL.idDaSalaInicial]
+    const fila: string[] = [DUN_LIATH_FACIL.idDaSalaInicial]
     while (fila.length > 0) {
       const atual = fila.shift()
       if (!atual || visitadas.has(atual)) continue

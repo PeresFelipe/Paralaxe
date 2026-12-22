@@ -71,3 +71,11 @@
 
 - A execução seguinte do lint ainda detectou o fechamento do `describe` externo ausente após os dois testes cumulativos de retry.
 - O fechamento foi restaurado explicitamente ao final de `masmorra.test.ts`; ambos os testes individuais permanecem fechados separadamente.
+
+## 2026-12-22 — Integração dos PRs #43–#56 e correção de tipagem
+
+- PRs abertos #43–#56 (exceto o número inexistente #49) foram conferidos individualmente e mesclados na branch central `features/automacaoIA`: diagnósticos/capturas UI, viewports compactos, preferência de movimento, auditoria de teclado/foco, desvios de Dún Liath e integração de movimento reduzido com Phaser.
+- Alterações sobrepostas foram consolidadas no mesmo grafo de conteúdo e no roteiro Playwright, preservando as rotas existentes e evitando duplicação da preferência já extraída para hook.
+- A CI do HEAD de integração aprovou análise arquitetural e CSS Modules, mas `pnpm verificar:tipos` encontrou inferência estreita no BFS do novo teste de grafo: a fila foi inferida como array do literal `sala.entrada`, embora receba IDs de outras salas.
+- Correção: declarar a fila como `string[]`, mantendo o conjunto de visitadas tipado e a verificação de alcance do chefe.
+- Testes, lint, TypeScript e build ainda dependem da próxima execução do GitHub Actions; o resultado anterior não é considerado aprovação completa.
