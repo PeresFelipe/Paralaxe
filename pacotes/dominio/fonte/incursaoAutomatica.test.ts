@@ -107,6 +107,16 @@ describe('Incursão Automática — núcleo determinístico', () => {
     expect(() => planejarIncursaoAutomatica('ousada', 1, 0, 'invalido', true)).toThrow('Horário')
   })
 
+  it('rejeita duração persistida alterada mesmo quando preset e horários são válidos', () => {
+    const plano = planejarIncursaoAutomatica('cautelosa', 0, 8, inicio, true)
+    const terminoAdiantado = { ...plano, terminaEm: '2026-11-04T12:01:00.000Z' }
+    expect(() => consultarResultadoDaIncursaoAutomatica(terminoAdiantado, terminoAdiantado.terminaEm))
+      .toThrow('duração')
+    const presetTrocado = { ...plano, preset: 'ousada' as const }
+    expect(() => consultarResultadoDaIncursaoAutomatica(presetTrocado, presetTrocado.terminaEm))
+      .toThrow('duração')
+  })
+
 
 
 const classeTeste: DefinicaoDeClasseDoPersonagem = {
