@@ -422,3 +422,34 @@
 ### Entrega
 - CSS e documentação enviados à branch de trabalho pelo GitHub Connector. Commits/PR serão reportados após confirmação remota.
 - Próxima melhoria de maior impacto: suporte de redução de movimento na apresentação Phaser de masmorra e validação Playwright com a preferência ativada.
+
+
+## Execução — recuperação acessível da cena Phaser da masmorra (21/12/2026)
+
+### Estado-base confirmado
+- Branch central features/automacaoIA, HEAD 190678e235d13d8b0978fbe40d086d1db8345940, commit fix: fechar suite de testes da masmorra (21/12/2026 19:00:10Z), consultado na API GitHub Branches e commits.
+- Lidos README, package.json, Aplicativo.tsx, EstruturaDoJogo.tsx, mundo-vivo.css, CenaDaMasmorra.tsx, PalcoDaMasmorra.tsx, CSS da cena, configurarPalcoDaMasmorra.ts, DESIGN_SYSTEM.md, UI_REDESIGN.md, ASSET_CREDITS.md, ESTADO-ATUAL.md e árvore recursiva.
+- Phaser é carregado de forma assíncrona. O fallback informava continuidade das ações, mas não permitia recuperação do canvas. Configuração Phaser usa AUTO/FIT, sem input nem áudio próprios. Estados são transitórios e não alteram domínio.
+- PRs abertos observados #38 reduced-motion shell, #37 contraste/a11y, #36 cartas, #35/#39 validação de incursão; não alterados nem integrados.
+
+### Pesquisa
+- Apple HIG Designing for Games: alvos touch 44pt, menus responsivos a proporções e legibilidade. https://developer.apple.com/design/human-interface-guidelines/designing-for-games/ consultado 21/12/2026.
+- Apple WWDC24 Design advanced games for Apple platforms: 44x44pt recomendado. https://developer.apple.com/videos/play/wwdc2024/10085/ publicado 10/06/2024.
+- Google Playables design best practices: 48x48dp e 8dp de espaçamento. https://developers.google.com/youtube/gaming/playables/certification/best_practices_design consultado 21/12/2026.
+- Kenney Fantasy UI Borders, CC0, comercial/edição/redistribuição permitidos, 130+ sprites 9-slice. https://getassetpack.com/asset/fantasy-ui-borders consultado; descartado por ser decorativo e não resolver retry.
+- Kenney Medieval Platformer Pack, 276 assets CC0. https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval-kenney-platformer-pack-medieval consultado; descartado por ser tile set sem função na falha da cena.
+- Nenhum asset ou código externo incorporado. Solução funcional com React/CSS locais.
+
+### Implementação
+- PalcoDaMasmorra.tsx: falha oferece botão semântico Tentar novamente; contador local remonta o efeito e reinicia o carregamento assíncrono. Loading recebe role status e falha role alert com continuidade das ações explicada.
+- CenaDaMasmorra.module.css: botão com tokens do tema, foco visível, altura mínima 44px e largura fluida; touch-action para interação imediata.
+- Não altera combate, escolhas, save, geometria, expedição, domínio ou persistência. Cleanup de cancelamento/destruição Phaser preservado.
+
+### Validação e limites
+- Revisão estática JSX/efeito/configuração Phaser; branch criada no HEAD confirmado.
+- pnpm/build/testes, navegador, Playwright, console/runtime e APK não executados pelo conector remoto. Inspeção visual e interação não alegadas; CI/runner pendente.
+- 40 minutos de atividade técnica não são mensuráveis; não alegado.
+- GitHub Connector usado. Context7, Figma, MagicPath, Product Design, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não usados: conexão/necessidade não confirmadas.
+
+### Continuidade
+- Próxima melhoria: testar palco Phaser em viewports estreitos e landscape, escala/resize e reduced-motion.

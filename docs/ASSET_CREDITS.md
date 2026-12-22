@@ -167,3 +167,9 @@ Nenhum asset, fonte ou código externo foi integrado nesta execução. As págin
 - [Kenney Game Assets All-in-1](https://kenney.itch.io/kenney-game-assets) — autor Kenney; página declara CC0 1.0, uso comercial e edição/remix permitidos, sem atribuição obrigatória. Pesquisado como catálogo de recursos medievais; não baixado/integrado porque a melhoria é acessibilidade de movimento e nenhum recurso gráfico foi necessário.
 - [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit) — autor Kenney; catálogo consultado registra CC0 1.0 e uso comercial. Kit de cenário 3D, não pertinente a prefers-reduced-motion; não baixado/integrado.
 - Nenhum arquivo de arte, fonte, sprite, VFX ou código externo foi adicionado nesta execução. Licenças registradas como candidatos de pesquisa, não como licença de asset presente no build.
+
+
+## Pesquisa — recuperação da cena Phaser da masmorra (21/12/2026)
+- Kenney Fantasy UI Borders https://getassetpack.com/asset/fantasy-ui-borders: Kenney (Assets), CC0 1.0; comercial, edição e redistribuição permitidos; mais de 130 sprites 9-slice. Consultado e descartado; não baixado nem integrado.
+- Kenney Medieval Platformer Pack https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval-kenney-platformer-pack-medieval: Kenney, CC0, 276 assets. Consultado e descartado por não atender à recuperação de cena. Nenhum arquivo copiado.
+- Apple HIG e Google Playables são referências de acessibilidade, não assets. Nenhum código/arte externo integrado. GitHub Connector usado para leitura e commits remotos; plugins de design/analytics/arte não utilizados por conexão ou necessidade não confirmadas.

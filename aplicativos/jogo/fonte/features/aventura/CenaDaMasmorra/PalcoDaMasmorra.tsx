@@ -5,6 +5,7 @@ import { AssetGenerator, TILE_SIZE } from '@/terceiros/dungeonCrawlerNow/AssetGe
 import type { DungeonData, Room } from '@/terceiros/dungeonCrawlerNow/DungeonGenerator'
 import { createDungeonTiles } from '@/terceiros/dungeonCrawlerNow/createDungeonTiles'
 import { criarOpcoesDoPalco } from '@/configurarPalcoDaMasmorra'
+import { Button } from '@/components/ui'
 import estilos from './CenaDaMasmorra.module.css'
 
 export default function PalcoDaMasmorra({ geometria, sala, resolvida }: {
@@ -14,6 +15,7 @@ export default function PalcoDaMasmorra({ geometria, sala, resolvida }: {
 }) {
   const palco = useRef<HTMLDivElement>(null)
   const [estado, definirEstado] = useState<'carregando' | 'pronta' | 'falhou'>('carregando')
+  const [tentativa, definirTentativa] = useState(0)
   const encontro = useRef<Phaser.GameObjects.Sprite | null>(null)
   const resolvidaAtual = useRef(resolvida)
 
@@ -90,7 +92,7 @@ export default function PalcoDaMasmorra({ geometria, sala, resolvida }: {
       encontro.current = null
       jogo?.destroy(true)
     }
-  }, [geometria, sala])
+  }, [geometria, sala, tentativa])
 
   return <div className={estilos.palcoOriginal}>
     <div
@@ -101,8 +103,14 @@ export default function PalcoDaMasmorra({ geometria, sala, resolvida }: {
       role="img"
       aria-label={`Cena 2D de ${sala.nome}`}
     />
-    {estado !== 'pronta' && <p className={estilos.estadoPalco} role="status">
-      {estado === 'carregando' ? 'Carregando cena…' : 'Não foi possível abrir a cena. As ações da sala continuam disponíveis.'}
-    </p>}
+    {estado !== 'pronta' && <div className={estilos.estadoPalco}>
+      {estado === 'carregando' ? <p role="status">Carregando cena da masmorra…</p> : <div role="alert">
+        <p>Não foi possível abrir a cena 2D. As ações da sala continuam disponíveis; você pode tentar carregar a cena novamente.</p>
+        <Button variant="secondary" className={estilos.tentarNovamente} onClick={() => {
+          definirEstado('carregando')
+          definirTentativa(valor => valor + 1)
+        }}>Tentar novamente</Button>
+      </div>}
+    </div>}
   </div>
 }

@@ -50,3 +50,7 @@
 .mapa line { stroke: var(--ui-dungeon-juntas); stroke-width: 1; }
 .visitada { fill: var(--ui-dungeon-heroi); }
 .desconhecida { fill: var(--ui-dungeon-fundo); stroke: var(--ui-dungeon-texto); }
+
+.tentarNovamente { min-height: var(--ui-dimension-44px); max-width: 100%; padding: var(--ui-space-2) var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-raised); color: var(--ui-color-text); font: inherit; font-weight: var(--ui-font-weight-semibold); cursor: pointer; touch-action: manipulation; }
+.tentarNovamente:hover { border-color: var(--ui-color-primary); }
+.tentarNovamente:focus-visible { outline: var(--ui-dimension-2px) solid var(--ui-color-focus); outline-offset: var(--ui-space-1); }
