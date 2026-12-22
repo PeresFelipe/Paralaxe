@@ -66,3 +66,29 @@ A saída padrão é `artefatos/validacao-visual/jornadas`. É possível sobrescr
 ## Limites
 
 As capturas verificam a renderização das jornadas e registram possíveis indícios de rolagem horizontal. Elas não atestam sozinhas acessibilidade, comportamento de todos os controles, desempenho, nem compatibilidade com todas as versões de Android. Para validar o APK, ainda é necessária uma rodada complementar em emulador e/ou aparelho físico.
+
+
+## Evidências de áreas ilustradas — 22/12/2026
+
+A branch `features/redesign-areas-ilustradas` implementa a grade ilustrada de Atividades, a expansão do ofício consultado e a reorganização visual de recursos/receitas. **As capturas reais desta versão ainda não foram produzidas.** Não foram anexadas imagens fictícias nem capturas de referência como se fossem evidência da aplicação. Depois de obter checkout executável, capturar: visão geral dos dois grupos; cada estado selecionado; troca entre profissões sem interromper o trabalho; catálogo de recursos e receitas; viewport Android vertical; desktop largo; e execução com movimento reduzido. Executar `pnpm validar:visual` e `pnpm validar:visual:jornadas`, além de inspeção do Playwright, antes de declarar a qualidade visual validada.
+
+
+## Atualização de escopo visual — 22/12/2026
+
+O conjunto ampliado de telas implementado nesta branch inclui:
+- Personagem: abas, visão geral do legado, equipamentos, técnicas e inventário.
+- Inventário: grade de itens com estados de foco/seleção, painel de inspeção e ação de equipar preservada.
+- Cidade: cena evolutiva existente com variantes mobile, estabelecimentos ilustrados e serviços existentes.
+- Aventura: destinos de Serviço, Masmorra, Grupo e Desafios com hierarquia própria.
+- Combate: cena contextual real de Aventura no encontro da Estrada Baixa.
+- Desafios: resumo de conclusão, cartões de progressão e estados concluídos/em andamento.
+- Cartas: coleção por profissão, ainda integrada a Atividades porque essa é a rota e o fluxo existentes.
+
+**Capturas reais desta rodada ainda não disponíveis.** Não foram fabricadas imagens de evidência. Após ambiente executável, capturar em Playwright e dispositivo/viewport Android: Personagem (visão geral, equipamento e inventário), Cidade (estágio e distritos em 390 px e desktop), Aventura (visão geral e destinos), Combate (prévia e execução/resultado), Desafios (mistura de estados), Inventário (seleção/inspeção) e Cartas (grade por profissão), com movimento normal e reduzido.
+
+
+## Resultado das verificações automatizadas — PR #58
+
+A execução [Validar versão 0.1 #51094659028](https://github.com/PeresFelipe/Paralaxe/actions/runs/51094659028) concluiu com sucesso: idioma, teste do verificador de idioma, teste de cadência dos GIFs, análise de arquitetura/CSS/dependências, verificação de tipos, testes automatizados (27 arquivos / 127 testes), créditos/licenças e build de produção.
+
+As evidências visuais desta refatoração continuam pendentes: não foram geradas capturas reais da aplicação. \`pnpm validar:visual\`, \`pnpm validar:visual:jornadas\`, Playwright em browser real, viewport desktop/mobile e teste Android WebView precisam de ambiente executável com servidor e dispositivo/emulador. A aprovação do build não é usada como substituto da inspeção visual.

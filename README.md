@@ -80,3 +80,9 @@ Os créditos do jogo estão organizados por personagens, interface, tipografia, 
 Consulte [CREDITOS.md](CREDITOS.md) para ver as atribuições completas, os avisos preservados e a pendência de autoria individual dos desenhos-base do game-icons.net. O botão **Créditos e licenças** abre os mesmos registros dentro do jogo.
 
 Para acrescentar recursos, edite `aplicativos/jogo/fonte/catalogoDeCreditos.json`. Execute `pnpm verificar:creditos` para conferir a cobertura das imagens e fontes e a existência dos avisos. Essa verificação também faz parte de `pnpm verificar` e da automação do GitHub.
+
+
+A revisão visual das áreas de Atividades e suas decisões estão registradas em [Redesenho de áreas ilustradas](documentacao/implementacao/REFATORACAO-AREAS-ILUSTRADAS-2026-12-22.md) e na [pesquisa de referências e tecnologias](documentacao/pesquisa/REFERENCIAS-AREAS-ILUSTRADAS-2026-12-22.md).
+
+
+A refatoração visual em andamento está registrada em [Redesenho de áreas ilustradas](documentacao/implementacao/REFATORACAO-AREAS-ILUSTRADAS-2026-12-22.md), com decisões de implementação e pendências de validação. A pesquisa técnica e de assets está em [Referências para áreas ilustradas](documentacao/pesquisa/REFERENCIAS-AREAS-ILUSTRADAS-2026-12-22.md).

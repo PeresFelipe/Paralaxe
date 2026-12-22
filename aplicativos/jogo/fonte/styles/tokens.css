@@ -1219,3 +1219,29 @@
   --mundo-fundo-a07ba371: #e3d9c1;
   --mundo-sombra-e42d4ec6: inset 0 -2px #9a6b2d;
 }
+
+/* Navegação ilustrada dos ofícios e blocos de consulta. */
+:root {
+  --ui-profession-grid-gap: var(--ui-space-3);
+  --ui-profession-tile-min-height: 11rem;
+  --ui-profession-tile-image-height: 8.25rem;
+  --ui-profession-tile-image-height-compact: 5.5rem;
+  --ui-profession-tile-image-expanded-height: 18rem;
+  --ui-profession-tile-image-expanded-compact: 10rem;
+  --ui-profession-transition: var(--ui-transition-normal);
+  --ui-size-resource-tile-min: 18rem;
+}
+
+/* Dimensões e camadas das telas ilustradas; usadas pelos CSS Modules de apresentação. */
+:root {
+  --ui-size-challenge-card-min-width: 19rem;
+  --ui-size-city-location-min-height: 9rem;
+  --ui-size-city-scene-height: clamp(13rem, 26vw, 20rem);
+  --ui-size-adventure-scene-height: clamp(13rem, 28vw, 22rem);
+  --ui-size-adventure-destination-min-height: 12rem;
+  --ui-size-character-effigy-height: clamp(18rem, 36vw, 28rem);
+  --ui-size-activity-card-min-width: 15rem;
+  --ui-size-combat-scene-height: clamp(10rem, 24vw, 17rem);
+  --ui-layer-scene-art: -2;
+  --ui-layer-scene-gradient: -1;
+}

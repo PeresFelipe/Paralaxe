@@ -21,6 +21,7 @@ import {
 
 
 import type { AbaDoPersonagem } from "@/features/navegacao/tiposDeNavegacao";
+import estilos from "../../apresentacao/TelaDoPersonagem.module.css";
 /** Distribui abas de atributos, equipamentos, técnicas, inventário e prestígio usando os mesmos dados da partida. */
 export default function TelaDoPersonagem({
   partida,
@@ -50,7 +51,7 @@ export default function TelaDoPersonagem({
   );
 
   return (
-    <section className="funcionalidade-telaDoJogo">
+    <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
       {mensagem ? <p role="alert">{mensagem}</p> : null}
       <div className="telaDoJogo-tituloDaSecao">
         <div>
@@ -59,7 +60,7 @@ export default function TelaDoPersonagem({
           <p className="atenuado">Toda jornada deixa suas marcas.</p>
         </div>
       </div>
-      <div className="subnavegacao" aria-label="Personagem">
+      <div className={`subnavegacao ${estilos.abas}`} aria-label="Personagem">
         {(
           [
             ["visaoGeral", "Visão Geral"],
@@ -82,7 +83,7 @@ export default function TelaDoPersonagem({
       </div>
 
       {aba === "visaoGeral" ? (
-        <div className="personagem-disposicao">
+        <div className={`personagem-disposicao ${estilos.visaoGeral}`}>
           <div className="personagem-efigie">
             <div className="retrato-marcador" aria-hidden="true" />
             <p className="efigie-rotulo">EQUIPAMENTO EM USO</p>
@@ -163,7 +164,7 @@ export default function TelaDoPersonagem({
       ) : null}
 
       {aba === "equipamento" ? (
-        <div className="equipamento-gradeVisual-emExecucao">
+        <div className={`equipamento-gradeVisual-emExecucao ${estilos.equipamentos}`}>
           {partida.personagem.itensDeEquipamento.map((instancia) => {
             const definicao = obterDefinicaoDeEquipamento(instancia.idDaDefinicao);
             if (!definicao) return null;
@@ -180,7 +181,8 @@ export default function TelaDoPersonagem({
             );
             return (
               <article
-                className={`item-cartao ${equipado ? "selecionado-cartao" : ""}`}
+                className={`item-cartao ${estilos.equipamento} ${equipado ? "selecionado-cartao" : ""}`}
+                data-equipado={equipado}
                 key={instancia.idDaInstancia}
               >
                 <div className="item-miniatura" aria-hidden="true">
@@ -236,7 +238,7 @@ export default function TelaDoPersonagem({
       ) : null}
 
       {aba === "tecnicas" ? (
-        <Card className="dense-painel">
+        <Card className={`dense-painel ${estilos.tecnicas}`}>
           <div className="painel-tituloDaSecao">
             <div>
               <p className="secao-chamada">Estilo</p>
@@ -271,7 +273,7 @@ export default function TelaDoPersonagem({
       ) : null}
 
       {aba === "inventario" ? (
-        <Card className="inventario-painel">
+        <Card className={`inventario-painel ${estilos.inventario}`}>
           <GradeDoInventario partida={partida} aoEquipar={aoEquipar} />
         </Card>
       ) : null}

@@ -99,3 +99,10 @@ Movimento deve explicar uma mudança de estado: abrir/fechar uma consulta, revel
 - Não copiar layouts, nomes, ilustrações, animações, sons ou marcas de referências comerciais.
 - Não introduzir biblioteca de UI ou animação quando CSS/React nativos já bastam.
 - Não transformar cada área em uma grade de cartões idênticos.
+
+
+## Padrão de áreas ilustradas — Atividades
+
+O seletor de ofícios adota um padrão de área ilustrada, não de cartão de dashboard. Blocos compactos mostram uma cena estática e o nível; a seleção expande o mesmo bloco em duas colunas (arte e dados), com selo de consulta separado do estado de execução. No mobile estreito, o bloco selecionado volta a uma única coluna. O componente usa o Button oficial para foco, teclado e semântica `aria-pressed`; a progressão é anunciada como barra de progresso acessível.
+
+Tokens dedicados em `styles/tokens.css`: `--ui-profession-grid-gap`, dimensões compactas/expandidas de arte, altura mínima, transição e largura mínima dos blocos de recursos. Cores, bordas, sombras, tipografia e espaçamentos restantes reutilizam os tokens semânticos já existentes. A animação usa GIF existente apenas na área selecionada; PNG estático atende os demais blocos e movimento reduzido.
