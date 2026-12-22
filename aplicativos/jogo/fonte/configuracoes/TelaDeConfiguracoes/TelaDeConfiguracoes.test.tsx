@@ -34,7 +34,7 @@ describe('página de configurações', () => {
   it('é uma página com título próprio e os quatro grupos de ajustes', () => {
     const html = renderizar()
     expect(html).toContain('<h1 class="destaque-titulo" id="configuracoes-titulo">Configurações</h1>')
-    for (const grupo of ['Aparência', 'Partida', 'Acesso', 'Testes']) expect(html).toContain(`>${grupo}</h2>`)
+    for (const grupo of ['Aparência', 'Acessibilidade', 'Partida', 'Acesso', 'Testes']) expect(html).toContain(`>${grupo}</h2>`)
   })
 
   it('mostra a escolha atual de tema e largura em vez de um alternador', () => {
@@ -44,6 +44,13 @@ describe('página de configurações', () => {
     expect(botao(html, 'Ampla')).toContain('aria-pressed="true"')
     expect(botao(html, 'Foco')).toContain('aria-pressed="false"')
     expect(botao(html, 'Confortável')).toContain('aria-pressed="false"')
+  })
+
+  it('expõe uma preferência acessível de movimento sem modificar a partida', () => {
+    const html = renderizar()
+    expect(html).toContain('Reduzir movimento')
+    expect(botao(html, 'Movimento reduzido: inativo')).toContain('aria-pressed="false"')
+    expect(html).toContain('Não altera a partida')
   })
 
   it('bloqueia troca de personagem, saída e debug durante combate ou expedição', () => {

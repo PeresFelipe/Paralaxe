@@ -483,3 +483,34 @@
 
 ### Continuidade
 - Validar 320×568, 360×640, 390×844, 430×932, landscape 667×375 e zoom 200% via Playwright; checar se seletores de linha de ação existem em todos os fluxos e ajustar apenas com evidência de clipping.
+
+
+## Execução UI/UX — preferência persistente de movimento reduzido (21/12/2026)
+
+### Base real consultada
+- Branch central obrigatória `features/automacaoIA` encontrada via GitHub Connector. Commit-base referenciado pelo PR aberto #39: `190678e235d13d8b0978fbe40d086d1db8345940` (`fix: fechar suite de testes da masmorra`). Comparação remota confirmou `features/automacaoIA` 6 commits à frente e 0 atrás desse SHA; por isso a branch de trabalho foi criada diretamente de `features/automacaoIA` (HEAD atual no momento da criação), não do commit histórico citado.
+- Arquivos atuais lidos: `Aplicativo.tsx`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `TelaDeConfiguracoes.tsx/.module.css/.test.tsx`, `docs/DESIGN_SYSTEM.md`, `docs/UI_REDESIGN.md`, `documentacao/UX-GDD.md`, `docs/ASSET_CREDITS.md` e `package.json`.
+- A configuração já expunha tema e largura, mas não tinha preferência explícita de movimento; a regra `prefers-reduced-motion` só respeitava a configuração do sistema. A tela é React real e já oferece um grupo apropriado de acessibilidade.
+
+### Pesquisa externa e decisão
+- Motion for React — acessibilidade/reduced motion: https://motion.dev/docs/react-accessibility e https://motion.dev/docs/react-use-reduced-motion (consultado em 21/12/2026). Orienta desativar transform/layout motion e autoplay ou substituir movimentos por transições leves.
+- React ViewTransition — documentação pt-BR: https://pt-br.react.dev/reference/react/ViewTransition (consultado em 21/12/2026). Reforça respeitar `prefers-reduced-motion`.
+- Referência de UI mobile de jogo: Divine Rush mobile game UI system (Daniel Boeppler, publicado 31/10/2026): https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system — inventário/equipamento/crafting conectados por vocabulário de componentes, não telas genéricas.
+- Assets fantasy/medievais pesquisados: Kenney Retro Medieval Kit, CC0 1.0, comercial: https://kenney-assets.itch.io/retro-medieval-kit; Kenney Hexagon Kit, CC0 1.0, comercial: https://kenney-assets.itch.io/hexagon-kit; Kenney Fantasy Town Kit, catálogo CC0: https://kenney.nl/assets/fantasy-town-kit. Não baixados/integrados porque a feature é controle de movimento e assets visuais não agregariam à acessibilidade.
+- Nenhum código ou pacote externo foi copiado. A preferência usa React, CSS e localStorage já disponíveis no projeto.
+
+### Implementação integrada
+- `aplicativos/jogo/fonte/configuracoes/TelaDeConfiguracoes/TelaDeConfiguracoes.tsx`: novo grupo Acessibilidade e botão `aria-pressed` para alternar redução de movimento. Persistência no localStorage com tratamento de indisponibilidade; a preferência continua aplicada na sessão se armazenamento falhar.
+- `aplicativos/jogo/fonte/mundo-vivo.css`: seletor de preferência no elemento raiz reduz duração de animações/transições, desliga animações decorativas e remove transform em ilustração de mundo, sem desativar feedback semântico ou controles.
+- `TelaDeConfiguracoes.test.tsx`: teste de renderização para presença do grupo, estado pressed e explicação de que não altera gameplay.
+- Não altera domínio, economia, progressão, combate, saves, schema ou callbacks de partida. A configuração não bloqueia ação nem altera dados.
+
+### Validação / status honesto
+- Branch de trabalho criada: `features/preferencia-movimento-acessivel` a partir do tip atual da branch central. Commits remotos confirmados: `b43f177b` (preferência), `9b41cb77` (CSS global), `1d74fba2` (teste). SHA final do último commit: `1d74fba2c5f745864ca23b6485196a971e6edeef`.
+- Os testes foram adicionados, mas Vitest, TypeScript, lint, build, Playwright, inspeção em browser, console/runtime e APK Android **não foram executados** pelo conector GitHub. Sem resultado de CI nesta etapa; não alego sucesso de teste nem inspeção visual.
+- 40 minutos de trabalho ativo não têm mecanismo confiável de medição neste runtime; não alego cumprimento.
+- GitHub Connector utilizado para leitura remota, branch, commits e PR. Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel e Notion não utilizados: conexão útil não confirmada e implementação de preferência local não exigiu ferramenta de design/analytics.
+
+### Continuidade
+- Rodar `pnpm verificar` e `pnpm compilar`, testar armazenamento bloqueado/privado e verificar a persistência ao navegar para fora e voltar às configurações.
+- Inspecionar animações do panorama, feedback de atividade, progress bars e Phaser em reduced motion; ampliar seleção de elementos animados se a captura real revelar algum movimento contínuo não contemplado.

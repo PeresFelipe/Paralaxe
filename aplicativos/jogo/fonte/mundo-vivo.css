@@ -478,3 +478,20 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
     forced-color-adjust: auto;
   }
 }
+
+
+/* Preferência explícita de movimento reduzido, além da configuração do sistema. */
+html[data-preferencia-movimento="reduzido"] *,
+html[data-preferencia-movimento="reduzido"] *::before,
+html[data-preferencia-movimento="reduzido"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: var(--ui-motion-reduced-duration) !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: var(--ui-motion-reduced-duration) !important;
+}
+html[data-preferencia-movimento="reduzido"] .mundo-vivo-ilustracao,
+html[data-preferencia-movimento="reduzido"] [data-animated],
+html[data-preferencia-movimento="reduzido"] .progresso-animado {
+  animation: none !important;
+  transform: none !important;
+}

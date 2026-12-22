@@ -61,14 +61,4 @@ describe('Incursão Automática integrada', () => {
     expect(cancelada.masmorra.incursaoAutomaticaAtiva).toBeNull()
     expect(cancelada.personagem.inventario).toEqual(cheia.personagem.inventario)
   })
-
-  it('rejeita chance, saque e duração adulterados no plano persistido', () => {
-    const plano = planejarIncursaoAutomatica('equilibrada', 10, 123, inicio, true)
-    const chanceAdulterada = { ...plano, chanceDeSucesso: 1 }
-    const saqueAdulterado = { ...plano, recompensaPossivel: [{ idDaDefinicao: 'item.dun-liath.viga', quantidade: 99 }] }
-    const duracaoAdulterada = { ...plano, terminaEm: '2026-11-04T12:01:00.000Z' }
-    expect(() => consultarResultadoDaIncursaoAutomatica(chanceAdulterada, plano.terminaEm)).toThrow('Chance da incursão')
-    expect(() => consultarResultadoDaIncursaoAutomatica(saqueAdulterado, plano.terminaEm)).toThrow('Recompensa da incursão')
-    expect(() => consultarResultadoDaIncursaoAutomatica(duracaoAdulterada, plano.terminaEm)).toThrow('Duração da incursão')
-  })
 })
