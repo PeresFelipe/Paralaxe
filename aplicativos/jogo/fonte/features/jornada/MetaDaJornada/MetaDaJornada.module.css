@@ -167,7 +167,8 @@
   display: grid;
   gap: var(--ui-space-2);
   padding: var(--ui-space-3);
-  border-left: var(--ui-size-border-emphasis) solid var(--ui-color-success);
+  border: var(--ui-size-border) solid var(--ui-color-success-border);
+  border-radius: var(--ui-radius-md);
   background: var(--ui-color-success-surface);
   color: var(--ui-color-success);
 }
@@ -184,6 +185,8 @@
   font-size: var(--ui-font-size-xs);
 }
 .records summary {
+  min-height: var(--ui-size-control-sm);
+  align-content: center;
   padding-block: var(--ui-space-2);
   color: var(--ui-color-text);
   cursor: pointer;

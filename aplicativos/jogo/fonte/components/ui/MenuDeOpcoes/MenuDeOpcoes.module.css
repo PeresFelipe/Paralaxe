@@ -27,6 +27,14 @@
   transform: translateY(var(--ui-size-menu-ellipsis-offset-y));
 }
 
+/* O ajuste óptico vale só para as reticências de texto; com ícone ele subia o desenho 3px. */
+.disparador > span:has(> img, > svg) {
+  display: grid;
+  place-items: center;
+  line-height: var(--ui-line-height-dense);
+  transform: none;
+}
+
 .disparador:hover,
 .disparador[aria-expanded="true"] {
   border-color: var(--ui-color-primary);

@@ -8,7 +8,17 @@
   --ui-color-secondary: var(--mundo-tema-claro-ui-color-secondary);
   --ui-color-secondary-hover: var(--mundo-tema-claro-ui-color-secondary-hover);
   --ui-color-danger: var(--mundo-tema-claro-ui-color-danger);
+  --ui-color-danger-hover: var(--mundo-tema-claro-ui-color-danger-hover);
+  --ui-color-danger-surface: var(--mundo-tema-claro-ui-color-danger-surface);
+  --ui-color-danger-border: var(--mundo-tema-claro-ui-color-danger-border);
   --ui-color-success: var(--mundo-tema-claro-ui-color-success);
+  --ui-color-success-surface: var(--mundo-tema-claro-ui-color-success-surface);
+  --ui-color-success-border: var(--mundo-tema-claro-ui-color-success-border);
+  --ui-color-warning-surface: var(--mundo-tema-claro-ui-color-warning-surface);
+  --ui-color-text-inverse: var(--mundo-tema-claro-ui-color-text-inverse);
+  --ui-color-field: var(--mundo-tema-claro-ui-color-field);
+  --ui-color-field-border: var(--mundo-tema-claro-ui-color-field-border);
+  --ui-color-field-placeholder: var(--mundo-tema-claro-ui-color-field-placeholder);
   --ui-color-warning: var(--mundo-tema-claro-ui-color-warning);
   --ui-color-warning-text: var(--mundo-tema-claro-ui-color-warning-text);
   --ui-color-danger-text: var(--mundo-tema-claro-ui-color-danger-text);
@@ -39,13 +49,27 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .jogo-marca{display:flex;flex-direction:column;align-items:flex-start;gap:var(--mundo-dimensao-485188c3);padding:var(--mundo-dimensao-81c7b93b)}
 .marca-simbolo{display:grid;width:var(--mundo-dimensao-65607304);height:var(--mundo-dimensao-65607304);margin-bottom:var(--mundo-valor-a00fc00a);place-items:center;border:var(--mundo-cor-e35791ac);border-radius:var(--mundo-dimensao-912cf19e);background:var(--mundo-fundo-cb0007c0);color:var(--mundo-gold);box-shadow:var(--mundo-sombra-e3c39ce4)}
 .jogo-marca>strong{color:var(--mundo-cor-7c58e908);font:var(--mundo-tipografia-bb7579e9);letter-spacing:var(--mundo-tipografia-0ad221fd);text-shadow:var(--mundo-sombra-c70e6873)}
-.jogo-marca>small{color:var(--mundo-cor-3859dc76);font-size:var(--mundo-tipografia-09ecf550);font-weight:var(--mundo-tipografia-f41e9f72);letter-spacing:var(--mundo-tipografia-4e4deed1)}.marca-ornamento{width:100%;height:var(--mundo-dimensao-96936bb4);margin-top:var(--mundo-valor-74f08803);background:linear-gradient(90deg,var(--mundo-gold),transparent);opacity:.54}
+.jogo-marca>small{color:var(--mundo-cor-3859dc76);font-size:var(--mundo-tipografia-09ecf550);font-weight:var(--mundo-tipografia-f41e9f72);letter-spacing:var(--mundo-tipografia-4e4deed1);text-wrap:balance}.marca-ornamento{width:100%;height:var(--mundo-dimensao-96936bb4);margin-top:var(--mundo-valor-74f08803);background:linear-gradient(90deg,var(--mundo-gold),transparent);opacity:.54}
 .principal-navegacao{display:grid;gap:var(--mundo-dimensao-b6e8d5be)}.principal-navegacao>button{position:relative;display:flex;min-width:0;min-height:var(--mundo-dimensao-f15e3cba);align-items:center;justify-content:flex-start;gap:var(--mundo-dimensao-e6da409d);padding:var(--mundo-dimensao-6066f8dd);border:var(--mundo-valor-1eae3cc3);border-radius:var(--mundo-dimensao-e10b5b28);background:transparent;color:var(--mundo-cor-9c23741a);text-align:left;transition:var(--mundo-movimento-0a8c844a)}
 .principal-navegacao>button:hover:not(:disabled){transform:var(--mundo-valor-42e933eb);border-color:var(--mundo-cor-9a71869a);background:var(--mundo-fundo-4bba4a0e);color:var(--mundo-cor-306fdde8)}
 .principal-navegacao>button[aria-current=page]{border-color:var(--mundo-cor-6527a8ff);background:var(--mundo-fundo-6808a46e);color:var(--mundo-cor-06d4ea3f);box-shadow:var(--mundo-sombra-9738e59d)}
 .principal-navegacao>button[aria-current=page]::after{position:absolute;right:var(--mundo-dimensao-7842f3a2);width:var(--mundo-dimensao-d9ba3bc8);height:var(--mundo-dimensao-d9ba3bc8);border-radius:50%;background:var(--mundo-fundo-4aa9626b);box-shadow:var(--mundo-sombra-6dd57d18);content:""}
 .principal-navegacao>button>[aria-hidden=true]{display:grid;flex:var(--mundo-valor-845b1ea4);width:var(--mundo-dimensao-63de8c4a);height:var(--mundo-dimensao-63de8c4a);place-items:center;color:var(--mundo-cor-19c4959a)}.principal-navegacao>button>[aria-hidden=true] svg{width:var(--mundo-dimensao-33bd48e7);height:var(--mundo-dimensao-33bd48e7)}
 .principal-navegacao>button>[data-ui-slot=label]{display:grid;min-width:0;gap:var(--mundo-dimensao-e209a0c5);font-size:var(--mundo-tipografia-a6464549);font-weight:var(--mundo-tipografia-f41e9f72)}.principal-navegacao>button small{color:var(--mundo-cor-5a83bd8d);font-size:var(--mundo-tipografia-5805f558);font-weight:var(--mundo-tipografia-160282dc);letter-spacing:var(--mundo-tipografia-bd1bc199)}
+/* Trilho do desktop: marca em uma linha (símbolo e nome menores) e abas horizontais com ícone emoldurado e legenda; a aba ativa mantém filete âmbar e superfície própria. */
+@media(min-width:941px){
+.jogo-marca{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"simbolo nome" "simbolo lema" "ornamento ornamento";align-items:center;column-gap:var(--ui-space-2-5);row-gap:var(--ui-space-0-5);padding:var(--ui-space-1) 0 0}
+.marca-simbolo{grid-area:simbolo;width:var(--ui-dimension-36px);height:var(--ui-dimension-36px);margin:0;border-radius:var(--ui-radius-md)}.marca-simbolo img{width:var(--ui-dimension-32px);height:var(--ui-dimension-32px)}
+.jogo-marca>strong{grid-area:nome;align-self:end;white-space:nowrap}.jogo-marca>small{grid-area:lema;align-self:start}.marca-ornamento{grid-area:ornamento;margin-top:var(--ui-space-3)}
+.principal-navegacao{gap:var(--ui-space-1)}
+.principal-navegacao>button{flex-direction:row;min-height:var(--ui-dimension-54px);padding:var(--ui-space-2) var(--ui-space-2-5);gap:var(--ui-space-3);border-radius:var(--ui-radius-md)}
+.principal-navegacao>button>[aria-hidden=true]{flex:0 0 auto;width:var(--ui-dimension-36px);height:var(--ui-dimension-36px);border:var(--ui-size-border) solid var(--ui-color-border);border-radius:var(--ui-radius-sm);background:var(--ui-color-surface-sunken)}
+.principal-navegacao>button>[aria-hidden=true] img{width:var(--ui-dimension-32px);height:var(--ui-dimension-32px)}
+.principal-navegacao>button[aria-current=page]>[aria-hidden=true]{border-color:var(--ui-color-warning)}
+.principal-navegacao>button>[data-ui-slot=label]{justify-items:start;gap:var(--ui-space-0-5);line-height:var(--ui-line-height-compact)}.principal-navegacao>button small{display:block}
+}
+/* Configurações no trilho: herda o visual das abas e vem logo abaixo delas, separada por um filete. O trilho estica com a página, então no pé ele sumiria abaixo da dobra. No desktop e no tablet o atalho do cabeçalho some. */
+.barraLateral-sistema{padding-top:var(--ui-space-2);border-top:var(--ui-size-border) solid var(--ui-color-border)}.jogo-configuracoes-acesso{display:none}
 .reino-situacao{display:grid;grid-template-columns:var(--mundo-dimensao-8c91667b);align-items:center;gap:var(--mundo-dimensao-4836d306);margin-top:auto;padding:var(--mundo-dimensao-929e0928);border:var(--mundo-cor-ffa0ce64);border-radius:var(--mundo-dimensao-7842f3a2);background:var(--mundo-fundo-04ba49d3)}
 .reino-situacao .reino-leve{grid-row:span 2;width:var(--mundo-dimensao-6bc19f97);height:var(--mundo-dimensao-6bc19f97);border-radius:50%;background:var(--mundo-fundo-45cc953f);box-shadow:var(--mundo-sombra-78a95c04)}.reino-situacao strong{color:var(--mundo-cor-d0ef6c1e);font-size:var(--mundo-tipografia-37aef84e)}.reino-situacao small{color:var(--mundo-cor-9464478e);font-size:var(--mundo-tipografia-5805f558)}
 .reino-situacao--risco{border-color:var(--mundo-cor-7cbd6f25);background:var(--mundo-fundo-ebcb2c06)}.reino-situacao--risco .reino-leve{background:var(--mundo-fundo-d15fefb0);box-shadow:var(--mundo-sombra-bcaa4a0b)}
@@ -76,7 +100,7 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .mundo-vivo-luz{position:absolute;z-index:var(--mundo-camada-2daafc3b);width:var(--mundo-dimensao-b6e8d5be);height:var(--mundo-dimensao-b6e8d5be);border-radius:50%;background:var(--mundo-fundo-61a0375e);box-shadow:var(--mundo-sombra-349c9da3);animation:var(--mundo-movimento-b19bb1d1)}
 .mundo-vivo-luz--um{top:48%;left:32%}.mundo-vivo-luz--dois{top:56%;left:61%;animation-delay:var(--mundo-movimento-a81e5328)}.mundo-vivo-luz--tres{top:68%;left:78%;animation-delay:var(--mundo-movimento-aa9b9a3e)}.mundo-vivo-luz--quatro{top:35%;left:73%;width:var(--mundo-dimensao-485188c3);height:var(--mundo-dimensao-485188c3);animation-delay:var(--mundo-movimento-c909409d)}
 .sessao-resumo>[data-ui=card]{position:relative;z-index:var(--mundo-camada-2daafc3b);min-width:0;padding:var(--mundo-dimensao-d63f8d82);border:var(--mundo-cor-683f8a51);border-radius:var(--mundo-dimensao-2cd14219);background:var(--mundo-fundo-7b73a6c6);box-shadow:var(--mundo-sombra-9419c063);backdrop-filter:var(--mundo-valor-743b319d)}
-.sessao-resumo>[data-ui=card]:first-of-type{border-left:var(--mundo-cor-1a5227ef)}.sessao-resumo>[data-ui=card] h2{margin:var(--mundo-dimensao-6141a223);color:var(--mundo-cor-44866095);font:var(--mundo-tipografia-17684aee)}
+.sessao-resumo>[data-ui=card]:first-of-type{border-color:var(--mundo-cor-6527a8ff)}.sessao-resumo>[data-ui=card] h2{margin:var(--mundo-dimensao-6141a223);color:var(--mundo-cor-44866095);font:var(--mundo-tipografia-17684aee)}
 .sessao-resumo .secao-chamada{color:var(--mundo-cor-6bdedd87)}.sessao-resumo .atenuado{color:var(--mundo-cor-44d7afa9);font-size:var(--mundo-tipografia-37aef84e)}.sessao-resumo .botao-linhaDeDados{display:flex;flex-wrap:wrap;gap:var(--mundo-dimensao-6bc19f97)}
 .funcionalidade-telaDoJogo{display:grid;gap:var(--mundo-dimensao-caabf8ff);min-width:0}.telaDoJogo-tituloDaSecao{display:flex;align-items:end;justify-content:space-between;gap:var(--mundo-dimensao-caabf8ff);min-width:0;padding:var(--mundo-dimensao-e623afbd);border-bottom:var(--mundo-valor-60ecadaf)}.telaDoJogo-tituloDaSecao>div{min-width:0}
 .secao-chamada{margin:var(--mundo-dimensao-e2ae8c09);color:var(--mundo-cor-c51f32ed);font-size:var(--mundo-tipografia-5805f558);font-weight:var(--mundo-tipografia-afe536b3);letter-spacing:var(--mundo-tipografia-08218cab);line-height:var(--mundo-tipografia-72b1e1ea);text-transform:uppercase}
@@ -109,6 +133,8 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .contexto-arte{position:relative;min-height:var(--mundo-dimensao-b7a1f1ce);overflow:hidden;border:var(--mundo-cor-0a7bcf6f);border-radius:var(--mundo-dimensao-61818e6f);background-color:var(--mundo-cor-298f0717);background-position:center;background-size:cover}
 .contexto-arte--cidade{background-image:url("/arte/cidade/cidade-estagio-0.webp")}.contexto-arte--aventura{background-image:url("/arte/cena-aventura.png")}
 .contexto-arte::after{position:absolute;inset:35% 0 0;background:var(--mundo-fundo-b8efd5fc);content:""}
+/* Legenda da arte: a regra saiu com a folha antiga e o rótulo caía sem estilo no canto superior da cena. */
+.contexto-arte>span{position:absolute;left:var(--ui-space-4);bottom:var(--ui-space-3);z-index:var(--ui-z-conteudo);color:var(--ui-color-text-on-scene);font:var(--ui-font-weight-semibold) var(--ui-font-size-2xs) var(--ui-font-family-display);letter-spacing:var(--ui-letter-spacing-wide)}
 .aventura-gradeVisual{display:grid;gap:var(--mundo-dimensao-7842f3a2)}.aventura-cartao{display:grid;gap:var(--mundo-dimensao-6bc19f97);align-content:start;padding:var(--mundo-dimensao-be357196)}.aventura-cartao h2{margin:0;color:var(--mundo-cor-a54fcbe6);font:var(--mundo-tipografia-98cdf5c6)}.aventura-cartao p{margin:0}
 .informacao-linhaDeDados{display:flex;justify-content:space-between;gap:var(--mundo-dimensao-7842f3a2);color:var(--mundo-cor-2345fe0b);font-size:var(--mundo-tipografia-c69d4253)}
 .jogo-aviso{position:fixed;right:var(--mundo-dimensao-104d3213);bottom:var(--mundo-dimensao-104d3213);z-index:var(--mundo-camada-e154b7b3);display:grid;grid-template-columns:var(--mundo-dimensao-dbc749e7);align-items:center;gap:var(--mundo-dimensao-7842f3a2);width:var(--mundo-dimensao-5e81f67c);padding:var(--mundo-dimensao-e6da409d);border:var(--mundo-cor-4111f120);border-radius:var(--mundo-dimensao-2cd14219);background:var(--mundo-fundo-d4cad223);box-shadow:var(--mundo-sombra-04037b91)}
@@ -125,8 +151,9 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .criacao-escolha-gradeVisual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mundo-dimensao-09aba6a7);margin:var(--mundo-dimensao-fdfcae54)}.botao-linhaDeDados{display:flex;flex-wrap:wrap;gap:var(--mundo-dimensao-fd2a529c);align-items:center}
 .ausente-retorno-tela>[data-ui=card]{width:var(--mundo-dimensao-ed9a0cbb);padding:var(--mundo-dimensao-df7e1794)}.ausente-retorno-tela h1{color:var(--mundo-cor-cd774ce3);font:var(--mundo-tipografia-279eb2e6)}
 .movel-creditos{margin-top:var(--mundo-valor-2a0771b3);color:var(--mundo-cor-5983bbfa)}
-input,select,textarea{border-color:var(--mundo-cor-77f477b7) !important;border-radius:var(--mundo-dimensao-6bc19f97) !important;background:var(--mundo-fundo-8e9d126e) !important;color:var(--mundo-cor-93dae830) !important}
-input::placeholder,textarea::placeholder{color:var(--mundo-cor-f65b5f60) !important}hr{border:0;border-top:var(--mundo-valor-60ecadaf)}
+/* Base sem especificidade e sem !important: os estados de foco, hover e aria-invalid dos componentes continuam visíveis. */
+:where(input,select,textarea){border-color:var(--ui-color-field-border);border-radius:var(--mundo-dimensao-6bc19f97);background:var(--ui-color-field);color:var(--ui-color-text)}
+:where(input,textarea)::placeholder{color:var(--ui-color-field-placeholder)}hr{border:0;border-top:var(--mundo-valor-60ecadaf)}
 dialog{border:var(--mundo-valor-60ecadaf);border-radius:var(--mundo-dimensao-61818e6f);background:var(--mundo-fundo-d4cad223);color:var(--mundo-cor-93dae830);box-shadow:var(--mundo-sombra-11afbc6c)}
 dialog::backdrop{background:var(--mundo-fundo-437f2676);backdrop-filter:var(--mundo-valor-90f6b779)}
 progress{overflow:hidden;border:0;border-radius:var(--mundo-dimensao-07f8fac7);background:var(--mundo-fundo-c74dba8d);accent-color:var(--mundo-cor-bdbf334f)}
@@ -140,20 +167,22 @@ progress::-moz-progress-bar{border-radius:var(--mundo-dimensao-07f8fac7);backgro
 .game-shell{grid-template-columns:var(--mundo-dimensao-36ec7657)}.game-shell::after{left:var(--mundo-dimensao-2f71fa43)}.jogo-barraLateral{align-items:center;padding:var(--mundo-dimensao-bb6af66a)}
 .jogo-marca{align-items:center;padding-inline:0}.jogo-marca>strong,.jogo-marca>small,.marca-ornamento,.barraLateral-notaDeRodape,.reino-situacao{display:none}
 .marca-simbolo{width:var(--mundo-dimensao-34ef7dc1);height:var(--mundo-dimensao-34ef7dc1)}.principal-navegacao>button{min-height:var(--mundo-dimensao-780eb3cb);justify-content:center;padding:var(--mundo-dimensao-6bc19f97)}
-.principal-navegacao>button>[data-ui-slot=label]{display:none}.principal-navegacao>button>[aria-hidden=true]{flex-basis:var(--mundo-dimensao-a7550e3e)}
+.principal-navegacao>button>[data-ui-slot=label]{display:none}.principal-navegacao>button>[aria-hidden=true]{flex-basis:var(--mundo-dimensao-a7550e3e)}.principal-navegacao>button>[aria-hidden=true] img{width:var(--ui-dimension-32px);height:var(--ui-dimension-32px)}
 .jogo-barraSuperior,.jogo-disposicao{grid-column:2}.jogo-barraSuperior{padding-inline:var(--mundo-valor-06f658d2)}.jogo-disposicao{padding-inline:var(--mundo-valor-06f658d2)}
 .global-recursos{grid-template-columns:var(--mundo-dimensao-4509b9c7);gap:var(--mundo-dimensao-485188c3)}.global-recursos>div{padding:var(--mundo-dimensao-27fa8bb9)}
 }
 @media(max-width:760px){
 html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}.game-shell{display:flex;min-height:100dvh;flex-direction:column;overflow:visible;padding-bottom:calc(var(--mundo-valor-1ddc7903) + env(safe-area-inset-bottom, var(--ui-dimension-0px)))}.game-shell::after{inset:0}
 .jogo-barraSuperior{position:sticky;top:0;z-index:var(--mundo-camada-6132348c);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--mundo-dimensao-fd2a529c);padding:var(--mundo-dimensao-93adb221)}
+/* Celular: o dock mantém quatro destinos, então Configurações sai do trilho e entra pelo botão do cabeçalho, com moldura âmbar quando a página está aberta. Sem padding lateral: o ícone de 32px não cabe nos 18px que sobravam e escorregava 7px para a direita. */
+.jogo-barraLateral .barraLateral-sistema{display:none}.jogo-barraSuperior .jogo-configuracoes-acesso{display:inline-flex;padding:var(--ui-space-0)}.jogo-barraSuperior .jogo-configuracoes-acesso[aria-current=page]{border-color:var(--ui-color-warning)}
 .jogador-identidade{gap:var(--mundo-dimensao-6bc19f97)}.avatar-marcador{width:var(--mundo-dimensao-ce5896d9);height:var(--mundo-dimensao-ce5896d9);flex-basis:var(--mundo-dimensao-ce5896d9)}.avatar-marcador svg{width:var(--mundo-dimensao-a1b5e518);height:var(--mundo-dimensao-a1b5e518)}
 .jogador-nome{max-width:38vw;font-size:var(--mundo-tipografia-14dd9244)}.jogador-identidade>div:last-child>span{font-size:var(--mundo-tipografia-09ecf550)}
 .global-recursos-grupo{gap:var(--mundo-dimensao-485188c3);flex-wrap:wrap}.global-recursos{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:var(--mundo-dimensao-737253ca)}
-.global-recursos>div{grid-template-columns:var(--mundo-dimensao-6dbbcf6a);column-gap:var(--mundo-dimensao-737253ca);padding:var(--mundo-dimensao-09f85dd6);border-radius:var(--mundo-dimensao-27fa8bb9)}.global-recursos dt{font-size:var(--mundo-tipografia-09ecf550);letter-spacing:var(--mundo-tipografia-1df196a3)}
+.global-recursos>div{grid-template-columns:var(--mundo-dimensao-6dbbcf6a);column-gap:var(--mundo-dimensao-737253ca);padding:var(--mundo-dimensao-09f85dd6);border-radius:var(--mundo-dimensao-27fa8bb9)}.global-recursos dt{font-size:var(--ui-font-size-2xs);letter-spacing:var(--ui-letter-spacing-none)}
 .global-recursos dt.recurso-simbolo{width:var(--mundo-dimensao-4f9e249b);height:var(--mundo-dimensao-347d72c4)}.global-recursos dt.recurso-simbolo svg{width:var(--mundo-dimensao-de8c6ea0);height:var(--mundo-dimensao-de8c6ea0)}
-.global-recursos dd{font-size:var(--mundo-tipografia-c69d4253)}.recurso-qualificador{display:none}.jogo-trabalho-acesso,.jogo-barraSuperior button[data-variant=icon]{min-width:var(--mundo-dimensao-10b61006);min-height:var(--mundo-dimensao-10b61006)}
-.jogo-barraLateral{position:fixed;inset:auto 0 0;z-index:var(--mundo-camada-ed378e1e);display:block;width:100%;min-height:0;padding:var(--mundo-dimensao-a5a34a24);padding-bottom:calc(var(--mundo-dimensao-a5a34a24) + env(safe-area-inset-bottom, var(--ui-dimension-0px)));border:0;border-top:var(--mundo-cor-37a60c52);background:var(--mundo-fundo-29dd8c41);box-shadow:var(--mundo-sombra-11bc3a19);backdrop-filter:var(--mundo-valor-69e09bbe)}
+.global-recursos dd{font-size:var(--mundo-tipografia-c69d4253)}.recurso-qualificador{display:none}.jogo-trabalho-acesso,.jogo-barraSuperior button[data-variant=icon]{min-width:max(var(--ui-dimension-44px),var(--mundo-dimensao-10b61006));min-height:max(var(--ui-dimension-44px),var(--mundo-dimensao-10b61006))}
+.jogo-barraLateral{position:fixed;inset:auto 0 0;z-index:var(--mundo-camada-ed378e1e);display:block;width:100%;min-height:0;padding:var(--mundo-dimensao-a5a34a24);border:0;border-top:var(--mundo-cor-37a60c52);background:var(--mundo-fundo-29dd8c41);box-shadow:var(--mundo-sombra-11bc3a19);backdrop-filter:var(--mundo-valor-69e09bbe)}
 .jogo-marca,.reino-situacao,.barraLateral-notaDeRodape{display:none}.principal-navegacao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--mundo-dimensao-485188c3)}
 .principal-navegacao>button{display:flex;min-width:0;min-height:max(var(--ui-dimension-48px),var(--mundo-dimensao-11e844e0));flex-direction:column;align-items:center;justify-content:center;gap:var(--mundo-dimensao-96936bb4);padding:var(--mundo-dimensao-78418bf1);border-radius:var(--mundo-dimensao-6bc19f97)}
 .principal-navegacao>button:hover:not(:disabled){transform:none}.principal-navegacao>button[aria-current=page]{border-color:transparent;box-shadow:var(--mundo-sombra-3ef05435);background:var(--mundo-fundo-ce6ea9ac)}
@@ -183,12 +212,13 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 .secao-divisor{height:var(--mundo-dimensao-96936bb4);margin:var(--mundo-dimensao-9388ab36);background:var(--ui-color-border)}
 .botao-linhaDeDados{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mundo-dimensao-fd2a529c)}
 .painel-tituloDaSecao{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--mundo-dimensao-347d72c4)}
-.emLinha-mensagem{padding:var(--mundo-dimensao-581793e0);border:var(--mundo-valor-bc5a2c30);border-left:var(--mundo-valor-5830a4c0);border-radius:var(--mundo-dimensao-b6e8d5be);background:var(--ui-color-warning-surface);color:var(--ui-color-warning-text);font-size:var(--mundo-tipografia-a6464549)}
+.emLinha-mensagem{padding:var(--mundo-dimensao-581793e0);border:var(--mundo-valor-bc5a2c30);border-radius:var(--mundo-dimensao-b6e8d5be);background:var(--ui-color-warning-surface);color:var(--ui-color-warning-text);font-size:var(--mundo-tipografia-a6464549)}
 .informacao-alerta{color:var(--ui-color-warning-text);font-size:var(--mundo-tipografia-37aef84e)}
 .situacao-selo,.risco-selo,.moedaCorrente-selo{display:inline-flex;align-items:center;gap:var(--mundo-dimensao-27fa8bb9);padding:var(--mundo-dimensao-c5e32b18);border:var(--mundo-valor-bc5a2c30);border-radius:var(--mundo-dimensao-07f8fac7);background:var(--ui-color-warning-surface);color:var(--ui-color-warning-text);font-size:var(--mundo-tipografia-5805f558);letter-spacing:var(--mundo-tipografia-0000e1bb)}
 .criacao-resumo-emExecucao{margin:var(--mundo-dimensao-a3f2988d);border-top:var(--mundo-valor-728b9d82)}
 .campo-pilha{display:grid;gap:var(--mundo-dimensao-6bc19f97);margin:var(--mundo-dimensao-5e85bb22);color:var(--ui-color-text-muted);font-size:var(--mundo-tipografia-37aef84e);font-weight:var(--mundo-tipografia-f41e9f72)}
-.campo-pilha input,.campo-pilha select{border:var(--mundo-valor-728b9d82) !important;border-radius:var(--mundo-dimensao-fd2a529c) !important;background:var(--ui-color-surface)!important;color:var(--ui-color-text)!important}
+.campo-pilha input,.campo-pilha select{border:var(--mundo-valor-728b9d82);border-radius:var(--mundo-dimensao-fd2a529c);background:var(--ui-color-surface);color:var(--ui-color-text)}
+.campo-pilha :is(input,select)[aria-invalid=true]{border-color:var(--ui-color-danger)}
 .secao-espacamento .atividade-pronto-atalho{margin-top:var(--mundo-valor-c0b66ef4)}
 .profissao-resumo-gradeVisual{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--mundo-dimensao-b6e8d5be)}
 .profissao-resumo-gradeVisual>div{min-width:0;overflow-wrap:anywhere;padding:var(--mundo-dimensao-fd2a529c);border:var(--mundo-valor-60ecadaf);border-radius:var(--mundo-dimensao-6bc19f97);background:var(--mundo-fundo-d4c6d903)}
@@ -215,6 +245,8 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 .cidade-localDoJogo-gradeVisual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mundo-dimensao-fd2a529c)}
 .cidade-localDoJogo-gradeVisual strong{font-family:var(--mundo-tipografia-3b13fbc3);font-weight:var(--mundo-tipografia-72b6059d);line-height:var(--mundo-tipografia-ecfa8f9a)}
 .cidade-visaoGeral-disposicao,.aventura-visaoGeral-disposicao{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:var(--mundo-dimensao-be357196)}
+/* Cidade: o resumo ocupa a primeira coluna e estabelecimentos e arquivo empilham na segunda (antes a chamada "Estabelecimentos" ficava órfã ao lado do resumo). */
+.cidade-visaoGeral-disposicao{grid-template-rows:auto 1fr}.cidade-visaoGeral-disposicao>:first-child{grid-row:span 2}
 .pnj-cartao{display:flex;align-items:flex-start;gap:var(--mundo-dimensao-347d72c4);min-width:0}
 .pnj-cartao>div:last-child{min-width:0}
 .confirmar-painel{display:flex;align-items:center;justify-content:space-between;gap:var(--mundo-dimensao-be357196)}
@@ -235,6 +267,7 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
  .profissao-resumo-gradeVisual{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cidade-localDoJogo-gradeVisual{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cidade-visaoGeral-disposicao,.aventura-visaoGeral-disposicao,.preparacao-disposicao{grid-template-columns:minmax(0,1fr)}
+ .cidade-visaoGeral-disposicao{grid-template-rows:none}.cidade-visaoGeral-disposicao>:first-child{grid-row:auto}
  .preparacao-cartoes{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pnj-cartao{gap:var(--mundo-dimensao-09aba6a7)}
  .item-cartao{grid-template-columns:var(--mundo-dimensao-41bcd384)}
@@ -248,6 +281,10 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 :root[data-tema="claro"] .jogo-barraLateral{background:var(--mundo-fundo-a87fa63d);border-color:var(--mundo-cor-d4ba68e6)}
 :root[data-tema="claro"] .jogo-marca>strong,:root[data-tema="claro"] .destaque-titulo,:root[data-tema="claro"] .companheiro-tituloDaSecao h2,:root[data-tema="claro"] .companheiro-secao h3{color:var(--mundo-cor-57d6995c)}
 :root[data-tema="claro"] .jogo-marca>small,:root[data-tema="claro"] .barraLateral-notaDeRodape{color:var(--mundo-cor-7a9f77f7)}
+/* Situação do reino no tema claro: o véu verde translúcido virava um meio-tom ilegível (cerca de 1,5:1) sobre a lateral clara. */
+:root[data-tema="claro"] .reino-situacao{border-color:var(--ui-color-success-border);background:var(--ui-color-success-surface)}:root[data-tema="claro"] .reino-situacao--risco{border-color:var(--ui-color-danger-border);background:var(--ui-color-danger-surface)}:root[data-tema="claro"] .reino-situacao strong{color:var(--ui-color-text)}:root[data-tema="claro"] .reino-situacao small{color:var(--ui-color-text-muted)}
+/* Tema claro: estes textos mantinham os tons claros do tema escuro (ouro pálido e verde acinzentado) e caíam para 1,1–2:1 sobre o pergaminho. */
+:root[data-tema="claro"] .recurso-qualificador,:root[data-tema="claro"] .informacoes-gradeVisual span,:root[data-tema="claro"] .informacao-linhaDeDados{color:var(--ui-color-text-muted)}:root[data-tema="claro"] .informacoes-gradeVisual strong,:root[data-tema="claro"] .profissao-resumo-gradeVisual strong,:root[data-tema="claro"] .informacao-linhaDeDados strong,:root[data-tema="claro"] .aventura-cartao h2{color:var(--ui-color-text)}:root[data-tema="claro"] .profissao-resumo-gradeVisual>div{background:var(--ui-color-surface-sunken)}
 :root[data-tema="claro"] .principal-navegacao>button{color:var(--mundo-cor-e9a46c9c)}
 :root[data-tema="claro"] .principal-navegacao>button[aria-current=page]{background:var(--mundo-fundo-f4b28adb);color:var(--mundo-cor-14f0e7db)}
 :root[data-tema="claro"] .principal-navegacao>button small{color:var(--mundo-cor-c93b904d)}
@@ -273,7 +310,7 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 :root[data-tema="claro"] .game-shell button[data-variant=tab][aria-pressed=true]{background:var(--mundo-fundo-c5956e7c);color:var(--mundo-cor-650b4665)}
 :root[data-tema="claro"] .atividade-pronto,:root[data-tema="claro"] .item-cartaoCorpo h3,:root[data-tema="claro"] .tecnica-linhaDeDados{color:var(--mundo-cor-f34d947a)}
 :root[data-tema="claro"] .item-cartao,:root[data-tema="claro"] .jornada-secao,:root[data-tema="claro"] .informacoes-gradeVisual>div{background:var(--mundo-fundo-a373a9ce);border-color:var(--mundo-cor-224ec706)}
-:root[data-tema="claro"] input,:root[data-tema="claro"] select,:root[data-tema="claro"] textarea{background:var(--mundo-fundo-c94e8384) !important;color:var(--mundo-cor-f34d947a) !important;border-color:var(--mundo-cor-10f8d362) !important}
+:root[data-tema="claro"] dialog{background:var(--ui-color-surface);color:var(--ui-color-text)}
 :root[data-tema="claro"] .entrada-estrutura,:root[data-tema="claro"] .ausente-retorno-tela{background:var(--mundo-fundo-b5820525)}
 :root[data-tema="claro"] .criacao-foco{background:var(--mundo-fundo-fd14b02b);color:var(--mundo-cor-f34d947a)}
 :root[data-tema="claro"] .criacao-foco h1,:root[data-tema="claro"] .ausente-retorno-tela h1{color:var(--mundo-cor-57d6995c)}

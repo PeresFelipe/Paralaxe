@@ -56,15 +56,16 @@
   background: var(--ui-color-secondary);
 }
 
+/* Tom de risco sobre superfície própria: texto escuro sobre a ferrugem não alcançava 4,5:1. */
 .danger {
-  border-color: var(--ui-color-danger);
-  background: var(--ui-color-danger);
-  color: var(--ui-color-text-inverse);
+  border-color: var(--ui-color-danger-border);
+  background: var(--ui-color-danger-surface);
+  color: var(--ui-color-danger-text);
 }
 
 .danger:hover:not(:disabled) {
-  border-color: var(--ui-color-danger-hover);
-  background: var(--ui-color-danger-hover);
+  border-color: var(--ui-color-danger);
+  background: color-mix(in srgb, var(--ui-color-danger-surface) 82%, var(--ui-color-danger));
 }
 
 .ghost {
@@ -201,7 +202,7 @@
   place-items: center;
   border: var(--ui-size-border) solid var(--ui-color-border-strong);
   border-radius:var(--ui-radius-pill);
-  color: var(--ui-color-warning);
+  color: var(--ui-color-warning-text);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-bold);
 }
@@ -239,9 +240,7 @@
   justify-content: flex-start;
   margin-bottom:var(--ui-space-3);
   padding:var(--ui-space-2-5) var(--ui-space-3);
-  border-color: var(--ui-color-border);
-  border-left-width: var(--ui-size-border-emphasis);
-  border-left-color: var(--ui-color-primary);
+  border-color: var(--ui-color-border-strong);
   border-radius:var(--ui-radius-lg);
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text);
@@ -254,7 +253,7 @@
 }
 
 .journey[data-complete='true'] {
-  border-left-color: var(--ui-color-success);
+  border-color: var(--ui-color-success-border);
 }
 
 .journey > .iconContent {
@@ -275,7 +274,8 @@
 }
 
 .journey small {
-  color: var(--ui-color-warning);
+  /* Texto usa o tom de texto do aviso; o tom de borda ficava em 3,95:1 no tema claro. */
+  color: var(--ui-color-warning-text);
   font-size: var(--ui-font-size-2xs);
   font-weight: var(--ui-font-weight-medium);
   letter-spacing: var(--ui-letter-spacing-narrow);
@@ -339,7 +339,7 @@
 }
 
 .recipe small {
-  color: var(--ui-color-warning);
+  color: var(--ui-color-warning-text);
   font-size: var(--ui-font-size-xs);
 }
 
@@ -794,7 +794,7 @@
 }
 
 @media (max-width: 42rem) {
-  .navigation { font-size: var(--ui-font-size-3xs); padding-inline: var(--ui-space-0); }
+  .navigation { font-size: var(--ui-font-size-2xs); padding-inline: var(--ui-space-0); }
   .navigation > .label { white-space: nowrap; overflow-wrap: normal; }
   .hud { font-size: var(--ui-font-size-xs); }
   .hud > .label { white-space: nowrap; overflow-wrap: normal; }

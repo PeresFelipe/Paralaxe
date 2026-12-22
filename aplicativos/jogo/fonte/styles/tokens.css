@@ -45,6 +45,12 @@
   --ui-color-text-muted: #b7c0ad;
   --ui-color-text-metal: #b4bda9;
   --ui-color-text-inverse: #1a281f;
+  /* Texto sobre arte e véus escuros de cena: constante, pois a cena não muda com o tema. */
+  --ui-color-text-on-scene: #f1ecd9;
+  /* Campos de formulário: borda com contraste não textual de 3:1 sobre o fundo do campo. */
+  --ui-color-field: #15291f;
+  --ui-color-field-border: #708366;
+  --ui-color-field-placeholder: #829582;
   --ui-color-background: #14241e;
   --ui-color-background-glow: #263b30;
   --ui-color-card-shadow: rgb(0 0 0 / 30%);
@@ -390,6 +396,8 @@
   --ui-transition-loading: 800ms linear;
   --ui-transition-screen-entry: 360ms cubic-bezier(.2,.8,.2,1);
   --ui-transition-character-idle: 720ms steps(6, end);
+  /* Retratos em GIF da criação: compensa a margem transparente da arte original. */
+  --ui-scale-retrato-gif: 1.75;
   --ui-transition-stagger-short: 80ms;
   --ui-transition-stagger-medium: 140ms;
   --ui-transition-stagger-long: 200ms;
@@ -417,7 +425,7 @@
   --ui-oficio-seletor-icone-borda: #d2c4a5;
   --ui-oficio-seletor-icone-fundo-inicio: #f2e7cf;
   --ui-oficio-seletor-icone-fundo-fim: #e6dbc5;
-  --ui-oficio-seletor-texto-secundario: #796d5a;
+  --ui-oficio-seletor-texto-secundario: #605441;
   --ui-oficio-seletor-status-borda: #c2ceb4;
   --ui-oficio-seletor-status-fundo: #edf2e6;
   --ui-oficio-seletor-status-texto: #3c6245;
@@ -729,13 +737,24 @@
   --mundo-tema-claro-ui-color-secondary: #e2e8d9;
   --mundo-tema-claro-ui-color-secondary-hover: #d3dfca;
   --mundo-tema-claro-ui-color-danger: #a54f43;
-  --mundo-tema-claro-ui-color-success: #47774b;
+  --mundo-tema-claro-ui-color-danger-hover: #8f4238;
+  --mundo-tema-claro-ui-color-success: #3b6640;
   --mundo-tema-claro-ui-color-warning: #926525;
   --mundo-tema-claro-ui-color-warning-text: #81571f;
   --mundo-tema-claro-ui-color-danger-text: #8c3b32;
+  /* Superfícies semânticas claras: sem elas, avisos e conclusões herdavam fundos escuros. */
+  --mundo-tema-claro-ui-color-success-surface: #dce9d2;
+  --mundo-tema-claro-ui-color-success-border: #93b486;
+  --mundo-tema-claro-ui-color-warning-surface: #f3e5c4;
+  --mundo-tema-claro-ui-color-danger-surface: #f5dcd4;
+  --mundo-tema-claro-ui-color-danger-border: #cf9383;
+  --mundo-tema-claro-ui-color-text-inverse: #fff9ed;
+  --mundo-tema-claro-ui-color-field: #f5f1e5;
+  --mundo-tema-claro-ui-color-field-border: #7d8769;
+  --mundo-tema-claro-ui-color-field-placeholder: #5f6d5b;
   --mundo-tema-claro-ui-color-text: #293529;
-  --mundo-tema-claro-ui-color-text-muted: #5d6d5b;
-  --mundo-tema-claro-ui-color-text-metal: #60705e;
+  --mundo-tema-claro-ui-color-text-muted: #4e5d4c;
+  --mundo-tema-claro-ui-color-text-metal: #505f4f;
   --mundo-tema-claro-ui-color-background: #e8e2d1;
   --mundo-tema-claro-ui-color-background-glow: #f5eedf;
   --mundo-tema-claro-ui-color-surface: #f2eddf;
@@ -756,9 +775,10 @@
   --mundo-dimensao-737253ca: 3px;
   --mundo-cor-36a3a864: #17261e;
   --mundo-fundo-d5b6b04a: #e8c78a;
-  --mundo-dimensao-d3bc0ad0: 254px minmax(0,1fr);
+  /* Trilho lateral do desktop, compactado de 254px; o recuo do véu decorativo acompanha a mesma largura. */
+  --mundo-dimensao-d3bc0ad0: 232px minmax(0,1fr);
   --mundo-dimensao-77a3dda5: 88px minmax(0,1fr);
-  --mundo-dimensao-25be231c: 0 0 0 254px;
+  --mundo-dimensao-25be231c: 0 0 0 232px;
   --mundo-camada-f5f9338a: -1;
   --mundo-fundo-e1f0d7ee: radial-gradient(#d6c497 .6px,transparent .6px);
   --mundo-valor-9440a9c1: 7px 7px;
@@ -782,11 +802,12 @@
   --mundo-fundo-cb0007c0: linear-gradient(145deg,#435d46,#1d3228);
   --mundo-sombra-e3c39ce4: inset 0 1px rgb(255 255 255 / 13%),0 10px 24px rgb(0 0 0 / 22%);
   --mundo-cor-7c58e908: #f1d8a6;
-  --mundo-tipografia-bb7579e9: 400 29px/1.05 var(--ui-font-family-antiquity);
+  /* Marca da lateral em uma linha com o símbolo: a 16px a palavra mede cerca de 144px e cabe ao lado dele no trilho de 232px. */
+  --mundo-tipografia-bb7579e9: 400 16px/1.05 var(--ui-font-family-antiquity);
   --mundo-tipografia-0ad221fd: .06em;
   --mundo-sombra-c70e6873: 0 4px 16px rgb(0 0 0 / 34%);
   --mundo-cor-3859dc76: #a9b79d;
-  --mundo-tipografia-09ecf550: 9px;
+  --mundo-tipografia-09ecf550: 11px;
   --mundo-tipografia-f41e9f72: 700;
   --mundo-tipografia-4e4deed1: .19em;
   --mundo-dimensao-96936bb4: 1px;
@@ -818,7 +839,7 @@
   --mundo-dimensao-e209a0c5: 2px;
   --mundo-tipografia-a6464549: 13px;
   --mundo-cor-5a83bd8d: #8fa18e;
-  --mundo-tipografia-5805f558: 10px;
+  --mundo-tipografia-5805f558: 11px;
   --mundo-tipografia-160282dc: 500;
   --mundo-tipografia-bd1bc199: .02em;
   --mundo-dimensao-8c91667b: 10px 1fr;
@@ -836,7 +857,7 @@
   --mundo-fundo-d15fefb0: #d1785e;
   --mundo-sombra-bcaa4a0b: 0 0 12px #d1785e;
   --mundo-dimensao-e240ba34: 0 10px;
-  --mundo-cor-e6211ced: #78907f;
+  --mundo-cor-e6211ced: #8a9e8d;
   --mundo-tipografia-b712f1ba: italic 12px/1.7 Georgia,serif;
   --mundo-camada-5b2fec83: 30;
   --mundo-dimensao-caabf8ff: 20px;
@@ -871,8 +892,8 @@
   --mundo-cor-a3c22d0f: #e2bd71;
   --mundo-cor-fdfae88a: #f2e5c7;
   --mundo-tipografia-ab9c926a: 700 13px/1.15 var(--ui-font-family-display);
-  --mundo-cor-b3c6d2d1: #899887;
-  --mundo-tipografia-7884424b: 8px;
+  --mundo-cor-b3c6d2d1: #9aa897;
+  --mundo-tipografia-7884424b: 10px;
   --mundo-dimensao-ce5896d9: 40px;
   --mundo-dimensao-f129fce3: 42px;
   --mundo-cor-92288e2a: 1px solid rgb(222 188 122 / 32%);
@@ -1158,15 +1179,16 @@
   --mundo-fundo-a87fa63d: linear-gradient(180deg,rgb(238 232 216 / 97%),rgb(221 222 201 / 98%));
   --mundo-cor-d4ba68e6: rgb(87 105 75 / 24%);
   --mundo-cor-57d6995c: #36452f;
-  --mundo-cor-7a9f77f7: #718069;
+  --mundo-cor-7a9f77f7: #56664f;
   --mundo-cor-e9a46c9c: #52644e;
   --mundo-fundo-f4b28adb: #e4dac0;
   --mundo-cor-14f0e7db: #594320;
-  --mundo-cor-c93b904d: #72816a;
+  /* Legenda das abas do trilho no tema claro: agora visível no desktop, precisa de 4.5:1 também sobre o fundo da aba ativa. */
+  --mundo-cor-c93b904d: #4f5e49;
   --mundo-fundo-7b348995: rgb(239 233 219 / 95%);
   --mundo-fundo-94178fb2: #e3e5d6;
   --mundo-cor-224ec706: #c3c5ae;
-  --mundo-cor-b9c88328: #66765f;
+  --mundo-cor-b9c88328: #4f5f49;
   --mundo-cor-14f711a1: #34432e;
   --mundo-fundo-e9bfd6f4: #f1eddf;
   --mundo-cor-ead0ec4f: #c2c6ad;
@@ -1178,19 +1200,19 @@
   --mundo-fundo-7017b5c4: linear-gradient(145deg,#f0e6d0,#e4e8d7);
   --mundo-cor-02d98fff: #c6af7d;
   --mundo-fundo-7bf96df0: rgb(247 242 228 / 93%);
-  --mundo-cor-6e274acd: #62715b;
-  --mundo-cor-1ed0a737: #8a642b;
+  --mundo-cor-6e274acd: #4f5e49;
+  --mundo-cor-1ed0a737: #76531f;
   --mundo-fundo-b266bebb: #e0e7d8;
   --mundo-cor-bee1fefa: #35442f;
   --mundo-cor-10f8d362: #b8c0a8;
   --mundo-cor-78c3dc78: #4d6149;
-  --mundo-cor-c5059730: #5c6b55;
+  --mundo-cor-c5059730: #4d5c47;
   --mundo-fundo-c5956e7c: #e7dcc4;
   --mundo-cor-650b4665: #6c4d22;
   --mundo-fundo-c94e8384: #f5f1e5;
   --mundo-fundo-b5820525: linear-gradient(135deg,rgb(226 226 207 / 93%),rgb(239 231 211 / 94%)),url("/arte/cidade/cidade-estagio-0.webp") center/cover fixed;
   --mundo-fundo-fd14b02b: rgb(247 242 228 / 96%);
-  --mundo-cor-10481582: #5d6d5b;
+  --mundo-cor-10481582: #4e5d4c;
   --mundo-fundo-293105b9: rgb(236 231 216 / 97%);
   --mundo-fundo-a07ba371: #e3d9c1;
   --mundo-sombra-e42d4ec6: inset 0 -2px #9a6b2d;
