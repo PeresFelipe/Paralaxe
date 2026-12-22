@@ -35,7 +35,7 @@ describe('seleção de personagens', () => {
     expect(html).toContain('Continuar jornada')
     expect(html).not.toContain('OFFLINE · LOCAL')
     expect(html).toContain('Novo personagem')
-    expect(html).toContain('Créditos e licenças')
+    expect(html).not.toContain('Créditos e licenças')
   })
 
   it('mostra estado vazio sem ocultar a ação de criar', () => {

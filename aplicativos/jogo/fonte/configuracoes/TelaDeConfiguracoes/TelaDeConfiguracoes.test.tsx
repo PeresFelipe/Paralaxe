@@ -31,10 +31,16 @@ function botao(html: string, rotulo: string) {
 }
 
 describe('página de configurações', () => {
-  it('é uma página com título próprio e os quatro grupos de ajustes', () => {
+  it('é uma página com título próprio e todos os grupos de ajustes', () => {
     const html = renderizar()
     expect(html).toContain('<h1 class="destaque-titulo" id="configuracoes-titulo">Configurações</h1>')
-    for (const grupo of ['Aparência', 'Acessibilidade', 'Partida', 'Acesso', 'Testes']) expect(html).toContain(`>${grupo}</h2>`)
+    for (const grupo of ['Aparência', 'Acessibilidade', 'Partida', 'Acesso', 'Testes', 'Sobre']) expect(html).toContain(`>${grupo}</h2>`)
+  })
+
+  it('dá acesso aos créditos mesmo durante combate ou expedição', () => {
+    const html = renderizar({ bloqueado: true })
+    expect(html).toContain('Créditos e licenças')
+    expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"/)
   })
 
   it('mostra a escolha atual de tema e largura em vez de um alternador', () => {
