@@ -237,7 +237,6 @@
   padding-top: var(--ui-oficios-medida-39);
   border-top: var(--ui-space-pixel) solid var(--ui-cor-rgb-199-211-211-13pct);
 }
-.rodape > div { margin: 0; }
 .sair:global([data-variant='ghost']) {
   min-height: var(--ui-space-11);
   padding-inline: var(--ui-oficios-medida-50);
@@ -248,20 +247,6 @@
   color: var(--ui-cor-hex-f0d5aa);
   background: transparent;
 }
-.rodape > div button {
-  min-height: var(--ui-space-11);
-  padding: var(--ui-oficios-medida-55) var(--ui-oficios-medida-39);
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--ui-cor-hex-acbdba);
-  font-size: var(--ui-oficios-medida-39);
-}
-.rodape > div button:hover:not(:disabled) {
-  color: var(--ui-cor-hex-e4c38c);
-  background: transparent;
-}
-.rodape > div button > span:first-child { display: none; }
 
 @media (max-width: 69rem) {
   .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -317,3 +302,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Título, cópias de segurança e cartões na mesma margem esquerda. */
+.tela:global(.entrada-estrutura) { justify-items: stretch; align-content: start; }
+.backupActions > *, .importBackup { min-height: var(--ui-size-button-md); font-size: var(--ui-font-size-xs); }

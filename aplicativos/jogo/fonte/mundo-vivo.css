@@ -25,6 +25,7 @@
   --ui-color-text: var(--mundo-tema-claro-ui-color-text);
   --ui-color-text-muted: var(--mundo-tema-claro-ui-color-text-muted);
   --ui-color-text-metal: var(--mundo-tema-claro-ui-color-text-metal);
+  --ui-color-resource-mana-text: var(--mundo-tema-claro-ui-color-resource-mana-text);
   --ui-color-background: var(--mundo-tema-claro-ui-color-background);
   --ui-color-background-glow: var(--mundo-tema-claro-ui-color-background-glow);
   --ui-color-surface: var(--mundo-tema-claro-ui-color-surface);
@@ -152,7 +153,6 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .criacao-foco.amplo{width:var(--mundo-dimensao-a094fdf7)}.criacao-foco h1{margin:var(--mundo-dimensao-05d09a5b);color:var(--mundo-cor-a7771227);font:var(--mundo-tipografia-52accdb0)}
 .criacao-escolha-gradeVisual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mundo-dimensao-09aba6a7);margin:var(--mundo-dimensao-fdfcae54)}.botao-linhaDeDados{display:flex;flex-wrap:wrap;gap:var(--mundo-dimensao-fd2a529c);align-items:center}
 .ausente-retorno-tela>[data-ui=card]{width:var(--mundo-dimensao-ed9a0cbb);padding:var(--mundo-dimensao-df7e1794)}.ausente-retorno-tela h1{color:var(--mundo-cor-cd774ce3);font:var(--mundo-tipografia-279eb2e6)}
-.movel-creditos{margin-top:var(--mundo-valor-2a0771b3);color:var(--mundo-cor-5983bbfa)}
 /* Base sem especificidade e sem !important: os estados de foco, hover e aria-invalid dos componentes continuam visíveis. */
 :where(input,select,textarea){border-color:var(--ui-color-field-border);border-radius:var(--mundo-dimensao-6bc19f97);background:var(--ui-color-field);color:var(--ui-color-text)}
 :where(input,textarea)::placeholder{color:var(--ui-color-field-placeholder)}hr{border:0;border-top:var(--mundo-valor-60ecadaf)}
@@ -205,7 +205,7 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 }
 @media(max-width:390px){.jogo-barraSuperior{grid-template-columns:1fr}.jogador-identidade{display:none}.global-recursos-grupo{justify-content:stretch}.global-recursos{width:100%}
 .jogo-disposicao{padding-inline:var(--mundo-valor-a0286496)}.sessao-resumo{min-height:var(--mundo-dimensao-7e73c369);padding-top:var(--mundo-valor-b189278c)}.informacoes-gradeVisual{grid-template-columns:minmax(0,1fr)}.botao-linhaDeDados>button{flex:1 1 auto}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:var(--mundo-movimento-8ffb2f30) !important;animation-iteration-count:1!important;transition-duration:var(--mundo-movimento-8ffb2f30) !important}.mundo-vivo-ilustracao{animation:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:var(--mundo-movimento-8ffb2f30) !important;animation-delay:var(--mundo-movimento-8ffb2f30) !important;animation-iteration-count:1!important;transition-duration:var(--mundo-movimento-8ffb2f30) !important}.mundo-vivo-ilustracao{animation:none!important;transform:none!important}}
 @media(forced-colors:active){.principal-navegacao>button[aria-current=page],.game-shell [data-ui=card]{border:var(--mundo-valor-7a3b18b4)}}
 
 
@@ -405,6 +405,7 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
   .game-shell *::after {
     scroll-behavior: auto !important;
     animation-duration: var(--ui-motion-reduced-duration) !important;
+  animation-delay: var(--ui-motion-reduced-duration) !important;
     animation-iteration-count: 1 !important;
     transition-duration: var(--ui-motion-reduced-duration) !important;
   }
@@ -485,6 +486,7 @@ html[data-preferencia-movimento="reduzido"] *::before,
 html[data-preferencia-movimento="reduzido"] *::after {
   scroll-behavior: auto !important;
   animation-duration: var(--ui-motion-reduced-duration) !important;
+  animation-delay: var(--ui-motion-reduced-duration) !important;
   animation-iteration-count: 1 !important;
   transition-duration: var(--ui-motion-reduced-duration) !important;
 }
@@ -494,3 +496,81 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
   animation: none !important;
   transform: none !important;
 }
+
+/* Ajustes de interface: textos colados, blocos desalinhados e contraste. */
+.painel-tituloDaSecao { flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-4); margin-block-end: var(--ui-space-3); }
+.painel-tituloDaSecao :is(h2, h3, p) { margin-block: 0; }
+.tecnica-linhaDeDados { padding: var(--ui-space-2-5) var(--ui-space-3); }
+.tecnica-linhaDeDados > div { display: grid; min-width: 0; gap: var(--ui-space-0-5); }
+.tecnica-linhaDeDados small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.prioridade-indice { display: grid; width: var(--ui-dimension-24px); height: var(--ui-dimension-24px); place-items: center; border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-pill); color: var(--ui-color-warning-text); font-size: var(--ui-font-size-xs); font-weight: var(--ui-font-weight-bold); }
+.profissao-resumo-gradeVisual > div { display: grid; align-content: center; gap: var(--ui-space-1); overflow-wrap: normal; }
+.profissao-resumo-rotulo { display: flex; min-width: 0; align-items: center; gap: var(--ui-space-1); }
+.personagem-efigie { --vida-retrato-base: var(--vida-retrato-base-equipado); }
+.equipado-suporte { display: grid; width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ui-space-1); }
+.equipado-suporte > button { width: 100%; min-width: 0; height: auto; min-height: 0; padding: 0; aspect-ratio: 1; }
+.equipado-suporte > button > [data-ui-slot="label"] { position: static; padding: 0; background: none; }
+@media (min-width: 941px) and (max-width: 1240px) {
+  .personagem-efigie { --vida-retrato-base: var(--vida-retrato-base-equipado-estreito); }
+  .equipado-suporte { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.item-cartaoCorpo :is(h3, p) { margin-block: 0; }
+.informacao-linhaDeDados > span { flex: 0 0 auto; }
+.informacao-linhaDeDados > strong { min-width: 0; text-align: end; }
+.recurso-qualificador { font-size: var(--ui-font-size-2xs); }
+.global-recursos dt { white-space: nowrap; }
+.preparacao-resumo { display: grid; align-content: start; gap: var(--ui-space-2); }
+.preparacao-resumo :is(h3, p) { margin-block: 0; }
+.risco-nota { margin-block: var(--ui-space-2); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
+
+/* Retorno após ausência e trabalhos em andamento. */
+.ausente-retorno-cartao { display: grid; gap: var(--ui-space-4); }
+.ausente-retorno-cartao :is(h1, h2, p, ul) { margin-block: 0; }
+.ausente-resultado, .trabalho-ativo-cabecalho { display: grid; gap: var(--ui-space-1); }
+.ausente-resultado { padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }
+.ausente-resultado > span, .trabalho-ativo-cabecalho > span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.ausente-detalhes { display: grid; gap: var(--ui-space-2); }
+.ausente-detalhes h2 { font-size: var(--ui-font-size-md); }
+.ausente-detalhes ul { display: grid; gap: var(--ui-space-1); padding-inline-start: var(--ui-space-5); }
+.ausente-meta-resultado { display: flex; align-items: center; gap: var(--ui-space-3); }
+.ausente-marco { color: var(--ui-color-success); }
+.trabalhos-ativos-lista { display: grid; gap: var(--ui-space-3); margin-block-start: var(--ui-space-3); }
+.trabalho-ativo-cartao { display: grid; gap: var(--ui-space-3); padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-raised); }
+.trabalho-ativo-resultado { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+
+:root[data-tema="claro"] .subnavegacao { border-color: var(--ui-color-border); background: var(--ui-color-surface-sunken); }
+:root[data-tema="claro"] .trilha-navegacao, :root[data-tema="claro"] .trilha-navegacao li + li::before { color: var(--ui-color-text-muted); }
+
+@media (max-width: 1240px) { .recurso-qualificador { display: none; } }
+@media (max-width: 760px) {
+  .principal-navegacao { gap: 0; }
+  .principal-navegacao > button { padding-inline: 0; border-inline-width: 0; }
+}
+/* Até 480 px: nome e engrenagem dividem a primeira linha; os recursos ocupam a segunda, sem linha vazia. */
+@media (max-width: 480px) {
+  .jogo-barraSuperior { display: flex; flex-wrap: wrap; gap: var(--ui-space-1-5); padding-inline: var(--ui-space-2); }
+  .jogador-identidade { display: flex; flex: 1 1 0; }
+  .jogador-nome { max-width: 100%; }
+  .global-recursos-grupo { display: contents; }
+  .global-recursos { order: 1; flex: 1 0 100%; gap: var(--ui-space-1); }
+}
+.pequeno-texto { font-size: var(--ui-font-size-xs); }
+.moedaCorrente-selo small { font-size: var(--ui-font-size-2xs); }
+
+/* O realce de passagem do tema escuro virava um bloco verde sobre a lateral clara. */
+:root[data-tema="claro"] .principal-navegacao > button:hover:not(:disabled, [aria-current="page"]) { border-color: var(--ui-color-border); background: var(--ui-color-surface-raised); color: var(--ui-color-text); }
+
+/* Cabeçalho: valores nunca quebram no meio do número; quem cede espaço é o nome, com reticências. */
+.global-recursos dd { white-space: nowrap; overflow-wrap: normal; }
+.jogador-identidade { flex: 1 1 0; }
+.jogo-barraSuperior .jogo-trabalho-acesso { flex: 0 0 auto; width: auto; }
+.jogo-trabalho-acesso > [aria-hidden="true"] { width: var(--ui-dimension-24px); height: var(--ui-dimension-24px); flex-basis: var(--ui-dimension-24px); border: 0; background: none; }
+@media (min-width: 761px) {
+  .global-recursos-grupo { flex: 0 0 auto; }
+  .global-recursos { grid-template-columns: repeat(4, max-content); }
+}
+@media (max-width: 390px) { .global-recursos > div { padding: var(--ui-space-1-5) var(--ui-space-1); } }
+@media (max-width: 340px) { .principal-navegacao > button > [data-ui-slot="label"] { font-size: var(--ui-font-size-3xs); } }
+@media (max-width: 340px) { .jogo-barraLateral { padding-inline: var(--ui-space-0-5); } }
+/* O número de trabalhos era ouro pálido sobre bege no tema claro. */
+:root[data-tema="claro"] .jogo-trabalho-acesso { border-color: var(--ui-color-border-strong) !important; background: var(--ui-color-warning-surface) !important; color: var(--ui-color-warning-text) !important; }

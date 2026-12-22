@@ -78,6 +78,10 @@
   min-width: 0;
 }
 
+.linha > .controle > * {
+  margin-top: 0;
+}
+
 /* Trilho rebaixado: as opções não marcadas não têm borda própria, então é o trilho que mostra que formam um único seletor. */
 .escolhas {
   display: flex;

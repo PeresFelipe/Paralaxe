@@ -3,6 +3,7 @@
  * Exibe as ofertas do catálogo e o saldo atual; a regra de compra no domínio calcula
  * a nova partida com débito e entrega, que é enviada ao callback de persistência.
  */
+import { rotulosDosEspacos } from "@/rotulosDoJogo";
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useState } from 'react'
 import { OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ } from '@paralaxe/conteudo'
@@ -83,7 +84,7 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVoltar }:
                  <h3>{oferta.nome}</h3>
                 <p className="atenuado">
                   {oferta.produto.tipo === "equipamento"
-                    ? `Equipamento · ${oferta.produto.espaco}`
+                    ? `Equipamento · ${rotulosDosEspacos[oferta.produto.espaco]}`
                     : `${oferta.produto.quantidade} unidade(s)`}
                 </p>
                 <div className="informacao-linhaDeDados"><span>Preço</span><strong>{oferta.preco} moedas</strong></div>

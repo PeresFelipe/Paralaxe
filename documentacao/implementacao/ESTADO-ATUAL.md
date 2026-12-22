@@ -72,7 +72,7 @@ M6 — Versão 0.1 validável                  ✅
 - seis classes e sete presentes iniciais;
 - persistência IndexedDB com esquema versionado e migração automática;
 - sete Profissões;
-- Antiquity Print, de SciGho, integrada à marca sob CC BY 4.0; no tema de jogo, títulos e navegação operacional em Georgia para consistência de acentos; créditos acessíveis na criação/seleção de personagem e no jogo; TTF original preservado com cache sem conexão;
+- Antiquity Print, de SciGho, integrada à marca sob CC BY 4.0; no tema de jogo, títulos e navegação operacional em Georgia para consistência de acentos; créditos acessíveis na tela de acesso e em Configurações, dentro do jogo; TTF original preservado com cache sem conexão;
 - Ícones Shikashi v2, de Matt Firth (shikashipx), integrados por definitionId/SkillId em Atividades, indicadores globais, Inventário, Banco e Equipamento; créditos CC BY 4.0 e proveniência game-icons.net registrados junto aos recortes;
 - arte individual de Pesca em arte em pixels fantasia sombria: GIF 480 × 270 com quatro quadros, selecionado apenas sem preferência de redução de movimento; alternativa PNG estático via `<picture>`;
 - arte individual de Mineração em arte em pixels fantasia sombria: GIF 480 × 270 com seis quadros (golpe, impacto e retorno), selecionado apenas sem preferência de redução de movimento; alternativa PNG estático via `<picture>`;

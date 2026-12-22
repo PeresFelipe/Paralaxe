@@ -881,3 +881,6 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
+
+/* Texto e símbolo dentro do rótulo (→, +) não podem ficar colados. */
+.primary > .label, .secondary > .label, .ghost > .label, .danger > .label { gap: var(--ui-space-1-5); }
