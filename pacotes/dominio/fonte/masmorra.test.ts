@@ -41,8 +41,9 @@ const masmorra: DefinicaoDeMasmorra = {
   salas: [
     { id: "sala.iniciar", nome: 'Entrada', tipo: "entrada", idsDasProximasSalas: ["sala.esquerdo", "sala.right"] },
     { id: "sala.esquerdo", nome: 'Esquerda', tipo: "evento", idsDasProximasSalas: ["sala.recuperacao"] },
-    { id: "sala.right", nome: 'Direita', tipo: "evento", idsDasProximasSalas: ["sala.secreta"] },
+    { id: "sala.right", nome: 'Direita', tipo: "evento", idsDasProximasSalas: ["sala.secreta", "sala.armadilha"] },
     { id: "sala.secreta", nome: "Câmara Trancada", tipo: "secreta", requisitoDeItemParaEntrar: "item.lacre-teste", idsDasProximasSalas: ["sala.recuperacao"] },
+    { id: "sala.armadilha", nome: "Corredor de Dardos", tipo: "armadilha", fracaoDeDanoDaArmadilha: 0.08, idsDasProximasSalas: ["sala.recuperacao"] },
     { id: "sala.recuperacao", nome: 'Recuperação', tipo: "recuperacao", idsDasProximasSalas: [] },
   ],
 }
@@ -110,6 +111,26 @@ describe("expedição na masmorra", () => {
     expect(acesso.masmorra.expedicaoAtiva?.idDaSalaAtual).toBe("sala.secreta")
     const resolvida = resolverSalaDaMasmorra(acesso, masmorra, catalogo, '2026-09-09T12:00:05.000Z').partida
     expect(resolvida.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toContainEqual({ idDaDefinicao: "item.dun-liath.sucata", quantidade: 1 })
+  })
+
+  it("aplica dano não letal ao escolher o desvio de armadilha e mantém a rota segura", () => {
+    let partida = iniciarMasmorra(criarAceitoPartida(), masmorra, 29, '2026-09-09T12:00:00.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:01.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.right", '2026-09-09T12:00:02.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
+
+    const vidaAntes = partida.masmorra.expedicaoAtiva?.recursos.vida
+    const vidaMaxima = partida.masmorra.expedicaoAtiva?.recursos.vidaMaxima
+    if (vidaAntes === undefined || vidaMaxima === undefined) throw new Error("recursos da expedição ausentes")
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.armadilha", '2026-09-09T12:00:04.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:05.000Z').partida
+    const vidaDepois = partida.masmorra.expedicaoAtiva?.recursos.vida
+    expect(vidaDepois).toBe(vidaAntes - Math.ceil(vidaMaxima * 0.08))
+    expect(vidaDepois).toBeGreaterThanOrEqual(1)
+    expect(partida.masmorra.expedicaoAtiva?.idsDasSalasResolvidas).toContain("sala.armadilha")
+
+    const caminhoSeguro = escolherCaminhoNaMasmorra(partida, masmorra, "sala.recuperacao", '2026-09-09T12:00:06.000Z')
+    expect(caminhoSeguro.masmorra.expedicaoAtiva?.idDaSalaAtual).toBe("sala.recuperacao")
   })
 
   it("impede resolver a mesma sala duas vezes", () => {
