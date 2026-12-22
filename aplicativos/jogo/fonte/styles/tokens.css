@@ -617,6 +617,22 @@
  --ui-dungeon-sombra: #0b1018;
  --ui-dungeon-altura: 22rem;
  --ui-dungeon-svg-fonte: 10px;
+ --masmorra-linhas-com-faixa: 88px auto minmax(0, 1fr);
+ --masmorra-cor-vida: #6fbf73;
+ --masmorra-cor-inimigo: #d0604c;
+ --masmorra-cor-mana: #5b9bd5;
+ --masmorra-cor-folego: #d9b04a;
+ --masmorra-cor-aviso: #ff8a73;
+ --masmorra-cor-perfeita: #8ff5e6;
+ --masmorra-cor-parcial: #3f6f78;
+ --masmorra-barra-altura: 0.75rem;
+ --masmorra-barra-altura-menor: 0.375rem;
+ --masmorra-tempo-barra: 120ms;
+ --masmorra-guarda-largura: 11rem;
+ --masmorra-relato-altura: 2.75rem;
+ --masmorra-opacidade-recarga: 0.6;
+ --masmorra-trilho-altura: 1.75rem;
+ --masmorra-marcador-largura: 0.375rem;
 
   /* Tokens complementares: paleta e medidas das telas de acesso e seleção. */
   --ui-cor-hex-e0bc80: #d9b477;

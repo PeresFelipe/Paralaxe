@@ -1,110 +1,93 @@
-import { useEffect, useRef, useState } from 'react'
-import type { DefinicaoDeSalaDaMasmorra } from '@paralaxe/dominio'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import type { DefinicaoDeSalaDaMasmorra, ExpedicaoNaMasmorra, IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 import type Phaser from 'phaser'
-import { AssetGenerator, TILE_SIZE } from '@/terceiros/dungeonCrawlerNow/AssetGenerator'
-import type { DungeonData, Room } from '@/terceiros/dungeonCrawlerNow/DungeonGenerator'
-import { createDungeonTiles } from '@/terceiros/dungeonCrawlerNow/createDungeonTiles'
-import { criarOpcoesDoPalco } from '@/configurarPalcoDaMasmorra'
 import { Button } from '@/components/ui'
+import { criarOpcoesDoPalco } from '@/configurarPalcoDaMasmorra'
+import type { ResultadoDaAcaoDaMasmorra } from '@/services/acoesDaMasmorra'
+import { disporSala } from '@/vida/masmorra/disposicaoDaSala'
+import type { AlvoDoPalco, ControleDoPalco } from '@/vida/masmorra/palcoVivo'
+import { useMovimentoReduzido } from '@/vida/useMovimentoReduzido'
 import estilos from './CenaDaMasmorra.module.css'
 
-export default function PalcoDaMasmorra({ geometria, sala, resolvida }: {
-  geometria: { dungeon: DungeonData; room: Room }
+export interface PropriedadesDoPalco {
   sala: DefinicaoDeSalaDaMasmorra
-  resolvida: boolean
-}) {
+  expedicao: ExpedicaoNaMasmorra
+  classe: IdDaClasseDoPersonagem
+  portasTrancadas: readonly string[]
+  portaSelecionada: string | null
+  ultimaResposta: RefObject<ResultadoDaAcaoDaMasmorra | null>
+  controle: RefObject<ControleDoPalco | null>
+  aoTocar: (alvo: AlvoDoPalco) => void
+}
+
+export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancadas, portaSelecionada, ultimaResposta, controle, aoTocar }: PropriedadesDoPalco) {
   const palco = useRef<HTMLDivElement>(null)
   const [estado, definirEstado] = useState<'carregando' | 'pronta' | 'falhou'>('carregando')
   const [tentativa, definirTentativa] = useState(0)
-  const encontro = useRef<Phaser.GameObjects.Sprite | null>(null)
-  const resolvidaAtual = useRef(resolvida)
+  const reduzido = useMovimentoReduzido()
+  const resolvida = expedicao.idsDasSalasResolvidas.includes(sala.id)
+  const protetorMorto = expedicao.decisaoSobreOProtetor === 'morto'
+  const tocar = useRef(aoTocar)
+  useEffect(() => { tocar.current = aoTocar })
+  const anterior = useRef<{ id: string; resolvida: boolean; protetorMorto: boolean; vida: number } | null>(null)
 
-  useEffect(() => {
-    resolvidaAtual.current = resolvida
-    const sprite = encontro.current
-    if (!sprite) return
-
-    if (sala.tipo === 'tesouro') sprite.setTexture(resolvida ? 'chest_open' : 'chest_closed')
-    else sprite.setVisible(!resolvida)
-  }, [resolvida, sala.tipo])
-
+  // Um único motor atende a expedição inteira; trocar de sala apenas remonta a cena.
   useEffect(() => {
     const parent = palco.current
     if (!parent) return
-
     definirEstado('carregando')
-    encontro.current = null
     let cancelado = false
     let jogo: Phaser.Game | undefined
+    // O motor só remede o canvas quando ele muda de tamanho; um aviso acima da cena também o desloca.
+    const remedir = () => jogo?.scale?.updateBounds()
+    const eventos = ['mousedown', 'mousemove', 'touchstart', 'touchmove'] as const
+    for (const evento of eventos) parent.addEventListener(evento, remedir, { capture: true, passive: true })
+    const falhar = () => { if (!cancelado) definirEstado('falhou') }
 
-    void import('phaser').then(({ default: motor }) => {
+    void Promise.all([import('phaser'), import('@/vida/masmorra/palcoVivo')]).then(([{ default: motor }, { carregarPalco, criarPalcoVivo }]) => {
       if (cancelado) return
-
-      const { dungeon, room } = geometria
-      try {
-        jogo = new motor.Game({
-          ...criarOpcoesDoPalco(motor, parent, room),
-          backgroundColor: '#141820',
-          scene: {
-            create(this: Phaser.Scene) {
-              if (cancelado) return
-
-              try {
-                const aplicarPreferenciaDeMovimento = (evento?: Event) => {
-                  const reduzido = evento instanceof CustomEvent
-                    ? evento.detail === true
-                    : document.documentElement.dataset.preferenciaMovimento === 'reduzido'
-                  this.anims.globalTimeScale = reduzido ? 0 : 1
-                }
-                aplicarPreferenciaDeMovimento()
-                window.addEventListener('paralaxe-preferencia-movimento', aplicarPreferenciaDeMovimento)
-                this.events.once('shutdown', () => {
-                  window.removeEventListener('paralaxe-preferencia-movimento', aplicarPreferenciaDeMovimento)
-                })
-
-                const assets = new AssetGenerator(this)
-                assets.createPlayerAssets()
-                assets.createFloorAndWallAssets()
-                assets.createEnemyAssets()
-                assets.createSpecialRoomObjectAssets()
-                createDungeonTiles(this, dungeon, room)
-                this.cameras.main.setScroll((room.x - 1) * TILE_SIZE, (room.y - 1) * TILE_SIZE)
-
-                const x = (room.x + room.width / 2) * TILE_SIZE
-                const y = (room.y + room.height / 2) * TILE_SIZE
-                this.add.sprite(x - 2 * TILE_SIZE, y, 'player').setDepth(1)
-
-                const textura = sala.idDaDefinicaoDoInimigo
-                  ? (sala.tipo === 'chefe' ? 'enemy_boss' : 'enemy')
-                  : sala.tipo === 'recuperacao' ? 'shrine'
-                  : sala.tipo === 'tesouro' ? (resolvidaAtual.current ? 'chest_open' : 'chest_closed')
-                  : null
-
-                if (textura) {
-                  encontro.current = this.add.sprite(x + 2 * TILE_SIZE, y, textura).setDepth(1)
-                  encontro.current.setVisible(sala.tipo === 'tesouro' || !resolvidaAtual.current)
-                }
-
-                definirEstado('pronta')
-              } catch {
-                definirEstado('falhou')
-              }
-            },
+      jogo = new motor.Game({
+        ...criarOpcoesDoPalco(motor, parent),
+        backgroundColor: '#141820',
+        scene: {
+          preload(this: Phaser.Scene) { this.load.once('loaderror', falhar); carregarPalco(this) },
+          create(this: Phaser.Scene) {
+            if (cancelado) return
+            try {
+              controle.current = criarPalcoVivo(this, alvo => tocar.current(alvo), reduzido)
+              anterior.current = null
+              definirEstado(atual => atual === 'falhou' ? atual : 'pronta')
+            } catch { falhar() }
           },
-        })
-      } catch {
-        if (!cancelado) definirEstado('falhou')
-      }
-    }).catch(() => {
-      if (!cancelado) definirEstado('falhou')
-    })
+        },
+      })
+    }).catch(falhar)
 
     return () => {
       cancelado = true
-      encontro.current = null
+      for (const evento of eventos) parent.removeEventListener(evento, remedir, { capture: true })
+      controle.current = null
       jogo?.destroy(true)
     }
-  }, [geometria, sala, tentativa])
+  }, [tentativa, reduzido, controle])
+
+  useEffect(() => {
+    const cena = controle.current
+    if (estado !== 'pronta' || !cena) return
+    const antes = anterior.current
+    anterior.current = { id: sala.id, resolvida, protetorMorto, vida: expedicao.recursos.vida }
+    if (antes?.id !== sala.id) {
+      cena.montar({ id: sala.id, disposicao: disporSala(sala), classe, idDoInimigo: sala.idDaDefinicaoDoInimigo ?? null, resolvida, protetorMorto, portasTrancadas })
+      return
+    }
+    if (protetorMorto && !antes.protetorMorto) cena.protetorCaiu()
+    if (resolvida && !antes.resolvida) cena.resolver({
+      ...(ultimaResposta.current?.descoberta ?? { ponto: null, texto: null, bom: true }),
+      diferencaDeVida: Math.round(expedicao.recursos.vida - antes.vida),
+    })
+  }, [estado, sala, expedicao, classe, resolvida, protetorMorto, portasTrancadas, controle, ultimaResposta, reduzido])
+
+  useEffect(() => { if (estado === 'pronta') controle.current?.marcarPorta(portaSelecionada) }, [estado, portaSelecionada, resolvida, controle])
 
   return <div className={estilos.palcoOriginal}>
     <div
@@ -113,7 +96,7 @@ export default function PalcoDaMasmorra({ geometria, sala, resolvida }: {
       data-estado={estado}
       aria-hidden={estado !== 'pronta'}
       role="img"
-      aria-label={`Cena 2D de ${sala.nome}`}
+      aria-label={`Sala jogável de ${sala.nome}. Tudo o que pode ser tocado aqui também aparece nos botões abaixo.`}
     />
     {estado !== 'pronta' && <div className={estilos.estadoPalco}>
       {estado === 'carregando' ? <p role="status">Carregando cena da masmorra…</p> : <div role="alert">

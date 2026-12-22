@@ -1,0 +1,45 @@
+/* Luta e travessia de Dún Liath. O canvas cuida da cena; aqui ficam barras e comandos. */
+.barras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); padding: 0 var(--ui-space-3) var(--ui-space-2); }
+.barras > div { display: grid; align-content: start; gap: var(--ui-space-1-75); min-inline-size: 0; }
+.barrasMenores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
+.barra { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ui-space-0-5) var(--ui-space-2); font-size: var(--ui-font-size-xs); font-variant-numeric: tabular-nums; }
+.barraNome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barraValor { font-weight: var(--ui-font-weight-semibold); }
+.barraTrilho { grid-column: 1 / -1; display: block; block-size: var(--masmorra-barra-altura); overflow: hidden; border: var(--ui-size-border) solid var(--ui-dungeon-juntas); background: var(--ui-dungeon-sombra); }
+.barraTrilho > span { display: block; block-size: 100%; background: var(--masmorra-cor-vida); transition: inline-size var(--masmorra-tempo-barra) linear; }
+.barra[data-tipo='inimigo'] .barraTrilho > span { background: var(--masmorra-cor-inimigo); }
+.barra[data-tipo='mana'] .barraTrilho > span { background: var(--masmorra-cor-mana); }
+.barra[data-tipo='folego'] .barraTrilho > span { background: var(--masmorra-cor-folego); }
+.barrasMenores .barraTrilho { block-size: var(--masmorra-barra-altura-menor); }
+.golpe { display: grid; gap: var(--ui-space-0-5); font-size: var(--ui-font-size-xs); }
+.golpe .barraTrilho > span { background: var(--ui-dungeon-juntas); transition: none; }
+.golpe[data-aviso='true'] { color: var(--masmorra-cor-aviso); font-weight: var(--ui-font-weight-semibold); }
+.golpe[data-aviso='true'] .barraTrilho > span { background: var(--masmorra-cor-aviso); }
+.golpe[data-perto='true'] .barraTrilho { border-color: var(--masmorra-cor-perfeita); }
+.golpe[data-perto='true'] .barraTrilho > span { background: var(--masmorra-cor-perfeita); }
+
+.comandos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); padding: var(--ui-space-3); }
+.comandos button { min-block-size: var(--ui-dimension-44px); touch-action: manipulation; }
+.guarda { display: grid; flex: 1 1 var(--masmorra-guarda-largura); }
+@media (max-width: 35rem) { .comandos .guarda { flex: 1 0 100%; } .comandos .guarda button { inline-size: 100%; max-inline-size: none; } }
+.guarda button[aria-disabled='true'] { opacity: var(--masmorra-opacidade-recarga); cursor: default; }
+.velocidades { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+.relato { flex: 1 1 100%; min-block-size: var(--masmorra-relato-altura); margin: 0; font-size: var(--ui-font-size-sm); }
+
+.travessia { display: grid; gap: var(--ui-space-3); }
+.trilho { position: relative; block-size: var(--masmorra-trilho-altura); overflow: hidden; border: var(--ui-size-border) solid var(--ui-dungeon-juntas); background: var(--ui-dungeon-sombra); }
+.trilho > span { position: absolute; inset-block: 0; }
+.faixaParcial { background: var(--masmorra-cor-parcial); }
+.faixaSegura { background: var(--masmorra-cor-perfeita); }
+.marcador { inline-size: var(--masmorra-marcador-largura); margin-inline-start: calc(var(--masmorra-marcador-largura) / -2); background: var(--ui-dungeon-texto); box-shadow: 0 0 0 var(--ui-size-border) var(--ui-dungeon-sombra); }
+
+.encontro { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); gap: var(--ui-space-3); align-items: center; margin-block: var(--ui-space-3); }
+.cartaz { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--ui-radius-md); }
+.encontro p { margin: 0; }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+@media (max-width: 35rem) {
+  .encontro { grid-template-columns: minmax(0, 1fr); }
+  .barras { gap: var(--ui-space-2); padding-inline: var(--ui-space-2); }
+}
+@media (prefers-reduced-motion: reduce) { .barraTrilho > span { transition: none; } }
+:global(html[data-preferencia-movimento='reduzido']) .barraTrilho > span { transition: none; }

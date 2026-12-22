@@ -2,7 +2,7 @@ import { useRelogioDaInterface, lerHorarioCivil } from './useRelogioDaInterface'
 /** Estado de apresentação e envio de comandos de expedição; as transições ficam nos casos de uso. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { consultarResultadoDaIncursaoAutomatica, obterDificuldadesDesbloqueadasDaMasmorra, retomarTrabalhoAposRisco,
-  type PartidaLocal, type DificuldadeDaMasmorra, type PresetDeIncursao, type ResultadoDeCombate } from '@paralaxe/dominio'
+  type PartidaLocal, type DificuldadeDaMasmorra, type PresetDeIncursao, type ResultadoDeCombate, type AcoesDoJogadorNaSala } from '@paralaxe/dominio'
 import { aceitarContrato, iniciarExpedicao, resolverSala, seguirCaminho, decidirProtetor, extrairExpedicao,
   iniciarIncursao, finalizarIncursao, cancelarIncursao, mapaDaMasmorra, type AcaoDaMasmorra, type ResultadoDaAcaoDaMasmorra } from '@/services/acoesDaMasmorra'
 import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
@@ -20,6 +20,8 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
   const [resultadoDeCombate, definirCombateResultado] = useState<ResultadoDeCombate | null>(null)
   const [ocupado, definirOcupado] = useState(false)
   const pendente = useRef(false)
+  /** Lida pela cena quando a sala muda; não participa da renderização. */
+  const ultimaResposta = useRef<ResultadoDaAcaoDaMasmorra | null>(null)
   const [falhaAoRetomar, definirFalhaAoRetomar] = useState(false)
   const [dificuldadeSelecionada, definirDificuldadeSelecionada] = useState<DificuldadeDaMasmorra>('facil')
   const [preparando, definirPreparando] = useState(false)
@@ -63,6 +65,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
       let resposta: ResultadoDaAcaoDaMasmorra | undefined
       const salva = await aoAlterarPartida(atual => {
         resposta = acao(atual, new Date().toISOString())
+        ultimaResposta.current = resposta
         return resposta.partida
       }, () => resposta?.mensagem)
       definirMensagem(resposta?.mensagem ?? null)
@@ -80,14 +83,14 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
   }
   const tratarAceitarContrato = () => executar(aceitarContrato)
   const tratarIniciar = () => executar(iniciarExpedicao(dificuldadeSelecionada, Date.now() >>> 0), true, () => definirPreparando(false))
-  const tratarResolver = () => executar(resolverSala)
-  const tratarCaminho = (id: string) => executar(seguirCaminho(id), false, undefined, true)
+  const tratarResolver = (acoes: AcoesDoJogadorNaSala = {}, propagarFalha = false) => executar(resolverSala(acoes), false, undefined, propagarFalha)
+  const tratarCaminho = (id: string, propagarFalha = true) => executar(seguirCaminho(id), false, undefined, propagarFalha)
   const tratarProtetor = (decisao: 'morto' | 'poupado') => executar(decidirProtetor(decisao), false, undefined, true)
   const tratarExtrair = (propagarFalha = false) => executar(extrairExpedicao, false, () => { definirPreparando(false); aoRetorno?.() }, propagarFalha)
   const tratarIniciarIncursao = () => executar(iniciarIncursao(presetDeIncursao, Date.now() >>> 0), true)
   const tratarFinalizarIncursao = () => executar(finalizarIncursao)
   const tratarCancelarIncursao = () => executar(cancelarIncursao)
-  return { mensagem, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
+  return { ultimaResposta, mensagem, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
     preparando, definirPreparando, presetDeIncursao, definirPresetDeIncursao, execucao, incursaoAtiva, resultadoDaIncursao,
     progressoDaIncursao, relogioIncursao, nomesDosPresets, dificuldadesDisponiveis, mapaDaExpedicao, atualSala, salaResolvido,
     tratarAceitarContrato, tratarIniciar, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair,
