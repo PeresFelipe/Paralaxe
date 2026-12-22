@@ -236,3 +236,16 @@
   .combateCena > span,
   .preparacaoCena > span { align-self: start; }
 }
+
+/* Legenda no topo, sobre véu próprio: embaixo o retrato do herói a cobria. */
+.combateCena > span,
+.preparacaoCena > span {
+  z-index: var(--ui-z-floating-content);
+  align-self: start;
+  justify-self: start;
+  inset: auto;
+  max-inline-size: calc(100% - var(--ui-space-6));
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-scene-shadow);
+}

@@ -2,7 +2,6 @@
 import type { ReactNode } from 'react'
 import type { IdDaClasseDoPersonagem, IdDoPresente, PartidaLocal } from '@paralaxe/dominio'
 import { Button, TextField } from '@/components/ui'
-import CreditosDosRecursos from '@/components/jogo/CreditosDosRecursos'
 import estilos from './TelaDeSelecaoDePersonagens.module.css'
 
 interface Propriedades {
@@ -99,14 +98,13 @@ export default function TelaDeSelecaoDePersonagens({
         </div>
       )}
 
-      <footer className={estilos.rodape}>
-        {aoSair
-          ? <Button variant="ghost" className={estilos.sair} disabled={saidaIndisponivel} onClick={aoSair}>
+      {aoSair
+        ? <footer className={estilos.rodape}>
+            <Button variant="ghost" className={estilos.sair} disabled={saidaIndisponivel} onClick={aoSair}>
               Sair do acesso local
             </Button>
-          : null}
-        <CreditosDosRecursos />
-      </footer>
+          </footer>
+        : null}
     </main>
   )
 }

@@ -2,7 +2,7 @@
 
 ## Escopo entregue
 
-A entrada do Paralaxe passa pela tela de acesso antes da seleção/criação de personagens. O layout usa composição em duas áreas no desktop, cabeçalho compacto no celular, a fonte do projeto, tokens, controles existentes, a cena da Cidade Livre e o ornamento de Dark Ages UI já distribuído.
+A entrada do Paralaxe passa pela tela de acesso antes da seleção/criação de personagens. O layout usa composição em duas áreas no desktop, cabeçalho compacto no celular, a fonte do projeto, tokens, controles existentes, a cena da Cidade Livre e o ornamento de Dark Ages UI já distribuído. A cena fica fixa atrás do formulário; `CenaDoAcesso` acende os fogos da ilustração em posições relativas a ela e acompanha o mouse. No celular, o formulário inteiro cabe na primeira tela.
 
 - **Entrar localmente**: usa um nome de entrada (usuário ou e-mail), sem exigir nem coletar senha.
 - **Lembrar usuário**: consentimento desmarcado por padrão. Guarda apenas o identificador em `paralaxe.usuario-lembrado`. Desmarcar apaga essa preferência; a próxima visita pede nova entrada, sem login automático.

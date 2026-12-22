@@ -216,3 +216,6 @@
   gap: var(--ui-space-1);
   text-align: left;
 }
+
+/* "center" herdado do botão recuava as opções de texto curto. */
+.options .opcao { justify-content: stretch; }

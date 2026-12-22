@@ -30,7 +30,6 @@ import { MODOS_DE_LARGURA, type ModoDeLargura } from "./features/navegacao/modos
 import { usePreferenciaDeTela } from "./hooks/usePreferenciaDeTela";
 
 import { IconeDoJogo } from "./components/jogo";
-import CreditosDosRecursos from "./components/jogo/CreditosDosRecursos";
 import { Button, Card } from "./components/ui";
 import { SeloDeNavegacao } from "./components/ui/SeloDeNavegacao/SeloDeNavegacao";
 import {
@@ -654,9 +653,6 @@ export default function EstruturaDoJogo({
               aoSairDoAcesso={aoSairDoAcesso ? () => { void aoSairDoAcesso(); } : undefined}
             />
           ) : null}
-          <div className="movel-creditos">
-            <CreditosDosRecursos />
-          </div>
           </Suspense>
           </LimiteDeErroDaTela>
         </main>
@@ -690,7 +686,6 @@ export default function EstruturaDoJogo({
               Abrir bolsa
             </Button>
           </section>
-          <CreditosDosRecursos />
         </aside>
       </div>
 

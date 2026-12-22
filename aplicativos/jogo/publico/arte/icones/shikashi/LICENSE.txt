@@ -25,3 +25,7 @@ desenhos-base do game-icons.net; a página atual do pacote declara CC BY 4.0.
 Ambos os avisos são mantidos. O pacote não identifica o desenho e o autor
 individual de cada recorte. Nenhuma autoria individual foi presumida.
 Consulte https://game-icons.net/about.html e a pendência em CREDITOS.md.
+
+Adaptações (22/12/2026): as ilustrações de /arte/cartas/ilustracoes/ usam
+estes ícones girados, espelhados e animados sobre cenários do Paralaxe.
+Os arquivos desta pasta continuam sem alteração.

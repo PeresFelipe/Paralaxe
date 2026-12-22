@@ -24,7 +24,6 @@
   --ui-transition-cards-burst: 1250ms ease;
   --ui-transition-cards-particles: 1600ms ease-out;
   --ui-transition-cards-flip: 720ms cubic-bezier(.2,.8,.2,1);
-  --ui-transition-cards-art: 2500ms ease-in-out;
 
   /* Entrada do jogo: dimensões e composição compartilhadas. */
   --ui-size-access-max: 76rem;
@@ -33,6 +32,13 @@
   --ui-size-access-logo: clamp(2rem, 3vw, 2.75rem);
   --ui-size-access-heading: clamp(2.4rem, 4vw, 4rem);
   --ui-size-access-title: clamp(1.7rem, 2.8vw, 2.3rem);
+  --ui-font-size-acesso-marca-estreita: 9vw;
+  --ui-font-size-acesso-marca-deitada: 5vw;
+  --acesso-cor-fogo-nucleo: rgb(255 214 140 / 78%);
+  --acesso-cor-fogo-halo: rgb(255 138 48 / 42%);
+  --acesso-tempo-profundidade: 420ms;
+  --acesso-tempo-fumaca: 11s;
+  --acesso-tempo-passeio: 48s;
   --ui-access-scene: url('/arte/cidade/cidade-estagio-0.webp');
   --ui-access-scene-overlay: linear-gradient(180deg, rgb(8 15 16 / 55%), rgb(8 15 16 / 20%) 35%, rgb(8 15 16 / 94%));
   --ui-access-scene-inset: inset 0 0 8rem rgb(8 15 16 / 40%);
@@ -43,6 +49,7 @@
   --ui-color-primary: #d9b477;
   --ui-color-primary-hover: #f0cc91;
   --ui-color-primary-text: #18251e;
+  --ui-color-selected-item-text: #18251e;
   --ui-color-primary-soft: #304536;
   --ui-color-primary-outline: rgb(196 164 107 / 20%);
   --ui-color-secondary: #31483d;
@@ -50,6 +57,7 @@
   --ui-color-danger: #a65a4d;
   --ui-color-danger-hover: #bd6c5d;
   --ui-color-resource-mana: #79a9b7;
+  --ui-color-resource-mana-text: #8dbccb;
   --ui-color-success: #a8c58d;
   --ui-color-success-surface: #263d2e;
   --ui-color-success-border: #607c55;
@@ -433,6 +441,8 @@
   --vida-tempo-nevoa: 38s ease-in-out;
   --vida-tempo-nevoa-perto: 27s;
   --vida-retrato-base: 6.5rem;
+  --vida-retrato-base-equipado: 9rem;
+  --vida-retrato-base-equipado-estreito: 12rem;
   --vida-retrato-altura: 12rem;
   --vida-retrato-altura-compacta: 7rem;
   --vida-retrato-altura-estreita: 9.5rem;
@@ -831,7 +841,7 @@
   --mundo-tema-claro-ui-color-danger-hover: #8f4238;
   --mundo-tema-claro-ui-color-success: #3b6640;
   --mundo-tema-claro-ui-color-warning: #926525;
-  --mundo-tema-claro-ui-color-warning-text: #81571f;
+  --mundo-tema-claro-ui-color-warning-text: #7a511b;
   --mundo-tema-claro-ui-color-danger-text: #8c3b32;
   /* Superfícies semânticas claras: sem elas, avisos e conclusões herdavam fundos escuros. */
   --mundo-tema-claro-ui-color-success-surface: #dce9d2;
@@ -846,6 +856,7 @@
   --mundo-tema-claro-ui-color-text: #293529;
   --mundo-tema-claro-ui-color-text-muted: #4e5d4c;
   --mundo-tema-claro-ui-color-text-metal: #505f4f;
+  --mundo-tema-claro-ui-color-resource-mana-text: #2f5d6b;
   --mundo-tema-claro-ui-color-background: #e8e2d1;
   --mundo-tema-claro-ui-color-background-glow: #f5eedf;
   --mundo-tema-claro-ui-color-surface: #f2eddf;
@@ -1167,8 +1178,6 @@
   --mundo-dimensao-df7e1794: clamp(22px,4vw,40px);
   --mundo-cor-cd774ce3: #f1e5c7;
   --mundo-tipografia-279eb2e6: 500 clamp(28px,4vw,44px)/1.1 var(--ui-font-family-display);
-  --mundo-valor-2a0771b3: 22px;
-  --mundo-cor-5983bbfa: #8fa18d;
   --mundo-cor-77f477b7: rgb(158 177 138 / 34%);
   --mundo-fundo-8e9d126e: #15291f;
   --mundo-cor-93dae830: #f1ecd9;

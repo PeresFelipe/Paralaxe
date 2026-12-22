@@ -284,3 +284,10 @@
 @media (prefers-reduced-motion: reduce) {
   .namedSpaces > :global(button) { transition: none; }
 }
+
+/* Botão não estica sozinho na grade: sem largura explícita cada item ficava de um tamanho. */
+.grid .namedSpaces > :global(button) { inline-size: 100%; justify-self: stretch; justify-content: start; }
+.grid .filters > :global(button) { flex: 0 0 auto; inline-size: auto; }
+.filters > :global(button) > :global([data-ui-slot='label']) { white-space: nowrap; }
+/* O item escolhido fica dourado; o texto acompanha a cor própria desse fundo. */
+.grid .namedSpaces > :global(button[aria-pressed='true']) > :global([data-ui-slot='label']) { color: var(--ui-color-selected-item-text); }

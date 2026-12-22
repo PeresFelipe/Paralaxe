@@ -402,3 +402,7 @@
 @keyframes abrir-oficio { from { opacity: 0; transform: translateY(calc(-1 * var(--ui-space-3))); } }
 :global(html[data-preferencia-movimento='reduzido']) .painel { animation: none; }
 @media (prefers-reduced-motion: reduce) { .painel { animation: none; } }
+
+.levelStrip summary { min-height: var(--ui-dimension-44px); align-content: center; cursor: pointer; }
+.prioridade { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.prioridade > :is(p, div) { flex: 1 0 100%; margin-block: 0; }
