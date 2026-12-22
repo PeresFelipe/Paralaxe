@@ -83,3 +83,5 @@
 - A segunda execução de tipos identificou a mesma inferência literal nas chaves do `Map` de salas do teste de Dún Liath. O mapa agora declara chave `string` e valor como união das definições de sala, compatível com as arestas do grafo.
 
 - Integração #43–#56: a suíte de Dún Liath foi ajustada para que o gerador procedural preserve a nova quantidade de salas do mapa-base e mantenha cobertas as escolhas de rota. Os contratos de contagem agora são relativos ao catálogo; a armadilha procedural é validada como rota alcançável, não como passagem obrigatória quando existe desvio opcional.
+
+- O contrato temporal/topológico da geração procedural foi atualizado para 15–21 salas após a inclusão do encontro opcional do Sinaleiro; a matriz de 128 sementes continua verificando que todas as rotas alcancem o chefe dentro desse limite.

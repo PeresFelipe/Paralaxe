@@ -494,3 +494,5 @@ Uma rota opcional com risco legível dá ao jogador controle sobre a exposição
 - O gerador preserva o mapa-base integralmente e acrescenta duas salas procedurais; com o Lacre, acrescenta mais uma sala opcional. Os testes agora comparam o total ao tamanho real do catálogo, em vez de congelar contagens antigas.
 - O Posto do Sinaleiro oferece caminho que evita a armadilha procedural quando o jogador escolhe o combate opcional; por isso a armadilha não deve ser exigida em toda rota individual. A suíte continua exigindo que todas as rotas cheguem ao chefe em 15–20 salas e confirma que a armadilha permanece alcançável em pelo menos uma rota.
 - O gerador não remove salas nem altera o grafo original fora das substituições procedurais documentadas; o mapa tutorial continua imutável.
+
+- A verificação de rotas procedurais foi ampliada de 15–20 para 15–21 salas: o encontro opcional adicional do Posto do Sinaleiro torna possível um caminho de 21 salas. O limite continua explícito e é conferido em 128 sementes; não é uma remoção da proteção de duração da expedição.
