@@ -10,5 +10,5 @@ Este registro identifica a origem do material; não concede uma licença
 Creative Commons nem altera os direitos e termos aplicáveis a cada recurso.
 
 Jogo vivo (22/12/2026): brasão do Paralaxe (favicon.svg e icones/paralaxe-192/512.png),
-ícone da torre (arte/icones/paralaxe/torre.png) e mapa vetorial da Cidade Livre
-(desenhado em código), produzidos para o projeto.
+ícone da torre (arte/icones/paralaxe/torre.png) e as figuras barco, cristal,
+vagonete, peixe e cais do mapa da Cidade Livre, produzidos para o projeto.

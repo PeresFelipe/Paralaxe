@@ -440,7 +440,9 @@
   --vida-tempo-camera: 1100ms cubic-bezier(.22, .9, .24, 1);
   --vida-tempo-fumaca: 3.9s ease-out;
   --vida-tempo-caminhada: 11s ease-in-out;
-  --vida-tempo-passo: 620ms ease-in-out;
+  --vida-tempo-pulo: 560ms steps(1, end);
+  --vida-tempo-bandeira: 900ms steps(1, end);
+  --vida-tempo-agua: 4.2s steps(8, end);
   --vida-tempo-trabalho: 1.2s ease-in-out;
   --vida-tempo-nado: 8s ease-in-out;
   --vida-tempo-deriva-linear: 30s linear;
