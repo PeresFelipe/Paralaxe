@@ -43,6 +43,7 @@
   --ui-color-primary: #d9b477;
   --ui-color-primary-hover: #f0cc91;
   --ui-color-primary-text: #18251e;
+  --ui-color-selected-item-text: #18251e;
   --ui-color-primary-soft: #304536;
   --ui-color-primary-outline: rgb(196 164 107 / 20%);
   --ui-color-secondary: #31483d;
@@ -50,6 +51,7 @@
   --ui-color-danger: #a65a4d;
   --ui-color-danger-hover: #bd6c5d;
   --ui-color-resource-mana: #79a9b7;
+  --ui-color-resource-mana-text: #8dbccb;
   --ui-color-success: #a8c58d;
   --ui-color-success-surface: #263d2e;
   --ui-color-success-border: #607c55;
@@ -433,6 +435,8 @@
   --vida-tempo-nevoa: 38s ease-in-out;
   --vida-tempo-nevoa-perto: 27s;
   --vida-retrato-base: 6.5rem;
+  --vida-retrato-base-equipado: 9rem;
+  --vida-retrato-base-equipado-estreito: 12rem;
   --vida-retrato-altura: 12rem;
   --vida-retrato-altura-compacta: 7rem;
   --vida-retrato-altura-estreita: 9.5rem;
@@ -831,7 +835,7 @@
   --mundo-tema-claro-ui-color-danger-hover: #8f4238;
   --mundo-tema-claro-ui-color-success: #3b6640;
   --mundo-tema-claro-ui-color-warning: #926525;
-  --mundo-tema-claro-ui-color-warning-text: #81571f;
+  --mundo-tema-claro-ui-color-warning-text: #7a511b;
   --mundo-tema-claro-ui-color-danger-text: #8c3b32;
   /* Superfícies semânticas claras: sem elas, avisos e conclusões herdavam fundos escuros. */
   --mundo-tema-claro-ui-color-success-surface: #dce9d2;
@@ -846,6 +850,7 @@
   --mundo-tema-claro-ui-color-text: #293529;
   --mundo-tema-claro-ui-color-text-muted: #4e5d4c;
   --mundo-tema-claro-ui-color-text-metal: #505f4f;
+  --mundo-tema-claro-ui-color-resource-mana-text: #2f5d6b;
   --mundo-tema-claro-ui-color-background: #e8e2d1;
   --mundo-tema-claro-ui-color-background-glow: #f5eedf;
   --mundo-tema-claro-ui-color-surface: #f2eddf;

@@ -6,7 +6,7 @@ import GradeDoInventario from "@/features/inventario/GradeDoInventario";
 import PainelDeAtributos from "@/features/personagem/PainelDeAtributos";
 import PainelDePrestigio from "@/features/personagem/PainelDePrestigio";
 import { iconeDeProfissaoPorId, obterIconeDoEquipamento } from "@/iconesDosRecursos";
-import { rotulosDasProfissoes } from "@/rotulosDoJogo";
+import { rotulosDasProfissoes, rotulosDosEspacos, rotulosDosEstilos, rotulosDosRecursos } from "@/rotulosDoJogo";
 import {
   obterDefinicaoDeEquipamento,
   obterDefinicaoDeHabilidadeDeCombate,
@@ -194,13 +194,13 @@ export default function TelaDoPersonagem({
                   />
                 </div>
                 <div className="item-cartaoCorpo">
-                  <p className="secao-chamada">{definicao.espaco}</p>
+                  <p className="secao-chamada">{rotulosDosEspacos[definicao.espaco]}</p>
                   <h3>
                     {definicao.nome} +{instancia.nivelDeReforco}
                   </h3>
                   <p className="atenuado">
                     {definicao.bonusDeColeta
-                      ? `+${definicao.bonusDeColeta.xpAdicionalPorAcao} XP de ${definicao.bonusDeColeta.idDaProfissao} por ciclo, sem durabilidade`
+                      ? `+${definicao.bonusDeColeta.xpAdicionalPorAcao} XP de ${rotulosDasProfissoes[definicao.bonusDeColeta.idDaProfissao]} por ciclo, sem durabilidade`
                       : principal !== null
                         ? `${definicao.estatisticaPrincipal?.tipo === "ataque" ? "Poder" : "Defesa"} ${principal}`
                         : "Sem valor primário"}
@@ -250,7 +250,7 @@ export default function TelaDoPersonagem({
           <div className="painel-tituloDaSecao">
             <div>
               <p className="secao-chamada">Estilo</p>
-              <h2>{partida.combate.preferencias.estilo}</h2>
+              <h2>{rotulosDosEstilos[partida.combate.preferencias.estilo]}</h2>
             </div>
             <span className="situacao-selo">ordem = prioridade real</span>
           </div>
@@ -269,7 +269,7 @@ export default function TelaDoPersonagem({
                     <strong>{habilidade?.nome ?? "Espaço vazio"}</strong>
                     <small>
                       {habilidade
-                        ? `CD ${habilidade.segundosDeRecarga}s${habilidade.custoDeRecurso !== undefined ? ` · custo ${habilidade.custoDeRecurso} ${habilidade.recurso ?? ""}` : ""}`
+                        ? `CD ${habilidade.segundosDeRecarga}s${habilidade.custoDeRecurso !== undefined ? ` · custo ${habilidade.custoDeRecurso} ${rotulosDosRecursos[habilidade.recurso ?? ""] ?? ""}` : ""}`
                         : "Nenhuma Técnica equipada"}
                     </small>
                   </div>

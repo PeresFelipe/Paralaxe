@@ -72,3 +72,7 @@ html[data-preferencia-movimento='reduzido'] :is(.vida-panorama, .vida-deriva) { 
 /* Na expedição a mesma mensagem já aparece na tela; o aviso flutuante cobriria a sala e os comandos. Conquistas só somem durante a luta. */
 body:has(#masmorra-execucao-titulo) .jogo-aviso:not(.jogo-aviso--conquista),
 body:has([data-luta-em-exibicao]) .jogo-aviso { display: none; }
+
+/* Sem movimento, a tela aparece pronta: o atraso da entrada deixava o conteúdo invisível. */
+@media (prefers-reduced-motion: reduce) { html :is(.funcionalidade-telaDoJogo > *, .sessao-resumo > [data-ui='card'], .item-cartao, .aventura-cartao) { animation: none; } }
+html[data-preferencia-movimento='reduzido'] :is(.funcionalidade-telaDoJogo > *, .sessao-resumo > [data-ui='card'], .item-cartao, .aventura-cartao) { animation: none; }

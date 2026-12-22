@@ -109,3 +109,12 @@
 .cartaSelecionada{outline:var(--ui-size-focus-ring) solid var(--ui-color-warning);outline-offset:var(--ui-space-1)}
 
 .revelacaoComum{border-color:color-mix(in srgb,var(--ui-color-warning) 55%,var(--ui-color-border-strong))}
+
+/* A carta empilha arte e texto; o rótulo do botão os colocava lado a lado e partia as palavras. */
+.cartaDaColecao>:global([data-ui-slot='label']){display:flex;width:100%;flex:1;flex-direction:column;align-items:stretch}
+.gradeDaColecao .cartaDaColecao{inline-size:100%;justify-self:stretch}
+.cartaMetadados{overflow-wrap:break-word}
+.cartaRaridade{font-size:var(--ui-font-size-2xs);letter-spacing:normal}
+.contadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 0 auto}
+.cartaIncomum .cartaRaridade,.revelacaoIncomum .faceDaCarta small{color:var(--ui-color-resource-mana-text)}
+.filtroLinha>button,.filtroProfissoes>button{white-space:nowrap}

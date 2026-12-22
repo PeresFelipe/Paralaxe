@@ -1,3 +1,4 @@
+import { rotulosDosEstilos } from "@/rotulosDoJogo";
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
@@ -173,7 +174,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             </h3>
             <div className="informacao-linhaDeDados">
               <span>Estilo</span>
-              <strong>{partida.combate.preferencias.estilo}</strong>
+              <strong>{rotulosDosEstilos[partida.combate.preferencias.estilo]}</strong>
             </div>
             <div className="informacao-linhaDeDados">
               <span>Técnicas vazias</span>
@@ -214,7 +215,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
           </Card>
           <Card>
             <p className="secao-chamada">Estilo</p>
-            <h3>{partida.combate.preferencias.estilo}</h3>
+            <h3>{rotulosDosEstilos[partida.combate.preferencias.estilo]}</h3>
             <p className="atenuado">Agressivo, Defensivo ou Misto.</p>
           </Card>
         </div>
@@ -366,7 +367,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               <li>Presença hostil confirmada.</li>
               <li>A expedição mantém recursos entre salas.</li>
               <li>
-                Saques encontrado fica na Bolsa de Expedição até uma saída segura.
+                Todo saque encontrado fica na Bolsa de Expedição até uma saída segura.
               </li>
             </ul>
             {!partida.masmorra.contratoAceito &&
@@ -554,7 +555,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 </strong>
               </div>
               <div>
-                <span>STAMINA</span>
+                <span>FÔLEGO</span>
                 <strong>
                   {Math.round(execucao.recursos.folego)}/{execucao.recursos.folegoMaximo}
                 </strong>

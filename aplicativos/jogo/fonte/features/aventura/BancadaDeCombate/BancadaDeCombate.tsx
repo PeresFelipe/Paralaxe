@@ -1,3 +1,4 @@
+import { rotulosDosRecursos } from "@/rotulosDoJogo";
 import { useCombateDaEstrada, type PropriedadesDoCombateDaEstrada } from "@/hooks/useCombateDaEstrada";
 /**
  * @file Preparação, apresentação e confirmação do serviço contra o lobo da estrada.
@@ -39,7 +40,7 @@ function habilidadeDetalhesAdicionais(habilidadeId: string | null) {
   if (!habilidade) return null;
   const recurso =
     habilidade.recurso && habilidade.custoDeRecurso !== undefined
-      ? `${habilidade.recurso} ${habilidade.custoDeRecurso} · `
+      ? `${rotulosDosRecursos[habilidade.recurso] ?? habilidade.recurso} ${habilidade.custoDeRecurso} · `
       : "";
   return { habilidade, textoExibido: `${recurso}CD ${habilidade.segundosDeRecarga}s` };
 }
@@ -166,7 +167,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                   </strong>
                 </div>
                 <div>
-                  <span>STAMINA</span>
+                  <span>FÔLEGO</span>
                   <strong>
                     {resultado
                       ? `${formatoRecurso(resultado.jogador.folego)} / ${resultado.jogador.folegoMaximo}`

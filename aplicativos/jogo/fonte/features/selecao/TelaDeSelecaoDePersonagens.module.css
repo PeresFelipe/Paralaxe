@@ -317,3 +317,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Título, cópias de segurança e cartões na mesma margem esquerda. */
+.tela:global(.entrada-estrutura) { justify-items: stretch; align-content: start; }
+.backupActions > *, .importBackup { min-height: var(--ui-size-button-md); font-size: var(--ui-font-size-xs); }
