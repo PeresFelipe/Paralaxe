@@ -514,3 +514,37 @@
 ### Continuidade
 - Rodar `pnpm verificar` e `pnpm compilar`, testar armazenamento bloqueado/privado e verificar a persistência ao navegar para fora e voltar às configurações.
 - Inspecionar animações do panorama, feedback de atividade, progress bars e Phaser em reduced motion; ampliar seleção de elementos animados se a captura real revelar algum movimento contínuo não contemplado.
+
+
+## Execução UI/UX — auditoria de navegação por teclado nas jornadas (22/12/2026)
+
+### Estado real e base
+- Branch central `features/automacaoIA` existe; GitHub Compare confirmou igualdade com SHA `502190cf161daca19d4c7fbe2dd06cecda6579ce` (0 commits à frente/atrás). Branch de trabalho criada diretamente desse SHA: `features/auditoria-teclado-jornadas`.
+- Arquivos consultados nessa base: `README.md`, `package.json`, `documentacao/implementacao/ESTADO-ATUAL.md`, `aplicativos/jogo/fonte/EstruturaDoJogo.tsx`, `aplicativos/jogo/fonte/mundo-vivo.css`, `aplicativos/jogo/fonte/configuracoes/TelaDeConfiguracoes/TelaDeConfiguracoes.tsx`, `TelaDeConfiguracoes.module.css`, `ferramentas/capturarJornadasVisuais.mjs`, `ferramentas/capturarInterfaceVisual.mjs`, `.github/workflows/validar.yml` e documentação de evolução/créditos.
+- O roteiro Playwright já navega pelas sete jornadas em cinco viewports, em contexto isolado e com reduced motion. Ele detecta rolagem horizontal e erros de página/console, mas não verifica se a navegação principal pode ser percorrida por teclado nem se o foco tem indicador visual. A PR #43 adiciona métricas heurísticas de rótulos/alvos; #44 amplia viewports compactos; #45/#47 cobrem preferência de movimento. Esta melhoria complementa, não substitui, esses diagnósticos.
+
+### Pesquisa e escolha
+- [WCAG 2.2 — Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html): funcionamento por teclado sem exigir timing específico.
+- [WCAG 2.2 — Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html): indicador visual de foco para componentes operáveis por teclado.
+- [Playwright — Keyboard](https://playwright.dev/docs/api/class-keyboard): API de Tab e interação de teclado para testes de fluxo real.
+- [Pixelore UI](https://github.com/dudusotero/pixelore): React game UI sob MIT e referência WCAG 2.2 AA; consultado, não incorporado (estética 8-bit e pacote externo desnecessários ao teste do Paralaxe).
+- [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit): asset medieval do autor Kenney, catálogo e fonte descrevem CC0; pesquisado como candidato visual, não integrado porque o escopo é auditoria de acessibilidade e adicionar arte não melhoraria o fluxo testado.
+- [Kenney Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): página do autor declara CC0 1.0 Universal, uso comercial permitido e atribuição opcional; modelos 3D descartados para uma validação DOM/teclado. Nenhum arquivo baixado.
+- [Metaphor: ReFantazio UI interview — The Verge](https://www.theverge.com/games/636243/metaphor-refantazio-ui-menu-interview-koji-ise): referência editorial sobre identidade visual expressiva subordinada à clareza e iteração; inspiração, não código/asset reutilizado.
+
+### Implementação
+- `ferramentas/capturarJornadasVisuais.mjs`: nova verificação `validarAcessoPorTeclado` após a validação de navegação de cada viewport. Confere rótulos acessíveis explícitos dos quatro destinos, percorre o foco via Tab até 45 passos, exige que todos os destinos sejam alcançáveis e verifica indicador de foco CSS (outline visível). Erros produzem mensagens específicas para falha de nome, foco ou cobertura de destinos.
+- A verificação integra o mesmo roteiro que inicia personagem de teste isolado e percorre Personagem, Atividades, Aventura, Cidade, Jornada e Inventário; não cria saves reais nem muda componentes de runtime.
+- Nenhuma mudança em gameplay, domínio, economia, progressão, combate, persistência ou schema. Sem código/asset externo incorporado.
+
+### Validação e limites
+- Commit remoto da implementação confirmado pelo GitHub Connector: `22df39283a91837a79f45f8850a6b105baacec63`.
+- O script e o workflow foram lidos estaticamente; Playwright, build, TypeScript, lint, testes, captura, inspeção visual e Android/APK não foram executados nesta sessão. A nova checagem depende de CI/runner com servidor Vite e Playwright disponíveis.
+- O teste de outline pode sinalizar componentes que usam box-shadow/border em vez de outline; neste caso falhará explicitamente e exigirá ajuste do teste para o padrão real de foco, não uma falsa aprovação.
+- Tempo ativo de 40 minutos não é mensurável com mecanismo confiável nesta execução; não alegado.
+- GitHub Connector e pesquisa web pública usados. Context7, Figma, MagicPath, Canva, Firecrawl, fal/Magnific, Notion, PostHog/Mixpanel e Superpowers não foram usados; conexão útil não confirmada. Analytics não introduzido.
+
+### Entrega e continuidade
+- Branch de trabalho: `features/auditoria-teclado-jornadas`, base SHA `502190cf161daca19d4c7fbe2dd06cecda6579ce`.
+- Validar CI e revisar manifesto Playwright: destinos de navegação alcançados por Tab, foco destacado, zero erros JS/console e zero rolagem horizontal nos cinco viewports e sete estados.
+- Próxima melhoria de impacto: auditoria de teclado e retorno de foco em diálogos/painéis rápidos (Jornada, Inventário e modais de risco), incluindo Escape e ciclo de foco.

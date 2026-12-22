@@ -196,3 +196,15 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - [Divine Rush — Mobile Game UI System](https://www.danielboeppler.com/blog/divine-rush-mobile-game-ui-design-system), Daniel Boeppler, publicado 31/10/2026: referência de design de interface e vocabulário compartilhado de telas, não asset/código reutilizado.
 - Nenhum asset, imagem, sprite, fonte, textura, VFX ou código de terceiros foi baixado ou integrado nesta execução. O controle utiliza ícone e componentes do Paralaxe já existentes.
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
+
+
+## Pesquisa de acessibilidade e UI de jogo — auditoria de teclado (22/12/2026)
+
+- [W3C WCAG 2.2 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) e [Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html): critérios de interação e foco pesquisados; não são assets.
+- [Playwright Keyboard API](https://playwright.dev/docs/api/class-keyboard): referência para sequência de Tab e automação; o roteiro existente foi estendido sem instalar dependência nova.
+- [Pixelore UI](https://github.com/dudusotero/pixelore): repositório React de UI para jogos, autor Eduardo Sotero, MIT anunciado na origem; consultado, nenhum código copiado. Estética 8-bit não combina integralmente com a linguagem fantasy medieval atual.
+- [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit): Kenney, CC0 declarado no catálogo; pesquisado, nenhum arquivo importado porque não agrega à verificação de teclado.
+- [Kenney Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): Kenney, página do autor declara CC0 1.0 Universal, uso comercial permitido e atribuição opcional; kit 3D descartado para teste de DOM.
+- [The Verge — entrevista sobre menus de Metaphor: ReFantazio](https://www.theverge.com/games/636243/metaphor-refantazio-ui-menu-interview-koji-ise): pesquisa de direção visual e clareza; artigo consultado, sem uso de arte/código.
+- Nenhuma imagem, ilustração, sprite, textura, fonte, VFX, áudio, pacote ou código externo foi baixado ou incorporado nesta execução. A melhoria altera somente ferramenta de teste já pertencente ao projeto; sem créditos novos de asset em runtime.
+- GitHub Connector usado para leitura e gravação; pesquisa pública web realizada. Plugins de design, geração de arte e analytics não utilizados; disponibilidade/conexão útil não confirmada.
