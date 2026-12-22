@@ -107,3 +107,5 @@
 .efeitoRevelado{padding-top:var(--ui-space-1);border-top:var(--ui-size-border) solid var(--ui-color-border);color:var(--ui-color-warning-text)!important;font-weight:var(--ui-font-weight-semibold)}
 
 .cartaSelecionada{outline:var(--ui-size-focus-ring) solid var(--ui-color-warning);outline-offset:var(--ui-space-1)}
+
+.revelacaoComum{border-color:color-mix(in srgb,var(--ui-color-warning) 55%,var(--ui-color-border-strong))}
