@@ -198,6 +198,16 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - GitHub Connector usado para leitura, criação de branch e commits remotos. Plugins de design/asset/analytics não foram usados; disponibilidade útil não confirmada.
 
 
+## Pesquisa UI/UX e assets — diálogo Jornada por teclado (22/12/2026)
+
+- [WAI-ARIA APG Dialog Modal](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): padrão de interação acessível; referência, sem código copiado.
+- [Intopia Playwright accessibility exercise](https://intopia.github.io/exercise/accessibility-testing-with-playwright.html) e [Playwright Accessibility Testing](https://playwright.dev/docs/accessibility-testing): métodos de teste de foco; consultados, sem pacote novo.
+- [Orange Accessibility Guidelines — dialogs](https://a11y-guidelines.orange.com/en/articles/dialogs/1/): diferencia comportamento nativo e modal customizado; consultado.
+- [Kenney Castle Kit](https://kenney-assets.itch.io/castle-kit) — Kenney, CC0 1.0 Universal, comercial permitido e atribuição não obrigatória; [Kenney Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit) — Kenney, CC0 1.0 Universal, comercial permitido e atribuição não obrigatória. Ambos pesquisados e descartados nesta feature: QA de teclado/foco não precisa de asset visual. Nenhum pacote baixado ou incorporado.
+- GitHub Connector usado para leitura e commits. Figma, MagicPath, Context7, Firecrawl, Superpowers, Canva, fal/Magnific, Notion e PostHog/Mixpanel dispensados nesta execução: nenhuma necessidade confirmada de prototipação, pesquisa especializada em ferramenta, criação de arte ou analytics.
+- Nenhum código/asset externo copiado, redistribuído ou adicionado ao produto.
+
+
 ## Pesquisa UI/UX e assets — diálogo Jornada (22/12/2026)
 - Playwright Accessibility Testing/Input: documentação oficial consultada; nenhum código copiado.
 - Intopia Dialog focus: referência para foco contextual e retorno ao acionador; não se presume focus trap/restore no runtime.
