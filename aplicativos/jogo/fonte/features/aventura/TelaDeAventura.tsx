@@ -13,6 +13,7 @@ import {
 
 
 import type { TelaDeAventura } from "@/features/navegacao/tiposDeNavegacao";
+import AtmosferaDaCena from "@/vida/AtmosferaDaCena";
 import estilos from "../../apresentacao/TelaDeAventura.module.css";
 /** Alterna a visão geral e as bancadas de serviço ou masmorra; cada bancada controla sua preparação e resolução. */
 export default function ComponenteDaTelaDeAventura({
@@ -76,7 +77,9 @@ export default function ComponenteDaTelaDeAventura({
       </div>
       <div className={`aventura-visaoGeral-disposicao secao-espacamento ${estilos.visaoGeral}`}>
         <div className={`contexto-arte contexto-arte--aventura ${estilos.cena}`} aria-hidden="true">
-          <span>ARTE 16:9 · AVENTURA</span>
+          <div className="vida-panorama vida-profundidade" />
+          <AtmosferaDaCena />
+          <span>Além dos portões</span>
         </div>
         <div className={`aventura-gradeVisual ${estilos.destinos}`}>
           <Card className={`aventura-cartao ${estilos.destino} ${estilos.servico}`}>

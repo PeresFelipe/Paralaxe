@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { Button, Card, ProgressBar } from '@/components/ui'
 import { DISTRITOS_DA_CIDADE, ESTAGIOS_DA_CIDADE, CENAS_DA_CIDADE, PROJETOS_DA_CIDADE } from '@paralaxe/conteudo'
 import { consultarProjeto, estagioDoLegado, totalDeMelhoriasDaCidade, LIMIARES_DOS_ESTAGIOS, type IdDoDistrito, type PartidaLocal, type SituacaoDoProjeto } from '@paralaxe/dominio'
+import AtmosferaDaCena from '@/vida/AtmosferaDaCena'
 import estilos from './LegadoDaCidade.module.css'
 
 export interface AcoesDoLegado { aoConcluirProjeto: (idDoProjeto: string) => Promise<void> }
@@ -32,13 +33,14 @@ export function CenaDaCidade({ partida }: { partida: PartidaLocal }) {
       {imagemDisponivel ? (
         <picture key={caminho} className={estilos.imagemResponsiva}>
           <source media="(max-width: 720px)" srcSet={`/arte/cidade/mobile/cidade-estagio-${estagio}-mobile.webp`} type="image/webp" />
-          <img className={estilos.imagemFinal} src={caminho} alt={`Vista da Cidade Livre em ${nome}`} loading="lazy" decoding="async" onError={() => definirFalha(caminho)} />
+          <img className={`${estilos.imagemFinal} vida-deriva vida-profundidade`} src={caminho} alt={`Vista da Cidade Livre em ${nome}`} loading="lazy" decoding="async" onError={() => definirFalha(caminho)} />
         </picture>
       ) : (
         <div className={estilos.reservaVisual} role="img" aria-label={`Cidade Livre: ${nome}. Ilustração temporariamente indisponível.`}>
           <span aria-hidden="true">✧</span><strong>{nome}</strong><small>A cidade continua a crescer com suas conquistas.</small>
         </div>
       )}
+      <AtmosferaDaCena lanternas />
       <div className={estilos.legenda}><img src={`${CAMINHO}emblema-estagio-${estagio}.png`} alt="" loading="lazy" decoding="async" /><span>{nome}</span></div>
     </div>
   )

@@ -1,0 +1,72 @@
+.raiz { display: grid; min-width: 0; gap: var(--ui-space-3); }
+.trilho { position: relative; display: flex; gap: var(--ui-space-2); padding-block: var(--ui-space-1); overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; }
+.trilho > .etiqueta { flex: 0 0 auto; width: auto; min-height: var(--ui-dimension-44px); border-radius: var(--ui-radius-pill); white-space: nowrap; }
+.quadro { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--vida-raio-mapa); background: var(--ui-color-scene-deep); box-shadow: var(--ui-shadow-scene); }
+.quadro::after { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; content: ''; box-shadow: var(--vida-sombra-mapa); }
+.mapa { display: block; width: 100%; height: 100%; }
+.camera { transition: transform var(--vida-tempo-camera); }
+.area { fill: transparent; stroke: transparent; stroke-width: 6; cursor: pointer; transition: stroke var(--ui-transition-slow), fill var(--ui-transition-slow); }
+.area:hover { fill: var(--vida-cor-foco); stroke: var(--vida-cor-reflexo); }
+.area[data-selecionada='true'] { fill: transparent; stroke: var(--vida-cor-contorno); cursor: default; animation: contorno var(--vida-tempo-respiro) infinite; }
+
+.cartao { display: grid; gap: var(--ui-space-3); animation: subir var(--vida-tempo-entrada) backwards; }
+.titulo { display: flex; align-items: center; gap: var(--ui-space-3); }
+.titulo h2, .titulo p { margin: 0; }
+.titulo p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.emblema { display: grid; flex: 0 0 auto; width: var(--ui-dimension-56px); height: var(--ui-dimension-56px); place-items: center; border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-sunken); }
+.dados { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin: 0; }
+.dados > div { flex: 1 1 var(--ui-dimension-90px); min-width: 0; padding: var(--ui-space-2-5); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-raised); animation: subir var(--vida-tempo-entrada) backwards; }
+.dados > div:nth-child(2) { animation-delay: var(--vida-degrau); }
+.dados > div:nth-child(3) { animation-delay: calc(var(--vida-degrau) * 2); }
+.dados dt { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.dados dd { margin: 0; font-weight: var(--ui-font-weight-semibold); }
+.dica { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); text-align: center; }
+
+/* Vida do cenário. Distâncias e defasagens chegam de cada figura por --dx, --dy e --atraso. */
+.quadro[data-parado='sim'] * { animation-play-state: paused; }
+.fumaca, .copa, .andar, .passada, .clarao, .cintilar, .onda, .nado, .barco, .broto, .pastar, .centelha, .runa, .toldo, .bandeira, .trabalhador, .descanso { transform-box: fill-box; transform-origin: center; animation-delay: var(--atraso, var(--vida-sem-atraso)); }
+.vagonete, .carroca, .nuvem, .passaros { animation-delay: var(--atraso, var(--vida-sem-atraso)); }
+.fumaca { opacity: 0; animation: fumegar var(--vida-tempo-fumaca) infinite; }
+.copa { animation: vento var(--vida-tempo-halo) infinite; }
+.golpeada { animation: golpe var(--vida-tempo-trabalho) infinite; }
+.andar { animation: irEVoltar var(--vida-tempo-caminhada) infinite alternate; }
+.pastar { animation: pastar var(--vida-tempo-caminhada) infinite alternate; }
+.passada { transform-box: fill-box; transform-origin: center; animation: vento var(--vida-tempo-passo) infinite; }
+.clarao { animation: tremular var(--vida-tempo-chama) infinite; }
+.cintilar { animation: cintilar var(--vida-tempo-reflexo) infinite; }
+.onda { animation: ondular var(--vida-tempo-fumaca) infinite; }
+.nado { animation: nadar var(--vida-tempo-nado) infinite; }
+.barco { animation: irEVoltar var(--vida-tempo-halo) infinite alternate; }
+.broto { transform-origin: 50% 100%; animation: brotar var(--vida-tempo-respiro) infinite; }
+.centelha { animation: saltar var(--vida-tempo-coracao) infinite; }
+.runa { animation: rodar var(--vida-tempo-engrenagem) infinite; }
+.toldo { animation: ondear var(--vida-tempo-respiro) infinite; }
+.bandeira { transform-origin: 0 50%; animation: ondear var(--vida-tempo-respiro) infinite; }
+.trabalhador { animation: trabalhar var(--vida-tempo-trabalho) infinite; }
+.descanso { animation: vento var(--vida-tempo-respiro) infinite; }
+.vagonete { animation: irEVoltar var(--vida-tempo-nado) infinite alternate; }
+.carroca { animation: atravessar var(--vida-tempo-deriva-linear) infinite; }
+.nuvem { animation: atravessar var(--vida-tempo-nuvem) infinite; }
+.passaros { animation: atravessar var(--vida-tempo-passaros) infinite; }
+
+@keyframes subir { from { opacity: 0; transform: translateY(24%); } }
+@keyframes contorno { 50% { stroke-opacity: .55; } }
+@keyframes fumegar { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: .55; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.6); } }
+@keyframes vento { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.045) rotate(3deg); } }
+@keyframes golpe { 0%, 45%, 100% { transform: rotate(0deg); } 52% { transform: rotate(7deg); } 62% { transform: rotate(-4deg); } 72% { transform: rotate(2deg); } }
+@keyframes irEVoltar { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes pastar { 0%, 18% { transform: translate(0, 0); } 48%, 62% { transform: translate(var(--dx), 0); } 100% { transform: translate(var(--dx), var(--dy)); } }
+@keyframes tremular { 0%, 100% { opacity: .8; transform: scale(1); } 30% { opacity: .55; transform: scale(.92); } 60% { opacity: 1; transform: scale(1.06); } }
+@keyframes cintilar { 0%, 60%, 100% { opacity: 0; transform: scale(.2); } 78% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+@keyframes ondular { 0% { opacity: 0; transform: scale(.25); } 30% { opacity: .7; } 100% { opacity: 0; transform: scale(1.25); } }
+@keyframes nadar { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); } }
+@keyframes brotar { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes saltar { 0% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes rodar { to { transform: rotate(360deg); } }
+@keyframes ondear { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(3deg) scaleX(.95); } }
+@keyframes trabalhar { 0%, 100% { transform: rotate(-18deg); } 45% { transform: rotate(14deg); } 60% { transform: rotate(8deg); } }
+@keyframes atravessar { to { transform: translate(var(--dx), var(--dy)); } }
+
+/* Sem movimento, a câmera troca de lugar direto e o cenário permanece imóvel e completo. */
+@media (prefers-reduced-motion: reduce) { .raiz * { animation: none !important; transition: none !important; } }
+:global(html[data-preferencia-movimento='reduzido']) .raiz * { animation: none !important; transition: none !important; }

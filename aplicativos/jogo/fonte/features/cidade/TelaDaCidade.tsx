@@ -13,11 +13,14 @@ import {
   obterDialogoDeBrann
 } from "@paralaxe/conteudo";
 import {
+  type IdDaProfissao,
   type PartidaLocal
 } from "@paralaxe/dominio";
 
 
 import type { TelaDaCidade } from "@/features/navegacao/tiposDeNavegacao";
+import AtmosferaDaCena from "@/vida/AtmosferaDaCena";
+import MapaVivo from "@/vida/mapa/MapaVivo";
 import estilos from "../../apresentacao/TelaDaCidade.module.css";
 /** Encaminha os serviços implementados e apresenta o contexto dos locais ainda sem mecânica funcional. */
 export default function ComponenteDaTelaDaCidade({
@@ -25,6 +28,7 @@ export default function ComponenteDaTelaDaCidade({
   telaDoJogo,
   aoTelaDoJogo,
   aoAbrirAventura,
+  aoAbrirProfissao,
   aoConcluirProjeto,
   aoComprarOfertaDoMercado,
   aoDepositarPilhaNoBanco,
@@ -36,6 +40,7 @@ export default function ComponenteDaTelaDaCidade({
   telaDoJogo: TelaDaCidade;
   aoTelaDoJogo: (telaDoJogo: TelaDaCidade) => void;
   aoAbrirAventura: () => void;
+  aoAbrirProfissao: (profissao: IdDaProfissao) => void;
   aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
   aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
@@ -94,7 +99,9 @@ export default function ComponenteDaTelaDaCidade({
         </div>
         <div className="cidade-contexto-disposicao">
           <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-            <span>ARTE 16:9 · TAVERNA</span>
+            <div className="vida-panorama vida-profundidade" />
+            <AtmosferaDaCena lanternas />
+            <span>Taverna da Cidade Livre</span>
           </div>
           <Card className="pnj-cartao">
             <div
@@ -168,7 +175,9 @@ export default function ComponenteDaTelaDaCidade({
           </Button>
         </div>
         <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-          <span>ARTE 16:9 · {atual.titulo.toUpperCase()}</span>
+          <div className="vida-panorama vida-profundidade" />
+          <AtmosferaDaCena lanternas />
+          <span>{atual.titulo}</span>
         </div>
         <Card appearance="soft">
           <p className="secao-chamada">Disponibilidade</p>
@@ -195,6 +204,11 @@ export default function ComponenteDaTelaDaCidade({
           </p>
         </div>
       </div>
+      <MapaVivo partida={partida} aoVisitar={(destino) => {
+        if (destino.tipo === "cidade") aoTelaDoJogo(destino.tela);
+        else if (destino.tipo === "oficio") aoAbrirProfissao(destino.profissao);
+        else aoAbrirAventura();
+      }} />
       <div className={`cidade-visaoGeral-disposicao secao-espacamento ${estilos.visaoGeral}`}>
         <ResumoDaCidade partida={partida}
           aoAbrirProjetos={() => aoTelaDoJogo('reconstrucao')} />

@@ -251,7 +251,7 @@
         "url": null
       },
       "origem": null,
-      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026.",
+      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026. Brasão do Paralaxe (escudo e espada, em SVG e PNG) e ícone da torre da Cidade Livre desenhados para o jogo em 22/12/2026.",
       "avisos": [
         {
           "rotulo": "Registro de origem",
@@ -288,7 +288,8 @@
         "/icones/paralaxe-192.png",
         "/icones/paralaxe-512.png",
         "/arte/cidade/",
-        "/arte/ui/vale-paralaxe-viva.svg"
+        "/arte/ui/vale-paralaxe-viva.svg",
+        "/arte/icones/paralaxe/"
       ],
       "creditosComplementares": []
     },
@@ -827,6 +828,38 @@
       "avisos": [],
       "arquivos": [
         "/arte/cartas/verso-carta.svg"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "efeitos-kenney",
+      "grupo": "interface",
+      "titulo": "Particle Pack 1.1",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Faíscas, brasas, golpes, magia e névoa das animações da interface.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney.nl/assets/particle-pack",
+      "modificacoes": "Sete texturas reduzidas e convertidas para WebP; a cor é aplicada pelo jogo durante a exibição.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/efeitos/kenney/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/efeitos-kenney.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/efeitos/kenney/"
       ],
       "creditosComplementares": []
     }

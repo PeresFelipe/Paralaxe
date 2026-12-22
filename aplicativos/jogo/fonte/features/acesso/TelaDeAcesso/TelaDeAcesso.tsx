@@ -3,6 +3,8 @@ import { Button, Checkbox, TextField } from '@/components/ui'
 import { IconeDoJogo } from '@/components/jogo'
 import CreditosDosRecursos from '@/components/jogo/CreditosDosRecursos'
 import { LIMITE_DO_IDENTIFICADOR, normalizarIdentificador, type PreferenciasDeAcesso } from '@/services/acessoLocal'
+import AtmosferaDaCena from '@/vida/AtmosferaDaCena'
+import BrasaoDoParalaxe from '@/vida/BrasaoDoParalaxe'
 import estilos from './TelaDeAcesso.module.css'
 
 type PaginaDeAcesso = 'entrar' | 'cadastro' | 'recuperar'
@@ -42,7 +44,7 @@ export default function TelaDeAcesso({ preferencias, aoEntrarLocalmente, aoEsque
       <a className={estilos.pular} href="#acesso-formulario">Ir para o acesso</a>
       <div className={estilos.moldura}>
         <section className={estilos.historia} aria-label="Bem-vindo a Paralaxe">
-          <div className={estilos.cena} aria-hidden="true" />
+          <div className={estilos.cena} aria-hidden="true"><AtmosferaDaCena lanternas /></div>
           <div className={estilos.historiaConteudo}>
             <div className={estilos.assinatura}>
               <p className={estilos.marca}>PARALAXE</p>
@@ -50,7 +52,7 @@ export default function TelaDeAcesso({ preferencias, aoEntrarLocalmente, aoEsque
             </div>
             <div className={estilos.convite}>
               <span className={estilos.emblema} aria-hidden="true">
-                <IconeDoJogo icone="elmo-barbuta" tamanho={36} />
+                <BrasaoDoParalaxe tamanho={44} />
               </span>
               <p className={estilos.categoria}>FANTASIA SOMBRIA · RPG IDLE</p>
               <p className={estilos.chamada}>Cada escolha<br />deixa um legado.</p>

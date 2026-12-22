@@ -28,7 +28,7 @@
 }
 
 /* O ajuste óptico vale só para as reticências de texto; com ícone ele subia o desenho 3px. */
-.disparador > span:has(> img, > svg) {
+.disparador > span:has(> img, > svg, > :global(.jogo-icone)) {
   display: grid;
   place-items: center;
   line-height: var(--ui-line-height-dense);
@@ -170,7 +170,7 @@
   font-size: var(--ui-font-size-xl);
 }
 
-.icone img {
+.icone :is(img, :global(.jogo-icone)) {
   width: var(--ui-dimension-24px);
   height: var(--ui-dimension-24px);
   object-fit: contain;

@@ -4,6 +4,7 @@ import type { IdDaProfissao, PartidaLocal } from '@paralaxe/dominio'
 import { obterXpDeProfissaoParaProximoNivel } from '@paralaxe/dominio'
 import { Button } from '@/components/ui'
 import { coletaProfissoes, producaoProfissoes, rotulosDasProfissoes } from '@/rotulosDoJogo'
+import { useMovimentoReduzido } from '@/vida/useMovimentoReduzido'
 import estilos from './SeletorDeOficios.module.css'
 
 type Propriedades = {
@@ -33,6 +34,7 @@ function estiloDaProgressao(percentual: number): CSSProperties {
 }
 
 export function SeletorDeOficios({ selecionado, profissoes, emCurso, aoSelecionar }: Propriedades) {
+  const reduzido = useMovimentoReduzido()
   return (
     <nav className={estilos.raiz} aria-label="Áreas de atividades">
       {grupos.map((grupo, indice) => (
@@ -67,7 +69,7 @@ export function SeletorDeOficios({ selecionado, profissoes, emCurso, aoSeleciona
                     <span className={estilos.imagem}>
                       <picture>
                         <source media="(prefers-reduced-motion: reduce)" srcSet={arte.estatica} />
-                        <img src={selecionada ? arte.movimento : arte.estatica} alt="" loading={selecionada ? 'eager' : 'lazy'} decoding="async" />
+                        <img src={reduzido ? arte.estatica : arte.movimento} alt="" loading={selecionada ? 'eager' : 'lazy'} decoding="async" />
                       </picture>
                       {ativa ? <span className={estilos.seloAtivo}>Trabalho ativo</span> : null}
                       {selecionada ? <span className={estilos.seloSelecao}>Área em consulta</span> : null}
