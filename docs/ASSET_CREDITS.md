@@ -209,6 +209,24 @@ Nenhum arquivo externo foi baixado/copied/adicionado ao jogo. Nenhum crédito vi
 - GitHub Connector utilizado para leitura/branch/commits/PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e analytics dispensados por conexão não confirmada ou falta de necessidade para esta correção.
 
 
+## Pesquisa complementar — 22/12/2026 (CI da preferência de movimento)
+- [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit), Kenney, catálogo declara CC0 1.0 e uso comercial: pesquisa atual em 22/12/2026. Kit de cenário medieval, descartado porque controle de movimento não necessita arte; nenhum arquivo baixado/integrado.
+- [Kenney Fantasy UI Borders](https://kenney-assets.itch.io/fantasy-ui-borders), Kenney, página declara CC0 1.0 Universal, uso comercial e atribuição opcional: pesquisado; não integrado por não resolver a validação de CI nem sincronização de preferência.
+- [Pixelore](https://github.com/dudusotero/pixelore): sistema React de UI de jogo com motion-aware, licença declarada no projeto; pesquisado como referência, não copiado para evitar outra linguagem pixel e dependência.
+- Nenhum asset/código externo incorporado. GitHub Connector foi usado para ler e persistir o repositório; pesquisa pública web feita em 22/12/2026. Figma/MagicPath/Context7/Firecrawl/Canva/fal/Magnific/analytics/Notion não foram usados; conexão útil não confirmada.
+
+
+## Pesquisa de assets e UI — preferência de movimento sincronizada (22/12/2026)
+
+- Kenney, [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): autor Kenney; página declara CC0 1.0 Universal e uso comercial sem atribuição obrigatória. Pesquisado, não baixado/integrado por não resolver preferência de animação.
+- Kenney, [Scribble Dungeons](https://kenney-assets.itch.io/scribble-dungeons): autor Kenney; página declara CC0 1.0 Universal, sprites/tiles e vetores para RPG. Não integrado por incompatibilidade de finalidade visual.
+- ParkEusung, [Dark Fantasy RPG Icons & UI — Free Starter](https://parkeusung.itch.io/dark-fantasy-rpg-free-starter): página declara CC0 1.0 para uso pessoal/comercial, ícones, 9-slice e spritesheets VFX; candidato de UI/VFX, descartado nesta melhoria por não corrigir o estado contraditório da preferência.
+- PtDesigns, [Medieval Village](https://ptdesigns.itch.io/medieval-village-pixel-art-props-tiles): página declara CC0, props e tiles; não integrado por estilo/escopo.
+- [W3C SCR40](https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR40) e [C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39.html): técnicas de acessibilidade, não assets.
+- Nenhum arquivo de arte, fonte, VFX, spritesheet ou código de terceiros foi baixado ou incluído nesta execução; a implementação utiliza APIs nativas.
+- GitHub Connector utilizado para leitura/branch/commits/PR; Figma, MagicPath, Context7, Firecrawl, Canva, fal/Magnific, Notion e analytics dispensados por conexão não confirmada ou falta de necessidade para esta correção.
+
+
 ## Pesquisa e descarte — 22/12/2026 · matrizes de UX mobile compacta
 
 - [Kenney Platformer Pack Medieval](https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval): autor listado Kenney; página de catálogo declara CC0 (domínio público) e uso livre em jogos. Candidato de sprites fantasy, não baixado nem incorporado: a feature expande cobertura de captura/QA e não precisa alterar a identidade visual nem introduzir arte.
