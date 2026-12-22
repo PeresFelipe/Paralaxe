@@ -61,8 +61,9 @@ const ID_ARQUIVO = 'sala.procedural.arquivo-selado'
 export const ID_DO_LACRE_DO_COMANDANTE = 'item.dun-liath.lacre-comandante'
 
 /**
- * Todas as variantes têm 20 nós, mas cada caminho solo percorre apenas 18–20,
- * incluindo uma decisão irreversível. O segredo não integra a rota obrigatória.
+ * Preserva todas as salas do catálogo-base e acrescenta duas salas procedurais;
+ * com o Lacre, acrescenta uma terceira sala opcional. Cada caminho até o chefe
+ * permanece entre 15 e 20 salas, incluindo uma decisão irreversível.
  *
  * Nunca muta o catálogo-base: o chamador persiste o resultado em ExpedicaoNaMasmorra.
  */
@@ -127,6 +128,6 @@ export function gerarDunLiathProcedural(
       idsDasProximasSalas: ['sala.passagem'],
     })
   }
-  // Sem o Lacre, o grafo tutorial pós-primeira visita conserva seus 20 nós.
+  // Preserva o grafo tutorial vigente; só acrescenta as salas procedurais desta execução.
   return { ...base, procedural: true, salas: [...grafo, ...adicionais] }
 }
