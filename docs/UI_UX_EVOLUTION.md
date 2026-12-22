@@ -564,3 +564,69 @@
 - Pesquisa desta execução: [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion), [web.dev accessibility/motion](https://web.dev/learn/accessibility/motion), [Motion useReducedMotion](https://motion.dev/docs/react-use-reduced-motion), [Mobile game UI trends](https://appfollow.io/blog/mobile-gaming-trends-2026), [2026 Game UI trends](https://www.wandr.studio/blog/game-ui-design-trends-2026). Assets CC0 Kenney Retro Medieval Kit e Hexagon Kit pesquisados; não integrados por não serem relevantes ao bug de acessibilidade.
 - Pesquisa pública realizada em 22/12/2026. GitHub Connector usado para consultar arquivos, PR e logs e corrigir commit. Figma/MagicPath/Context7/Firecrawl/Canva/Magnific/fal/analytics/Notion não usados; conexão/necessidade não confirmada. Sem inspeção visual ou build local nesta execução.
 - 40 minutos de trabalho ativo não mensuráveis por este runtime; não alego cumprimento.
+
+
+## Execução de 22/12/2026 — cobertura visual de celulares compactos
+
+### Base viva e auditoria
+- Branch central confirmada pelo GitHub Connector: `features/automacaoIA`; comparação de refs retornou `identical` com `502190cf161daca19d4c7fbe2dd06cecda6579ce` (0 ahead/behind). Branch criada diretamente desse SHA: `features/jornadas-compactas-mobile`.
+- Arquivos lidos na central: `README.md`, `package.json`, `docs/UI_UX_EVOLUTION.md`, `docs/UI_REDESIGN.md`, `docs/DESIGN_SYSTEM.md`, `docs/ASSET_CREDITS.md`, `documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md`, `ferramentas/capturarJornadasVisuais.mjs`. O README descreve React/Vite, pacotes domínio/conteúdo/persistência/interface, IndexedDB e scripts `pnpm verificar`, `pnpm compilar`, `pnpm validar:visual:jornadas`.
+- A captura existente cobria 390×844, 430×932, dois tablets e 1440×900; em 7 jornadas totalizava 35 imagens. A jornada usa navegador real, contexto isolado por viewport, criação de personagem fictício e asserts de navegação/dock/rolagem horizontal. Os dispositivos de 320×568 e 360×640 estavam ausentes.
+- Inventário antigo consultado em caminhos esperados foi 404 nesta branch; não usei nomes antigos de componentes como base de implementação.
+
+### Pesquisa atual e decisões
+- [Playwright Accessibility Testing](https://playwright.dev/docs/accessibility-testing), documentação consultada em 22/12/2026: recomenda automatização complementar e ressalta que scanners não substituem avaliação manual. A feature amplia matriz de renderização responsiva, não declara acessibilidade conformada.
+- [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines), consultadas em 22/12/2026: operação por teclado, foco visível e hit targets mobile de 44px; referência para futura inspeção dos estados reais.
+- [W3C Mobile Accessibility Mapping](https://www.w3.org/TR/mobile-accessibility-mapping/): acessibilidade mobile considera navegação, gestos, orientação e consistência; reforça não depender de gestos complexos.
+- [Kenney Platformer Pack Medieval](https://gdevelop.io/asset-store/free/kenney-platformer-pack-medieval): página lista Kenney e CC0; sprite pack não foi incorporado porque a mudança é de cobertura de QA, não de renderização de arte. Nenhum arquivo foi baixado.
+- Pesquisa open-source/teste: Playwright já é o pipeline documentado; nenhuma dependência nova foi necessária. GitHub Connector foi usado para confirmar branch/commit, ler arquivos, criar branch e persistir commits. Context7, Figma, MagicPath, Firecrawl, Canva, fal/Magnific, PostHog/Mixpanel, Notion e Superpowers não foram usados; conexão/necessidade útil não foi confirmada.
+
+### Implementação
+- `ferramentas/capturarJornadasVisuais.mjs`: adiciona viewports reais de 320×568 e 360×640, ambos mobile/touch. A execução passa de 5 para 7 viewports e de 35 para 49 capturas esperadas (7 estados × 7 tamanhos).
+- `documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md`: atualiza matriz, total de evidências e motivo de inclusão dos tamanhos compactos.
+- `docs/ASSET_CREDITS.md`: registra pesquisa, licenças/candidatos descartados e ausência de incorporação.
+- Escopo de ferramenta e documentação; nenhuma mecânica, regra, economia, combate, save ou código da UI runtime foi alterado.
+
+### Validação e limites
+- Confirmado remotamente: criação da branch e dois commits GitHub sequenciais; diff base central permanece apenas nesta branch de trabalho.
+- Não executados nesta sessão remota: pnpm install, análise, TypeScript, testes, build, Playwright/Chromium, capturas, inspeção visual, Android/APK ou runtime. Portanto, o comportamento de layout em 320×568 e 360×640 ainda depende de execução do workflow. CI/status não foi confirmado como sucesso.
+- O tempo ativo de 40 minutos não é mensurável por esta ferramenta; não alego cumprimento.
+- Plugins e pesquisa são referências de processo, não evidência de conformidade. O novo tamanho de tela pode revelar regressões existentes; a captura deve ser executada e os achados corrigidos numa próxima etapa.
+
+### Entrega
+- Base: `features/automacaoIA` @ `502190cf161daca19d4c7fbe2dd06cecda6579ce`.
+- Branch: `features/jornadas-compactas-mobile`.
+- Commits: `0fcdd8fae9da31f786c87044c3b7dcc481410c29` (matriz) e `3594bbe36f9df2068b231716fb89cf33ade298c3` (documentação).
+- Próxima melhoria: executar captura 49/49, analisar clipping e dock em 320×568, adicionar verificações de foco/teclado e corrigir defeitos reproduzidos sem mexer em gameplay.
+
+
+## Execução UI/UX — diagnóstico de acessibilidade das jornadas (21/12/2026)
+
+### Base real consultada antes do trabalho
+- Branch central encontrada pelo conector GitHub: `features/automacaoIA`.
+- Último commit retornado na busca do repositório: `018e1733332126cbe702d2d580ca733479902247` — `teste: corrigir seletor de rotas do playthrough da masmorra` (20/12/2026). A busca de commits é por repositório, não prova por si só que esse SHA é o HEAD da branch.
+- Arquivos lidos na ref central: `README.md`, `docs/UI_UX_EVOLUTION.md`, `docs/ASSET_CREDITS.md`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `package.json`, `aplicativos/jogo/package.json`, `.github/workflows/validar.yml`, `ferramentas/capturarJornadasVisuais.mjs` e `features/navegacao/modosDeLargura.ts`.
+- O pipeline existente já captura 35 estados (7 jornadas × 5 viewports), usa contexto de navegador isolado, reduz movimento, registra erros de console/runtime e detecta overflow horizontal; não tinha diagnóstico explícito de nomes acessíveis ou dimensões de hit target por controle.
+- Branch de trabalho criada via conector: `features/jornadas-ux-a11y-diagnostics`, a partir da ref central.
+
+### Pesquisa e decisões
+- [W3C WCAG 2.2 — Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html): critério AA 2.5.8 usa alvo de 24 × 24 CSS px ou exceções; referência normativa, não implica que todos os controles precisem medir 44 px.
+- [W3C WCAG 2.2 — Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): 44 × 44 CSS px como critério AAA; usado como métrica de conforto touch do projeto, não como falha normativa automática.
+- [W3C WAI — CSS C39: prefers-reduced-motion](https://www.w3.org/WAI/WCAG22/Techniques/css/C39): confirma uso da preferência do sistema para reduzir movimento não essencial.
+- [MDN — Media queries for accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using_for_accessibility) (consultado em 21/12/2026): exemplos de redução de animação e implicações para acessibilidade/desempenho.
+- [Kenney Hexagon Kit](https://kenney-assets.itch.io/hexagon-kit) e [Retro Medieval Kit](https://kenney-assets.itch.io/retro-medieval-kit): páginas originais declaram CC0 1.0 e uso comercial; kits 3D/modelos, não úteis ao diagnóstico DOM/React, portanto não baixados nem integrados.
+- Não foi copiado código de terceiros nem adicionada dependência. GitHub Connector foi usado para leitura e gravação. Web search público foi usado; Context7/Figma/MagicPath/Firecrawl/Canva/Magnific/fal/PostHog/Mixpanel/Notion não foram usados, pois não foi confirmada conexão útil nesta execução.
+
+### Implementação
+- `ferramentas/capturarJornadasVisuais.mjs`: cada screenshot agora inclui uma auditoria DOM de controles visíveis (botões, links, campos, controles ARIA e elementos tabindex), medindo dimensões, presença de nome/rotulagem básica, contagem de alvos menores que 44 CSS px e estado `prefers-reduced-motion`.
+- O manifesto de cada jornada inclui os dados detalhados; diagnóstico resumido registra totais por viewport/estado.
+- Os resultados são métricas de triagem, não conformidade automática WCAG: a detecção de nome é heurística, 44 px é referência de conforto/AAA, e não se verifica contraste nem árvore acessível completa. O foco visível é apenas registrado se já estiver no estado :focus-visible durante a captura, não é teste completo de teclado.
+- Nenhuma alteração no jogo, gameplay, save, domínio, economia, navegação real ou assets.
+
+### Validação e limitações
+- Confirmado pelo GitHub Connector: branch criada e commit remoto do script `ea19f3d5f0c327cc280e1910494c57b8d866359c`.
+- Não executados nesta sessão: Node syntax check, Playwright, Vite preview, build, TypeScript, oxlint, Vitest, capturas, APK ou inspeção visual de navegador. O runtime atual permite editar/consultar GitHub, não executar o projeto local; portanto a alteração requer CI/execução real antes de ser considerada validada.
+- A duração de 40 minutos ativos não é mensurável neste runtime; não afirmo cumprimento.
+
+### Continuidade
+- Próxima etapa de alto impacto: executar o relatório em cinco viewports e integrar axe-core ou uma verificação equivalente licenciada MIT, com fluxo real de teclado/foco e triagem dos controles abaixo de 44 px; corrigir no UI somente achados reproduzidos e confirmar via Playwright/CI.
