@@ -1,3 +1,4 @@
+import AtmosferaDaCena from '@/vida/AtmosferaDaCena'
 import { useEffect, useRef } from 'react';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
 import CenaDaMasmorra from "../CenaDaMasmorra/CenaDaMasmorra";
@@ -142,7 +143,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
 
         <div className="preparacao-disposicao">
           <div className="contexto-arte contexto-arte--risco" aria-hidden="true">
-            <span>ARTE 16:9 · DÚN LIATH</span>
+            <div className="vida-panorama vida-profundidade" /><AtmosferaDaCena />
+            <span>Dún Liath</span>
           </div>
           <Card as="aside" className="preparacao-resumo">
             <p className="secao-chamada">Estado do personagem</p>
@@ -297,7 +299,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
         </div>
 
         <div className="contexto-arte contexto-arte--masmorra" aria-hidden="true">
-          <span>ARTE 16:9 · DÚN LIATH</span>
+          <div className="vida-panorama vida-profundidade" /><AtmosferaDaCena />
+            <span>Dún Liath</span>
         </div>
         {mensagem ? (
           <p className="emLinha-mensagem" role="status">

@@ -1,6 +1,54 @@
-.icone {
-  display: block;
-  flex-shrink: 0;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
+/* O tamanho vem do componente; regras de contexto podem redefinir largura e altura da raiz. */
+.icone { position: relative; display: inline-grid; vertical-align: middle; flex-shrink: 0; width: var(--icone-tamanho); height: var(--icone-tamanho); place-items: center; }
+.icone > * { grid-area: 1 / 1; }
+.icone .imagem { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; transform-origin: 50% 60%; animation: var(--icone-tempo, var(--vida-tempo-icone)) infinite; animation-delay: var(--icone-atraso); }
+
+/* Reflexo recortado na silhueta do próprio ícone: percorre a lâmina, o escudo ou o metal. */
+.reflexo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mask-position: center; mask-repeat: no-repeat; mask-size: contain; }
+.reflexo::before { position: absolute; inset: -20%; content: ''; background: linear-gradient(115deg, transparent 40%, var(--vida-cor-lamina) 50%, transparent 60%); transform: translateX(-90%); animation: reflexo var(--vida-tempo-reflexo) infinite; animation-delay: var(--icone-atraso); }
+.icone[data-efeito='moeda'] .reflexo::before { background: linear-gradient(115deg, transparent 38%, var(--vida-cor-ouro) 50%, transparent 62%); }
+.icone[data-efeito='gema'] .reflexo::before { inset: 0; background: radial-gradient(circle at 40% 35%, var(--vida-cor-gema), transparent 60%); transform: none; animation-name: gemaAcende; }
+.icone[data-efeito='escudo'] .reflexo::before { background: linear-gradient(90deg, transparent 36%, var(--vida-cor-lamina) 50%, transparent 64%); }
+/* Centelha na ponta da espada e no centro do escudo, no fim da passagem da luz. */
+.centelha { position: absolute; top: -8%; right: -6%; width: 55%; height: 55%; background: url('/arte/efeitos/kenney/faisca.webp') center / contain no-repeat; pointer-events: none; opacity: 0; animation: centelha var(--vida-tempo-reflexo) infinite; animation-delay: var(--icone-atraso); }
+.icone[data-efeito='escudo'] .centelha { top: 12%; right: 20%; }
+
+.icone[data-efeito='lamina'] .imagem { animation-name: empunhar; }
+.icone[data-efeito='escudo'] .imagem { animation-name: defender; }
+.icone[data-efeito='gema'] .imagem, .icone[data-efeito='moeda'] .imagem { animation-name: flutuar; }
+.icone[data-efeito='fogo'] .imagem { animation-name: chama; --icone-tempo: var(--vida-tempo-chama); }
+.icone[data-efeito='liquido'] .imagem { animation-name: agitar; }
+.icone[data-efeito='folha'] .imagem { animation-name: brisa; transform-origin: 50% 0; }
+.icone[data-efeito='pulsar'] .imagem { animation-name: pulsar; --icone-tempo: var(--vida-tempo-coracao); }
+.icone[data-efeito='respirar'] .imagem { animation-name: respirar; }
+.icone[data-efeito='trabalhar'] .imagem { animation-name: trabalhar; transform-origin: 20% 85%; }
+.icone[data-efeito='nadar'] .imagem { animation-name: nadar; }
+.icone[data-efeito='folhear'] .imagem { animation-name: folhear; }
+.icone[data-efeito='girar'] .imagem { animation-name: girar; --icone-tempo: var(--vida-tempo-engrenagem); transform-origin: center; }
+.icone[data-efeito='metal'] .imagem, .icone[data-efeito='balancar'] .imagem { animation-name: balancar; transform-origin: 50% 90%; }
+
+/* Ao passar o ponteiro ou focar o controle, o gesto acelera. */
+:is(button, article):is(:hover, :focus-visible) .icone .imagem { --icone-tempo: var(--vida-tempo-icone-foco); }
+:is(button, article):is(:hover, :focus-visible) .icone .centelha { animation-duration: var(--vida-tempo-reflexo-foco); }
+:is(button, article):is(:hover, :focus-visible) .icone .reflexo::before { animation-duration: var(--vida-tempo-reflexo-foco); }
+
+@keyframes reflexo { 0%, 55% { transform: translateX(-90%); } 85%, 100% { transform: translateX(90%); } }
+@keyframes centelha { 0%, 70%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 82% { opacity: 1; transform: scale(1.1) rotate(35deg); } }
+@keyframes gemaAcende { 0%, 100% { opacity: .05; } 50% { opacity: .85; } }
+@keyframes empunhar { 0%, 60%, 100% { transform: rotate(0deg); } 72% { transform: rotate(-9deg); } 82% { transform: rotate(6deg) scale(1.05); } }
+@keyframes defender { 0%, 62%, 100% { transform: scale(1); } 74% { transform: scale(1.1); } 82% { transform: scale(.97); } }
+@keyframes flutuar { 0%, 100% { transform: translateY(3%); } 50% { transform: translateY(-5%); } }
+@keyframes chama { 0%, 100% { transform: scale(1); filter: brightness(1); } 30% { transform: scale(1.02, 1.05); filter: brightness(1.28); } 55% { transform: scale(.99, 1); filter: brightness(1.05); } 75% { transform: scale(1.01, 1.04); filter: brightness(1.35); } }
+@keyframes agitar { 0%, 55%, 100% { transform: rotate(0deg); } 65% { transform: rotate(-8deg); } 75% { transform: rotate(7deg); } 85% { transform: rotate(-4deg); } }
+@keyframes brisa { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes pulsar { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.18); } 22% { transform: scale(1.02); } 30% { transform: scale(1.12); } }
+@keyframes respirar { 0%, 100% { transform: scale(.95); } 50% { transform: scale(1.08); } }
+@keyframes trabalhar { 0%, 45%, 100% { transform: rotate(0deg); } 60% { transform: rotate(-16deg); } 68% { transform: rotate(10deg); } 76% { transform: rotate(-6deg); } }
+@keyframes nadar { 0%, 100% { transform: translateX(-4%) rotate(-4deg); } 50% { transform: translateX(4%) rotate(5deg); } }
+@keyframes folhear { 0%, 60%, 100% { transform: scaleX(1); } 70% { transform: scaleX(.8) translateY(-3%); } 80% { transform: scaleX(1.05); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes balancar { 0%, 66%, 100% { transform: rotate(0deg); } 74% { transform: rotate(-5deg); } 82% { transform: rotate(5deg); } 90% { transform: rotate(-2deg); } }
+
+:global(html[data-preferencia-movimento='reduzido']) .icone :is(.reflexo, .centelha) { display: none; }
+@media (prefers-reduced-motion: reduce) { .icone :is(.reflexo, .centelha) { display: none; } }
+@media (forced-colors: active) { .reflexo, .centelha { display: none; } }

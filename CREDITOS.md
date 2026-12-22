@@ -149,3 +149,10 @@ A revisão da cena de Dún Liath usa as texturas procedurais de `AssetGenerator.
 ### Áreas ilustradas de Atividades — 22/12/2026
 
 A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já produzidas para o Paralaxe em `aplicativos/jogo/publico/arte/atividades`: uma imagem PNG estática por profissão e a animação GIF correspondente. Os arquivos animados são carregados somente no bloco selecionado; o recurso `prefers-reduced-motion` mantém a versão estática. Nenhum asset externo foi incorporado nesta refatoração. As versões `*-suave.gif` são saídas derivadas, não versionadas no repositório, geradas por `ferramentas/prepararAnimacoesDeOficios.mjs` a partir dos sete GIFs originais. Elas também são cobertas pelo crédito de ambientação e listadas no catálogo porque a preparação/teste do projeto as gera antes da verificação de créditos e do build.
+
+## Jogo vivo — 22/12/2026
+
+| Recurso | Autor | Licença | Uso |
+| --- | --- | --- | --- |
+| Particle Pack 1.1 | [Kenney](https://kenney.nl/assets/particle-pack) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Sete texturas de luz e névoa, reduzidas e convertidas para WebP. [Licença original](aplicativos/jogo/publico/arte/efeitos/kenney/LICENSE.txt) e [proveniência](aplicativos/jogo/publico/creditos/efeitos-kenney.txt). |
+| Brasão, torre e mapa da Cidade Livre | Projeto Paralaxe | Produção do projeto | Desenhos feitos para o jogo em SVG, PNG e código. O mapa não reproduz arte de terceiros. |

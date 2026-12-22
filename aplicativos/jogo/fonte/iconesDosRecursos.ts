@@ -72,7 +72,7 @@ export const iconeDeAcaoPorId = {
 
 type NomeDoIconeCrusenho = (typeof iconeDeAtalhoPorId)[keyof typeof iconeDeAtalhoPorId]
   | (typeof iconeDeAcaoPorId)[keyof typeof iconeDeAcaoPorId];
-export type NomeDoIconeDoJogo = NomeDoIconeShikashi | NomeDoIconeCrusenho | "lanca";
+export type NomeDoIconeDoJogo = NomeDoIconeShikashi | NomeDoIconeCrusenho | "lanca" | "torre";
 
 const iconesCrusenho: ReadonlySet<NomeDoIconeDoJogo> = new Set([...Object.values(iconeDeAtalhoPorId), ...Object.values(iconeDeAcaoPorId)]);
 
@@ -238,6 +238,7 @@ export const iconeDeEquipamentoPorId: Record<string, NomeDoIconeDoJogo> = {
 /** Resolve o arquivo público do pacote ao qual pertence o ícone. */
 export function obterCaminhoDoIconeDoJogo(icone: NomeDoIconeDoJogo) {
   if (icone === "lanca") return "/arte/icones/kenney/lanca.png";
+  if (icone === "torre") return "/arte/icones/paralaxe/torre.png";
   if (iconesCrusenho.has(icone)) return `/arte/icones/crusenho/${icone}.png`;
   return `/arte/icones/shikashi/${icone}.png?v=1`;
 }

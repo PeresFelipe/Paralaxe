@@ -1,9 +1,10 @@
 /**
  * @file Imagem padronizada do catálogo de ícones: endereço, tamanho e acessibilidade.
- * A aparência pixelada é definida no módulo CSS; não há lógica de jogo neste componente.
+ * O movimento próprio de cada símbolo vem de vida/efeitosDosIcones; não há lógica de jogo neste componente.
  */
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { obterCaminhoDoIconeDoJogo, type NomeDoIconeDoJogo } from "@/iconesDosRecursos";
+import { efeitoPorIcone, obterAtrasoDoEfeito, temReflexo } from "@/vida/efeitosDosIcones";
 import estilos from "./IconeDoJogo.module.css";
 
 /** O texto alternativo é opcional: ícones ao lado de um rótulo visível são decorativos. */
@@ -31,17 +32,28 @@ export default function IconeDoJogo({
 
   const classes = [estilos.icone, "jogo-icone", nomeDaClasse].filter(Boolean).join(" ");
 
+  const caminho = obterCaminhoDoIconeDoJogo(icone);
+  const efeito = efeitoPorIcone[icone];
+  const recorte = `url("${caminho}")`;
+  const variaveis = {
+    "--icone-tamanho": `${tamanho}px`,
+    "--icone-atraso": obterAtrasoDoEfeito(icone + tamanho),
+  } as CSSProperties;
+
   return (
-    <img
-      className={classes}
-      src={obterCaminhoDoIconeDoJogo(icone)}
-      alt={alt ?? ""}
-      width={tamanho}
-      height={tamanho}
-      loading="lazy"
-      decoding="async"
-      onError={() => definirIconeIndisponivel(icone)}
-      aria-hidden={alt ? undefined : true}
-    />
+    <span className={classes} data-efeito={efeito} style={variaveis} aria-hidden={alt ? undefined : true}>
+      <img
+        className={estilos.imagem}
+        src={caminho}
+        alt={alt ?? ""}
+        width={tamanho}
+        height={tamanho}
+        loading="lazy"
+        decoding="async"
+        onError={() => definirIconeIndisponivel(icone)}
+      />
+      {temReflexo(efeito) ? <span className={estilos.reflexo} style={{ maskImage: recorte }} aria-hidden="true" /> : null}
+      {efeito === "lamina" || efeito === "escudo" ? <span className={estilos.centelha} aria-hidden="true" /> : null}
+    </span>
   );
 }

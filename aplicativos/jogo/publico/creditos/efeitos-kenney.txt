@@ -1,0 +1,13 @@
+EFEITOS DE LUZ E PARTÍCULAS — KENNEY PARTICLE PACK 1.1
+
+Autor: Kenney Vleugels (Kenney.nl)
+Licença: Creative Commons Zero (CC0 1.0) — uso pessoal e comercial permitido.
+Página original: https://kenney.nl/assets/particle-pack
+Cópia utilizada: https://github.com/Calinou/kenney-particle-pack
+Licença original preservada em /arte/efeitos/kenney/LICENSE.txt
+
+Arquivos reduzidos e convertidos para WebP, sem outra alteração:
+star_06 -> faisca.webp | circle_05 -> brasa.webp | slash_03 -> corte.webp
+twirl_02 -> giro.webp | magic_05 -> magia.webp | circle_02 -> onda.webp
+smoke_07 -> fumaca.webp
+A cor de cada partícula é aplicada pelo jogo durante a exibição.

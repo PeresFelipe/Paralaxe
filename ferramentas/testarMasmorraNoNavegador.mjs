@@ -164,7 +164,7 @@ async function enterDungeon(page, viewport, testBack, testDifficulties) {
 async function verifyRiskControlsAndReload(page, viewport) {
   const navBar = page.locator('nav[aria-label="Navegação principal"]')
   if (await navBar.isVisible()) {
-    assert(await navBar.locator('button').count() === 4, 'Navegação principal deveria ter quatro destinos; encontrados: ' + await navBar.locator('button').count())
+    assert(await navBar.locator('button').count() === 5, 'Navegação principal deveria ter cinco destinos; encontrados: ' + await navBar.locator('button').count())
     for (const button of await navBar.locator('button').all()) {
       assert(await button.isDisabled(), 'Um destino principal permaneceu habilitado durante a expedição.')
     }

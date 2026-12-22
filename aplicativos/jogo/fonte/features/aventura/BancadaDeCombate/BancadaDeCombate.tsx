@@ -14,6 +14,10 @@ import {
   type PartidaLocal,
   type RecursoDoLimiarDeCombate
 } from "@paralaxe/dominio";
+import { useEffect, useRef } from 'react';
+import AtmosferaDaCena from '@/vida/AtmosferaDaCena';
+import RetratoVivo from '@/vida/RetratoVivo';
+import { celebrar } from '@/vida/eventosDeVida';
 import estilos from './BancadaDeCombate.module.css';
 
 function formatoRecurso(valor: number) {
@@ -46,6 +50,12 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
   const { resultado, executando, visivelSegundos, mensagem, registroAbrir, definirRegistroAbrir,
     estatisticas, visivelRegistro, progresso, maisRecenteAvisoDeAtaque, iniciarLuta,
     repetirSemente, atualizarConsumivelEspaco, confirmarResultado, retomarTrabalho, falhaAoRetomar, falhaAoSalvar, salvando } = useCombateDaEstrada(props);
+  // Cada novo registro já calculado pelo domínio vira um golpe na cena; o resultado não depende disso.
+  const cenaRef = useRef<HTMLDivElement>(null);
+  const golpesVisiveis = executando ? visivelRegistro.length : 0;
+  useEffect(() => {
+    if (golpesVisiveis > 0) celebrar(cenaRef.current, 'corte');
+  }, [golpesVisiveis]);
   const habilidadeEspacos = partida.personagem.espacosDeHabilidadesAtivas;
 
   return (
@@ -83,7 +93,9 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
       {!executando && !resultado ? (
         <div className="preparacao-disposicao">
           <div className={`contexto-arte contexto-arte--risco ${estilos.preparacaoCena}`} aria-hidden="true">
-            <img src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
+            <img className="vida-deriva vida-profundidade" src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
+            <AtmosferaDaCena />
+            <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
             <span>Estrada Baixa · local do encontro</span>
           </div>
           <Card as="aside" className="preparacao-resumo">
@@ -125,8 +137,10 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               {executando ? "COMBATE ATIVO · IDLE PAUSADO" : "RESULTADO"}
             </strong>
           </div>
-          <div className={`contexto-arte contexto-arte--combate ${estilos.combateCena}`} aria-hidden="true">
-            <img src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
+          <div ref={cenaRef} className={`contexto-arte contexto-arte--combate ${estilos.combateCena}`} aria-hidden="true">
+            <img className="vida-deriva" src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
+            <AtmosferaDaCena />
+            <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
             <span>Estrada Baixa · encontro em andamento</span>
           </div>
 

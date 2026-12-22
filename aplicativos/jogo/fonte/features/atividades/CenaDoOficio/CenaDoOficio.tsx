@@ -1,5 +1,6 @@
 /** Cena compartilhada dos ofícios: quadro uniforme e versão imóvel para movimento reduzido. */
 import type { IdDaProfissao } from '@paralaxe/dominio'
+import { useMovimentoReduzido } from '@/vida/useMovimentoReduzido'
 import estilos from './CenaDoOficio.module.css'
 
 const artes: Partial<Record<IdDaProfissao, { movimento: string; estatico: string }>> = {
@@ -15,13 +16,14 @@ const artes: Partial<Record<IdDaProfissao, { movimento: string; estatico: string
 type Propriedades = { profissao: IdDaProfissao; legenda: string; emAtividade?: boolean }
 export function CenaDoOficio({ profissao, legenda, emAtividade = false }: Propriedades) {
   const arte = artes[profissao]
+  const reduzido = useMovimentoReduzido()
   return (
     <figure className={estilos.moldura}>
       <div className={estilos.palco} aria-hidden="true">
         {arte ? (
           <picture>
             <source media="(prefers-reduced-motion: reduce)" srcSet={arte.estatico} />
-            <img src={emAtividade ? arte.movimento : arte.estatico} width={480} height={270} alt="" decoding="async" />
+            <img src={emAtividade && !reduzido ? arte.movimento : arte.estatico} width={480} height={270} alt="" decoding="async" />
           </picture>
         ) : null}
       </div>
