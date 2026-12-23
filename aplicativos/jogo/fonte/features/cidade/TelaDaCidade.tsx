@@ -193,58 +193,23 @@ export default function ComponenteDaTelaDaCidade({
     <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
       <div className="telaDoJogo-tituloDaSecao">
         <div>
-          <p className="secao-chamada">Cidade</p>
           <h1 className="destaque-titulo">Cidade Livre</h1>
-          <p className="atenuado">
-            Trégua, necessidade e comércio sustentam este território neutro.
-          </p>
         </div>
       </div>
+      <div className={estilos.vista}>
       <MapaVivo partida={partida} aoVisitar={(destino) => {
         if (destino.tipo === "cidade") aoTelaDoJogo(destino.tela);
         else if (destino.tipo === "oficio") aoAbrirProfissao(destino.profissao);
         else aoAbrirAventura();
       }} />
-      <div className={`cidade-visaoGeral-disposicao secao-espacamento ${estilos.visaoGeral}`}>
+      <div className={estilos.lateral}>
         <ResumoDaCidade partida={partida}
           aoAbrirProjetos={() => aoTelaDoJogo('reconstrucao')} />
-        <div className="cidade-estabelecimentos">
-          <p className="secao-chamada">Estabelecimentos</p>
-          <div className="cidade-localDoJogo-gradeVisual">
-            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="caneca" tamanho={44} />} onClick={() => aoTelaDoJogo("taverna")}>
-              <strong>Taverna</strong>
-              <span>Contratos e conversas</span>
-            </Button>
-            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="barraca" tamanho={44} />} onClick={() => aoTelaDoJogo("mercado")}>
-              <strong>Mercado</strong>
-              <span>Compra e venda</span>
-            </Button>
-            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="ferreiro" tamanho={44} />} onClick={() => aoTelaDoJogo("ferreiro")}>
-              <strong>Ferreiro</strong>
-              <span>Em desenvolvimento · consultar</span>
-            </Button>
-            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="bau" tamanho={44} />} onClick={() => aoTelaDoJogo("banco")}>
-              <strong>Banco</strong>
-              <span>Armazenamento seguro</span>
-            </Button>
-            <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="sacrario" tamanho={44} />} onClick={() => aoTelaDoJogo("relicario")}>
-              <strong>Relicário</strong>
-              <span>Em desenvolvimento · consultar</span>
-            </Button>
-          </div>
-        </div>
-        <div className="cidade-arquivo">
-          <p className="secao-chamada">Arquivo e conhecimento</p>
-          <Button
-            variant="location"
-            className={estilos.local}
-            icon={<IconeDoJogo icone="livro-abrir" tamanho={44} />}
-            onClick={() => aoTelaDoJogo("codice")}
-          >
-            <strong>Arquivo de descobertas</strong>
-            <span>Códice do personagem</span>
-          </Button>
-        </div>
+        {/* Único lugar que não existe no mapa; os demais abrem por lá. */}
+        <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="livro-abrir" tamanho={44} />} onClick={() => aoTelaDoJogo("codice")}>
+          <strong>Arquivo de descobertas</strong>
+        </Button>
+      </div>
       </div>
     </section>
   );

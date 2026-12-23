@@ -15,7 +15,7 @@ import {
   type DefinicaoDeInimigo,
 } from './combate'
 import type { DefinicaoDeEquipamento } from './equipamento'
-import { iniciarMasmorraComContinuidade } from './continuidade'
+import { iniciarMasmorraComContinuidade, simularCombateComContinuidade } from './continuidade'
 import type { DefinicaoDeMasmorra } from './masmorra'
 
 const classeDoPersonagem: DefinicaoDeClasseDoPersonagem = {
@@ -174,6 +174,10 @@ describe("motor de combate", () => {
 
     expect(() => simularCombate(partidaComTrabalho, catalogo, estradaLobo.id, 4))
       .toThrow('Interrompa a atividade Ocioso antes de iniciar um combate.')
+
+    // O encontro curto usa uma cópia sem o trabalho: mesma luta, e a partida continua com ele.
+    expect(simularCombateComContinuidade(partidaComTrabalho, catalogo, estradaLobo.id, 4)).toEqual(simularCombate(base, catalogo, estradaLobo.id, 4))
+    expect(partidaComTrabalho.ocioso.atividadeAtiva).toBe(trabalho)
 
     const emExpedicao = iniciarMasmorraComContinuidade(partidaComTrabalho, masmorraDeTeste, 123, inicio)
     expect(emExpedicao.ocioso.atividadeAtiva?.processadoPorUltimoEm).toBe(inicio)

@@ -3,13 +3,14 @@
  * Aparência e largura são preferências do navegador; as ações de partida e acesso apenas
  * encaminham os callbacks da estrutura, sem tocar o save diretamente.
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePreferenciaDeMovimentoReduzido } from './preferenciaMovimentoReduzido';
 import { CreditosDosRecursos, IconeDoJogo } from "@/components/jogo";
 import { Button, Card } from "@/components/ui";
 import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/features/navegacao/modosDeLargura";
 import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";
 import type { NomeDoIconeDoJogo } from "@/iconesDosRecursos";
+import ComoJogar from "@/guia/ComoJogar";
 import estilos from "./TelaDeConfiguracoes.module.css";
 
 export type PropriedadesDaTelaDeConfiguracoes = {
@@ -22,6 +23,9 @@ export type PropriedadesDaTelaDeConfiguracoes = {
   partidaDeTeste: boolean;
   /** Combate ou expedição em andamento: as ações de partida e acesso ficam indisponíveis. */
   bloqueado: boolean;
+  /** Faixa de próximo passo desta partida. */
+  guiaVisivel: boolean;
+  aoAlternarGuia: () => void;
   debugPendente: boolean;
   aoEscolherPersonagem: () => void;
   aoAbrirDebug: () => void;
@@ -62,11 +66,14 @@ export default function TelaDeConfiguracoes({
   resumoDoPersonagem,
   partidaDeTeste,
   bloqueado,
+  guiaVisivel,
+  aoAlternarGuia,
   debugPendente,
   aoEscolherPersonagem,
   aoAbrirDebug,
   aoSairDoAcesso,
 }: PropriedadesDaTelaDeConfiguracoes) {
+  const [ajudaAberta, definirAjudaAberta] = useState(false);
   const acoesIndisponiveis = bloqueado || debugPendente;
   const { movimentoReduzido, definirMovimentoReduzido } = usePreferenciaDeMovimentoReduzido();
 
@@ -74,13 +81,23 @@ export default function TelaDeConfiguracoes({
     <section className="funcionalidade-telaDoJogo" aria-labelledby="configuracoes-titulo">
       <div className="telaDoJogo-tituloDaSecao">
         <div>
-          <p className="secao-chamada">Sistema</p>
           <h1 className="destaque-titulo" id="configuracoes-titulo">Configurações</h1>
-          <p className="atenuado">Aparência deste navegador e acesso às suas partidas. Nada aqui altera o progresso do personagem.</p>
         </div>
       </div>
 
       <div className={estilos.grupos}>
+        <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-ajuda">
+          <h2 id="configuracoes-ajuda">Ajuda</h2>
+          <LinhaDeAjuste id="configuracoes-como-jogar" icone="livro-abrir" titulo="Como jogar" descricao="O jogo explicado em cinco frases.">
+            <Button variant="secondary" aria-haspopup="dialog" onClick={() => definirAjudaAberta(true)}>Ver como jogar</Button>
+          </LinhaDeAjuste>
+          <LinhaDeAjuste id="configuracoes-guia" icone="espada-longa" titulo="Dicas de próximo passo" descricao="Mostra no topo da tela o que fazer a seguir.">
+            <Button variant="secondary" aria-pressed={guiaVisivel} aria-describedby="configuracoes-guia-descricao" onClick={aoAlternarGuia}>
+              Dicas: {guiaVisivel ? "ativas" : "inativas"}
+            </Button>
+          </LinhaDeAjuste>
+        </Card>
+
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-aparencia">
           <h2 id="configuracoes-aparencia">Aparência</h2>
           <LinhaDeAjuste id="configuracoes-tema" icone="aparencia" titulo="Tema" descricao="Preferência salva neste navegador.">
@@ -173,6 +190,7 @@ export default function TelaDeConfiguracoes({
           </LinhaDeAjuste>
         </Card>
       </div>
+      {ajudaAberta ? <ComoJogar aoFechar={() => definirAjudaAberta(false)} /> : null}
     </section>
   );
 }

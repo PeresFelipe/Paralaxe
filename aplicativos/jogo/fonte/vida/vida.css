@@ -2,9 +2,9 @@
 .vida-particulas { position: fixed; inset: 0; z-index: var(--vida-camada-particulas); width: 100%; height: 100%; pointer-events: none; }
 
 /* Entrada das telas: os blocos sobem em sequência a cada troca de destino ou aba. */
-.funcionalidade-telaDoJogo > *, .sessao-resumo > [data-ui='card'] { animation: vidaSurgir var(--vida-tempo-entrada) backwards; }
+.funcionalidade-telaDoJogo > * { animation: vidaSurgir var(--vida-tempo-entrada) backwards; }
 .funcionalidade-telaDoJogo > :nth-child(2) { animation-delay: var(--vida-degrau); }
-.funcionalidade-telaDoJogo > :nth-child(n + 3), .sessao-resumo > [data-ui='card']:last-child { animation-delay: calc(var(--vida-degrau) * 2); }
+.funcionalidade-telaDoJogo > :nth-child(n + 3) { animation-delay: calc(var(--vida-degrau) * 2); }
 .item-cartao, .aventura-cartao { animation: vidaSurgir var(--vida-tempo-entrada) backwards; }
 .item-cartao:nth-child(2), .aventura-cartao:nth-child(2) { animation-delay: var(--vida-degrau); }
 .item-cartao:nth-child(3), .aventura-cartao:nth-child(3) { animation-delay: calc(var(--vida-degrau) * 2); }
@@ -22,7 +22,7 @@ button[data-variant='primary']:not(:disabled)::before { position: absolute; inse
 @keyframes vidaReflexo { 0%, 62% { transform: translateX(-110%); } 88%, 100% { transform: translateX(110%); } }
 .principal-navegacao > button[aria-current='page'] .jogo-icone { animation: vidaFlutuar var(--vida-tempo-respiro) infinite; }
 @keyframes vidaFlutuar { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8%; } }
-.reino-situacao .reino-leve { animation: vidaSinal var(--vida-tempo-respiro) infinite; }
+
 @keyframes vidaSinal { 50% { opacity: .45; scale: .8; } }
 
 /* Recursos do cabeçalho */
@@ -74,5 +74,5 @@ body:has(#masmorra-execucao-titulo) .jogo-aviso:not(.jogo-aviso--conquista),
 body:has([data-luta-em-exibicao]) .jogo-aviso { display: none; }
 
 /* Sem movimento, a tela aparece pronta: o atraso da entrada deixava o conteúdo invisível. */
-@media (prefers-reduced-motion: reduce) { html :is(.funcionalidade-telaDoJogo > *, .sessao-resumo > [data-ui='card'], .item-cartao, .aventura-cartao) { animation: none; } }
-html[data-preferencia-movimento='reduzido'] :is(.funcionalidade-telaDoJogo > *, .sessao-resumo > [data-ui='card'], .item-cartao, .aventura-cartao) { animation: none; }
+@media (prefers-reduced-motion: reduce) { html :is(.funcionalidade-telaDoJogo > *, .item-cartao, .aventura-cartao) { animation: none; } }
+html[data-preferencia-movimento='reduzido'] :is(.funcionalidade-telaDoJogo > *, .item-cartao, .aventura-cartao) { animation: none; }

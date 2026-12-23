@@ -15,6 +15,8 @@ function renderizar(ajustes: Partial<PropriedadesDaTelaDeConfiguracoes> = {}) {
       resumoDoPersonagem="Guerreiro · Nível 3"
       partidaDeTeste={false}
       bloqueado={false}
+      guiaVisivel
+      aoAlternarGuia={nada}
       debugPendente={false}
       aoEscolherPersonagem={nada}
       aoAbrirDebug={nada}
@@ -34,7 +36,7 @@ describe('página de configurações', () => {
   it('é uma página com título próprio e todos os grupos de ajustes', () => {
     const html = renderizar()
     expect(html).toContain('<h1 class="destaque-titulo" id="configuracoes-titulo">Configurações</h1>')
-    for (const grupo of ['Aparência', 'Acessibilidade', 'Partida', 'Acesso', 'Testes', 'Sobre']) expect(html).toContain(`>${grupo}</h2>`)
+    for (const grupo of ['Ajuda', 'Aparência', 'Acessibilidade', 'Partida', 'Acesso', 'Testes', 'Sobre']) expect(html).toContain(`>${grupo}</h2>`)
   })
 
   it('dá acesso aos créditos mesmo durante combate ou expedição', () => {
@@ -50,6 +52,13 @@ describe('página de configurações', () => {
     expect(botao(html, 'Ampla')).toContain('aria-pressed="true"')
     expect(botao(html, 'Foco')).toContain('aria-pressed="false"')
     expect(botao(html, 'Confortável')).toContain('aria-pressed="false"')
+  })
+
+  it('oferece ajuda e deixa religar as dicas', () => {
+    expect(botao(renderizar(), 'Dicas: ativas')).toContain('aria-pressed="true"')
+    const html = renderizar({ guiaVisivel: false })
+    expect(botao(html, 'Dicas: inativas')).toContain('aria-pressed="false"')
+    expect(botao(html, 'Ver como jogar')).toContain('aria-haspopup="dialog"')
   })
 
   it('expõe uma preferência acessível de movimento sem modificar a partida', () => {

@@ -3,7 +3,7 @@
  * Mantém a seleção de coleta ou receita, mas desloca sua referência de tempo para que
  * o período passado em combate ou masmorra não gere produção paralela.
  */
-import type { RecursosDeCombate } from './combate'
+import { simularCombate, type RecursosDeCombate } from './combate'
 import type { PartidaLocal } from './personagem'
 import { iniciarMasmorra, type DefinicaoDeMasmorra } from './masmorra'
 
@@ -41,6 +41,24 @@ export function pausarTrabalhoAtualDuranteRisco(partida: PartidaLocal, agora: st
   }
 }
 
+/** Cópia sem trabalho em curso, para regras que só aceitam o personagem livre. Nunca deve ser salva. */
+function desvincularTrabalho(partida: PartidaLocal): PartidaLocal {
+  return {
+    ...partida,
+    ocioso: { ...partida.ocioso, atividadeAtiva: null, atividadeSecundaria: null, atividadeTerciaria: null },
+    fabricacao: { ...partida.fabricacao, receitaAtiva: null, receitaSecundaria: null, receitaTerciaria: null },
+  }
+}
+
+/**
+ * Simula um encontro curto de quem deixou um trabalho pausado.
+ * O trabalho sai apenas da cópia usada na simulação; a partida salva continua com ele.
+ */
+export function simularCombateComContinuidade(partida: PartidaLocal, ...parametros: ParametrosDoCombate) {
+  return simularCombate(desvincularTrabalho(partida), ...parametros)
+}
+type ParametrosDoCombate = Parameters<typeof simularCombate> extends [PartidaLocal, ...infer Resto] ? Resto : never
+
 /**
  * Inicia a masmorra preservando o trabalho seguro que será retomado depois.
  * A função iniciarMasmorra mantém sua restrição de estado; este adaptador remove
@@ -55,11 +73,7 @@ export function iniciarMasmorraComContinuidade(
 ): PartidaLocal {
   const pausado = pausarTrabalhoAtualDuranteRisco(partida, agora)
   // A validação de iniciarMasmorra exige trabalho inativo; a retirada é temporária e só nesta chamada.
-  const desvinculado: PartidaLocal = {
-    ...pausado,
-    ocioso: { ...pausado.ocioso, atividadeAtiva: null, atividadeSecundaria: null, atividadeTerciaria: null },
-    fabricacao: { ...pausado.fabricacao, receitaAtiva: null, receitaSecundaria: null, receitaTerciaria: null },
-  }
+  const desvinculado = desvincularTrabalho(pausado)
   const iniciado = iniciarMasmorra(desvinculado, masmorra, semente, agora, recursosIniciais)
 
   return {

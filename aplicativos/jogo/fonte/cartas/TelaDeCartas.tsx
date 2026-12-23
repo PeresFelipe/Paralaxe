@@ -24,8 +24,7 @@ const PACOTES_VISUAIS = [
   {
     id: "oficios",
     nome: "Pacote de Ofícios",
-    selo: "Coleção dos ofícios",
-    descricao: "Três cartas de profissão, reveladas uma a uma. As cartas obtidas podem complementar a progressão dos ofícios.",
+    descricao: "Três cartas. Cada uma melhora um ofício quando equipada.",
     imagem: "/arte/cartas/pacote-oficios.svg",
     textoAlternativo: "Pacote roxo e dourado de cartas de ofício",
     cartasPorPacote: 3,
@@ -205,13 +204,11 @@ export default function TelaDeCartas({
     <section className={estilos.tela} aria-labelledby="titulo-cartas">
       <header className={estilos.cabecalho}>
         <div>
-          <p className={estilos.chamada}>O relicário do colecionador</p>
           <h1 id="titulo-cartas">Cartas</h1>
-          <p>Relíquias de ofício, memórias de jornadas e pequenos segredos guardados em papel encantado.</p>
         </div>
         <div className={estilos.contadores} aria-label="Resumo da coleção">
           <span><strong>{partida.cartas.idsDasCartasObtidas.length}</strong><small>de {CARTAS_DA_PROFISSAO.length} descobertas</small></span>
-          <span><strong>{partida.cartas.pacotesDisponiveis}</strong><small>pacotes disponíveis</small></span>
+          <span><strong>{partida.cartas.pacotesDisponiveis}</strong><small>{partida.cartas.pacotesDisponiveis === 1 ? "pacote" : "pacotes"}</small></span>
           <span><strong>{partida.cartas.fragmentos}</strong><small>fragmentos</small></span>
         </div>
       </header>
@@ -307,35 +304,28 @@ export default function TelaDeCartas({
         <section className={estilos.catalogoPacotes} aria-labelledby="titulo-pacotes">
           <div className={estilos.tituloDeSecao}>
             <div>
-              <p className={estilos.chamada}>Uma pequena cerimônia</p>
               <h2 id="titulo-pacotes">Pacotes disponíveis</h2>
-              <p>Rompa o selo e vire as cartas uma a uma. Repetidas viram fragmentos; três fragmentos montam outro pacote.</p>
             </div>
           </div>
           {PACOTES_VISUAIS.map(pacote => (
           <article key={pacote.id} className={estilos.pacote}>
             <div className={estilos.pacoteArte}>
               <img src={pacote.imagem} alt={pacote.textoAlternativo} />
-              <span className={estilos.seloDoPacote}>{pacote.selo}</span>
             </div>
             <div className={estilos.pacoteInformacoes}>
-              <p className={estilos.chamada}>Pacote de cartas</p>
               <h3>{pacote.nome}</h3>
               <p>{pacote.descricao}</p>
-              <div className={estilos.dadosDoPacote}>
-                <span><strong>{partida.cartas.pacotesDisponiveis}</strong><small>disponíveis</small></span>
-                <span><strong>{pacote.cartasPorPacote}</strong><small>cartas por pacote</small></span>
-                <span><strong>{partida.cartas.fragmentos}</strong><small>fragmentos</small></span>
-              </div>
               <div className={estilos.acoesDoPacote}>
                 <Button variant="primary" loading={ocupado} disabled={partida.cartas.pacotesDisponiveis < 1} onClick={() => void abrirPacote(pacote.id)}>
                   {ocupado ? "Preparando..." : "Abrir pacote"}
                 </Button>
-                <Button variant="secondary" loading={ocupado} disabled={partida.cartas.fragmentos < 3} onClick={() => void converterFragmentos()}>
-                  Montar pacote · 3 fragmentos
-                </Button>
+                {partida.cartas.fragmentos >= 3 ? (
+                  <Button variant="secondary" loading={ocupado} onClick={() => void converterFragmentos()}>
+                    Montar pacote · 3 fragmentos
+                  </Button>
+                ) : null}
               </div>
-              <p className={estilos.notaDoPacote}>Cada profissão concede um pacote a cada dez níveis, do 10 ao 90. Abrir não custa ouro nem itens.</p>
+              <p className={estilos.notaDoPacote}>Ganhe outro pacote a cada dez níveis de um ofício ou juntando três fragmentos de cartas repetidas.</p>
             </div>
           </article>
           ))}
@@ -344,9 +334,7 @@ export default function TelaDeCartas({
         <section className={estilos.colecao} aria-labelledby="titulo-colecao">
           <div className={estilos.tituloDeSecao}>
             <div>
-              <p className={estilos.chamada}>Seu arquivo de descobertas</p>
               <h2 id="titulo-colecao">Coleção</h2>
-              <p>{cartasDescobertas.size} de {CARTAS_DA_PROFISSAO.length} cartas conhecidas. As cartas ainda não descobertas permanecem seladas.</p>
             </div>
           </div>
           <div className={estilos.filtros}>
