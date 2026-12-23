@@ -34,10 +34,10 @@ export default function ComponenteDaTelaDeAventura({
   aoAlterarEstadoDePreparacao: (ativo: boolean) => void;
 }) {
   if (telaDoJogo === "grupo") {
-    return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} aoVoltar={() => aoTelaDoJogo("visaoGeral")} />;
+    return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} />;
   }
   if (telaDoJogo === "desafios") {
-    return <PainelDeDesafios partida={partida} aoVoltar={() => aoTelaDoJogo("visaoGeral")} />;
+    return <PainelDeDesafios partida={partida} />;
   }
   if (telaDoJogo === "servico") {
     return (
@@ -83,9 +83,10 @@ export default function ComponenteDaTelaDeAventura({
             <Button
               variant={partida.combate.loboDerrotado ? "secondary" : "primary"}
               size="sm"
+              fullWidth
               onClick={() => aoTelaDoJogo("servico")}
             >
-              Preparar serviço
+              Preparar luta
             </Button>
           </Card>
           <Card className={`aventura-cartao risco-painel ${estilos.destino} ${estilos.masmorra}`}>
@@ -95,6 +96,7 @@ export default function ComponenteDaTelaDeAventura({
             <Button
               variant={partida.combate.loboDerrotado ? "primary" : "secondary"}
               size="sm"
+              fullWidth
               onClick={() => aoTelaDoJogo("masmorra")}
             >
               {(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "Retomar atividade" : "Ver Dún Liath"}
@@ -104,15 +106,15 @@ export default function ComponenteDaTelaDeAventura({
             <p className="secao-chamada">Grupo</p>
             <h2>Parceiros</h2>
             <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.length} de 3 ao seu lado.</p>
-            <Button variant="secondary" size="sm" icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
-              Consultar Grupo
+            <Button variant="secondary" size="sm" fullWidth icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
+              Ver grupo
             </Button>
           </Card>
           <Card className={`aventura-cartao ${estilos.destino} ${estilos.desafios}`}>
             <p className="secao-chamada">Desafios</p>
             <h2>Marcos</h2>
             <p className="atenuado">{partida.desafios.idsConcluidos.length} {partida.desafios.idsConcluidos.length === 1 ? "concluído" : "concluídos"}.</p>
-            <Button variant="secondary" size="sm" onClick={() => aoTelaDoJogo("desafios")}>Consultar desafios</Button>
+            <Button variant="secondary" size="sm" fullWidth onClick={() => aoTelaDoJogo("desafios")}>Ver desafios</Button>
           </Card>
         </div>
       </div>

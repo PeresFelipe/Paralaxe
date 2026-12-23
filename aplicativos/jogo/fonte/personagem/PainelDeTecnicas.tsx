@@ -31,6 +31,8 @@ export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: P
   }
   const trocar = (de: number, para: number) => salvar(novos => { [novos[de], novos[para]] = [novos[para]!, novos[de]!] }, para)
 
+  const contagemVazia = espacos.filter(id => !id).length
+
   function resumo(tecnica: DefinicaoDeHabilidadeDeCombate) {
     return (
       <div className={estilos.resumo}>
@@ -47,7 +49,7 @@ export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: P
         <h2 id="tecnicas-titulo">Em uso</h2>
         <span className={estilos.nota}>Estilo {rotulosDosEstilos[partida.combate.preferencias.estilo].toLowerCase()}</span>
       </div>
-      <p className={estilos.nota}>Na luta, o herói tenta primeiro a técnica de cima. Se ela não estiver pronta, passa para a próxima.</p>
+      <p className={estilos.nota}>O herói tenta de cima para baixo e pula a que não estiver pronta.</p>
       {mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}
       <ol className={estilos.lista} ref={listaRef}>
         {espacos.map((id, indice) => {
@@ -59,8 +61,10 @@ export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: P
               <IconeDoJogo icone={obterIconeDaTecnica(tecnica)} tamanho={40} />
               {resumo(tecnica)}
               <div className={estilos.acoes}>
-                <Button variant="secondary" size="sm" disabled={pendente || indice === 0} aria-label={`Subir ${tecnica.nome}`} onClick={() => trocar(indice, indice - 1)}>↑</Button>
-                <Button variant="secondary" size="sm" disabled={pendente || indice === espacos.length - 1} aria-label={`Descer ${tecnica.nome}`} onClick={() => trocar(indice, indice + 1)}>↓</Button>
+                {espacos.length - contagemVazia > 1 ? <>
+                  <Button variant="secondary" size="sm" disabled={pendente || indice === 0} aria-label={`Subir ${tecnica.nome}`} onClick={() => trocar(indice, indice - 1)}>↑</Button>
+                  <Button variant="secondary" size="sm" disabled={pendente || indice === espacos.length - 1} aria-label={`Descer ${tecnica.nome}`} onClick={() => trocar(indice, indice + 1)}>↓</Button>
+                </> : null}
                 {guardadas.length || vazio >= 0 ? <Button variant="ghost" size="sm" disabled={pendente} aria-label={`Guardar ${tecnica.nome}`} onClick={() => salvar(novos => { novos[indice] = null }, indice)}>Guardar</Button> : null}
               </div>
             </li>

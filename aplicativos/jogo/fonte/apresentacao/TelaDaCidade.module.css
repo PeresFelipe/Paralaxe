@@ -34,3 +34,5 @@
  .local > :global([aria-hidden='true']) { grid-row: span 2; }
 }
 @media (prefers-reduced-motion: reduce) { .local { transition: none; } }
+.emBreve { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-3); }
+.emBreve > p { flex: 1 1 var(--ui-dimension-180px); margin: 0; }

@@ -248,23 +248,6 @@ export default function EstruturaDoJogo({
   const mostrarAtributosVitais = destino === "personagem" || destino === "aventura";
   const conteudoRef = useRef<HTMLElement>(null);
   const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
-  const rotulosDasTelasDeAventura: Record<TelaDeAventura, string> = {
-    visaoGeral: "Visão geral",
-    servico: "Serviço",
-    masmorra: "Masmorra",
-    desafios: "Desafios",
-    grupo: "Grupo",
-  };
-  const rotulosDasTelasDaCidade: Record<TelaDaCidade, string> = {
-    visaoGeral: "Visão geral",
-    taverna: "Taverna",
-    mercado: "Mercado",
-    ferreiro: "Ferreiro",
-    banco: "Banco",
-    relicario: "Relicário",
-    codice: "Códice",
-    reconstrucao: "Projetos da cidade",
-  };
   const ultimaTela = useRef(telaAtual);
 
   useEffect(() => {
@@ -481,44 +464,34 @@ export default function EstruturaDoJogo({
       {preparacaoAtivo && !focadoRisco ? (
         <div className="preparacao-estado-faixa">
           <span>PREPARAÇÃO</span>
-          <strong>Dún Liath · Ocioso continua</strong>
+          <strong>Seu trabalho continua</strong>
         </div>
       ) : null}
       {focadoRisco ? (
         <div className="risco-estado-faixa">
-          <span>ESTADO DE RISCO</span>
+          <span>EM RISCO</span>
           <strong>
             {masmorraAtivo
-              ? (partida.masmorra.incursaoAutomaticaAtiva ? "Incursão Automática · Ocioso pausado" : "Dún Liath · Ocioso pausado")
-              : "Combate · Ocioso pausado"}
+              ? (partida.masmorra.incursaoAutomaticaAtiva ? "Incursão automática" : "Dún Liath")
+              : "Luta"} · trabalho pausado
           </strong>
-          <p>A navegação está bloqueada durante o risco. Use as ações deste encontro para concluir ou retornar quando permitido.</p>
+          <p>O menu volta quando você terminar ou sair em segurança.</p>
         </div>
       ) : null}
 
       <div className="jogo-disposicao">
         <main ref={conteudoRef} className="jogo-conteudo" id="jogo-conteudo" tabIndex={-1}>
           {destino === "cidade" && cidadeTelaDoJogo !== "visaoGeral" ? (
-            <nav className="trilha-navegacao" aria-label="Localização atual">
-              <ol>
-                <li>
-                  <Button variant="ghost" size="sm" onClick={() => definirCidadeTelaDoJogo("visaoGeral")}>
-                    Cidade
-                  </Button>
-                </li>
-                <li aria-current="page">{rotulosDasTelasDaCidade[cidadeTelaDoJogo]}</li>
-              </ol>
+            <nav className="trilha-navegacao" aria-label="Voltar">
+              <Button variant="ghost" size="sm" onClick={() => definirCidadeTelaDoJogo("visaoGeral")}>
+                <span aria-hidden="true">←</span> Cidade
+              </Button>
             </nav>
           ) : destino === "aventura" && aventuraTelaDoJogo !== "visaoGeral" ? (
-            <nav className="trilha-navegacao" aria-label="Localização atual">
-              <ol>
-                <li>
-                  <Button variant="ghost" size="sm" onClick={() => definirAventuraTelaDoJogo("visaoGeral")}>
-                    Aventura
-                  </Button>
-                </li>
-                <li aria-current="page">{rotulosDasTelasDeAventura[aventuraTelaDoJogo]}</li>
-              </ol>
+            <nav className="trilha-navegacao" aria-label="Voltar">
+              <Button variant="ghost" size="sm" onClick={() => definirAventuraTelaDoJogo("visaoGeral")}>
+                <span aria-hidden="true">←</span> Aventura
+              </Button>
             </nav>
           ) : null}
           <LimiteDeErroDaTela key={destino}>
@@ -698,7 +671,7 @@ export default function EstruturaDoJogo({
           aoFechar={() => definirRapidoPainel(null)}
         >
           <p className="atenuado">
-            Cada trabalho mantém seu próprio ciclo. Consultar outra profissão não interrompe a produção em andamento.
+            Olhar outro ofício não para o trabalho.
           </p>
           {trabalhosEmExecucao.length ? (
             <div className="trabalhos-ativos-lista">
@@ -728,7 +701,7 @@ export default function EstruturaDoJogo({
                         definirRapidoPainel(null);
                       }}
                     >
-                      Consultar profissão
+                      Ver ofício
                     </Button>
                   </section>
                 );

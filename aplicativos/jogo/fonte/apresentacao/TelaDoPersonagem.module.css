@@ -9,7 +9,7 @@
 @keyframes pendenciaChama { 50% { transform: scale(1.12); } }
 @media (max-width: 45rem) {
   .abas { gap: var(--ui-space-1); }
-  .abas > button { flex-direction: column; gap: var(--ui-space-0-5); padding: var(--ui-space-1-5) 0; font-size: var(--ui-font-size-xs); }
+  .abas.abas > button { flex-direction: column; gap: var(--ui-space-0-5); padding: var(--ui-space-1-5) 0; font-size: var(--ui-font-size-xs); }
 }
 @media (prefers-reduced-motion: reduce) { .pendencia { animation: none; } }
 :global(html[data-preferencia-movimento='reduzido']) .pendencia { animation: none; }

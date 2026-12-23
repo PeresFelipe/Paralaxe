@@ -336,7 +336,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
       })
     })
     await page.getByRole('button', { name: 'Abrir pacote', exact: true }).click()
-    await page.getByRole('heading', { name: 'Uma descoberta de cada vez' }).waitFor({ state: 'visible' })
+    await page.getByRole('heading', { name: 'Vire uma carta por vez' }).waitFor({ state: 'visible' })
     await page.getByRole('button', { name: 'Revelar carta 1', exact: true }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[8], resultados, diagnosticos)
 
@@ -358,7 +358,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
       }
     }
 
-    await page.getByRole('heading', { name: 'Pacote aberto', exact: true }).waitFor({ state: 'visible' })
+    await page.getByRole('heading', { name: 'Cartas guardadas', exact: true }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[12], resultados, diagnosticos)
     await page.getByRole('button', { name: 'Ver coleção', exact: true }).click()
     await page.getByRole('heading', { name: 'Coleção', exact: true }).waitFor({ state: 'visible' })

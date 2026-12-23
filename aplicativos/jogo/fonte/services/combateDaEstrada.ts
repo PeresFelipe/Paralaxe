@@ -17,7 +17,7 @@ export function concluirCombateDaEstrada(atual: PartidaLocal, resultado: Resulta
   const xp = proxima.personagem.xp - atual.personagem.xp
   const ouro = proxima.personagem.ouro - atual.personagem.ouro
   const mensagem = resultado.desfecho === 'vitoria'
-    ? `Vitória persistida: +${xp} XP geral${ouro > 0 ? ` e +${ouro} moedas` : ''}. Atividade automática retomada.`
+    ? `Vitória! +${xp} XP geral${ouro > 0 ? ` e +${ouro} moedas` : ''}. Atividade automática retomada.`
     : `Combate encerrado e persistido: ${Math.max(0, -ouro)} moeda(s) perdida(s). Atividade automática retomada.`
   return { partida: proxima, mensagem }
 }

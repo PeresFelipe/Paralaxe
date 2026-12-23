@@ -8,7 +8,8 @@ import { obterProgressoDaMetaDaJornada, type PartidaLocal, type IdDaProfissao, t
 import { ComparacaoDeEquipamento, IconeDoJogo } from '@/components/jogo'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/iconesDosRecursos'
 import { rotulosDosItens, rotulosDasProfissoes } from '@/rotulosDoJogo'
-import { Button, ProgressBar } from '@/components/ui'
+import { Button, ProgressBar, TextField } from '@/components/ui'
+import { normalizarParaBusca } from '@/textoDeBusca'
 import estilos from './MetaDaJornada.module.css'
 
 type Propriedades = {
@@ -41,7 +42,7 @@ export function ResumoDaMetaDaJornada({ partida, aoAbrir }: { partida: PartidaLo
   >
     <span><small>{progresso?.concluido ? 'Meta concluída' : 'Meta de fabricação'}</small>
       <strong>{receita?.nome ?? 'Escolher uma meta'}</strong>
-      {progresso ? <span>{progresso.concluido ? 'Registrada na Jornada · escolher o próximo passo' : progresso.fabricacao ? 'Na bancada · fabricação em curso' : progresso.pronto ? 'Materiais reunidos · ver produção' : `${progresso.coletado} / ${progresso.exigido} materiais reunidos`}</span> : null}
+      {progresso ? <span>{progresso.concluido ? 'Escolha a próxima' : progresso.fabricacao ? 'Fabricando' : progresso.pronto ? 'Pronto para produzir' : `${progresso.coletado} / ${progresso.exigido} materiais`}</span> : null}
     </span><span aria-hidden="true">→</span>
   </Button>
 }
@@ -50,6 +51,7 @@ export function ResumoDaMetaDaJornada({ partida, aoAbrir }: { partida: PartidaLo
 export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissao, aoAbrirEquipamento }: Propriedades) {
   const [escolhendo, definirEscolhendo] = useState(false)
   const [pendente, definirPendente] = useState(false)
+  const [busca, definirBusca] = useState('')
   const [erro, definirErro] = useState<string | null>(null)
   const receita = partida.jornada.meta ? obterDefinicaoDeReceitaDeFabricacao(partida.jornada.meta.idDaDefinicaoDaReceita) : null
   const progresso = receita ? obterProgressoDaMetaDaJornada(partida, receita) : null
@@ -96,12 +98,16 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
         <span className={estilos.opcaoNome}>{candidato.nome}</span>
         {finalidades[candidato.id] ? <span className={estilos.opcaoDescricao}>{finalidades[candidato.id]}</span> : null}
         <span className={estilos.opcaoRodape}>
-          <span>{rotulosDasProfissoes[candidato.idDaProfissao]} · {candidato.segundosPorAcao}s por fabricação</span>
-          <strong data-tom={bloqueado ? 'atencao' : undefined}>{bloqueado ? `Requer ${requisitos.join(" · ")}` : receita?.id === candidato.id ? 'Atual' : 'Escolher →'}</strong>
+          <span>{rotulosDasProfissoes[candidato.idDaProfissao]} · {candidato.segundosPorAcao}s</span>
+          <strong data-tom={bloqueado ? 'atencao' : undefined}>{bloqueado ? requisitos.join(" · ") : receita?.id === candidato.id ? 'Atual' : 'Escolher'}</strong>
         </span>
       </Button>
     )
   }
+
+  const encontradas = receitas.filter(candidato => normalizarParaBusca(candidato.nome).includes(normalizarParaBusca(busca)))
+  const liberadas = encontradas.filter(candidato => obterRequisitos(candidato).length === 0)
+  const bloqueadas = encontradas.filter(candidato => obterRequisitos(candidato).length > 0)
 
   return (
     <section className={estilos.meta} aria-label="Meta de fabricação" aria-busy={pendente}>
@@ -115,19 +121,21 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
               <Button variant="ghost" size="sm" disabled={pendente} onClick={() => definirEscolhendo(false)}>Voltar</Button>
             </div> : null}
           </div>
+          <TextField type="search" label="Procurar receita" value={busca} onChange={evento => definirBusca(evento.target.value)} />
           <div className={estilos.options} role="group" aria-label="Receitas disponíveis">
-            {receitas.filter(candidato => obterRequisitos(candidato).length === 0).map(opcaoDeReceita)}
+            {liberadas.map(opcaoDeReceita)}
           </div>
-          {receitas.some(candidato => obterRequisitos(candidato).length > 0) ? (
+          {!liberadas.length && !bloqueadas.length ? <p className={estilos.muted}>Nenhuma receita com esse nome.</p> : null}
+          {bloqueadas.length ? (
             <details className={estilos.records}>
-              <summary>Ainda bloqueadas ({receitas.filter(candidato => obterRequisitos(candidato).length > 0).length})</summary>
-              <div className={estilos.options}>{receitas.filter(candidato => obterRequisitos(candidato).length > 0).map(opcaoDeReceita)}</div>
+              <summary>Ainda bloqueadas ({bloqueadas.length})</summary>
+              <div className={estilos.options}>{bloqueadas.map(opcaoDeReceita)}</div>
             </details>
           ) : null}
         </>
       ) : receita && progresso ? (
         <>
-          <p className={estilos.sobretitulo}>{progresso.concluido ? 'Conquista registrada' : 'Objetivo em andamento'}</p>
+          <p className={estilos.sobretitulo}>{progresso.concluido ? 'Conquista' : 'Sua meta'}</p>
           <div className={estilos.title}>
             <IconeDoJogo icone={receita.saida.tipo === 'equipamento' ? obterIconeDoEquipamento(receita.saida.idDaDefinicao) : receita.saida.tipo === 'item' ? obterIconeDoItem(receita.saida.idDaDefinicao) : 'ferreiro'} tamanho={32} />
             <h3>{receita.nome}</h3>
@@ -136,13 +144,12 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
           {progresso.concluido ? (
             <div className={estilos.completion}>
               <strong data-tom="ganho">Fabricação concluída.</strong>
-              <p>O feito está registrado na Jornada.</p>
               {receita.saida.tipo === 'equipamento' ? <Button variant="primary" size="sm" onClick={aoAbrirEquipamento}>Ver equipamento</Button> : null}
             </div>
           ) : (
             <>
               <ProgressBar value={progresso.coletado} max={progresso.exigido || 1} label={`Materiais para ${receita.nome}`} />
-              <p className={estilos.progressLabel}>{progresso.fabricacao ? 'Fabricação em curso' : progresso.pronto ? 'Materiais reunidos' : `${progresso.coletado} / ${progresso.exigido} materiais reunidos`} · Inventário</p>
+              <p className={estilos.progressLabel}>{progresso.fabricacao ? 'Fabricação em curso' : progresso.pronto ? 'Materiais reunidos' : `${progresso.coletado} / ${progresso.exigido} materiais na bolsa`}</p>
               <ul className={estilos.ingredients}>
                 {progresso.ingredientes.map((ingrediente) => {
                   const origem = ATIVIDADES_OCIOSAS_INICIAIS.find((atividade) => atividade.idDaDefinicaoDoItemProduzido === ingrediente.idDaDefinicao)
@@ -165,7 +172,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
                 {progresso.fabricacao ? 'Ver fabricação em curso' : `Ver produção · ${rotulosDasProfissoes[receita.idDaProfissao]}`}
               </Button>
               <details className={estilos.records}>
-                <summary>Comparar equipamento e atributos</summary>
+                <summary>Comparar com o atual</summary>
                 <ComparacaoDeEquipamento partida={partida} idDaReceita={receita.id} />
               </details>
             </>

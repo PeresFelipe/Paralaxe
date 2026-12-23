@@ -73,3 +73,4 @@
 @media (prefers-reduced-motion: reduce) { .nos > button, .medalhas strong { animation: none !important; } }
 :global(html[data-preferencia-movimento='reduzido']) :is(.nos > button, .medalhas strong) { animation: none !important; }
 @media (max-width: 23rem) { .medalhas > li { padding-inline: 0; font-size: var(--ui-font-size-2xs); } }
+@media (max-width: 23rem) { .medalhas > li { flex-direction: column; } }

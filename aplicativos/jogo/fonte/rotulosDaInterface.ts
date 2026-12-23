@@ -1,8 +1,6 @@
 /** Textos curtos e repetidos da interface; nomes e descrições do jogo permanecem nos catálogos de conteúdo. */
 export const rotulosDaInterface = {
   voltar: 'Voltar',
-  voltarACidade: 'Voltar à Cidade',
-  voltarAAventura: 'Voltar a Aventura',
   cancelar: 'Cancelar',
   confirmar: 'Confirmar',
   fechar: 'Fechar',

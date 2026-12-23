@@ -941,7 +941,7 @@
   --mundo-dimensao-e6da409d: 13px;
   --mundo-dimensao-6066f8dd: 11px 13px;
   --mundo-valor-1eae3cc3: 1px solid transparent;
-  --mundo-dimensao-e10b5b28: 12px 6px;
+  --mundo-dimensao-e10b5b28: 12px;
   --mundo-cor-9c23741a: #bec8b4;
   --mundo-movimento-0a8c844a: background .22s,border-color .22s,transform .22s,color .22s;
   --mundo-valor-42e933eb: translateX(3px);
@@ -1077,7 +1077,7 @@
   --mundo-movimento-c909409d: -.8s;
   --mundo-dimensao-d63f8d82: 17px 18px;
   --mundo-cor-683f8a51: 1px solid rgb(224 195 138 / 30%);
-  --mundo-dimensao-2cd14219: 12px 5px;
+  --mundo-dimensao-2cd14219: 12px;
   --mundo-fundo-7b73a6c6: rgb(20 36 28 / 91%);
   --mundo-sombra-9419c063: 0 14px 36px rgb(0 0 0 / 24%);
   --mundo-valor-743b319d: blur(8px);
@@ -1097,7 +1097,7 @@
   --mundo-tipografia-d349e0f1: -.025em;
   --mundo-cor-c65ce295: #aab8a6;
   --mundo-dimensao-5789bd1c: 9px 0 0;
-  --mundo-dimensao-d5396c83: 13px 6px;
+  --mundo-dimensao-d5396c83: 13px;
   --mundo-sombra-549e7bf1: 0 12px 30px rgb(3 10 6 / 17%);
   --mundo-cor-36f4a919: rgb(146 170 124 / 22%);
   --mundo-fundo-78e953d3: rgb(39 59 45 / 83%);
@@ -1105,7 +1105,7 @@
   --mundo-fundo-fb30ec1d: linear-gradient(145deg,rgb(47 63 44 / 95%),rgb(25 42 32 / 96%));
   --mundo-sombra-b422b99a: inset 0 1px rgb(255 255 255 / 7%),var(--mundo-shadow);
   --mundo-cor-04e83000: 1px solid #f1d39a;
-  --mundo-dimensao-cb588a53: 8px 4px;
+  --mundo-dimensao-cb588a53: 8px;
   --mundo-fundo-3dfef484: linear-gradient(120deg,#d1a96d,#e8c88f);
   --mundo-cor-30678972: #1b2a20;
   --mundo-sombra-f9bffcbe: inset 0 1px rgb(255 255 255 / 27%),0 7px 18px rgb(0 0 0 / 20%);
@@ -1132,7 +1132,7 @@
   --mundo-dimensao-347d72c4: 18px;
   --mundo-dimensao-943f1652: 380px;
   --mundo-cor-37aee460: 1px solid rgb(202 179 126 / 32%);
-  --mundo-dimensao-61818e6f: 14px 5px;
+  --mundo-dimensao-61818e6f: 14px;
   --mundo-fundo-4197f68e: radial-gradient(ellipse at 50% 24%,rgb(198 163 103 / 26%),transparent 46%),linear-gradient(160deg,#314a39,#192d24);
   --mundo-fundo-a02e232e: linear-gradient(180deg,transparent,rgb(15 28 21 / 80%));
   --mundo-dimensao-3c3a5b39: 12px 10px 62px;
@@ -1188,7 +1188,7 @@
   --mundo-cor-93cf18d8: #19271f;
   --mundo-dimensao-98d77bfc: min(590px,100%);
   --mundo-dimensao-46970882: clamp(22px,4vw,42px);
-  --mundo-dimensao-970858a6: 18px 6px;
+  --mundo-dimensao-970858a6: 18px;
   --mundo-fundo-8dc3c73e: rgb(25 44 33 / 95%);
   --mundo-dimensao-a094fdf7: min(960px,100%);
   --mundo-dimensao-05d09a5b: 5px 0 12px;

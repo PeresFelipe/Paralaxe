@@ -134,14 +134,14 @@ export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesb
         {/* A confirmação permite revisar o reinício de nível e atributos antes de enviar a alteração permanente. */}
         {confirmandoPrestigio ? (
           <div className={estilos.confirmation} role="group" aria-labelledby="prestigio-confirmacao-titulo">
-            <p id="prestigio-confirmacao-titulo"><strong>Prévia do Prestígio {proximoPrestigioRotulo}.</strong> Revise exatamente o que muda antes de confirmar.</p>
+            <p id="prestigio-confirmacao-titulo"><strong>Prévia do Prestígio {proximoPrestigioRotulo}.</strong></p>
             <dl className={estilos.previa}>
               <div><dt>Nível do personagem</dt><dd data-tom="perigo">{previa.nivelPersonagemAtual} → {previa.nivelPersonagemPosterior}</dd></div>
               <div><dt>Pontos de Prestígio</dt><dd data-tom="ganho">{previa.pontosAtuais} → {previa.pontosPosteriores}</dd></div>
-              <div><dt>XP e pontos de atributo disponíveis</dt><dd data-tom="perigo">Reiniciam em {previa.xpPosterior} XP e {previa.pontosDeAtributoPosteriores} pontos</dd></div>
-              <div><dt>Permanece</dt><dd data-tom="ganho">{previa.profissoesPreservadas} profissões, {previa.equipamentosPreservados} equipamentos, {previa.pilhasPreservadas} pilhas no inventário e {previa.nosPreservados} nós desbloqueados</dd></div>
+              <div><dt>XP e pontos de atributo</dt><dd data-tom="perigo">Voltam a {previa.xpPosterior} XP e {previa.pontosDeAtributoPosteriores} pontos</dd></div>
+              <div><dt>Permanece</dt><dd data-tom="ganho">{previa.profissoesPreservadas} profissões, {previa.equipamentosPreservados} equipamentos, {previa.pilhasPreservadas} pilhas na bolsa e {previa.nosPreservados} melhorias da árvore</dd></div>
             </dl>
-            <p className={estilos.avisoPrevia}><span data-tom="atencao">Os atributos normais retornam aos valores iniciais da classe.</span> Banco, progresso dos ofícios e demais dados da partida permanecem. Nenhuma alteração ocorre antes da confirmação.</p>
+            <p className={estilos.avisoPrevia}><span data-tom="atencao">Os atributos voltam ao valor inicial da classe.</span> Banco e ofícios continuam como estão.</p>
             <div className="botao-linhaDeDados">
               <Button variant="secondary" size="sm" disabled={ehRealizandoPrestigio} onClick={() => definirConfirmandoPrestigio(false)}>{rotulosDaInterface.cancelar}</Button>
               <Button variant="primary" size="sm" disabled={!podeRealizarPrestigio || ehRealizandoPrestigio} loading={ehRealizandoPrestigio} onClick={() => void realizarPrestigio()}>{ehRealizandoPrestigio ? 'Aplicando…' : `${rotulosDaInterface.confirmar} Prestígio ${proximoPrestigioRotulo}`}</Button>
@@ -195,6 +195,8 @@ function NoDePrestigio({
 }) {
   const disponibilidade = obterDisponibilidadeDoNoDePrestigio(partida, no.id)
   const pendente = idDoNoPendente === no.id
+  // Com a árvore fechada, o motivo é o mesmo em todos os nós e já está no topo da tela.
+  const arvoreFechada = partida.personagem.prestigio.nivel === 0
   const situacaoRotulo = disponibilidade.situacao === "desbloqueado"
     ? 'Desbloqueado'
     : disponibilidade.situacao === "disponivel"
@@ -215,7 +217,7 @@ function NoDePrestigio({
         <strong>{no.nome}</strong>
         <small>{no.descricao}</small>
       </span>
-      <span>{pendente ? 'Salvando…' : situacaoRotulo}</span>
+      {arvoreFechada ? null : <span>{pendente ? 'Salvando…' : situacaoRotulo}</span>}
     </Button>
   )
 }

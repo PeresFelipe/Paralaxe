@@ -14,6 +14,7 @@
 .acoes { display: flex; gap: var(--ui-space-1); }
 .acoes > button { min-width: var(--ui-dimension-44px); min-height: var(--ui-dimension-44px); }
 @keyframes tecnicaEntra { from { opacity: 0; transform: translateY(var(--ui-dimension-14px)); } }
-@media (max-width: 45rem) { ol.lista > li { flex-wrap: wrap; } ol.lista > li > .acoes { flex-basis: 100%; justify-content: flex-end; } }
+@media (max-width: 45rem) { ol.lista > li:has(.acoes > :nth-child(2)) { flex-wrap: wrap; } ol.lista > li > .acoes:has(> :nth-child(2)) { flex-basis: 100%; justify-content: flex-end; } }
 @media (prefers-reduced-motion: reduce) { .lista > li { animation: none; } }
 :global(html[data-preferencia-movimento='reduzido']) .lista > li { animation: none; }
+@media (max-width: 23rem) { ol.lista > li { flex-wrap: wrap; } ol.lista > li > .acoes { flex-basis: 100%; justify-content: flex-end; } }

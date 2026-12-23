@@ -13,9 +13,7 @@
 .destaqueProjeto { display: flex; gap: var(--ui-space-3); align-items: center; background: var(--ui-color-surface-sunken); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); }
 .destaqueProjeto div { display: grid; gap: var(--ui-space-1); min-width: 0; }
 .destaqueProjeto span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
-.cabecalhoProjetos { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-3); margin-block: var(--ui-space-4); }
-.cabecalhoProjetos p { margin-block: var(--ui-space-1); }
-.ornamento { width: min(30%, var(--ui-dimension-160px)); height: var(--ui-size-control-sm); object-fit: contain; }
+.cabecalhoProjetos { display: grid; gap: var(--ui-space-2); margin-block: var(--ui-space-4); }
 .filtros { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-bottom: var(--ui-space-4); }
 .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); }
 .projeto { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
@@ -42,7 +40,7 @@
  .filtros > button { flex: 1 1 auto; }
  .legenda { font-size: var(--ui-font-size-sm); }
 }
-@media (max-width: 360px) { .topoProjeto { align-items: flex-start; } .destaqueProjeto { align-items: flex-start; } }
+@media (max-width: 360px) {  .destaqueProjeto { align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .cena *, .projeto *, .celebracao * { animation: none; transition: none; } }
 
 .confirmacao { display: grid; gap: var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-color-border-strong); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-raised); }
@@ -65,17 +63,14 @@
 .filtros > button { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; }
 .materiais > div { min-inline-size: 0; }
 .materiais :where(strong, span, small) { overflow-wrap: anywhere; }
-.ornamento { max-inline-size: 100%; block-size: auto; }
 @media (max-width: 45rem) {
   .grade { grid-template-columns: minmax(0, 1fr); }
-  .cabecalhoProjetos { align-items: flex-start; }
 }
 @media (max-width: 24rem) {
-  .topoProjeto { align-items: flex-start; }
+  
   .destaqueProjeto { align-items: flex-start; }
   .projeto, .cartaoPrincipal { gap: var(--ui-space-3); }
   .projeto > button, .confirmacao > button { justify-self: stretch; inline-size: 100%; }
-  .cabecalhoProjetos .ornamento { max-inline-size: 40%; }
   .legenda { padding: var(--ui-space-1) var(--ui-space-2); font-size: var(--ui-font-size-xs); }
 }
 
@@ -112,3 +107,10 @@
   gap: var(--ui-space-2);
   min-width: 0;
 }
+.somenteLeitor { position: absolute; inline-size: var(--ui-dimension-1px); block-size: var(--ui-dimension-1px); overflow: hidden; clip-path: inset(50%); }
+/* Na tela de projetos o panorama é contexto: não pode empurrar os projetos para fora da primeira tela. */
+:global(.funcionalidade-telaDoJogo) > .cena { max-block-size: var(--ui-dimension-270px); }
+:global(.funcionalidade-telaDoJogo) > .cena .imagemFinal { object-fit: cover; }
+.detalhesProjeto > summary { justify-content: flex-start; gap: var(--ui-space-2); }
+.detalhesProjeto > summary::before { content: '▸'; color: var(--ui-color-warning-text); }
+.detalhesProjeto[open] > summary::before { content: '▾'; }

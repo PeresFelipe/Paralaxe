@@ -74,13 +74,13 @@ export function ResumoDaCidade({ partida, aoAbrirProjetos }: { partida: PartidaL
             <div><strong>{projetoEmDestaque.definicao.nome}</strong><span>{ROTULOS[projetoEmDestaque.consulta.situacao]}</span></div>
           </div>
         ) : <p className={estilos.celebracao}>Todos os distritos foram restaurados. Seu legado permanece.</p>}
-        <Button variant="primary" onClick={aoAbrirProjetos}>Ver projetos</Button>
+        <Button variant="primary" fullWidth onClick={aoAbrirProjetos}>Ver projetos</Button>
       </Card>
     </section>
   )
 }
 
-export function PainelDeProjetos({ partida, aoVoltar, aoConcluirProjeto }: { partida: PartidaLocal; aoVoltar: () => void } & AcoesDoLegado) {
+export function PainelDeProjetos({ partida, aoConcluirProjeto }: { partida: PartidaLocal } & AcoesDoLegado) {
   const [filtro, definirFiltro] = useState<Filtro>('ativos')
   const [pendente, definirPendente] = useState<string | null>(null)
   const [confirmando, definirConfirmando] = useState<string | null>(null)
@@ -117,24 +117,23 @@ export function PainelDeProjetos({ partida, aoVoltar, aoConcluirProjeto }: { par
   return (
     <section className="funcionalidade-telaDoJogo" aria-label="Projetos de reconstrução">
       <header className="telaDoJogo-tituloDaSecao">
-        <div><p className="secao-chamada">Cidade Livre · Projetos</p><h1 className="destaque-titulo">Legado da Cidade Livre</h1><p className="atenuado">Conquistas abrem caminhos. Você decide o que reconstruir.</p></div>
-        <Button variant="secondary" size="sm" onClick={aoVoltar}>Voltar à Cidade</Button>
+        <h1 className="destaque-titulo">Reconstrução</h1>
       </header>
       <CenaDaCidade partida={partida} />
-      <div className={estilos.cabecalhoProjetos}>
-        <div><strong>{total} de 32 melhorias</strong><p className="atenuado">{ESTAGIOS_DA_CIDADE[estagio].nome}</p></div>
-        <img className={estilos.ornamento} src="/arte/cidade/interface/cidade-progresso.png" alt="" loading="lazy" decoding="async" />
-      </div>
+      <Card className={estilos.cabecalhoProjetos}>
+        <strong>{total} de 32 melhorias</strong>
+        <ProgressBar label="Melhorias da cidade" value={total} max={32} />
+      </Card>
       {conquista ? <Card className={estilos.celebracao}>
         <p role="status"><strong>{conquista.titulo} restaurado!</strong> {conquista.texto}</p>
         {estagio > conquista.estagioAntes ? <p><strong>Novo estágio: {ESTAGIOS_DA_CIDADE[estagio].nome}.</strong> O panorama da cidade mudou!</p> : null}
-        <Button variant="secondary" size="sm" onClick={() => definirConquista(null)}>Continuar explorando projetos</Button>
+        <Button variant="secondary" size="sm" onClick={() => definirConquista(null)}>Continuar</Button>
       </Card> : null}
       {erro ? <p className={estilos.erro} role="alert">{erro}</p> : null}
       {partida.vigilia.sessaoAtiva ? <p className={estilos.legadoAntigo}>Uma sessão da antiga Vigília foi arquivada na migração. O novo sistema não utiliza cronômetros e não concede novas Brasas.</p> : null}
       {partida.legado.creditosDeTransicao > 0 ? <p className={estilos.legadoAntigo}>Você possui {partida.legado.creditosDeTransicao} créditos históricos. Eles podem reduzir parte do ouro de um projeto, mas não substituem conquistas nem materiais.</p> : null}
       <nav className={estilos.filtros} aria-label="Filtrar projetos">
-        {FILTROS.map(id => <Button key={id} variant={id === filtro ? 'primary' : 'secondary'} size="sm" aria-pressed={id === filtro} onClick={() => definirFiltro(id)}>{nomes[id]} ({contagem[id]})</Button>)}
+        {FILTROS.filter(id => contagem[id] > 0 || id === filtro).map(id => <Button key={id} variant={id === filtro ? 'primary' : 'secondary'} size="sm" aria-pressed={id === filtro} onClick={() => definirFiltro(id)}>{nomes[id]} {contagem[id]}</Button>)}
       </nav>
       <div className={estilos.grade}>
         {listados.map(({ definicao: projeto, consulta }) => (
@@ -144,11 +143,11 @@ export function PainelDeProjetos({ partida, aoVoltar, aoConcluirProjeto }: { par
               <div><p className="secao-chamada">{DISTRITOS_DA_CIDADE.find(d => d.id === projeto.distrito)?.nome} · Nível {projeto.nivel}/4</p><h2>{projeto.nome}</h2></div>
             </div>
             <p className="atenuado">{projeto.descricao}</p>
-            <p className={estilos.estado} data-situacao={consulta.situacao} data-tom={consulta.situacao === 'pronto' || consulta.situacao === 'concluido' ? 'ganho' : 'atencao'}>{ROTULOS[consulta.situacao]}</p>
+            {consulta.situacao === 'pronto' ? null : <p className={estilos.estado} data-situacao={consulta.situacao} data-tom={consulta.situacao === 'concluido' ? 'ganho' : 'atencao'}>{consulta.situacao === 'concluido' ? '✓ Concluído' : consulta.motivo ?? ROTULOS[consulta.situacao]}</p>}
             <details className={estilos.detalhesProjeto}>
-              <summary>Requisitos e materiais <span>{consulta.materiais.length} materiais</span></summary>
+              <summary>O que precisa</summary>
             {consulta.requisitos.length > 0 ? <ul className={estilos.requisitos} aria-label="Conquistas necessárias">
-              {consulta.requisitos.map((r, i) => <li key={`${projeto.id}-${i}`}><span aria-hidden="true">{r.cumprido ? '✓' : '◇'}</span> {r.nome} <span data-tom={r.cumprido ? 'ganho' : 'atencao'}>{r.cumprido ? '(concluído)' : '(pendente)'}</span></li>)}
+              {consulta.requisitos.map((r, i) => <li key={`${projeto.id}-${i}`}><span aria-hidden="true">{r.cumprido ? '✓' : '◇'}</span> {r.nome}<span className={estilos.somenteLeitor}>{r.cumprido ? ' (feito)' : ' (falta)'}</span></li>)}
             </ul> : null}
             <div className={estilos.materiais} aria-label="Materiais e recursos necessários">
               {consulta.materiais.map(mat => <div key={mat.idDaDefinicao}>
@@ -161,16 +160,15 @@ export function PainelDeProjetos({ partida, aoVoltar, aoConcluirProjeto }: { par
             </details>
             {consulta.situacao === 'pronto' ? (
               confirmando === projeto.id ? <div className={estilos.confirmacao}>
-                <p data-tom="atencao">Confirmar a entrega dos materiais do inventário e banco e o pagamento de {consulta.ouroNecessario} moedas?</p>
-                <Button disabled={pendente !== null} variant="primary" onClick={() => void construir(projeto.id, projeto.nome, projeto.conclusao)}>Confirmar restauração</Button>
+                <p data-tom="atencao">Entregar os materiais e pagar {consulta.ouroNecessario} moedas?</p>
+                <Button disabled={pendente !== null} variant="primary" onClick={() => void construir(projeto.id, projeto.nome, projeto.conclusao)}>Confirmar</Button>
                 <Button disabled={pendente !== null} variant="secondary" onClick={() => definirConfirmando(null)}>Cancelar</Button>
-              </div> : <Button disabled={pendente !== null} variant="primary" onClick={() => definirConfirmando(projeto.id)}>Restaurar construção</Button>
-            ) : consulta.situacao === 'concluido' ? <p className={estilos.concluido}>✓ Construção concluída</p>
-              : <p className="atenuado">{consulta.motivo}</p>}
+              </div> : <Button disabled={pendente !== null} variant="primary" onClick={() => definirConfirmando(projeto.id)}>Restaurar</Button>
+            ) : null}
           </Card>
         ))}
       </div>
-      {listados.length === 0 ? <Card className={estilos.estadoVazio}><p>Nenhum projeto neste filtro. Explore outros distritos ou continue sua Jornada.</p></Card> : null}
+      {listados.length === 0 ? <Card className={estilos.estadoVazio}><p>{total === 32 ? 'A cidade está completa.' : 'Nenhum projeto aqui.'}</p></Card> : null}
     </section>
   )
 }

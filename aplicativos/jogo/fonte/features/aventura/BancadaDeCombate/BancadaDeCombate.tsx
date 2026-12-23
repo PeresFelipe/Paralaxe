@@ -7,7 +7,6 @@ import { useCombateDaEstrada, type PropriedadesDoCombateDaEstrada } from "@/hook
  * o registro aos poucos. Ao fim da apresentação, aplica o resultado e solicita sua gravação.
  */
 import { Button, Card, SelectField, TextField } from '@/components/ui';
-import { rotulosDaInterface } from '@/rotulosDaInterface';
 import {
   CONSUMIVEIS_DE_COMBATE,
   obterDefinicaoDeHabilidadeDeCombate
@@ -43,7 +42,7 @@ function habilidadeDetalhesAdicionais(habilidadeId: string | null) {
     habilidade.recurso && habilidade.custoDeRecurso !== undefined
       ? `${rotulosDosRecursos[habilidade.recurso] ?? habilidade.recurso} ${habilidade.custoDeRecurso} · `
       : "";
-  return { habilidade, textoExibido: `${recurso}CD ${habilidade.segundosDeRecarga}s` };
+  return { habilidade, textoExibido: `${recurso}espera ${habilidade.segundosDeRecarga}s` };
 }
 
 /** Mantém resultado e tempo visível como estado transitório e usa callbacks para pausar trabalho e persistir a luta. */
@@ -59,6 +58,9 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
     if (golpesVisiveis > 0) celebrar(cenaRef.current, 'corte');
   }, [golpesVisiveis]);
   const habilidadeEspacos = partida.personagem.espacosDeHabilidadesAtivas;
+  const { espacosDeConsumiveis } = partida.combate.preferencias;
+  const temConsumiveis = espacosDeConsumiveis.some(({ idDaDefinicao }) => idDaDefinicao)
+    || CONSUMIVEIS_DE_COMBATE.some(({ id }) => inventarioQuantidade(partida, id) > 0);
 
   return (
     <section
@@ -66,61 +68,35 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
       aria-labelledby="combate-titulo"
     >
       <div className="telaDoJogo-tituloDaSecao">
-        <div>
-          <p className="secao-chamada">Aventura · Serviço</p>
-          <h2 id="combate-titulo" className="destaque-titulo">
-            Estrada Baixa
-          </h2>
-        </div>
-        {!executando && aoRetorno ? (
-          <Button variant="secondary" onClick={aoRetorno}>
-            {rotulosDaInterface.voltarAAventura}
-          </Button>
-        ) : null}
+        <h2 id="combate-titulo" className="destaque-titulo">Estrada Baixa</h2>
       </div>
 
       {falhaAoRetomar ? <div role="alert" className="informacao-alerta">
-        <p>{mensagem} A retomada do trabalho precisa ser gravada.</p>
-        <Button variant="primary" onClick={() => void retomarTrabalho()}>Tentar retomar trabalho</Button>
+        <p>{mensagem}</p>
+        <Button variant="primary" onClick={() => void retomarTrabalho()}>Voltar ao trabalho</Button>
       </div> : null}
       {falhaAoSalvar ? <div role="alert" className="informacao-alerta">
-        <p>{mensagem} O resultado permanece pendente de gravação.</p>
+        <p>{mensagem} O resultado ainda não foi salvo.</p>
         <Button variant="primary" onClick={() => void confirmarResultado()}>Tentar salvar novamente</Button>
       </div> : null}
-      {salvando ? <p role="status">Salvando resultado do combate…</p> : null}
+      {salvando ? <p role="status">Salvando…</p> : null}
       {!executando && !resultado ? (
         <div className="preparacao-disposicao">
           <div className={`contexto-arte contexto-arte--risco ${estilos.preparacaoCena}`} aria-hidden="true">
             <img className="vida-deriva vida-profundidade" src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
             <AtmosferaDaCena />
             <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
-            <span>Estrada Baixa · local do encontro</span>
           </div>
           <Card as="aside" className="preparacao-resumo">
-            <p className="secao-chamada">Preparação leve</p>
             <h3>Lobo de Estrada</h3>
-            <div className="informacao-linhaDeDados">
-              <span>Vida</span>
-              <strong>{estatisticas.vidaMaxima}</strong>
-            </div>
-            <div className="informacao-linhaDeDados">
-              <span>Mana</span>
-              <strong>{estatisticas.manaMaxima}</strong>
-            </div>
-            <div className="informacao-linhaDeDados">
-              <span>Fôlego</span>
-              <strong>{estatisticas.folegoMaximo}</strong>
-            </div>
-            <div className="risco-nota">
-              Ao confirmar, sua atividade automática atual será pausada durante o
-              combate e retomada ao retornar à segurança.
-            </div>
+            <p className="atenuado">Uma luta curta. Seu trabalho para enquanto você luta e volta sozinho depois.</p>
             <Button
               variant="primary"
               size="lg"
+              fullWidth
               onClick={() => void iniciarLuta()}
             >
-              Iniciar serviço
+              Lutar
             </Button>
             {mensagem ? <p role="status" className="informacao-alerta">{mensagem}</p> : null}
           </Card>
@@ -130,17 +106,10 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
       {/* Os recursos exibidos vêm do resultado calculado; a progressão temporal nesta versão se aplica à barra e ao registro. */}
       {executando || resultado ? (
         <>
-          <div className={estilos.combatContext}>
-            <span>Serviço · Estrada Baixa</span>
-            <strong>
-              {executando ? "COMBATE ATIVO · IDLE PAUSADO" : "RESULTADO"}
-            </strong>
-          </div>
           <div ref={cenaRef} className={`contexto-arte contexto-arte--combate ${estilos.combateCena}`} aria-hidden="true">
             <img className="vida-deriva" src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
             <AtmosferaDaCena />
             <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
-            <span>Estrada Baixa · encontro em andamento</span>
           </div>
 
           <div className={estilos.combatGrid}>
@@ -175,7 +144,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               </div>
 
               <div className="secao-divisor" />
-              <p className="secao-chamada">Prioridade real</p>
+              <p className="secao-chamada">Ordem das técnicas</p>
               <div className="tecnica-listar">
                 {habilidadeEspacos.map((habilidadeId, indice) => {
                   const detalhesAdicionais = habilidadeDetalhesAdicionais(habilidadeId);
@@ -188,7 +157,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                       <div>
                         <strong>{detalhesAdicionais?.habilidade.nome ?? "Espaço vazio"}</strong>
                         <small>
-                          {detalhesAdicionais?.textoExibido ?? "Nenhuma Técnica equipada"}
+                          {detalhesAdicionais?.textoExibido ?? "Nenhuma técnica"}
                         </small>
                       </div>
                     </div>
@@ -207,22 +176,16 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               <div className={estilos.timingResources}>
                 <span>Tempo {visivelSegundos.toFixed(1)}s</span>
                 {resultado ? (
-                  <span>Fim previsto {resultado.duracaoEmSegundos.toFixed(1)}s</span>
+                  <span>Fim {resultado.duracaoEmSegundos.toFixed(1)}s</span>
                 ) : null}
               </div>
 
               {maisRecenteAvisoDeAtaque ? (
                 <div className={estilos.attackWarning} role="status">
-                  <span className="secao-chamada">Ameaça conhecida</span>
+                  <span className="secao-chamada">Cuidado</span>
                   <strong>{maisRecenteAvisoDeAtaque.mensagem}</strong>
-                  <small>Aviso de ataque identificado no registro de combate.</small>
                 </div>
-              ) : (
-                <p className="atenuado">
-                  A próxima ameaça relevante aparecerá aqui quando for
-                  telegráfica.
-                </p>
-              )}
+              ) : null}
 
               {mensagem ? (
                 <p className="emLinha-mensagem" role="status">
@@ -232,7 +195,6 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
 
               {resultado && !executando ? (
                 <div className={`${estilos.combatResult} ${resultado.desfecho === 'derrota' ? estilos.defeat : ''}`}>
-                  <p className="secao-chamada">Resultado</p>
                   <h3 data-tom={obterTomDoDesfecho(resultado.desfecho)}>
                     {resultado.desfecho === "vitoria"
                       ? "Vitória"
@@ -241,8 +203,8 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                         : "Combate encerrado"}
                   </h3>
                   <p className="atenuado">
-                    Duração {resultado.duracaoEmSegundos.toFixed(1)}s ·{" "}
-                    <span data-tom={resultado.xpConcedido > 0 ? 'ganho' : undefined}>{resultado.xpConcedido} XP do encontro</span>
+                    {resultado.duracaoEmSegundos.toFixed(1)}s ·{" "}
+                    <span data-tom={resultado.xpConcedido > 0 ? 'ganho' : undefined}>{resultado.xpConcedido} XP</span>
                   </p>
                   <div className="botao-linhaDeDados">
                     <Button
@@ -250,13 +212,13 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                       size="sm"
                       onClick={aoRetorno}
                     >
-                      Retornar a Aventura
+                      Voltar à Aventura
                     </Button>
                     <Button
                       variant="secondary"
                       onClick={repetirSemente}
                     >
-                      Repetir mesma semente
+                      Ver de novo
                     </Button>
                   </div>
                 </div>
@@ -268,13 +230,13 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                   onClick={() => definirRegistroAbrir((atual) => !atual)}
                   aria-expanded={registroAbrir}
                 >
-                  {registroAbrir ? "Recolher registro" : "Ver registro de combate"}
+                  {registroAbrir ? "Esconder golpes" : "Ver golpes"}
                 </Button>
                 {registroAbrir ? (
                   <div className={estilos.combatLog} aria-live="polite">
                     {visivelRegistro.length === 0 ? (
                       <p className="atenuado">
-                        O registro aparecerá aqui durante o combate.
+                        Nenhum golpe ainda.
                       </p>
                     ) : null}
                     {visivelRegistro.map((entrada, indice) => (
@@ -296,7 +258,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               <p className="secao-chamada">Inimigo</p>
               <h3>Lobo de Estrada</h3>
               <div className="informacao-linhaDeDados">
-                <span>Vida inicial</span>
+                <span>Vida</span>
                 <strong>60</strong>
               </div>
               <div className="informacao-linhaDeDados">
@@ -312,7 +274,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                 <strong>2,25 s</strong>
               </div>
               <div className="risco-nota">
-                Bote possui aviso de ataque de 1,2 s e é interrompível.
+                O Bote avisa 1,2 s antes e pode ser interrompido.
               </div>
             </Card>
           </div>
@@ -321,76 +283,55 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
 
       {/* A configuração de consumíveis fica disponível fora da reprodução do encontro. */}
       {!executando ? (
-        <div className={`${estilos.consumables} secao-espacamento`}>
-          {([0, 1] as const).map((espacoIndice) => {
-            const espaco = partida.combate.preferencias.espacosDeConsumiveis[espacoIndice];
-            return (
-              <Card key={espacoIndice}>
-                <p className="secao-chamada">
-                  Consumível preparado · Espaço {espacoIndice + 1}
-                </p>
-                <SelectField
-                  className="campo-pilha"
-                  label="Item"
-                  aria-label={`Item do espaço ${espacoIndice + 1}`}
-                    value={espaco.idDaDefinicao ?? ""}
-                    onChange={(evento) =>
-                      void atualizarConsumivelEspaco(espacoIndice, {
-                        idDaDefinicao: evento.target.value || null,
-                      })
-                    }
-                  >
-                    <option value="">Vazio</option>
-                    {CONSUMIVEIS_DE_COMBATE.map((consumivel) => (
-                      <option key={consumivel.id} value={consumivel.id}>
-                        {consumivel.nome} · ×
-                        {inventarioQuantidade(partida, consumivel.id)}
-                      </option>
-                    ))}
-                </SelectField>
-                <SelectField
-                  className="campo-pilha"
-                  label="Usar automaticamente quando"
-                  aria-label={`Uso automático do espaço ${espacoIndice + 1}`}
-                    value={espaco.recursoDeUsoAutomatico ?? ""}
-                    disabled={!espaco.idDaDefinicao}
-                    onChange={(evento) =>
-                      void atualizarConsumivelEspaco(espacoIndice, {
-                        recurso: (evento.target.value ||
-                          null) as RecursoDoLimiarDeCombate | null,
-                      })
-                    }
-                  >
-                    <option value="">Desativado</option>
-                    <option value="vida">Vida</option>
-                    <option value="mana">Mana</option>
-                    <option value="folego">Fôlego</option>
-                </SelectField>
-                <TextField
-                  className="campo-pilha"
-                  label="Limite (%)"
-                  aria-label={`Limite percentual do espaço ${espacoIndice + 1}`}
-                    type="number"
-                    min="1"
-                    max="100"
-                    disabled={!espaco.idDaDefinicao || !espaco.recursoDeUsoAutomatico}
-                    value={espaco.porcentagemDoLimiarDeUsoAutomatico ?? 50}
-                    onChange={(evento) =>
-                      void atualizarConsumivelEspaco(espacoIndice, {
-                        limiar: Number(evento.target.value),
-                      })
-                    }
-                  />
-                {espaco.idDaDefinicao ? (
-                  <p className="atenuado pequeno-texto">
-                    Usar consumível ocupa a ação atual; não concede uma ação
-                    extra.
-                  </p>
-                ) : null}
-              </Card>
-            );
-          })}
-        </div>
+        <Card as="section" className={`${estilos.consumiveis} secao-espacamento`} aria-labelledby="consumiveis-titulo">
+          <h3 id="consumiveis-titulo">Comidas e poções</h3>
+          {temConsumiveis ? (
+            <>
+              <p className="atenuado">O herói usa sozinho quando a barra escolhida baixar até o limite.</p>
+              {espacosDeConsumiveis.map((espaco, indice) => {
+                const espacoIndice = indice as 0 | 1;
+                const opcoes = CONSUMIVEIS_DE_COMBATE.filter(({ id }) => id === espaco.idDaDefinicao || inventarioQuantidade(partida, id) > 0);
+                return (
+                  <div className={estilos.consumivel} key={espacoIndice}>
+                    <SelectField
+                      label={`Item ${espacoIndice + 1}`}
+                      aria-label={`Item ${espacoIndice + 1}`}
+                      value={espaco.idDaDefinicao ?? ""}
+                      onChange={(evento) => void atualizarConsumivelEspaco(espacoIndice, { idDaDefinicao: evento.target.value || null })}
+                    >
+                      <option value="">Nenhum</option>
+                      {opcoes.map(({ id, nome }) => <option key={id} value={id}>{nome} ×{inventarioQuantidade(partida, id)}</option>)}
+                    </SelectField>
+                    {espaco.idDaDefinicao ? (
+                      <SelectField
+                        label="Usar quando baixar"
+                        aria-label={`Item ${espacoIndice + 1}: usar quando baixar`}
+                        value={espaco.recursoDeUsoAutomatico ?? ""}
+                        onChange={(evento) => void atualizarConsumivelEspaco(espacoIndice, { recurso: (evento.target.value || null) as RecursoDoLimiarDeCombate | null })}
+                      >
+                        <option value="">Não usar sozinho</option>
+                        <option value="vida">Vida</option>
+                        <option value="mana">Mana</option>
+                        <option value="folego">Fôlego</option>
+                      </SelectField>
+                    ) : null}
+                    {espaco.idDaDefinicao && espaco.recursoDeUsoAutomatico ? (
+                      <TextField
+                        label="Limite (%)"
+                        aria-label={`Item ${espacoIndice + 1}: limite em porcentagem`}
+                        type="number"
+                        min="1"
+                        max="100"
+                        value={espaco.porcentagemDoLimiarDeUsoAutomatico ?? 50}
+                        onChange={(evento) => void atualizarConsumivelEspaco(espacoIndice, { limiar: Number(evento.target.value) })}
+                      />
+                    ) : null}
+                  </div>
+                );
+              })}
+            </>
+          ) : <p className="atenuado">Você não tem nenhuma. Cozinhe na Culinária ou compre no Mercado para usar na luta.</p>}
+        </Card>
       ) : null}
     </section>
   );

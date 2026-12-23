@@ -114,33 +114,6 @@
   color: var(--ui-color-text-muted);
 }
 
-.percurso {
-  display: grid;
-  gap: var(--ui-space-2);
-}
-
-.percurso > div {
-  display: grid;
-  grid-template-columns: var(--ui-size-control-sm) minmax(0, 1fr);
-  gap: var(--ui-space-2);
-  align-items: center;
-}
-
-.percurso span {
-  width: var(--ui-size-control-sm);
-  height: var(--ui-size-control-sm);
-  display: grid;
-  place-items: center;
-  border: var(--ui-size-border) solid var(--ui-color-border-strong);
-  border-radius: var(--ui-radius-pill);
-  color: var(--ui-color-warning-text);
-  font-size: var(--ui-font-size-2xs);
-}
-
-.percurso strong {
-  font-size: var(--ui-font-size-compact);
-}
-
 .resultadoEncontro {
   margin-top: var(--ui-space-2-5);
 }
@@ -200,6 +173,12 @@
 }
 
 /* Presets e progresso da incursão: conteúdo compacto e adaptável. */
-.incursaoPainel { display: grid; gap: var(--ui-space-3); min-inline-size: 0; }
+.incursaoPainel { display: grid; align-content: start; gap: var(--ui-space-2); min-inline-size: 0; }
 .incursaoPainel > * { min-inline-size: 0; }
 .incursaoBarra { width: 100%; height: var(--ui-space-2); accent-color: var(--ui-color-warning); }
+
+/* Opções de mesmo peso ocupam larguras iguais em vez de quebrar em linhas tortas. */
+.opcoesEmLinha { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-block-end: var(--ui-space-3); }
+.opcoesEmLinha.opcoesEmLinha > button { flex: 1 1 auto; }
+.entradaGrade p { margin-block: 0 var(--ui-space-3); }
+.incursaoPainel > :is(h3, p, div) { margin: 0; }

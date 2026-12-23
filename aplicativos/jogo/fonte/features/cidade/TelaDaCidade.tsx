@@ -8,7 +8,6 @@ import {
 } from '@/features/cidade/LegadoDaCidade';
 import PainelDoBanco from "@/features/cidade/PainelDoBanco";
 import PainelDoCodice from "@/features/cidade/PainelDoCodice";
-import { rotulosDaInterface } from '@/rotulosDaInterface';
 import {
   obterDialogoDeBrann
 } from "@paralaxe/conteudo";
@@ -53,18 +52,17 @@ export default function ComponenteDaTelaDaCidade({
   aoRetirarEquipamentoDoBanco: (idDaInstancia: string) => Promise<void>;
 }) {
   if (telaDoJogo === 'reconstrucao') {
-    return <PainelDeProjetos partida={partida} aoVoltar={() => aoTelaDoJogo('visaoGeral')}
+    return <PainelDeProjetos partida={partida}
       aoConcluirProjeto={aoConcluirProjeto} />;
   }
   if (telaDoJogo === "codice") {
-    return <PainelDoCodice partida={partida} aoVoltar={() => aoTelaDoJogo("visaoGeral")} />;
+    return <PainelDoCodice partida={partida} />;
   }
   if (telaDoJogo === "mercado")
     return (
       <BancadaDoMercado
         partida={partida}
         aoComprarOferta={aoComprarOfertaDoMercado}
-        aoVoltar={() => aoTelaDoJogo("visaoGeral")}
       />
     );
   if (telaDoJogo === "banco") {
@@ -75,7 +73,6 @@ export default function ComponenteDaTelaDaCidade({
         aoRetirarPilha={aoRetirarPilhaDoBanco}
         aoDepositarEquipamento={aoDepositarEquipamentoNoBanco}
         aoRetirarEquipamento={aoRetirarEquipamentoDoBanco}
-        aoVoltar={() => aoTelaDoJogo("visaoGeral")}
       />
     );
   }
@@ -86,22 +83,12 @@ export default function ComponenteDaTelaDaCidade({
       <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
         <div className="telaDoJogo-tituloDaSecao">
           <div>
-            <p className="secao-chamada">Cidade · Taverna</p>
             <h1 className="destaque-titulo">Taverna</h1>
-            <p className="atenuado">Conversas e contratos.</p>
           </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => aoTelaDoJogo("visaoGeral")}
-          >
-            {rotulosDaInterface.voltarACidade}
-          </Button>
         </div>
         <div className="cidade-contexto-disposicao">
           <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
             <CenaEmPixel cena="taverna" />
-            <span>Taverna da Cidade Livre</span>
           </div>
           <Card className="pnj-cartao">
             <div className={estilos.retratoDoPnj} aria-hidden="true">
@@ -135,55 +122,25 @@ export default function ComponenteDaTelaDaCidade({
     );
   }
 
-  // Ferreiro e Relicário permanecem destinos visíveis, com disponibilidade comunicada antes de qualquer expectativa de serviço.
+  // Ferreiro e Relicário ainda não têm serviço: a tela diz isso e leva ao lugar que já funciona.
   if (telaDoJogo !== "visaoGeral") {
-    const texto: Record<
-      Exclude<TelaDaCidade, "visaoGeral" | "taverna" | "mercado" | "banco" | "reconstrucao">,
-      { titulo: string; corpo: string }
-    > = {
-      ferreiro: {
-        titulo: "Ferreiro",
-        corpo: "Serviços de PNJ pertencem à Cidade. A Profissão Forja continua em Atividades. Nenhum novo serviço do Ferreiro está implementado nesta configuração.",
-      },
-      relicario: {
-        titulo: "Relicário",
-        corpo: "Relíquias descobertas serão apresentadas aqui. O sistema funcional de Relicário ainda não está implementado nesta configuração.",
-      },
-      codice: {
-        titulo: "Códice",
-        corpo: "Registro das descobertas do personagem.",
-      },
-    };
-    const atual = texto[telaDoJogo];
+    const ferreiro = telaDoJogo === "ferreiro";
     return (
       <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
         <div className="telaDoJogo-tituloDaSecao">
-          <div>
-            <p className="secao-chamada">Cidade</p>
-            <h1 className="destaque-titulo">{atual.titulo}</h1>
-            <p className="atenuado">{atual.corpo}</p>
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => aoTelaDoJogo("visaoGeral")}
-          >
-            {rotulosDaInterface.voltarACidade}
-          </Button>
+          <h1 className="destaque-titulo">{ferreiro ? "Ferreiro" : "Relicário"}</h1>
+          <span className="situacao-selo">Em breve</span>
         </div>
         <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-          <CenaEmPixel cena={telaDoJogo === "ferreiro" ? "ferreiro" : "relicario"} />
-          <span>{atual.titulo}</span>
+          <CenaEmPixel cena={ferreiro ? "ferreiro" : "relicario"} />
         </div>
-        <Card appearance="soft">
-          <p className="secao-chamada">Disponibilidade</p>
-          <span className="situacao-selo">Em desenvolvimento</span>
-          <h2>Este serviço ainda não está disponível</h2>
-          <p className="atenuado">
-            {telaDoJogo === "ferreiro"
-              ? "O Ferreiro fará serviços de PNJ. A profissão Forja continua disponível em Atividades."
-              : "O Relicário reunirá relíquias descobertas. Os registros existentes continuam acessíveis no Arquivo de descobertas."}
-          </p>
+        <Card appearance="soft" className={estilos.emBreve}>
+          <p>{ferreiro
+            ? "O ferreiro ainda não atende. Você já pode criar equipamentos no ofício de Forja."
+            : "O salão das relíquias ainda não abriu. O que você descobriu está no Arquivo."}</p>
+          <Button variant="primary" onClick={() => ferreiro ? aoAbrirProfissao("forja") : aoTelaDoJogo("codice")}>
+            {ferreiro ? "Ir para a Forja" : "Abrir o Arquivo"}
+          </Button>
         </Card>
       </section>
     );
