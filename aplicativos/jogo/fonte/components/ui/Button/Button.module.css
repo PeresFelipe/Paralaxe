@@ -884,3 +884,6 @@
 
 /* Texto e símbolo dentro do rótulo (→, +) não podem ficar colados. */
 .primary > .label, .secondary > .label, .ghost > .label, .danger > .label { gap: var(--ui-space-1-5); }
+
+/* O recuo dos tamanhos sm/md empurrava o desenho para fora do centro do quadrado. */
+.button.inventory { grid-template-columns: minmax(0, 1fr); padding: 0; }

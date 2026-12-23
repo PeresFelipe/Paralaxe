@@ -554,7 +554,10 @@ function abrirBancoDeDados() {
 
 /** Entrega as operações do contrato, mantendo transações e compatibilidade dentro desta camada. */
 export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLocais {
+  let ilegiveis = 0
   return {
+    quantidadeIlegivel: () => ilegiveis,
+
     // Migra cada registro em memória e ordena os horários ISO para mostrar primeiro a partida mais recente.
     async listar() {
       const bancoDeDados = await abrirBancoDeDados()
@@ -565,9 +568,15 @@ export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLoca
         const requisicao = transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).getAll()
         const [brutoPartidas] = await Promise.all([requisicaoParaPromessa(requisicao), concluida])
 
-        return brutoPartidas
-          .map((partida) => migrarPartida(partida))
-          .toSorted((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))
+        // Um registro corrompido não pode impedir o acesso aos demais; ele fica intacto no banco.
+        const legiveis: PartidaLocal[] = []
+        const falhas: unknown[] = []
+        for (const bruto of brutoPartidas) {
+          try { legiveis.push(migrarPartida(bruto)) } catch (erro) { falhas.push(erro) }
+        }
+        ilegiveis = falhas.length
+        if (falhas.length > 0 && legiveis.length === 0) throw falhas[0]
+        return legiveis.toSorted((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))
       } finally {
         bancoDeDados.close()
       }

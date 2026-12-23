@@ -305,12 +305,12 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     }
 
     await navegarPara(page, 'Personagem', 'personagem')
-    const abaInventario = page.locator('.subnavegacao').getByRole('button', { name: 'Inventário', exact: true })
-    await abaInventario.waitFor({ state: 'visible', timeout: 10000 })
-    await abaInventario.click()
+    const abaBolsa = page.locator('.subnavegacao').getByRole('button', { name: 'Bolsa', exact: true })
+    await abaBolsa.waitFor({ state: 'visible', timeout: 10000 })
+    await abaBolsa.click()
     await page.waitForFunction(() =>
       [...document.querySelectorAll('.subnavegacao button')]
-        .some(botao => botao.textContent?.trim() === 'Inventário' && botao.getAttribute('aria-pressed') === 'true'),
+        .some(botao => botao.textContent?.trim() === 'Bolsa' && botao.getAttribute('aria-pressed') === 'true'),
     null, { timeout: 10000 })
     await aguardarTela(page)
     await registrarCaptura(page, viewport, estados[6], resultados, diagnosticos)
@@ -336,7 +336,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
       })
     })
     await page.getByRole('button', { name: 'Abrir pacote', exact: true }).click()
-    await page.getByRole('heading', { name: 'Uma descoberta de cada vez' }).waitFor({ state: 'visible' })
+    await page.getByRole('heading', { name: 'Vire uma carta por vez' }).waitFor({ state: 'visible' })
     await page.getByRole('button', { name: 'Revelar carta 1', exact: true }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[8], resultados, diagnosticos)
 
@@ -358,7 +358,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
       }
     }
 
-    await page.getByRole('heading', { name: 'Pacote aberto', exact: true }).waitFor({ state: 'visible' })
+    await page.getByRole('heading', { name: 'Cartas guardadas', exact: true }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[12], resultados, diagnosticos)
     await page.getByRole('button', { name: 'Ver coleção', exact: true }).click()
     await page.getByRole('heading', { name: 'Coleção', exact: true }).waitFor({ state: 'visible' })

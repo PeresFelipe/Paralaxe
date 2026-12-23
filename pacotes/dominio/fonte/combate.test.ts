@@ -8,6 +8,7 @@ import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDe
 import {
   aplicarResultadoDeCombate,
   configurarEspacoDeConsumivelDeCombate,
+  configurarHabilidadesAtivas,
   derivarEstatisticasDeCombateDoJogador,
   simularCombate,
   type DefinicaoDeHabilidadeDeCombate,
@@ -298,4 +299,13 @@ describe("motor de combate", () => {
     expect(dentro.personagem.ouro).toBe(95)
   })
 
+  it("reordena e troca apenas técnicas aprendidas, sem repetir", () => {
+    const base = criarPartida()
+    const partida = { ...base, personagem: { ...base.personagem, idsDasHabilidadesConhecidas: ['habilidade.a', 'habilidade.b'] } }
+    const trocada = configurarHabilidadesAtivas(partida, ['habilidade.b', 'habilidade.a', null, null], '2026-09-10T12:02:00.000Z')
+    expect(trocada.personagem.espacosDeHabilidadesAtivas).toEqual(['habilidade.b', 'habilidade.a', null, null])
+    expect(trocada.atualizadoEm).toBe('2026-09-10T12:02:00.000Z')
+    expect(() => configurarHabilidadesAtivas(partida, ['habilidade.a', 'habilidade.a', null, null], '')).toThrow('dois espaços')
+    expect(() => configurarHabilidadesAtivas(partida, ['habilidade.c', null, null, null], '')).toThrow('ainda não foi aprendida')
+  })
 })

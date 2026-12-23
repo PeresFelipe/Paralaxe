@@ -62,7 +62,7 @@ export default function MapaVivo({ partida, aoVisitar }: { partida: PartidaLocal
             </dl>
             <Button variant="primary" fullWidth onClick={() => aoVisitar(lugar.destino)}>{lugar.acao} <span aria-hidden="true">→</span></Button>
           </Card>
-        ) : <p className={estilos.dica}>Toque em um lugar do mapa ou escolha uma etiqueta para voar até ele.</p>}
+        ) : <p className={estilos.dica}>Toque em um lugar para ver o que há nele.</p>}
       </div>
     </section>
   )

@@ -35,29 +35,8 @@ export default function TelaDeSelecaoDePersonagens({
         </Button>
       </header>
 
-      <div className={estilos.backupActions}>
-        <Button variant="secondary" size="sm" onClick={aoExportarBackup} disabled={partidas.length === 0}>Exportar backup JSON</Button>
-        <TextField
-          label="Importar backup JSON"
-          type="file"
-          accept="application/json,.json"
-          aria-label="Selecionar arquivo de backup"
-          className={estilos.importBackup ?? ''}
-          onChange={evento => {
-            const arquivo = evento.currentTarget.files?.[0]
-            if (arquivo) void aoImportarBackup(arquivo)
-            evento.currentTarget.value = ''
-          }}
-        />
-      </div>
       <section className={estilos.introducao} aria-labelledby="selecao-titulo">
-        <div>
-          <p className={estilos.sobretitulo}>CONTINUAR</p>
-          <h1 className={estilos.titulo} id="selecao-titulo">Escolha um personagem</h1>
-        </div>
-        <span className={estilos.contagem}>
-          {partidas.length} {partidas.length === 1 ? 'personagem' : 'personagens'}
-        </span>
+        <h1 className={estilos.titulo} id="selecao-titulo">Escolha um personagem</h1>
       </section>
 
       {mensagem ? <p className="emLinha-mensagem" role="status">{mensagem}</p> : null}
@@ -83,7 +62,7 @@ export default function TelaDeSelecaoDePersonagens({
                 </span>
                 <strong className={estilos.nome}>{partida.personagem.nome}</strong>
                 <small className={estilos.presente}>{obterNomeDoPresente(partida.personagem.idDoPresente)}</small>
-                <span className={estilos.acao}>
+                <span className={estilos.acao} data-tom={emExpedicao ? 'atencao' : undefined}>
                   {emExpedicao ? 'Retomar Dún Liath' : 'Continuar jornada'}
                   <span aria-hidden="true">↗</span>
                 </span>
@@ -98,13 +77,28 @@ export default function TelaDeSelecaoDePersonagens({
         </div>
       )}
 
-      {aoSair
-        ? <footer className={estilos.rodape}>
-            <Button variant="ghost" className={estilos.sair} disabled={saidaIndisponivel} onClick={aoSair}>
-              Sair do acesso local
-            </Button>
-          </footer>
-        : null}
+      <footer className={estilos.rodape}>
+        <div className={estilos.backupActions}>
+          <Button variant="secondary" size="sm" onClick={aoExportarBackup} disabled={partidas.length === 0}>Salvar cópia</Button>
+          <TextField
+            label="Restaurar cópia"
+            type="file"
+            accept="application/json,.json"
+            aria-label="Restaurar cópia: escolher arquivo"
+            className={estilos.importBackup ?? ''}
+            onChange={evento => {
+              const arquivo = evento.currentTarget.files?.[0]
+              if (arquivo) void aoImportarBackup(arquivo)
+              evento.currentTarget.value = ''
+            }}
+          />
+        </div>
+        {aoSair ? (
+          <Button variant="ghost" className={estilos.sair} disabled={saidaIndisponivel} onClick={aoSair}>
+            Sair do acesso local
+          </Button>
+        ) : null}
+      </footer>
     </main>
   )
 }

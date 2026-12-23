@@ -82,9 +82,9 @@ function CartaDaColecao({
         {equipada ? <span className={estilos.seloEquipada}>Equipada</span> : null}
       </span>
       <span className={estilos.cartaMetadados}>
-        <span className={estilos.cartaRaridade}>{descoberta ? rotuloDaRaridade(carta.raridade) : "Não descoberta"}</span>
-        <strong>{descoberta ? carta.nome : "Carta desconhecida"}</strong>
-        <small>{rotulosDasProfissoes[carta.idDaProfissao]}</small>
+        {descoberta ? <span className={estilos.cartaRaridade}>{rotuloDaRaridade(carta.raridade)}</span> : null}
+        <strong>{descoberta ? carta.nome : rotulosDasProfissoes[carta.idDaProfissao]}</strong>
+        {descoberta ? <small>{rotulosDasProfissoes[carta.idDaProfissao]}</small> : null}
       </span>
     </Button>
   );
@@ -207,7 +207,7 @@ export default function TelaDeCartas({
           <h1 id="titulo-cartas">Cartas</h1>
         </div>
         <div className={estilos.contadores} aria-label="Resumo da coleção">
-          <span><strong>{partida.cartas.idsDasCartasObtidas.length}</strong><small>de {CARTAS_DA_PROFISSAO.length} descobertas</small></span>
+          <span><strong>{partida.cartas.idsDasCartasObtidas.length}</strong><small>de {CARTAS_DA_PROFISSAO.length} cartas</small></span>
           <span><strong>{partida.cartas.pacotesDisponiveis}</strong><small>{partida.cartas.pacotesDisponiveis === 1 ? "pacote" : "pacotes"}</small></span>
           <span><strong>{partida.cartas.fragmentos}</strong><small>fragmentos</small></span>
         </div>
@@ -228,9 +228,7 @@ export default function TelaDeCartas({
         <section ref={secaoDaAbertura} className={estilos.abertura} aria-labelledby="titulo-abertura">
           <div className={estilos.aberturaCabecalho}>
             <div>
-              <p className={estilos.chamada}>O selo foi rompido</p>
-              <h2 id="titulo-abertura">{aberturaCompleta ? "As cartas encontraram seu lugar" : "Uma descoberta de cada vez"}</h2>
-              <p>{aberturaCompleta ? "O resultado já foi registrado na sua coleção." : "Toque na próxima carta para revelar a ilustração e o seu efeito."}</p>
+              <h2 id="titulo-abertura">{aberturaCompleta ? "Cartas guardadas" : "Vire uma carta por vez"}</h2>
             </div>
             {!aberturaCompleta ? (
               <Button variant="ghost" size="sm" onClick={pularRevelacoes}>Revelar todas</Button>
@@ -262,7 +260,7 @@ export default function TelaDeCartas({
                           <small>{rotuloDaRaridade(carta.raridade)} · {rotulosDasProfissoes[carta.idDaProfissao]}</small>
                           <strong>{carta.nome}</strong>
                           <span className={estilos.efeitoRevelado}>{obterEfeitoDaCarta(carta)}</span>
-                          <em>{nova ? "Nova descoberta" : "Duplicata convertida"}</em>
+                          <em>{nova ? "Nova" : "Repetida → fragmento"}</em>
                         </span>
                       </>
                     ) : (
@@ -272,20 +270,16 @@ export default function TelaDeCartas({
                       </span>
                     )}
                   </Button>
-                  <small className={estilos.estadoDaRevelacao}>{revelada ? (nova ? "Descoberta" : "Duplicata") : "Selada"}</small>
                 </div>
               );
             })}
           </div>
           {aberturaCompleta ? (
             <div className={estilos.resumoDaAbertura}>
-              <p className={estilos.chamada}>Registro atualizado</p>
-              <h3>Pacote aberto</h3>
               <div className={estilos.resumoNumeros}>
-                <span><strong>{cartasReveladas.length}</strong><small>cartas reveladas</small></span>
-                <span><strong>{quantidadeDeNovas}</strong><small>novas descobertas</small></span>
+                <span><strong>{quantidadeDeNovas}</strong><small>novas</small></span>
                 <span><strong>{quantidadeDeDuplicadas}</strong><small>duplicatas</small></span>
-                <span><strong>{resultado.fragmentosRecebidos}</strong><small>fragmentos recebidos</small></span>
+                <span><strong>{resultado.fragmentosRecebidos}</strong><small>fragmentos</small></span>
               </div>
               <div className={estilos.acoesDaAbertura}>
                 <Button variant="secondary" onClick={() => { definirResultado(null); definirIndiceRevelado(-1); definirAba("pacotes"); }}>
@@ -296,7 +290,7 @@ export default function TelaDeCartas({
             </div>
           ) : (
             <p className={estilos.instrucaoRevelacao} aria-live="polite">
-              {indiceRevelado < 0 ? "O pacote está aberto. A primeira carta aguarda seu toque." : "Carta " + (indiceRevelado + 1) + " de " + cartasReveladas.length + " revelada."}
+              {indiceRevelado < 0 ? "Toque na primeira carta." : "Carta " + (indiceRevelado + 1) + " de " + cartasReveladas.length + " revelada."}
             </p>
           )}
         </section>
@@ -325,7 +319,7 @@ export default function TelaDeCartas({
                   </Button>
                 ) : null}
               </div>
-              <p className={estilos.notaDoPacote}>Ganhe outro pacote a cada dez níveis de um ofício ou juntando três fragmentos de cartas repetidas.</p>
+              <p className={estilos.notaDoPacote}>Ganhe outro a cada 10 níveis de um ofício ou com 3 fragmentos de cartas repetidas.</p>
             </div>
           </article>
           ))}
@@ -346,7 +340,7 @@ export default function TelaDeCartas({
               ))}
             </div>
             <div className={estilos.filtroProfissoes} aria-label="Filtrar por profissão">
-              <Button variant="filter" aria-pressed={filtroProfissao === "todas"} onClick={() => definirFiltroProfissao("todas")}>Todas as profissões</Button>
+              <Button variant="filter" aria-pressed={filtroProfissao === "todas"} onClick={() => definirFiltroProfissao("todas")}>Todos os ofícios</Button>
               {PROFISSOES.map(profissao => (
                 <Button key={profissao} variant="filter" aria-pressed={filtroProfissao === profissao} onClick={() => definirFiltroProfissao(profissao)}>
                   {rotulosDasProfissoes[profissao]}
@@ -376,23 +370,20 @@ export default function TelaDeCartas({
                   <span className={estilos.seloDeRaridade}>{rotuloDaRaridade(cartaSelecionada.raridade)}</span>
                   <p>{cartaSelecionada.descricao}</p>
                   <p className={estilos.efeitoDaCarta}><strong>Efeito</strong><br />{obterEfeitoDaCarta(cartaSelecionada)}</p>
-                  <p className={estilos.equipamentoDaCarta}>
-                    {cartaEquipada === cartaSelecionada.id ? "Esta carta está equipada nesta profissão." : cartaEquipada ? "Outra carta ocupa o espaço desta profissão." : "Nenhuma carta desta profissão está equipada."}
-                  </p>
                   <Button
                     variant={cartaEquipada === cartaSelecionada.id ? "secondary" : "primary"}
                     fullWidth
                     loading={ocupado}
                     onClick={() => void alternarEquipamento(cartaSelecionada)}
                   >
-                    {cartaEquipada === cartaSelecionada.id ? "Remover carta" : cartaEquipada ? "Substituir carta equipada" : "Equipar carta"}
+                    {cartaEquipada === cartaSelecionada.id ? "Remover carta" : cartaEquipada ? "Trocar pela equipada" : "Equipar carta"}
                   </Button>
                 </>
               ) : (
                 <div className={estilos.detalheVazio}>
                   <span aria-hidden="true">✦</span>
                   <h3>Escolha uma carta</h3>
-                  <p>As ilustrações, os efeitos e a profissão aparecem aqui quando a carta for descoberta.</p>
+                  <p>Toque em uma carta descoberta para ver o efeito e equipar.</p>
                 </div>
               )}
             </aside>

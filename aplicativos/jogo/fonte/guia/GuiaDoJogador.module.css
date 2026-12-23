@@ -47,3 +47,9 @@
 }
 @media (prefers-reduced-motion: reduce) { .trilha > i { animation: none !important; } }
 :global(html[data-preferencia-movimento='reduzido']) .trilha > i { animation: none !important; }
+/* No celular, título e botão já dizem o que fazer; a explicação volta quando o jogador chega ao lugar. */
+@media (max-width: 760px) {
+  .raiz { gap: var(--ui-space-2) var(--ui-space-3); }
+  .icone { width: var(--ui-dimension-44px); height: var(--ui-dimension-44px); }
+  .raiz:not([data-no-lugar]) .texto > p:not(.etapa) { display: none; }
+}

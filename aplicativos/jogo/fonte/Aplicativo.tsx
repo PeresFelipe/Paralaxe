@@ -294,6 +294,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
               label="Nome do personagem"
               autoFocus
               autoComplete="off"
+              maxLength={40}
               value={nomeDoPersonagem}
               onChange={(evento) => definirPersonagemNome(evento.target.value)}
               placeholder="Nome"

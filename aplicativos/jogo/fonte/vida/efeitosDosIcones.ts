@@ -1,14 +1,16 @@
 /**
  * @file Personalidade de movimento de cada ícone do jogo.
- * O tipo exige uma entrada por ícone: um símbolo novo não compila sem um gesto definido.
+ * O tipo exige uma entrada por símbolo da interface; o desenho de um item herda o gesto do ofício ou do tipo de peça.
  */
-import type { NomeDoIconeDoJogo } from '@/iconesDosRecursos'
+import { ATIVIDADES_OCIOSAS_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO } from '@paralaxe/conteudo'
+import type { IdDaProfissao } from '@paralaxe/dominio'
+import { ehIconeDeItem, type NomeDoIconeDeItem, type NomeDoIconeDoJogo } from '@/iconesDosRecursos'
 
 export type EfeitoDoIcone =
   | 'lamina' | 'escudo' | 'metal' | 'gema' | 'moeda' | 'fogo' | 'liquido' | 'folha'
   | 'pulsar' | 'respirar' | 'trabalhar' | 'nadar' | 'folhear' | 'girar' | 'balancar'
 
-export const efeitoPorIcone: Record<NomeDoIconeDoJogo, EfeitoDoIcone> = {
+export const efeitoPorIcone: Record<Exclude<NomeDoIconeDoJogo, NomeDoIconeDeItem>, EfeitoDoIcone> = {
   'espada-longa': 'lamina', 'espada-gladio': 'lamina', adaga: 'lamina', lanca: 'lamina',
   'escudo-madeira': 'escudo', 'escudo-quadriculado': 'escudo', broquel: 'escudo',
   'armadura-ferro': 'metal', 'armadura-sobreposta': 'metal', 'elmo-barbuta': 'metal',
@@ -27,6 +29,25 @@ export const efeitoPorIcone: Record<NomeDoIconeDoJogo, EfeitoDoIcone> = {
   pedra: 'balancar', madeira: 'balancar', 'viga-madeira': 'balancar', 'manopla-couro': 'balancar',
   'botas-couro': 'balancar', mochila: 'balancar', bau: 'balancar', equipe: 'balancar',
   aparencia: 'balancar', largura: 'balancar', depositar: 'balancar', retirar: 'balancar',
+}
+
+const efeitoPorProfissao: Record<IdDaProfissao, EfeitoDoIcone> = {
+  mineracao: 'gema', lenhador: 'balancar', pesca: 'nadar', herbologia: 'folha', metalurgia: 'moeda', forja: 'metal', culinaria: 'liquido',
+}
+const profissaoPorItem = new Map<string, IdDaProfissao>([
+  ...ATIVIDADES_OCIOSAS_INICIAIS.map(atividade => [atividade.idDaDefinicaoDoItemProduzido, atividade.idDaProfissao] as const),
+  ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap(receita => receita.saida.tipo === 'item' ? [[receita.saida.idDaDefinicao, receita.idDaProfissao] as const] : []),
+])
+const efeitoPorInicioDoId: readonly (readonly [string, EfeitoDoIcone])[] = [
+  ['arma.', 'lamina'], ['escudo.', 'escudo'], ['armadura.acolito', 'folha'], ['armadura.', 'metal'], ['ferramenta.', 'trabalhar'],
+  ['item.equipamento.', 'gema'], ['catalisador.', 'gema'], ['item.consumivel.', 'liquido'],
+]
+
+export function obterEfeitoDoIcone(icone: NomeDoIconeDoJogo): EfeitoDoIcone {
+  if (!ehIconeDeItem(icone)) return efeitoPorIcone[icone]
+  const id = icone.slice(icone.indexOf('/') + 1)
+  const profissao = profissaoPorItem.get(id)
+  return profissao ? efeitoPorProfissao[profissao] : efeitoPorInicioDoId.find(([inicio]) => id.startsWith(inicio))?.[1] ?? 'balancar'
 }
 
 const efeitosComReflexo: ReadonlySet<EfeitoDoIcone> = new Set(['lamina', 'escudo', 'metal', 'gema', 'moeda'])

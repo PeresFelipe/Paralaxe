@@ -4,7 +4,7 @@
  */
 import { useState, type CSSProperties } from "react";
 import { obterCaminhoDoIconeDoJogo, type NomeDoIconeDoJogo } from "@/iconesDosRecursos";
-import { efeitoPorIcone, obterAtrasoDoEfeito, temReflexo } from "@/vida/efeitosDosIcones";
+import { obterEfeitoDoIcone, obterAtrasoDoEfeito, temReflexo } from "@/vida/efeitosDosIcones";
 import estilos from "./IconeDoJogo.module.css";
 
 /** O texto alternativo é opcional: ícones ao lado de um rótulo visível são decorativos. */
@@ -33,7 +33,7 @@ export default function IconeDoJogo({
   const classes = [estilos.icone, "jogo-icone", nomeDaClasse].filter(Boolean).join(" ");
 
   const caminho = obterCaminhoDoIconeDoJogo(icone);
-  const efeito = efeitoPorIcone[icone];
+  const efeito = obterEfeitoDoIcone(icone);
   const recorte = `url("${caminho}")`;
   const variaveis = {
     "--icone-tamanho": `${tamanho}px`,

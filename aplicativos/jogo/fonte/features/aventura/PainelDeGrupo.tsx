@@ -1,3 +1,4 @@
+import { obterTomDaVida, obterTomDoDesfecho } from '@/tons/tons'
 import type { PersistirAlteracaoDaPartida } from "@/services/alteracoesDaPartida"
 /** @file Grupo, formação e prévia tática não-canônica até a segunda Masmorra. */
 import { useState } from 'react'
@@ -15,7 +16,6 @@ import estilos from './PainelDeGrupo.module.css'
 interface Propriedades {
   partida: PartidaLocal
   aoPersistir: PersistirAlteracaoDaPartida
-  aoVoltar: () => void
 }
 const catalogo = {
   obterDefinicaoDeEquipamento,
@@ -43,10 +43,12 @@ const NOMES_DOS_MARCOS: Record<PartidaLocal['grupo']['marcoDeMira'], string> = {
   'recrutavel': 'Recrutamento disponível',
 }
 
-export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propriedades) {
+export default function PainelDeGrupo({ partida, aoPersistir }: Propriedades) {
   const [ocupado, definirOcupado] = useState(false)
   const [resultado, definirResultado] = useState<ResultadoDeCombateEmGrupo | null>(null)
-  const [mensagem, definirMensagem] = useState<string | null>(null)
+  const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
+  const [mensagemDeErro, definirMensagemDeErro] = useState(false)
+  function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
   const mira = partida.grupo.parceiros[ID_DE_MIRA]
   const ativos = partida.grupo.idsDosParceirosAtivos
   const disponivel = partida.masmorra.dunLiathFacilConquistado
@@ -65,7 +67,7 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
       definirMensagem('Formação salva.')
       definirResultado(null)
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível alterar a formação.')
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível alterar a formação.', true)
     } finally {
       definirOcupado(false)
     }
@@ -78,7 +80,7 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
       await aoPersistir(atual => recrutarMira(atual, new Date().toISOString()), 'Mira foi recrutada.')
       definirMensagem('Mira é agora uma parceira recrutada. Escolha incluí-la na formação.')
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível recrutar Mira.')
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível recrutar Mira.', true)
     } finally {
       definirOcupado(false)
     }
@@ -97,93 +99,73 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
       const simulado = simularCombateEmGrupo(partida, catalogo, 'inimigo.crubach',
         selecionados, Date.now() >>> 0, 90, demonstracao)
       definirResultado(simulado)
-      definirMensagem('Ensaio encerrado. Nenhum XP, item, contrato ou relação foi alterado.')
+      definirMensagem('Treino encerrado.')
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível executar o ensaio.')
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível fazer o treino.', true)
     }
   }
 
   return (
     <section className="funcionalidade-telaDoJogo" aria-labelledby="grupo-titulo">
       <div className="telaDoJogo-tituloDaSecao">
-        <div>
-          <p className="secao-chamada">Aventura · Grupo</p>
-          <h2 id="grupo-titulo" className="destaque-titulo">Formação e Ameaça</h2>
-          <p className="atenuado">O personagem lidera até três parceiros. Inimigos tendem a mirar o maior valor de Ameaça.</p>
-        </div>
-        <Button variant="secondary" size="sm" onClick={aoVoltar}>Voltar à Aventura</Button>
+        <h2 id="grupo-titulo" className="destaque-titulo">Grupo</h2>
       </div>
       <div className={estilos.grade ?? ""}>
         <Card appearance="framed" className={estilos.painel ?? ""}>
-          <p className="secao-chamada">Seu grupo</p>
-          <h3>{ativos.length}/3 parceiros</h3>
+          <h3>{ativos.length} de 3 parceiros</h3>
           <ol className={estilos.formacao} aria-label="Ordem da formação">
             <li><span>Líder</span><strong>{partida.personagem.nome}</strong></li>
             {[0, 1, 2].map(indice => {
               const id = ativos[indice]
-              return <li key={indice}><span>Parceiro · posição {indice + 1}</span><strong>{id ? obterDefinicaoDeParceiro(id)?.nome ?? id : 'Espaço livre'}</strong></li>
+              return <li key={indice}><span>Parceiro {indice + 1}</span><strong>{id ? obterDefinicaoDeParceiro(id)?.nome ?? id : 'Espaço livre'}</strong></li>
             })}
           </ol>
-          {ativos.length === 0 ? <p className="atenuado">Nenhum parceiro ativo.</p> : null}
-          <div className="informacao-linhaDeDados">
-            <span>{miraConhecida ? 'Mira' : 'Primeira parceira'}</span>
-            <strong>{NOMES_DOS_MARCOS[partida.grupo.marcoDeMira]}</strong>
-          </div>
           {miraConhecida ? (
-            <p className="atenuado">
-              Mira é ex-soldada e arqueira. Olho de Caçadora acrescenta +5 pontos
-              percentuais de crítico ao Grupo (parâmetro provisório).
-            </p>
-          ) : (
-            <p className="atenuado">A primeira parceira será apresentada pelos eventos da próxima Masmorra.</p>
-          )}
-          <div className="informacao-linhaDeDados">
-            <span>Vínculo</span>
-            <strong>{mira?.vinculo ?? 'desconhecido'}</strong>
-          </div>
-          {!mira?.recrutado && partida.grupo.marcoDeMira === 'recrutavel' ? (
-            <Button size="sm" variant="primary" disabled={ocupado || emRisco}
-              onClick={() => void tratarRecrutarMira()}>Recrutar Mira</Button>
-          ) : (
-            <Button size="sm" variant="secondary" disabled={ocupado || emRisco || !mira?.recrutado}
-              onClick={() => void alternarMira()}>
-              {!mira?.recrutado ? 'Aguardando segundo cenário' :
-                ativos.includes(ID_DE_MIRA) ? 'Retirar Mira do Grupo' : 'Adicionar Mira ao Grupo'}
-            </Button>
-          )}
-          <p className="atenuado">
-            A história de Mira começa na segunda Masmorra. Recrutamento e evolução do vínculo
-            não podem ser antecipados por esta tela.
-          </p>
+            <>
+              <div className="informacao-linhaDeDados">
+                <span>Mira</span>
+                <strong>{NOMES_DOS_MARCOS[partida.grupo.marcoDeMira]}</strong>
+              </div>
+              <div className="informacao-linhaDeDados">
+                <span>Vínculo</span>
+                <strong>{mira?.vinculo ?? 'desconhecido'}</strong>
+              </div>
+              <p className="atenuado">Ex-soldada e arqueira. Dá ao grupo +5% de chance de golpe crítico.</p>
+              {mira?.recrutado ? (
+                <Button size="sm" variant="secondary" disabled={ocupado || emRisco} onClick={() => void alternarMira()}>
+                  {ativos.includes(ID_DE_MIRA) ? 'Retirar Mira do grupo' : 'Adicionar Mira ao grupo'}
+                </Button>
+              ) : partida.grupo.marcoDeMira === 'recrutavel' ? (
+                <Button size="sm" variant="primary" disabled={ocupado || emRisco} onClick={() => void tratarRecrutarMira()}>Recrutar Mira</Button>
+              ) : null}
+            </>
+          ) : <p className="atenuado">Você ainda luta sem companhia. A primeira parceira chega em uma próxima masmorra.</p>}
         </Card>
         <Card className={estilos.painel ?? ''}>
-          <p className="secao-chamada">Treinamento opcional</p>
-          <h3>Testar foco e Ameaça</h3>
-          <p className="atenuado">
-            Demonstração sem consequências, contra um Crúbach. Quando não há parceiros recrutados,
-            usa personagens de treinamento, sem relação com a história.
-          </p>
-          <div className="informacao-linhaDeDados"><span>Dano</span><strong>Ameaça direta</strong></div>
-          <div className="informacao-linhaDeDados"><span>Cura e suporte</span><strong>Ameaça indireta</strong></div>
-          <div className="informacao-linhaDeDados"><span>Provocação</span><strong>Alvo forçado por 3s</strong></div>
+          <h3>Treino em grupo</h3>
+          <p className="atenuado">Uma luta de mentira contra um Crúbach: nada é ganho nem perdido.</p>
+          <ul className={estilos.regras}>
+            <li>O inimigo ataca quem mais o ameaça.</li>
+            <li>Causar dano ameaça muito; curar, um pouco.</li>
+            <li>Provocar atrai o inimigo por 3 segundos.</li>
+          </ul>
           <Button variant="primary" size="sm" disabled={!disponivel || ocupado || emRisco}
             onClick={ensaiar}>
-            {disponivel ? 'Executar ensaio tático' : 'Conclua Dún Liath Fácil'}
+            {disponivel ? 'Começar treino' : 'Vença Dún Liath no Fácil'}
           </Button>
           {resultado ? (
             <div className={estilos.resultado ?? ""}>
-              <p className="secao-chamada">Resultado do ensaio</p>
-              <h3>{resultado.desfecho === 'vitoria' ? 'Vitória' :
+                            <h3 data-tom={obterTomDoDesfecho(resultado.desfecho)}>{resultado.desfecho === 'vitoria' ? 'Vitória' :
                 resultado.desfecho === 'derrota' ? 'Derrota' : 'Tempo esgotado'}</h3>
               <p className="atenuado">
-                {resultado.duracaoEmSegundos}s · Olho de Caçadora: +{Math.round(resultado.bonusOlhoDeCacadora * 100)} p.p.
+                {resultado.duracaoEmSegundos}s de luta
               </p>
               {resultado.combatentes.map(c => (
                 <div className="informacao-linhaDeDados" key={c.id}>
-                  <span>{c.nome}</span><strong>{Math.ceil(c.vida)}/{c.vidaMaxima} Vida</strong>
+                  <span>{c.nome}</span><strong data-tom={obterTomDaVida(c.vida, c.vidaMaxima)}>{Math.ceil(c.vida)}/{c.vidaMaxima} Vida</strong>
                 </div>
               ))}
-              <p className="secao-chamada">Mudanças de foco</p>
+              <p className="secao-chamada">Quem o inimigo atacou</p>
               <ol className={estilos.log ?? ""}>
                 {resultado.registro.filter(e => e.tipo === 'foco' || e.tipo === 'provocacao')
                   .slice(-8).map((entrada, indice) => (
@@ -194,7 +176,7 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
           ) : null}
         </Card>
       </div>
-      {mensagem ? <p className="emLinha-mensagem" role="status">{mensagem}</p> : null}
+      {mensagem ? <p className="emLinha-mensagem" role={mensagemDeErro ? 'alert' : 'status'}>{mensagem}</p> : null}
     </section>
   )
 }

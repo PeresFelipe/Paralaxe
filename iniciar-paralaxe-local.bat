@@ -58,7 +58,7 @@ if errorlevel 1 (
       echo [ERRO] pnpm, Corepack e npx nao foram encontrados.
       goto :falha
     )
-    set "PNPM_CMD=npx --yes pnpm@12.3.4"
+    set "PNPM_CMD=npx --yes pnpm@12.26.0"
   )
 )
 

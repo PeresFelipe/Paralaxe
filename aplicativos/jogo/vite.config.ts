@@ -7,6 +7,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 /** Prepara arquivos derivados antes de servir ou compilar (inclusive ao abrir pelo .bat). */
 const animacoes = {
@@ -25,6 +26,15 @@ const animacoes = {
   },
 }
 
+/** Usa no preview os mesmos cabeçalhos da publicação, para que os testes no navegador exercitem a CSP real. */
+const cabecalhosDaPublicacao = Object.fromEntries(
+  readFileSync(new URL('./publico/_headers', import.meta.url), 'utf8').split('\n')
+    .flatMap((linha) => {
+      const partes = /^ {2}([\w-]+): (.+)$/.exec(linha)
+      return partes ? [[partes[1], partes[2]]] : []
+    }),
+)
+
 export default defineConfig({
   // Recursos desta pasta são copiados sem transformação: /arte/... aponta para publico/arte/....
   publicDir: 'publico',
@@ -40,6 +50,7 @@ export default defineConfig({
   },
   preview: {
     host: '127.0.0.1',
+    headers: cabecalhosDaPublicacao,
   },
   plugins: [animacoes, react(), VitePWA({
     // Uma nova versão aguarda a confirmação apresentada por EstadoDoJogoWeb.

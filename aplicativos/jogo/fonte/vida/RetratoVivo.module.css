@@ -7,6 +7,8 @@
 .sombra { width: calc(var(--altura) * .7); height: calc(var(--altura) * .1); border-radius: 50%; background: radial-gradient(closest-side, var(--vida-cor-sombra), transparent); animation: sombraRespira var(--vida-tempo-respiro) infinite; }
 .heroi { display: grid; height: var(--altura); place-items: end center; transform-origin: 50% 100%; animation: heroiRespira var(--vida-tempo-respiro) infinite; }
 .palco:not(.compacto):active .heroi { animation: heroiSalta var(--vida-tempo-salto) 1; }
+/* A margem transparente do desenho passa por cima dos vizinhos; o toque vale só na área do palco. */
+.heroi { pointer-events: none; }
 .heroi > * { image-rendering: pixelated; }
 /* Os GIFs têm margem transparente; a escala compensa e a base alinha os pés à sombra. */
 .gif { height: var(--altura); width: auto; max-width: none; transform-origin: 50% 73%; transform: translateY(27%) scale(2.25); }

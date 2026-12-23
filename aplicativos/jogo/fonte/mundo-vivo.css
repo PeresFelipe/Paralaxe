@@ -1,6 +1,10 @@
 @font-face{font-family:"Antiquity Print";src:url("/fontes/antiquity-print.ttf") format("truetype");font-display:swap}
 :root[data-tema="claro"] {
   color-scheme: light;
+  --tom-perigo: var(--tom-claro-perigo);
+  --tom-atencao: var(--tom-claro-atencao);
+  --tom-ganho: var(--tom-claro-ganho);
+  --tom-raro: var(--tom-claro-raro);
   --ui-color-primary: var(--mundo-tema-claro-ui-color-primary);
   --ui-color-primary-hover: var(--mundo-tema-claro-ui-color-primary-hover);
   --ui-color-primary-text: var(--mundo-tema-claro-ui-color-primary-text);
@@ -584,3 +588,17 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 /* O botão do menu para onde o guia aponta. */
 .principal-navegacao > button[data-guia] > [aria-hidden="true"] { border-radius: var(--ui-radius-md); animation: guiaChamar var(--vida-tempo-respiro) infinite; }
 @keyframes guiaChamar { 0%, 100% { box-shadow: 0 0 0 var(--ui-size-border) var(--ui-color-primary); } 50% { box-shadow: 0 0 0 var(--ui-space-1) var(--vida-cor-foco), 0 0 0 var(--ui-size-border) var(--ui-color-primary); } }
+
+/* Alinhamento comum a todas as telas. */
+/* Sem peso de seletor: só troca a margem padrão do navegador; cada tela continua podendo definir a sua. */
+:where(.game-shell [data-ui="card"]) > :where(h2, h3, h4, p, ul) { margin-block: 0 var(--ui-space-2); }
+:where(.game-shell [data-ui="card"]) > :where(h2, h3, h4, p, ul):last-child { margin-block-end: 0; }
+/* A coluna do símbolo acompanha o tamanho do ícone; antes ele invadia o rótulo. */
+.global-recursos > div { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--ui-space-1-5); }
+.global-recursos dt.recurso-simbolo { display: grid; width: auto; height: auto; place-items: center; align-self: center; }
+.telaDoJogo-tituloDaSecao { align-items: center; }
+.telaDoJogo-tituloDaSecao + .secao-espacamento { margin-top: 0; }
+.trilha-navegacao { margin-block: 0 var(--ui-space-2); }
+.game-shell .trilha-navegacao > button { padding-inline: 0 var(--ui-space-3); }
+@media (max-width: 760px) { .telaDoJogo-tituloDaSecao { flex-flow: row wrap; } }
+@media (max-width: 23rem) { .global-recursos > div { column-gap: var(--ui-space-0-5); padding-inline: var(--ui-space-0-5); } .global-recursos dt { letter-spacing: normal; } }

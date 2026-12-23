@@ -3,18 +3,25 @@
  * Converte pilhas e equipamentos guardados em entradas visuais, oferece filtros e
  * inspeção, e encaminha o comando de equipar quando esse callback estiver disponível.
  */
+import { obterTomDaOcupacao, obterTomDaRaridade } from '@/tons/tons'
 import { useRef, useState } from 'react'
 import { obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
 import { obterLimiteDeEspacosDoInventario, obterUsoDeEspacosDoInventario, obterValorPrincipalDoEquipamento, type PartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/components/jogo'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/iconesDosRecursos'
 import { rotulosDosItens } from '@/rotulosDoJogo'
-import { Button, ProgressBar } from '@/components/ui'
+import { Button, ProgressBar, TextField } from '@/components/ui'
 import { mensagensDeErroDaInterface } from '@/rotulosDaInterface'
+import MudancasDaPeca from '@/personagem/MudancasDaPeca'
+import { obterMudancasAoVestir } from '@/personagem/pecas'
 import estilos from './GradeDoInventario.module.css'
 import { obterPercentualDeOcupacao } from './obterPercentualDeOcupacao'
 
+const ITENS_PARA_BUSCAR = 24
 type Filtro = "todos" | 'material' | "consumivel" | "equipamento"
+
+/** Busca sem depender de acentos: os nomes irlandeses são difíceis de digitar. */
+const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
 /** Apresenta até oito entradas no modo compacto e todos os espaços da mochila no modo completo. */
 export default function GradeDoInventario({ partida, compacto = false, aoEquipar }: {
@@ -23,6 +30,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
   aoEquipar?: (id: string) => Promise<void>
 }) {
   const [filtro, definirFiltro] = useState<Filtro>("todos")
+  const [busca, definirBusca] = useState('')
   const [selecionado, definirSelecionado] = useState<string | null>(null)
   const [pendente, definirPendente] = useState(false)
   const [erro, definirErro] = useState<string | null>(null)
@@ -45,7 +53,8 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
         quantidade: 1, icone: obterIconeDoEquipamento(item.idDaDefinicao), tipo: "equipamento", detalhe: 'Equipamento disponível para usar.' }
     }),
   ]
-  const exibido = itens.filter((item) => filtro === "todos" || item.tipo === filtro)
+  const termo = normalizar(busca)
+  const exibido = itens.filter((item) => (filtro === "todos" || item.tipo === filtro) && normalizar(item.nome).includes(termo))
   const visivel = compacto ? exibido.slice(0, 8) : exibido
   const selecionadoItem = itens.find((item) => item.id === selecionado)
   const peca = selecionadoItem?.tipo === 'equipamento'
@@ -78,14 +87,14 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
     finally { definirPendente(false) }
   }
 
-  return <div className={`${estilos.grid} ${compacto ? estilos.compact : ''}`}>
+  return <div className={`${estilos.grid} ${compacto ? estilos.compact : estilos.completa}`}>
     <div className={estilos.legend} ref={legendaRef} tabIndex={-1}>
       <span>{compacto ? 'Na bolsa' : 'Bolsa do viajante'}</span>
-      <strong>{espacosOcupados} / {limiteDeEspacos} espaços</strong>
+      <strong data-tom={obterTomDaOcupacao(espacosOcupados, limiteDeEspacos)}>{espacosOcupados} / {limiteDeEspacos} espaços</strong>
     </div>
     <div className={`${estilos.capacity} ${ocupacao >= 85 ? estilos.capacityWarn : ''}`} data-ocupacao={ocupacao >= 100 ? 'cheia' : ocupacao >= 85 ? 'alta' : 'normal'}>
       <ProgressBar max={limiteDeEspacos || 1} value={espacosOcupados} label="Espaços da mochila ocupados" />
-      {ocupacao >= 85 ? <span>{ocupacao >= 100 ? 'Mochila cheia' : 'Pouco espaço restante'}</span> : null}
+      {ocupacao >= 85 ? <span data-tom={ocupacao >= 100 ? 'perigo' : 'atencao'}>{ocupacao >= 100 ? 'Mochila cheia' : 'Pouco espaço restante'}</span> : null}
     </div>
     <p className={estilos.resultadoFiltro} role="status" aria-live="polite" aria-atomic="true">
       {filtro === "todos" ? null : `${exibido.length} ${exibido.length === 1 ? 'item encontrado' : 'itens encontrados'} em ${filtro === 'material' ? 'Materiais' : filtro === 'consumivel' ? 'Outros itens' : 'Equipamentos'}.`}
@@ -94,23 +103,25 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
       {([["todos", 'Tudo'], ['material', 'Materiais'], ["consumivel", 'Outros itens'], ["equipamento", 'Equipamentos']] as const).map(([id, rotulo]) =>
         <Button key={id} variant="filter" aria-pressed={filtro === id} onClick={() => { definirFiltro(id); definirSelecionado(null) }}>{rotulo}</Button>)}
     </div> : null}
-    <div className={compacto ? estilos.spaces : estilos.namedSpaces} aria-label="Itens carregados">
-      {visivel.map((item) => <Button key={item.id} variant={compacto ? "inventory" : selecionado === item.id ? "primary" : "secondary"} icon={<IconeDoJogo icone={item.icone} tamanho={32} />}
+    {!compacto && itens.length > ITENS_PARA_BUSCAR ? <TextField className={estilos.busca ?? ""} label="Procurar item" type="search" value={busca} onChange={(evento) => { definirBusca(evento.target.value); definirSelecionado(null) }} /> : null}
+    <div className={compacto ? estilos.spaces : estilos.todosOsEspacos} role="group" aria-label="Itens carregados">
+      {visivel.map((item) => <Button key={item.id} variant="inventory" icon={<IconeDoJogo icone={item.icone} tamanho={compacto ? 32 : 40} />}
         aria-label={`${item.nome}, quantidade ${item.quantidade}`} aria-pressed={selecionado === item.id}
         title={`${item.nome} ×${item.quantidade}`} data-compact={compacto ? 'true' : 'false'} onClick={() => { definirSelecionado(item.id); definirErro(null) }}>
-        <span>{compacto ? item.quantidade : `${item.nome} ×${item.quantidade}`}</span>
+        <span>{item.quantidade}</span>
       </Button>)}
       {Array.from({ length: vazio }, (_, indice) => <span className={estilos.emptySlot} key={`vazio-${indice}`} aria-hidden="true" />)}
     </div>
-    {!exibido.length ? <p className="atenuado">{filtro === "todos" ? 'Sua bolsa está vazia.' : 'Nenhum item nesta categoria.'}</p> : null}
+    {!exibido.length ? <p className="atenuado">{termo ? 'Nenhum item com esse nome.' : filtro === "todos" ? 'Sua bolsa está vazia.' : 'Nenhum item nesta categoria.'}</p> : null}
     {selecionadoItem ? <div className={estilos.inspection} aria-live="polite">
-      <strong>{selecionadoItem.nome}</strong>
+      <strong>{compacto ? null : <IconeDoJogo icone={selecionadoItem.icone} tamanho={40} />}{selecionadoItem.nome}</strong>
       {peca && definicao ? (
         <>
-          <p>Raridade {peca.raridade ?? 'comum'}{valor === null ? '' : ` · ${atributo} ${valor}`}</p>
+          <p>Raridade <span data-tom={obterTomDaRaridade(peca.raridade)}>{peca.raridade ?? 'comum'}</span>{valor === null ? '' : ` · ${atributo} ${valor}`}</p>
           <p>{definicaoEmUso
             ? `Em uso no mesmo espaço: ${definicaoEmUso.nome}${valorEmUso === null ? '' : ` · ${atributo} ${valorEmUso}`}`
             : 'Nenhum equipamento em uso neste espaço.'}</p>
+          {compacto || definicao.bonusDeColeta ? null : <MudancasDaPeca linhas={obterMudancasAoVestir(partida, peca)} />}
         </>
       ) : <p>{selecionadoItem.detalhe} Quantidade: {selecionadoItem.quantidade}.</p>}
       {selecionadoItem.tipo === "equipamento" && aoEquipar ? <Button variant="primary" size="sm" disabled={pendente} loading={pendente} onClick={() => void equipar(selecionadoItem.id)}>{pendente ? 'Equipando…' : 'Equipar'}</Button> : null}

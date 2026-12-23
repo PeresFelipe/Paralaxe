@@ -373,6 +373,19 @@ export function ensinarEEquiparHabilidadesDeCombate(
   }
 }
 
+/** Troca ordem e uso das técnicas já aprendidas. A posição é a prioridade no combate; nenhum espaço repete técnica. */
+export function configurarHabilidadesAtivas(
+  partida: PartidaLocal,
+  espacos: PartidaLocal['personagem']['espacosDeHabilidadesAtivas'],
+  agora: string,
+): PartidaLocal {
+  const usadas = espacos.filter((id): id is string => id !== null)
+  if (espacos.length !== 4) throw new Error('O personagem usa exatamente quatro espaços de técnica.')
+  if (new Set(usadas).size !== usadas.length) throw new Error('A mesma técnica não pode ocupar dois espaços.')
+  if (usadas.some(id => !partida.personagem.idsDasHabilidadesConhecidas.includes(id))) throw new Error('Essa técnica ainda não foi aprendida.')
+  return { ...partida, atualizadoEm: agora, personagem: { ...partida.personagem, espacosDeHabilidadesAtivas: [...espacos] } }
+}
+
 /**
  * Calcula recursos, precisão, defesa e cadência a partir de atributos, afixos e equipamento vestido.
  * Exige arma principal válida; itens apenas guardados não fornecem seus bônus.
@@ -477,6 +490,11 @@ export function derivarEstatisticasDeCombateDoJogador(
     intervaloDeAcaoEmSegundos: maoPrincipal.definicao.combateDaArma.intervaloDeAcaoEmSegundos / (1 + velocidadeBonus),
     escalonamentoDaArma: maoPrincipal.definicao.combateDaArma.escalonamento,
   }
+}
+
+/** Dano de um ataque básico antes de defesa e crítico: poder da arma somado ao que ela aproveita dos atributos. */
+export function obterDanoBaseDoGolpe(estatisticas: EstatisticasDerivadasDeCombateDoJogador) {
+  return estatisticas.poderDoAtaqueBasico + escalonamentoContribuicao(estatisticas.atributos, estatisticas.escalonamentoDaArma)
 }
 
 /** Preserva valores recebidos da expedição, limitando-os aos máximos derivados; sem valores, começa cheio. */
@@ -1024,7 +1042,7 @@ export function simularCombate(
             if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao, habilidade.dano.bonusDePrecisaoEmPontosPercentuais ?? 0)) {
               const bruto =
                 habilidade.dano.tipo === "arma-multiplicador"
-                  ? (estatisticas.poderDoAtaqueBasico + escalonamentoContribuicao(estatisticas.atributos, estatisticas.escalonamentoDaArma)) * (habilidade.dano.multiplicador ?? 1)
+                  ? obterDanoBaseDoGolpe(estatisticas) * (habilidade.dano.multiplicador ?? 1)
                   : (habilidade.dano.poderBase ?? 0) + escalonamentoContribuicao(estatisticas.atributos, habilidade.dano.escalonamento ?? {})
               const sorteado = sortearDano(
                 bruto,
@@ -1042,7 +1060,7 @@ export function simularCombate(
           }
         } else {
           if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao)) {
-            const bruto = estatisticas.poderDoAtaqueBasico + escalonamentoContribuicao(estatisticas.atributos, estatisticas.escalonamentoDaArma)
+            const bruto = obterDanoBaseDoGolpe(estatisticas)
             const sorteado = sortearDano(bruto, inimigo.defesa, partida.personagem.nivel, estatisticas.chanceDeCritico, aleatorio, inimigoDanoMultiplicador(estatisticas.tipoDeDanoBasico))
             vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: `Ataque básico causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })

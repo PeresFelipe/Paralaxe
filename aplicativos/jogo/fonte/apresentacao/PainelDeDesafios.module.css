@@ -11,14 +11,8 @@
   border-color: var(--ui-color-primary);
   background: var(--ui-color-surface-raised);
 }
-.resumo h2 {
-  margin: 0;
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-family-display);
-  font-size: var(--ui-font-size-2xl);
-  font-variant-numeric: tabular-nums;
-}
 .grade {
+  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-size-challenge-card-min-width)), 1fr));
   align-items: stretch;
   gap: var(--ui-space-3);
@@ -54,12 +48,6 @@
   line-height: var(--ui-line-height-tight);
 }
 .desafio > p { margin: 0; }
-.contagem {
-  justify-self: end;
-  color: var(--ui-color-text-muted);
-  font-size: var(--ui-font-size-xs);
-  font-variant-numeric: tabular-nums;
-}
 .concluido { border-color: var(--ui-color-success-border); }
 .concluido .cabecalhoDesafio strong { color: var(--ui-color-success); }
 .emAndamento { border-color: var(--ui-color-border); }

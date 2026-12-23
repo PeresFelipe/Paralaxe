@@ -4,6 +4,7 @@ import { GUARDA_ATIVA, type RecursosDeCombate } from '@paralaxe/dominio'
 import IconeDoJogo from '@/components/jogo/IconeDoJogo'
 import { Button } from '@/components/ui'
 import { obterIconeDoItem } from '@/iconesDosRecursos'
+import { obterTomDaVida } from '@/tons/tons'
 import type { MomentoDaLuta } from './reproducaoDaLuta'
 import type { Luta, VelocidadeDaLuta } from './useLuta'
 import estilos from './masmorra.module.css'
@@ -15,7 +16,7 @@ function Barra({ nome, valor, maximo, tipo, curta = false }: { curta?: boolean; 
   return (
     <div className={estilos.barra} data-tipo={tipo}>
       <span className={estilos.barraNome}>{nome}</span>
-      <span className={estilos.barraValor}>{curta ? atual : `${atual}/${Math.round(maximo)}`}</span>
+      <span className={estilos.barraValor} data-tom={tipo === 'vida' ? obterTomDaVida(atual, maximo) : undefined}>{curta ? atual : `${atual}/${Math.round(maximo)}`}</span>
       <span className={estilos.barraTrilho}><span style={{ inlineSize: `${Math.min(100, valor / Math.max(1, maximo) * 100)}%` }} /></span>
     </div>
   )
@@ -49,7 +50,7 @@ export function ComandosDaLuta({ luta, momento, pocoes }: { luta: Luta; momento:
   useEffect(() => { guarda.current?.querySelector('button')?.focus({ preventScroll: true }) }, [])
   if (luta.fase === 'falha') return (
     <div className={estilos.comandos} role="alert">
-      <p>O resultado da luta não foi salvo.</p>
+      <p data-tom="perigo">O resultado da luta não foi salvo.</p>
       <Button variant="primary" onClick={() => void luta.salvar()}>Salvar de novo</Button>
     </div>
   )
@@ -74,7 +75,7 @@ export function ComandosDaLuta({ luta, momento, pocoes }: { luta: Luta; momento:
         ))}
         <Button size="sm" variant="secondary" disabled={!lutando} onClick={luta.pular}>Pular luta</Button>
       </div>
-      <p className={estilos.relato} role="log" aria-live="polite">{luta.fase === 'salvando' ? 'Salvando resultado…' : momento.ultimaMensagem ?? 'Erga a guarda pouco antes do golpe: no tempo certo, o inimigo fica exposto.'}</p>
+      <p className={estilos.relato} data-tom={luta.fase === 'salvando' ? undefined : momento.tomDaMensagem} role="log" aria-live="polite">{luta.fase === 'salvando' ? 'Salvando resultado…' : momento.ultimaMensagem ?? 'Erga a guarda pouco antes do golpe: no tempo certo, o inimigo fica exposto.'}</p>
     </div>
   )
 }

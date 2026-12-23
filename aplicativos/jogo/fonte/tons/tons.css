@@ -1,0 +1,9 @@
+/* Cores de sentido do texto. O :root e o atributo repetido dão prioridade sobre a cor padrão do cartão sem usar !important. */
+:root [data-tom][data-tom][data-tom] { font-weight: var(--ui-font-weight-semibold); }
+:root [data-tom='perigo'][data-tom][data-tom], :root .informacao-alerta[role='alert'], :root .emLinha-mensagem[role='alert'], :root .risco-texto > strong { color: var(--tom-perigo); }
+:root [data-tom='atencao'][data-tom][data-tom], :root .informacao-alerta:not([role='alert']) { color: var(--tom-atencao); }
+:root [data-tom='ganho'][data-tom][data-tom] { color: var(--tom-ganho); }
+:root [data-tom='raro'][data-tom][data-tom] { color: var(--tom-raro); }
+.emLinha-mensagem[role='alert'] { border-color: var(--ui-color-danger-border); background: var(--ui-color-danger-surface); }
+.jogo-aviso--erro { border-color: var(--ui-color-danger-border); }
+.jogo-aviso--erro .jogo-aviso-rotulo { color: var(--tom-perigo); }

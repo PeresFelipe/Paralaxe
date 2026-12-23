@@ -129,6 +129,44 @@ describe("repositório de partidas em IndexedDB", () => {
     expect(await repo.obter(terceiro.idDaPartida)).toBeNull()
   })
 
+  it('isola um registro danificado sem bloquear nem apagar os outros personagens', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const boa = criarPartidaLocal({ idDaPartida: 'boa', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    await repo.salvar(boa)
+    const banco = await new Promise<IDBDatabase>((resolver) => {
+      const pedido = indexedDB.open('greywake', 1)
+      pedido.onsuccess = () => resolver(pedido.result)
+    })
+    const gravarBruto = (valor: unknown) => new Promise<void>((resolver) => {
+      const transacao = banco.transaction('saves', 'readwrite')
+      transacao.objectStore('saves').put(valor)
+      transacao.oncomplete = () => resolver()
+    })
+    await gravarBruto({ saveId: 'danificada', schemaVersion: 999 })
+    expect((await repo.listar()).map(partida => partida.idDaPartida)).toEqual(['boa'])
+    expect(repo.quantidadeIlegivel?.()).toBe(1)
+    await expect(repo.obter('danificada')).rejects.toThrow()
+
+    await new Promise<void>((resolver) => {
+      const transacao = banco.transaction('saves', 'readwrite')
+      transacao.objectStore('saves').delete('boa')
+      transacao.oncomplete = () => resolver()
+    })
+    await expect(repo.listar()).rejects.toThrow()
+    banco.close()
+  })
+
+  it.each(['constructor', 'toString', '__proto__'])('recusa o identificador reservado %s sem gravar', async (idDaDefinicao) => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const base = criarPartidaLocal({ idDaPartida: 'prototipo', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'constructor', classeDoPersonagem, presente })
+    await expect(repo.salvar({ ...base, personagem: { ...base.personagem,
+      inventario: [{ idDaDefinicao, quantidade: 1 }] } })).rejects.toThrow('reservado')
+    await repo.salvar(base)
+    expect(await repo.obter('prototipo')).toEqual(base)
+  })
+
   it('migra save v18 para v19, concedendo o primeiro pacote sem alterar o progresso', async () => {
     const base = criarPartidaLocal({
       idDaPartida: 'migra-v18-cartas', criadoEm: '2026-12-19T12:00:00.000Z',

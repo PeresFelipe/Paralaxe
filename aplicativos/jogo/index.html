@@ -10,14 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
 <link rel="apple-touch-icon" href="/icones/paralaxe-192.png"/>
 <link rel="preload" href="/fontes/antiquity-print.ttf" as="font" type="font/ttf" crossorigin/>
-<script>
-try {
-  if (localStorage.getItem('paralaxe.ui.tema') === 'claro') {
-    document.documentElement.dataset.tema = 'claro';
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#e8e2d1');
-  }
-} catch { /* O armazenamento bloqueado não impede iniciar o jogo. */ }
-</script>
+<script src="/tema-inicial.js"></script>
 </head>
 <body>
 <div id="raiz"></div>

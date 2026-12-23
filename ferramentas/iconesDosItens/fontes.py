@@ -1,0 +1,21 @@
+"""Peças prontas aproveitadas de pacotes CC0: identificador no jogo -> arquivo na fonte."""
+
+CRAWL_URL, CRAWL_PASTA = 'https://github.com/crawl/tiles', 'releases/Nov-2015/item'
+CRAWL = {
+    'arma.p1.reforco-sobrenatural': 'weapon/long_sword3', 'arma.p1.vinculacao': 'weapon/artefact/urand_gyre', 'arma.p1.conducao': 'weapon/artefact/urand_arc_blade',
+    'arma.p1.tempera-reativa': 'weapon/falchion3', 'arma.p1.estrutura-hibrida': 'weapon/double_sword2', 'arma.p1.forja-espiritual': 'weapon/artefact/urand_plutonium',
+    'arma.p1.obra-prima-sobrenatural': 'weapon/greatsword3',
+    'arma.p2.forja-de-campanha': 'weapon/greatsword1', 'arma.p2.reforco-militar': 'weapon/hand_axe2', 'arma.p2.tempera-de-cinzas': 'weapon/artefact/urand_doom_knight',
+    'arma.p2.construcao-de-juramento': 'weapon/artefact/spwpn_sword_of_power', 'arma.p2.lamina-de-ferida': 'weapon/artefact/urand_bloodbane',
+    'arma.p2.reconstrucao-antiga': 'weapon/scimitar1', 'arma.p2.obra-prima-de-guerra': 'weapon/artefact/urand_axe_of_woe',
+    'arma.p3.forja-ancestral': 'weapon/artefact/spwpn_sword_of_zonguldrok', 'arma.p3.obra-sagrada': 'weapon/artefact/urand_jihad', 'arma.p3.precisao-absoluta': 'weapon/rapier3',
+    'arma.p3.forja-magistral': 'weapon/artefact/urand_arga', 'arma.p3.obra-hibrida-superior': 'weapon/triple_sword3', 'arma.p3.forja-de-lenda': 'weapon/artefact/urand_flaming_death',
+    'arma.p3.obra-prima-absoluta': 'weapon/artefact/spwpn_sword_of_cerebov',
+    'arma.vigia-lanca': 'weapon/spear2', 'arma.bastiao-maca': 'weapon/mace_large2', 'armadura.fundicao-pesada-peitoral': 'armour/plate1', 'armadura.acolito-vestes': 'armour/robe2',
+    'armadura.stan-bracadeiras-rebitadas': 'armour/glove4', 'item.dun-liath.registro-arquivo': 'book/metal_blue', 'item.guarnicao-suprimento-registroDeDados': 'book/manual1',
+}
+PSY_URL, PSY_PASTA = 'https://github.com/psy88620/game-assets', 'packs/icons'
+PSY = {
+    'armadura.iarann-couraca': 'armor/steel_chestplate', 'armadura.guarnicao-luvas': 'armor/iron_gauntlets', 'item.equipamento.airgead-anel': 'armor/silver_ring', 'escudo.vigia-escudo': 'armor/tower_shield', 'armadura.guarnicao-botas': 'armor/steel_boots',
+    'ferramenta.mineracao.picareta': 'tools/pickaxe', 'ferramenta.lenhador.machado-corte': 'tools/axe', 'ferramenta.pesca.equipamento-pesca': 'tools/fishing_rod',
+}

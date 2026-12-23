@@ -1,3 +1,5 @@
+/* A cena é escura nos dois temas: os tons do texto acompanham o fundo, não o tema. */
+.cena { --tom-perigo: var(--tom-escuro-perigo); --tom-atencao: var(--tom-escuro-atencao); --tom-ganho: var(--tom-escuro-ganho); --tom-raro: var(--tom-escuro-raro); }
 .cena { border-radius: var(--ui-radius-md); background: var(--ui-dungeon-fundo); color: var(--ui-dungeon-texto); overflow: hidden; }
 .legenda { display: flex; align-items: center; font-size: var(--ui-font-size-sm); flex-wrap: wrap; justify-content: space-between; gap: var(--ui-space-2); padding: var(--ui-space-3); }
 .palcoOriginal {

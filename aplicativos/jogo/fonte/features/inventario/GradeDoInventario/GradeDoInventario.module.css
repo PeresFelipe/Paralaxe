@@ -141,25 +141,6 @@
 .inspection { background: var(--ui-color-surface-raised); border-color: var(--ui-color-border-strong); }
 .inspection > strong { color: var(--ui-color-text); font-family: var(--ui-font-family-body); font-weight: var(--ui-font-weight-semibold); }
 
-.namedSpaces {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ui-space-2);
-}
-.namedSpaces > * {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  min-block-size: var(--ui-dimension-44px);
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.namedSpaces > * span {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 45rem) {
-  .namedSpaces { grid-template-columns: minmax(0, 1fr); }
-}
 
 
 /* Feedback de filtros: texto discreto visualmente, anunciado por tecnologia assistiva. */
@@ -177,8 +158,7 @@
 
 /* Feedback de capacidade: barra semântica, compacta e coerente com a bolsa medieval. */
 .capacity {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: var(--ui-space-2);
   margin-block: 0 var(--ui-space-3-5);
@@ -188,6 +168,7 @@
 }
 .capacity progress {
   display: block;
+  flex: 1 1 0;
   inline-size: 100%;
   min-inline-size: 0;
   block-size: max(var(--ui-size-border-emphasis), var(--ui-size-progress-track));
@@ -225,48 +206,6 @@
   .capacity progress::-webkit-progress-value,
   .capacity progress::-moz-progress-bar { background: Highlight; }
 }
-
-
-/* Inventário: slots ilustrados com estados de inspeção claros e painel integrado. */
-.namedSpaces > :global(button) {
-  display: grid;
-  min-height: var(--ui-dimension-88px);
-  align-content: center;
-  justify-items: start;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-3);
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-surface-raised);
-  color: var(--ui-color-text);
-  text-align: start;
-  transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast);
-}
-.namedSpaces > :global(button:hover:not(:disabled)) {
-  border-color: var(--ui-color-border-strong);
-  background: var(--ui-color-surface);
-}
-.namedSpaces > :global(button[aria-pressed='true']) {
-  border-color: var(--ui-color-primary);
-  background: var(--ui-color-primary-soft);
-  box-shadow: var(--ui-shadow-sm);
-}
-.namedSpaces > :global(button) > :global(span[aria-hidden='true']) {
-  display: grid;
-  width: var(--ui-dimension-48px);
-  height: var(--ui-dimension-48px);
-  place-items: center;
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-sunken);
-}
-.namedSpaces > :global(button) > :global([data-ui-slot='label']) {
-  min-width: 0;
-  color: var(--ui-color-text);
-  font-size: var(--ui-font-size-xs);
-  font-weight: var(--ui-font-weight-semibold);
-  line-height: var(--ui-line-height-normal);
-}
 .inspection {
   display: grid;
   gap: var(--ui-space-2);
@@ -281,13 +220,15 @@
 }
 .inspection p { margin: 0; }
 .inspection > button { justify-self: start; min-height: var(--ui-dimension-44px); }
-@media (prefers-reduced-motion: reduce) {
-  .namedSpaces > :global(button) { transition: none; }
-}
 
-/* Botão não estica sozinho na grade: sem largura explícita cada item ficava de um tamanho. */
-.grid .namedSpaces > :global(button) { inline-size: 100%; justify-self: stretch; justify-content: start; }
 .grid .filters > :global(button) { flex: 0 0 auto; inline-size: auto; }
 .filters > :global(button) > :global([data-ui-slot='label']) { white-space: nowrap; }
-/* O item escolhido fica dourado; o texto acompanha a cor própria desse fundo. */
-.grid .namedSpaces > :global(button[aria-pressed='true']) > :global([data-ui-slot='label']) { color: var(--ui-color-selected-item-text); }
+
+/* Bolsa completa: só os desenhos, como numa mochila; o nome e as ações ficam no detalhe, sempre à vista. */
+.todosOsEspacos { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ui-dimension-60px), 1fr)); gap: var(--ui-space-1-5); }
+.todosOsEspacos > button { min-height: 0; }
+.busca { margin-block-end: var(--ui-space-3); }
+.completa > .hint { margin-block-end: 0; }
+.completa > .inspection { position: sticky; z-index: var(--personagem-camada-fixa); inset-block-end: var(--personagem-rodape-fixo); box-shadow: var(--ui-shadow-md); }
+.completa > .inspection > strong { display: flex; align-items: center; gap: var(--ui-space-2); }
+@media (max-width: 45rem) { .completa > .inspection { inset-block-end: var(--personagem-rodape-fixo-celular); } }

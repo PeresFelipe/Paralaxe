@@ -30,8 +30,9 @@ export interface DistribuicaoDeAtributosController {
   atualEstatisticas: ReturnType<typeof derivarEstatisticasDeCombateDoJogador>
   previaEstatisticas: ReturnType<typeof derivarEstatisticasDeCombateDoJogador>
   alteracaoAtributo: (chave: ChaveDeAtributo, diferenca: number) => void
+  definirRascunho: (rascunho: DistribuicaoDeAtributos) => void
   limparRascunho: () => void
-  confirmar: () => Promise<void>
+  confirmar: () => Promise<boolean>
 }
 
 /** Mantém o rascunho local dos pontos e calcula a prévia com as fórmulas do domínio. */
@@ -68,15 +69,15 @@ export function useDistribuicaoDeAtributos(
 
   function alteracaoAtributo(chave: ChaveDeAtributo, diferenca: number): void {
     const atual = rascunho[chave] ?? 0
-    if (diferenca > 0 && faltamPontos <= 0) return
-    const proximo = Math.max(0, atual + diferenca)
+    const proximo = Math.max(0, atual + Math.min(diferenca, faltamPontos))
     definirRascunho((atualRascunho) => ({ ...atualRascunho, [chave]: proximo }))
   }
 
-  async function confirmar(): Promise<void> {
-    if (pendentePontos <= 0 || ehSalvando) return
+  async function confirmar(): Promise<boolean> {
+    if (pendentePontos <= 0 || ehSalvando) return false
     const sucesso = await executar(() => aoDistribuirAtributos(rascunho))
     if (sucesso) definirRascunho({})
+    return Boolean(sucesso)
   }
 
   return {
@@ -88,6 +89,7 @@ export function useDistribuicaoDeAtributos(
     atualEstatisticas,
     previaEstatisticas,
     alteracaoAtributo,
+    definirRascunho,
     limparRascunho: () => definirRascunho({}),
     confirmar,
   }

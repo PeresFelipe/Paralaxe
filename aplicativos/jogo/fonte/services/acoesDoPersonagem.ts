@@ -5,6 +5,7 @@ import { desbloquearNoDePrestigioDoPersonagem, distribuirPontosDeAtributo, equip
 import type { PortasDasAcoes } from './portasDasAcoes'
 import { processarTrabalhoAtual } from './partida'
 
+/** Equipar, distribuir e desbloquear já mudam a tela em uso; um aviso por cima só cobriria os botões. */
 export function criarAcoesDoPersonagem({ persistir, agora, estaEmRisco }: PortasDasAcoes) {
   return {
     tratarEquipar: async (id: string) => {
@@ -14,13 +15,13 @@ export function criarAcoesDoPersonagem({ persistir, agora, estaEmRisco }: Portas
         if (!definicao) throw new Error('Equipamento não encontrado.')
         const instante = agora()
         return equiparItem(processarTrabalhoAtual(atual, instante).partida, id, definicao, instante)
-      }, 'Equipamento atualizado.')
+      })
     },
     tratarDistribuirAtributos: async (distribuicao: DistribuicaoDeAtributos) => {
-      await persistir(atual => distribuirPontosDeAtributo(atual, distribuicao, agora()), 'Distribuição de atributos confirmada.')
+      await persistir(atual => distribuirPontosDeAtributo(atual, distribuicao, agora()))
     },
     tratarDesbloquearPrestigioNo: async (id: string) => {
-      await persistir(atual => desbloquearNoDePrestigioDoPersonagem(atual, id, agora()), 'Nó de Prestígio desbloqueado.')
+      await persistir(atual => desbloquearNoDePrestigioDoPersonagem(atual, id, agora()))
     },
     tratarRealizarPersonagemPrestigio: async () => {
       await persistir(atual => {

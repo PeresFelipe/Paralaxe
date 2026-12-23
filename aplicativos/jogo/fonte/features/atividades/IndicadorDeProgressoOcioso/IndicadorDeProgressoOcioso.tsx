@@ -138,7 +138,7 @@ export default function IndicadorDeProgressoOcioso({
           <small>Atividade atual</small>
           <strong>{trabalho.titulo}</strong>
         </span>
-        <em>
+        <em data-tom={pausado ? 'atencao' : undefined}>
           {pausado ? "Pausada durante risco" : `${Math.ceil(faltam)} s`}
         </em>
       </div>

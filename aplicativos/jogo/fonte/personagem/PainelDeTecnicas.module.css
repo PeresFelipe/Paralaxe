@@ -1,0 +1,20 @@
+/* Técnicas em ordem de uso: número, desenho, efeito e comandos na mesma linha. */
+.painel { display: grid; min-width: 0; gap: var(--ui-space-3); }
+.painel h2, .painel p { margin: 0; }
+.painel h2 { font-size: var(--ui-font-size-lg); }
+.titulo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ui-space-2); }
+.nota { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.lista { display: grid; margin: 0; padding: 0; gap: var(--ui-space-2); list-style: none; }
+.lista > li { display: flex; min-height: var(--ui-dimension-64px); align-items: center; gap: var(--ui-space-3); padding: var(--ui-space-2-5) var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-raised); animation: tecnicaEntra var(--vida-tempo-entrada) backwards; }
+.lista > li > :not(.resumo) { flex: 0 0 auto; }
+.lista > .vazio { border-style: dashed; background: none; color: var(--ui-color-text-muted); }
+.resumo { display: grid; min-width: 0; flex: 1 1 0; gap: var(--ui-space-0-5); font-size: var(--ui-font-size-sm); }
+.resumo strong { font-size: var(--ui-font-size-md); }
+.resumo small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.acoes { display: flex; gap: var(--ui-space-1); }
+.acoes > button { min-width: var(--ui-dimension-44px); min-height: var(--ui-dimension-44px); }
+@keyframes tecnicaEntra { from { opacity: 0; transform: translateY(var(--ui-dimension-14px)); } }
+@media (max-width: 45rem) { ol.lista > li:has(.acoes > :nth-child(2)) { flex-wrap: wrap; } ol.lista > li > .acoes:has(> :nth-child(2)) { flex-basis: 100%; justify-content: flex-end; } }
+@media (prefers-reduced-motion: reduce) { .lista > li { animation: none; } }
+:global(html[data-preferencia-movimento='reduzido']) .lista > li { animation: none; }
+@media (max-width: 23rem) { ol.lista > li { flex-wrap: wrap; } ol.lista > li > .acoes { flex-basis: 100%; justify-content: flex-end; } }

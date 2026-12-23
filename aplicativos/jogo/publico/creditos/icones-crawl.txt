@@ -1,0 +1,43 @@
+Crawl Tiles — release Nov-2015 (Dungeon Crawl Stone Soup)
+Origem: https://github.com/crawl/tiles
+Revisão: a6ea1655db5c044829d9eea19a232fa6fcac87b0
+Licença: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Verificado em: 23/12/2026
+
+A licença permite uso comercial, adaptação e redistribuição. Atribuição opcional, oferecida pelo projeto.
+Alteração: sombra e contorno pretos trocados pelo contorno de 1 pixel do jogo; desenho centralizado.
+Lista de artistas: https://github.com/crawl/tiles/blob/master/ARTISTS.md
+Nenhuma peça usada consta em TILES_UNDER_UNKNOWN_LICENSE.md.
+Licença original: /arte/icones/crawl/LICENSE.txt.
+
+Arquivos em /arte/icones/crawl/ e a origem de cada um em releases/Nov-2015/item/:
+arma.p1.reforco-sobrenatural.png <- weapon/long_sword3.png
+arma.p1.vinculacao.png <- weapon/artefact/urand_gyre.png
+arma.p1.conducao.png <- weapon/artefact/urand_arc_blade.png
+arma.p1.tempera-reativa.png <- weapon/falchion3.png
+arma.p1.estrutura-hibrida.png <- weapon/double_sword2.png
+arma.p1.forja-espiritual.png <- weapon/artefact/urand_plutonium.png
+arma.p1.obra-prima-sobrenatural.png <- weapon/greatsword3.png
+arma.p2.forja-de-campanha.png <- weapon/greatsword1.png
+arma.p2.reforco-militar.png <- weapon/hand_axe2.png
+arma.p2.tempera-de-cinzas.png <- weapon/artefact/urand_doom_knight.png
+arma.p2.construcao-de-juramento.png <- weapon/artefact/spwpn_sword_of_power.png
+arma.p2.lamina-de-ferida.png <- weapon/artefact/urand_bloodbane.png
+arma.p2.reconstrucao-antiga.png <- weapon/scimitar1.png
+arma.p2.obra-prima-de-guerra.png <- weapon/artefact/urand_axe_of_woe.png
+arma.p3.forja-ancestral.png <- weapon/artefact/spwpn_sword_of_zonguldrok.png
+arma.p3.obra-sagrada.png <- weapon/artefact/urand_jihad.png
+arma.p3.precisao-absoluta.png <- weapon/rapier3.png
+arma.p3.forja-magistral.png <- weapon/artefact/urand_arga.png
+arma.p3.obra-hibrida-superior.png <- weapon/triple_sword3.png
+arma.p3.forja-de-lenda.png <- weapon/artefact/urand_flaming_death.png
+arma.p3.obra-prima-absoluta.png <- weapon/artefact/spwpn_sword_of_cerebov.png
+arma.vigia-lanca.png <- weapon/spear2.png
+arma.bastiao-maca.png <- weapon/mace_large2.png
+armadura.fundicao-pesada-peitoral.png <- armour/plate1.png
+armadura.acolito-vestes.png <- armour/robe2.png
+armadura.stan-bracadeiras-rebitadas.png <- armour/glove4.png
+item.dun-liath.registro-arquivo.png <- book/metal_blue.png
+item.guarnicao-suprimento-registroDeDados.png <- book/manual1.png
+
+Este é um registro de proveniência preparado pelo Paralaxe.

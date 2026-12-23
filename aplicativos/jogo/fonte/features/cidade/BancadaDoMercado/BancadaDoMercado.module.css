@@ -1,10 +1,3 @@
-.headerActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-2);
-}
-
 .offers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -31,3 +24,7 @@
 .offers :global(.item-cartaoCorpo) {
   min-width: 0;
 }
+/* Ícone, texto e botão no mesmo eixo; no celular o botão ocupa a linha de baixo. */
+.offers :global(.item-cartao) { align-items: center; }
+.offers :global(.item-cartaoCorpo) { display: grid; gap: var(--ui-space-1); }
+.offers :global(.item-cartaoCorpo) > button { justify-self: stretch; margin-block-start: var(--ui-space-2); }

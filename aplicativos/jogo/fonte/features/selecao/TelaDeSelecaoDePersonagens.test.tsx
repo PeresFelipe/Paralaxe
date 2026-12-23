@@ -27,7 +27,6 @@ describe('seleção de personagens', () => {
         partidas={[criarPartida('Felipe'), criarPartida('Exploradora', true)]} />,
     )
     expect(html).toContain('Escolha um personagem')
-    expect(html).toContain('2 personagens')
     expect(html).toContain('Felipe')
     expect(html).toContain('Exploradora')
     expect(html).toContain('Nv. 9')
@@ -42,7 +41,6 @@ describe('seleção de personagens', () => {
     const html = renderToStaticMarkup(<TelaDeSelecaoDePersonagens {...propriedades} partidas={[]} />)
     expect(html).toContain('Você ainda não tem personagens.')
     expect(html).toContain('Novo personagem')
-    expect(html).toContain('0 personagens')
   })
 
   it('não confunde HTML inserido no nome com elementos reais', () => {

@@ -37,7 +37,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Obter código
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Preparar Node.js 24 e pnpm do manifesto
         uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
@@ -47,7 +49,7 @@ jobs:
           install: false
 
       - name: Configurar Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: '21'
@@ -111,7 +113,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
 
       - name: Publicar APK Paralaxe
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: paralaxe-android-apk-debug
           path: aplicativos/paralaxe-android/android/app/build/outputs/apk/debug/app-debug.apk

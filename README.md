@@ -16,7 +16,7 @@ Os saves anteriores são migrados para o novo esquema na leitura; antes de testa
 
 ## Executar
 
-Requisitos recomendados: Node.js 24 e pnpm 12.3.4 (versão fixada no `package.json`).
+Requisitos recomendados: Node.js 24 e pnpm 12.26.0 (versão fixada no `package.json`).
 
 ```bash
 pnpm install
