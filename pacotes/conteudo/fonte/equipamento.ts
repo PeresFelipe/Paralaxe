@@ -62,6 +62,8 @@ export const DEFINICOES_DE_EQUIPAMENTO = [
   { id: 'arma.viga-do-vigia', nome: 'Viga do Vigia', espaco: 'maoPrincipal', estatisticaPrincipal: { tipo: 'ataque', valor: 44 }, combateDaArma: { tipoDeDano: 'impacto', intervaloDeAcaoEmSegundos: 3.2, escalonamento: { forca: 'S' } } },
   { id: 'escudo.ultimo-vigia', nome: 'Escudo do Último Vigia', espaco: 'maoSecundaria',
     estatisticaPrincipal: { tipo: 'defesa', valor: 24 } },
+  // GDD §31: única Relíquia do jogo. Sai apenas do compartimento do Arquivo Selado.
+  { id: 'reliquia.selo-de-dun-liath', nome: 'Selo de Dún Liath', espaco: 'amuleto', efeitoUnico: 'tregua-instavel' },
 ] as const satisfies readonly DefinicaoDeEquipamento[]
 
 /** Retorna a definição compartilhada ou null; os consumidores não devem mutar os dados do catálogo. */

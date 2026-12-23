@@ -46,6 +46,7 @@ arma.p3.maca-nuada.png <- weapon/artefact/urand_undeadhunter.png
 arma.p3.maca-dagda.png <- weapon/giant_spiked_club3.png
 arma.viga-do-vigia.png <- weapon/giant_spiked_club.png
 escudo.da-passagem.png <- armour/shields/large_shield2.png
+reliquia.selo-de-dun-liath.png <- amulet/celtic_yellow.png
 arma.vigia-lanca.png <- weapon/spear2.png
 arma.bastiao-maca.png <- weapon/mace_large2.png
 armadura.fundicao-pesada-peitoral.png <- armour/plate1.png

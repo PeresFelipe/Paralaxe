@@ -2,7 +2,7 @@
  * @file Rótulos e agrupamentos usados na apresentação de profissões e itens.
  * Os IDs continuam sendo as chaves do domínio; estes textos não definem receitas nem recompensas.
  */
-import type { EspacoDeEquipamento, EstiloDeCombate, IdDaProfissao } from "@paralaxe/dominio";
+import type { ChaveDeAtributo, EspacoDeEquipamento, EstiloDeCombate, IdDaProfissao, RaridadeDoEquipamento } from "@paralaxe/dominio";
 import { ATIVIDADES_DE_PRESTIGIO, RECEITAS_DE_PRESTIGIO } from "@paralaxe/conteudo";
 
 /** Nomes legíveis com acentuação para todas as profissões. */
@@ -108,6 +108,14 @@ export const rotulosDosItens: Record<string, string> = {
 };
 
 /** Espaços de equipamento como aparecem na tela; a chave é o identificador do domínio. */
+export const rotulosDosAtributos: Record<ChaveDeAtributo, string> = {
+  vitalidade: 'Vitalidade', mente: 'Mente', vigor: 'Vigor', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência', fe: 'Fé',
+};
+
+export const rotulosDasRaridades: Record<RaridadeDoEquipamento, string> = {
+  comum: 'comum', incomum: 'incomum', raro: 'raro', epico: 'épico', lendario: 'lendário', reliquia: 'relíquia',
+};
+
 export const rotulosDosEspacos: Record<EspacoDeEquipamento, string> = {
   cabeca: "Cabeça",
   peitoral: "Peitoral",

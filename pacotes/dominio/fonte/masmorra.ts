@@ -9,7 +9,8 @@ import type { InstanciaDeEquipamento, RaridadeDoEquipamento } from './equipament
 import type { PartidaLocal } from './personagem'
 import type { PlanoDeIncursaoAutomatica, ResumoDaIncursaoAutomatica } from './incursaoAutomatica'
 import { verificarCapacidadeParaEquipamentoNoInventario, verificarCapacidadeParaPilhaNoInventario } from './armazenamento'
-import { ID_DO_LACRE_DO_COMANDANTE } from './geracaoDeDunLiath'
+import { ID_DO_ARQUIVO_SELADO, ID_DO_LACRE_DO_COMANDANTE } from './geracaoDeDunLiath'
+import { aplicarRecursosDaEscolha, obterEventoDaMasmorra, type EscolhaDoEvento, type IdDoEventoDaMasmorra } from './eventosDaMasmorra'
 import { adaptarInimigoParaDificuldade } from './perfisDeDunLiath'
 import {
   aplicarAchadoAosRecursos, FRACAO_DO_DANO_NA_TRAVESSIA, salaPermiteBusca, sortearAchadoDaBusca,
@@ -41,6 +42,8 @@ export interface DefinicaoDeSalaDaMasmorra {
   fracaoDeDanoDaArmadilha?: number
   /** Requisito somente para um desvio opcional; nunca bloqueia a rota ao Chefe. */
   requisitoDeItemParaEntrar?: string
+  /** Encontro narrativo no lugar da busca comum; só existe em mapas gerados. */
+  idDoEvento?: IdDoEventoDaMasmorra
 }
 
 export const DIFICULDADES_DE_DUN_LIATH = ['facil', 'normal', 'dificil', 'impossivel'] as const
@@ -112,26 +115,44 @@ export interface ResolucaoDaSalaDaMasmorra {
   partida: PartidaLocal
   resultadoDeCombate?: ResultadoDeCombate
   achado?: AchadoDaBusca
+  escolha?: EscolhaDoEvento
+  compartimento?: DesfechoDoCompartimento
 }
+
+/** O que o compartimento do Arquivo Selado mostrou. */
+export type DesfechoDoCompartimento = 'selo' | 'vazio' | 'sem-fragmento' | 'dificuldade' | 'ja-possui'
 
 /** O que o jogador fez na sala. Sem ação alguma, valem o combate automático e as consequências integrais. */
 export interface AcoesDoJogadorNaSala {
   intervencoes?: readonly IntervencaoDeCombate[]
   travessia?: DesempenhoNaTravessia
   pontoVasculhado?: PontoDeBusca
+  idDaEscolha?: string
 }
 
-const IDS_DOS_AFIXOS = [
-  "afixo.vitalidade-1",
-  "afixo.mente-1",
-  "afixo.vigor-1",
-  "afixo.forca-1",
-  "afixo.destreza-1",
-  "afixo.inteligencia-1",
-  "afixo.fe-1",
-  "afixo.precisao-4",
-  "afixo.defesa-2",
-] as const
+export const ID_DO_SELO_DE_DUN_LIATH = 'reliquia.selo-de-dun-liath'
+/** Uma em quatro visitas válidas ao compartimento. */
+export const CHANCE_DO_SELO = 0.25
+
+const ALVOS_DOS_AFIXOS = ['vitalidade', 'mente', 'vigor', 'forca', 'destreza', 'inteligencia', 'fe', 'precisao', 'defesa'] as const
+
+/** Quantos afixos a raridade traz (GDD §34) e o valor de cada um: atributo, precisão e defesa. */
+const AFIXOS_DA_RARIDADE: Record<RaridadeDoEquipamento, { quantidade: number; atributo: number; precisao: number; defesa: number }> = {
+  comum: { quantidade: 1, atributo: 1, precisao: 4, defesa: 2 },
+  incomum: { quantidade: 2, atributo: 1, precisao: 4, defesa: 2 },
+  raro: { quantidade: 3, atributo: 1, precisao: 4, defesa: 2 },
+  epico: { quantidade: 4, atributo: 2, precisao: 8, defesa: 4 },
+  lendario: { quantidade: 5, atributo: 3, precisao: 12, defesa: 6 },
+  reliquia: { quantidade: 0, atributo: 0, precisao: 0, defesa: 0 },
+}
+
+/** Fatia do sorteio reservada às peças melhores. O Fácil mantém só as chances de cada sala. */
+export const CHANCES_POR_DIFICULDADE: Record<DificuldadeDaMasmorra, { raro: number; epico: number; lendario: number }> = {
+  facil: { raro: 0, epico: 0, lendario: 0 },
+  normal: { raro: 0.08, epico: 0.02, lendario: 0 },
+  dificil: { raro: 0.15, epico: 0.06, lendario: 0.01 },
+  impossivel: { raro: 0.25, epico: 0.15, lendario: 0.04 },
+}
 
 /** Produz sorteios reproduzíveis a partir da semente derivada da expedição e da sala. */
 function criarGeradorAleatorio(semente: number) {
@@ -270,31 +291,27 @@ function simularFairtheoirEncontro(
   }
 }
 
-/** Usa faixas cumulativas: comum, depois incomum; o restante da probabilidade resulta em raro. */
-function sortearRaridade(aleatorio: () => number, comum: number, incomum: number): RaridadeDoEquipamento {
+/** O topo do sorteio pertence à dificuldade; o resto usa as faixas da sala, e o que sobrar delas é raro. */
+function sortearRaridade(aleatorio: () => number, comum: number, incomum: number, dificuldade: DificuldadeDaMasmorra): RaridadeDoEquipamento {
+  const { raro, epico, lendario } = CHANCES_POR_DIFICULDADE[dificuldade]
   const valor = aleatorio()
-  if (valor < comum) return "comum"
-  if (valor < comum + incomum) return "incomum"
+  if (valor >= 1 - lendario) return 'lendario'
+  if (valor >= 1 - lendario - epico) return 'epico'
+  if (valor >= 1 - lendario - epico - raro) return 'raro'
+  const naSala = valor / (1 - lendario - epico - raro)
+  if (naSala < comum) return "comum"
+  if (naSala < comum + incomum) return "incomum"
   return "raro"
 }
 
-/** A raridade determina quantos afixos distintos o equipamento sorteado recebe. */
-function afixoContagem(raridade: RaridadeDoEquipamento) {
-  return raridade === "comum" ? 1 : raridade === "incomum" ? 2 : 3
-}
-
-/** Retira cada afixo do conjunto após o sorteio para não repeti-lo na mesma peça. */
-function sortearAfixos(aleatorio: () => number, contagem: number) {
-  const conjuntoDeSorteio = [...IDS_DOS_AFIXOS]
-  const resultado: string[] = []
-
-  while (resultado.length < contagem && conjuntoDeSorteio.length > 0) {
-    const indice = Math.floor(aleatorio() * conjuntoDeSorteio.length)
-    const [escolhidoPorSorteio] = conjuntoDeSorteio.splice(indice, 1)
-    if (escolhidoPorSorteio) resultado.push(escolhidoPorSorteio)
-  }
-
-  return resultado
+/** Retira cada alvo do conjunto após o sorteio para não repeti-lo na mesma peça. */
+function sortearAfixos(aleatorio: () => number, raridade: RaridadeDoEquipamento) {
+  const { quantidade, ...valores } = AFIXOS_DA_RARIDADE[raridade]
+  const conjuntoDeSorteio = [...ALVOS_DOS_AFIXOS]
+  return Array.from({ length: quantidade }, () => {
+    const alvo = conjuntoDeSorteio.splice(Math.floor(aleatorio() * conjuntoDeSorteio.length), 1)[0]!
+    return `afixo.${alvo}-${alvo === 'precisao' || alvo === 'defesa' ? valores[alvo] : valores.atributo}`
+  })
 }
 
 /** Escolhe uma definição do conjunto da sala e compõe raridade e afixos do saque provisório. */
@@ -302,16 +319,25 @@ function sortearEquipamento(
   aleatorio: () => number,
   definicaoIds: readonly string[],
   raridadeLimiares: { comum: number; incomum: number },
+  dificuldade: DificuldadeDaMasmorra,
 ): EquipamentoDaExpedicao {
   const idDaDefinicao = definicaoIds[Math.floor(aleatorio() * definicaoIds.length)] ?? definicaoIds[0]
   if (!idDaDefinicao) throw new Error('Pool de equipamento vazio.')
 
-  const raridade = sortearRaridade(aleatorio, raridadeLimiares.comum, raridadeLimiares.incomum)
-  return {
-    idDaDefinicao,
-    raridade,
-    idsDosAfixos: sortearAfixos(aleatorio, afixoContagem(raridade)),
-  }
+  const raridade = sortearRaridade(aleatorio, raridadeLimiares.comum, raridadeLimiares.incomum, dificuldade)
+  return { idDaDefinicao, raridade, idsDosAfixos: sortearAfixos(aleatorio, raridade) }
+}
+
+/**
+ * GDD §31: só na Impossível, com o Fragmento do Tratado achado na mesma expedição, o que obriga a
+ * passar pela Ala Administrativa. O jogador tem no máximo um Selo.
+ */
+function abrirCompartimento(partida: PartidaLocal, execucao: ExpedicaoNaMasmorra, aleatorio: () => number): DesfechoDoCompartimento {
+  const pecas = [...partida.personagem.itensDeEquipamento, ...partida.personagem.banco.itensDeEquipamento]
+  if (pecas.some(peca => peca.idDaDefinicao === ID_DO_SELO_DE_DUN_LIATH)) return 'ja-possui'
+  if (execucao.dificuldade !== 'impossivel') return 'dificuldade'
+  if (!execucao.fragmentoDoTratadoRecuperado) return 'sem-fragmento'
+  return aleatorio() < CHANCE_DO_SELO ? 'selo' : 'vazio'
 }
 
 /** Entrega suprimentos uma única vez, após conferir espaço; repetir um contrato aceito não duplica a recompensa. */
@@ -535,6 +561,7 @@ function resolverCombateSala(
           aleatorio,
           ["armadura.guarnicao-luvas", "armadura.guarnicao-botas", "arma.guarnicao-espada"],
           { comum: 0.85, incomum: 0.14 },
+          execucao.dificuldade,
         ),
       ],
     }
@@ -549,6 +576,7 @@ function resolverCombateSala(
           aleatorio,
           ["armadura.guarnicao-elmo", "armadura.guarnicao-perneiras", "arma.bastiao-maca", "arma.campanha-cajado", "arma.patrulha-arco"],
           { comum: 0.8, incomum: 0.18 },
+          execucao.dificuldade,
         ),
       ],
     }
@@ -569,6 +597,7 @@ function resolverCombateSala(
             aleatorio,
             ["arma.vigia-lanca", "escudo.da-passagem", "escudo.vigia-escudo", "armadura.guarnicao-perneiras"],
             { comum: 0.55, incomum: 0.4 },
+            execucao.dificuldade,
           ),
         ],
       }
@@ -614,6 +643,8 @@ export function resolverSalaDaMasmorra(
   let proximoExecucao = execucao
   let resultadoDeCombate: ResultadoDeCombate | null = null
   let achado: AchadoDaBusca | null = null
+  let escolha: EscolhaDoEvento | null = null
+  let compartimento: DesfechoDoCompartimento | null = null
 
   if (sala.idDaDefinicaoDoInimigo) {
     const combateResolucao = resolverCombateSala(
@@ -657,17 +688,32 @@ export function resolverSalaDaMasmorra(
         : proximoExecucao.bolsaDaExpedicao }
   }
 
-  // O Arquivo Selado oferece um registro histórico, sem gerar Relíquia automaticamente.
-  // Assim como qualquer saque de expedição, o documento é perdido na derrota.
-  if (sala.id === 'sala.procedural.arquivo-selado') {
+  // Um evento sem escolha é só atravessado: nenhuma interação bloqueia a rota.
+  if (sala.idDoEvento && acoes.idDaEscolha !== undefined) {
+    escolha = obterEventoDaMasmorra(sala.idDoEvento)?.escolhas.find(item => item.id === acoes.idDaEscolha) ?? null
+    if (!escolha) throw new Error('Essa escolha não existe nesta sala.')
     proximoExecucao = { ...proximoExecucao,
-      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.registro-arquivo', 1) }
+      recursos: aplicarRecursosDaEscolha(proximoExecucao.recursos, escolha),
+      bolsaDaExpedicao: (escolha.itens ?? []).reduce((bolsa, item) => adicionarPilha(bolsa, item.idDaDefinicao, item.quantidade), proximoExecucao.bolsaDaExpedicao),
+      equipamentosDaExpedicao: escolha.peca ? [...proximoExecucao.equipamentosDaExpedicao, sortearEquipamento(aleatorio,
+        ['armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-perneiras', 'arma.guarnicao-espada', 'arma.campanha-cajado', 'arma.patrulha-arco'],
+        { comum: 0.7, incomum: 0.28 }, execucao.dificuldade)] : proximoExecucao.equipamentosDaExpedicao }
+  }
+
+  // Assim como qualquer saque de expedição, o registro e a Relíquia são perdidos na derrota.
+  if (sala.id === ID_DO_ARQUIVO_SELADO) {
+    compartimento = abrirCompartimento(partida, execucao, aleatorio)
+    proximoExecucao = { ...proximoExecucao,
+      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.registro-arquivo', 1),
+      equipamentosDaExpedicao: compartimento === 'selo'
+        ? [...proximoExecucao.equipamentosDaExpedicao, { idDaDefinicao: ID_DO_SELO_DE_DUN_LIATH, raridade: 'reliquia', idsDosAfixos: [] }]
+        : proximoExecucao.equipamentosDaExpedicao }
   } else if (sala.id === 'sala.aposentos-oficial') {
     proximoExecucao = { ...proximoExecucao,
       bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 2),
       equipamentosDaExpedicao: [...proximoExecucao.equipamentosDaExpedicao, sortearEquipamento(aleatorio,
         ['armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'arma.campanha-cajado', 'arma.patrulha-arco'],
-        { comum: 0.6, incomum: 0.38 })] }
+        { comum: 0.6, incomum: 0.38 }, execucao.dificuldade)] }
   } else if (sala.tipo === "secreta") {
     proximoExecucao = { ...proximoExecucao,
       bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 1) }
@@ -697,7 +743,7 @@ export function resolverSalaDaMasmorra(
       ...proximoExecucao,
       equipamentosDaExpedicao: [
         ...proximoExecucao.equipamentosDaExpedicao,
-        sortearEquipamento(aleatorio, ["armadura.guarnicao-elmo"], { comum: 1, incomum: 0 }),
+        sortearEquipamento(aleatorio, ["armadura.guarnicao-elmo"], { comum: 1, incomum: 0 }, execucao.dificuldade),
       ],
     }
   }
@@ -738,6 +784,8 @@ export function resolverSalaDaMasmorra(
     partida: resolvidoPartida,
     ...(resultadoDeCombate ? { resultadoDeCombate } : {}),
     ...(achado ? { achado } : {}),
+    ...(escolha ? { escolha } : {}),
+    ...(compartimento ? { compartimento } : {}),
   }
 }
 

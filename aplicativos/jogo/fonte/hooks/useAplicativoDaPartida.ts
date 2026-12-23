@@ -403,7 +403,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarResponderMinigame, tratarAlterarPrioridadeDeOficio,
     tratarIniciarReceita, tratarPararTrabalho, tratarPrestigiarProfissao,
   } = criarAcoesDeOficios(portasDasAcoes);
-  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarVenderPilha, tratarVenderEquipamento } = criarAcoesDaCidade(portasDasAcoes);
+  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento } = criarAcoesDaCidade(portasDasAcoes);
   const {
     tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio,
@@ -494,7 +494,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarPararTrabalho,
     tratarPrestigiarProfissao,
     tratarConcluirProjeto,
-    tratarComprarOfertaDoMercado, tratarAmpliar, tratarVenderPilha, tratarVenderEquipamento,
+    tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento,
     tratarEscolherJornadaMeta,
     tratarEquipar,
     tratarDistribuirAtributos,

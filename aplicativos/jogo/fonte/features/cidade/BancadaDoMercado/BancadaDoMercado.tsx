@@ -20,10 +20,11 @@ type PropriedadesDaTelaDeMercado = {
   aoComprarOferta: (idDaOferta: string) => Promise<void>
   aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>
   aoVenderEquipamento: (idDaInstancia: string) => Promise<void>
+  aoAlternarTrava: (id: string) => Promise<void>
 }
 
 /** Mantém apenas mensagem e bloqueio de operação; os produtos e preços vêm do catálogo fixo. */
-export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPilha, aoVenderEquipamento }: PropriedadesDaTelaDeMercado) {
+export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPilha, aoVenderEquipamento, aoAlternarTrava }: PropriedadesDaTelaDeMercado) {
   const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
   const [mensagemDeErro, definirMensagemDeErro] = useState(false)
   function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
@@ -94,7 +95,7 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPil
           )
         })}
       </div>
-      <VendaNoMercado partida={partida} aoVenderPilha={aoVenderPilha} aoVenderEquipamento={aoVenderEquipamento} />
+      <VendaNoMercado partida={partida} aoVenderPilha={aoVenderPilha} aoVenderEquipamento={aoVenderEquipamento} aoAlternarTrava={aoAlternarTrava} />
     </section>
   )
 }

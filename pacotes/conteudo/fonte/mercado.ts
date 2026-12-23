@@ -58,7 +58,7 @@ const PRECO_DOS_ESPOLIOS: Readonly<Record<string, number>> = {
   'item.dun-liath.viga': 30,
   'item.dun-liath.sucata': 10,
 }
-const EQUIPAMENTOS_SEM_VENDA: ReadonlySet<string> = new Set(['escudo.ultimo-vigia'])
+const EQUIPAMENTOS_SEM_VENDA: ReadonlySet<string> = new Set(['escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath'])
 
 function calcularSegundosDeTrabalho() {
   const segundos = new Map<string, number>()

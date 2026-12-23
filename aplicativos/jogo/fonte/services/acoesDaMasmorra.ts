@@ -12,7 +12,7 @@ import {
   type AcoesDoJogadorNaSala, type PontoDeBusca, type DefinicaoDeMasmorra, type PartidaLocal, type ResultadoDeCombate, type DificuldadeDaMasmorra, type PresetDeIncursao,
 } from '@paralaxe/dominio'
 import { catalogoDeCombate } from './combateDaEstrada'
-import { descreverAchado, nomearItem } from '@/vida/masmorra/achados'
+import { descreverAchado, FRASES_DO_COMPARTIMENTO, nomearItem } from '@/vida/masmorra/achados'
 export const catalogoDaMasmorra = { ...catalogoDeCombate, obterDefinicaoDeMasmorra }
 export interface ResultadoDaAcaoDaMasmorra { partida: PartidaLocal; mensagem: string; combate?: ResultadoDeCombate
   /** O que a cena mostra sobre o ponto tocado ao resolver a sala. */
@@ -76,6 +76,8 @@ export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra =
     : sala.id === 'sala.fairtheoir' && resolvida.resultadoDeCombate?.desfecho === 'vitoria'
       ? 'Fairtheoir caiu. Retorne em segurança para assegurar a conclusão e os saques.'
       : resolvida.resultadoDeCombate ? `${sala.nome} resolvida · ${resolvida.resultadoDeCombate.xpConcedido} XP.${naBolsa || ' Saques encontrados permanecem em risco.'}`
+        : resolvida.escolha ? `${resolvida.escolha.relato}${naBolsa}`
+        : resolvida.compartimento ? `${FRASES_DO_COMPARTIMENTO[resolvida.compartimento]}${naBolsa}`
         : achado ? `${sala.nome}: ${achado.frase}`
           : sala.tipo === 'armadilha' ? (vidaPerdida > 0 ? `${sala.nome}: a travessia custou ${vidaPerdida} de Vida.` : `${sala.nome}: você passou ileso.`)
             : `${sala.nome} resolvida.${naBolsa}`

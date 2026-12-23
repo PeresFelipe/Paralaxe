@@ -249,8 +249,9 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
         foco = cena.add.sprite(meio.x, meio.y, 'inimigos', quadroDoInimigo(caido ? 15 : 0)).setOrigin(0.5, 1).setDepth(caido ? 5 : meio.y)
         if (disposicao.foco === 'inimigo' && resolvida && sala.idDoInimigo === 'inimigo.fairtheoir-fase1') foco.setFrame(LINHAS_DE_INIMIGOS['inimigo.fairtheoir-fase2']! * 16 + 15)
         if (!caido) parar(foco, quadroDoInimigo(0))
-      } else if (disposicao.foco === 'bau' || disposicao.foco === 'altar') {
-        const quadro = disposicao.foco === 'bau' ? (resolvida ? Q.bauAberto : Q.bauFechado) : (resolvida ? Q.altarUsado : Q.altar)
+      } else if (disposicao.foco === 'bau' || disposicao.foco === 'altar' || disposicao.foco === 'evento') {
+        // O objeto do evento não muda depois da escolha: um soldado caído não vira um baú aberto.
+        const quadro = disposicao.foco === 'evento' ? disposicao.quadroDoEvento ?? Q.bauDeCouro : disposicao.foco === 'bau' ? (resolvida ? Q.bauAberto : Q.bauFechado) : (resolvida ? Q.altarUsado : Q.altar)
         foco = cena.add.sprite(meio.x, meio.y, 'objetos', quadro).setOrigin(0.5, 1).setScale(2).setDepth(meio.y)
         if (disposicao.foco === 'altar' && !resolvida && !reduzido) { const aura = cena.add.circle(meio.x, meio.y - 22, 16, 0x34c8be, 0.16).setDepth(meio.y - 1); animar({ targets: aura, scale: 1.4, alpha: 0.05, duration: 1100, yoyo: true, repeat: -1 }) }
       } else if (disposicao.foco === 'armadilha') {
@@ -298,7 +299,7 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
         const alvo = ponto === null ? foco : pontos[ponto] ?? null
         if (alvo && sala.disposicao.foco !== 'protetor') {
           if (ponto !== null) alvo.setFrame(Q.vasculhado)
-          else alvo.setFrame(tipo === 'altar' ? Q.altarUsado : Q.bauAberto)
+          else if (tipo !== 'evento') alvo.setFrame(tipo === 'altar' ? Q.altarUsado : Q.bauAberto)
           faiscas(alvo.x, alvo.y - 12, tipo === 'altar' ? 0x8ff5e6 : 0xffc85a, 12)
           if (tipo === 'altar') faiscas(heroi.x, heroi.y - 12, 0x8fe39a, 10)
           dizer(alvo.x, alvo.y - 26)

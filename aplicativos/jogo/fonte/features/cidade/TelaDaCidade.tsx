@@ -33,6 +33,7 @@ export default function ComponenteDaTelaDaCidade({
   aoComprarOfertaDoMercado,
   aoVenderPilha,
   aoAmpliar,
+  aoAlternarTrava,
   aoVenderEquipamento,
   aoDepositarPilhaNoBanco,
   aoRetirarPilhaDoBanco,
@@ -48,6 +49,7 @@ export default function ComponenteDaTelaDaCidade({
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
   aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
   aoAmpliar: (lugar: LugarAmpliavel) => Promise<void>;
+  aoAlternarTrava: (id: string) => Promise<void>;
   aoVenderEquipamento: (idDaInstancia: string) => Promise<void>;
   aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
   aoRetirarPilhaDoBanco: (
@@ -71,6 +73,7 @@ export default function ComponenteDaTelaDaCidade({
         aoComprarOferta={aoComprarOfertaDoMercado}
         aoVenderPilha={aoVenderPilha}
         aoVenderEquipamento={aoVenderEquipamento}
+        aoAlternarTrava={aoAlternarTrava}
       />
     );
   if (telaDoJogo === "banco") {

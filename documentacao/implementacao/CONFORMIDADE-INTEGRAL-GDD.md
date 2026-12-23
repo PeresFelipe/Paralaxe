@@ -185,5 +185,13 @@ Arquivos: `pacotes/conteudo/fonte/atividadesOciosas.ts`, `receitasDeFabricacao.t
 - **GDD §§6 e 30:** Aposentos do Oficial, abertos pela Chave Enferrujada ou pelo Lacre.
 - **GDD §29:** Viga do Vigia e Escudo da Passagem.
 - **GDD §§35 e 37:** ampliação paga da bolsa e do banco.
-- **Ainda pendem:** Selo de Dún Liath (§31), raridades Épico e Lendário (§34), proteção de itens contra venda (§35), eventos narrativos (§32) e missões secundárias (§39).
+- **Ainda pendem:** missões secundárias (§39).
 - Números e testes em `VALIDACAO-DE-EQUILIBRIO-2026-12-23.md`.
+
+### Entrega Q — Selo, eventos, raridades e trava (23/12/2026)
+
+- **GDD §31:** Selo de Dún Liath, no compartimento do Arquivo Selado, com o efeito Trégua Instável.
+- **GDD §32:** seis eventos com escolha nos mapas gerados (`eventosDaMasmorra.ts`).
+- **GDD §34:** raridades Épico e Lendário, com chances por dificuldade.
+- **GDD §35:** trava de item contra venda.
+- Testes em `eventosERaridades.test.ts`; números em `VALIDACAO-DE-EQUILIBRIO-2026-12-23.md`.

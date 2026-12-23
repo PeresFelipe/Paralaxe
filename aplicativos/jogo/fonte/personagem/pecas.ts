@@ -1,10 +1,10 @@
 /** @file Leitura do equipamento para a ficha: espaços que existem, peças de cada um e quais superam a atual. */
 import { compararEstatisticas, DEFINICOES_DE_EQUIPAMENTO, obterDefinicaoDeEquipamento, vestirNaPrevia } from '@paralaxe/conteudo'
 import {
-  ESPACOS_DE_EQUIPAMENTO, ESPACOS_DE_FERRAMENTAS, obterValorPrincipalDoEquipamento,
+  ESPACOS_DE_EQUIPAMENTO, ESPACOS_DE_FERRAMENTAS, lerAfixo, obterValorPrincipalDoEquipamento, TREGUA_INSTAVEL,
   type DefinicaoDeEquipamento, type EspacoDeEquipamento, type InstanciaDeEquipamento, type PartidaLocal,
 } from '@paralaxe/dominio'
-import { rotulosDasProfissoes } from '@/rotulosDoJogo'
+import { rotulosDasProfissoes, rotulosDosAtributos } from '@/rotulosDoJogo'
 import { ehGanho } from './estatisticas'
 
 const definicoes: readonly DefinicaoDeEquipamento[] = DEFINICOES_DE_EQUIPAMENTO
@@ -36,12 +36,26 @@ export function descreverPeca(instancia: InstanciaDeEquipamento) {
   if (!definicao) return ''
   if (definicao.bonusDeColeta) return `+${definicao.bonusDeColeta.xpAdicionalPorAcao} XP de ${rotulosDasProfissoes[definicao.bonusDeColeta.idDaProfissao]} por ciclo`
   const valor = obterValorPrincipalDoEquipamento(definicao, instancia.nivelDeReforco)
+  if (definicao.efeitoUnico) return 'Trégua Instável'
   const { vidaMaxima, manaMaxima, folegoMaximo } = definicao.bonusDeRecursos ?? {}
   return [
     valor === null ? null : `${definicao.estatisticaPrincipal?.tipo === 'ataque' ? 'Poder' : 'Defesa'} ${valor}`,
     vidaMaxima ? `+${vidaMaxima} Vida` : null, manaMaxima ? `+${manaMaxima} Mana` : null, folegoMaximo ? `+${folegoMaximo} Fôlego` : null,
   ].filter(Boolean).join(' · ') || 'Sem bônus direto'
 }
+
+/** Bônus sorteados da peça, como "+3 Força · +6 Defesa". Vazio quando ela não tem nenhum. */
+export function descreverAfixos(instancia: Pick<InstanciaDeEquipamento, 'idsDosAfixos'>) {
+  return (instancia.idsDosAfixos ?? []).flatMap(id => {
+    const afixo = lerAfixo(id)
+    if (!afixo) return []
+    return [`+${afixo.valor} ${afixo.alvo === 'precisao' ? 'Precisão' : afixo.alvo === 'defesa' ? 'Defesa' : rotulosDosAtributos[afixo.alvo]}`]
+  }).join(' · ')
+}
+
+export const descreverEfeitoUnico = (definicao: Pick<DefinicaoDeEquipamento, 'efeitoUnico'>) => definicao.efeitoUnico
+  ? `Trégua Instável: use uma técnica agressiva e uma defensiva em até ${TREGUA_INSTAVEL.janelaEmSegundos} segundos. A segunda sai mais forte: +${Math.round((TREGUA_INSTAVEL.multiplicadorDeDano - 1) * 100)}% de dano ou ${TREGUA_INSTAVEL.fracaoDeVidaRecuperada * 100}% da Vida de volta.`
+  : null
 
 /** Poder da arma já está dentro do dano por ataque; repetir os dois confundiria a comparação. */
 export function obterMudancasAoVestir(partida: PartidaLocal, instancia: InstanciaDeEquipamento) {
@@ -55,6 +69,7 @@ export function ehMelhorQueAtual(partida: PartidaLocal, instancia: InstanciaDeEq
   const emUso = obterPecaEmUso(partida, nova.espaco)
   const atual = emUso && obterDefinicaoDeEquipamento(emUso.idDaDefinicao)
   if (nova.bonusDeColeta) return nova.bonusDeColeta.xpAdicionalPorAcao > (atual?.bonusDeColeta?.xpAdicionalPorAcao ?? 0)
+  if (nova.efeitoUnico && !atual) return true
   if (atual?.combateDaArma && nova.combateDaArma?.tipoDeDano !== atual.combateDaArma.tipoDeDano) return false
   const mudancas = obterMudancasAoVestir(partida, instancia)
   return mudancas.length > 0 && mudancas.every(ehGanho)

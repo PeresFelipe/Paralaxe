@@ -2,7 +2,7 @@ import {
   obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem, obterProjetoDaCidade, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ,
 } from '@paralaxe/conteudo'
 import {
-  comprarAmpliacaoDeEspaco, comprarOfertaDoMercadoDePnj, concluirProjeto, venderEquipamentoNoMercado, venderPilhaNoMercado, type LugarAmpliavel,
+  alternarTrava, comprarAmpliacaoDeEspaco, comprarOfertaDoMercadoDePnj, concluirProjeto, venderEquipamentoNoMercado, venderPilhaNoMercado, type LugarAmpliavel,
 } from '@paralaxe/dominio'
 import type { PortasDasAcoes } from './portasDasAcoes'
 
@@ -20,6 +20,9 @@ export function criarAcoesDaCidade({ persistir, agora }: PortasDasAcoes) {
     },
     tratarAmpliar: async (lugar: LugarAmpliavel) => {
       await persistir(atual => comprarAmpliacaoDeEspaco(atual, lugar, agora()))
+    },
+    tratarAlternarTrava: async (id: string) => {
+      await persistir(atual => alternarTrava(atual, id, agora()))
     },
     tratarVenderPilha: async (id: string, quantidade: number) => {
       await persistir(atual => venderPilhaNoMercado(atual, id, quantidade, obterPrecoDeVendaDoItem(id) ?? 0, agora()))

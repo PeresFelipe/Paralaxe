@@ -1,5 +1,5 @@
 import { obterTomDaChance, obterTomDaRaridade, obterTomDoDesfecho } from '@/tons/tons'
-import { rotulosDosEstilos } from "@/rotulosDoJogo";
+import { rotulosDasRaridades, rotulosDosEstilos } from "@/rotulosDoJogo";
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
@@ -27,7 +27,7 @@ import {
   obterDefinicaoDeEquipamento
 } from "@paralaxe/conteudo";
 import {
-  adaptarInimigoParaDificuldade, podeEntrarNaSala, salaPermiteBusca,
+  adaptarInimigoParaDificuldade, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
   type AcoesDoJogadorNaSala
 } from "@paralaxe/dominio";
 import estilos from "./BancadaDaMasmorra.module.css";
@@ -89,6 +89,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   }, [idDaSala]);
   const palco = useRef<ControleDoPalco | null>(null);
   const cenaRef = useRef<HTMLDivElement>(null);
+  const escolhasDoEvento = useRef<HTMLDivElement>(null);
   const [selecao, definirSelecao] = useState<{ sala: string; rota: string } | null>(null);
   const rotaSelecionada = selecao && selecao.sala === idDaSala ? selecao.rota : null;
   const selecionarRota = (rota: string | null) => definirSelecao(rota && idDaSala ? { sala: idDaSala, rota } : null);
@@ -339,7 +340,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   const emChefePortao = atualSala.id === "sala.chefe-portao";
   const noChefe = atualSala.id === "sala.fairtheoir";
   const bloqueado = ocupado || luta.ativa;
-  const aguardaDecisao = atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor;
+  const evento = obterEventoDaMasmorra(atualSala.idDoEvento);
+  const aguardaDecisao = Boolean(evento && !salaResolvido) || atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor;
   const temBusca = salaPermiteBusca(atualSala);
   const obterInimigo = (id: string) => {
     const base = catalogoDaMasmorra.obterDefinicaoDeInimigo(id);
@@ -377,6 +379,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
     } else if (!salaResolvido) {
       if (alvo.tipo === 'busca') resolver({ pontoVasculhado: alvo.ponto });
       else if (atualSala.idDaDefinicaoDoInimigo) lutar();
+      else if (evento) escolhasDoEvento.current?.scrollIntoView({ block: 'center' });
       else if (!aguardaDecisao) resolver();
     }
   }
@@ -478,6 +481,19 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               </div>
             ) : null}
 
+            {evento && !salaResolvido ? (
+              <div ref={escolhasDoEvento} className={estilos.escolhaNarrativa}>
+                <EscolhasDaMasmorra
+                  titulo="O que você faz?"
+                  escolhas={evento.escolhas.map(({ id, titulo, detalhe }) => ({ id, titulo, detalhe, confirmar: titulo }))}
+                  ocupado={ocupado}
+                  selecionada={rotaSelecionada}
+                  aoSelecionar={selecionarRota}
+                  aoConfirmar={idDaEscolha => tratarResolver({ idDaEscolha }, true)}
+                />
+              </div>
+            ) : null}
+
             {!salaResolvido && !luta.ativa && inimigo && inimigoDoCartaz ? (
               <div className={estilosDaLuta.encontro}>
                 <div className={estilosDaLuta.cartaz}><CenaEmPixel cena={`encontro-${inimigoDoCartaz}`} /></div>
@@ -498,7 +514,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 ocupado={bloqueado}
                 aoAtravessar={(travessia) => resolver({ travessia })}
               />
-            ) : !salaResolvido && !luta.ativa ? (
+            ) : !salaResolvido && !luta.ativa && !evento ? (
               <div className={estilosDaLuta.acoes}>
                 {temBusca ? PONTOS_DE_BUSCA.map(({ nome }, ponto) => (
                   <Button key={nome} variant="secondary" size="sm" disabled={bloqueado}
@@ -613,7 +629,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               <div className={estilos.linhaSaque} key={`${item.idDaDefinicao}-${indice}`}>
                 <IconeDoJogo icone={obterIconeDoEquipamento(item.idDaDefinicao)} tamanho={24} />
                 <span>{obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao}</span>
-                <strong data-tom={obterTomDaRaridade(item.raridade)}>{item.raridade}</strong>
+                <strong data-tom={obterTomDaRaridade(item.raridade)}>{rotulosDasRaridades[item.raridade]}</strong>
               </div>
             ))}
             <p className="risco-texto">

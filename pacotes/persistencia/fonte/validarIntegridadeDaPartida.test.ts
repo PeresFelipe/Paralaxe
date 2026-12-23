@@ -16,10 +16,13 @@ describe('integridade do agregado migrado', () => {
     expect(() => validarIntegridadeDaPartida(atual)).not.toThrow()
     expect(atual).toEqual(copia)
   })
-  it('guarda e lê de volta as ampliações compradas e os desafios pagos', () => {
+  it('guarda e lê de volta as ampliações, os desafios pagos, as travas e as raridades novas', () => {
     const atual = partida()
     atual.personagem.ampliacoes = { bolsa: 2, banco: 5 }
     atual.desafios.idsPremiados = ['desafio.primeira-receita']
+    atual.personagem.idsTravados = ['eq-1', 'material.cloch', 'item.chave.enferrujada']
+    atual.personagem.itensDeEquipamento.push({ idDaInstancia: 'eq-77', idDaDefinicao: 'reliquia.selo-de-dun-liath', nivelDeReforco: 0, raridade: 'reliquia', idsDosAfixos: [] },
+      { idDaInstancia: 'eq-78', idDaDefinicao: 'armadura.guarnicao-elmo', nivelDeReforco: 0, raridade: 'lendario', idsDosAfixos: ['afixo.forca-3', 'afixo.defesa-6'] })
     const lida = lerFormatoLegado(gravarFormatoLegado(atual))
     expect(lida).toEqual(atual)
     expect(() => validarIntegridadeDaPartida(lida)).not.toThrow()
@@ -33,6 +36,7 @@ describe('integridade do agregado migrado', () => {
     ['número infinito em campo opcional', (p: PartidaLocal) => { p.personagem.prestigio.pontos = Infinity }],
     ['relógio inválido', (p: PartidaLocal) => { p.ocioso.atividadeAtiva = { idDaDefinicaoDaAtividade: 'coleta', iniciadoEm: 'ontem', processadoPorUltimoEm: 'agora', segundosRestantes: 0 } }],
     ['ampliação acima do máximo', (p: PartidaLocal) => { p.personagem.ampliacoes = { bolsa: 6, banco: 0 } }],
+    ['trava repetida', (p: PartidaLocal) => { p.personagem.idsTravados = ['a', 'a'] }],
     ['desafio premiado repetido', (p: PartidaLocal) => { p.desafios.idsPremiados = ['a', 'a'] }],
     ['habilidade equipada desconhecida', (p: PartidaLocal) => { p.personagem.espacosDeHabilidadesAtivas[0] = 'inexistente' }],
   ])('recusa %s', (_nome, corromper) => {

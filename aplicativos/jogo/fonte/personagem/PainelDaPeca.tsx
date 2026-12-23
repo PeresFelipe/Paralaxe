@@ -5,10 +5,10 @@ import type { EspacoDeEquipamento, PartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card } from '@/components/ui'
 import { obterIconeDoEquipamento } from '@/iconesDosRecursos'
-import { rotulosDosEspacos } from '@/rotulosDoJogo'
+import { rotulosDasRaridades, rotulosDosEspacos } from '@/rotulosDoJogo'
 import { obterTomDaRaridade } from '@/tons/tons'
 import MudancasDaPeca from './MudancasDaPeca'
-import { descreverPeca, ehMelhorQueAtual, obterMudancasAoVestir, obterPecaEmUso, obterPecasGuardadas, obterPecasMelhores } from './pecas'
+import { descreverAfixos, descreverEfeitoUnico, descreverPeca, ehMelhorQueAtual, obterMudancasAoVestir, obterPecaEmUso, obterPecasGuardadas, obterPecasMelhores } from './pecas'
 import estilos from './FichaDoHeroi.module.css'
 
 const REFORCOS = RECEITAS_INICIAIS_DE_FABRICACAO.filter(receita => receita.saida.tipo === 'equipamento-reforco')
@@ -45,8 +45,10 @@ export default function PainelDaPeca({ partida, espaco, pendente, aoEquipar, aoR
         <div className={estilos.peca}>
           <IconeDoJogo icone={obterIconeDoEquipamento(emUso.idDaDefinicao)} tamanho={48} />
           <div>
-            <strong>{definicao.nome} +{emUso.nivelDeReforco}</strong>
-            <span>{descreverPeca(emUso)}{emUso.raridade && emUso.raridade !== 'comum' ? <> · <span data-tom={obterTomDaRaridade(emUso.raridade)}>{emUso.raridade}</span></> : null}</span>
+            <strong>{definicao.nome}{definicao.efeitoUnico ? null : ` +${emUso.nivelDeReforco}`}</strong>
+            <span>{descreverPeca(emUso)}{emUso.raridade && emUso.raridade !== 'comum' ? <> · <span data-tom={obterTomDaRaridade(emUso.raridade)}>{rotulosDasRaridades[emUso.raridade]}</span></> : null}</span>
+            {descreverAfixos(emUso) ? <span>{descreverAfixos(emUso)}</span> : null}
+            {definicao.efeitoUnico ? <span>{descreverEfeitoUnico(definicao)}</span> : null}
           </div>
           {reforco ? <Button variant="secondary" size="sm" disabled={pendente} onClick={() => aoReforcar(reforco.id, emUso.idDaInstancia)}>Reforçar +{emUso.nivelDeReforco + 1}</Button> : null}
         </div>
@@ -60,20 +62,20 @@ export default function PainelDaPeca({ partida, espaco, pendente, aoEquipar, aoR
                 <div className={estilos.peca}>
                   <IconeDoJogo icone={obterIconeDoEquipamento(peca.idDaDefinicao)} tamanho={40} />
                   <div>
-                    <strong>{obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome} +{peca.nivelDeReforco}</strong>
-                    <span>{descreverPeca(peca)}{melhor ? <> · <span data-tom="ganho">melhor</span></> : null}</span>
+                    <strong>{obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome}{obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.efeitoUnico ? null : ` +${peca.nivelDeReforco}`}</strong>
+                    <span>{descreverPeca(peca)}{peca.raridade && peca.raridade !== 'comum' ? <> · <span data-tom={obterTomDaRaridade(peca.raridade)}>{rotulosDasRaridades[peca.raridade]}</span></> : null}{melhor ? <> · <span data-tom="ganho">melhor</span></> : null}</span>
                   </div>
                   <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Equipar ${obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome}`} onClick={() => aoEquipar(peca.idDaInstancia)}>Equipar</Button>
                 </div>
-                {obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.bonusDeColeta ? null : <MudancasDaPeca linhas={obterMudancasAoVestir(partida, peca)} />}
+                {obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.bonusDeColeta || obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.efeitoUnico ? null : <MudancasDaPeca linhas={obterMudancasAoVestir(partida, peca)} />}
               </li>
             ))}
           </ul>
         </>
       ) : (
         <div className={estilos.semTroca}>
-          <p className={estilos.nota}>Nenhuma outra peça na bolsa para este espaço.</p>
-          <Button variant="secondary" size="sm" onClick={aoFabricar}>Fazer na Forja →</Button>
+          <p className={estilos.nota}>{espaco === 'amuleto' && !emUso ? 'Amuletos são relíquias. Não se fabricam nem se compram: é preciso encontrar.' : 'Nenhuma outra peça na bolsa para este espaço.'}</p>
+          {espaco === 'amuleto' ? null : <Button variant="secondary" size="sm" onClick={aoFabricar}>Fazer na Forja →</Button>}
         </div>
       )}
     </Card>

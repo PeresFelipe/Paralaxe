@@ -32,6 +32,7 @@ function renderizarEstrutura(riscoAtivo = false) {
     aoComprarOfertaDoMercado: semEfeito,
     aoVenderPilha: semEfeito,
     aoAmpliar: semEfeito,
+    aoAlternarTrava: semEfeito,
     aoVenderEquipamento: semEfeito,
     aoIniciarAtividade: semEfeito,
     aoIniciarAtividadeSecundaria: semEfeito,

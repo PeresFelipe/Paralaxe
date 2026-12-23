@@ -107,11 +107,27 @@ function validarPreco(precoUnitario: number) {
   if (!Number.isFinite(precoUnitario) || precoUnitario <= 0) throw new Error('O Mercado não compra esse item.')
 }
 
+/** Trava de item (GDD §35): vale para a pilha inteira ou para uma única peça, e acompanha o item no banco. */
+export function estaTravado(partida: PartidaLocal, id: string) {
+  return partida.personagem.idsTravados?.includes(id) ?? false
+}
+
+export function alternarTrava(partida: PartidaLocal, id: string, agora: string): PartidaLocal {
+  const { personagem } = partida
+  const travados = personagem.idsTravados ?? []
+  const possui = [personagem, personagem.banco].some(lugar =>
+    lugar.inventario.some(item => item.idDaDefinicao === id) || lugar.itensDeEquipamento.some(item => item.idDaInstancia === id))
+  if (!possui && !travados.includes(id)) throw new Error('Você não tem esse item.')
+  return { ...partida, atualizadoEm: agora, personagem: { ...personagem,
+    idsTravados: travados.includes(id) ? travados.filter(item => item !== id) : [...travados, id] } }
+}
+
 /** Vende parte de uma pilha da bolsa. O banco nunca é tocado. */
 export function venderPilhaNoMercado(
   partida: PartidaLocal, idDaDefinicao: string, quantidade: number, precoUnitario: number, agora: string,
 ): PartidaLocal {
   validarPreco(precoUnitario)
+  if (estaTravado(partida, idDaDefinicao)) throw new Error('Esse item está travado. Destrave antes de vender.')
   if (!Number.isSafeInteger(quantidade) || quantidade <= 0) throw new Error('Escolha uma quantidade válida para vender.')
   const pilha = partida.personagem.inventario.find(item => item.idDaDefinicao === idDaDefinicao)
   if (!pilha || pilha.quantidade < quantidade) throw new Error('Você não tem essa quantidade na bolsa.')
@@ -135,6 +151,7 @@ export function venderEquipamentoNoMercado(
   partida: PartidaLocal, idDaInstancia: string, preco: number, agora: string,
 ): PartidaLocal {
   validarPreco(preco)
+  if (estaTravado(partida, idDaInstancia)) throw new Error('Essa peça está travada. Destrave antes de vender.')
   if (!partida.personagem.itensDeEquipamento.some(item => item.idDaInstancia === idDaInstancia)) {
     throw new Error('Equipamento não encontrado na bolsa.')
   }

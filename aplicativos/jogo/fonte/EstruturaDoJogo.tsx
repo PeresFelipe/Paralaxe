@@ -75,6 +75,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
   aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
   aoAmpliar: (lugar: LugarAmpliavel) => Promise<void>;
+  aoAlternarTrava: (id: string) => Promise<void>;
   aoVenderEquipamento: (idDaInstancia: string) => Promise<void>;
   prepararRisco: () => Promise<PartidaLocal>;
   aoIniciarAtividade: (idDaDefinicaoDaAtividade: string) => Promise<void>;
@@ -163,6 +164,7 @@ export default function EstruturaDoJogo({
   aoComprarOfertaDoMercado,
   aoVenderPilha,
   aoAmpliar,
+  aoAlternarTrava,
   aoVenderEquipamento,
   prepararRisco,
   aoIniciarAtividade,
@@ -497,6 +499,7 @@ export default function EstruturaDoJogo({
               aba={personagemAba}
               aoAba={definirPersonagemAba}
               aoEquipar={aoEquipar}
+              aoAlternarTrava={aoAlternarTrava}
               profissaoDoTrabalho={trabalho?.idDaProfissao}
               aoAbrirProfissao={abrirProfissao}
               aoIniciarReceita={aoIniciarReceita}
@@ -574,6 +577,7 @@ export default function EstruturaDoJogo({
               aoComprarOfertaDoMercado={aoComprarOfertaDoMercado}
               aoVenderPilha={aoVenderPilha}
               aoAmpliar={aoAmpliar}
+              aoAlternarTrava={aoAlternarTrava}
               aoVenderEquipamento={aoVenderEquipamento}
               aoDepositarPilhaNoBanco={aoDepositarPilhaNoBanco}
               aoRetirarPilhaDoBanco={aoRetirarPilhaDoBanco}

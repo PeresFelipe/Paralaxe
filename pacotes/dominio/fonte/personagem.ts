@@ -148,6 +148,8 @@ export interface EstadoDoPersonagem {
   banco: EstadoDoBanco
   /** Ampliações compradas (GDD §37). Ausente em partidas que nunca compraram. */
   ampliacoes?: AmpliacoesDeEspaco
+  /** Itens que o Mercado não pode comprar: ID da instância de uma peça ou da definição de uma pilha. */
+  idsTravados?: string[]
   equipamento: IdsDosItensEquipados
   itensDeEquipamento: InstanciaDeEquipamento[]
   proximaSequenciaDeEquipamento: number

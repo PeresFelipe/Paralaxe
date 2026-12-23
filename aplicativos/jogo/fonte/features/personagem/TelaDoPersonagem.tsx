@@ -41,6 +41,7 @@ export default function TelaDoPersonagem({
   aba,
   aoAba,
   aoEquipar,
+  aoAlternarTrava,
   profissaoDoTrabalho,
   aoAbrirProfissao,
   aoIniciarReceita,
@@ -53,6 +54,7 @@ export default function TelaDoPersonagem({
   aba: AbaDoPersonagem;
   aoAba: (aba: AbaDoPersonagem) => void;
   aoEquipar: (idDaInstancia: string) => Promise<void>;
+  aoAlternarTrava: (id: string) => Promise<void>;
   profissaoDoTrabalho?: IdDaProfissao | undefined;
   aoAbrirProfissao: (profissao: IdDaProfissao) => void;
   aoIniciarReceita: (
@@ -89,7 +91,7 @@ export default function TelaDoPersonagem({
       ) : null}
       {aba === "atributos" ? <PainelDeAtributos partida={partida} aoDistribuirAtributos={aoDistribuirAtributos} /> : null}
       {aba === "tecnicas" ? <PainelDeTecnicas partida={partida} aoConfigurar={aoConfigurarTecnicas} /> : null}
-      {aba === "inventario" ? <Card className={estilos.inventario}><GradeDoInventario partida={partida} aoEquipar={aoEquipar} /></Card> : null}
+      {aba === "inventario" ? <Card className={estilos.inventario}><GradeDoInventario partida={partida} aoEquipar={aoEquipar} aoAlternarTrava={aoAlternarTrava} /></Card> : null}
       {aba === "prestigio" ? (
         <PainelDePrestigio
           partida={partida}

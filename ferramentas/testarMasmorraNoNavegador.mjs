@@ -297,6 +297,19 @@ async function resolveRoom(page, run, viewport) {
       'A ação de resolver "' + title + '" saiu da expedição sem resultado.')
   }
 
+  // Evento com escolha: decide e só depois procura a saída da sala.
+  const evento = page.getByRole('region', { name: 'O que você faz?' })
+  if (await evento.count()) {
+    const escolha = evento.locator('button[aria-pressed]').first()
+    const nome = (await escolha.locator('strong').first().textContent())?.trim() ?? ''
+    if (viewport.isMobile) await escolha.tap()
+    else await escolha.click()
+    await capture(page, viewport, run.phase, 'evento-' + slug(title))
+    await evento.getByRole('button', { name: nome, exact: true }).last().click()
+    await evento.waitFor({ state: 'detached', timeout: 15000 })
+    await aguardarMasmorraLivre(page)
+  }
+
   title = await label(page.locator('#masmorra-execucao-titulo'))
   if (title === 'Salão do Último Vigia') {
     const returnButton = page.getByRole('button', { name: 'Retornar à Cidade Livre', exact: true })

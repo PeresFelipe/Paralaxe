@@ -1,5 +1,5 @@
 /** @file Nomes e frases dos itens e achados da expedição. */
-import type { AchadoDaBusca } from '@paralaxe/dominio'
+import type { AchadoDaBusca, DesfechoDoCompartimento } from '@paralaxe/dominio'
 
 const NOMES: Record<string, string> = {
   'item.tratado-fragmento': 'Fragmento do Tratado',
@@ -15,6 +15,14 @@ const NOMES: Record<string, string> = {
 
 /** Mantém o ID visível quando faltar rótulo, em vez de esconder o saque. */
 export const nomearItem = (id: string) => NOMES[id] ?? id
+
+export const FRASES_DO_COMPARTIMENTO: Record<DesfechoDoCompartimento, string> = {
+  selo: 'O Fragmento do Tratado se encaixa e o compartimento se abre. Dentro está o Selo de Dún Liath. Saia daqui com vida.',
+  vazio: 'O Fragmento do Tratado se encaixa, mas a caixa do selo está vazia. Alguém o esconde de novo a cada visita.',
+  'sem-fragmento': 'O encaixe pede o Fragmento do Tratado, e ele precisa ser achado na mesma expedição. A Ala Administrativa leva até ele.',
+  dificuldade: 'O compartimento não se move. Só na dificuldade Impossível a fortaleza põe em jogo o que ele guarda.',
+  'ja-possui': 'O compartimento está aberto e vazio. O Selo de Dún Liath já é seu.',
+}
 
 export function descreverAchado(achado: AchadoDaBusca): { curto: string; frase: string; bom: boolean } {
   if (achado.tipo === 'nada') return { curto: 'Nada', frase: 'Só poeira e ferrugem.', bom: false }

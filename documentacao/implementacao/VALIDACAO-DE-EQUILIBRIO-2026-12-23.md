@@ -52,10 +52,41 @@ Caçador e Ladino já vencem a Impossível no nível 25 com peças avançadas +2
 
 O save ganhou dois campos opcionais, `personagem.ampliacoes` e `desafios.idsPremiados`. Saves antigos abrem sem migração e o esquema continua 19.
 
+## Terceira rodada (versão 0.5.5)
+
+**Selo de Dún Liath (GDD §31).** Só na Impossível: recuperar o Fragmento do Tratado na Ala Administrativa e, na mesma expedição, abrir o Arquivo Selado (pede o Lacre do Comandante). Chance de 25% por visita nessas condições. Vai para a Bolsa em risco, existe um por personagem e não pode ser vendido. Os 500 mapas testados têm um trajeto que passa pelos dois lugares.
+
+O efeito, Trégua Instável, fortalece a segunda técnica quando o herói alterna entre agressiva e defensiva em até 12 segundos: +25% de dano ou 3% da Vida de volta. A primeira versão (+40% e 8%) levava o Guerreiro de nível 25 de 3% para 100% e foi reduzida.
+
+Vitórias na Impossível em 30 tentativas, sem guarda ativa, com peças avançadas +2:
+
+| Nível | Selo | Guerreiro | Mago | Caçador | Acólito | Ladino | Errante |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 25 | Sem | 3% | 0% | 100% | 0% | 100% | 0% |
+| 25 | Com | 93% | 3% | 100% | 37% | 100% | 40% |
+| 35 | Sem | 83% | 0% | 100% | 13% | 100% | 43% |
+| 35 | Com | 100% | 50% | 100% | 90% | 100% | 80% |
+| 45 | Sem | 97% | 50% | 100% | 73% | 100% | 100% |
+| 45 | Com | 100% | 97% | 100% | 100% | 100% | 100% |
+
+**Raridades (GDD §34).** Chance por peça de masmorra:
+
+| Dificuldade | Raro | Épico | Lendário |
+| --- | --- | --- | --- |
+| Fácil | 0% | 0% | 0% |
+| Normal | 8% | 2% | 0% |
+| Difícil | 15% | 6% | 1% |
+| Impossível | 25% | 15% | 4% |
+
+Épico tem 4 bônus e Lendário tem 5, com valores maiores. Os bônus já contavam na luta, mas nenhuma tela os mostrava; agora aparecem na Bolsa e na ficha.
+
+**Eventos (GDD §32).** Seis eventos com duas escolhas. Cada mapa gerado troca a busca de uma ou duas salas por eventos; a primeira visita não tem nenhum. Nenhuma escolha tira Vida.
+
+**Trava (GDD §35).** Item travado não pode ser vendido até ser destravado. O save ganhou o campo opcional `personagem.idsTravados`; o esquema continua 19.
+
 ## Em aberto
 
 - **Reforço do Vigia +2** dá o mesmo que o Reforço de Dún Liath +2 e exige mais nível de Forja.
 - **Pedra Sem Nome** ainda não tem uso no jogo.
-- **Selo de Dún Liath (§31):** a Relíquia não existe; o Arquivo Selado entrega só um registro.
 
 Referência de tempo: um ofício chega ao nível 99 em 52 a 56 horas de trabalho.

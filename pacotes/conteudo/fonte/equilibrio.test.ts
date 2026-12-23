@@ -143,7 +143,7 @@ describe('equipamentos', () => {
       ...PRESENTES_INICIAIS.flatMap(presente => presente.concessoes.flatMap(item => item.tipo === 'equipamento' ? [item.idDaDefinicao] : [])),
       ...OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ.map(oferta => oferta.produto.idDaDefinicao),
       ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap(receita => receita.saida.tipo === 'equipamento' ? [receita.saida.idDaDefinicao] : []),
-      'escudo.ultimo-vigia',
+      'escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath', // primeira vitória na Difícil e Arquivo Selado
     ])
     const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))
     const forte: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem, nivel: 99,

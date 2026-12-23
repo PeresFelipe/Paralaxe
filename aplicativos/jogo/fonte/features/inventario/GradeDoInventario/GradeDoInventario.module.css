@@ -219,7 +219,8 @@
   font-size: var(--ui-font-size-lg);
 }
 .inspection p { margin: 0; }
-.inspection > button { justify-self: start; min-height: var(--ui-dimension-44px); }
+.acoesDoItem { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+.acoesDoItem > button { min-height: var(--ui-dimension-44px); }
 
 .grid .filters > :global(button) { flex: 0 0 auto; inline-size: auto; }
 .filters > :global(button) > :global([data-ui-slot='label']) { white-space: nowrap; }

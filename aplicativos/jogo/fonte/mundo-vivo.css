@@ -5,6 +5,8 @@
   --tom-atencao: var(--tom-claro-atencao);
   --tom-ganho: var(--tom-claro-ganho);
   --tom-raro: var(--tom-claro-raro);
+  --tom-epico: var(--tom-claro-epico);
+  --tom-lendario: var(--tom-claro-lendario);
   --ui-color-primary: var(--mundo-tema-claro-ui-color-primary);
   --ui-color-primary-hover: var(--mundo-tema-claro-ui-color-primary-hover);
   --ui-color-primary-text: var(--mundo-tema-claro-ui-color-primary-text);
