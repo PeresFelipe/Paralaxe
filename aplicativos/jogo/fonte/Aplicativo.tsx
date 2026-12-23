@@ -166,7 +166,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
 
     return (
       <>
-        <EstadoDoJogoWeb podeAtualizar={false} />
+        <EstadoDoJogoWeb emJogo podeAtualizar={!ehSalvando && !riscoAtivo && !partidaAtiva.masmorra.expedicaoAtiva} />
         <EstruturaDoJogo
           key={partidaAtiva.idDaPartida}
           partida={partidaAtiva}

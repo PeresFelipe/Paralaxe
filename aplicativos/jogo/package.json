@@ -1,7 +1,7 @@
 {
   "name": "@paralaxe/jogo",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "scripts": {
     "desenvolver": "vite --host 127.0.0.1",
