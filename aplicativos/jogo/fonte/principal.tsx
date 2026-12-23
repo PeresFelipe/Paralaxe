@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { criarRepositorioDePartidasIndexedDb, serializarBackupDePartidas, lerBackupDePartidas } from '@paralaxe/persistencia'
 import EntradaDoJogo from './features/acesso/EntradaDoJogo'
 import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
+import { recuperarTelasSubstituidas } from './atualizacao/atualizacaoDoJogo'
 import CamadaDeVida from './vida/CamadaDeVida'
 import { KitDeInterface } from './features/ui-kit/KitDeInterface'
 import './styles/tokens.css'
@@ -18,6 +19,8 @@ const raizElemento = document.getElementById('raiz')
 const repositorioDePartidas = criarRepositorioDePartidasIndexedDb()
 
 if (!raizElemento) throw new Error('Elemento #raiz não encontrado.')
+
+recuperarTelasSubstituidas()
 
 createRoot(raizElemento).render(
   <StrictMode>

@@ -16,3 +16,8 @@
   margin: 0;
   color: var(--ui-color-text-muted);
 }
+
+.emJogo {
+  margin: var(--ui-space-2);
+  background: var(--ui-color-surface);
+}
