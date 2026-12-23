@@ -134,6 +134,15 @@
   --ui-frame-gold: url('/arte/interface/dark-ages/frame-gold.png');
   --ui-frame-dark: url('/arte/interface/dark-ages/frame-dark.png');
   --ui-frame-dark-slice: 12;
+  --ui-retorno-largura: 60rem;
+  --ui-retorno-peca: 5rem;
+  --ui-retorno-colunas: minmax(0, 1.1fr) minmax(0, 1fr);
+  --ui-retorno-bau: url('/arte/retorno/bau.png');
+  --ui-retorno-bandeira: url('/arte/retorno/bandeira.png');
+  --ui-retorno-subida: url('/arte/retorno/subida.png');
+  --ui-retorno-tempo-bau: 720ms;
+  --ui-retorno-tempo-laco: 800ms;
+  --ui-retorno-passo: 70ms;
   --ui-flourish-gold: url('/arte/interface/dark-ages/flourish-gold.png');
   --ui-image-generated-scene: url('/arte/cenas-geradas.webp?v=6');
   --ui-image-generated-portrait: url('/arte/retratos-gerados.webp?v=6');

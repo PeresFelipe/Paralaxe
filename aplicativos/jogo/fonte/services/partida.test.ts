@@ -31,6 +31,7 @@ describe('serviço de partida', () => {
     expect(formatarAusencia(0)).toBe('0s')
     expect(formatarAusencia(61_000)).toBe('1min')
     expect(formatarAusencia(3_661_000)).toBe('1h 1min')
+    expect(formatarAusencia(3_600_000)).toBe('1h')
   })
 
   it('credita a coleta pendente e preserva o resumo exibido', () => {

@@ -33,16 +33,9 @@ import {
   processarTrabalhoAtual,
 } from "../services/partida";
 import { obterDetalhesDoRetorno } from "../services/resumoDoRetorno";
+import type { ResumoDoPeriodoAusente } from "../retorno/TelaDeRetorno";
 
 type Tela = "carregando" | "partida-listar" | "criar" | "jogo" | "erro";
-type ResumoDoPeriodoAusente = {
-  duracao: string;
-  resultado: string;
-  meta: string | null;
-  marco: string | null;
-  detalhes: readonly string[];
-};
-
 const DURACAO_DO_AVISO_PASSAGEIRO = 6_000;
 
 export type TipoDoAviso = "informacao" | "conquista" | "erro";

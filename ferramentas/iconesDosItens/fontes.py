@@ -24,3 +24,8 @@ PSY = {
     'armadura.iarann-couraca': 'armor/steel_chestplate', 'armadura.guarnicao-luvas': 'armor/iron_gauntlets', 'item.equipamento.airgead-anel': 'armor/silver_ring', 'escudo.vigia-escudo': 'armor/tower_shield', 'armadura.guarnicao-botas': 'armor/steel_boots',
     'ferramenta.mineracao.picareta': 'tools/pickaxe', 'ferramenta.lenhador.machado-corte': 'tools/axe', 'ferramenta.pesca.equipamento-pesca': 'tools/fishing_rod',
 }
+# Tela de retorno: arquivo no jogo -> arquivo na fonte; quem termina em _ tem quatro quadros, unidos numa tira.
+PSY_RETORNO = {
+    'ampulheta': 'packs/ui/hud/hourglass', 'aviso': 'packs/ui/hud/alert_bubble', 'experiencia': 'packs/icons/magic/star_fragment',
+    'bau': 'packs/objects/chest_gold/chest_gold_', 'bandeira': 'packs/objects/banner/banner_', 'subida': 'packs/effects/level_up/level_up_',
+}

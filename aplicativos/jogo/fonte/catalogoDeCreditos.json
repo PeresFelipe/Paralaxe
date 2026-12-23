@@ -680,13 +680,13 @@
           "url": "https://github.com/psy88620/game-assets"
         }
       ],
-      "contribuicao": "Ferramentas de ofício, Couraça de Iarann, Anel de Airgead, Escudo do Vigia e peças da Guarnição.",
+      "contribuicao": "Ferramentas de ofício, Couraça de Iarann, Anel de Airgead, Escudo do Vigia e peças da Guarnição. Ampulheta, estrela, aviso, baú, bandeira e brilho de nível da tela de retorno.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "origem": "https://github.com/psy88620/game-assets",
-      "modificacoes": "Somente renomeados com o ID do item. O autor informa que os ícones foram gerados com IA e depois ajustados à grade de pixels.",
+      "modificacoes": "Somente renomeados; os quadros das animações da tela de retorno foram unidos em tiras. O autor informa que os ícones foram gerados com IA e depois ajustados à grade de pixels.",
       "avisos": [
         {
           "rotulo": "Licença original",
@@ -698,7 +698,8 @@
         }
       ],
       "arquivos": [
-        "/arte/icones/psy88620/"
+        "/arte/icones/psy88620/",
+        "/arte/retorno/"
       ],
       "creditosComplementares": []
     },

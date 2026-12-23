@@ -17,10 +17,10 @@ import {
 } from "@paralaxe/dominio";
 import type { AcessoDoJogador } from "./conta/CartaoDaConta";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
-import { IconeDoJogo } from "./components/jogo";
 import EstruturaDoJogo from "./EstruturaDoJogo";
+import TelaDeRetorno from "./retorno/TelaDeRetorno";
 import EstadoDoJogoWeb from "./features/aplicativo-web/EstadoDoJogoWeb";
-import { Button, Card, TextField } from './components/ui'
+import { Button, TextField } from './components/ui'
 import { useAplicativoDaPartida } from "./hooks/useAplicativoDaPartida";
 import { useTemaDaInterface } from "./hooks/useTemaDaInterface";
 import { rotulosDaInterface } from './rotulosDaInterface'
@@ -128,36 +128,11 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
   if (tela === "jogo" && partidaAtiva) {
     if (ausenteResumo) {
       return (
-        <main className="ausente-retorno-tela">
-          <Card as="section" className="ausente-retorno-cartao">
-            <p className="secao-chamada">Bem-vindo de volta</p>
-            <h1 className="destaque-titulo">{partidaAtiva.personagem.nome}</h1>
-            <p className="ausente-duracao">
-              Ausente por <strong>{ausenteResumo.duracao}</strong>
-            </p>
-            {ausenteResumo.detalhes.length > 0 ? (
-              <section className="ausente-detalhes" aria-label="Detalhes do progresso durante a ausência">
-                <ul>{ausenteResumo.detalhes.map((detalhe) => <li key={detalhe}>{detalhe}</li>)}</ul>
-              </section>
-            ) : <p>{ausenteResumo.resultado}</p>}
-            {ausenteResumo.meta ? (
-              <div className="ausente-meta-resultado">
-                <IconeDoJogo icone="reconstrucao" tamanho={32} />
-                <p>{ausenteResumo.meta}</p>
-              </div>
-            ) : null}
-            {ausenteResumo.marco ? (
-              <p className="ausente-marco">{ausenteResumo.marco}</p>
-            ) : null}
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => definirAusenteResumo(null)}
-            >
-              Continuar
-            </Button>
-          </Card>
-        </main>
+        <TelaDeRetorno
+          nome={partidaAtiva.personagem.nome}
+          resumo={ausenteResumo}
+          aoContinuar={() => definirAusenteResumo(null)}
+        />
       );
     }
 
