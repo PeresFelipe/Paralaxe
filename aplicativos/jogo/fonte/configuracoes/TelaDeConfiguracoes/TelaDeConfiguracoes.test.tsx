@@ -39,6 +39,13 @@ describe('página de configurações', () => {
     for (const grupo of ['Ajuda', 'Aparência', 'Acessibilidade', 'Partida', 'Acesso', 'Testes', 'Sobre']) expect(html).toContain(`>${grupo}</h2>`)
   })
 
+  it('mostra a versão do jogo no Sobre, logo depois da Ajuda', () => {
+    const html = renderizar()
+    expect(html).toContain('Versão 0.5<')
+    expect(html.indexOf('>Sobre</h2>')).toBeGreaterThan(html.indexOf('>Ajuda</h2>'))
+    expect(html.indexOf('>Sobre</h2>')).toBeLessThan(html.indexOf('>Aparência</h2>'))
+  })
+
   it('dá acesso aos créditos mesmo durante combate ou expedição', () => {
     const html = renderizar({ bloqueado: true })
     expect(html).toContain('Créditos e licenças')
