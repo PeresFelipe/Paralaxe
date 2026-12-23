@@ -6,6 +6,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { criarRepositorioDePartidasIndexedDb, serializarBackupDePartidas, lerBackupDePartidas } from '@paralaxe/persistencia'
 import EntradaDoJogo from './features/acesso/EntradaDoJogo'
+import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
 import CamadaDeVida from './vida/CamadaDeVida'
 import { KitDeInterface } from './features/ui-kit/KitDeInterface'
 import './styles/tokens.css'
@@ -23,7 +24,7 @@ createRoot(raizElemento).render(
     <CamadaDeVida />
     {import.meta.env.DEV && window.location.pathname === '/ui-kit'
       ? <KitDeInterface />
-      : <EntradaDoJogo repositorioDePartidas={repositorioDePartidas}
-          serializarBackup={serializarBackupDePartidas} lerBackup={lerBackupDePartidas} />}
+      : <LimiteDeErroDaTela jogoInteiro><EntradaDoJogo repositorioDePartidas={repositorioDePartidas}
+          serializarBackup={serializarBackupDePartidas} lerBackup={lerBackupDePartidas} /></LimiteDeErroDaTela>}
   </StrictMode>,
 )

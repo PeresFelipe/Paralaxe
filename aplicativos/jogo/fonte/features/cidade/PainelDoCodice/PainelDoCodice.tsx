@@ -3,7 +3,7 @@ import { ENTRADAS_DO_CODICE, type CategoriaDoCodice } from '@paralaxe/conteudo'
 import type { PartidaLocal } from '@paralaxe/dominio'
 import { Card, ProgressBar } from '@/components/ui'
 import { rotulosDosItens } from '@/rotulosDoJogo'
-import estilos from './PainelDoCodice.module.css'
+import estilos from '@/apresentacao/PainelDoCodice.module.css'
 
 const rotulos: Record<CategoriaDoCodice, string> = { classe: 'Classes', oficio: 'Ofícios', atividade: 'Atividades', receita: 'Receitas', material: 'Materiais', equipamento: 'Equipamentos', tecnica: 'Técnicas', inimigo: 'Inimigos', masmorra: 'Masmorras', sala: 'Salas' }
 /** Materiais guardam no catálogo só o identificador; o nome de exibição vem dos rótulos do jogo. */

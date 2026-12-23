@@ -559,6 +559,10 @@ const CAMPOS_LIVRES = new Set([
   'amulet', 'amuleto', 'ring1', 'anel1', 'ring2', 'anel2',
   'message', 'mensagem', 'text', 'textoExibido', 'description', 'descricao', 'summary', 'resumo',
 ])
+/** Consulta só as chaves do próprio mapa: um backup com "constructor" ou "toString" não pode alcançar o protótipo. */
+function traduzir(mapa: Readonly<Record<string, string>>, chave: string): string | undefined {
+  return Object.hasOwn(mapa, chave) ? mapa[chave] : undefined
+}
 /**
  * Percorre objetos e listas criando novos valores. Chaves conhecidas são convertidas e as demais são preservadas.
  * Strings de campos livres passam intactas, mesmo quando coincidem com um ID ou palavra do domínio.
@@ -566,9 +570,9 @@ const CAMPOS_LIVRES = new Set([
 function converter(valor: unknown, campos: Readonly<Record<string, string>>, valores: Readonly<Record<string, string>>, campo = ''): unknown {
   if (Array.isArray(valor)) return valor.map((item) => converter(item, campos, valores, campo))
   if (valor && typeof valor === 'object') return Object.fromEntries(Object.entries(valor).map(([chave, item]) => [
-    campos[chave] ?? valores[chave] ?? chave, converter(item, campos, valores, chave),
+    traduzir(campos, chave) ?? traduzir(valores, chave) ?? chave, converter(item, campos, valores, chave),
   ]))
-  if (typeof valor === 'string' && !CAMPOS_LIVRES.has(campo)) return valores[valor] ?? valor
+  if (typeof valor === 'string' && !CAMPOS_LIVRES.has(campo)) return traduzir(valores, valor) ?? valor
   return valor
 }
 /** Traduz o formato armazenado antes de executar migrações estruturais; não grava nada no banco. */

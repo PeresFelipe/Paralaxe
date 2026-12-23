@@ -142,6 +142,8 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       .then((armazenadoPartidas) => {
         if (cancelado) return;
         definirPartidas(armazenadoPartidas);
+        const ilegiveis = repositorioDePartidas.quantidadeIlegivel?.() ?? 0;
+        if (ilegiveis > 0) definirMensagem(`${ilegiveis} personagem(ns) com dados danificados não apareceram na lista. Os outros estão normais.`);
         definirTela(armazenadoPartidas.length > 0 ? "partida-listar" : "criar");
       })
       .catch((erro: unknown) => {

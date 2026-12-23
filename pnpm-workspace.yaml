@@ -1,6 +1,8 @@
 # O invólucro Android do Paralaxe é um projeto npm independente e não participa do workspace pnpm.
 # Os padrões selecionam os aplicativos e pacotes do monorepo que possuem package.json.
 # As dependências workspace:* são resolvidas localmente entre esses pacotes.
+# Só instala versões publicadas há pelo menos 3 dias: dá tempo de um pacote sequestrado ser descoberto.
+minimumReleaseAge: 4320
 packages:
   - aplicativos/*
   - '!aplicativos/paralaxe-android'

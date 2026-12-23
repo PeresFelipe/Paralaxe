@@ -149,8 +149,17 @@ describe('contratos de layout do Paralaxe', () => {
   it('pré-aplica o tema salvo e atualiza a cor da barra do navegador', () => {
     const entrada = fonte('../../../../index.html')
     const hook = fonte('../../../hooks/useTemaDaInterface.ts')
-    expect(entrada).toContain("localStorage.getItem('paralaxe.ui.tema')")
+    const temaInicial = fonte('../../../../publico/tema-inicial.js')
+    expect(entrada).toContain('<script src="/tema-inicial.js"></script>')
+    expect(temaInicial).toContain("localStorage.getItem('paralaxe.ui.tema')")
     expect(hook).toContain('meta[name="theme-color"]')
   })
-})
 
+  it('publica uma CSP que proíbe scripts embutidos e de terceiros', () => {
+    const cabecalhos = fonte('../../../../publico/_headers')
+    expect(cabecalhos).toContain("default-src 'none'; script-src 'self';")
+    expect(cabecalhos).toContain("frame-ancestors 'none'")
+    // Um <script> sem src seria bloqueado em produção e quebraria a página sem aviso.
+    expect(fonte('../../../../index.html')).not.toMatch(/<script(?![^>]*\bsrc=)/)
+  })
+})
