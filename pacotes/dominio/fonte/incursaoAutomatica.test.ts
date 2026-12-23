@@ -38,7 +38,7 @@ describe('Incursão Automática — núcleo determinístico', () => {
       .map(preset => planejarIncursaoAutomatica(preset, 0, 1, inicio, true))
     expect(planos.map(plano => (Date.parse(plano.terminaEm) - Date.parse(inicio)) / 60000)).toEqual([15, 30, 60])
     expect(planos.map(plano => plano.chanceDeSucesso)).toEqual([0.82, 0.67, 0.52])
-    expect(planos.map(plano => plano.recompensaPossivel[0]?.quantidade)).toEqual([1, 2, 3])
+    expect(planos.map(plano => plano.recompensaPossivel[0]?.quantidade)).toEqual([1, 3, 8])
     expect(planos.flatMap(plano => plano.recompensaPossivel.map(item => item.idDaDefinicao)))
       .toEqual(['item.dun-liath.viga', 'item.dun-liath.viga', 'item.dun-liath.viga'])
   })

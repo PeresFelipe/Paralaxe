@@ -30,6 +30,8 @@ export default function ComponenteDaTelaDaCidade({
   aoAbrirProfissao,
   aoConcluirProjeto,
   aoComprarOfertaDoMercado,
+  aoVenderPilha,
+  aoVenderEquipamento,
   aoDepositarPilhaNoBanco,
   aoRetirarPilhaDoBanco,
   aoDepositarEquipamentoNoBanco,
@@ -42,6 +44,8 @@ export default function ComponenteDaTelaDaCidade({
   aoAbrirProfissao: (profissao: IdDaProfissao) => void;
   aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
+  aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
+  aoVenderEquipamento: (idDaInstancia: string) => Promise<void>;
   aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
   aoRetirarPilhaDoBanco: (
     idDaDefinicao: string,
@@ -62,6 +66,8 @@ export default function ComponenteDaTelaDaCidade({
       <BancadaDoMercado
         partida={partida}
         aoComprarOferta={aoComprarOfertaDoMercado}
+        aoVenderPilha={aoVenderPilha}
+        aoVenderEquipamento={aoVenderEquipamento}
       />
     );
   if (telaDoJogo === "banco") {

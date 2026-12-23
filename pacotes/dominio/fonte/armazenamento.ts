@@ -4,6 +4,7 @@
  * As operações validam o destino antes de retirar itens da origem e não cobram moedas.
  */
 import type { PartidaLocal } from './personagem'
+import { obterBonusDaCidade } from './legadoDaCidade'
 
 export const LIMITE_DE_ESPACOS_DO_INVENTARIO_V01 = 24
 export const LIMITE_DE_ESPACOS_DO_BANCO_V01 = 80
@@ -15,7 +16,7 @@ export function obterLimiteDeEspacosDoInventario(partida: PartidaLocal) {
   return partida.depuracao ? 1000 : LIMITE_DE_ESPACOS_DO_INVENTARIO_V01
 }
 export function obterLimiteDeEspacosDoBanco(partida: PartidaLocal) {
-  return partida.depuracao ? 1000 : LIMITE_DE_ESPACOS_DO_BANCO_V01
+  return partida.depuracao ? 1000 : LIMITE_DE_ESPACOS_DO_BANCO_V01 + obterBonusDaCidade(partida).espacosNoBanco
 }
 
 function validarQuantidade(quantidade: number) {
@@ -58,7 +59,7 @@ export function obterEspacoParaPilhaNoInventario(partida: PartidaLocal, idDaDefi
   return Math.max(0, obterPilhaLimite(idDaDefinicao, partida) - (existente?.quantidade ?? 0))
 }
 
-/** Calcula a quantidade admissível, levando em conta tanto uma pilha existente quanto os 80 espaços. */
+/** Calcula a quantidade admissível, levando em conta tanto uma pilha existente quanto os espaços livres. */
 export function obterEspacoParaPilhaNoBanco(partida: PartidaLocal, idDaDefinicao: string) {
   const existente = partida.personagem.banco.inventario.find((pilha) => pilha.idDaDefinicao === idDaDefinicao)
   if (!existente && obterUsoDeEspacosDoBanco(partida) >= obterLimiteDeEspacosDoBanco(partida)) return 0

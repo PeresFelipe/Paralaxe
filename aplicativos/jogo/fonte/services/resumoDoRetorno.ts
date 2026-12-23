@@ -1,5 +1,5 @@
 /** Relato puro do período reconciliado pelo domínio, sem alterar recompensas nem saves. */
-import { obterLimiteDeAusenciaEmSegundos, type PartidaLocal } from '@paralaxe/dominio'
+import { obterLimiteDeAusenciaDaPartida, type PartidaLocal } from '@paralaxe/dominio'
 import { rotulosDosItens, rotulosDasProfissoes } from '../rotulosDoJogo'
 
 export function obterDetalhesDoRetorno(
@@ -26,7 +26,7 @@ export function obterDetalhesDoRetorno(
   detalhes.push(...niveis.slice(0, 4))
   if (niveis.length > 4) detalhes.push(`Mais ${niveis.length - 4} ofícios ganharam níveis.`)
   const ativo = Boolean(anterior.ocioso.atividadeAtiva || anterior.fabricacao.receitaAtiva)
-  if (ativo && ausenciaEmMilissegundos > obterLimiteDeAusenciaEmSegundos(anterior.personagem.nivel) * 1000) {
+  if (ativo && ausenciaEmMilissegundos > obterLimiteDeAusenciaDaPartida(anterior) * 1000) {
     detalhes.push('Você passou do tempo máximo fora do jogo; o que passou dele não rendeu nada.')
   }
   if (relato && /capacidade|inventário cheio/i.test(relato)) {

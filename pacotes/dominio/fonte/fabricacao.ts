@@ -4,7 +4,7 @@
  * A entrada é preservada e o resultado descreve produção, experiência e motivo de parada.
  */
 import type { PilhaDoInventario, PartidaLocal } from './personagem'
-import { aplicarXpDeProfissao, obterLimiteDeAusenciaEmSegundos, type IdDaProfissao } from './ocioso'
+import { aplicarXpDeProfissao, obterLimiteDeAusenciaDaPartida, type IdDaProfissao } from './ocioso'
 import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from './armazenamento'
 import { registrarFabricacaoDaJornada } from './jornada'
 import { segundosPorAcaoComPrioridade, type PrioridadeDeOficio } from './prioridadesDeOficio'
@@ -375,7 +375,7 @@ export function processarProgressoDeFabricacao(
   }
 
   const decorridoSegundos = Math.floor((agoraMs - ultimoProcessadoMs) / 1000)
-  const ausenteLimite = obterLimiteDeAusenciaEmSegundos(partida.personagem.nivel)
+  const ausenteLimite = obterLimiteDeAusenciaDaPartida(partida)
   const segundosProcessados = Math.min(decorridoSegundos, ausenteLimite)
   const segundosLimitados = Math.max(0, decorridoSegundos - segundosProcessados)
   const totalSegundos = ativo.segundosRestantes + segundosProcessados

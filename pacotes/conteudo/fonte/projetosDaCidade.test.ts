@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { atualizarCodiceEDesafios } from './codiceEDesafios'
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem'
+import { obterPrecoDeVendaDoItem } from './mercado'
 import { PROJETOS_DA_CIDADE, obterProjetoDaCidade } from './projetosDaCidade'
-import { IDS_DOS_DISTRITOS, criarLegadoInicial, concluirProjeto, consultarProjeto, criarPartidaLocal, estagioDoLegado, type PartidaLocal } from '@paralaxe/dominio'
+import { IDS_DOS_DISTRITOS, criarLegadoInicial, concluirProjeto, consultarProjeto, criarPartidaLocal, estagioDoLegado, venderPilhaNoMercado, type PartidaLocal } from '@paralaxe/dominio'
 
 function partidaConquistadora(): PartidaLocal {
   const ids = ['material.cloch', 'material.giuis', 'material.scadan', 'material.neantog']
@@ -19,18 +20,27 @@ function partidaConquistadora(): PartidaLocal {
   } as unknown as PartidaLocal
 }
 describe('Catálogo da Cidade Viva', () => {
-  it('todas as obras podem ser concluídas com o Códice que o próprio jogo registra', () => {
+  it('todas as obras podem ser concluídas com o Códice e as moedas que o próprio jogo dá', () => {
     const inicial = criarPartidaLocal({ idDaPartida: 'obras', criadoEm: '2026-12-23T00:00:00.000Z', versaoDoConteudo: 'teste',
       nomeDoPersonagem: 'Teste', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
     const pronta = partidaConquistadora()
     let partida: PartidaLocal = atualizarCodiceEDesafios({ ...inicial,
-      personagem: { ...inicial.personagem, nivel: 20, ouro: 100000, inventario: pronta.personagem.inventario },
+      personagem: { ...inicial.personagem, nivel: 4, ouro: 190, inventario: pronta.personagem.inventario },
       combate: { ...inicial.combate, loboDerrotado: true }, masmorra: { ...inicial.masmorra, contratoConcluido: true, dunLiathFacilConquistado: true },
       jornada: { ...inicial.jornada, idsDasReceitasFabricadas: pronta.jornada.idsDasReceitasFabricadas },
       profissoes: Object.fromEntries(Object.entries(inicial.profissoes).map(([id, oficio]) => [id, { ...oficio, nivel: 10 }])) as PartidaLocal['profissoes'] })
+    let vendidas = 0
     for (const nivel of [1, 2, 3, 4]) for (const obra of PROJETOS_DA_CIDADE.filter(item => item.nivel === nivel)) {
+      const falta = consultarProjeto(partida, obra).ouroNecessario - partida.personagem.ouro
+      if (falta > 0) {
+        const unidades = Math.ceil(falta / obterPrecoDeVendaDoItem('material.cloch')!)
+        vendidas += unidades
+        partida = venderPilhaNoMercado(partida, 'material.cloch', unidades, obterPrecoDeVendaDoItem('material.cloch')!, '2026-12-23T01:00:00.000Z')
+      }
       partida = concluirProjeto(partida, obra, '2026-12-23T01:00:00.000Z')
     }
+    // 4 s por unidade: menos de oito horas de mineração inicial pagam o que falta.
+    expect(vendidas * 4 / 3600).toBeLessThan(8)
     expect(Object.values(partida.legado.distritos)).toEqual(IDS_DOS_DISTRITOS.map(() => 4))
   })
   it('define 32 projetos únicos com quatro etapas por distrito', () => {

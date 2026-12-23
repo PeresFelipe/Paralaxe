@@ -4,6 +4,7 @@
  * A simulação usa um relógio próprio e uma semente, sem esperar tempo real nem salvar dados.
  * O chamador decide quando aplicar e persistir o resultado retornado.
  */
+import { obterBonusDaCidade } from './legadoDaCidade'
 import type { AtributosDoPersonagem, PilhaDoInventario, PartidaLocal } from './personagem'
 import {
   obterValorPrincipalDoEquipamento,
@@ -396,9 +397,10 @@ export function derivarEstatisticasDeCombateDoJogador(
 ): EstatisticasDerivadasDeCombateDoJogador {
   const equipado = obterEquipadoDefinicoes(partida, catalogo)
   const atributos: AtributosDoPersonagem = { ...partida.personagem.atributos }
-  let simplesDefesaBonus = 0
-  let simplesPrecisaoBonus = 0
-  let maximoVidaBonus = 0
+  const cidade = obterBonusDaCidade(partida)
+  let simplesDefesaBonus = cidade.defesa
+  let simplesPrecisaoBonus = cidade.precisao
+  let maximoVidaBonus = cidade.vidaMaxima
   let maximoManaBonus = 0
   let maximoFolegoBonus = 0
   const prestigios = new Set(partida.personagem.prestigio.idsDosNosDesbloqueados)
@@ -1148,7 +1150,7 @@ export function simularCombate(
 
 /**
  * Debita consumíveis, soma XP, registra a luta e calcula a perda de moedas fora da masmorra.
- * Não avança níveis gerais aqui; a progressão é uma operação separada, usada pelo fluxo de introducao.ts.
+ * Não avança níveis gerais aqui; a progressão é uma operação separada, aplicada antes de salvar (atualizarNivelGeral).
  */
 export function aplicarResultadoDeCombate(
   partida: PartidaLocal,

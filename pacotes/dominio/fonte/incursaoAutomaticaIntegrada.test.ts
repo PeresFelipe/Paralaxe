@@ -38,7 +38,7 @@ describe('Incursão Automática integrada', () => {
     const ativa = iniciarIncursaoAutomatica(trabalhando, 'equilibrada', 10, seed(true), inicio)
     expect(() => finalizarIncursaoAutomatica(ativa, '2026-11-04T12:29:59.999Z')).toThrow('ainda está')
     const final = finalizarIncursaoAutomatica(ativa, '2026-11-04T12:30:00Z')
-    expect(final.personagem.inventario.find(p => p.idDaDefinicao === 'item.dun-liath.viga')?.quantidade).toBe(2)
+    expect(final.personagem.inventario.find(p => p.idDaDefinicao === 'item.dun-liath.viga')?.quantidade).toBe(3)
     expect(final.ocioso.atividadeAtiva?.processadoPorUltimoEm).toBe('2026-11-04T12:30:00Z')
     expect(() => finalizarIncursaoAutomatica(final, '2026-11-04T12:31:00Z')).toThrow('Não existe')
     expect(trabalhando.personagem.inventario.some(p => p.idDaDefinicao === 'item.dun-liath.viga')).toBe(false)

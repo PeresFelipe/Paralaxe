@@ -71,6 +71,8 @@ type PropriedadesDeEstruturaDoJogo = {
   aoPersistir: PersistirAlteracaoDaPartida;
   aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
+  aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
+  aoVenderEquipamento: (idDaInstancia: string) => Promise<void>;
   prepararRisco: () => Promise<PartidaLocal>;
   aoIniciarAtividade: (idDaDefinicaoDaAtividade: string) => Promise<void>;
   aoIniciarAtividadeSecundaria: (id: string) => Promise<void>;
@@ -155,6 +157,8 @@ export default function EstruturaDoJogo({
   aoPersistir,
   aoConcluirProjeto,
   aoComprarOfertaDoMercado,
+  aoVenderPilha,
+  aoVenderEquipamento,
   prepararRisco,
   aoIniciarAtividade,
   aoIniciarAtividadeSecundaria,
@@ -562,6 +566,8 @@ export default function EstruturaDoJogo({
               aoAbrirProfissao={abrirProfissao}
               aoConcluirProjeto={aoConcluirProjeto}
               aoComprarOfertaDoMercado={aoComprarOfertaDoMercado}
+              aoVenderPilha={aoVenderPilha}
+              aoVenderEquipamento={aoVenderEquipamento}
               aoDepositarPilhaNoBanco={aoDepositarPilhaNoBanco}
               aoRetirarPilhaDoBanco={aoRetirarPilhaDoBanco}
               aoDepositarEquipamentoNoBanco={aoDepositarEquipamentoNoBanco}

@@ -3,6 +3,7 @@
  * O progresso é calculado pela diferença entre horários, permitindo o mesmo processamento
  * com a página aberta ou após uma ausência. Nenhum temporizador é criado neste módulo.
  */
+import { obterBonusDaCidade } from './legadoDaCidade'
 import type { PilhaDoInventario, PartidaLocal } from './personagem'
 import { obterEspacoParaPilhaNoInventario } from './armazenamento'
 import type { DefinicaoDeEquipamento, EspacoDeFerramenta } from './equipamento'
@@ -248,6 +249,11 @@ export function obterLimiteDeAusenciaEmSegundos(personagemNivel: number) {
   return LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS + obtidoBonusAdicionais * BONUS_DE_AUSENCIA_POR_DEZ_NIVEIS_EM_SEGUNDOS
 }
 
+/** Limite do personagem com as obras da taverna. */
+export function obterLimiteDeAusenciaDaPartida(partida: PartidaLocal) {
+  return obterLimiteDeAusenciaEmSegundos(partida.personagem.nivel) + obterBonusDaCidade(partida).segundosDeAusencia
+}
+
 function adicionarInventarioItem(inventario: PilhaDoInventario[], idDaDefinicao: string, quantidade: number) {
   const existente = inventario.find((pilha) => pilha.idDaDefinicao === idDaDefinicao)
 
@@ -393,7 +399,7 @@ export function processarProgressoOcioso(
 
   // Só segundos inteiros entram na conta. Horários inválidos ou anteriores já foram descartados acima.
   const decorridoSegundos = Math.floor((agoraMs - ultimoProcessadoMs) / 1000)
-  const ausenteLimite = obterLimiteDeAusenciaEmSegundos(partida.personagem.nivel)
+  const ausenteLimite = obterLimiteDeAusenciaDaPartida(partida)
   const segundosProcessados = Math.min(decorridoSegundos, ausenteLimite)
   const segundosLimitados = Math.max(0, decorridoSegundos - segundosProcessados)
   // Soma o saldo de uma ação incompleta; ignorá-lo faria o jogador perder progresso a cada atualização.
@@ -413,7 +419,7 @@ export function processarProgressoOcioso(
   const atualProfissao = partida.profissoes[atividade.idDaProfissao]
   const profissaoResultado = aplicarXpDeProfissao(atualProfissao, profissaoXp)
   // Cada nível de profissão concede 5 XP gerais. Aqui só o total de XP é somado,
-  // sem recalcular o nível geral; esse cálculo pertence a progressao.ts.
+  // sem recalcular o nível geral; atualizarNivelGeral faz isso antes de salvar.
   const geralXp = profissaoResultado.niveisGanhos * 5
 
   const proximoPartida: PartidaLocal = {

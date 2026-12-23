@@ -103,6 +103,7 @@ export const rotulosDosItens: Record<string, string> = {
   "item.dun-liath.registro-suprimentos": "Registro de Suprimentos",
   "item.dun-liath.fragmento-tratado": "Fragmento do Tratado",
 
+  "item.dun-liath.viga": "Viga de Dún Liath",
   "item.dun-liath.registro-arquivo": "Registro do Arquivo Selado",  "item.dun-liath.lacre-comandante": "Lacre do Comandante",  "item.fairtheoir-fragmento": "Fragmento de Fairtheoir",
 };
 

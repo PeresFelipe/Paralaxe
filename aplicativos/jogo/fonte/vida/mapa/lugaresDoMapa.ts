@@ -2,6 +2,7 @@
  * @file Lugares do mapa da Cidade Livre: posição no desenho, câmera e dados mostrados no cartão.
  * Todos os números vêm da partida; o mapa não cria recursos, bônus ou estados próprios.
  */
+import { PREMIO_DA_OBRA } from '@paralaxe/conteudo'
 import { NIVEL_MAXIMO_DO_DISTRITO, type IdDaProfissao, type IdDoDistrito, type PartidaLocal } from '@paralaxe/dominio'
 import { obterProgressoDoTrabalho } from '@/services/visualizacaoDoTrabalho'
 import type { NomeDoIconeDoJogo } from '@/iconesDosRecursos'
@@ -60,6 +61,7 @@ export function obterProfissoesTrabalhando(partida: PartidaLocal): ReadonlySet<I
 export function obterDadosDoLugar(lugar: LugarDoMapa, partida: PartidaLocal): readonly { rotulo: string; valor: string }[] {
   const nivel = lugar.distrito ? partida.legado.distritos[lugar.distrito] : 0
   const restauro = { rotulo: 'Obras', valor: `${nivel} de ${NIVEL_MAXIMO_DO_DISTRITO}` }
+  const premio = lugar.distrito && nivel > 0 ? [{ rotulo: 'Prêmio', valor: PREMIO_DA_OBRA[lugar.distrito](nivel) }] : []
   if (lugar.destino.tipo === 'oficio') {
     const { profissao } = lugar.destino
     const progresso = partida.profissoes[profissao]
@@ -67,11 +69,12 @@ export function obterDadosDoLugar(lugar: LugarDoMapa, partida: PartidaLocal): re
       { rotulo: 'Nível', valor: String(progresso.nivel) },
       lugar.distrito ? restauro : { rotulo: 'Experiência', valor: `${progresso.xp.toLocaleString('pt-BR')} XP` },
       { rotulo: 'Trabalho', valor: obterProfissoesTrabalhando(partida).has(profissao) ? 'Em andamento' : 'Livre' },
+      ...premio,
     ]
   }
   if (lugar.destino.tipo === 'aventura') {
-    return [restauro, { rotulo: 'Contrato', valor: partida.masmorra.contratoConcluido ? 'Concluído' : partida.masmorra.contratoAceito ? 'Aceito' : 'Ainda não aceito' }]
+    return [restauro, ...premio, { rotulo: 'Contrato', valor: partida.masmorra.contratoConcluido ? 'Concluído' : partida.masmorra.contratoAceito ? 'Aceito' : 'Ainda não aceito' }]
   }
-  if (lugar.id === 'mercado') return [restauro, { rotulo: 'Suas moedas', valor: partida.personagem.ouro.toLocaleString('pt-BR') }]
-  return [restauro]
+  if (lugar.id === 'mercado') return [restauro, ...premio, { rotulo: 'Suas moedas', valor: partida.personagem.ouro.toLocaleString('pt-BR') }]
+  return [restauro, ...premio]
 }

@@ -49,6 +49,33 @@ export interface ConsultaDoProjeto {
   creditosAplicaveis: number
 }
 
+/** Prêmio de cada obra concluída. O total é este valor vezes o nível do lugar (0 a 4). */
+export const BONUS_POR_OBRA = {
+  praca: { reducaoDeTempoPercentual: 1 },
+  taverna: { segundosDeAusencia: 30 * 60 },
+  ferreiro: { reducaoDeTempoPercentual: 2 },
+  mercado: { vendaPercentual: 5 },
+  banco: { espacosNoBanco: 5 },
+  relicario: { vidaMaxima: 5 },
+  codice: { precisao: 2 },
+  muralhas: { defesa: 2 },
+} as const satisfies Record<IdDoDistrito, Readonly<Record<string, number>>>
+
+/** Soma os prêmios das obras. É calculado dos níveis salvos; nada novo entra no save. */
+export function obterBonusDaCidade({ legado: { distritos } }: PartidaLocal) {
+  return {
+    reducaoDeTempoPercentual: distritos.praca * BONUS_POR_OBRA.praca.reducaoDeTempoPercentual,
+    /** Vale só para Metalurgia e Forja e soma com a praça. */
+    reducaoDeTempoDoFerreiroPercentual: distritos.ferreiro * BONUS_POR_OBRA.ferreiro.reducaoDeTempoPercentual,
+    segundosDeAusencia: distritos.taverna * BONUS_POR_OBRA.taverna.segundosDeAusencia,
+    vendaPercentual: distritos.mercado * BONUS_POR_OBRA.mercado.vendaPercentual,
+    espacosNoBanco: distritos.banco * BONUS_POR_OBRA.banco.espacosNoBanco,
+    vidaMaxima: distritos.relicario * BONUS_POR_OBRA.relicario.vidaMaxima,
+    precisao: distritos.codice * BONUS_POR_OBRA.codice.precisao,
+    defesa: distritos.muralhas * BONUS_POR_OBRA.muralhas.defesa,
+  }
+}
+
 export function criarLegadoInicial(vigilia?: EstadoDaVigilia): EstadoDoLegado {
   return {
     distritos: Object.fromEntries(IDS_DOS_DISTRITOS.map(id => [id, vigilia?.distritos[id] ?? 0])) as Record<IdDoDistrito, number>,

@@ -306,10 +306,11 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 </div>
                 <p>
                   {presetDeIncursao === 'cautelosa' ? <>15 min · <span data-tom={obterTomDaChance(.82)}>82% de chance</span> · 1 Viga</> :
-                    presetDeIncursao === 'equilibrada' ? <>30 min · <span data-tom={obterTomDaChance(.67)}>67% de chance</span> · 2 Vigas</> :
-                      <>60 min · <span data-tom={obterTomDaChance(.52)}>52% de chance</span> · 3 Vigas</>}
+                    presetDeIncursao === 'equilibrada' ? <>30 min · <span data-tom={obterTomDaChance(.67)}>67% de chance</span> · 3 Vigas</> :
+                      <>60 min · <span data-tom={obterTomDaChance(.52)}>52% de chance</span> · 8 Vigas</>}
                   <span className="atenuado pequeno-texto"> (aumenta com seu nível)</span>
                 </p>
+                <p className="atenuado">O Mercado compra as Vigas.</p>
                 <Button variant="secondary" fullWidth disabled={ocupado} onClick={() => void tratarIniciarIncursao()}>
                   Iniciar Incursão Automática
                 </Button>

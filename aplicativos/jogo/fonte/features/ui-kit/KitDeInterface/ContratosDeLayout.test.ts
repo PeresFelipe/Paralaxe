@@ -29,6 +29,8 @@ function renderizarEstrutura(riscoAtivo = false) {
     aoPersistir: async alterar => alterar(partida),
     aoConcluirProjeto: semEfeito,
     aoComprarOfertaDoMercado: semEfeito,
+    aoVenderPilha: semEfeito,
+    aoVenderEquipamento: semEfeito,
     aoIniciarAtividade: semEfeito,
     aoIniciarAtividadeSecundaria: semEfeito,
     aoPararAtividadeSecundaria: semEfeito,

@@ -1,9 +1,10 @@
 /**
- * @file Compras no mercado de personagens não jogáveis.
+ * @file Compras e vendas no mercado de personagens não jogáveis.
  * A oferta vem do catálogo; saldo e capacidade vêm da partida. A compra devolve
  * um estado completo com o débito e a entrega, sem depender da interface.
  */
 import type { PartidaLocal } from './personagem'
+import { obterBonusDaCidade } from './legadoDaCidade'
 import type { EspacoDeEquipamento } from './equipamento'
 import { verificarCapacidadeParaEquipamentoNoInventario, verificarCapacidadeParaPilhaNoInventario } from './armazenamento'
 
@@ -92,6 +93,61 @@ export function comprarOfertaDoMercadoDePnj(
         },
       ],
       proximaSequenciaDeEquipamento: partida.personagem.proximaSequenciaDeEquipamento + 1,
+    },
+  }
+}
+
+/** Moedas recebidas: valor de tudo o que sai, com o prêmio das obras do mercado, arredondado para baixo. */
+export function calcularValorDeVenda(partida: PartidaLocal, precoUnitario: number, quantidade: number) {
+  // A folga evita que a divisão decimal (0,1 × 30) tire uma moeda do jogador.
+  return Math.floor(precoUnitario * quantidade * (100 + obterBonusDaCidade(partida).vendaPercentual) / 100 + 1e-6)
+}
+
+function validarPreco(precoUnitario: number) {
+  if (!Number.isFinite(precoUnitario) || precoUnitario <= 0) throw new Error('O Mercado não compra esse item.')
+}
+
+/** Vende parte de uma pilha da bolsa. O banco nunca é tocado. */
+export function venderPilhaNoMercado(
+  partida: PartidaLocal, idDaDefinicao: string, quantidade: number, precoUnitario: number, agora: string,
+): PartidaLocal {
+  validarPreco(precoUnitario)
+  if (!Number.isSafeInteger(quantidade) || quantidade <= 0) throw new Error('Escolha uma quantidade válida para vender.')
+  const pilha = partida.personagem.inventario.find(item => item.idDaDefinicao === idDaDefinicao)
+  if (!pilha || pilha.quantidade < quantidade) throw new Error('Você não tem essa quantidade na bolsa.')
+  const moedas = calcularValorDeVenda(partida, precoUnitario, quantidade)
+  if (moedas < 1) throw new Error('Quantidade pequena demais: não vale nem uma moeda.')
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    personagem: {
+      ...partida.personagem,
+      ouro: partida.personagem.ouro + moedas,
+      inventario: partida.personagem.inventario
+        .map(item => item === pilha ? { ...item, quantidade: item.quantidade - quantidade } : item)
+        .filter(item => item.quantidade > 0),
+    },
+  }
+}
+
+/** Vende um equipamento guardado na bolsa. O que está em uso não pode ser vendido. */
+export function venderEquipamentoNoMercado(
+  partida: PartidaLocal, idDaInstancia: string, preco: number, agora: string,
+): PartidaLocal {
+  validarPreco(preco)
+  if (!partida.personagem.itensDeEquipamento.some(item => item.idDaInstancia === idDaInstancia)) {
+    throw new Error('Equipamento não encontrado na bolsa.')
+  }
+  if (Object.values(partida.personagem.equipamento).includes(idDaInstancia)) {
+    throw new Error('Tire o equipamento antes de vender.')
+  }
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    personagem: {
+      ...partida.personagem,
+      ouro: partida.personagem.ouro + calcularValorDeVenda(partida, preco, 1),
+      itensDeEquipamento: partida.personagem.itensDeEquipamento.filter(item => item.idDaInstancia !== idDaInstancia),
     },
   }
 }

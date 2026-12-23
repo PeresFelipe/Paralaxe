@@ -4,7 +4,6 @@ import { criarAcoesDeOficios } from '@/services/acoesDeOficios';
 import { criarAcoesDoBanco } from "@/services/acoesDoBanco";
 import { criarAcoesDoPersonagem } from '@/services/acoesDoPersonagem';
 import {
-  atualizarCodiceEDesafios,
   CARTAS_DA_PROFISSAO,
   CLASSES_DE_PERSONAGEM,
   obterAvisoDeFabricacaoDaJornada,
@@ -25,7 +24,7 @@ import {
 } from "@paralaxe/dominio";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { criarFilaDeAlteracoesDaPartida,type AlteracaoDaPartida,type MensagemDaAlteracao } from "../services/alteracoesDaPartida";
+import { atualizarProgressoDerivado,criarFilaDeAlteracoesDaPartida,type AlteracaoDaPartida,type MensagemDaAlteracao } from "../services/alteracoesDaPartida";
 import {
   atualizarPartidaNaLista,
   criarIdDaPartida,
@@ -121,7 +120,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   ): Promise<PartidaLocal> {
     return filaDeAlteracoes.aplicar(
       atual => {
-        const proxima = atualizarCodiceEDesafios(atualizar(atual))
+        const proxima = atualizarProgressoDerivado(atualizar(atual))
         return concederPacotesPorMarcosDeProfissao(atual, proxima)
       },
       (antes, proxima) => {
@@ -237,7 +236,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
 
     try {
       const agora = new Date().toISOString();
-      const partida = atualizarCodiceEDesafios(criarPartidaLocal({
+      const partida = atualizarProgressoDerivado(criarPartidaLocal({
         idDaPartida: criarIdDaPartida(),
         criadoEm: agora,
         versaoDoConteudo: VERSAO_DO_CONTEUDO,
@@ -274,7 +273,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
         return;
       }
 
-      const armazenado = atualizarCodiceEDesafios(partidaLida)
+      const armazenado = atualizarProgressoDerivado(partidaLida)
 
       if (armazenado.masmorra.expedicaoAtiva || armazenado.masmorra.incursaoAutomaticaAtiva) {
         if (armazenado !== partidaLida) await repositorioDePartidas.salvar(armazenado)
@@ -293,7 +292,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       const agora = new Date().toISOString();
       const ausencia = Date.parse(agora) - Date.parse(armazenado.atualizadoEm);
       const resultado = processarTrabalhoAtual(armazenado, agora);
-      const partidaProcessada = atualizarCodiceEDesafios(resultado.partida)
+      const partidaProcessada = atualizarProgressoDerivado(resultado.partida)
       await repositorioDePartidas.salvar(partidaProcessada);
       definirPartidas((atual) => atualizarPartidaNaLista(atual, partidaProcessada));
       selecionarPartidaAtiva(partidaProcessada);
@@ -399,7 +398,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarResponderMinigame, tratarAlterarPrioridadeDeOficio,
     tratarIniciarReceita, tratarPararTrabalho, tratarPrestigiarProfissao,
   } = criarAcoesDeOficios(portasDasAcoes);
-  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado } = criarAcoesDaCidade(portasDasAcoes);
+  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarVenderPilha, tratarVenderEquipamento } = criarAcoesDaCidade(portasDasAcoes);
   const {
     tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio,
@@ -489,7 +488,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarPararTrabalho,
     tratarPrestigiarProfissao,
     tratarConcluirProjeto,
-    tratarComprarOfertaDoMercado,
+    tratarComprarOfertaDoMercado, tratarVenderPilha, tratarVenderEquipamento,
     tratarEscolherJornadaMeta,
     tratarEquipar,
     tratarDistribuirAtributos,

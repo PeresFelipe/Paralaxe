@@ -4,9 +4,9 @@ Regras que valem a partir da versão 0.5.2. Quando um documento antigo disser o 
 
 ## Cidade
 
-- As 32 obras podem ser concluídas. As oito do Mercado e do Banco pediam uma descoberta com um código que o Códice nunca registrava.
+- As 32 obras podem ser concluídas com as moedas que o jogo paga (ver VALIDACAO-DE-EQUILIBRIO-2026-12-23.md). As oito do Mercado e do Banco pediam uma descoberta com um código que o Códice nunca registrava.
 - O teste de `projetosDaCidade.test.ts` usa o Códice que o próprio jogo monta, e não códigos escritos à mão.
-- Obras mudam a cidade no mapa e não dão bônus. A tela diz isso. Um bônus depende de decisão do projeto.
+- Cada obra muda a cidade no mapa e dá um prêmio permanente pequeno. A tela mostra o prêmio antes de construir.
 - O Ferreiro abre o ofício Forja e o Relicário abre o Códice. Não há telas "Em breve".
 - O panorama da Reconstrução usa o mesmo mapa em pixel da Cidade. Lugares sem obra aparecem escuros e com entulho.
 
@@ -26,4 +26,4 @@ Regras que valem a partir da versão 0.5.2. Quando um documento antigo disser o 
 
 ## Arquivos antigos
 
-As pinturas de `publico/arte/cidade` e o `vale-paralaxe-viva.svg` não são mais usados pela interface, mas continuam no repositório.
+As pinturas antigas da cidade e o `vale-paralaxe-viva.svg` saíram de `publico/` e estão em `documentacao/arte-cidade/pinturas-antigas/`.

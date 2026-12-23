@@ -1,5 +1,5 @@
 /**
- * @file Interface das compras no mercado PNJ.
+ * @file Interface das compras e vendas no mercado PNJ.
  * Exibe as ofertas do catálogo e o saldo atual; a regra de compra no domínio calcula
  * a nova partida com débito e entrega, que é enviada ao callback de persistência.
  */
@@ -13,14 +13,17 @@ import { Button, Card } from '@/components/ui'
 import IconeDoJogo from '@/components/jogo/IconeDoJogo'
 import { obterIconeDoProduto } from '@/iconesDosRecursos'
 import estilos from './BancadaDoMercado.module.css'
+import VendaNoMercado from './VendaNoMercado'
 
 type PropriedadesDaTelaDeMercado = {
   partida: PartidaLocal
   aoComprarOferta: (idDaOferta: string) => Promise<void>
+  aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>
+  aoVenderEquipamento: (idDaInstancia: string) => Promise<void>
 }
 
 /** Mantém apenas mensagem e bloqueio de operação; os produtos e preços vêm do catálogo fixo. */
-export default function BancadaDoMercado({ partida, aoComprarOferta }: PropriedadesDaTelaDeMercado) {
+export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPilha, aoVenderEquipamento }: PropriedadesDaTelaDeMercado) {
   const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
   const [mensagemDeErro, definirMensagemDeErro] = useState(false)
   function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
@@ -91,6 +94,7 @@ export default function BancadaDoMercado({ partida, aoComprarOferta }: Proprieda
           )
         })}
       </div>
+      <VendaNoMercado partida={partida} aoVenderPilha={aoVenderPilha} aoVenderEquipamento={aoVenderEquipamento} />
     </section>
   )
 }

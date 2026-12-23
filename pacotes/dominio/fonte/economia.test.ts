@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal } from './personagem'
-import { comprarOfertaDoMercadoDePnj } from './economia'
+import { comprarOfertaDoMercadoDePnj, venderEquipamentoNoMercado, venderPilhaNoMercado } from './economia'
 
 const classeDoPersonagem = {
   id: "errante" as const,
@@ -53,5 +53,37 @@ describe("mercado de PNJ", () => {
       preco: 20,
       produto: { tipo: "equipamento", idDaDefinicao: "armadura.simples-botas", espaco: "botas" },
     }, '2026-09-09T12:01:00.000Z')).toThrow('Moedas insuficientes')
+  })
+})
+
+describe('venda no Mercado', () => {
+  const agora = '2026-12-23T12:00:00.000Z'
+  const comPedras = (quantidade: number) => {
+    const base = criarPartida()
+    return { ...base, personagem: { ...base.personagem, inventario: [{ idDaDefinicao: 'material.cloch', quantidade }] } }
+  }
+
+  it('paga o total arredondado para baixo e tira só o que foi vendido', () => {
+    const partida = venderPilhaNoMercado(comPedras(50), 'material.cloch', 30, 0.1, agora)
+    expect(partida.personagem.ouro).toBe(63)
+    expect(partida.personagem.inventario).toEqual([{ idDaDefinicao: 'material.cloch', quantidade: 20 }])
+    expect(venderPilhaNoMercado(partida, 'material.cloch', 20, 0.1, agora).personagem.inventario).toEqual([])
+  })
+
+  it('recusa quantidade inválida, falta de estoque, item sem preço e venda que não vale uma moeda', () => {
+    const partida = comPedras(50)
+    for (const quantidade of [0, -1, 1.5, 51]) expect(() => venderPilhaNoMercado(partida, 'material.cloch', quantidade, 0.1, agora)).toThrow()
+    expect(() => venderPilhaNoMercado(partida, 'material.cloch', 10, 0, agora)).toThrow('não compra')
+    expect(() => venderPilhaNoMercado(partida, 'material.cloch', 9, 0.1, agora)).toThrow('nem uma moeda')
+  })
+
+  it('vende a peça guardada e protege a que está em uso', () => {
+    const base = criarPartida()
+    const emUso = base.personagem.equipamento.maoPrincipal!
+    expect(() => venderEquipamentoNoMercado(base, emUso, 5, agora)).toThrow('Tire o equipamento')
+    const guardada = { ...base, personagem: { ...base.personagem, equipamento: {} } }
+    const vendida = venderEquipamentoNoMercado(guardada, emUso, 5, agora)
+    expect(vendida.personagem.ouro).toBe(65)
+    expect(vendida.personagem.itensDeEquipamento.some(item => item.idDaInstancia === emUso)).toBe(false)
   })
 })

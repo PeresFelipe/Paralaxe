@@ -58,7 +58,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
     tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio, tratarDepositarBancoPilha,
     tratarRetirarBancoPilha, tratarDepositarBancoEquipamento, tratarRetirarBancoEquipamento,
-    tratarConcluirProjeto, tratarComprarOfertaDoMercado,
+    tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarVenderPilha, tratarVenderEquipamento,
     persistirPartidaAtiva, prepararRisco,
     iniciarNovoPartida, alternarPartida, encerrarAcessoLocal,
   } = useAplicativoDaPartida(repositorioDePartidas);
@@ -199,6 +199,8 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           aoPrestigiarProfissao={tratarPrestigiarProfissao}
           aoConcluirProjeto={tratarConcluirProjeto}
           aoComprarOfertaDoMercado={tratarComprarOfertaDoMercado}
+          aoVenderPilha={tratarVenderPilha}
+          aoVenderEquipamento={tratarVenderEquipamento}
           aoEquipar={tratarEquipar}
           aoDistribuirAtributos={tratarDistribuirAtributos}
           aoRealizarPrestigioDoPersonagem={tratarRealizarPersonagemPrestigio}

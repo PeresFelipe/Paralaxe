@@ -3,7 +3,7 @@ import { obterIconeDoItem, type NomeDoIconeDoJogo } from "@/iconesDosRecursos"
 /** Cidade Viva: apresentação de projetos, sem temporizadores ou regras de economia no React. */
 import { useMemo, useState } from 'react'
 import { Button, Card, ProgressBar } from '@/components/ui'
-import { DISTRITOS_DA_CIDADE, ESTAGIOS_DA_CIDADE, PROJETOS_DA_CIDADE } from '@paralaxe/conteudo'
+import { DISTRITOS_DA_CIDADE, ESTAGIOS_DA_CIDADE, PREMIO_DA_OBRA, PROJETOS_DA_CIDADE } from '@paralaxe/conteudo'
 import { consultarProjeto, estagioDoLegado, totalDeMelhoriasDaCidade, LIMIARES_DOS_ESTAGIOS, type IdDoDistrito, type PartidaLocal, type SituacaoDoProjeto } from '@paralaxe/dominio'
 import CenarioDoMapa from '@/vida/mapa/CenarioDoMapa'
 import estilos from './LegadoDaCidade.module.css'
@@ -77,7 +77,7 @@ export function PainelDeProjetos({ partida, aoConcluirProjeto }: { partida: Part
   const proximoEstagio = ESTAGIOS_DA_CIDADE[estagio + 1]
   const nomes: Record<Filtro, string> = { ativos: 'Próximas', concluido: 'Concluídas', todos: 'Todas' }
 
-  async function construir(id: string, titulo: string, texto: string) {
+  async function construir(id: string, titulo: string, texto: string, premio: string) {
     if (pendente) return
     definirPendente(id)
     definirErro(null)
@@ -85,7 +85,7 @@ export function PainelDeProjetos({ partida, aoConcluirProjeto }: { partida: Part
     try {
       await aoConcluirProjeto(id)
       definirConfirmando(null)
-      definirConquista({ titulo, texto, estagioAntes: estagio })
+      definirConquista({ titulo, texto: `${texto} Prêmio: ${premio}.`, estagioAntes: estagio })
     } catch (e) { definirErro(e instanceof Error ? e.message : 'Não foi possível concluir a reconstrução.') }
     finally { definirPendente(null) }
   }
@@ -98,7 +98,7 @@ export function PainelDeProjetos({ partida, aoConcluirProjeto }: { partida: Part
       <div className={estilos.cabecalhoProjetos}>
         <strong>{total} de {PROJETOS_DA_CIDADE.length} obras concluídas</strong>
         <ProgressBar label="Obras concluídas" value={total} max={PROJETOS_DA_CIDADE.length} />
-        <p className="atenuado">Cada obra muda a cidade no mapa. Por enquanto, nenhuma dá bônus.{proximoEstagio ? ` Faltam ${(LIMIARES_DOS_ESTAGIOS[estagio + 1] ?? total) - total} para ${proximoEstagio.nome}.` : ''}</p>
+        <p className="atenuado">Cada obra muda a cidade no mapa e dá um prêmio permanente.{proximoEstagio ? ` Faltam ${(LIMIARES_DOS_ESTAGIOS[estagio + 1] ?? total) - total} para ${proximoEstagio.nome}.` : ''}</p>
       </div>
       {conquista ? <Card className={estilos.celebracao}>
         <p role="status"><strong>{conquista.titulo}: obra concluída!</strong> {conquista.texto}</p>
@@ -119,6 +119,7 @@ export function PainelDeProjetos({ partida, aoConcluirProjeto }: { partida: Part
               <div><h2>{projeto.nome}</h2><p className="atenuado">{DISTRITOS_DA_CIDADE.find(d => d.id === projeto.distrito)?.nome} · obra {projeto.nivel} de 4</p></div>
             </div>
             <p className="atenuado">{projeto.descricao}</p>
+            <p data-tom="ganho">Prêmio: {PREMIO_DA_OBRA[projeto.distrito](1)}</p>
             {consulta.situacao === 'concluido' ? <p className={estilos.estado} data-tom="ganho">✓ Concluída</p> : null}
             {consulta.situacao === 'concluido' ? null : <>
             {consulta.requisitos.length > 0 ? <ul className={estilos.requisitos} aria-label="Conquistas necessárias">
@@ -135,7 +136,7 @@ export function PainelDeProjetos({ partida, aoConcluirProjeto }: { partida: Part
             {consulta.situacao === 'pronto' ? (
               confirmando === projeto.id ? <div className={estilos.confirmacao}>
                 <p data-tom="atencao">{consulta.ouroNecessario > 0 ? `Entregar os materiais e pagar ${consulta.ouroNecessario} moedas?` : 'Entregar os materiais?'}</p>
-                <Button disabled={pendente !== null} variant="primary" onClick={() => void construir(projeto.id, projeto.nome, projeto.conclusao)}>Confirmar</Button>
+                <Button disabled={pendente !== null} variant="primary" onClick={() => void construir(projeto.id, projeto.nome, projeto.conclusao, PREMIO_DA_OBRA[projeto.distrito](1))}>Confirmar</Button>
                 <Button disabled={pendente !== null} variant="secondary" onClick={() => definirConfirmando(null)}>Cancelar</Button>
               </div> : <Button disabled={pendente !== null} variant="secondary" onClick={() => definirConfirmando(projeto.id)}>Começar obra</Button>
             ) : null}
