@@ -116,7 +116,7 @@ export function verificarCapacidadeParaPilhaNoInventario(
 ) {
   validarQuantidade(quantidade)
   if (obterEspacoParaPilhaNoInventario(partida, idDaDefinicao) < quantidade) {
-    throw new Error('O Inventário não possui capacidade para esse item.')
+    throw new Error('Não há espaço na bolsa para esse item.')
   }
 }
 
@@ -124,7 +124,7 @@ export function verificarCapacidadeParaPilhaNoInventario(
 export function verificarCapacidadeParaEquipamentoNoInventario(partida: PartidaLocal, quantidade = 1) {
   validarQuantidade(quantidade)
   if (obterEspacoParaEquipamentoNoInventario(partida) < quantidade) {
-    throw new Error("O Inventário está sem espaços livres para equipamento.")
+    throw new Error("Não há espaço na bolsa para equipamento.")
   }
 }
 
@@ -138,10 +138,10 @@ export function depositarPilhaDoInventarioNoBanco(
   validarQuantidade(quantidade)
   const origem = partida.personagem.inventario.find((pilha) => pilha.idDaDefinicao === idDaDefinicao)
   if (!origem || origem.quantidade < quantidade) {
-    throw new Error('Quantidade insuficiente no Inventário.')
+    throw new Error('Você não tem essa quantidade na bolsa.')
   }
   if (obterEspacoParaPilhaNoBanco(partida, idDaDefinicao) < quantidade) {
-    throw new Error('O Banco não possui capacidade para esse item.')
+    throw new Error('Não há espaço no Banco para esse item.')
   }
 
   const inventario = partida.personagem.inventario
@@ -215,7 +215,7 @@ export function depositarEquipamentoNoBanco(
   agora: string,
 ): PartidaLocal {
   const instancia = partida.personagem.itensDeEquipamento.find((item) => item.idDaInstancia === idDaInstancia)
-  if (!instancia) throw new Error('Equipamento não encontrado no Inventário.')
+  if (!instancia) throw new Error('Equipamento não encontrado na bolsa.')
   if (equipadoInstanciaIds(partida).has(idDaInstancia)) {
     throw new Error('Desequipe o item antes de depositá-lo no Banco.')
   }
@@ -247,7 +247,7 @@ export function retirarEquipamentoDoBanco(
   if (!instancia) throw new Error('Equipamento não encontrado no Banco.')
   verificarCapacidadeParaEquipamentoNoInventario(partida)
   if (partida.personagem.itensDeEquipamento.some((item) => item.idDaInstancia === idDaInstancia)) {
-    throw new Error('A instância de equipamento já existe no Inventário.')
+    throw new Error('Esse equipamento já está na bolsa.')
   }
 
   return {

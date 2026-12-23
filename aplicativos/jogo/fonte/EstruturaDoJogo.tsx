@@ -232,12 +232,12 @@ export default function EstruturaDoJogo({
     rotulo: string;
     ativo: boolean;
   }[] = [
-    { espaco: "principal", tipo: "atividade", rotulo: "Coleta principal", ativo: Boolean(partida.ocioso.atividadeAtiva) },
-    { espaco: "principal", tipo: "fabricacao", rotulo: "Produção principal", ativo: Boolean(partida.fabricacao.receitaAtiva) },
-    { espaco: "secundaria", tipo: "atividade", rotulo: "Coleta secundária", ativo: Boolean(partida.ocioso.atividadeSecundaria) },
-    { espaco: "secundaria", tipo: "fabricacao", rotulo: "Produção secundária", ativo: Boolean(partida.fabricacao.receitaSecundaria) },
-    { espaco: "terciaria", tipo: "atividade", rotulo: "Coleta terciária", ativo: Boolean(partida.ocioso.atividadeTerciaria) },
-    { espaco: "terciaria", tipo: "fabricacao", rotulo: "Produção terciária", ativo: Boolean(partida.fabricacao.receitaTerciaria) },
+    { espaco: "principal", tipo: "atividade", rotulo: "Primeiro trabalho", ativo: Boolean(partida.ocioso.atividadeAtiva) },
+    { espaco: "principal", tipo: "fabricacao", rotulo: "Primeiro trabalho", ativo: Boolean(partida.fabricacao.receitaAtiva) },
+    { espaco: "secundaria", tipo: "atividade", rotulo: "Segundo trabalho", ativo: Boolean(partida.ocioso.atividadeSecundaria) },
+    { espaco: "secundaria", tipo: "fabricacao", rotulo: "Segundo trabalho", ativo: Boolean(partida.fabricacao.receitaSecundaria) },
+    { espaco: "terciaria", tipo: "atividade", rotulo: "Terceiro trabalho", ativo: Boolean(partida.ocioso.atividadeTerciaria) },
+    { espaco: "terciaria", tipo: "fabricacao", rotulo: "Terceiro trabalho", ativo: Boolean(partida.fabricacao.receitaTerciaria) },
   ];
   const trabalhosEmExecucao = espacosDeTrabalho.filter((item) => item.ativo);
   const numeroDeTrabalhosAtivos = trabalhosEmExecucao.length;
@@ -633,13 +633,13 @@ export default function EstruturaDoJogo({
         >
           <span className="jogo-aviso-icone" aria-hidden="true">
             <IconeDoJogo
-              icone={tipoDaMensagem === "conquista" ? "ferreiro" : /atividad|automátic/i.test(mensagem) ? "picareta" : "elmo-barbuta"}
+              icone={tipoDaMensagem === "conquista" ? "ferreiro" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "picareta" : "elmo-barbuta"}
               tamanho={24}
             />
           </span>
           <div className="jogo-aviso-conteudo">
             <span className="jogo-aviso-rotulo">
-              {tipoDaMensagem === "erro" ? "Não deu certo" : tipoDaMensagem === "conquista" ? "Conquista" : /atividad|automátic/i.test(mensagem) ? "Atividade" : "Registro da jornada"}
+              {tipoDaMensagem === "erro" ? "Não deu certo" : tipoDaMensagem === "conquista" ? "Conquista" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "Trabalho" : "Registro da jornada"}
             </span>
             <p className="jogo-aviso-mensagem">{mensagem}</p>
           </div>
@@ -700,8 +700,8 @@ export default function EstruturaDoJogo({
             </div>
           ) : (
             <Card appearance="soft">
-              <h3>Nenhum trabalho automático em andamento</h3>
-              <p className="atenuado">Escolha uma profissão para iniciar uma coleta ou produção.</p>
+              <h3>Nenhum trabalho em andamento</h3>
+              <p className="atenuado">Escolha um ofício para começar a trabalhar.</p>
               <Button
                 variant="primary"
                 fullWidth
@@ -710,7 +710,7 @@ export default function EstruturaDoJogo({
                   definirRapidoPainel(null);
                 }}
               >
-                Explorar Atividades
+                Ver ofícios
               </Button>
             </Card>
           )}
@@ -719,7 +719,7 @@ export default function EstruturaDoJogo({
 
       {rapidoPainel === "inventario" && !focadoRisco ? (
         <PainelRapido
-          rotulo="Inventário"
+          rotulo="Bolsa"
           icone={<IconeDoJogo icone={iconeDeAtalhoPorId.inventario} tamanho={32} />}
           aoFechar={() => definirRapidoPainel(null)}
         >
@@ -729,14 +729,14 @@ export default function EstruturaDoJogo({
             fullWidth
             onClick={abrirCompletoInventario}
           >
-            Abrir Inventário completo
+            Abrir bolsa completa
           </Button>
         </PainelRapido>
       ) : null}
 
       {rapidoPainel === "jornada" && !focadoRisco ? (
         <PainelRapido
-          rotulo="Meta de fabricação"
+          rotulo="Sua meta"
           icone={<IconeDoJogo icone="reconstrucao" tamanho={26} />}
           aoFechar={() => definirRapidoPainel(null)}
         >

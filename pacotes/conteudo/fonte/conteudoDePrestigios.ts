@@ -7,6 +7,7 @@ import type {
   DefinicaoDeAtividadeOciosa, DefinicaoDeReceitaDeFabricacao,
   DefinicaoDeEquipamento, DefinicaoDeConsumivelDeCombate,
 } from '@paralaxe/dominio'
+import { VERBOS_DOS_OFICIOS } from './oficios'
 
 const NIVEIS = [1, 15, 30, 45, 60, 75, 90] as const
 const COLETAS = ['mineracao', 'lenhador', 'pesca', 'herbologia'] as const
@@ -86,7 +87,7 @@ export const ATIVIDADES_DE_PRESTIGIO: readonly DefinicaoDeAtividadeOciosa[] =
     NIVEIS.map((nivel, indice): DefinicaoDeAtividadeOciosa => ({
       id: `coletar.${profissao}.p${prestigio}.${slugDeRecurso((RECURSOS[profissao][prestigio-1] ?? [])[indice] ?? '')}`,
       idDaProfissao: profissao,
-      nome: `Coletar ${(RECURSOS[profissao][prestigio-1] ?? [])[indice] ?? ''} · Prestígio ${prestigio}`,
+      nome: `${VERBOS_DOS_OFICIOS[profissao]} ${(RECURSOS[profissao][prestigio-1] ?? [])[indice] ?? ''} · Prestígio ${prestigio}`,
       idDaDefinicaoDoItemProduzido: idDoRecursoDePrestigio(profissao, prestigio, indice),
       nomeDoResultado: (RECURSOS[profissao][prestigio-1] ?? [])[indice] ?? '',
       nivelExigidoDaProfissao: nivel, prestigioExigido: prestigio,

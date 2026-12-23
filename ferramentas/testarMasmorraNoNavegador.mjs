@@ -112,7 +112,7 @@ async function verifyDebugIsolation(page) {
 async function startWork(page, viewport) {
   await nav(page, 'Atividades', 'atividades')
   await page.getByRole('button', { name: 'Mineração', exact: true }).click()
-  const collect = page.getByRole('button', { name: /^Coletar / }).first()
+  const collect = page.getByRole('button', { name: /^Minerar / }).first()
   await collect.waitFor({ state: 'visible' })
   const workLabel = await label(collect)
   await collect.click()
@@ -137,7 +137,7 @@ async function testIncursion(page, viewport) {
   await page.getByRole('heading', { name: 'Dún Liath' }).waitFor({ state: 'visible' })
   await capture(page, viewport, 'incursao', 'cancelada')
   assert(await page.locator('.jogo-trabalho-acesso').count() === 1,
-    'A coleta não foi retomada ao cancelar a Incursão.')
+    'O trabalho não foi retomado ao cancelar a Incursão.')
 }
 async function enterDungeon(page, viewport, testBack, testDifficulties) {
   if (testDifficulties) {

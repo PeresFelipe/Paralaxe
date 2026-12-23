@@ -668,7 +668,7 @@ export function simularCombate(
   const trabalhoAtivoForaDaExpedicao = !partida.masmorra.expedicaoAtiva &&
     (partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva)
   if (trabalhoAtivoForaDaExpedicao) {
-    throw new Error("Interrompa a atividade Ocioso antes de iniciar um combate.")
+    throw new Error("Pare o trabalho atual antes de lutar.")
   }
 
   const encontradoInimigo = catalogo.obterDefinicaoDeInimigo(idDaDefinicaoDoInimigo)

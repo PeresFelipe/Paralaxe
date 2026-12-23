@@ -9,6 +9,8 @@ import { RECEITAS_INICIAIS_DE_FABRICACAO } from './receitasDeFabricacao'
 import { DEFINICOES_DE_EQUIPAMENTO } from './equipamento'
 import { HABILIDADES_DE_COMBATE, INIMIGOS } from './combate'
 import { DUN_LIATH_FACIL } from './masmorra'
+import { NOMES_DOS_OFICIOS } from './oficios'
+import { NOMES_DOS_TIPOS_DE_SALA } from './tiposDeSala'
 
 export type CategoriaDoCodice = 'classe' | 'oficio' | 'atividade' | 'receita' | 'material' | 'equipamento' | 'tecnica' | 'inimigo' | 'masmorra' | 'sala'
 export interface EntradaDoCodice { id: string; categoria: CategoriaDoCodice; nome: string; descricao: string }
@@ -16,18 +18,18 @@ export interface EntradaDoCodice { id: string; categoria: CategoriaDoCodice; nom
 /** Catálogo ordenado por categoria; IDs são persistidos, nomes/descrições permanecem atualizáveis. */
 export const ENTRADAS_DO_CODICE: readonly EntradaDoCodice[] = [
   ...CLASSES_DE_PERSONAGEM.map((item) => ({ id: `classe.${item.id}`, categoria: 'classe' as const, nome: item.nome, descricao: item.resumo })),
-  ...(['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria'] as const).map((id) => ({ id: `oficio.${id}`, categoria: 'oficio' as const, nome: id, descricao: 'Um dos ofícios da Cidade Livre.' })),
+  ...(['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria'] as const).map((id) => ({ id: `oficio.${id}`, categoria: 'oficio' as const, nome: NOMES_DOS_OFICIOS[id], descricao: 'Um dos ofícios da Cidade Livre.' })),
   ...ATIVIDADES_OCIOSAS_INICIAIS.map((item) => ({ id: `atividade.${item.id}`, categoria: 'atividade' as const, nome: item.nome, descricao: `${item.segundosPorAcao}s por ciclo · ${item.xpDeProfissaoPorAcao} XP de ofício.` })),
-  ...RECEITAS_INICIAIS_DE_FABRICACAO.map((item) => ({ id: `receita.${item.id}`, categoria: 'receita' as const, nome: item.nome, descricao: `Receita de ${item.idDaProfissao}.` })),
+  ...RECEITAS_INICIAIS_DE_FABRICACAO.map((item) => ({ id: `receita.${item.id}`, categoria: 'receita' as const, nome: item.nome, descricao: `Receita de ${NOMES_DOS_OFICIOS[item.idDaProfissao]}.` })),
   ...[...new Set([
     ...ATIVIDADES_OCIOSAS_INICIAIS.map((item) => item.idDaDefinicaoDoItemProduzido),
     ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap((item) => [...item.ingredientes.map((ingrediente) => ingrediente.idDaDefinicao), ...(item.saida.tipo === 'item' ? [item.saida.idDaDefinicao] : item.saida.tipo === 'equipamento' ? [item.saida.idDaDefinicao] : [])]),
-  ])].map((id) => ({ id: `material.${id}`, categoria: 'material' as const, nome: id.replace(/^(material|item)\./, '').replaceAll('.', ' '), descricao: 'Recurso usado em coleta, fabricação ou preparação.' })),
+  ])].map((id) => ({ id: `material.${id}`, categoria: 'material' as const, nome: id.replace(/^(material|item)\./, '').replaceAll('.', ' '), descricao: 'Recurso usado nos ofícios.' })),
   ...DEFINICOES_DE_EQUIPAMENTO.map((item) => ({ id: `equipamento.${item.id}`, categoria: 'equipamento' as const, nome: item.nome, descricao: `Equipamento para o espaço ${item.espaco}.` })),
-  ...HABILIDADES_DE_COMBATE.map((item) => ({ id: `tecnica.${item.id}`, categoria: 'tecnica' as const, nome: item.nome, descricao: `Técnica de perfil ${item.perfil}.` })),
+  ...HABILIDADES_DE_COMBATE.map((item) => ({ id: `tecnica.${item.id}`, categoria: 'tecnica' as const, nome: item.nome, descricao: item.perfil === 'defensivo' ? 'Técnica de defesa.' : 'Técnica de ataque.' })),
   ...INIMIGOS.map((item) => ({ id: `inimigo.${item.id}`, categoria: 'inimigo' as const, nome: item.nome, descricao: `Ameaça de nível ${item.nivelDeCombate}.` })),
   { id: `masmorra.${DUN_LIATH_FACIL.id}`, categoria: 'masmorra' as const, nome: DUN_LIATH_FACIL.nome, descricao: `${DUN_LIATH_FACIL.salas.length} salas conhecidas na Fortaleza Cinzenta.` },
-  ...DUN_LIATH_FACIL.salas.map((item) => ({ id: `sala.${item.id}`, categoria: 'sala' as const, nome: item.nome, descricao: `Sala do tipo ${item.tipo}.` })),
+  ...DUN_LIATH_FACIL.salas.map((item) => ({ id: `sala.${item.id}`, categoria: 'sala' as const, nome: item.nome, descricao: `${NOMES_DOS_TIPOS_DE_SALA[item.tipo]}.` })),
 ]
 
 /** Reúne as descobertas que o estado atual prova, sem inferir ações só pela posse de itens iniciais. */
@@ -66,7 +68,7 @@ export function obterDescobertasComprovadas(partida: PartidaLocal): string[] {
 export interface Desafio { id: string; nome: string; descricao: string; alvo: number; moedas: number; progresso(partida: PartidaLocal): number }
 /** Metas que podem ser calculadas de registros persistidos. O prêmio cresce com o tempo que a meta exige. */
 export const DESAFIOS: readonly Desafio[] = [
-  { id: 'desafio.primeira-receita', nome: 'Mãos à obra', descricao: 'Fabrique sua primeira receita.', alvo: 1, moedas: 10, progresso: (p) => Math.min(1, p.jornada.idsDasReceitasFabricadas.length) },
+  { id: 'desafio.primeira-receita', nome: 'Mãos à obra', descricao: 'Conclua sua primeira receita.', alvo: 1, moedas: 10, progresso: (p) => Math.min(1, p.jornada.idsDasReceitasFabricadas.length) },
   { id: 'desafio.primeira-vitoria', nome: 'A estrada não perdoa', descricao: 'Vença a luta da Estrada Baixa.', alvo: 1, moedas: 15, progresso: (p) => Number(p.combate.loboDerrotado) },
   { id: 'desafio.contrato-dun-liath', nome: 'A Fortaleza Cinzenta', descricao: 'Conclua o contrato de Dún Liath.', alvo: 1, moedas: 40, progresso: (p) => Number(p.masmorra.contratoConcluido) },
   { id: 'desafio.primeiro-oficio-prestigio', nome: 'Mestre de ofício', descricao: 'Alcance Prestígio I em um ofício.', alvo: 1, moedas: 100, progresso: (p) => Number(Object.values(p.profissoes).some((oficio) => oficio.prestigio >= 1)) },

@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { NOMES_DOS_TIPOS_DE_SALA } from '@paralaxe/conteudo'
 import type { DefinicaoDeMasmorra } from '@paralaxe/dominio'
 import { gerarGeometriaDaExpedicao, revelarMapa } from '@/services/visualizacaoDaMasmorra'
 import PalcoDaMasmorra, { type PropriedadesDoPalco } from './PalcoDaMasmorra'
@@ -15,7 +16,7 @@ export default function CenaDaMasmorra({ mapa, barras, comandos, ...palco }: Pro
   const resolvida = expedicao.idsDasSalasResolvidas.includes(sala.id)
   const combate = Boolean(sala.idDaDefinicaoDoInimigo)
   return <section className={estilos.cena} aria-label="Cena da sala e mapa da expedição">
-    <div className={estilos.legenda}><span>Expedição solo · {sala.tipo}</span><strong role="status">{comandos ? 'Em combate' : resolvida ? (sala.idsDasProximasSalas.length ? 'Sala concluída · toque numa porta' : 'Sala concluída') : combate ? 'Encontro à frente · toque no inimigo' : sala.idDoEvento ? 'Escolha o que fazer' : sala.tipo === 'armadilha' ? 'Atravesse no tempo certo' : 'Toque na sala para explorar'}</strong></div>
+    <div className={estilos.legenda}><span>Expedição solo · {NOMES_DOS_TIPOS_DE_SALA[sala.tipo]}</span><strong role="status">{comandos ? 'Em combate' : resolvida ? (sala.idsDasProximasSalas.length ? 'Sala concluída · toque numa porta' : 'Sala concluída') : combate ? 'Encontro à frente · toque no inimigo' : sala.idDoEvento ? 'Escolha o que fazer' : sala.tipo === 'armadilha' ? 'Atravesse no tempo certo' : 'Toque na sala para explorar'}</strong></div>
     {barras}
     <PalcoDaMasmorra {...palco} />
     {comandos}

@@ -29,10 +29,10 @@ export function obterDetalhesDoRetorno(
   if (ativo && ausenciaEmMilissegundos > obterLimiteDeAusenciaDaPartida(anterior) * 1000) {
     detalhes.push('Você passou do tempo máximo fora do jogo; o que passou dele não rendeu nada.')
   }
-  if (relato && /capacidade|inventário cheio/i.test(relato)) {
+  if (relato && /bolsa cheia/i.test(relato)) {
     detalhes.push('O trabalho parou porque a bolsa encheu.')
-  } else if (relato && /interrompid[ao].*materiais|falta de materiais/i.test(relato)) {
-    detalhes.push('A produção parou por falta de materiais.')
+  } else if (relato && /faltam materiais/i.test(relato)) {
+    detalhes.push('O trabalho parou por falta de materiais.')
   }
   return detalhes
 }

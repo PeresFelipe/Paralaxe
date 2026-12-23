@@ -357,7 +357,7 @@ export default function TelaDeCartas({
                 </Button>
               ))}
             </div>
-            <div className={estilos.filtroProfissoes} aria-label="Filtrar por profissão">
+            <div className={estilos.filtroProfissoes} aria-label="Filtrar por ofício">
               <Button variant="filter" aria-pressed={filtroProfissao === "todas"} onClick={() => definirFiltroProfissao("todas")}>Todos os ofícios</Button>
               {PROFISSOES.map(profissao => (
                 <Button key={profissao} variant="filter" aria-pressed={filtroProfissao === profissao} onClick={() => definirFiltroProfissao(profissao)}>

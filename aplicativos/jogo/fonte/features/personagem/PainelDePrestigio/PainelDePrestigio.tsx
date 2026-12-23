@@ -139,7 +139,7 @@ export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesb
               <div><dt>Nível do personagem</dt><dd data-tom="perigo">{previa.nivelPersonagemAtual} → {previa.nivelPersonagemPosterior}</dd></div>
               <div><dt>Pontos de Prestígio</dt><dd data-tom="ganho">{previa.pontosAtuais} → {previa.pontosPosteriores}</dd></div>
               <div><dt>XP e pontos de atributo</dt><dd data-tom="perigo">Voltam a {previa.xpPosterior} XP e {previa.pontosDeAtributoPosteriores} pontos</dd></div>
-              <div><dt>Permanece</dt><dd data-tom="ganho">{previa.profissoesPreservadas} profissões, {previa.equipamentosPreservados} equipamentos, {previa.pilhasPreservadas} pilhas na bolsa e {previa.nosPreservados} melhorias da árvore</dd></div>
+              <div><dt>Permanece</dt><dd data-tom="ganho">{previa.profissoesPreservadas} ofícios, {previa.equipamentosPreservados} equipamentos, {previa.pilhasPreservadas} pilhas na bolsa e {previa.nosPreservados} melhorias da árvore</dd></div>
             </dl>
             <p className={estilos.avisoPrevia}><span data-tom="atencao">Os atributos voltam ao valor inicial da classe.</span> Banco e ofícios continuam como estão.</p>
             <div className="botao-linhaDeDados">

@@ -149,7 +149,7 @@ export function iniciarReceitaDeFabricacao(
   idDaInstanciaDoEquipamentoAlvo: string | null = null,
 ): PartidaLocal {
   if (partida.ocioso.atividadeAtiva || partida.ocioso.atividadeSecundaria) {
-    throw new Error('Interrompa a atividade de coleta antes de iniciar uma produção.')
+    throw new Error('Pare o trabalho atual antes de começar outro.')
   }
 
   const profissao = partida.profissoes[receita.idDaProfissao]
@@ -159,7 +159,7 @@ export function iniciarReceitaDeFabricacao(
     throw new Error(`Esta receita exige concluir Dún Liath em ${receita.dificuldadeRequerida}.`)
   }
   if (profissao.nivel < receita.nivelExigidoDaProfissao) {
-    throw new Error(`${receita.nome} exige nível ${receita.nivelExigidoDaProfissao} de Profissão.`)
+    throw new Error(`${receita.nome} exige nível ${receita.nivelExigidoDaProfissao} no ofício.`)
   }
 
   if (obterMaximoFabricavelCiclos(partida.personagem.inventario, receita.ingredientes) < 1) {
@@ -214,13 +214,13 @@ export function ajustarReceitaPrincipalPorPrioridade(receita: DefinicaoDeReceita
 }
 export function configurarPrioridadeDaFabricacao(partida: PartidaLocal, receita: DefinicaoDeReceitaDeFabricacao, prioridade: PrioridadeDeOficio, agora: string): PartidaLocal {
   if (partida.fabricacao.receitaAtiva?.idDaDefinicaoDaReceita !== receita.id || partida.profissoes[receita.idDaProfissao].prestigio < 2) {
-    throw new Error('Prioridade exige Prestígio II com produção principal ativa.')
+    throw new Error('Prioridade exige Prestígio II com um trabalho em andamento.')
   }
   return { ...partida, atualizadoEm: agora, fabricacao: { ...partida.fabricacao, prioridade } }
 }
 
 /**
- * Abre a segunda receita do mesmo Ofício. Receber a definição principal
+ * Abre a segunda receita do mesmo ofício. Receber a definição principal
  * evita adivinhar profissão a partir da sintaxe do ID da receita.
  */
 export function iniciarReceitaSecundaria(
@@ -231,18 +231,18 @@ export function iniciarReceitaSecundaria(
 ): PartidaLocal {
   const ativa = partida.fabricacao.receitaAtiva
   if (!ativa || ativa.idDaDefinicaoDaReceita !== principal.id || partida.ocioso.atividadeAtiva || partida.ocioso.atividadeSecundaria) {
-    throw new Error('Inicie uma receita principal antes da produção secundária.')
+    throw new Error('Comece o primeiro trabalho antes do segundo.')
   }
   if (principal.id === secundaria.id) throw new Error('Selecione outra receita para o segundo espaço.')
-  if (principal.idDaProfissao !== secundaria.idDaProfissao) throw new Error('A segunda receita deve pertencer ao mesmo Ofício.')
+  if (principal.idDaProfissao !== secundaria.idDaProfissao) throw new Error('A segunda receita deve pertencer ao mesmo ofício.')
   if (principal.saida.tipo === 'equipamento-reforco' || secundaria.saida.tipo === 'equipamento-reforco') {
     throw new Error('Reforços de equipamentos não podem ser produzidos em paralelo.')
   }
   const progresso = partida.profissoes[secundaria.idDaProfissao]
-  if (progresso.prestigio < 1) throw new Error('Produção paralela exige Prestígio I desse Ofício.')
+  if (progresso.prestigio < 1) throw new Error('O segundo trabalho exige Prestígio I nesse ofício.')
   if (progresso.prestigio < (secundaria.prestigioExigido ?? 0)) throw new Error(`Esta receita exige Prestígio ${secundaria.prestigioExigido}.`)
   if (progresso.nivel < secundaria.nivelExigidoDaProfissao) {
-    throw new Error(`${secundaria.nome} exige nível ${secundaria.nivelExigidoDaProfissao} de Profissão.`)
+    throw new Error(`${secundaria.nome} exige nível ${secundaria.nivelExigidoDaProfissao} no ofício.`)
   }
   if (obterMaximoFabricavelCiclos(partida.personagem.inventario, secundaria.ingredientes) < 1) {
     throw new Error('Materiais insuficientes para iniciar a produção secundária.')
@@ -261,7 +261,7 @@ export function iniciarReceitaTerciaria(partida: PartidaLocal, principal: Defini
   if (partida.fabricacao.receitaAtiva?.idDaDefinicaoDaReceita !== principal.id ||
       partida.fabricacao.receitaSecundaria?.idDaDefinicaoDaReceita !== secundaria.id) throw new Error('Inicie duas receitas antes da terceira.')
   if ([principal.id, secundaria.id].includes(terceira.id)) throw new Error('A terceira receita deve ser diferente.')
-  if (principal.idDaProfissao !== secundaria.idDaProfissao || principal.idDaProfissao !== terceira.idDaProfissao) throw new Error('As três receitas devem ser do mesmo Ofício.')
+  if (principal.idDaProfissao !== secundaria.idDaProfissao || principal.idDaProfissao !== terceira.idDaProfissao) throw new Error('As três receitas devem ser do mesmo ofício.')
   if ([principal, secundaria, terceira].some(r => r.saida.tipo === 'equipamento-reforco')) throw new Error('Reforços não são paralelizáveis.')
   const prog = partida.profissoes[terceira.idDaProfissao]
   if (prog.prestigio < 3) throw new Error('Terceira receita exige Prestígio III.')

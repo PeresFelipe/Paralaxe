@@ -33,5 +33,5 @@ export function descreverAchado(achado: AchadoDaBusca): { curto: string; frase: 
   if (achado.tipo === 'folego') return achado.quantidade > 0
     ? { curto: `+${achado.quantidade} Fôlego`, frase: `Água fresca recupera ${achado.quantidade} de Fôlego.`, bom: true }
     : { curto: 'Água fresca', frase: 'Havia água fresca, mas seu Fôlego já está cheio.', bom: true }
-  return { curto: 'Sucata', frase: 'Uma peça de Sucata de Dún Liath entrou na Bolsa.', bom: true }
+  return { curto: 'Sucata', frase: 'Uma peça de Sucata de Dún Liath entrou na bolsa.', bom: true }
 }

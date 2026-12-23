@@ -222,7 +222,7 @@ describe("expedição na masmorra", () => {
     }
     const inventarioOriginal = mochilaCheia.personagem.inventario
     const expedicaoOriginal = mochilaCheia.masmorra.expedicaoAtiva
-    expect(() => extrairExpedicaoDaMasmorra(mochilaCheia, '2026-09-09T12:00:01.000Z')).toThrow('O Inventário não possui capacidade para esse item.')
+    expect(() => extrairExpedicaoDaMasmorra(mochilaCheia, '2026-09-09T12:00:01.000Z')).toThrow('Não há espaço na bolsa para esse item.')
     expect(mochilaCheia.personagem.inventario).toBe(inventarioOriginal)
     expect(mochilaCheia.masmorra.expedicaoAtiva).toBe(expedicaoOriginal)
     expect(mochilaCheia.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toEqual([{ idDaDefinicao: "item.saque.novo", quantidade: 1 }])
@@ -256,7 +256,7 @@ describe("expedição na masmorra", () => {
     const antes = partida
     const sequenciaAntesDaTentativa = partida.personagem.proximaSequenciaDeEquipamento
     expect(() => extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:01.000Z'))
-      .toThrow('sem espaços livres para equipamento')
+      .toThrow('espaço na bolsa para equipamento')
     expect(partida).toEqual(antes)
     expect(partida.masmorra.expedicaoAtiva?.equipamentosDaExpedicao).toHaveLength(1)
     expect(partida.personagem.proximaSequenciaDeEquipamento).toBe(sequenciaAntesDaTentativa)

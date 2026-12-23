@@ -17,7 +17,7 @@ export function obterAvisoDeFabricacaoDaJornada(antes: PartidaLocal, apos: Parti
   const receita = obterDefinicaoDeReceitaDeFabricacao(primeiroId ?? (metaConcluido ? meta.idDaDefinicaoDaReceita : ''))
   if (!receita) return null
   return primeiroId
-    ? `Primeira fabricação registrada: ${receita.nome}.${metaConcluido ? ' Sua meta foi concluída.' : ' Um novo feito na Jornada.'}`
+    ? `Primeira vez que você faz: ${receita.nome}.${metaConcluido ? ' Sua meta foi concluída.' : ' Um novo feito na Jornada.'}`
     : `Meta concluída: ${receita.nome}. Escolha seu próximo passo na Jornada.`
 }
 
@@ -77,8 +77,8 @@ export function obterResumoDeRetornoDaJornada(antes: PartidaLocal, apos: Partida
   if (!receita) return null
   const anterior = obterProgressoDaMetaDaJornada(antes, receita)
   const progresso = obterProgressoDaMetaDaJornada(apos, receita)
-  if (progresso.concluido) return `Meta concluída: ${receita.nome}. Sua fabricação está registrada na Jornada.`
-  if (progresso.pronto && !anterior.pronto) return `Materiais reunidos para ${receita.nome}. Sua próxima fabricação está ao alcance.`
+  if (progresso.concluido) return `Meta concluída: ${receita.nome}. Ela ficou registrada na Jornada.`
+  if (progresso.pronto && !anterior.pronto) return `Materiais reunidos para ${receita.nome}. Já dá para fazer.`
   if (progresso.coletado > anterior.coletado) return `Sua meta avançou: ${progresso.coletado} de ${progresso.exigido} materiais para ${receita.nome}.`
   return null
 }

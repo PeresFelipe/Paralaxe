@@ -55,7 +55,7 @@ describe('Incursão Automática integrada', () => {
     const cheia = { ...base, personagem: { ...base.personagem, inventario:
       Array.from({ length: 24 }, (_, i) => ({ idDaDefinicao: `material.teste-${i}`, quantidade: 1 })) } }
     const ativa = iniciarIncursaoAutomatica(cheia, 'equilibrada', 10, seed(true), inicio)
-    expect(() => finalizarIncursaoAutomatica(ativa, '2026-11-04T12:30:00Z')).toThrow('capacidade')
+    expect(() => finalizarIncursaoAutomatica(ativa, '2026-11-04T12:30:00Z')).toThrow('espaço na bolsa')
     expect(ativa.masmorra.incursaoAutomaticaAtiva).not.toBeNull()
     const cancelada = cancelarIncursaoAutomatica(ativa, '2026-11-04T12:31:00Z')
     expect(cancelada.masmorra.incursaoAutomaticaAtiva).toBeNull()

@@ -611,7 +611,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
         {/* A bolsa mostra saque provisório; o caminho percorrido fica no mapa sob a cena. */}
         <aside className={estilos.lateral}>
           <Card appearance="framed" className="expedicao-bolsa">
-            <p className="secao-chamada">Bolsa de Expedição</p>
+            <p className="secao-chamada">Bolsa da expedição</p>
             <h3 data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>Em risco</h3>
             {execucao.bolsaDaExpedicao.length === 0 &&
             execucao.equipamentosDaExpedicao.length === 0 ? (

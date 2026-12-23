@@ -118,7 +118,7 @@ export function ajustarAtividadePrincipalPorPrioridade(atividade: DefinicaoDeAti
 export function configurarPrioridadeDaColeta(partida: PartidaLocal, prioridade: PrioridadeDeOficio, agora: string): PartidaLocal {
   const id = partida.ocioso.atividadeAtiva?.idDaDefinicaoDaAtividade
   const oficio = id?.split('.')[1] as IdDaProfissao | undefined
-  if (!oficio || partida.profissoes[oficio]?.prestigio < 2) throw new Error('Prioridade exige Prestígio II com coleta principal ativa.')
+  if (!oficio || partida.profissoes[oficio]?.prestigio < 2) throw new Error('Prioridade exige Prestígio II com um trabalho em andamento.')
   return { ...partida, atualizadoEm: agora, ocioso: { ...partida.ocioso, prioridade } }
 }
 
@@ -129,20 +129,20 @@ export function iniciarAtividadeSecundaria(
   agora: string,
 ): PartidaLocal {
   const principal = partida.ocioso.atividadeAtiva
-  if (!principal || partida.fabricacao.receitaAtiva) throw new Error('Inicie uma coleta principal antes da secundária.')
-  if (principal.idDaDefinicaoDaAtividade === atividade.id) throw new Error('Escolha outro recurso para a coleta secundária.')
+  if (!principal || partida.fabricacao.receitaAtiva) throw new Error('Comece o primeiro trabalho antes do segundo.')
+  if (principal.idDaDefinicaoDaAtividade === atividade.id) throw new Error('Escolha outro recurso para o segundo trabalho.')
   const principalProfissao = principal.idDaDefinicaoDaAtividade.split('.')[1]
-  if (principalProfissao !== atividade.idDaProfissao) throw new Error('A coleta secundária deve pertencer ao mesmo Ofício da principal.')
+  if (principalProfissao !== atividade.idDaProfissao) throw new Error('O segundo trabalho deve ser do mesmo ofício do primeiro.')
   const progresso = partida.profissoes[atividade.idDaProfissao]
-  if (progresso.prestigio < 1) throw new Error('A segunda atividade exige Prestígio I desse Ofício.')
+  if (progresso.prestigio < 1) throw new Error('O segundo trabalho exige Prestígio I nesse ofício.')
   if (progresso.prestigio < (atividade.prestigioExigido ?? 0)) {
-    throw new Error(`Esta coleta exige Prestígio ${atividade.prestigioExigido}.`)
+    throw new Error(`Este recurso exige Prestígio ${atividade.prestigioExigido}.`)
   }
   if (progresso.nivel < atividade.nivelExigidoDaProfissao) {
-    throw new Error(`${atividade.nome} exige nível ${atividade.nivelExigidoDaProfissao} de Profissão.`)
+    throw new Error(`${atividade.nome} exige nível ${atividade.nivelExigidoDaProfissao} no ofício.`)
   }
   if (obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido) <= 0) {
-    throw new Error('O Inventário não possui capacidade para o resultado dessa coleta.')
+    throw new Error('Não há espaço na bolsa para esse recurso.')
   }
   return {
     ...partida, atualizadoEm: agora,
@@ -189,15 +189,15 @@ export function processarProgressoDaAtividadeSecundaria(
 export function iniciarAtividadeTerciaria(partida: PartidaLocal, atividade: DefinicaoDeAtividadeOciosa, agora: string): PartidaLocal {
   const a = partida.ocioso.atividadeAtiva
   const b = partida.ocioso.atividadeSecundaria
-  if (!a || !b) throw new Error('Inicie duas coletas antes da terceira.')
-  if ([a.idDaDefinicaoDaAtividade, b.idDaDefinicaoDaAtividade].includes(atividade.id)) throw new Error('A terceira coleta deve ser diferente.')
+  if (!a || !b) throw new Error('Comece dois trabalhos antes do terceiro.')
+  if ([a.idDaDefinicaoDaAtividade, b.idDaDefinicaoDaAtividade].includes(atividade.id)) throw new Error('O terceiro trabalho deve ser diferente.')
   if (a.idDaDefinicaoDaAtividade.split('.')[1] !== atividade.idDaProfissao ||
       b.idDaDefinicaoDaAtividade.split('.')[1] !== atividade.idDaProfissao) throw new Error('Os três recursos devem ser do mesmo Ofício.')
   const progresso = partida.profissoes[atividade.idDaProfissao]
-  if (progresso.prestigio < 3) throw new Error('Terceira coleta exige Prestígio III.')
-  if (progresso.prestigio < (atividade.prestigioExigido ?? 0)) throw new Error(`Esta coleta exige Prestígio ${atividade.prestigioExigido}.`)
-  if (progresso.nivel < atividade.nivelExigidoDaProfissao) throw new Error(`Requer nível ${atividade.nivelExigidoDaProfissao} da profissão.`)
-  if (obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido) <= 0) throw new Error('Inventário sem capacidade.')
+  if (progresso.prestigio < 3) throw new Error('O terceiro trabalho exige Prestígio III.')
+  if (progresso.prestigio < (atividade.prestigioExigido ?? 0)) throw new Error(`Este recurso exige Prestígio ${atividade.prestigioExigido}.`)
+  if (progresso.nivel < atividade.nivelExigidoDaProfissao) throw new Error(`Requer nível ${atividade.nivelExigidoDaProfissao} no ofício.`)
+  if (obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido) <= 0) throw new Error('Não há espaço na bolsa.')
   return { ...partida, atualizadoEm: agora, ocioso: { ...partida.ocioso, atividadeTerciaria: {
     idDaDefinicaoDaAtividade: atividade.id, iniciadoEm: agora,
     processadoPorUltimoEm: agora, segundosRestantes: 0,
@@ -324,19 +324,19 @@ export function iniciarAtividadeOciosa(
   agora: string,
 ): PartidaLocal {
   if (partida.fabricacao.receitaAtiva || partida.fabricacao.receitaSecundaria || partida.fabricacao.receitaTerciaria) {
-    throw new Error('Interrompa a produção antes de iniciar uma coleta.')
+    throw new Error('Pare o trabalho atual antes de começar outro.')
   }
 
   const profissao = partida.profissoes[atividade.idDaProfissao]
 
   if (profissao.prestigio < (atividade.prestigioExigido ?? 0)) {
-    throw new Error(`Esta coleta exige Prestígio ${atividade.prestigioExigido}.`)
+    throw new Error(`Este recurso exige Prestígio ${atividade.prestigioExigido}.`)
   }
   if (profissao.nivel < atividade.nivelExigidoDaProfissao) {
-    throw new Error(`${atividade.nome} exige nível ${atividade.nivelExigidoDaProfissao} de Profissão.`)
+    throw new Error(`${atividade.nome} exige nível ${atividade.nivelExigidoDaProfissao} no ofício.`)
   }
   if (obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido) <= 0) {
-    throw new Error('O Inventário não possui capacidade para o resultado dessa coleta.')
+    throw new Error('Não há espaço na bolsa para esse recurso.')
   }
 
   return {

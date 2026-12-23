@@ -74,7 +74,7 @@ export default function PainelDaPeca({ partida, espaco, pendente, aoEquipar, aoR
         </>
       ) : (
         <div className={estilos.semTroca}>
-          <p className={estilos.nota}>{espaco === 'amuleto' && !emUso ? 'Amuletos são relíquias. Não se fabricam nem se compram: é preciso encontrar.' : 'Nenhuma outra peça na bolsa para este espaço.'}</p>
+          <p className={estilos.nota}>{espaco === 'amuleto' && !emUso ? 'Amuletos são relíquias. Não se forjam nem se compram: é preciso encontrar.' : 'Nenhuma outra peça na bolsa para este espaço.'}</p>
           {espaco === 'amuleto' ? null : <Button variant="secondary" size="sm" onClick={aoFabricar}>Fazer na Forja →</Button>}
         </div>
       )}

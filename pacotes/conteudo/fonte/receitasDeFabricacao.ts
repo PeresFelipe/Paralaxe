@@ -289,7 +289,7 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
   {
     id: 'receita.metalurgia.fundicao-pesada',
     idDaProfissao: 'metalurgia',
-    nome: 'Fundição Pesada',
+    nome: 'Placa de Fundição Pesada',
     nivelExigidoDaProfissao: 45,
     segundosPorAcao: 28,
     xpDeProfissaoPorAcao: 56,

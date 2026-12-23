@@ -47,7 +47,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
       id: pilha.idDaDefinicao, nome: rotulosDosItens[pilha.idDaDefinicao] ?? pilha.idDaDefinicao,
       quantidade: pilha.quantidade, icone: obterIconeDoItem(pilha.idDaDefinicao),
       tipo: pilha.idDaDefinicao.startsWith('material.') ? 'material' : "consumivel",
-      detalhe: pilha.idDaDefinicao.startsWith('material.') ? 'Recurso para suas atividades e receitas.' : 'Item carregado na bolsa do personagem.',
+      detalhe: pilha.idDaDefinicao.startsWith('material.') ? 'Material para suas receitas.' : 'Item na sua bolsa.',
     })),
     ...partida.personagem.itensDeEquipamento.filter((item) => !equipado.has(item.idDaInstancia)).map((item) => {
       const definicao = obterDefinicaoDeEquipamento(item.idDaDefinicao)
@@ -107,13 +107,13 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
       <strong data-tom={obterTomDaOcupacao(espacosOcupados, limiteDeEspacos)}>{espacosOcupados} / {limiteDeEspacos} espaços</strong>
     </div>
     <div className={`${estilos.capacity} ${ocupacao >= 85 ? estilos.capacityWarn : ''}`} data-ocupacao={ocupacao >= 100 ? 'cheia' : ocupacao >= 85 ? 'alta' : 'normal'}>
-      <ProgressBar max={limiteDeEspacos || 1} value={espacosOcupados} label="Espaços da mochila ocupados" />
-      {ocupacao >= 85 ? <span data-tom={ocupacao >= 100 ? 'perigo' : 'atencao'}>{ocupacao >= 100 ? 'Mochila cheia' : 'Pouco espaço restante'}</span> : null}
+      <ProgressBar max={limiteDeEspacos || 1} value={espacosOcupados} label="Espaços da bolsa ocupados" />
+      {ocupacao >= 85 ? <span data-tom={ocupacao >= 100 ? 'perigo' : 'atencao'}>{ocupacao >= 100 ? 'Bolsa cheia' : 'Pouco espaço restante'}</span> : null}
     </div>
     <p className={estilos.resultadoFiltro} role="status" aria-live="polite" aria-atomic="true">
       {filtro === "todos" ? null : `${exibido.length} ${exibido.length === 1 ? 'item encontrado' : 'itens encontrados'} em ${filtro === 'material' ? 'Materiais' : filtro === 'consumivel' ? 'Outros itens' : 'Equipamentos'}.`}
     </p>
-    {!compacto && new Set(itens.map((item) => item.tipo)).size > 1 ? <div className={estilos.filters} aria-label="Filtrar inventário">
+    {!compacto && new Set(itens.map((item) => item.tipo)).size > 1 ? <div className={estilos.filters} aria-label="Filtrar bolsa">
       {([["todos", 'Tudo'], ['material', 'Materiais'], ["consumivel", 'Outros itens'], ["equipamento", 'Equipamentos']] as const).map(([id, rotulo]) =>
         <Button key={id} variant="filter" aria-pressed={filtro === id} onClick={() => { definirFiltro(id); definirSelecionado(null) }}>{rotulo}</Button>)}
     </div> : null}

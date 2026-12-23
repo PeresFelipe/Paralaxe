@@ -65,8 +65,8 @@ const ETAPAS: Record<IdDoDistrito, readonly [Etapa, Etapa, Etapa, Etapa]> = {
   banco: [
     { nome: 'Arrumar o Depósito', descricao: 'Crie espaço para os suprimentos do povoado.', conclusao: 'O depósito voltou a guardar provisões.', requisitos: [MARCOS.material('cloch')], materiais: [material('giuis', 4), material('cloch', 3)], ouro: 0 },
     { nome: 'Organizar os Estoques', descricao: 'Organize ferramentas e mercadorias.', conclusao: 'Nada mais fica perdido entre os escombros.', requisitos: [MARCOS.oficio('lenhador', 3)], materiais: [material('giuis', 12), material('cloch', 9)], ouro: 10 },
-    { nome: 'Reforçar o Armazém', descricao: 'Reforce as portas e os depósitos.', conclusao: 'As reservas estão mais protegidas.', requisitos: [MARCOS.oficio('mineracao', 5)], materiais: [material('giuis', 24), material('cloch', 23)], ouro: 30 },
-    { nome: 'Grande Celeiro', descricao: 'Estabeleça um símbolo de segurança e fartura.', conclusao: 'O armazém tornou-se uma promessa de futuro.', requisitos: [MARCOS.oficio('lenhador', 8)], materiais: [material('giuis', 48), material('cloch', 32), material('neantog', 12)], ouro: 60 },
+    { nome: 'Reforçar o Banco', descricao: 'Reforce as portas e os depósitos.', conclusao: 'As reservas estão mais protegidas.', requisitos: [MARCOS.oficio('mineracao', 5)], materiais: [material('giuis', 24), material('cloch', 23)], ouro: 30 },
+    { nome: 'Grande Celeiro', descricao: 'Estabeleça um símbolo de segurança e fartura.', conclusao: 'O banco tornou-se uma promessa de futuro.', requisitos: [MARCOS.oficio('lenhador', 8)], materiais: [material('giuis', 48), material('cloch', 32), material('neantog', 12)], ouro: 60 },
   ],
   relicario: [
     { nome: 'Recuperar o Altar', descricao: 'Reúna as peças esquecidas do santuário.', conclusao: 'A pedra antiga tornou a receber visitantes.', requisitos: [MARCOS.codice(3)], materiais: [material('cloch', 4), material('neantog', 3)], ouro: 0 },

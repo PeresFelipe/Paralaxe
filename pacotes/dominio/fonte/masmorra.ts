@@ -425,7 +425,7 @@ export function iniciarMasmorra(
   recursosIniciais?: RecursosDeCombate,
 ): PartidaLocal {
   if (partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva) {
-    throw new Error("Interrompa a atividade Ocioso antes de iniciar uma Masmorra.")
+    throw new Error("Pare o trabalho atual antes de entrar na masmorra.")
   }
   if (partida.masmorra.expedicaoAtiva) throw new Error("Já existe uma Expedição na Masmorra ativa.")
   if (partida.masmorra.incursaoAutomaticaAtiva) throw new Error("Encerre a Incursão Automática antes de iniciar a expedição manual.")

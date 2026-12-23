@@ -184,7 +184,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           if (resultado?.textoExibido) definirUltimoTrabalhoResultado(resultado.textoExibido);
         })
         .catch((erro: unknown) => {
-          definirErro(erro, "Não foi possível salvar o progresso da atividade.");
+          definirErro(erro, "Não foi possível salvar o progresso do trabalho.");
         });
     }, 5000);
 
@@ -387,7 +387,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
 
   async function tratarEquiparCarta(profissao: import('@paralaxe/dominio').IdDaProfissao, idDaCarta: string | null) {
     await persistirPartidaAtiva(atual => equiparCartaDaProfissao(atual, profissao, idDaCarta, CARTAS_DA_PROFISSAO, new Date().toISOString()),
-      idDaCarta ? 'Carta equipada na profissão.' : 'Carta removida da profissão.')
+      idDaCarta ? 'Carta equipada no ofício.' : 'Carta removida do ofício.')
   }
 
   const portasDasAcoes = {

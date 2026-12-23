@@ -185,7 +185,7 @@ export function equiparCartaDaProfissao(
     delete equipadas[profissao]
   } else {
     const carta = catalogo.find(item => item.id === idDaCarta)
-    if (!carta || carta.idDaProfissao !== profissao) throw new Error('Essa carta não pertence à profissão selecionada.')
+    if (!carta || carta.idDaProfissao !== profissao) throw new Error('Essa carta não é desse ofício.')
     if (!partida.cartas.idsDasCartasObtidas.includes(idDaCarta)) throw new Error('Você ainda não descobriu essa carta.')
     equipadas[profissao] = idDaCarta
   }
