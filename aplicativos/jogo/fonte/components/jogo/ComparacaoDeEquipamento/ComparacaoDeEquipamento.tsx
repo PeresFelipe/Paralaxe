@@ -4,19 +4,13 @@
  */
 import { obterComparacaoDeEquipamentoDaFabricacao } from "@paralaxe/conteudo";
 import type { PartidaLocal } from "@paralaxe/dominio";
-import type { Tom } from "@/tons/tons";
+import { formatarEstatistica, obterTomDaMudanca } from "@/personagem/estatisticas";
 import estilos from "./ComparacaoDeEquipamento.module.css";
 
 export type PropriedadesDeComparacaoDeEquipamento = {
   partida: PartidaLocal;
   idDaReceita: string;
 };
-
-/** Verde melhora e vermelho piora; no intervalo entre golpes, menos é melhor. */
-function obterTomDaDiferenca(chave: string, diferenca: number): Tom | undefined {
-  if (!diferenca) return undefined;
-  return diferenca > 0 === !chave.startsWith("intervalo") ? "ganho" : "perigo";
-}
 
 /** Não renderiza para receitas sem equipamento; apresenta as mudanças previstas para peças válidas. */
 export default function ComparacaoDeEquipamento({
@@ -26,11 +20,6 @@ export default function ComparacaoDeEquipamento({
   const comparacao = obterComparacaoDeEquipamentoDaFabricacao(partida, idDaReceita);
   if (!comparacao) return null;
 
-  const formato = (valor: number, chave: string) =>
-    chave === "chanceDeCritico"
-      ? `${Number((valor * 100).toFixed(1))}%`
-      : Number(valor.toFixed(2)).toLocaleString("pt-BR");
-
   return (
     <div
       className={`${estilos.comparacao} equipamento-comparacao`}
@@ -39,16 +28,17 @@ export default function ComparacaoDeEquipamento({
       <p>
         Ao equipar a peça +0, substituindo <strong>{comparacao.nomeAtual}</strong>:
       </p>
+      {comparacao.linhas.length ? null : <p>Seus números de combate não mudam.</p>}
       <dl>
         {comparacao.linhas.map((linhaDeDados) => (
           <div key={linhaDeDados.chave}>
             <dt>{linhaDeDados.rotulo}</dt>
             <dd>
-              {formato(linhaDeDados.antes, linhaDeDados.chave)} → {" "}
-              <strong>{formato(linhaDeDados.apos, linhaDeDados.chave)}</strong>{" "}
-              <span data-tom={obterTomDaDiferenca(linhaDeDados.chave, linhaDeDados.diferenca)}>
+              {formatarEstatistica(linhaDeDados.chave, linhaDeDados.antes)} → {" "}
+              <strong>{formatarEstatistica(linhaDeDados.chave, linhaDeDados.apos)}</strong>{" "}
+              <span data-tom={obterTomDaMudanca(linhaDeDados)}>
                 ({linhaDeDados.diferenca > 0 ? "+" : ""}
-                {formato(linhaDeDados.diferenca, linhaDeDados.chave)})
+                {formatarEstatistica(linhaDeDados.chave, linhaDeDados.diferenca)})
               </span>
             </dd>
           </div>

@@ -67,6 +67,14 @@
   --ui-color-danger-text: #f1b2a5;
   --ui-color-danger-surface: #402723;
   --ui-color-danger-border: #925b4d;
+  /* Ficha do personagem. */
+  --personagem-camada-palco: 2;
+  --personagem-camada-fixa: 3;
+  --personagem-palco-altura: 23rem;
+  --personagem-heroi-altura: 15rem;
+  --personagem-espaco: 3.75rem;
+  --personagem-rodape-fixo: 1rem;
+  --personagem-rodape-fixo-celular: calc(86px + env(safe-area-inset-bottom));
   /* Cores de sentido do texto; ver tons/tons.ts. */
   --tom-escuro-perigo: #ff9082;
   --tom-escuro-atencao: #ffd45e;

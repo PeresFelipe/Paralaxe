@@ -2,7 +2,6 @@ export type DestinoPrincipal = "personagem" | "atividades" | "cartas" | "aventur
 export type AbaDoPersonagem =
   | "visaoGeral"
   | "atributos"
-  | "equipamento"
   | "tecnicas"
   | "inventario"
   | "prestigio";

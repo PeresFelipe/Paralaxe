@@ -3,137 +3,113 @@
  * Os botões alteram somente o rascunho local; confirmar envia a distribuição ao domínio
  * e à persistência. A prévia reutiliza as fórmulas reais de combate.
  */
+import { useRef, useState } from 'react'
+import { CLASSES_DE_PERSONAGEM, compararEstatisticas } from '@paralaxe/conteudo'
 import {
   CHAVES_DOS_ATRIBUTOS,
   type DistribuicaoDeAtributos,
   type ChaveDeAtributo,
   type PartidaLocal,
 } from "@paralaxe/dominio";
+import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card } from '@/components/ui'
 import { useDistribuicaoDeAtributos } from '@/hooks/useDistribuicaoDeAtributos'
-import { rotulosDaInterface } from '@/rotulosDaInterface'
+import type { NomeDoIconeDoJogo } from '@/iconesDosRecursos'
+import { formatarEstatistica } from '@/personagem/estatisticas'
+import MudancasDaPeca from '@/personagem/MudancasDaPeca'
+import { sugerirDistribuicao } from '@/personagem/sugestaoDeAtributos'
+import { celebrar } from '@/vida/eventosDeVida'
 import estilos from './PainelDeAtributos.module.css'
 
-const rotulosDosAtributos: Record<ChaveDeAtributo, string> = {
-  vitalidade: "Vitalidade",
-  mente: "Mente",
-  vigor: "Vigor",
-  forca: "Força",
-  destreza: "Destreza",
-  inteligencia: "Inteligência",
-  fe: "Fé",
-};
+const atributos: Record<ChaveDeAtributo, { nome: string; icone: NomeDoIconeDoJogo; uso: string }> = {
+  vitalidade: { nome: 'Vitalidade', icone: 'coracao', uso: 'Aguenta mais golpes' },
+  mente: { nome: 'Mente', icone: 'orbe-azul', uso: 'Mais magias por luta' },
+  vigor: { nome: 'Vigor', icone: 'pulmoes', uso: 'Mais golpes especiais por luta' },
+  forca: { nome: 'Força', icone: 'espada-longa', uso: 'Armas pesadas' },
+  destreza: { nome: 'Destreza', icone: 'adaga', uso: 'Rapidez, mira e acerto crítico' },
+  inteligencia: { nome: 'Inteligência', icone: 'cajado-mago', uso: 'Magia arcana' },
+  fe: { nome: 'Fé', icone: 'pedraRunica', uso: 'Cura e milagres' },
+}
+const PASSOS = [1, 5, Infinity] as const
 
 type PropriedadesDePainelDeAtributos = {
   partida: PartidaLocal;
   aoDistribuirAtributos: (distribuicao: DistribuicaoDeAtributos) => Promise<void>;
 };
 
-/** Combina atributos persistidos com a proposta temporária para mostrar valores antes e depois. */
-export default function PainelDeAtributos({
-  partida,
-  aoDistribuirAtributos,
-}: PropriedadesDePainelDeAtributos) {
-  const {
-    rascunho,
-    pendentePontos,
-    faltamPontos,
-    ehSalvando,
-    atualEstatisticas,
-    previaEstatisticas,
-    alteracaoAtributo,
-    limparRascunho,
-    confirmar,
-  } = useDistribuicaoDeAtributos(partida, aoDistribuirAtributos)
+const somar = (partida: PartidaLocal, extra: DistribuicaoDeAtributos): PartidaLocal => ({ ...partida, personagem: { ...partida.personagem,
+  atributos: Object.assign({ ...partida.personagem.atributos }, ...CHAVES_DOS_ATRIBUTOS.map(chave => ({ [chave]: partida.personagem.atributos[chave] + (extra[chave] ?? 0) }))) } })
+const semPoder = (linhas: ReturnType<typeof compararEstatisticas>) => linhas.filter(linha => linha.chave !== 'poderDoAtaqueBasico')
 
-  /** Resume os recursos máximos afetados diretamente por Vitalidade, Mente e Vigor. */
-  function recursoPrevia(chave: ChaveDeAtributo) {
-    if (chave === "vitalidade")
-      return `Vida máxima ${atualEstatisticas.vidaMaxima} → ${previaEstatisticas.vidaMaxima}`;
-    if (chave === "mente")
-      return `Mana máxima ${atualEstatisticas.manaMaxima} → ${previaEstatisticas.manaMaxima}`;
-    if (chave === "vigor")
-      return `Fôlego máxima ${atualEstatisticas.folegoMaximo} → ${previaEstatisticas.folegoMaximo}`;
-    return null;
+/** Combina atributos persistidos com a proposta temporária para mostrar valores antes e depois. */
+export default function PainelDeAtributos({ partida, aoDistribuirAtributos }: PropriedadesDePainelDeAtributos) {
+  const { rascunho, pendentePontos, faltamPontos, ehSalvando, erro, alteracaoAtributo, definirRascunho, limparRascunho, confirmar } =
+    useDistribuicaoDeAtributos(partida, aoDistribuirAtributos)
+  const [passo, definirPasso] = useState<(typeof PASSOS)[number]>(1)
+  const listaRef = useRef<HTMLDivElement>(null)
+  const classe = CLASSES_DE_PERSONAGEM.find(item => item.id === partida.personagem.idDaClasse)
+  const temPontos = partida.personagem.pontosDeAtributoDisponiveis > 0
+
+  /** O efeito vem da mesma conta do combate, medida com um ponto a mais neste personagem. */
+  function efeitoDeUmPonto(chave: ChaveDeAtributo) {
+    const efeitos = semPoder(compararEstatisticas(partida, somar(partida, { [chave]: 1 })))
+      .map(linha => `${linha.diferenca > 0 ? '+' : ''}${formatarEstatistica(linha.chave, linha.diferenca)} ${linha.rotulo}`)
+    return efeitos.length ? `Cada ponto: ${efeitos.slice(0, 3).join(' · ')}` : 'Sua arma não usa; só ajuda as técnicas deste tipo'
   }
 
   return (
-    <Card>
-      <div className="painel-tituloDaSecao">
+    <Card as="section" aria-labelledby="atributos-titulo">
+      <div className={estilos.cabecalho}>
         <div>
-          <p className="secao-chamada">Atributos</p>
-          <h2>Distribuição</h2>
+          <h2 id="atributos-titulo">Atributos</h2>
+          <p data-tom={temPontos && faltamPontos > 0 ? 'ganho' : undefined}>
+            {temPontos ? `${faltamPontos} ${faltamPontos === 1 ? 'ponto' : 'pontos'} para distribuir` : 'Suba de nível para ganhar pontos.'}
+          </p>
         </div>
-        <span className="situacao-selo" data-tom={faltamPontos > 0 ? 'ganho' : undefined}>
-          {faltamPontos} ponto(s) restante(s)
-        </span>
+        {temPontos ? (
+          <div className={estilos.ferramentas}>
+            <div className={estilos.passos} role="group" aria-label="Pontos por toque">
+              {PASSOS.map(valor => <Button key={valor} variant="filter" aria-pressed={passo === valor} onClick={() => definirPasso(valor)}>{valor === Infinity ? 'Tudo' : `+${valor}`}</Button>)}
+            </div>
+            {classe ? <Button variant="secondary" size="sm" disabled={ehSalvando} onClick={() => definirRascunho(sugerirDistribuicao(classe.atributos, partida.personagem.pontosDeAtributoDisponiveis))}>Sugerir para {classe.nome}</Button> : null}
+          </div>
+        ) : null}
       </div>
 
-      <div className={estilos.attributes}>
+      <div className={estilos.attributes} ref={listaRef}>
         {CHAVES_DOS_ATRIBUTOS.map((chave) => {
+          const { nome, icone, uso } = atributos[chave];
           const baseValor = partida.personagem.atributos[chave];
           const pendente = rascunho[chave] ?? 0;
-          const previaValor = baseValor + pendente;
-          const previa = recursoPrevia(chave);
-
           return (
-            <div key={chave} className={estilos.attribute}>
+            <div key={chave} className={estilos.attribute} data-alterado={pendente > 0}>
+              <IconeDoJogo icone={icone} tamanho={40} />
               <span>
-                {rotulosDosAtributos[chave]}
-                {previa ? <small>{previa}</small> : null}
+                <strong>{nome}</strong>
+                <span>{uso}</span>
+                <small>{efeitoDeUmPonto(chave)}</small>
               </span>
               <div className={estilos.controls}>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={pendente <= 0 || ehSalvando}
-                  onClick={() => alteracaoAtributo(chave, -1)}
-                  aria-label={`Remover ponto temporário de ${rotulosDosAtributos[chave]}`}
-                >
-                  −
-                </Button>
-                <strong data-tom={pendente > 0 ? 'ganho' : undefined}>
-                  {pendente > 0 ? `${baseValor} → ${previaValor}` : baseValor}
-                </strong>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={faltamPontos <= 0 || ehSalvando}
-                  onClick={() => alteracaoAtributo(chave, 1)}
-                  aria-label={`Adicionar ponto a ${rotulosDosAtributos[chave]}`}
-                >
-                  +
-                </Button>
+                {temPontos ? <Button variant="secondary" size="sm" disabled={pendente <= 0 || ehSalvando} onClick={() => alteracaoAtributo(chave, -passo)} aria-label={`Tirar ponto de ${nome}`}>−</Button> : null}
+                <strong aria-live="polite" key={pendente} data-tom={pendente > 0 ? 'ganho' : undefined}>{baseValor + pendente}{pendente > 0 ? <small>+{pendente}</small> : null}</strong>
+                {temPontos ? <Button variant="secondary" size="sm" disabled={faltamPontos <= 0 || ehSalvando} onClick={() => alteracaoAtributo(chave, passo)} aria-label={`Pôr ponto em ${nome}`}>+</Button> : null}
               </div>
             </div>
           );
         })}
       </div>
 
+      {erro ? <p role="alert" className="informacao-alerta">{erro}</p> : null}
       {pendentePontos > 0 ? (
-        <div className="botao-linhaDeDados">
-          <Button
-            variant="secondary"
-            disabled={ehSalvando}
-            onClick={limparRascunho}
-          >
-            Desfazer
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={ehSalvando}
-            onClick={() => void confirmar()}
-          >
-            {ehSalvando
-              ? "Salvando…"
-              : `${rotulosDaInterface.confirmar} distribuição · ${pendentePontos}`}
-          </Button>
+        <div className={estilos.confirmacao}>
+          <MudancasDaPeca linhas={semPoder(compararEstatisticas(partida, somar(partida, rascunho)))} />
+          <div className="botao-linhaDeDados">
+            <Button variant="secondary" disabled={ehSalvando} onClick={limparRascunho}>Desfazer</Button>
+            <Button variant="primary" disabled={ehSalvando} loading={ehSalvando} onClick={() => void confirmar().then(salvou => { if (salvou) celebrar(listaRef.current, 'conquista') })}>
+              {ehSalvando ? 'Salvando…' : `Confirmar ${pendentePontos} ${pendentePontos === 1 ? 'ponto' : 'pontos'}`}
+            </Button>
+          </div>
         </div>
-      ) : null}
-
-      {partida.personagem.pontosDeAtributoDisponiveis === 0 ? (
-        <p className="atenuado">Nenhum ponto de atributo disponível no momento.</p>
       ) : null}
     </Card>
   );

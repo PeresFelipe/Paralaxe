@@ -1,102 +1,16 @@
-/* Personagem: efigie, progressão, equipamentos e técnicas como partes do mesmo legado. */
-.raiz {
-  display: grid;
-  gap: var(--ui-space-4);
-  min-width: 0;
-}
-.abas {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--ui-space-2);
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-  scroll-snap-type: x proximity;
-}
-.abas > :global(button) {
-  flex: 0 0 auto;
-  min-height: var(--ui-dimension-44px);
-  scroll-snap-align: start;
-}
-.visaoGeral {
-  align-items: stretch;
-}
-.visaoGeral :global(.personagem-efigie) {
-  min-height: var(--ui-size-character-effigy-height);
-  background-position: center;
-}
-.visaoGeral :global(.visaoGeral-pilha) {
-  min-width: 0;
-}
-.visaoGeral h2 { margin: 0; font-size: var(--ui-font-size-lg); }
-.visaoGeral [data-ui='card'] { display: grid; gap: var(--ui-space-3); }
-.experiencia { display: grid; gap: var(--ui-space-1); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); font-variant-numeric: tabular-nums; }
-.visaoGeral :global(.profissao-resumo-gradeVisual) > div {
-  min-height: var(--ui-dimension-44px);
-  padding: var(--ui-space-2);
-  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
-}
-.equipamentos {
-  min-width: 0;
-  align-items: stretch;
-}
-.equipamento {
-  grid-template-columns: var(--ui-dimension-88px) minmax(0, 1fr);
-  align-content: start;
-  min-height: 100%;
-  border-radius: var(--ui-radius-xl);
-  background: var(--ui-color-surface-raised);
-  transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast), transform var(--ui-transition-fast);
-}
-.equipamento[data-equipado='true'] {
-  border-color: var(--ui-color-primary);
-  background: var(--ui-color-surface);
-  box-shadow: var(--ui-shadow-md);
-}
-.equipamento :global(.item-miniatura) {
-  min-width: 0;
-  min-height: var(--ui-dimension-88px);
-  background: radial-gradient(circle at 50% 25%, var(--ui-color-surface-raised), var(--ui-color-surface-sunken));
-}
-.equipamento :global(.item-cartaoCorpo) {
-  display: grid;
-  align-content: start;
-  gap: var(--ui-space-2);
-}
-.equipamento :global(.botao-linhaDeDados) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-2);
-}
-.tecnicas {
-  min-width: 0;
-}
-.tecnicas :global(.tecnica-listar) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ui-space-2);
-}
-.tecnicas :global(.tecnica-linhaDeDados) {
-  min-height: var(--ui-dimension-64px);
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-surface-raised);
-}
-.inventario {
-  min-width: 0;
-}
+/* Personagem: cinco abas sempre visíveis; cada painel cuida do próprio conteúdo. */
+.raiz { display: grid; gap: var(--ui-space-4); min-width: 0; }
+.titulo { margin: 0; }
+.abas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ui-space-2); overflow: visible; }
+.abas > button { position: relative; min-width: 0; min-height: var(--ui-dimension-44px); padding-inline: var(--ui-space-2); }
+.pendencia { position: absolute; inset: calc(-1 * var(--ui-space-1-5)) calc(-1 * var(--ui-space-1)) auto auto; min-width: var(--ui-dimension-20px); padding-inline: var(--ui-space-1); border-radius: var(--ui-radius-pill); background: var(--ui-color-primary); color: var(--ui-color-primary-text); font-size: var(--ui-font-size-xs); font-weight: var(--ui-font-weight-bold); line-height: var(--ui-line-height-spacious); text-align: center; animation: pendenciaChama var(--vida-tempo-respiro) infinite; }
+.somenteLeitor { position: absolute; inline-size: var(--ui-dimension-1px); block-size: var(--ui-dimension-1px); overflow: hidden; clip-path: inset(50%); }
+.inventario { min-width: 0; }
+@keyframes pendenciaChama { 50% { transform: scale(1.12); } }
 @media (max-width: 45rem) {
-  .abas {
-    margin-inline: calc(-1 * var(--ui-space-2));
-    padding-inline: var(--ui-space-2);
-  }
-  .equipamentos {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tecnicas :global(.tecnica-listar) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .abas { gap: var(--ui-space-1); }
+  .abas > button { flex-direction: column; gap: var(--ui-space-0-5); padding: var(--ui-space-1-5) 0; font-size: var(--ui-font-size-xs); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .equipamento { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { .pendencia { animation: none; } }
+:global(html[data-preferencia-movimento='reduzido']) .pendencia { animation: none; }
+@media (max-width: 23rem) { .abas { padding-inline: var(--ui-space-0-5); gap: 0; } .abas > button { font-size: var(--ui-font-size-2xs); } }

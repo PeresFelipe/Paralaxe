@@ -12,6 +12,7 @@ import {
   RECEITAS_INICIAIS_DE_FABRICACAO
 } from "@paralaxe/conteudo";
 import {
+  configurarHabilidadesAtivas,
   derivarEstatisticasDeCombateDoJogador,
   type DistribuicaoDeAtributos,
   type IdDaProfissao,
@@ -189,7 +190,7 @@ export default function EstruturaDoJogo({
     `${chaveDaTela}.destino`, restaurarTela ? "personagem" : "aventura", ["personagem", "atividades", "cartas", "aventura", "cidade"], restaurarTela,
   );
   const [personagemAba, definirPersonagemAba] = usePreferenciaDeTela<AbaDoPersonagem>(
-    `${chaveDaTela}.personagem`, "visaoGeral", ["visaoGeral", "atributos", "equipamento", "tecnicas", "inventario", "prestigio"],
+    `${chaveDaTela}.personagem`, "visaoGeral", ["visaoGeral", "atributos", "tecnicas", "inventario", "prestigio"],
   );
   const [profissaoSelecionada, definirSelecionadoProfissao] = usePreferenciaDeTela<IdDaProfissao>(
     `${chaveDaTela}.oficio`, ativoTrabalho(partida)?.idDaProfissao ?? "mineracao", ["mineracao", "lenhador", "pesca", "herbologia", "metalurgia", "forja", "culinaria"],
@@ -306,7 +307,7 @@ export default function EstruturaDoJogo({
   /** Atalho seguro da jornada para inspecionar ou equipar o resultado de uma fabricação. */
   function abrirEquipamento() {
     if (focadoRisco) return;
-    definirPersonagemAba("equipamento");
+    definirPersonagemAba("visaoGeral");
     ir("personagem");
   }
 
@@ -548,6 +549,9 @@ export default function EstruturaDoJogo({
               aoAbrirProfissao={abrirProfissao}
               aoIniciarReceita={aoIniciarReceita}
               aoDistribuirAtributos={aoDistribuirAtributos}
+              aoConfigurarTecnicas={async (espacos) => {
+                await aoPersistir((atual) => configurarHabilidadesAtivas(atual, espacos, new Date().toISOString()));
+              }}
               aoRealizarPrestigioDoPersonagem={aoRealizarPrestigioDoPersonagem}
               aoDesbloquearNoDePrestigio={aoDesbloquearNoDePrestigio}
             />

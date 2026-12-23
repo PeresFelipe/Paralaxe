@@ -1,89 +1,33 @@
-.screen {
-  display: grid;
-  gap: var(--ui-space-3-5);
-}
-
-.summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ui-space-6);
-}
-
-.summary h2 {
-  margin: var(--ui-space-0-75) 0 var(--ui-space-1-75);
-}
-
-.summary p:last-child {
-  margin-bottom: 0;
-}
-
-.total {
-  display: grid;
-  min-width: var(--ui-size-prestige-summary-min);
-  gap: var(--ui-space-0-5);
-  padding: var(--ui-space-2-75) var(--ui-space-3-25);
-  border: var(--ui-size-border) solid var(--ui-color-border-strong);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-warning-surface);
-  text-align: right;
-}
-
-.total strong {
-  color: var(--ui-color-warning-text);
-  font: var(--ui-font-weight-semibold) var(--ui-font-size-2xl)/var(--ui-line-height-dense) var(--ui-font-family-display);
-}
-
-.total span {
-  color: var(--ui-color-text);
-  font-size: var(--ui-font-size-2xs);
-}
-
-.total small {
-  color: var(--ui-color-text-muted);
-  font-size: var(--ui-font-size-2xs);
-}
-
-.gate {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-4-5);
-  border-color: var(--ui-color-border-strong);
-  background: var(--ui-color-warning-surface);
-}
-
-.gateReady {
-  border-color: var(--ui-color-success-border);
-  background: var(--ui-color-success-surface);
-}
-
-.gateMain {
-  min-width: 0;
-}
-
-.gateActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--ui-space-2-5);
-}
-
-.gate h3 {
-  margin: var(--ui-space-0-5) 0 var(--ui-space-1-25);
-}
-
-.gate p:last-child {
-  margin-bottom: 0;
-}
-
-.readiness {
-  flex-shrink: 0;
-  color: var(--ui-color-success);
-  font-size: var(--ui-font-size-xs);
-}
+/* Prestígio: um resumo, depois um caminho da árvore por vez. */
+.screen { display: grid; min-inline-size: 0; gap: var(--ui-space-3-5); }
+.screen :is(h2, h3, p) { margin: 0; }
+.resumo { display: grid; gap: var(--ui-space-3); }
+.cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); }
+.cabecalho > div:first-child { display: grid; min-width: 0; gap: var(--ui-space-1); }
+.cabecalho p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.total { display: grid; flex: 0 0 auto; justify-items: center; padding: var(--ui-space-2) var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-lg); background: var(--ui-color-warning-surface); font-size: var(--ui-font-size-xs); }
+.total strong { color: var(--ui-color-warning-text); font: var(--ui-font-weight-semibold) var(--ui-font-size-2xl)/var(--ui-line-height-dense) var(--ui-font-family-display); }
+.medalhas { display: grid; margin: 0; padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); list-style: none; }
+.medalhas > li { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--ui-space-2); padding: var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); font-size: var(--ui-font-size-sm); }
+.medalhas strong { display: grid; width: var(--ui-dimension-36px); height: var(--ui-dimension-36px); place-items: center; border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-pill); font-family: var(--ui-font-family-display); }
+.medalhas > li[data-situacao='concluido'] { border-color: var(--ui-color-success-border); background: var(--ui-color-success-surface); }
+.medalhas > li[data-situacao='proximo'] strong { border-color: var(--ui-color-primary); animation: medalhaChama var(--vida-tempo-respiro) infinite; }
+.medalhas > li[data-situacao='futuro'] { color: var(--ui-color-text-muted); }
+.requisito { display: grid; gap: var(--ui-space-1); font-size: var(--ui-font-size-sm); }
+.preparar { justify-self: start; }
+.somenteLeitor { position: absolute; inline-size: var(--ui-dimension-1px); block-size: var(--ui-dimension-1px); overflow: hidden; clip-path: inset(50%); }
+.caminhos { display: flex; flex-wrap: wrap; gap: var(--ui-space-1-5); margin-block-end: var(--ui-space-3); }
+.caminhos > button { flex: 0 0 auto; min-height: var(--ui-dimension-44px); white-space: nowrap; }
+.nos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
+.nos > button { align-content: start; animation: noAcende var(--vida-tempo-entrada) backwards; }
+.nos > button:nth-child(n + 3) { animation-delay: var(--vida-degrau); }
+.nos > button:nth-child(n + 5) { animation-delay: calc(var(--vida-degrau) * 2); }
+.combinacoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); }
+.combinacoes > div { display: grid; align-content: start; gap: var(--ui-space-2); }
+.combinacoes h3 { color: var(--ui-color-warning-text); font-size: var(--ui-font-size-sm); }
+.combinacoes .nos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@keyframes noAcende { from { opacity: 0; transform: scale(.94); } }
+@keyframes medalhaChama { 50% { box-shadow: 0 0 0 var(--ui-space-1) var(--vida-cor-foco); } }
 
 .confirmation {
   display: grid;
@@ -105,154 +49,6 @@
   justify-content: flex-end;
 }
 
-.branchGrid,
-.hybridGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--ui-space-2-5);
-  align-items: start;
-}
-
-.branch {
-  display: grid;
-  min-width: 0;
-  gap: var(--ui-space-2-5);
-  padding: var(--ui-space-3-5);
-}
-
-.branchHeading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ui-space-2);
-  padding-bottom: var(--ui-space-2-25);
-  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
-}
-
-.branchHeading h3 {
-  margin: var(--ui-space-0-5) 0 0;
-}
-
-.branchHeading > span {
-  color: var(--ui-color-warning-text);
-  font-size: var(--ui-font-size-2xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.nodeList {
-  display: grid;
-  gap: var(--ui-space-1-5);
-}
-
-.hybridPanel {
-  display: grid;
-  gap: var(--ui-space-2-5);
-}
-
-.hybridPanel :global(.painel-tituloDaSecao) {
-  margin-bottom: 0;
-}
-
-.hybridGrid {
-  align-items: stretch;
-}
-
-.hybridPath {
-  display: grid;
-  min-width: 0;
-  gap: var(--ui-space-1-5);
-}
-
-.hybridPath h4 {
-  margin: 0 0 var(--ui-space-0-5);
-  color: var(--ui-color-warning-text);
-  font-size: var(--ui-font-size-xs);
-  font-weight: var(--ui-font-weight-bold);
-  letter-spacing: var(--ui-letter-spacing-compact);
-}
-
-@media (max-width: 980px) {
-  .branchGrid,
-  .hybridGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 720px) {
-  .summary {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--ui-space-3);
-  }
-
-  .gate {
-    grid-template-columns: 1fr;
-    align-items: stretch;
-    gap: var(--ui-space-3);
-  }
-
-  .gateActions {
-    justify-content: flex-start;
-    align-items: flex-start;
-  }
-
-  .total {
-    min-width: 0;
-    text-align: left;
-  }
-
-  .readiness {
-    align-self: flex-start;
-  }
-
-  .branchGrid,
-  .hybridGrid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* GW-UI-RESPONSIVA-V1: INÍCIO DO REFINAMENTO */
-.screen, .summary, .gate, .branchGrid, .hybridGrid { min-inline-size: 0; }
-.gateMain, .gateActions, .branch, .hybridPath { min-inline-size: 0; }
-.gateActions { flex-wrap: wrap; }
-@media (max-width: 45rem) {
-  .gate { grid-template-columns: minmax(0, 1fr); }
-  .branchGrid, .hybridGrid { grid-template-columns: minmax(0, 1fr); }
-  .gateActions { justify-content: flex-start; }
-}
-/* GW-UI-RESPONSIVA-V1: FIM DO REFINAMENTO */
-
-/* Prestígio mantém conquistas em destaque, mas reduz o ruído na grade de caminhos. */
-.branch {
-  border-color: var(--ui-color-border);
-  box-shadow: none;
-}
-.branchHeading { padding-bottom: var(--ui-space-1-5); }
-.nodeList { gap: var(--ui-space-1); }
-
-.marcos { display: grid; gap: var(--ui-space-3); }
-.marcos h3 { margin: 0; }
-.marcos .marcosLista {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ui-space-2);
-  margin: 0;
-  padding: 0;
-}
-.marcosLista li {
-  display: grid;
-  min-width: 0;
-  gap: var(--ui-space-1);
-  padding: var(--ui-space-3);
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-raised);
-}
-.marcosLista li[data-situacao='concluido'] { border-color: var(--ui-color-success-border); background: var(--ui-color-success-surface); }
-.marcosLista li[data-situacao='proximo'] { border-color: var(--ui-color-warning); }
-.marcosLista strong { font-size: var(--ui-font-size-sm); }
-.marcosLista span, .marcosLista small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
 .previa {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -270,7 +66,10 @@
 .previa dt { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
 .previa dd { margin: 0; color: var(--ui-color-text); font-weight: var(--ui-font-weight-semibold); overflow-wrap: anywhere; }
 .confirmation .avisoPrevia { color: var(--ui-color-text); }
-@media (max-width: 720px) {
-  .marcos .marcosLista { grid-template-columns: 1fr; }
-  .previa { grid-template-columns: 1fr; }
+@media (max-width: 60rem) { .combinacoes { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 45rem) {
+  .nos, .combinacoes .nos, .previa { grid-template-columns: minmax(0, 1fr); }
 }
+@media (prefers-reduced-motion: reduce) { .nos > button, .medalhas strong { animation: none !important; } }
+:global(html[data-preferencia-movimento='reduzido']) :is(.nos > button, .medalhas strong) { animation: none !important; }
+@media (max-width: 23rem) { .medalhas > li { padding-inline: 0; font-size: var(--ui-font-size-2xs); } }
