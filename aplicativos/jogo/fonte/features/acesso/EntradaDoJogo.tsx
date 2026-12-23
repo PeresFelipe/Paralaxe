@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import type { PartidaLocal } from '@paralaxe/dominio'
 import type { RepositorioDePartidasLocais } from '@paralaxe/interface'
 import Aplicativo from '@/Aplicativo'
-import { ID_DO_CLIENTE_GOOGLE } from '@/configuracaoDoGoogle'
-import { confirmarContaGoogle, criarMemoriaDaConta, obterDisponibilidadeDoGoogle, prepararEntradaComGoogle, type RetornoDoGoogle } from '@/services/contaGoogle'
+import { ID_DO_CLIENTE_GOOGLE } from '@/conta/configuracaoDoGoogle'
+import { confirmarContaGoogle, criarMemoriaDaConta, obterDisponibilidadeDoGoogle, prepararEntradaComGoogle, type RetornoDoGoogle } from '@/conta/contaGoogle'
 import TelaDeAcesso from './TelaDeAcesso/TelaDeAcesso'
 
 interface PropriedadesDaEntrada {

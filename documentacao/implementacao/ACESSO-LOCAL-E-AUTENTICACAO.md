@@ -14,7 +14,7 @@ O grupo **Conta**, em Configurações, permite conectar quem é convidado, desco
 1. No Google Cloud, criar um projeto e preencher a tela de permissão (tipo externo), só com `openid`, `email` e `profile`.
 2. Criar uma credencial **ID do cliente OAuth**, tipo **Aplicativo da Web**.
 3. Em **URIs de redirecionamento autorizados**, pôr `https://paralaxe.felipe-peres.workers.dev/`, com a barra no final. Para testar no computador, pôr também `http://127.0.0.1:5173/`.
-4. Copiar o ID do cliente para `fonte/configuracaoDoGoogle.ts` ou para a variável de compilação `VITE_GOOGLE_CLIENT_ID`. O ID é público. A chave secreta não é usada e nunca deve entrar no repositório.
+4. Copiar o ID do cliente para `fonte/conta/configuracaoDoGoogle.ts` ou para a variável de compilação `VITE_GOOGLE_CLIENT_ID`. O ID é público. A chave secreta não é usada e nunca deve entrar no repositório.
 5. Publicar o aplicativo na tela de permissão; em modo de teste, só entram os e-mails cadastrados.
 
 Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funcionando. No aplicativo Android também, porque o Google recusa login dentro de sites embutidos.
@@ -32,12 +32,12 @@ Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funci
 
 | Local | Responsabilidade |
 | --- | --- |
-| `services/contaGoogle.ts` | Pedido, resposta, conferência do comprovante e perfil guardado |
-| `configuracaoDoGoogle.ts` | ID do cliente |
+| `conta/contaGoogle.ts` | Pedido, resposta, conferência do comprovante e perfil guardado |
+| `conta/configuracaoDoGoogle.ts` | ID do cliente |
 | `features/acesso/EntradaDoJogo.tsx` | Decide entre convidado e conta Google |
 | `features/acesso/TelaDeAcesso` | Tela de entrada |
-| `configuracoes/CartaoDaConta.tsx` | Grupo Conta das Configurações |
-| `components/jogo/ContaGoogle` | Botão no padrão do Google e retrato |
+| `conta/CartaoDaConta.tsx` | Grupo Conta das Configurações |
+| `conta/PecasDaConta.tsx` | Botão no padrão do Google e retrato |
 
 ## Próxima etapa: servidor
 

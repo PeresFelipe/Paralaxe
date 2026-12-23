@@ -1,7 +1,8 @@
 /** @file Grupo "Conta" das Configurações: mostra quem está jogando e permite conectar, desconectar ou sair. */
-import { BotaoDoGoogle, IconeDoJogo, RetratoDaConta } from '@/components/jogo'
+import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card } from '@/components/ui'
-import type { ContaGoogle, DisponibilidadeDoGoogle } from '@/services/contaGoogle'
+import type { ContaGoogle, DisponibilidadeDoGoogle } from './contaGoogle'
+import { BotaoDoGoogle, RetratoDaConta } from './PecasDaConta'
 import estilos from './CartaoDaConta.module.css'
 
 export interface AcessoDoJogador {

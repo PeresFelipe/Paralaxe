@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { AcessoDoJogador } from '../CartaoDaConta'
+import type { AcessoDoJogador } from '@/conta/CartaoDaConta'
 import TelaDeConfiguracoes, { type PropriedadesDaTelaDeConfiguracoes } from './TelaDeConfiguracoes'
 
 const nada = () => {}

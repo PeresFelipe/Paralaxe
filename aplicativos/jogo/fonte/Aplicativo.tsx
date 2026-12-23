@@ -15,7 +15,7 @@ import {
   type IdDoPresente,
   type PartidaLocal,
 } from "@paralaxe/dominio";
-import type { AcessoDoJogador } from "./configuracoes/CartaoDaConta";
+import type { AcessoDoJogador } from "./conta/CartaoDaConta";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import { IconeDoJogo } from "./components/jogo";
 import EstruturaDoJogo from "./EstruturaDoJogo";

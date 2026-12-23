@@ -1,4 +1,4 @@
-import type { AcessoDoJogador } from "@/configuracoes/CartaoDaConta";
+import type { AcessoDoJogador } from "@/conta/CartaoDaConta";
 import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
 import type { PersistirAlteracaoDaPartida } from "./services/alteracoesDaPartida";
 /**

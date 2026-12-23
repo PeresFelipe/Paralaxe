@@ -1,8 +1,8 @@
 /** @file Peças da conta Google usadas na entrada e nas configurações: o botão oficial e o retrato de quem joga. */
 import { useState } from 'react'
 import { Button } from '@/components/ui'
-import type { ContaGoogle, DisponibilidadeDoGoogle } from '@/services/contaGoogle'
-import estilos from './ContaGoogle.module.css'
+import type { ContaGoogle, DisponibilidadeDoGoogle } from './contaGoogle'
+import estilos from './PecasDaConta.module.css'
 
 const AVISOS: Record<Exclude<DisponibilidadeDoGoogle, 'pronto'>, string> = {
   'sem-configuracao': 'O login com Google ainda vai ser ativado.',

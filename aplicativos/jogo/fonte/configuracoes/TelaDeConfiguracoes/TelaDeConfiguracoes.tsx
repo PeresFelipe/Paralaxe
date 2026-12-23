@@ -10,7 +10,7 @@ import { Button, Card } from "@/components/ui";
 import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/features/navegacao/modosDeLargura";
 import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";
 import { VERSAO_DO_JOGO } from "@/versaoDoJogo";
-import CartaoDaConta, { type AcessoDoJogador } from "../CartaoDaConta";
+import CartaoDaConta, { type AcessoDoJogador } from "@/conta/CartaoDaConta";
 import ComoJogar from "@/guia/ComoJogar";
 import estilos from "./TelaDeConfiguracoes.module.css";
 
