@@ -151,7 +151,7 @@ export default function PainelDeGrupo({ partida, aoPersistir }: Propriedades) {
           </ul>
           <Button variant="primary" size="sm" disabled={!disponivel || ocupado || emRisco}
             onClick={ensaiar}>
-            {disponivel ? 'Começar treino' : 'Vença Dún Liath no Fácil'}
+            Começar treino
           </Button>
           {resultado ? (
             <div className={estilos.resultado ?? ""}>

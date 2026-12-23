@@ -96,7 +96,7 @@ export function processarTrabalhoAtual(
           : ''
       const nivelTextoExibido =
         resultado.niveisDeProfissaoGanhos > 0
-          ? ` · +${resultado.niveisDeProfissaoGanhos} nível(is) de Profissão`
+          ? ` · ${resultado.niveisDeProfissaoGanhos === 1 ? 'subiu 1 nível' : `subiu ${resultado.niveisDeProfissaoGanhos} níveis`}`
           : ''
       const limitadoTextoExibido =
         resultado.segundosLimitados > 0 ? ' · limite sem conexão atingido' : ''
@@ -107,7 +107,7 @@ export function processarTrabalhoAtual(
         partida: proxima,
         textoExibido:
           resultado.acoesConcluidas > 0
-            ? `+${resultado.acoesConcluidas} ${atividade.nomeDoResultado} · +${resultado.xpDeProfissaoConcedido} XP de Profissão${nivelTextoExibido}${limitadoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
+            ? `+${resultado.acoesConcluidas} ${atividade.nomeDoResultado} · +${resultado.xpDeProfissaoConcedido} XP${nivelTextoExibido}${limitadoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
             : resultado.interrompidoPorCapacidade
               ? `${atividade.nome} foi interrompida: Inventário sem capacidade.`
               : relatoSecundario || relatoTerceiro || null,
@@ -167,7 +167,7 @@ export function processarTrabalhoAtual(
         partida: proxima,
         textoExibido:
           resultado.acoesConcluidas > 0
-            ? `${receita.nome}: ${totalSaida || resultado.acoesConcluidas} concluído(s) · +${resultado.xpDeProfissaoConcedido} XP de Profissão${interrompidoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
+            ? `${receita.nome}: +${totalSaida || resultado.acoesConcluidas} · +${resultado.xpDeProfissaoConcedido} XP${interrompidoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
             : resultado.interrompidoPorMateriais
               ? `${receita.nome} foi interrompida por materiais insuficientes.`
               : resultado.interrompidoPorCapacidade

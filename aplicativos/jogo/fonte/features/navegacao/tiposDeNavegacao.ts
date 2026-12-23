@@ -10,9 +10,7 @@ export type TelaDaCidade =
   | "visaoGeral"
   | "taverna"
   | "mercado"
-  | "ferreiro"
   | "banco"
-  | "relicario"
   | "codice"
   | "reconstrucao";
 export type PainelRapidoAtivo = "jornada" | "inventario" | "trabalhos" | null;

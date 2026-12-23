@@ -28,6 +28,6 @@ describe('resumo de retorno offline', () => {
     const inicial = partidaInicial()
     expect(obterDetalhesDoRetorno(inicial, inicial, 100_000_000, null)).toEqual([])
     const ativo = iniciarAtividadeOciosa(inicial, ATIVIDADES_OCIOSAS_INICIAIS[0]!, '2026-01-01T00:00:00.000Z')
-    expect(obterDetalhesDoRetorno(ativo, ativo, 100_000_000, 'interrompida por capacidade').join(' ')).toContain('Limite de progresso')
+    expect(obterDetalhesDoRetorno(ativo, ativo, 100_000_000, 'interrompida por capacidade').join(' ')).toContain('tempo máximo fora do jogo')
   })
 })

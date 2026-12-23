@@ -41,7 +41,7 @@ describe('serviço de partida', () => {
     const resultado = processarTrabalhoAtual(partida, '2026-01-01T00:00:04.000Z')
 
     expect(resultado.partida.personagem.inventario).toContainEqual({ idDaDefinicao: atividade.idDaDefinicaoDoItemProduzido, quantidade: 1 })
-    expect(resultado.textoExibido).toBe('+1 Cloch · +8 XP de Profissão')
+    expect(resultado.textoExibido).toBe('+1 Cloch · +8 XP')
   })
 
 

@@ -5,11 +5,10 @@
  */
 import { useState, type ReactNode } from "react";
 import { usePreferenciaDeMovimentoReduzido } from './preferenciaMovimentoReduzido';
-import { CreditosDosRecursos, IconeDoJogo } from "@/components/jogo";
+import { CreditosDosRecursos } from "@/components/jogo";
 import { Button, Card } from "@/components/ui";
 import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/features/navegacao/modosDeLargura";
 import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";
-import type { NomeDoIconeDoJogo } from "@/iconesDosRecursos";
 import { VERSAO_DO_JOGO } from "@/versaoDoJogo";
 import ComoJogar from "@/guia/ComoJogar";
 import estilos from "./TelaDeConfiguracoes.module.css";
@@ -35,19 +34,15 @@ export type PropriedadesDaTelaDeConfiguracoes = {
 };
 
 const ROTULOS_DO_TEMA: Record<TemaDaInterface, string> = { escuro: "Escuro", claro: "Claro" };
-/** Uma linha de ajuste: ícone emoldurado, nome, explicação e o controle à direita. */
-function LinhaDeAjuste({ id, icone, titulo, descricao, children }: {
+/** Uma linha de ajuste: nome, explicação e o controle à direita. */
+function LinhaDeAjuste({ id, titulo, descricao, children }: {
   id: string;
-  icone: NomeDoIconeDoJogo;
   titulo: string;
   descricao: string;
   children: ReactNode;
 }) {
   return (
     <div className={estilos.linha}>
-      <span className={estilos.icone} aria-hidden="true">
-        <IconeDoJogo icone={icone} tamanho={32} />
-      </span>
       <div className={estilos.texto}>
         <h3 id={`${id}-titulo`}>{titulo}</h3>
         <p id={`${id}-descricao`}>{descricao}</p>
@@ -89,12 +84,12 @@ export default function TelaDeConfiguracoes({
       <div className={estilos.grupos}>
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-ajuda">
           <h2 id="configuracoes-ajuda">Ajuda</h2>
-          <LinhaDeAjuste id="configuracoes-como-jogar" icone="livro-abrir" titulo="Como jogar" descricao="O jogo explicado em cinco frases.">
+          <LinhaDeAjuste id="configuracoes-como-jogar" titulo="Como jogar" descricao="O jogo explicado em cinco frases.">
             <Button variant="secondary" aria-haspopup="dialog" onClick={() => definirAjudaAberta(true)}>Ver como jogar</Button>
           </LinhaDeAjuste>
-          <LinhaDeAjuste id="configuracoes-guia" icone="espada-longa" titulo="Dicas de próximo passo" descricao="Mostra no topo da tela o que fazer a seguir.">
-            <Button variant="secondary" aria-pressed={guiaVisivel} aria-describedby="configuracoes-guia-descricao" onClick={aoAlternarGuia}>
-              Dicas: {guiaVisivel ? "ativas" : "inativas"}
+          <LinhaDeAjuste id="configuracoes-guia" titulo="Dicas de próximo passo" descricao="Uma linha no topo com o que fazer a seguir.">
+            <Button variant="secondary" aria-pressed={guiaVisivel} aria-label={`Dicas de próximo passo: ${guiaVisivel ? "Ligadas" : "Desligadas"}`} aria-describedby="configuracoes-guia-descricao" onClick={aoAlternarGuia}>
+              {guiaVisivel ? "Ligadas" : "Desligadas"}
             </Button>
           </LinhaDeAjuste>
         </Card>
@@ -102,17 +97,17 @@ export default function TelaDeConfiguracoes({
         {/* Único acesso aos créditos dentro do jogo; fora dele, ficam na tela de acesso. */}
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-sobre">
           <h2 id="configuracoes-sobre">Sobre</h2>
-          <LinhaDeAjuste id="configuracoes-versao" icone="torre" titulo="Paralaxe" descricao="RPG ocioso de fantasia sombria.">
+          <LinhaDeAjuste id="configuracoes-versao" titulo="Paralaxe" descricao="RPG ocioso de fantasia sombria.">
             <strong className={estilos.versao}>Versão {VERSAO_DO_JOGO}</strong>
           </LinhaDeAjuste>
-          <LinhaDeAjuste id="configuracoes-creditos" icone="livro-abrir" titulo="Quem fez a arte e o código" descricao="Autores e licenças das imagens, fontes e projetos usados no jogo.">
+          <LinhaDeAjuste id="configuracoes-creditos" titulo="Quem fez a arte e o código" descricao="Autores e licenças das imagens, fontes e projetos usados no jogo.">
             <CreditosDosRecursos />
           </LinhaDeAjuste>
         </Card>
 
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-aparencia">
           <h2 id="configuracoes-aparencia">Aparência</h2>
-          <LinhaDeAjuste id="configuracoes-tema" icone="aparencia" titulo="Tema" descricao="Preferência salva neste navegador.">
+          <LinhaDeAjuste id="configuracoes-tema" titulo="Tema" descricao="Cores do jogo.">
             <div className={estilos.escolhas} role="group" aria-labelledby="configuracoes-tema-titulo">
               {(["escuro", "claro"] as const).map((opcao) => (
                 <Button key={opcao} variant="tab" aria-pressed={tema === opcao} onClick={() => aoEscolherTema(opcao)}>
@@ -121,7 +116,7 @@ export default function TelaDeConfiguracoes({
               ))}
             </div>
           </LinhaDeAjuste>
-          <LinhaDeAjuste id="configuracoes-largura" icone="largura" titulo="Largura de leitura" descricao="Define a largura do conteúdo em telas maiores. Não modifica o personagem.">
+          <div className={estilos.somenteTelaGrande}><LinhaDeAjuste id="configuracoes-largura" titulo="Largura do jogo" descricao="Quanto da tela o jogo ocupa.">
             <div className={estilos.escolhas} role="group" aria-labelledby="configuracoes-largura-titulo">
               {MODOS_DE_LARGURA.map((modo) => (
                 <Button key={modo} variant="tab" aria-pressed={largura === modo} onClick={() => aoEscolherLargura(modo)}>
@@ -129,24 +124,24 @@ export default function TelaDeConfiguracoes({
                 </Button>
               ))}
             </div>
-          </LinhaDeAjuste>
+          </LinhaDeAjuste></div>
         </Card>
 
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-acessibilidade">
           <h2 id="configuracoes-acessibilidade">Acessibilidade</h2>
           <LinhaDeAjuste
             id="configuracoes-movimento"
-            icone="aparencia"
             titulo="Reduzir movimento"
-            descricao="Diminui animações e transições decorativas. Não altera a partida."
+            descricao="Para as animações da tela."
           >
             <Button
               variant="secondary"
               aria-pressed={movimentoReduzido}
+              aria-label={`Reduzir movimento: ${movimentoReduzido ? "Ligado" : "Desligado"}`}
               aria-describedby="configuracoes-movimento-descricao"
               onClick={() => definirMovimentoReduzido(!movimentoReduzido)}
             >
-              Movimento reduzido: {movimentoReduzido ? "ativo" : "inativo"}
+              {movimentoReduzido ? "Ligado" : "Desligado"}
             </Button>
           </LinhaDeAjuste>
         </Card>
@@ -155,9 +150,8 @@ export default function TelaDeConfiguracoes({
           <h2 id="configuracoes-partida">Partida</h2>
           <LinhaDeAjuste
             id="configuracoes-personagem"
-            icone="elmo-barbuta"
             titulo={nomeDoPersonagem}
-            descricao={bloqueado ? "Indisponível durante combate ou expedição." : `${resumoDoPersonagem}. Voltar aos personagens salvos sem apagar o progresso.`}
+            descricao={bloqueado ? "Indisponível durante combate ou expedição." : `${resumoDoPersonagem}`}
           >
             <Button variant="secondary" disabled={acoesIndisponiveis} aria-describedby="configuracoes-personagem-descricao" onClick={aoEscolherPersonagem}>
               Escolher personagem
@@ -168,7 +162,7 @@ export default function TelaDeConfiguracoes({
         {aoSairDoAcesso ? (
           <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-acesso">
             <h2 id="configuracoes-acesso">Acesso</h2>
-            <LinhaDeAjuste id="configuracoes-sair" icone="chave" titulo="Acesso local" descricao="Voltar à entrada. Seus personagens permanecem salvos.">
+            <LinhaDeAjuste id="configuracoes-sair" titulo="Acesso local" descricao="Voltar à tela de entrada.">
               <Button variant="secondary" disabled={acoesIndisponiveis} aria-describedby="configuracoes-sair-descricao" onClick={aoSairDoAcesso}>
                 Sair do acesso local
               </Button>
@@ -180,7 +174,6 @@ export default function TelaDeConfiguracoes({
           <h2 id="configuracoes-testes">Testes</h2>
           <LinhaDeAjuste
             id="configuracoes-debug"
-            icone="opcoes"
             titulo="Partida de teste"
             descricao={bloqueado
               ? "Disponível ao retornar a um lugar seguro."

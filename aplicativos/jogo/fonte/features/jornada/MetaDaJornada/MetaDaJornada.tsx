@@ -34,7 +34,7 @@ export function ResumoDaMetaDaJornada({ partida, aoAbrir }: { partida: PartidaLo
   const progresso = receita ? obterProgressoDaMetaDaJornada(partida, receita) : null
   return <Button
     variant="journey"
-    icon={<IconeDoJogo icone="livro-abrir" tamanho={28} />}
+    icon={<IconeDoJogo icone="reconstrucao" tamanho={28} />}
     onClick={aoAbrir}
     aria-haspopup="dialog"
     data-meta-resumo=""

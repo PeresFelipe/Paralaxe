@@ -9,7 +9,7 @@ const LICOES: readonly { icone: NomeDoIconeDoJogo; titulo: string; texto: string
   { icone: 'ferreiro', titulo: 'Produza', texto: 'Use os materiais em Metalurgia, Forja e Culinária para criar equipamentos e comida.' },
   { icone: 'livro-abrir', titulo: 'Equipe cartas', texto: 'Abra pacotes em Cartas. Cada ofício aceita uma carta, que o deixa mais rápido ou com mais experiência.' },
   { icone: 'espada-longa', titulo: 'Lute', texto: 'Em Aventura, comece pela Estrada Baixa. Durante a luta, o trabalho fica em pausa.' },
-  { icone: 'torre', titulo: 'Reconstrua', texto: 'Na Cidade, entregue materiais e ouro para restaurar a vila.' },
+  { icone: 'torre', titulo: 'Reconstrua', texto: 'Na Cidade, entregue materiais e moedas para restaurar a vila.' },
 ]
 
 export default function ComoJogar({ aoFechar }: { aoFechar: () => void }) {

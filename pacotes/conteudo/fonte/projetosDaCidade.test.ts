@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { atualizarCodiceEDesafios } from './codiceEDesafios'
+import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem'
 import { PROJETOS_DA_CIDADE, obterProjetoDaCidade } from './projetosDaCidade'
-import { IDS_DOS_DISTRITOS, criarLegadoInicial, concluirProjeto, consultarProjeto, estagioDoLegado, type PartidaLocal } from '@paralaxe/dominio'
+import { IDS_DOS_DISTRITOS, criarLegadoInicial, concluirProjeto, consultarProjeto, criarPartidaLocal, estagioDoLegado, type PartidaLocal } from '@paralaxe/dominio'
 
 function partidaConquistadora(): PartidaLocal {
   const ids = ['material.cloch', 'material.giuis', 'material.scadan', 'material.neantog']
@@ -12,11 +14,25 @@ function partidaConquistadora(): PartidaLocal {
     combate: { loboDerrotado: true }, masmorra: { contratoConcluido: true },
     jornada: { idsDasReceitasFabricadas: receitas },
     desafios: { idsConcluidos: ['desafio.primeira-receita', 'desafio.primeira-vitoria', 'desafio.contrato-dun-liath', 'desafio.codice-10'] },
-    codice: { idsDescobertos: [...ids, ...Array.from({ length: 25 }, (_, i) => `descoberta-${i}`)] },
+    codice: { idsDescobertos: [...ids.map(id => `material.${id}`), ...Array.from({ length: 25 }, (_, i) => `descoberta-${i}`)] },
     profissoes: Object.fromEntries(['mineracao','lenhador','pesca','herbologia','metalurgia','forja','culinaria'].map(id => [id, { nivel: 10, prestigio: 1 }])) ,
   } as unknown as PartidaLocal
 }
 describe('Catálogo da Cidade Viva', () => {
+  it('todas as obras podem ser concluídas com o Códice que o próprio jogo registra', () => {
+    const inicial = criarPartidaLocal({ idDaPartida: 'obras', criadoEm: '2026-12-23T00:00:00.000Z', versaoDoConteudo: 'teste',
+      nomeDoPersonagem: 'Teste', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
+    const pronta = partidaConquistadora()
+    let partida: PartidaLocal = atualizarCodiceEDesafios({ ...inicial,
+      personagem: { ...inicial.personagem, nivel: 20, ouro: 100000, inventario: pronta.personagem.inventario },
+      combate: { ...inicial.combate, loboDerrotado: true }, masmorra: { ...inicial.masmorra, contratoConcluido: true, dunLiathFacilConquistado: true },
+      jornada: { ...inicial.jornada, idsDasReceitasFabricadas: pronta.jornada.idsDasReceitasFabricadas },
+      profissoes: Object.fromEntries(Object.entries(inicial.profissoes).map(([id, oficio]) => [id, { ...oficio, nivel: 10 }])) as PartidaLocal['profissoes'] })
+    for (const nivel of [1, 2, 3, 4]) for (const obra of PROJETOS_DA_CIDADE.filter(item => item.nivel === nivel)) {
+      partida = concluirProjeto(partida, obra, '2026-12-23T01:00:00.000Z')
+    }
+    expect(Object.values(partida.legado.distritos)).toEqual(IDS_DOS_DISTRITOS.map(() => 4))
+  })
   it('define 32 projetos únicos com quatro etapas por distrito', () => {
     expect(PROJETOS_DA_CIDADE).toHaveLength(32)
     expect(new Set(PROJETOS_DA_CIDADE.map(projeto => projeto.id)).size).toBe(32)

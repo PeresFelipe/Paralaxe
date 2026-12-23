@@ -47,7 +47,7 @@ function passoDeFabricacao(partida: PartidaLocal): ProximoPasso {
   return {
     ...base,
     texto: progresso?.fabricacao ? 'Sua Cloch Tratada está quase pronta.' : 'Você já tem o material. Produza Cloch Tratada na Metalurgia.',
-    textoNoLugar: progresso?.fabricacao ? 'Produzindo… fica pronto em segundos.' : 'Toque em Iniciar produção, logo abaixo.',
+    textoNoLugar: progresso?.fabricacao ? 'Produzindo… fica pronto em segundos.' : 'Use Iniciar produção, logo abaixo.',
     acao: 'Ir para a Metalurgia', destino: { tipo: 'oficio', profissao: 'metalurgia' },
   }
 }
@@ -66,13 +66,13 @@ function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
   if (!jaTrabalhou(partida)) return {
     id: 'coletar', numero: 1, titulo: 'Comece a coletar',
     texto: 'Escolha um trabalho e ele continua sozinho, mesmo com o jogo fechado.',
-    textoNoLugar: 'Toque em um dos botões Coletar, logo abaixo.',
+    textoNoLugar: 'Use um dos botões Coletar, logo abaixo.',
     acao: 'Ir para a Mineração', destino: { tipo: 'oficio', profissao: 'mineracao' },
   }
   if (partida.cartas.idsDasCartasObtidas.length === 0 && partida.cartas.pacotesDisponiveis > 0) return {
     id: 'cartas', numero: 2, titulo: 'Abra seu pacote de cartas',
     texto: 'Você ganhou um pacote. Cada carta melhora um ofício quando equipada.',
-    textoNoLugar: 'Toque em Abrir pacote e revele as três cartas.',
+    textoNoLugar: 'Abra o pacote e revele as três cartas.',
     acao: 'Ver meu pacote', destino: { tipo: 'cartas' },
   }
   if (partida.jornada.idsDasReceitasFabricadas.length === 0) return passoDeFabricacao(partida)

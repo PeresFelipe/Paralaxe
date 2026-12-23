@@ -63,7 +63,7 @@ export default function TelaDeAcesso({ preferencias, aoEntrarLocalmente, aoEsque
               <span className={estilos.emblema} aria-hidden="true">
                 <BrasaoDoParalaxe tamanho={44} />
               </span>
-              <p className={estilos.categoria}>FANTASIA SOMBRIA · RPG IDLE</p>
+              <p className={estilos.categoria}>Fantasia sombria · RPG idle</p>
               <p className={estilos.chamada}>Cada escolha<br />deixa um legado.</p>
               <p className={estilos.descricao}>Domine seus ofícios. Desbrave ruínas.<br />Reerga a Cidade Livre, no seu ritmo.</p>
             </div>
@@ -98,7 +98,7 @@ export default function TelaDeAcesso({ preferencias, aoEntrarLocalmente, aoEsque
                 </div>
               </details>
             </> : <>
-              <div className={estilos.aviso} role="status"><IconeDoJogo icone="livro-abrir" tamanho={24} /><div><strong>Disponível em uma próxima etapa</strong><p>{pagina === 'cadastro' ? 'O cadastro online ainda não está habilitado. Você já pode jogar localmente sem criar uma conta.' : 'A recuperação por e-mail será habilitada com as contas online. O acesso local não usa senha.'}</p></div></div>
+              <div className={estilos.aviso} role="status"><IconeDoJogo icone="chave" tamanho={24} /><div><strong>Disponível em uma próxima etapa</strong><p>{pagina === 'cadastro' ? 'O cadastro online ainda não está habilitado. Você já pode jogar localmente sem criar uma conta.' : 'A recuperação por e-mail será habilitada com as contas online. O acesso local não usa senha.'}</p></div></div>
               <form className={estilos.formulario} onSubmit={e => e.preventDefault()}>
                 {pagina === 'cadastro' ? <TextField label="Nome de usuário" disabled placeholder="Escolha seu nome" autoComplete="off" /> : null}
                 <TextField label="E-mail" type="email" disabled placeholder="voce@email.com" autoComplete="off" />

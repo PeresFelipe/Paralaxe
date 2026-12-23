@@ -14,15 +14,15 @@ export interface EstadoDoLegado {
   historico: RegistroDeReconstrucao[]
 }
 export type MarcoDaCidade =
-  | { tipo: 'desafio'; id: string }
-  | { tipo: 'receita'; id: string }
+  | { tipo: 'desafio'; id: string; nome: string }
+  | { tipo: 'receita'; id: string; nome: string }
   | { tipo: 'codice'; quantidade: number }
-  | { tipo: 'profissao'; id: IdDaProfissao; nivel: number }
+  | { tipo: 'profissao'; id: IdDaProfissao; nome: string; nivel: number }
   | { tipo: 'combate-vitoria' }
   | { tipo: 'dun-liath' }
   | { tipo: 'nivel-personagem'; nivel: number }
-  | { tipo: 'prestigio-profissao'; id: IdDaProfissao; nivel: number }
-  | { tipo: 'material-descoberto'; id: string }
+  | { tipo: 'prestigio-profissao'; id: IdDaProfissao; nome: string; nivel: number }
+  | { tipo: 'material-descoberto'; id: string; nome: string }
 
 export interface MaterialDoProjeto { idDaDefinicao: string; nome: string; quantidade: number }
 export interface DefinicaoDeProjetoDaCidade {
@@ -90,15 +90,15 @@ export function quantidadeDeMaterial(partida: PartidaLocal, id: string): number 
 
 export function descreverMarco(marco: MarcoDaCidade): string {
   switch (marco.tipo) {
-    case 'desafio': return `Concluir o desafio ${marco.id.replace('desafio.', '').replaceAll('-', ' ')}`
-    case 'receita': return 'Fabricar uma receita da Jornada'
-    case 'codice': return `Registrar ${marco.quantidade} descobertas no Códice`
-    case 'profissao': return `Alcançar nível ${marco.nivel} em ${marco.id}`
-    case 'combate-vitoria': return 'Vencer o primeiro combate'
+    case 'desafio': return `Concluir o desafio “${marco.nome}”`
+    case 'receita': return `Fabricar ${marco.nome}`
+    case 'codice': return `Ter ${marco.quantidade} descobertas no Códice`
+    case 'profissao': return `Chegar ao nível ${marco.nivel} em ${marco.nome}`
+    case 'combate-vitoria': return 'Vencer a luta da Estrada Baixa'
     case 'dun-liath': return 'Concluir o contrato de Dún Liath'
-    case 'nivel-personagem': return `Alcançar nível ${marco.nivel} do personagem`
-    case 'prestigio-profissao': return `Alcançar Prestígio ${marco.nivel} em ${marco.id}`
-    case 'material-descoberto': return `Descobrir o recurso ${marco.id.replace('material.', '')}`
+    case 'nivel-personagem': return `Chegar ao nível ${marco.nivel} de personagem`
+    case 'prestigio-profissao': return `Chegar ao Prestígio ${marco.nivel} em ${marco.nome}`
+    case 'material-descoberto': return `Conseguir ${marco.nome} pela primeira vez`
   }
 }
 
@@ -112,7 +112,8 @@ export function marcoCumprido(partida: PartidaLocal, marco: MarcoDaCidade): bool
     case 'dun-liath': return partida.masmorra.contratoConcluido
     case 'nivel-personagem': return partida.personagem.nivel >= marco.nivel
     case 'prestigio-profissao': return partida.profissoes[marco.id].prestigio >= marco.nivel
-    case 'material-descoberto': return partida.codice.idsDescobertos.includes(marco.id)
+    // O Códice guarda cada descoberta como "<categoria>.<id do item>"; o ID do item sozinho nunca aparece lá.
+    case 'material-descoberto': return partida.codice.idsDescobertos.includes(`material.${marco.id}`)
   }
 }
 
@@ -130,10 +131,10 @@ export function consultarProjeto(partida: PartidaLocal, projeto: DefinicaoDeProj
   const ouroNecessario = projeto.ouro - creditos.desconto
   const base = { requisitos, materiais, ouroDisponivel: partida.personagem.ouro, ouroNecessario, descontoEmOuro: creditos.desconto, creditosAplicaveis: creditos.creditos }
   if (nivelAtual >= projeto.nivel) return { ...base, situacao: 'concluido', motivo: null }
-  if (nivelAtual !== projeto.nivel - 1) return { ...base, situacao: 'bloqueado', motivo: 'Conclua antes as etapas anteriores deste distrito.' }
-  if (projeto.dependencias?.some(item => partida.legado.distritos[item.distrito] < item.nivel)) return { ...base, situacao: 'bloqueado', motivo: 'Restaure primeiro os distritos exigidos.' }
-  if (requisitos.some(item => !item.cumprido)) return { ...base, situacao: 'bloqueado', motivo: 'Conclua as conquistas necessárias.' }
-  if (materiais.some(item => item.possuido < item.quantidade) || partida.personagem.ouro < ouroNecessario) return { ...base, situacao: 'disponivel', motivo: 'Reúna os materiais e moedas indicados.' }
+  if (nivelAtual !== projeto.nivel - 1) return { ...base, situacao: 'bloqueado', motivo: 'Termine antes a obra anterior deste lugar.' }
+  if (projeto.dependencias?.some(item => partida.legado.distritos[item.distrito] < item.nivel)) return { ...base, situacao: 'bloqueado', motivo: 'Restaure antes os outros lugares exigidos.' }
+  if (requisitos.some(item => !item.cumprido)) return { ...base, situacao: 'bloqueado', motivo: `Falta: ${requisitos.filter(item => !item.cumprido).map(item => item.nome).join('; ')}.` }
+  if (materiais.some(item => item.possuido < item.quantidade) || partida.personagem.ouro < ouroNecessario) return { ...base, situacao: 'disponivel', motivo: 'Faltam materiais ou moedas.' }
   return { ...base, situacao: 'pronto', motivo: null }
 }
 

@@ -21,9 +21,9 @@ import estilos from "../../apresentacao/TelaDoPersonagem.module.css";
 const ABAS: readonly { id: AbaDoPersonagem; rotulo: string; icone: NomeDoIconeDoJogo }[] = [
   { id: "visaoGeral", rotulo: "Herói", icone: "elmo-barbuta" },
   { id: "atributos", rotulo: "Atributos", icone: "coracao" },
-  { id: "tecnicas", rotulo: "Técnicas", icone: "livro-abrir" },
+  { id: "tecnicas", rotulo: "Técnicas", icone: "pedraRunica" },
   { id: "inventario", rotulo: "Bolsa", icone: "mochila" },
-  { id: "prestigio", rotulo: "Prestígio", icone: "coroa-moeda" },
+  { id: "prestigio", rotulo: "Prestígio", icone: "anel" },
 ];
 
 /** Mostra em cada aba quantas decisões esperam o jogador, para ele não precisar procurar. */

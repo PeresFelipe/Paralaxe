@@ -1,23 +1,37 @@
 /** Conteúdo da Cidade Viva: 32 projetos alcançáveis usando apenas marcos e materiais existentes. */
 import type { DefinicaoDeProjetoDaCidade, IdDoDistrito, MarcoDaCidade, MaterialDoProjeto } from '@paralaxe/dominio'
+import { DESAFIOS } from './codiceEDesafios'
+import { RECEITAS_INICIAIS_DE_FABRICACAO } from './receitasDeFabricacao'
 
-const MARCOS = {
-  nivel: (nivel: number): MarcoDaCidade => ({ tipo: 'nivel-personagem', nivel }),
-  oficio: (id: 'mineracao' | 'lenhador' | 'pesca' | 'herbologia' | 'metalurgia' | 'forja' | 'culinaria', nivel: number): MarcoDaCidade => ({ tipo: 'profissao', id, nivel }),
-  oficioPrestigio: (id: 'mineracao' | 'lenhador' | 'pesca' | 'herbologia' | 'metalurgia' | 'forja' | 'culinaria', nivel: number): MarcoDaCidade => ({ tipo: 'prestigio-profissao', id, nivel }),
-  codice: (quantidade: number): MarcoDaCidade => ({ tipo: 'codice', quantidade }),
-  desafio: (id: string): MarcoDaCidade => ({ tipo: 'desafio', id }),
-  receita: (id: string): MarcoDaCidade => ({ tipo: 'receita', id }),
-  material: (id: string): MarcoDaCidade => ({ tipo: 'material-descoberto', id }),
-  vitoria: { tipo: 'combate-vitoria' } as const,
-  dunLiath: { tipo: 'dun-liath' } as const,
+type Oficio = 'mineracao' | 'lenhador' | 'pesca' | 'herbologia' | 'metalurgia' | 'forja' | 'culinaria'
+const NOMES_DOS_OFICIOS: Record<Oficio, string> = {
+  mineracao: 'Mineração', lenhador: 'Lenhador', pesca: 'Pesca', herbologia: 'Herbologia', metalurgia: 'Metalurgia', forja: 'Forja', culinaria: 'Culinária',
 }
+/** Nome mostrado ao jogador; um ID errado no catálogo falha na carga em vez de virar uma obra impossível. */
+function nomeDe(lista: readonly { id: string; nome: string }[], id: string): string {
+  const item = lista.find(candidato => candidato.id === id)
+  if (!item) throw new Error(`Obra pede algo que não existe: ${id}`)
+  return item.nome
+}
+
 const ITENS = {
   cloch: ['material.cloch', 'Cloch'],
   giuis: ['material.giuis', 'Giúis'],
   scadan: ['material.scadan', 'Scadán'],
   neantog: ['material.neantog', 'Neantóg'],
 } as const
+
+const MARCOS = {
+  nivel: (nivel: number): MarcoDaCidade => ({ tipo: 'nivel-personagem', nivel }),
+  oficio: (id: Oficio, nivel: number): MarcoDaCidade => ({ tipo: 'profissao', id, nome: NOMES_DOS_OFICIOS[id], nivel }),
+  oficioPrestigio: (id: Oficio, nivel: number): MarcoDaCidade => ({ tipo: 'prestigio-profissao', id, nome: NOMES_DOS_OFICIOS[id], nivel }),
+  codice: (quantidade: number): MarcoDaCidade => ({ tipo: 'codice', quantidade }),
+  desafio: (id: string): MarcoDaCidade => ({ tipo: 'desafio', id, nome: nomeDe(DESAFIOS, id) }),
+  receita: (id: string): MarcoDaCidade => ({ tipo: 'receita', id, nome: nomeDe(RECEITAS_INICIAIS_DE_FABRICACAO, id) }),
+  material: (id: keyof typeof ITENS): MarcoDaCidade => ({ tipo: 'material-descoberto', id: ITENS[id][0], nome: ITENS[id][1] }),
+  vitoria: { tipo: 'combate-vitoria' } as const,
+  dunLiath: { tipo: 'dun-liath' } as const,
+}
 function material(id: keyof typeof ITENS, quantidade: number): MaterialDoProjeto {
   return { idDaDefinicao: ITENS[id][0], nome: ITENS[id][1], quantidade }
 }
@@ -31,7 +45,7 @@ const ETAPAS: Record<IdDoDistrito, readonly [Etapa, Etapa, Etapa, Etapa]> = {
     { nome: 'Coração da Cidade', descricao: 'Reúna todos os bairros em uma praça renovada.', conclusao: 'A Cidade Livre recuperou seu coração.', requisitos: [MARCOS.codice(10)], materiais: [material('cloch', 30), material('giuis', 28), material('neantog', 9)], ouro: 40 },
   ],
   taverna: [
-    { nome: 'Reabrir o Salão', descricao: 'Devolva calor e abrigo aos viajantes.', conclusao: 'O fogo da Taverna voltou a aquecer os caminhos.', requisitos: [MARCOS.vitoria], materiais: [material('giuis', 5), material('scadan', 2)], ouro: 0 },
+    { nome: 'Reformar o Salão', descricao: 'Devolva calor e abrigo aos viajantes.', conclusao: 'O fogo da Taverna voltou a aquecer os caminhos.', requisitos: [MARCOS.vitoria], materiais: [material('giuis', 5), material('scadan', 2)], ouro: 0 },
     { nome: 'Reforçar as Estruturas', descricao: 'Restabeleça o telhado e os alojamentos.', conclusao: 'Agora há lugar para quem precisa descansar.', requisitos: [MARCOS.oficio('lenhador', 4)], materiais: [material('giuis', 14), material('cloch', 6)], ouro: 10 },
     { nome: 'Ampliar a Hospedaria', descricao: 'Prepare refeições e reabra quartos antigos.', conclusao: 'O cheiro de comida atravessa a praça.', requisitos: [MARCOS.receita('receita.culinaria.assado-scadan')], materiais: [material('giuis', 24), material('scadan', 14)], ouro: 22 },
     { nome: 'Taverna dos Heróis', descricao: 'Faça do salão um ponto de encontro lendário.', conclusao: 'Um novo capítulo das histórias da Cidade Livre foi escrito.', requisitos: [MARCOS.desafio('desafio.contrato-dun-liath')], materiais: [material('giuis', 40), material('scadan', 25)], ouro: 55 },
@@ -43,13 +57,13 @@ const ETAPAS: Record<IdDoDistrito, readonly [Etapa, Etapa, Etapa, Etapa]> = {
     { nome: 'Forja-Mestra', descricao: 'Consolide a tradição metalúrgica da cidade.', conclusao: 'A Forja-Mestra iluminou a noite de Paralaxe.', requisitos: [MARCOS.oficio('forja', 8)], materiais: [material('cloch', 45), material('giuis', 35)], ouro: 70 },
   ],
   mercado: [
-    { nome: 'Reabrir as Barracas', descricao: 'Restabeleça o comércio na praça.', conclusao: 'Mercadores começaram a voltar.', requisitos: [MARCOS.material('material.giuis')], materiais: [material('giuis', 4), material('cloch', 2)], ouro: 0 },
+    { nome: 'Reformar as Barracas', descricao: 'Troque lonas e tábuas das bancas da praça.', conclusao: 'As bancas ganharam vida nova.', requisitos: [MARCOS.material('giuis')], materiais: [material('giuis', 4), material('cloch', 2)], ouro: 0 },
     { nome: 'Organizar a Feira', descricao: 'Crie espaços seguros para as trocas.', conclusao: 'A feira tornou-se parte da vida da cidade.', requisitos: [MARCOS.oficio('mineracao', 3)], materiais: [material('giuis', 10), material('scadan', 6)], ouro: 15 },
     { nome: 'Rotas Comerciais', descricao: 'Recupere as antigas rotas de abastecimento.', conclusao: 'Novas caravanas cortam os caminhos novamente.', requisitos: [MARCOS.oficio('pesca', 6)], materiais: [material('giuis', 20), material('cloch', 16), material('scadan', 9)], ouro: 35 },
     { nome: 'Grande Mercado', descricao: 'Consolide a Cidade Livre como ponto de troca.', conclusao: 'Os pavilhões mercantis voltaram a prosperar.', requisitos: [MARCOS.codice(15)], materiais: [material('giuis', 35), material('cloch', 28), material('scadan', 16)], ouro: 70 },
   ],
   banco: [
-    { nome: 'Recuperar o Depósito', descricao: 'Crie espaço para os suprimentos do povoado.', conclusao: 'O depósito voltou a guardar provisões.', requisitos: [MARCOS.material('material.cloch')], materiais: [material('giuis', 4), material('cloch', 3)], ouro: 0 },
+    { nome: 'Arrumar o Depósito', descricao: 'Crie espaço para os suprimentos do povoado.', conclusao: 'O depósito voltou a guardar provisões.', requisitos: [MARCOS.material('cloch')], materiais: [material('giuis', 4), material('cloch', 3)], ouro: 0 },
     { nome: 'Organizar os Estoques', descricao: 'Organize ferramentas e mercadorias.', conclusao: 'Nada mais fica perdido entre os escombros.', requisitos: [MARCOS.oficio('lenhador', 3)], materiais: [material('giuis', 12), material('cloch', 9)], ouro: 10 },
     { nome: 'Reforçar o Armazém', descricao: 'Reforce as portas e os depósitos.', conclusao: 'As reservas estão mais protegidas.', requisitos: [MARCOS.oficio('mineracao', 5)], materiais: [material('giuis', 24), material('cloch', 23)], ouro: 30 },
     { nome: 'Grande Celeiro', descricao: 'Estabeleça um símbolo de segurança e fartura.', conclusao: 'O armazém tornou-se uma promessa de futuro.', requisitos: [MARCOS.oficio('lenhador', 8)], materiais: [material('giuis', 48), material('cloch', 32), material('neantog', 12)], ouro: 60 },
@@ -61,8 +75,8 @@ const ETAPAS: Record<IdDoDistrito, readonly [Etapa, Etapa, Etapa, Etapa]> = {
     { nome: 'Grande Relicário', descricao: 'Consagre a memória da Cidade Livre.', conclusao: 'O relicário se tornou um farol de memória.', requisitos: [MARCOS.dunLiath], materiais: [material('cloch', 42), material('neantog', 26)], ouro: 75 },
   ],
   codice: [
-    { nome: 'Reabrir o Arquivo', descricao: 'Salve os registros que restaram da cidade.', conclusao: 'As primeiras páginas voltaram às estantes.', requisitos: [MARCOS.codice(2)], materiais: [material('giuis', 5), material('neantog', 2)], ouro: 0 },
-    { nome: 'Recuperar os Manuscritos', descricao: 'Reconstrua o arquivo danificado.', conclusao: 'Manuscritos antes esquecidos puderam ser consultados.', requisitos: [MARCOS.codice(5)], materiais: [material('giuis', 13), material('neantog', 8)], ouro: 12 },
+    { nome: 'Salvar os Primeiros Livros', descricao: 'Salve os registros que restaram da cidade.', conclusao: 'As primeiras páginas voltaram às estantes.', requisitos: [MARCOS.codice(2)], materiais: [material('giuis', 5), material('neantog', 2)], ouro: 0 },
+    { nome: 'Recuperar os Manuscritos', descricao: 'Reconstrua as estantes danificadas.', conclusao: 'Manuscritos antes esquecidos puderam ser consultados.', requisitos: [MARCOS.codice(5)], materiais: [material('giuis', 13), material('neantog', 8)], ouro: 12 },
     { nome: 'Restaurar a Biblioteca', descricao: 'Reabra a sala principal de leitura.', conclusao: 'O conhecimento voltou a encontrar abrigo.', requisitos: [MARCOS.codice(10)], materiais: [material('giuis', 22), material('neantog', 16)], ouro: 25 },
     { nome: 'Grande Acervo', descricao: 'Reúna os registros das eras esquecidas.', conclusao: 'A biblioteca voltou a guardar a memória do mundo.', requisitos: [MARCOS.codice(18)], materiais: [material('giuis', 38), material('neantog', 26)], ouro: 70 },
   ],

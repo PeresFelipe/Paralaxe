@@ -261,26 +261,7 @@
       "arquivos": [
         "/arte/cenas-geradas.webp",
         "/arte/retratos-gerados.webp",
-        "/arte/cena-aventura.png",
         "/arte/retrato-guerreiro.png",
-        "/arte/atividades/culinaria.gif",
-        "/arte/atividades/culinaria-suave.gif",
-        "/arte/atividades/culinaria-estatico.png",
-        "/arte/atividades/forja.gif",
-        "/arte/atividades/forja-suave.gif",
-        "/arte/atividades/forja-estatico.png",
-        "/arte/atividades/herbologia.gif",
-        "/arte/atividades/herbologia-suave.gif",
-        "/arte/atividades/herbologia-estatico.png",
-        "/arte/atividades/lenhador.gif",
-        "/arte/atividades/lenhador-suave.gif",
-        "/arte/atividades/lenhador-estatico.png",
-        "/arte/atividades/metalurgia.gif",
-        "/arte/atividades/metalurgia-suave.gif",
-        "/arte/atividades/metalurgia-estatico.png",
-        "/arte/atividades/mineracao.gif",
-        "/arte/atividades/mineracao-suave.gif",
-        "/arte/atividades/mineracao-estatico.png",
         "/arte/atividades/pesca.gif",
         "/arte/atividades/pesca-suave.gif",
         "/arte/atividades/pesca-estatico.png",
@@ -985,13 +966,13 @@
           "url": "https://kenney.nl/"
         }
       ],
-      "contribuicao": "Terreno, construções, moradores e animais do mapa da Cidade Livre.",
+      "contribuicao": "Mapa da Cidade Livre e cenas em pixel da cidade, da aventura e dos ofícios.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "origem": "https://kenney.nl/assets/tiny-town",
-      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann é desenho do projeto.",
+      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da cidade, de Dún Liath, da Estrada Baixa e dos ofícios (menos a Pesca) reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann e o lobo da estrada são desenhos do projeto.",
       "avisos": [
         {
           "rotulo": "Licença e proveniência",
@@ -1001,6 +982,24 @@
       "arquivos": [
         "/arte/mapa-da-cidade/",
         "/arte/cenas-em-pixel/",
+        "/arte/atividades/culinaria.gif",
+        "/arte/atividades/culinaria-suave.gif",
+        "/arte/atividades/culinaria-estatico.png",
+        "/arte/atividades/forja.gif",
+        "/arte/atividades/forja-suave.gif",
+        "/arte/atividades/forja-estatico.png",
+        "/arte/atividades/herbologia.gif",
+        "/arte/atividades/herbologia-suave.gif",
+        "/arte/atividades/herbologia-estatico.png",
+        "/arte/atividades/lenhador.gif",
+        "/arte/atividades/lenhador-suave.gif",
+        "/arte/atividades/lenhador-estatico.png",
+        "/arte/atividades/metalurgia.gif",
+        "/arte/atividades/metalurgia-suave.gif",
+        "/arte/atividades/metalurgia-estatico.png",
+        "/arte/atividades/mineracao.gif",
+        "/arte/atividades/mineracao-suave.gif",
+        "/arte/atividades/mineracao-estatico.png",
         "/arte/masmorra/"
       ],
       "creditosComplementares": []

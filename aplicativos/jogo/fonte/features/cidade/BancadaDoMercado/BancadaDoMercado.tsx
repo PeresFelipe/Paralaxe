@@ -77,7 +77,7 @@ export default function BancadaDoMercado({ partida, aoComprarOferta }: Proprieda
                 </p>
                 {podePagar ? null : <p data-tom="perigo">Faltam {oferta.preco - partida.personagem.ouro} moedas</p>}
                 <Button
-                  variant="primary"
+                  variant="secondary"
                   size="sm"
                   disabled={ofertaEmCompra !== null || !podePagar}
                   loading={ofertaEmCompra === oferta.id}

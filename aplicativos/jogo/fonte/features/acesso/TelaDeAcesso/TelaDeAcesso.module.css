@@ -67,8 +67,6 @@
   font-size: var(--ui-font-size-acesso-clamp-var-ui-oficios-medida-49-9vw-var-ui-medida-rem-0-8-);
   font-weight: var(--ui-font-weight-semibold);
   line-height: var(--ui-line-height-spacious);
-  letter-spacing: var(--ui-medida-em-0-18);
-  text-transform: uppercase;
   text-shadow: 0 var(--ui-oficios-medida-73) var(--ui-medida-rem-0-8) var(--ui-cor-rgb-0-0-0-80pct);
 }
 .assinatura::after {
@@ -106,7 +104,6 @@
   font-family: var(--ui-font-family-body);
   font-size: var(--ui-oficios-medida-34);
   font-weight: var(--ui-font-weight-acesso-650);
-  letter-spacing: var(--ui-medida-em-0-13);
   line-height: var(--ui-line-height-normal);
 }
 .chamada {
@@ -169,7 +166,6 @@
   color: var(--acesso-ciano);
   font-size: var(--ui-medida-rem-0-6875);
   font-weight: var(--ui-font-weight-bold);
-  letter-spacing: var(--ui-medida-em-0-18);
 }
 .sobretitulo::before {
   content: "";

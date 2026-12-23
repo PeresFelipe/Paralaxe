@@ -268,7 +268,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               <>
                 <div className={estilos.opcoesEmLinha} role="group" aria-label="Escolher dificuldade">
                   {(['facil','normal','dificil','impossivel'] as const).map(d => (
-                    <Button key={d} variant={dificuldadeSelecionada === d ? 'primary' : 'secondary'}
+                    <Button key={d} variant="filter"
                       size="sm" aria-pressed={dificuldadeSelecionada === d} disabled={ocupado || !dificuldadesDisponiveis.includes(d)}
                       onClick={() => definirDificuldadeSelecionada(d)}>{nomesDasDificuldades[d]}</Button>
                   ))}
@@ -280,10 +280,11 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               </>
             ) : (
               <>
-                {partida.combate.loboDerrotado ? null : <p data-tom="atencao">Vença antes a luta da Estrada Baixa.</p>}
-                <Button variant="primary" fullWidth disabled={ocupado || !partida.combate.loboDerrotado} onClick={() => void tratarAceitarContrato()}>
-                  Aceitar contrato
-                </Button>
+                {partida.combate.loboDerrotado ? (
+                  <Button variant="primary" fullWidth disabled={ocupado} onClick={() => void tratarAceitarContrato()}>
+                    Aceitar contrato
+                  </Button>
+                ) : <p data-tom="atencao">Vença antes a luta da Estrada Baixa.</p>}
               </>
             )}
           </Card>
@@ -295,7 +296,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 <div className={estilos.opcoesEmLinha} role="group" aria-label="Tipo de incursão">
                   {(['cautelosa', 'equilibrada', 'ousada'] as const).map(preset => (
                     <Button key={preset} size="sm"
-                      variant={presetDeIncursao === preset ? 'primary' : 'secondary'}
+                      variant="filter"
                       aria-pressed={presetDeIncursao === preset}
                       disabled={ocupado}
                       onClick={() => definirPresetDeIncursao(preset)}>
@@ -496,7 +497,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 ocupado={bloqueado}
                 aoAtravessar={(travessia) => resolver({ travessia })}
               />
-            ) : !salaResolvido ? (
+            ) : !salaResolvido && !luta.ativa ? (
               <div className={estilosDaLuta.acoes}>
                 {temBusca ? PONTOS_DE_BUSCA.map(({ nome }, ponto) => (
                   <Button key={nome} variant="secondary" size="sm" disabled={bloqueado}

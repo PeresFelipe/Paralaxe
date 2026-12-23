@@ -62,17 +62,16 @@ describe('página de configurações', () => {
   })
 
   it('oferece ajuda e deixa religar as dicas', () => {
-    expect(botao(renderizar(), 'Dicas: ativas')).toContain('aria-pressed="true"')
+    expect(botao(renderizar(), 'Ligadas')).toContain('aria-pressed="true"')
     const html = renderizar({ guiaVisivel: false })
-    expect(botao(html, 'Dicas: inativas')).toContain('aria-pressed="false"')
+    expect(botao(html, 'Desligadas')).toContain('aria-pressed="false"')
     expect(botao(html, 'Ver como jogar')).toContain('aria-haspopup="dialog"')
   })
 
   it('expõe uma preferência acessível de movimento sem modificar a partida', () => {
     const html = renderizar()
     expect(html).toContain('Reduzir movimento')
-    expect(botao(html, 'Movimento reduzido: inativo')).toContain('aria-pressed="false"')
-    expect(html).toContain('Não altera a partida')
+    expect(botao(html, 'Desligado')).toContain('aria-pressed="false"')
   })
 
   it('bloqueia troca de personagem, saída e debug durante combate ou expedição', () => {

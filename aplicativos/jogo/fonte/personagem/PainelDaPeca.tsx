@@ -63,7 +63,7 @@ export default function PainelDaPeca({ partida, espaco, pendente, aoEquipar, aoR
                     <strong>{obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome} +{peca.nivelDeReforco}</strong>
                     <span>{descreverPeca(peca)}{melhor ? <> · <span data-tom="ganho">melhor</span></> : null}</span>
                   </div>
-                  <Button variant="primary" size="sm" disabled={pendente} aria-label={`Equipar ${obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome}`} onClick={() => aoEquipar(peca.idDaInstancia)}>Equipar</Button>
+                  <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Equipar ${obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome}`} onClick={() => aoEquipar(peca.idDaInstancia)}>Equipar</Button>
                 </div>
                 {obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.bonusDeColeta ? null : <MudancasDaPeca linhas={obterMudancasAoVestir(partida, peca)} />}
               </li>

@@ -125,7 +125,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
         </>
       ) : <p>{selecionadoItem.detalhe} Quantidade: {selecionadoItem.quantidade}.</p>}
       {selecionadoItem.tipo === "equipamento" && aoEquipar ? <Button variant="primary" size="sm" disabled={pendente} loading={pendente} onClick={() => void equipar(selecionadoItem.id)}>{pendente ? 'Equipando…' : 'Equipar'}</Button> : null}
-    </div> : exibido.length > 0 ? <p className={estilos.hint}>Toque em um item para ver os detalhes.</p> : null}
+    </div> : exibido.length > 0 ? <p className={estilos.hint}>Escolha um item para ver os detalhes.</p> : null}
     {compacto && itens.length > 8 ? <p className="atenuado">+{itens.length - 8} itens na bolsa completa</p> : null}
     {erro ? <p role="alert" className="informacao-alerta">{erro}</p> : null}
   </div>

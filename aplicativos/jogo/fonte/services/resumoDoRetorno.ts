@@ -16,23 +16,23 @@ export function obterDetalhesDoRetorno(
     .sort((a, b) => b.quantidade - a.quantidade || a.id.localeCompare(b.id))
   if (ganhosLiquidos.length) {
     const texto = ganhosLiquidos.slice(0, 4).map(p => `+${p.quantidade} ${rotulosDosItens[p.id] ?? p.id}`).join(' · ')
-    detalhes.push(`Saldo positivo do inventário: ${texto}${ganhosLiquidos.length > 4 ? ` e mais ${ganhosLiquidos.length - 4} tipos` : ''}.`)
+    detalhes.push(`Entrou na bolsa: ${texto}${ganhosLiquidos.length > 4 ? ` e mais ${ganhosLiquidos.length - 4} tipos` : ''}.`)
   }
   const niveis = Object.entries(posterior.profissoes).flatMap(([id, agora]) => {
     const antes = anterior.profissoes[id as keyof typeof anterior.profissoes]
     const quantidade = agora.nivel - antes.nivel
-    return quantidade > 0 ? [`${rotulosDasProfissoes[id as keyof typeof rotulosDasProfissoes]}: +${quantidade} nível(is).`] : []
+    return quantidade > 0 ? [`${rotulosDasProfissoes[id as keyof typeof rotulosDasProfissoes]} ${quantidade === 1 ? 'subiu 1 nível' : `subiu ${quantidade} níveis`}.`] : []
   })
   detalhes.push(...niveis.slice(0, 4))
   if (niveis.length > 4) detalhes.push(`Mais ${niveis.length - 4} ofícios ganharam níveis.`)
   const ativo = Boolean(anterior.ocioso.atividadeAtiva || anterior.fabricacao.receitaAtiva)
   if (ativo && ausenciaEmMilissegundos > obterLimiteDeAusenciaEmSegundos(anterior.personagem.nivel) * 1000) {
-    detalhes.push('Limite de progresso sem conexão alcançado; o tempo excedente não gera recompensas.')
+    detalhes.push('Você passou do tempo máximo fora do jogo; o que passou dele não rendeu nada.')
   }
   if (relato && /capacidade|inventário cheio/i.test(relato)) {
-    detalhes.push('A atividade foi interrompida por falta de espaço no inventário.')
+    detalhes.push('O trabalho parou porque a bolsa encheu.')
   } else if (relato && /interrompid[ao].*materiais|falta de materiais/i.test(relato)) {
-    detalhes.push('A produção foi interrompida por falta de materiais.')
+    detalhes.push('A produção parou por falta de materiais.')
   }
   return detalhes
 }

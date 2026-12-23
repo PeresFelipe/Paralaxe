@@ -8,7 +8,7 @@ describe('entrada local', () => {
     const html = renderToStaticMarkup(<TelaDeAcesso preferencias={{ identificador: '', lembrar: false }} aoEntrarLocalmente={() => {}} aoEsquecerUsuario={() => {}} />)
     expect(html).toContain('PARALAXE')
     expect(html).toContain('Um refúgio entre as sombras')
-    expect(html).toContain('FANTASIA SOMBRIA · RPG IDLE')
+    expect(html).toContain('Fantasia sombria · RPG idle')
     expect(html).toContain('Cada escolha<br/>deixa um legado.')
     expect(html).toContain('Domine seus ofícios. Desbrave ruínas.')
     expect(html).toContain('Reerga a Cidade Livre, no seu ritmo.')

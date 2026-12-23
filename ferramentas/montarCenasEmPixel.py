@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
+OFICIOS = RAIZ / 'aplicativos/jogo/publico/arte/atividades'
 CENAS = RAIZ / 'aplicativos/jogo/publico/arte/cenas-em-pixel'
 ICONES = RAIZ / 'aplicativos/jogo/publico/arte/icones/paralaxe'
 FOLHAS = RAIZ / 'documentacao/arte/sprites'
@@ -349,7 +350,223 @@ def brann(t):
     return c.iluminar((.8, .72, .74), [(2, 40, 52 + brilho(t), (.42, .28, .12))], 6)
 
 
-def salvar(nome, quadros, escala, destino=CENAS):
+# --- Ofícios e estrada -----------------------------------------------------------------------------------------------
+
+TERRA = ((150, 104, 78), (128, 86, 68), (96, 62, 56))
+DESENHO_DO_LOBO = [
+    '....................kk..',
+    '...................kgkk.',
+    '..................kggggk',
+    '.kk..............kggogwk',
+    'kggk...kkkkkkkkkkggggwwk',
+    'kgggk.kgggggggggggggkkk.',
+    '.kgggkgdggdggdgggggk....',
+    '..kkkggggggggggggggk....',
+    '....kgggwwwwwwwggggk....',
+    '....kggkkkkkkkkkgggk....',
+    '....kgk.kgk..kgkkgk.....',
+    '....kgk.kgk..kgk.kgk....',
+    '....kkk.kkk..kkk.kkk....',
+]
+CORES_DO_LOBO = {'k': (34, 28, 44), 'g': (112, 118, 140), 'd': (82, 86, 108), 'w': (190, 194, 208), 'o': (255, 190, 60)}
+
+
+def lobo(tela, x, y, t, lado=2):
+    for j, linha in enumerate(DESENHO_DO_LOBO):
+        baixo = 1 if t % 6 < 3 and j < 9 else 0
+        for i, letra in enumerate(linha):
+            if letra in CORES_DO_LOBO: tela.ponto(x + i * lado, y + (j + baixo) * lado, CORES_DO_LOBO[letra], lado, lado)
+
+
+def relva(c, y0=0, semente=3):
+    r = random.Random(semente)
+    for y in range(y0, ALTURA, 16):
+        for x in range(0, LARGURA, 16): c.por(vila(r.choices((0, 1, 2), (10, 5, 1))[0]), x, y)
+
+
+def bosque_ao_fundo(c, base, semente, livre=()):
+    """Três fileiras de árvores; a de trás aparece mais alta e a da frente cobre as bases."""
+    r = random.Random(semente)
+    for fila in range(3):
+        for x in range(-8 + (fila % 2) * 8, LARGURA, 16):
+            if any(a <= x <= b for a, b in livre): continue
+            copa, pe = r.choice(((4, 16), (4, 16), (3, 15)))
+            y = base - 26 + fila * 12; c.por(vila(copa), x, y - 16); c.por(vila(pe), x, y)
+
+
+def golpear(c, ferramenta, x, y, t, fase=0):
+    """Ergue por quatro quadros e desce em dois; devolve se está no golpe."""
+    f = (t + fase) % 6; golpe = f in (4, 5)
+    c.por(ferramenta.rotate(-80) if golpe else ferramenta, x + (3 if golpe else 0), y + (3 if golpe else -min(f, 3) * 2))
+    return golpe
+
+
+def lascas(c, x, y, t, cores, n=9):
+    r = random.Random(t)
+    for _ in range(n):
+        a = r.uniform(math.pi, 2 * math.pi); d = r.uniform(3, 11); c.ponto(x + math.cos(a) * d, y + math.sin(a) * d * .8, r.choice(cores), r.choice((1, 2)), 1)
+
+
+def mineracao(t):
+    c = Tela(); r = random.Random(12)
+    for y in range(-8, 74, 16):
+        for x in range(0, LARGURA, 16): c.por(vila(126), x, y)
+    lajes(c, 74, TERRA)
+    # Galeria escura, escoras e veios
+    c.caixa(118, 14, 84, 62, (20, 16, 28), CONTORNO)
+    for x in (112, 200): c.caixa(x, 8, 9, 70, MADEIRA, CONTORNO); c.caixa(x + 2, 9, 2, 68, MADEIRA_CLARA)
+    c.caixa(106, 4, 109, 9, MADEIRA, CONTORNO); c.caixa(108, 5, 105, 2, MADEIRA_CLARA)
+    for x, y, cor in ((40, 28, OURO), (70, 48, OURO), (232, 26, CIANO), (268, 46, CIANO), (292, 20, OURO), (18, 52, CIANO)):
+        for i in range(4): c.caixa(x + (i * 9) % 20, y + (i * 6) % 14, 8, 6, cor, CONTORNO); c.ponto(x + (i * 9) % 20 + 2, y + (i * 6) % 14 + 1, CREME, 3, 1)
+        if (t + x) % 12 < 2: c.ponto(x + 5, y + 2, CREME, 3, 1); c.ponto(x + 6, y + 1, CREME, 1, 3)
+    # Trilhos e vagonete
+    for x in range(118, 320, 10): c.caixa(x, 101, 6, 9, MADEIRA_ESCURA)
+    for y in (102, 107): c.caixa(118, y, 202, 2, PEDRA)
+    v = 196 + abs(t - 6) * 3
+    c.caixa(v, 84, 34, 16, PEDRA_ESCURA, CONTORNO); c.caixa(v + 2, 86, 30, 3, PEDRA)
+    for i in range(4): cristal(c, v + 6 + i * 7, 82 - i % 2 * 2, 3, ((CIANO, (38, 132, 150), CIANO_CLARO) if i % 2 else (OURO, (200, 120, 40), CREME)))
+    for x in (v + 5, v + 23): c.caixa(x, 98, 7, 7, CONTORNO); c.ponto(x + 2, 100, PEDRA_CLARA, 3, 3)
+    # Pilhas e trabalhadores
+    for x, y in ((14, 92), (30, 98), (286, 116), (300, 108)): c.por(campo(89), x, y)
+    c.por(ruina(82), 88, 82); c.por(ruina(73), 98, 96); c.caixa(66, 100, 18, 9, PEDRA_ESCURA, CONTORNO); c.caixa(68, 101, 8, 3, OURO)
+    figura(c, ruina(86), 46, 92, t, 0); golpe = golpear(c, vila(115), 57, 88, t)
+    if golpe: lascas(c, 72, 100, t, (OURO, CREME, PEDRA_CLARA))
+    figura(c, ruina(87), 152, 112, t, 3); golpe2 = golpear(c, vila(115), 163, 108, t, 3)
+    c.por(campo(89), 178, 114)
+    if golpe2: lascas(c, 182, 116, t, (PEDRA_CLARA, CREME))
+    tocha(c, 98, 40, t); tocha(c, 222, 40, t)
+    return c.iluminar((.44, .42, .56), [(98, 42, 92 + brilho(t), (.8, .5, .2)), (222, 42, 92 + brilho(t, 3), (.8, .5, .2)), (64, 104, 66, (.36, .3, .2)), (170, 118, 60, (.34, .3, .24)), (v + 16, 84, 34, (.1, .3, .3))])
+
+
+def lenhador(t):
+    c = Tela(fundo=(86, 140, 90)); relva(c); bosque_ao_fundo(c, 62, 5)
+    for x, y in ((-4, 66), (18, 78), (286, 70), (304, 84), (262, 62)): c.por(vila(4), x, y - 16); c.por(vila(16), x, y)
+    # Árvore sendo cortada: treme no golpe
+    f = t % 6; golpe = f in (4, 5); treme = (1 if f == 4 else 0)
+    sombra(c, 120, 113, 30); c.caixa(114, 74, 12, 40, MADEIRA, CONTORNO); c.caixa(116, 75, 3, 38, MADEIRA_CLARA); c.caixa(108, 100, 9, 6, CREME, CONTORNO)
+    for topo, meia, a in ((38, 34, 42), (20, 27, 36), (2, 19, 32)):
+        x = 120 + treme; c.lapis.polygon([(x, topo - 6), (x + meia, topo + a), (x - meia, topo + a)], fill=(56, 128, 70), outline=CONTORNO)
+        c.lapis.polygon([(x - 2, topo), (x - 3, topo + a - 6), (x - meia + 9, topo + a - 6)], fill=(104, 176, 92))
+    for i in range(4):
+        q = (t + i * 3) % QUADROS; c.ponto(100 + i * 13 + (q % 3), 58 + q * 5, (150, 200, 100), 2, 1)
+    figura(c, ruina(87), 84, 98, t, 0); golpear(c, vila(127), 96, 94, t)
+    if golpe: lascas(c, 110, 102, t, (MADEIRA_CLARA, CREME, MADEIRA))
+    # Pilha de toras, cepo e ajudante
+    for i, (x, y) in enumerate(((196, 104), (212, 104), (228, 104), (204, 93), (220, 93), (212, 82))):
+        c.lapis.ellipse((x, y, x + 15, y + 13), fill=MADEIRA_CLARA, outline=CONTORNO); c.lapis.ellipse((x + 4, y + 3, x + 11, y + 10), outline=MADEIRA)
+    figura(c, campo(109), 172, 108 , t, 3); c.por(vila(106), 178, 100 + pulo(t, 3)); c.por(vila(106), 250, 118); c.por(campo(86), 268, 104)
+    for x, y in ((30, 116), (290, 124), (146, 128)): c.por(vila(29) if x == 30 else vila(17), x, y)
+    return c.iluminar((.74, .76, .74), [(120, 96, 120, (.34, .3, .14)), (230, 100, 80, (.2, .18, .08))])
+
+
+def herbologia(t):
+    c = Tela(fundo=(86, 140, 90)); relva(c, 0, 8); bosque_ao_fundo(c, 40, 9)
+    # Estufa de vidro ao fundo
+    c.caixa(196, 14, 92, 50, (112, 176, 170), CONTORNO); c.lapis.polygon([(192, 16), (242, -8), (292, 16)], fill=(150, 210, 200), outline=CONTORNO)
+    for x in range(196, 289, 23): c.caixa(x, 14, 3, 50, PEDRA_CLARA)
+    c.caixa(196, 38, 92, 3, PEDRA_CLARA); c.caixa(232, 34, 20, 31, (60, 104, 104), CONTORNO)
+    for i, n in enumerate((42, 30, 54, 42)): c.por(campo(n), (200, 214, 256, 270)[i], 46)
+    # Canteiros: quatro ervas, balançando
+    for i in range(3):
+        for j in range(9):
+            y = 72 + i * 24; c.por(campo((60, 61, 62)[0 if j == 0 else 2 if j == 8 else 1]), 20 + j * 16, y)
+            c.por(campo(((18, 54, 78)[i], (80, 83, 42)[i])[j % 2]), 20 + j * 16 + ((t + j + i) % 6 < 3), y - 7)
+    figura(c, campo(108), 96, 90, t, 1); c.por(campo(84), 110, 92 + (2 if t % 6 in (3, 4) else 0))
+    if t % 6 in (3, 4):
+        for i in range(4): c.ponto(120 + i * 2, 104 + (t + i) % 3 * 2, (150, 220, 255), 1, 2)
+    # Bancada com frascos e maga
+    mesa(c, 196, 92, 92)
+    for i, n in enumerate((114, 115, 113, 116)): c.por(ruina(n), 200 + i * 16, 82)
+    c.por(campo(59), 268, 84); figura(c, ruina(84), 232, 108, t, 4); c.por(campo(73), 200, 114); c.por(campo(9), 270, 116);
+    for i in range(3):
+        a = (t / QUADROS + i / 3) * 2 * math.pi; x, y = 90 + i * 60 + math.cos(a) * 16, 66 + math.sin(a * 2) * 8; cor = ((255, 210, 90), (230, 140, 200), (250, 240, 210))[i]
+        c.ponto(x, y, cor, 2, 2); c.ponto(x + (3 if t % 2 else 2), y, cor, 1 if t % 2 else 2, 2)
+    return c.iluminar((.78, .8, .74), [(150, 90, 140, (.26, .22, .08)), (242, 40, 60, (.1, .24, .22))])
+
+
+def metalurgia(t):
+    c = Tela(); parede(c, [126], 76, vila, 6); lajes(c, 78, ((104, 96, 112), (96, 88, 106), (70, 62, 82)))
+    # Alto-forno central com canaleta de metal derretido
+    c.caixa(124, 0, 72, 80, PEDRA_ESCURA, CONTORNO); c.caixa(130, 0, 60, 76, PEDRA); c.caixa(118, 70, 84, 12, PEDRA_CLARA, CONTORNO)
+    for i in range(12): c.caixa(133 + (i % 3) * 19 + (i // 3 % 2) * 4, 4 + i // 3 * 8, 13, 5, PEDRA_ESCURA)
+    c.caixa(142, 38, 36, 32, (60, 22, 22), CONTORNO); fogo(c, 160, 69, t, 32, 28)
+    derretido = (OURO, (255, 206, 96), (247, 150, 50))
+    c.caixa(155, 76, 10, 28, CONTORNO)
+    for y in range(77, 104): c.caixa(157, y, 6, 1, derretido[((y - t * 2) // 3) % 3])
+    c.caixa(140, 102, 40, 12, PEDRA_ESCURA, CONTORNO); c.caixa(143, 104, 34, 6, derretido[t // 4 % 3])
+    # Barras, minério e caixas
+    for i, (x, y) in enumerate(((222, 96), (238, 96), (254, 96), (230, 89), (246, 89), (238, 82))):
+        c.caixa(x, y, 15, 7, PEDRA if i % 2 else (201, 138, 74), CONTORNO); c.caixa(x + 2, y + 1, 10, 2, PEDRA_CLARA if i % 2 else (244, 190, 130))
+    for x, y in ((30, 88), (46, 92), (22, 98)): c.por(campo(89), x, y)
+    c.caixa(16, 24, 84, 5, MADEIRA, CONTORNO)
+    for i, n in enumerate((117, 74, 101, 102)): c.por(ruina(n), 20 + i * 20, 9)
+    c.por(vila(125), 226, 24); c.por(vila(125), 268, 24); c.por(ruina(82), 292, 90); c.por(vila(107), 278, 108)
+    # Fundidores com a concha
+    figura(c, ruina(88), 108, 96, t, 0); c.caixa(122, 106 + pulo(t), 20, 2, CONTORNO)
+    figura(c, ruina(86), 192, 100, t, 3, True)
+    if t % 6 < 2: lascas(c, 160, 102, t, (OURO, CREME), 7)
+    figura(c, campo(109), 60, 104, t, 2); c.por(campo(89), 60, 93 + pulo(t, 2))
+    b = brilho(t)
+    return c.iluminar((.44, .4, .52), [(160, 58, 126 + b * 2, (.95, .48, .18)), (160, 108, 60 + b, (.6, .36, .12)), (240, 92, 60, (.22, .2, .2)), (54, 92, 60, (.22, .2, .2))])
+
+
+def culinaria(t):
+    c = Tela(); parede(c, [73, 73, 73], 74, vila, 4)
+    for x in (0, 104, 212, 314): c.caixa(x, 0, 6, 76, MADEIRA_ESCURA, CONTORNO)
+    lajes(c, 76, ((196, 150, 120), (184, 138, 110), (140, 98, 86)))
+    # Fogão a lenha com caldeirão
+    c.caixa(122, 6, 76, 14, PEDRA, CONTORNO); c.caixa(132, 0, 56, 8, PEDRA_ESCURA, CONTORNO); c.caixa(126, 20, 68, 60, PEDRA_ESCURA, CONTORNO); c.caixa(136, 30, 48, 50, (40, 22, 28), CONTORNO)
+    fogo(c, 160, 78, t, 34, 18); c.caixa(142, 46, 36, 20, (58, 56, 74), CONTORNO); c.caixa(138, 43, 44, 5, (84, 82, 104), CONTORNO); c.caixa(144, 40, 32, 4, (206, 134, 70))
+    for i in range(3): c.ponto(147 + i * 10, 40 - (t + i * 2) % 3, CREME, 2, 2)
+    fumaca(c, 154, 38, t); fumaca(c, 168, 36, t + 5)
+    # Prateleiras, peixes pendurados e janela
+    for x0, itens in ((14, (32, 8, 44, 20, 56)), (222, (68, 44, 32, 8, 20))):
+        c.caixa(x0, 40, 84, 4, MADEIRA_CLARA, CONTORNO)
+        for i, n in enumerate(itens): c.por(campo(n), x0 + 2 + i * 16, 25)
+    c.lapis.line((16, 6, 98, 6), fill=CONTORNO)
+    for i in range(5):
+        x = 22 + i * 16; balanco = (t + i) % 6 < 3
+        c.caixa(x, 7, 1, 3, CONTORNO); c.caixa(x - 2 + balanco, 10, 5, 9, PEDRA, CONTORNO); c.ponto(x - 1 + balanco, 11, PEDRA_CLARA, 1, 6)
+    c.por(vila(84), 256, 4)
+    # Bancada: cozinheira corta legumes
+    mesa(c, 34, 86, 72); figura(c, campo(108), 60, 68, t, 0); mesa(c, 34, 86, 72)
+    for i, n in enumerate((44, 32, 20)): c.por(campo(n), 36 + i * 14, 77)
+    c.por(ruina(103).rotate(90), 84, 74 + (3 if t % 4 < 2 else 0)); c.por(campo(8), 88, 80)
+    figura(c, ruina(99), 202, 78, t, 3, True); c.caixa(178, 66 + pulo(t, 3), 26, 2, MADEIRA_CLARA, None)
+    mesa(c, 224, 98, 66); caneca(c, 230, 94); c.por(campo(125), 244, 86); c.por(campo(124), 262, 86); fumaca(c, 270, 86, t + 3)
+    figura(c, ruina(100), 250, 112, t, 5); c.por(ruina(82), 14, 100); c.por(campo(85), 296, 100); c.por(campo(97), 112, 108); c.por(campo(122), 140 + abs(t - 6) * 2, 118, t >= 6)
+    b = brilho(t)
+    return c.iluminar((.56, .5, .52), [(160, 66, 128 + b * 2, (.72, .44, .2)), (66, 84, 74, (.26, .2, .14)), (256, 92, 74, (.26, .2, .14))])
+
+
+def estrada(t):
+    c = Tela(fundo=(44, 50, 84))
+    c.caixa(0, 0, LARGURA, 20, (52, 54, 92)); c.caixa(0, 14, LARGURA, 16, (110, 78, 112)); c.caixa(0, 24, LARGURA, 14, (188, 112, 104))
+    c.lapis.ellipse((232, 4, 252, 24), fill=(255, 226, 170))
+    # Fortaleza distante e colinas
+    c.lapis.polygon([(0, 46), (60, 26), (120, 40), (190, 22), (260, 40), (320, 28), (320, 60), (0, 60)], fill=(58, 58, 92))
+    for x, y, l, a in ((176, 8, 9, 18), (190, 2, 11, 24), (206, 10, 9, 16)):
+        c.caixa(x, y, l, a, (42, 42, 72)); c.caixa(x - 1, y, l + 2, 2, (42, 42, 72))
+    c.ponto(195, 10, OURO if t % 6 else (247, 118, 34), 2, 3)
+    relva(c, 48, 5)
+    # Estrada que serpenteia até o fundo
+    for y in range(48, ALTURA):
+        p = (y - 48) / (ALTURA - 48); meio = 194 - 34 * math.sin(p * 2.4); l = 7 + p * 62
+        c.caixa(round(meio - l), y, round(l * 2), 1, (214, 150, 106)); c.caixa(round(meio - l) - 1, y, 2, 1, (150, 96, 80)); c.caixa(round(meio + l), y, 2, 1, (150, 96, 80))
+    r = random.Random(2)
+    for _ in range(36):
+        y = r.randrange(80, ALTURA); p = (y - 48) / (ALTURA - 48); c.caixa(round(194 - 34 * math.sin(p * 2.4) + r.uniform(-.8, .8) * (7 + p * 62)), y, 4, 2, (190, 126, 92))
+    bosque_ao_fundo(c, 74, 11, ((140, 236),))
+    for x, y in ((-4, 86), (12, 104), (30, 92), (290, 88), (304, 106), (276, 78), (0, 126), (300, 132)): c.por(vila(4), x, y - 16); c.por(vila(16), x, y)
+    c.por(campo(71), 98, 86); c.por(vila(57), 246, 104); c.por(ruina(82), 262, 112); c.por(campo(89), 66, 122); c.por(vila(29), 60, 100)
+    # O lobo barra o caminho
+    sombra(c, 184, 125, 48); lobo(c, 160, 98, t)
+    for i in range(3):
+        x = (i * 110 + t * 110 / QUADROS) % (LARGURA + 60) - 40; c.imagem.alpha_composite(nevoa(), (max(0, int(x)), 116 + i * 12))
+    return c.iluminar((.6, .56, .7), [(242, 14, 120, (.34, .24, .14)), (190, 110, 110, (.3, .24, .18))])
+
+
+def salvar(nome, quadros, escala, destino=CENAS, estatico=''):
     """Paleta única entre os quadros: sem cintilação de cor e com arquivo menor."""
     folha = Image.new('RGB', (quadros[0].width * len(quadros), quadros[0].height))
     for i, q in enumerate(quadros): folha.paste(q, (i * q.width, 0))
@@ -358,7 +575,7 @@ def salvar(nome, quadros, escala, destino=CENAS):
     folha.save(FOLHAS / f'{nome}.png', optimize=True)
     l, a = quadros[0].size
     grandes = [folha.crop((i * l, 0, (i + 1) * l, a)).resize((l * escala, a * escala), Image.Resampling.NEAREST) for i in range(len(quadros))]
-    grandes[0].save(destino / f'{nome}.png', optimize=True)
+    grandes[0].save(destino / f'{nome}{estatico}.png', optimize=True)
     # Cada quadro guarda apenas os pixels que mudaram; o índice 127 fica reservado à transparência.
     pontos = [np.asarray(g) for g in grandes]; paleta = grandes[0].getpalette()
     parciais = [grandes[0]]
@@ -445,8 +662,11 @@ def icone_emblema(estagio):
 
 
 if __name__ == '__main__':
-    for nome, cena in (('taverna', taverna), ('mercado', mercado), ('ferreiro', ferreiro), ('relicario', relicario), ('dun-liath', dun_liath)):
+    for nome, cena in (('taverna', taverna), ('mercado', mercado), ('ferreiro', ferreiro), ('relicario', relicario), ('dun-liath', dun_liath), ('estrada', estrada)):
         salvar(nome, [cena(t) for t in range(QUADROS)], 6)
+    # A cena de Pesca já era em pixel art e continua a original.
+    for nome, cena in (('mineracao', mineracao), ('lenhador', lenhador), ('herbologia', herbologia), ('metalurgia', metalurgia), ('forja', ferreiro), ('culinaria', culinaria)):
+        salvar(nome, [cena(t) for t in range(QUADROS)], 6, OFICIOS, '-estatico')
     salvar('brann', [brann(t) for t in range(QUADROS)], 18)
     for nome, icone in ({'caneca': icone_caneca(), 'barraca': icone_barraca(), 'sacrario': icone_sacrario(), 'reconstrucao': icone_reconstrucao()} | {f'emblema-{e}': icone_emblema(e) for e in range(5)}).items():
         icone.save(ICONES / f'{nome}.png', optimize=True)

@@ -87,7 +87,7 @@ export function obterResumoDeRetornoDaJornada(antes: PartidaLocal, apos: Partida
 export function obterHistoriaDaJornada(partida: PartidaDaHistoria) {
   if (partida.masmorra.expedicaoAtiva) return {
     rotulo: 'Em expedição', titulo: 'Expedição em Dún Liath',
-    corpo: "Sua atividade Ocioso permanece pausada até retornar a um contexto seguro.",
+    corpo: "Seu trabalho fica parado até você voltar.",
   }
   if (partida.masmorra.contratoConcluido) return {
     rotulo: 'Arco concluído', titulo: 'De volta da Fortaleza Cinzenta',
@@ -99,11 +99,11 @@ export function obterHistoriaDaJornada(partida: PartidaDaHistoria) {
   }
   if (partida.combate.loboDerrotado) return {
     rotulo: 'Novo caminho', titulo: 'Depois da Estrada Baixa',
-    corpo: 'O Serviço foi concluído. Brann possui o caminho para o contrato da Fortaleza Cinzenta.',
+    corpo: 'A estrada está segura. Brann possui o caminho para o contrato da Fortaleza Cinzenta.',
   }
   return {
     rotulo: 'Primeiro passo', titulo: 'Estrada Baixa',
-    corpo: 'Há relatos de hostilidade fora da Cidade. O Serviço em Aventura é o próximo teste conhecido de preparação.',
+    corpo: 'Há relatos de hostilidade fora da Cidade. A luta em Aventura é o próximo teste conhecido de preparação.',
   }
 }
 
@@ -130,7 +130,7 @@ export function obterDialogoDeBrann(partida: PartidaDaHistoria) {
     lembranca, acao: 'Ver contrato de Dún Liath',
   } : {
     titulo: 'Há trabalho fora dos portões.',
-    corpo: 'Prepare-se nos ofícios da cidade. Quando quiser testar seu equipamento, o Serviço — Estrada Baixa espera por você.',
+    corpo: 'Prepare-se nos ofícios da cidade. Quando quiser testar seu equipamento, a Estrada Baixa espera por você.',
     lembranca, acao: null,
   }
 }

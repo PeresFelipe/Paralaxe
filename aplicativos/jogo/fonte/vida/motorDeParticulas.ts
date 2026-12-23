@@ -1,28 +1,21 @@
 /**
  * @file Partículas do Paralaxe em um único canvas sobre a página.
- * Brasas de ambiente rodam a cerca de 30 quadros por segundo; os efeitos de ação usam a taxa cheia.
- * O laço para quando a aba fica oculta. Texturas: Kenney Particle Pack (CC0).
+ * Só respondem a uma ação: nada flutua sobre os textos, e o laço para quando não há o que desenhar. Texturas: Kenney Particle Pack (CC0).
  */
 import type { PedidoDeEfeito, TipoDeEfeito } from './eventosDeVida'
 
-type Textura = 'faisca' | 'brasa' | 'corte' | 'giro' | 'magia' | 'onda'
+type Textura = 'faisca' | 'corte' | 'giro' | 'magia' | 'onda'
 type Particula = {
   textura: Textura; cor: string; x: number; y: number; vx: number; vy: number; gravidade: number
   idade: number; duracao: number; tamanho: number; crescimento: number; angulo: number; giro: number
 }
-type Brasa = { x: number; y: number; velocidade: number; fase: number; tamanho: number; cor: string }
 
-const TEXTURAS: readonly Textura[] = ['faisca', 'brasa', 'corte', 'giro', 'magia', 'onda']
+const TEXTURAS: readonly Textura[] = ['faisca', 'corte', 'giro', 'magia', 'onda']
 const OURO = '#ffd98a'
 const AMBAR = '#ff9d4a'
 const JADE = '#8fe3c0'
 const CLARO = '#fff6dd'
 const LIMITE_DE_PARTICULAS = 160
-
-/** Quantidade de brasas proporcional à tela, com teto para poupar bateria no celular. */
-export function calcularQuantidadeDeBrasas(largura: number, altura: number) {
-  return Math.round(Math.max(10, Math.min(30, (largura * altura) / 42000)))
-}
 
 function sortear(minimo: number, maximo: number) {
   return minimo + Math.random() * (maximo - minimo)
@@ -69,12 +62,10 @@ export function iniciarMotorDeParticulas(tela: HTMLCanvasElement) {
     imagens.set(nome, imagem)
   }
   let particulas: Particula[] = []
-  let brasas: Brasa[] = []
   let largura = 0
   let altura = 0
   let quadro = 0
   let anterior = 0
-  const ponteiro = { x: 0, y: 0, forca: 0, visivel: false }
 
   /** A textura é branca; a versão colorida é preparada uma vez por cor e reutilizada. */
   function obterTingida(textura: Textura, cor: string) {
@@ -114,29 +105,14 @@ export function iniciarMotorDeParticulas(tela: HTMLCanvasElement) {
     tela.width = Math.round(largura * densidade)
     tela.height = Math.round(altura * densidade)
     contexto?.setTransform(densidade, 0, 0, densidade, 0, 0)
-    brasas = Array.from({ length: calcularQuantidadeDeBrasas(largura, altura) }, (_, indice) => ({
-      x: sortear(0, largura), y: sortear(0, altura), velocidade: sortear(7, 24), fase: sortear(0, 6.3),
-      tamanho: sortear(5, 15), cor: indice % 5 === 0 ? JADE : indice % 2 ? AMBAR : OURO,
-    }))
   }
 
   function animar(agora: number) {
-    quadro = requestAnimationFrame(animar)
-    if (!particulas.length && agora - anterior < 32) return
     const passo = Math.min(0.05, (agora - anterior) / 1000)
     anterior = agora
     if (!contexto) return
     contexto.clearRect(0, 0, largura, altura)
     contexto.globalCompositeOperation = document.documentElement.dataset.tema === 'claro' ? 'source-over' : 'lighter'
-    ponteiro.forca += ((ponteiro.visivel ? 1 : 0) - ponteiro.forca) * Math.min(1, passo * 5)
-    if (ponteiro.forca > 0.02) desenhar('brasa', AMBAR, ponteiro.x, ponteiro.y, 460, 0.1 * ponteiro.forca)
-    const segundos = agora / 1000
-    for (const brasa of brasas) {
-      brasa.y -= brasa.velocidade * passo
-      if (brasa.y < -20) { brasa.y = altura + 20; brasa.x = sortear(0, largura) }
-      const x = brasa.x + Math.sin(segundos * 0.6 + brasa.fase) * 22
-      desenhar('brasa', brasa.cor, x, brasa.y, brasa.tamanho, 0.3 + Math.sin(segundos * 1.7 + brasa.fase) * 0.2)
-    }
     particulas = particulas.filter(particula => {
       particula.idade += passo
       const vida = 1 - particula.idade / particula.duracao
@@ -149,27 +125,28 @@ export function iniciarMotorDeParticulas(tela: HTMLCanvasElement) {
       desenhar(particula.textura, particula.cor, particula.x, particula.y, particula.tamanho, vida * 1.2, particula.angulo)
       return true
     })
+    quadro = particulas.length ? requestAnimationFrame(animar) : 0
   }
 
-  function alternarVisibilidade() {
-    cancelAnimationFrame(quadro)
-    if (document.hidden) return
+  function continuar() {
+    if (quadro || document.hidden || !particulas.length) return
     anterior = performance.now()
     quadro = requestAnimationFrame(animar)
   }
 
+  function alternarVisibilidade() {
+    cancelAnimationFrame(quadro)
+    quadro = 0
+    continuar()
+  }
+
   ajustar()
-  alternarVisibilidade()
   window.addEventListener('resize', ajustar)
   document.addEventListener('visibilitychange', alternarVisibilidade)
   return {
     soltar(pedido: PedidoDeEfeito) {
       particulas = [...particulas, ...criarParticulas(pedido)].slice(-LIMITE_DE_PARTICULAS)
-    },
-    iluminar(x: number, y: number, visivel: boolean) {
-      ponteiro.x = x
-      ponteiro.y = y
-      ponteiro.visivel = visivel
+      continuar()
     },
     encerrar() {
       cancelAnimationFrame(quadro)

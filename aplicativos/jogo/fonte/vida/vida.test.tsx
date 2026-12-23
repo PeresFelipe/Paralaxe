@@ -7,7 +7,7 @@ import { criarPartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/components/jogo'
 import { obterCaminhoDoIconeDoJogo, type NomeDoIconeDoJogo } from '@/iconesDosRecursos'
 import { efeitoPorIcone, obterAtrasoDoEfeito, obterEfeitoDoIcone } from './efeitosDosIcones'
-import { calcularQuantidadeDeBrasas, criarParticulas } from './motorDeParticulas'
+import { criarParticulas } from './motorDeParticulas'
 import { ALTURA_DO_MAPA, enquadrar, LARGURA_DO_MAPA, LUGARES_DO_MAPA, obterDadosDoLugar } from './mapa/lugaresDoMapa'
 import MapaVivo from './mapa/MapaVivo'
 import { obterCaminhoDaCena, type NomeDaCena } from './CenaEmPixel'
@@ -50,10 +50,6 @@ describe('cenas em pixel art', () => {
 })
 
 describe('partículas', () => {
-  it('limita as brasas em telas pequenas e enormes', () => {
-    expect(calcularQuantidadeDeBrasas(320, 568)).toBe(10)
-    expect(calcularQuantidadeDeBrasas(5000, 3000)).toBe(30)
-  })
   it('todo efeito nasce no ponto pedido e termina', () => {
     for (const tipo of ['toque', 'faisca', 'magia', 'corte', 'conquista'] as const) {
       const particulas = criarParticulas({ x: 12, y: 34, tipo })

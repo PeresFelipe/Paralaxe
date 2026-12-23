@@ -15,7 +15,7 @@ export default function PainelDoCodice({ partida }: { partida: PartidaLocal }) {
   const [aberta, definirAberta] = useState<CategoriaDoCodice | null>(null)
   const descobertos = new Set(partida.codice.idsDescobertos)
   return <section className="funcionalidade-telaDoJogo">
-    <div className="telaDoJogo-tituloDaSecao"><h1 className="destaque-titulo">Arquivo de descobertas</h1></div>
+    <div className="telaDoJogo-tituloDaSecao"><h1 className="destaque-titulo">Códice</h1></div>
     <Card className={estilos.total}>
       <strong>{descobertos.size} de {ENTRADAS_DO_CODICE.length} descobertas</strong>
       <ProgressBar label="Descobertas" value={descobertos.size} max={ENTRADAS_DO_CODICE.length} />

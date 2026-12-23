@@ -5,7 +5,6 @@
   border-radius:var(--ui-radius-xl);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);
-  box-shadow: var(--ui-shadow-md);
 }
 
 /* GW-UI-RESPONSIVA-V1: INÍCIO DO REFINAMENTO */
@@ -16,8 +15,7 @@
 /* Superfícies discretas reutilizadas em listas e painéis secundários. */
 .soft {
   background: var(--ui-color-surface-raised);
-  border-color: var(--ui-color-border);
-  box-shadow: none;
+  border-color: transparent;
   padding: var(--ui-space-3);
 }
 

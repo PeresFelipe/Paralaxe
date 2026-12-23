@@ -16,7 +16,7 @@ export const DISTRITOS_DA_CIDADE: readonly DefinicaoDoDistrito[] = [
   { id: 'mercado', nome: 'Mercado', descricao: 'Os mercadores ocupam novamente os caminhos.', custosPorNivel: [4, 10, 18, 32] },
   { id: 'banco', nome: 'Armazém', descricao: 'O depósito volta a proteger os bens da cidade.', custosPorNivel: [4, 10, 19, 33] },
   { id: 'relicario', nome: 'Relicário', descricao: 'Os símbolos esquecidos retornam às paredes.', custosPorNivel: [5, 11, 20, 35] },
-  { id: 'codice', nome: 'Biblioteca / Códice', descricao: 'Livros e manuscritos reocupam as estantes.', custosPorNivel: [5, 12, 21, 38] },
+  { id: 'codice', nome: 'Códice', descricao: 'Livros e manuscritos reocupam as estantes.', custosPorNivel: [5, 12, 21, 38] },
   { id: 'muralhas', nome: 'Muralhas e Portão', descricao: 'Pedra a pedra, a proteção é restaurada.', custosPorNivel: [6, 13, 23, 40] },
 ]
 

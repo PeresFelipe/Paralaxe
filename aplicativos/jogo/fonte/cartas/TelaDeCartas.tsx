@@ -78,7 +78,7 @@ function CartaDaColecao({
       onClick={aoSelecionar}
     >
       <span className={estilos.cartaArte}>
-        {descoberta ? <IlustracaoDaCarta carta={carta} /> : <span className={estilos.cartaMisterio} aria-hidden="true">✦</span>}
+        {descoberta ? <IlustracaoDaCarta carta={carta} /> : <span className={estilos.cartaMisterio} aria-hidden="true">?</span>}
         {equipada ? <span className={estilos.seloEquipada}>Equipada</span> : null}
       </span>
       <span className={estilos.cartaMetadados}>
@@ -206,11 +206,11 @@ export default function TelaDeCartas({
         <div>
           <h1 id="titulo-cartas">Cartas</h1>
         </div>
-        <div className={estilos.contadores} aria-label="Resumo da coleção">
-          <span><strong>{partida.cartas.idsDasCartasObtidas.length}</strong><small>de {CARTAS_DA_PROFISSAO.length} cartas</small></span>
-          <span><strong>{partida.cartas.pacotesDisponiveis}</strong><small>{partida.cartas.pacotesDisponiveis === 1 ? "pacote" : "pacotes"}</small></span>
-          <span><strong>{partida.cartas.fragmentos}</strong><small>fragmentos</small></span>
-        </div>
+        <p className={estilos.contadores} aria-label="Resumo da coleção">
+          {partida.cartas.idsDasCartasObtidas.length} de {CARTAS_DA_PROFISSAO.length} cartas
+          {partida.cartas.pacotesDisponiveis ? ` · ${partida.cartas.pacotesDisponiveis} ${partida.cartas.pacotesDisponiveis === 1 ? "pacote" : "pacotes"}` : ""}
+          {partida.cartas.fragmentos ? ` · ${partida.cartas.fragmentos} ${partida.cartas.fragmentos === 1 ? "fragmento" : "fragmentos"}` : ""}
+        </p>
       </header>
 
       <nav className={estilos.abas} aria-label="Áreas de cartas">
@@ -381,9 +381,7 @@ export default function TelaDeCartas({
                 </>
               ) : (
                 <div className={estilos.detalheVazio}>
-                  <span aria-hidden="true">✦</span>
-                  <h3>Escolha uma carta</h3>
-                  <p>Toque em uma carta descoberta para ver o efeito e equipar.</p>
+                  <p>{cartasDescobertas.size ? "Escolha uma carta descoberta para ver o efeito e equipar." : "Você ainda não tem cartas. Abra um pacote para começar."}</p>
                 </div>
               )}
             </aside>

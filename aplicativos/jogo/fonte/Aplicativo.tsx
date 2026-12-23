@@ -95,7 +95,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
       const atualizadas = await repositorioDePartidas.listar()
       definirPartidas(atualizadas)
       const ignoradas = partidasDoBackup.length - novas.length
-      definirMensagem(`Importação concluída: ${novas.length} personagem(ns) restaurado(s); ${ignoradas} ID(s) já existente(s) foram preservados sem sobrescrita.`)
+      definirMensagem(`Importação concluída: ${novas.length} ${novas.length === 1 ? 'personagem restaurado' : 'personagens restaurados'}${ignoradas ? `; ${ignoradas} já existiam aqui e não foram trocados` : ''}.`)
     } catch (erro) {
       definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível importar o backup.')
     }
@@ -133,19 +133,14 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
             <p className="ausente-duracao">
               Ausente por <strong>{ausenteResumo.duracao}</strong>
             </p>
-            <div className="ausente-resultado">
-              <span>Durante sua ausência</span>
-              <strong>{ausenteResumo.resultado}</strong>
-            </div>
             {ausenteResumo.detalhes.length > 0 ? (
               <section className="ausente-detalhes" aria-label="Detalhes do progresso durante a ausência">
-                <h2>O que mudou</h2>
                 <ul>{ausenteResumo.detalhes.map((detalhe) => <li key={detalhe}>{detalhe}</li>)}</ul>
               </section>
-            ) : null}
+            ) : <p>{ausenteResumo.resultado}</p>}
             {ausenteResumo.meta ? (
               <div className="ausente-meta-resultado">
-                <IconeDoJogo icone="livro-abrir" tamanho={32} />
+                <IconeDoJogo icone="reconstrucao" tamanho={32} />
                 <p>{ausenteResumo.meta}</p>
               </div>
             ) : null}

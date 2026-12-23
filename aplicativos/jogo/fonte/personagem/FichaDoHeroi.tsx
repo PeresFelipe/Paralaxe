@@ -7,8 +7,9 @@ import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card, ProgressBar } from '@/components/ui'
 import IndicadorDeProgressoOcioso from '@/features/atividades/IndicadorDeProgressoOcioso'
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
-import { iconeDeProfissaoPorId, obterIconeDoEquipamento, type NomeDoIconeDoJogo } from '@/iconesDosRecursos'
+import { iconeDeProfissaoPorId, obterIconeDoEquipamento } from '@/iconesDosRecursos'
 import { rotulosDasProfissoes, rotulosDosEspacos } from '@/rotulosDoJogo'
+import CenaEmPixel from '@/vida/CenaEmPixel'
 import RetratoVivo from '@/vida/RetratoVivo'
 import ValorVivo from '@/vida/ValorVivo'
 import { celebrar } from '@/vida/eventosDeVida'
@@ -36,11 +37,11 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
   const xpNoNivel = Math.max(0, xp - XP_GERAL_PARA_PROXIMO_NIVEL.slice(0, nivel - 1).reduce((soma, custo) => soma + custo, 0))
   const xpParaSubir = XP_GERAL_PARA_PROXIMO_NIVEL[nivel - 1]
   const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, { obterDefinicaoDeEquipamento })
-  const numeros: { rotulo: string; icone: NomeDoIconeDoJogo; valor: number | string }[] = [
-    { rotulo: 'Dano por ataque', icone: 'espada-longa', valor: Math.round(obterDanoBaseDoGolpe(estatisticas)) },
-    { rotulo: 'Defesa', icone: 'escudo-madeira', valor: estatisticas.defesa },
-    { rotulo: 'Chance crítica', icone: 'adaga', valor: formatarEstatistica('chanceDeCritico', estatisticas.chanceDeCritico) },
-    { rotulo: 'Tempo entre ataques', icone: 'botas-couro', valor: `${formatarEstatistica('intervaloDeAcaoEmSegundos', estatisticas.intervaloDeAcaoEmSegundos)} s` },
+  const numeros: { rotulo: string; valor: number | string }[] = [
+    { rotulo: 'Dano por ataque', valor: Math.round(obterDanoBaseDoGolpe(estatisticas)) },
+    { rotulo: 'Defesa', valor: estatisticas.defesa },
+    { rotulo: 'Chance crítica', valor: formatarEstatistica('chanceDeCritico', estatisticas.chanceDeCritico) },
+    { rotulo: 'Tempo entre ataques', valor: `${formatarEstatistica('intervaloDeAcaoEmSegundos', estatisticas.intervaloDeAcaoEmSegundos)} s` },
   ]
 
   /** Uma gravação por vez, na ordem; o herói comemora só depois de tudo salvo. */
@@ -72,14 +73,7 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
   return (
     <div className={estilos.ficha}>
       <div className={`personagem-efigie ${estilos.palco}`} ref={palcoRef}>
-        <div className="mundo-vivo-cena" aria-hidden="true">
-          <img className="mundo-vivo-ilustracao" src="/arte/ui/vale-paralaxe-viva.svg" alt="" />
-          <span className="mundo-vivo-bruma" />
-          <span className="mundo-vivo-luz mundo-vivo-luz--um" />
-          <span className="mundo-vivo-luz mundo-vivo-luz--dois" />
-          <span className="mundo-vivo-luz mundo-vivo-luz--tres" />
-          <span className="mundo-vivo-luz mundo-vivo-luz--quatro" />
-        </div>
+        <div className="mundo-vivo-cena" aria-hidden="true"><CenaEmPixel cena="ferreiro" /></div>
         <div className={estilos.corpo} role="group" aria-label="Equipamento de combate">
           <div className={estilos.coluna}>{ESPACOS_DE_COMBATE_DA_FICHA.slice(0, MEIO).map(espacoDaFicha)}</div>
           <div className={estilos.heroi}><RetratoVivo idDaClasse={partida.personagem.idDaClasse} /></div>
@@ -100,18 +94,18 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
           <PainelDaPeca partida={partida} espaco={espaco} pendente={pendente} aoFechar={() => definirEspaco(null)}
             aoEquipar={id => vestir([id])} aoReforcar={(receita, id) => void executar(() => aoIniciarReceita(receita, id))}
             aoFabricar={() => aoAbrirProfissao('forja')} />
-        ) : <p className={estilos.nota}>Toque numa peça para ver, trocar ou reforçar.</p>}
+        ) : <p className={estilos.nota}>Escolha uma peça para ver, trocar ou reforçar.</p>}
         <Card as="section" className={estilos.painel} aria-labelledby="ficha-nivel">
           <div className={estilos.painelTitulo}>
             <h2 id="ficha-nivel">Nível {nivel}</h2>
             <span className={estilos.nota}>{xpParaSubir ? `${xpNoNivel} / ${xpParaSubir} XP` : 'Nível máximo'}</span>
           </div>
           {xpParaSubir ? <ProgressBar label="Experiência até o próximo nível" value={xpNoNivel} max={xpParaSubir} /> : null}
-          {pontos > 0 ? <Button variant="primary" onClick={aoAbrirAtributos}>Distribuir {pontos} {pontos === 1 ? 'ponto' : 'pontos'}</Button> : null}
+          {pontos > 0 ? <Button variant={melhores.length ? "secondary" : "primary"} onClick={aoAbrirAtributos}>Distribuir {pontos} {pontos === 1 ? 'ponto' : 'pontos'}</Button> : null}
           <dl className={estilos.numeros}>
-            {numeros.map(({ rotulo, icone, valor }) => (
+            {numeros.map(({ rotulo, valor }) => (
               <div key={rotulo}>
-                <dt><IconeDoJogo icone={icone} tamanho={24} />{rotulo}</dt>
+                <dt>{rotulo}</dt>
                 <dd>{typeof valor === 'number' ? <ValorVivo valor={valor} /> : valor}</dd>
               </div>
             ))}

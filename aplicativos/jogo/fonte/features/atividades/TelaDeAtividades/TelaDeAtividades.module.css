@@ -154,8 +154,6 @@
 .result > span {
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-xs);
-  letter-spacing:var(--ui-oficios-linha-116);
-  text-transform: uppercase;
 }
 
 .result > strong {
@@ -302,8 +300,7 @@
   color: var(--ui-color-warning-text);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: var(--ui-letter-spacing-wide);
+  
 }
 .professionCard[data-rarity="incomum"] { border-color: var(--ui-color-primary); }
 

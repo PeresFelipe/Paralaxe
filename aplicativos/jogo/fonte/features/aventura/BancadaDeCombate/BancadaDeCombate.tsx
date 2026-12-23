@@ -16,7 +16,7 @@ import {
   type RecursoDoLimiarDeCombate
 } from "@paralaxe/dominio";
 import { useEffect, useRef } from 'react';
-import AtmosferaDaCena from '@/vida/AtmosferaDaCena';
+import CenaEmPixel from '@/vida/CenaEmPixel';
 import RetratoVivo from '@/vida/RetratoVivo';
 import { celebrar } from '@/vida/eventosDeVida';
 import estilos from './BancadaDeCombate.module.css';
@@ -83,8 +83,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
       {!executando && !resultado ? (
         <div className="preparacao-disposicao">
           <div className={`contexto-arte contexto-arte--risco ${estilos.preparacaoCena}`} aria-hidden="true">
-            <img className="vida-deriva vida-profundidade" src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
-            <AtmosferaDaCena />
+            <CenaEmPixel cena="estrada" />
             <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
           </div>
           <Card as="aside" className="preparacao-resumo">
@@ -107,8 +106,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
       {executando || resultado ? (
         <>
           <div ref={cenaRef} className={`contexto-arte contexto-arte--combate ${estilos.combateCena}`} aria-hidden="true">
-            <img className="vida-deriva" src="/arte/cena-aventura.png" alt="" loading="lazy" decoding="async" />
-            <AtmosferaDaCena />
+            <CenaEmPixel cena="estrada" />
             <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
           </div>
 
@@ -118,7 +116,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               <h3>{partida.personagem.nome}</h3>
               <div className={estilos.resourcePile}>
                 <div>
-                  <span>VIDA</span>
+                  <span>Vida</span>
                   <strong data-tom={resultado ? obterTomDaVida(resultado.jogador.vida, resultado.jogador.vidaMaxima) : undefined}>
                     {resultado
                       ? `${formatoRecurso(resultado.jogador.vida)} / ${resultado.jogador.vidaMaxima}`
@@ -126,7 +124,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                   </strong>
                 </div>
                 <div>
-                  <span>MANA</span>
+                  <span>Mana</span>
                   <strong>
                     {resultado
                       ? `${formatoRecurso(resultado.jogador.mana)} / ${resultado.jogador.manaMaxima}`
@@ -134,7 +132,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                   </strong>
                 </div>
                 <div>
-                  <span>FÔLEGO</span>
+                  <span>Fôlego</span>
                   <strong>
                     {resultado
                       ? `${formatoRecurso(resultado.jogador.folego)} / ${resultado.jogador.folegoMaximo}`

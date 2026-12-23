@@ -122,3 +122,5 @@
     padding-inline: var(--ui-space-2);
   }
 }
+/* No celular o jogo já ocupa a largura toda: a escolha não faria nada. */
+@media (max-width: 760px) { .somenteTelaGrande { display: none; } }

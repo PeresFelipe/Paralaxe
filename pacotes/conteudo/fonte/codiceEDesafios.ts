@@ -68,11 +68,11 @@ export interface Desafio { id: string; nome: string; descricao: string; alvo: nu
 /** Metas que podem ser calculadas de registros persistidos; nenhuma premia recursos ou acelera o jogo. */
 export const DESAFIOS: readonly Desafio[] = [
   { id: 'desafio.primeira-receita', nome: 'Mãos à obra', descricao: 'Fabrique sua primeira receita.', alvo: 1, progresso: (p) => Math.min(1, p.jornada.idsDasReceitasFabricadas.length) },
-  { id: 'desafio.primeira-vitoria', nome: 'A estrada não perdoa', descricao: 'Vença um combate de serviço.', alvo: 1, progresso: (p) => Number(p.combate.loboDerrotado) },
+  { id: 'desafio.primeira-vitoria', nome: 'A estrada não perdoa', descricao: 'Vença a luta da Estrada Baixa.', alvo: 1, progresso: (p) => Number(p.combate.loboDerrotado) },
   { id: 'desafio.contrato-dun-liath', nome: 'A Fortaleza Cinzenta', descricao: 'Conclua o contrato de Dún Liath.', alvo: 1, progresso: (p) => Number(p.masmorra.contratoConcluido) },
   { id: 'desafio.primeiro-oficio-prestigio', nome: 'Mestre de ofício', descricao: 'Alcance Prestígio I em um ofício.', alvo: 1, progresso: (p) => Number(Object.values(p.profissoes).some((oficio) => oficio.prestigio >= 1)) },
-  { id: 'desafio.codice-10', nome: 'Olhos atentos', descricao: 'Descubra 10 entradas do Códice.', alvo: 10, progresso: (p) => p.codice.idsDescobertos.length },
-  { id: 'desafio.primeiro-prestigio', nome: 'Um novo legado', descricao: 'Realize Prestígio I do personagem.', alvo: 1, progresso: (p) => Number(p.personagem.prestigio.nivel > 0) },
+  { id: 'desafio.codice-10', nome: 'Olhos atentos', descricao: 'Tenha 10 descobertas no Códice.', alvo: 10, progresso: (p) => p.codice.idsDescobertos.length },
+  { id: 'desafio.primeiro-prestigio', nome: 'Um novo legado', descricao: 'Alcance o Prestígio I do personagem.', alvo: 1, progresso: (p) => Number(p.personagem.prestigio.nivel > 0) },
 ]
 
 /** Descobertas e desafios são monotônicos: uma vez registrados, permanecem na partida. */

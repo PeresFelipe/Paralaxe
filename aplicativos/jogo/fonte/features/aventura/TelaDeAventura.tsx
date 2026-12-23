@@ -7,13 +7,14 @@ import BancadaDeCombate from "@/features/aventura/BancadaDeCombate";
 import PainelDeDesafios from "@/features/aventura/PainelDeDesafios";
 import PainelDeGrupo from "@/features/aventura/PainelDeGrupo";
 import { iconeDeAtalhoPorId } from "@/iconesDosRecursos";
+import { DESAFIOS } from "@paralaxe/conteudo";
 import {
   type PartidaLocal
 } from "@paralaxe/dominio";
 
 
 import type { TelaDeAventura } from "@/features/navegacao/tiposDeNavegacao";
-import AtmosferaDaCena from "@/vida/AtmosferaDaCena";
+import CenaEmPixel from "@/vida/CenaEmPixel";
 import estilos from "../../apresentacao/TelaDeAventura.module.css";
 /** Alterna a visão geral e as bancadas de serviço ou masmorra; cada bancada controla sua preparação e resolução. */
 export default function ComponenteDaTelaDeAventura({
@@ -33,7 +34,9 @@ export default function ComponenteDaTelaDeAventura({
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlterarEstadoDePreparacao: (ativo: boolean) => void;
 }) {
-  if (telaDoJogo === "grupo") {
+  // Mira, a única parceira, só aparece depois de uma masmorra que ainda não existe. Até lá o grupo não ocupa a tela.
+  const temGrupo = partida.grupo.marcoDeMira !== "desconhecida";
+  if (telaDoJogo === "grupo" && temGrupo) {
     return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} />;
   }
   if (telaDoJogo === "desafios") {
@@ -71,13 +74,11 @@ export default function ComponenteDaTelaDeAventura({
         </div>
       </div>
       <div className={`aventura-visaoGeral-disposicao secao-espacamento ${estilos.visaoGeral}`}>
-        <div className={`contexto-arte contexto-arte--aventura ${estilos.cena}`} aria-hidden="true">
-          <div className="vida-panorama vida-profundidade" />
-          <AtmosferaDaCena />
+        <div className={`contexto-arte ${estilos.cena}`} aria-hidden="true">
+          <CenaEmPixel cena="estrada" />
         </div>
         <div className={`aventura-gradeVisual ${estilos.destinos}`}>
-          <Card className={`aventura-cartao ${estilos.destino} ${estilos.servico}`}>
-            <p className="secao-chamada">Luta</p>
+          <Card className={`aventura-cartao ${estilos.destino}`}>
             <h2>Estrada Baixa</h2>
             <p className="atenuado">Luta curta. {partida.combate.loboDerrotado ? "Já vencida; pode repetir." : "Um bom começo."}</p>
             <Button
@@ -89,8 +90,7 @@ export default function ComponenteDaTelaDeAventura({
               Preparar luta
             </Button>
           </Card>
-          <Card className={`aventura-cartao risco-painel ${estilos.destino} ${estilos.masmorra}`}>
-            <p className="secao-chamada">Masmorra</p>
+          <Card className={`aventura-cartao risco-painel ${estilos.destino}`}>
             <h2>Dún Liath</h2>
             <p className="atenuado">Expedição longa e perigosa, com mais recompensas.</p>
             <Button
@@ -99,21 +99,19 @@ export default function ComponenteDaTelaDeAventura({
               fullWidth
               onClick={() => aoTelaDoJogo("masmorra")}
             >
-              {(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "Retomar atividade" : "Ver Dún Liath"}
+              {(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "Voltar à expedição" : "Ver Dún Liath"}
             </Button>
           </Card>
-          <Card className={`aventura-cartao ${estilos.destino} ${estilos.grupo}`}>
-            <p className="secao-chamada">Grupo</p>
+          {temGrupo ? <Card className={`aventura-cartao ${estilos.destino}`}>
             <h2>Parceiros</h2>
             <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.length} de 3 ao seu lado.</p>
             <Button variant="secondary" size="sm" fullWidth icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
               Ver grupo
             </Button>
-          </Card>
-          <Card className={`aventura-cartao ${estilos.destino} ${estilos.desafios}`}>
-            <p className="secao-chamada">Desafios</p>
-            <h2>Marcos</h2>
-            <p className="atenuado">{partida.desafios.idsConcluidos.length} {partida.desafios.idsConcluidos.length === 1 ? "concluído" : "concluídos"}.</p>
+          </Card> : null}
+          <Card className={`aventura-cartao ${estilos.destino}`}>
+            <h2>Desafios</h2>
+            <p className="atenuado">{partida.desafios.idsConcluidos.length} de {DESAFIOS.length} concluídos.</p>
             <Button variant="secondary" size="sm" fullWidth onClick={() => aoTelaDoJogo("desafios")}>Ver desafios</Button>
           </Card>
         </div>

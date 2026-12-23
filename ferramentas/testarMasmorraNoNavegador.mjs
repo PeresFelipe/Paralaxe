@@ -186,7 +186,7 @@ async function verifyRiskControlsAndReload(page, viewport) {
   const roomBefore = await label(page.locator('#masmorra-execucao-titulo'))
   await page.locator('.trilha-navegacao').getByRole('button', { name: 'Aventura', exact: true }).click()
   await page.getByRole('heading', { name: 'Aventura', exact: true }).waitFor({ state: 'visible' })
-  await page.getByRole('button', { name: 'Retomar atividade', exact: true }).click()
+  await page.getByRole('button', { name: 'Voltar à expedição', exact: true }).click()
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible' })
   assert(await label(page.locator('#masmorra-execucao-titulo')) === roomBefore,
     'A trilha de retorno não abriu a mesma sala.')
