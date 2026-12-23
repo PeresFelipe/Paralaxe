@@ -63,9 +63,8 @@ async function capture(page, viewport, phase, description) {
   captures.push({ viewport: viewport.id, phase, description: description || room, filename, ...metrics })
 }
 async function createPlayer(page) {
-  await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
-  await page.getByLabel('Usuário ou e-mail').fill('masmorra.playwright@paralaxe.local')
-  await page.getByRole('button', { name: /Entrar no jogo/i }).click()
+  await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
+  await page.getByRole('button', { name: 'Entrar como convidado' }).click()
   await page.getByRole('heading', { name: 'Sem conexão' }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByLabel('Nome do personagem').waitFor({ state: 'visible' })
@@ -193,11 +192,10 @@ async function verifyRiskControlsAndReload(page, viewport) {
   await capture(page, viewport, 'expedicao', 'retomar-pela-aventura')
 
   await page.reload({ waitUntil: 'networkidle' })
-  // O acesso local é estado da aplicação, não uma sessão persistida.
+  // A entrada como convidado é estado da aplicação, não uma sessão persistida.
   // Refazê-lo é necessário antes de a tela de partidas consultar o IndexedDB.
-  await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
-  await page.getByLabel('Usuário ou e-mail').fill('masmorra.playwright@paralaxe.local')
-  await page.getByRole('button', { name: /Entrar no jogo/i }).click()
+  await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
+  await page.getByRole('button', { name: 'Entrar como convidado' }).click()
 
   // Diferencia falha no IndexedDB de uma simples demora da interface.
   await page.waitForFunction(() => {

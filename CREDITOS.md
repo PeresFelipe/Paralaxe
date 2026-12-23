@@ -157,3 +157,7 @@ A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já pro
 | Particle Pack 1.1 | [Kenney](https://kenney.nl/assets/particle-pack) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Sete texturas de luz e névoa, reduzidas e convertidas para WebP. [Licença original](aplicativos/jogo/publico/arte/efeitos/kenney/LICENSE.txt) e [proveniência](aplicativos/jogo/publico/creditos/efeitos-kenney.txt). |
 | Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle | [Kenney](https://kenney.nl/assets/tiny-town) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Terreno, construções, moradores e animais do mapa da Cidade Livre; peças das cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath; corpos dos heróis nas salas da masmorra. [Proveniência](aplicativos/jogo/publico/creditos/mapa-kenney.txt). |
 | Brasão, torre, barco, cristal, vagonete, peixe e cais | Projeto Paralaxe | Produção do projeto | Desenhos feitos para o jogo em SVG, PNG e código. |
+
+## Login com Google
+
+- Google G: marca registrada da Google LLC, usada sem alteração apenas no login com a conta Google. O arquivo vem do SVGL, de Pablo Hdez, sob MIT; aviso em `aplicativos/jogo/publico/creditos/svgl-MIT.txt`.

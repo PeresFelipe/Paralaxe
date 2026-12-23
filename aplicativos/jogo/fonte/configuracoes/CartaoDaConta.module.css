@@ -1,0 +1,10 @@
+.cartao { display: grid; gap: var(--ui-space-4); min-width: 0; }
+.cartao :is(h2, p) { margin: 0; }
+.perfil { display: flex; align-items: center; gap: var(--ui-space-4); min-width: 0; }
+.dados { display: grid; min-width: 0; gap: var(--ui-space-0-5); }
+.dados strong { color: var(--ui-color-text); font-size: var(--ui-font-size-lg); line-height: var(--ui-line-height-tight); overflow-wrap: anywhere; }
+.dados span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); overflow-wrap: anywhere; }
+.dados .conectado { color: var(--ui-color-success); font-weight: var(--ui-font-weight-semibold); }
+.convidado { display: grid; flex: 0 0 auto; width: var(--ui-dimension-56px); height: var(--ui-dimension-56px); place-items: center; border: var(--ui-dimension-2px) dashed var(--ui-color-border-strong); border-radius: var(--ui-radius-pill); background: var(--ui-color-surface-sunken); }
+.nota { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); padding-block-start: var(--ui-space-3); border-block-start: var(--ui-size-border) solid var(--ui-color-border); }

@@ -95,7 +95,7 @@ export default function TelaDeSelecaoDePersonagens({
         </div>
         {aoSair ? (
           <Button variant="ghost" className={estilos.sair} disabled={saidaIndisponivel} onClick={aoSair}>
-            Sair do acesso local
+            Voltar à tela de entrada
           </Button>
         ) : null}
       </footer>

@@ -1361,4 +1361,9 @@
   --ui-size-combat-scene-height: clamp(10rem, 24vw, 17rem);
   --ui-layer-scene-art: -2;
   --ui-layer-scene-gradient: -1;
+  /* Cores do botão claro definidas pelo Google; iguais nos dois temas. */
+  --google-fundo: #fff;
+  --google-fundo-destaque: #f2f2f2;
+  --google-borda: #747775;
+  --google-texto: #1f1f1f;
 }

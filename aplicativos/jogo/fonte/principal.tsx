@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { criarRepositorioDePartidasIndexedDb, serializarBackupDePartidas, lerBackupDePartidas } from '@paralaxe/persistencia'
 import EntradaDoJogo from './features/acesso/EntradaDoJogo'
 import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
+import { receberRetornoDoGoogle } from './services/contaGoogle'
 import { recuperarTelasSubstituidas } from './atualizacao/atualizacaoDoJogo'
 import CamadaDeVida from './vida/CamadaDeVida'
 import { KitDeInterface } from './features/ui-kit/KitDeInterface'
@@ -20,6 +21,7 @@ const repositorioDePartidas = criarRepositorioDePartidasIndexedDb()
 
 if (!raizElemento) throw new Error('Elemento #raiz não encontrado.')
 
+const retornoDoGoogle = receberRetornoDoGoogle()
 recuperarTelasSubstituidas()
 
 createRoot(raizElemento).render(
@@ -27,7 +29,7 @@ createRoot(raizElemento).render(
     <CamadaDeVida />
     {import.meta.env.DEV && window.location.pathname === '/ui-kit'
       ? <KitDeInterface />
-      : <LimiteDeErroDaTela jogoInteiro><EntradaDoJogo repositorioDePartidas={repositorioDePartidas}
+      : <LimiteDeErroDaTela jogoInteiro><EntradaDoJogo retornoDoGoogle={retornoDoGoogle} repositorioDePartidas={repositorioDePartidas}
           serializarBackup={serializarBackupDePartidas} lerBackup={lerBackupDePartidas} /></LimiteDeErroDaTela>}
   </StrictMode>,
 )

@@ -1,44 +1,47 @@
 # Acesso local e preparação de autenticação
 
-## Escopo entregue
+## Como a entrada funciona
 
-A entrada do Paralaxe passa pela tela de acesso antes da seleção/criação de personagens. O layout usa composição em duas áreas no desktop, cabeçalho compacto no celular, a fonte do projeto, tokens, controles existentes, a cena da Cidade Livre e o ornamento de Dark Ages UI já distribuído. A cena fica fixa atrás do formulário; `CenaDoAcesso` acende os fogos da ilustração em posições relativas a ela e acompanha o mouse. No celular, o formulário inteiro cabe na primeira tela.
+Desde a versão 0.6 há duas formas de entrar, ambas com as mesmas partidas deste navegador:
 
-- **Entrar localmente**: usa um nome de entrada (usuário ou e-mail), sem exigir nem coletar senha.
-- **Lembrar usuário**: consentimento desmarcado por padrão. Guarda apenas o identificador em `paralaxe.usuario-lembrado`. Desmarcar apaga essa preferência; a próxima visita pede nova entrada, sem login automático.
-- **Criar usuário** e **Esqueci a senha**: telas completas, navegáveis e acessíveis, com aviso de indisponibilidade e campos/envio desabilitados.
-- **Google**: botão desabilitado com explicação visível, sem SDK externo, pop-up, redirecionamento ou requisição.
-- **Sair do acesso local**: disponível nas telas iniciais e na página Configurações da partida (grupo Acesso). Aguarda a fila de gravação, preserva os saves e respeita os bloqueios de risco/operação.
-- Erro de armazenamento de preferência não impede jogar localmente.
+- **Entrar como convidado**: entra direto, sem nome nem senha.
+- **Continuar com o Google**: vai à página do Google e volta conectado. Na próxima visita a tela já mostra nome e foto.
 
-## Limite de confiança
+O grupo **Conta**, em Configurações, permite conectar quem é convidado, desconectar e voltar à tela de entrada. Fica travado durante combate ou expedição e espera a partida terminar de salvar.
 
-Este acesso é uma conveniência local, **não autenticação nem autorização**. O identificador não prova identidade, não cria conta, não isola personagens por usuário e não criptografa o IndexedDB. As partidas existentes continuam disponíveis no mesmo navegador/origem e não são movidas nem associadas a contas fictícias. Sair não apaga personagens, só encerra o estado de acesso em memória.
+## Ativar o login com Google
 
-Nenhuma senha, token, cookie de sessão, hash de senha ou código de recuperação é gravado no cliente por esta entrega. Nenhum evento registra credenciais. O campo de senha está desabilitado. Não há e-mail enviado ou mensagem fingindo sucesso de cadastro/recuperação. Sem backend, não é possível oferecer proteção real de conta.
+1. No Google Cloud, criar um projeto e preencher a tela de permissão (tipo externo), só com `openid`, `email` e `profile`.
+2. Criar uma credencial **ID do cliente OAuth**, tipo **Aplicativo da Web**.
+3. Em **URIs de redirecionamento autorizados**, pôr `https://paralaxe.felipe-peres.workers.dev/`, com a barra no final. Para testar no computador, pôr também `http://127.0.0.1:5173/`.
+4. Copiar o ID do cliente para `fonte/configuracaoDoGoogle.ts` ou para a variável de compilação `VITE_GOOGLE_CLIENT_ID`. O ID é público. A chave secreta não é usada e nunca deve entrar no repositório.
+5. Publicar o aplicativo na tela de permissão; em modo de teste, só entram os e-mails cadastrados.
+
+Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funcionando. No aplicativo Android também, porque o Google recusa login dentro de sites embutidos.
+
+## Segurança
+
+- OpenID Connect por redirecionamento, sem script do Google na página: a CSP continua aceitando só código do próprio jogo.
+- `state` e `nonce` sorteados, de uso único e válidos por dez minutos. Resposta sem pedido é recusada.
+- O comprovante sai do endereço assim que a página abre. O jogo confere assinatura, emissor, destinatário, validade e nonce, e depois o descarta.
+- Fica no navegador apenas o perfil: identificador, nome, e-mail e foto. Desconectar apaga.
+
+**Limite de confiança**: a conta identifica quem joga, mas não protege dados. As partidas são do navegador, não da conta: quem usa o mesmo navegador vê os mesmos personagens. Guardar progresso na nuvem ou contar usuários exige um servidor que confira o comprovante por conta própria.
 
 ## Arquitetura
 
 | Local | Responsabilidade |
 | --- | --- |
-| `features/acesso/TelaDeAcesso` | Apresentação e navegação entre entrada/cadastro/recuperação |
-| `features/acesso/EntradaDoJogo.tsx` | Coordenação do acesso local em memória e montagem do jogo |
-| `services/acessoLocal.ts` | Preferência com porta de armazenamento injetável e normalização de tamanho/caracteres de controle |
-| `pacotes/interface/fonte/autenticacao.ts` | Contrato futuro de login por credencial, cadastro, recuperação, Google e saída |
-| `criarAutenticacaoIndisponivel` | Implementação que rejeita explicitamente integrações ainda não habilitadas; não chama rede |
-| `principal.tsx` | Ponto de composição do acesso e do repositório local |
-| `useAplicativoDaPartida` | Saída coordenada com gravações e estado de risco |
-| `components/ui/Checkbox` | Controle genérico acessível com rótulo associado e foco visível |
+| `services/contaGoogle.ts` | Pedido, resposta, conferência do comprovante e perfil guardado |
+| `configuracaoDoGoogle.ts` | ID do cliente |
+| `features/acesso/EntradaDoJogo.tsx` | Decide entre convidado e conta Google |
+| `features/acesso/TelaDeAcesso` | Tela de entrada |
+| `configuracoes/CartaoDaConta.tsx` | Grupo Conta das Configurações |
+| `components/jogo/ContaGoogle` | Botão no padrão do Google e retrato |
 
-Estado e regras do RPG permanecem nos pacotes existentes. Não houve mudança do esquema 18, do nome físico `greywake` nem do formato histórico das partidas. O identificador do acesso não é enviado ao domínio nem inserido em um personagem.
+## Próxima etapa: servidor
 
-## Integração online futura
-
-A porta existe; habilitar uma integração exige implementar e injetar um adaptador real e conectar os formulários. Não basta remover `disabled`. Backend, banco de contas, endpoints, client ID Google, domínio de callback e entrega de e-mails não foram provisionados nesta etapa.
-
-O contrato `ProvedorDeAutenticacao` recebe os dados de entrada somente para a operação correspondente. `ContaAutenticada` expõe metadados de conta, não um bearer token. O fluxo local deve continuar sendo distinguido de uma sessão autenticada.
-
-### Requisitos para ativação posterior
+### Requisitos
 
 1. **Servidor autoritativo**: TLS, validação de dados, política clara de unicidade/canonicalização de username e e-mail, autorização por conta no servidor. Não usar o identificador lembrado como prova de identidade ou dono de save.
 2. **Senhas**: hashing de senha no servidor com algoritmo recomendado, por exemplo Argon2id, parâmetros revisados e salt individual; nunca criptografia reversível ou senha em texto. Aceitar gerenciadores de senha, permitir colar e adotar política atual de tamanho/força sem truncamento silencioso de senhas.

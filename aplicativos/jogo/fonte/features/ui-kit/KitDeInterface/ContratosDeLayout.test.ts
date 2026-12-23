@@ -19,6 +19,7 @@ function renderizarEstrutura(riscoAtivo = false) {
   }
   const props: ComponentProps<typeof EstruturaDoJogo> = {
     partida,
+    acesso: { conta: null, disponibilidade: 'pronto', conectando: false, aoConectar: semEfeito, aoDesconectar: semEfeito },
     aoAbrirDebug: async () => {},
     aoAbrirPacoteDeCartas: abrirPacoteDeTeste,
     aoConverterFragmentosEmPacote: semEfeito,

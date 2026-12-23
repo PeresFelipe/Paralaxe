@@ -142,9 +142,8 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
 }
 
 async function criarPersonagemDeTeste(page) {
-  await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
-  await page.getByLabel('Usuário ou e-mail').fill('captura.visual@paralaxe.local')
-  await page.getByRole('button', { name: /Entrar no jogo/i }).click()
+  await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
+  await page.getByRole('button', { name: 'Entrar como convidado' }).click()
 
   await page.getByRole('heading', { name: 'Sem conexão' }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
@@ -258,7 +257,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
 
   try {
     await page.goto(base, { waitUntil: 'networkidle', timeout: 45000 })
-    await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
+    await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
     await registrarCaptura(page, viewport, estados[0], resultados, diagnosticos)
 
     await criarPersonagemDeTeste(page)

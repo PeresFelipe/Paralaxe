@@ -1,3 +1,4 @@
+import type { AcessoDoJogador } from "@/configuracoes/CartaoDaConta";
 import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
 import type { PersistirAlteracaoDaPartida } from "./services/alteracoesDaPartida";
 /**
@@ -62,6 +63,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlternarPartida: () => void;
   aoSairDoAcesso?: () => Promise<void>;
+  acesso: AcessoDoJogador;
   aoAbrirDebug: () => Promise<void>;
   aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
@@ -151,6 +153,7 @@ export default function EstruturaDoJogo({
   aoAlterarEstadoDeRisco,
   aoAlternarPartida,
   aoSairDoAcesso,
+  acesso,
   aoAbrirDebug,
   aoAbrirPacoteDeCartas,
   aoConverterFragmentosEmPacote,
@@ -601,6 +604,7 @@ export default function EstruturaDoJogo({
               debugPendente={debugPendente}
               aoEscolherPersonagem={aoAlternarPartida}
               aoAbrirDebug={() => { void aoAbrirDebug(); }}
+              acesso={acesso}
               aoSairDoAcesso={aoSairDoAcesso ? () => { void aoSairDoAcesso(); } : undefined}
             />
           ) : null}

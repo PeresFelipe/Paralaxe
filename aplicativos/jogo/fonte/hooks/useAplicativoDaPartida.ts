@@ -442,7 +442,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       if (referenciaDeRisco.current || referenciaDaPartidaAtiva.current?.masmorra.expedicaoAtiva || referenciaDaPartidaAtiva.current?.masmorra.incursaoAutomaticaAtiva) throw new Error("Retorne a um lugar seguro antes de sair.");
       alternarPartida();
       aoSair();
-    } catch (erro) { definirErro(erro, "Não foi possível encerrar o acesso local."); }
+    } catch (erro) { definirErro(erro, "Não foi possível sair agora."); }
   }
 
 

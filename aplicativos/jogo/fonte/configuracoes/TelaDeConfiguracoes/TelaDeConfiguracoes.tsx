@@ -10,6 +10,7 @@ import { Button, Card } from "@/components/ui";
 import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/features/navegacao/modosDeLargura";
 import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";
 import { VERSAO_DO_JOGO } from "@/versaoDoJogo";
+import CartaoDaConta, { type AcessoDoJogador } from "../CartaoDaConta";
 import ComoJogar from "@/guia/ComoJogar";
 import estilos from "./TelaDeConfiguracoes.module.css";
 
@@ -29,7 +30,8 @@ export type PropriedadesDaTelaDeConfiguracoes = {
   debugPendente: boolean;
   aoEscolherPersonagem: () => void;
   aoAbrirDebug: () => void;
-  /** Ausente quando não há sessão de acesso local; o grupo Acesso some junto. */
+  /** Quem está jogando. Sem estes dois, o grupo Conta não aparece. */
+  acesso?: AcessoDoJogador | undefined;
   aoSairDoAcesso?: (() => void) | undefined;
 };
 
@@ -52,7 +54,7 @@ function LinhaDeAjuste({ id, titulo, descricao, children }: {
   );
 }
 
-/** Agrupa Ajuda, Sobre, Aparência, Acessibilidade, Partida, Acesso e Testes, mostrando sempre a escolha atual. */
+/** Agrupa Conta, Ajuda, Sobre, Aparência, Acessibilidade, Partida e Testes, mostrando sempre a escolha atual. */
 export default function TelaDeConfiguracoes({
   tema,
   aoEscolherTema,
@@ -67,6 +69,7 @@ export default function TelaDeConfiguracoes({
   debugPendente,
   aoEscolherPersonagem,
   aoAbrirDebug,
+  acesso,
   aoSairDoAcesso,
 }: PropriedadesDaTelaDeConfiguracoes) {
   const [ajudaAberta, definirAjudaAberta] = useState(false);
@@ -82,6 +85,7 @@ export default function TelaDeConfiguracoes({
       </div>
 
       <div className={estilos.grupos}>
+        {acesso && aoSairDoAcesso ? <CartaoDaConta acesso={acesso} indisponivel={acoesIndisponiveis} aoSair={aoSairDoAcesso} /> : null}
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-ajuda">
           <h2 id="configuracoes-ajuda">Ajuda</h2>
           <LinhaDeAjuste id="configuracoes-como-jogar" titulo="Como jogar" descricao="O jogo explicado em cinco frases.">
@@ -158,17 +162,6 @@ export default function TelaDeConfiguracoes({
             </Button>
           </LinhaDeAjuste>
         </Card>
-
-        {aoSairDoAcesso ? (
-          <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-acesso">
-            <h2 id="configuracoes-acesso">Acesso</h2>
-            <LinhaDeAjuste id="configuracoes-sair" titulo="Acesso local" descricao="Voltar à tela de entrada.">
-              <Button variant="secondary" disabled={acoesIndisponiveis} aria-describedby="configuracoes-sair-descricao" onClick={aoSairDoAcesso}>
-                Sair do acesso local
-              </Button>
-            </LinhaDeAjuste>
-          </Card>
-        ) : null}
 
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-testes">
           <h2 id="configuracoes-testes">Testes</h2>

@@ -1,5 +1,5 @@
 {
-  "revisadoEm": "2026-12-22",
+  "revisadoEm": "2026-12-23",
   "grupos": [
     {
       "id": "personagens",
@@ -999,6 +999,38 @@
         "/arte/atividades/mineracao-suave.gif",
         "/arte/atividades/mineracao-estatico.png",
         "/arte/masmorra/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "marca-google",
+      "grupo": "interface",
+      "titulo": "Google G — botão de login",
+      "autores": [
+        {
+          "nome": "Google",
+          "url": "https://about.google/"
+        },
+        {
+          "nome": "Pablo Hdez (SVGL)",
+          "url": "https://github.com/pheralb/svgl"
+        }
+      ],
+      "contribuicao": "Símbolo do botão Continuar com o Google.",
+      "licenca": {
+        "nome": "Marca registrada do Google LLC; arquivo do SVGL sob MIT",
+        "url": "https://developers.google.com/identity/branding-guidelines"
+      },
+      "origem": "https://github.com/pheralb/svgl",
+      "modificacoes": "Nenhuma. O símbolo é da Google e aparece só para identificar o login com a conta Google.",
+      "avisos": [
+        {
+          "rotulo": "Licença MIT do SVGL",
+          "url": "/creditos/svgl-MIT.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/interface/google.svg"
       ],
       "creditosComplementares": []
     }

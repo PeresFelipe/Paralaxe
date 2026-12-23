@@ -15,6 +15,7 @@ import {
   type IdDoPresente,
   type PartidaLocal,
 } from "@paralaxe/dominio";
+import type { AcessoDoJogador } from "./configuracoes/CartaoDaConta";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import { IconeDoJogo } from "./components/jogo";
 import EstruturaDoJogo from "./EstruturaDoJogo";
@@ -40,12 +41,13 @@ function obterNomeDoPresente(idDoPresente: IdDoPresente) {
 interface AplicativoProps {
   repositorioDePartidas: RepositorioDePartidasLocais;
   aoSairDoAcesso?: () => void;
+  acesso: AcessoDoJogador;
   serializarBackup: (partidas: readonly PartidaLocal[], geradoEm: string) => string;
   lerBackup: (conteudo: string) => PartidaLocal[];
 }
 
 /** Compõe as telas e conecta eventos à camada de aplicação da partida. */
-function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, lerBackup }: AplicativoProps) {
+function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarBackup, lerBackup }: AplicativoProps) {
   const [temaDaInterface, definirTemaDaInterface] = useTemaDaInterface();
   const {
     tela, definirTela, partidas, definirPartidas, partidaAtiva, nomeDoPersonagem, definirPersonagemNome,
@@ -173,6 +175,8 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           aoAlterarEstadoDeRisco={definirRiscoAtivo}
           aoAlternarPartida={alternarPartida}
           {...(aoSairDoAcesso ? { aoSairDoAcesso: () => encerrarAcessoLocal(aoSairDoAcesso) } : {})}
+          // Conectar sai da página: antes, a partida precisa terminar de salvar.
+          acesso={{ ...acesso, aoConectar: () => { void encerrarAcessoLocal(acesso.aoConectar) } }}
           aoAbrirDebug={tratarAbrirDebug}
           aoAbrirPacoteDeCartas={tratarAbrirPacoteDeCartas}
           aoConverterFragmentosEmPacote={tratarConverterFragmentosEmPacote}
@@ -422,7 +426,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           </div>
         ) : null}
       </section>
-      {aoSairDoAcesso ? <Button variant="ghost" disabled={ehSalvando || ehPreparandoDebug} onClick={() => void encerrarAcessoLocal(aoSairDoAcesso)}>Sair do acesso local</Button> : null}
+      {aoSairDoAcesso ? <Button variant="ghost" disabled={ehSalvando || ehPreparandoDebug} onClick={() => void encerrarAcessoLocal(aoSairDoAcesso)}>Voltar à tela de entrada</Button> : null}
     </main>
   );
 }

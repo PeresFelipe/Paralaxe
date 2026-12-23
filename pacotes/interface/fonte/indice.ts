@@ -13,4 +13,3 @@ export interface RepositorioDePartidasLocais {
   salvar(partida: PartidaLocal): Promise<void>
   salvarVarias?(partidas: readonly PartidaLocal[]): Promise<void>
 }
-export type { CredenciaisDeEntrada, CadastroDeConta, ContaAutenticada, ProvedorDeAutenticacao } from './autenticacao'

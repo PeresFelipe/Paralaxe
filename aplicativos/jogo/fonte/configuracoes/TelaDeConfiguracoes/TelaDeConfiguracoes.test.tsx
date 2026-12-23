@@ -1,8 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import type { AcessoDoJogador } from '../CartaoDaConta'
 import TelaDeConfiguracoes, { type PropriedadesDaTelaDeConfiguracoes } from './TelaDeConfiguracoes'
 
 const nada = () => {}
+const convidado: AcessoDoJogador = { conta: null, disponibilidade: 'pronto', conectando: false, aoConectar: nada, aoDesconectar: nada }
+const conectado: AcessoDoJogador = { ...convidado, conta: { id: '1', nome: 'João <b>', email: 'joao@exemplo.com', foto: null } }
 
 function renderizar(ajustes: Partial<PropriedadesDaTelaDeConfiguracoes> = {}) {
   return renderToStaticMarkup(
@@ -21,6 +24,7 @@ function renderizar(ajustes: Partial<PropriedadesDaTelaDeConfiguracoes> = {}) {
       aoEscolherPersonagem={nada}
       aoAbrirDebug={nada}
       aoSairDoAcesso={nada}
+      acesso={convidado}
       {...ajustes}
     />,
   )
@@ -36,7 +40,7 @@ describe('página de configurações', () => {
   it('é uma página com título próprio e todos os grupos de ajustes', () => {
     const html = renderizar()
     expect(html).toContain('<h1 class="destaque-titulo" id="configuracoes-titulo">Configurações</h1>')
-    for (const grupo of ['Ajuda', 'Aparência', 'Acessibilidade', 'Partida', 'Acesso', 'Testes', 'Sobre']) expect(html).toContain(`>${grupo}</h2>`)
+    for (const grupo of ['Ajuda', 'Aparência', 'Acessibilidade', 'Partida', 'Conta', 'Testes', 'Sobre']) expect(html).toContain(`>${grupo}</h2>`)
   })
 
   it('mostra a versão do jogo no Sobre, logo depois da Ajuda', () => {
@@ -76,7 +80,7 @@ describe('página de configurações', () => {
 
   it('bloqueia troca de personagem, saída e debug durante combate ou expedição', () => {
     const html = renderizar({ bloqueado: true })
-    for (const rotulo of ['Escolher personagem', 'Sair do acesso local', 'Debug: tudo no máximo']) {
+    for (const rotulo of ['Escolher personagem', 'Voltar à tela de entrada', 'Continuar com o Google', 'Debug: tudo no máximo']) {
       expect(botao(html, rotulo)).toMatch(/\sdisabled=""/)
     }
     expect(html).toContain('Indisponível durante combate ou expedição.')
@@ -85,10 +89,27 @@ describe('página de configurações', () => {
     expect(botao(html, 'Claro')).not.toMatch(/\sdisabled=""/)
   })
 
-  it('oferece repor a partida de teste e omite o acesso local quando não há sessão', () => {
+  it('oferece repor a partida de teste e omite a conta quando não há sessão', () => {
     const html = renderizar({ partidaDeTeste: true, aoSairDoAcesso: undefined })
     expect(botao(html, 'Repor tudo no máximo')).not.toBe('')
-    expect(html).not.toContain('Sair do acesso local')
-    expect(html).not.toContain('>Acesso</h2>')
+    expect(html).not.toContain('Voltar à tela de entrada')
+    expect(html).not.toContain('>Conta</h2>')
+  })
+
+  it('oferece o Google a quem é convidado', () => {
+    const html = renderizar()
+    expect(html).toContain('Você está jogando sem conta.')
+    expect(botao(html, 'Continuar com o Google')).not.toMatch(/\sdisabled=""/)
+    expect(botao(html, 'Desconectar')).toBe('')
+  })
+
+  it('mostra a conta conectada, com o nome tratado como texto, e permite desconectar', () => {
+    const html = renderizar({ acesso: conectado })
+    expect(html).toContain('João &lt;b&gt;')
+    expect(html).toContain('joao@exemplo.com')
+    expect(html).toContain('Conectado com o Google')
+    expect(botao(html, 'Desconectar')).not.toMatch(/\sdisabled=""/)
+    expect(botao(html, 'Continuar com o Google')).toBe('')
+    expect(botao(renderizar({ acesso: conectado, bloqueado: true }), 'Desconectar')).toMatch(/\sdisabled=""/)
   })
 })
