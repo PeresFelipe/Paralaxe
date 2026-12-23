@@ -112,7 +112,7 @@ export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesb
           {prestigioNivelRotulos.map((rotulo, indice) => (
             <li key={rotulo} data-situacao={prestigio.nivel > indice ? 'concluido' : prestigio.nivel === indice ? 'proximo' : 'futuro'}>
               <strong>Prestígio {rotulo}</strong>
-              <span>{prestigio.nivel > indice ? 'Conquistado' : prestigio.nivel === indice ? 'Próximo marco' : 'Bloqueado'}</span>
+              <span data-tom={prestigio.nivel > indice ? 'ganho' : prestigio.nivel === indice ? 'atencao' : undefined}>{prestigio.nivel > indice ? 'Conquistado' : prestigio.nivel === indice ? 'Próximo marco' : 'Bloqueado'}</span>
               <small>+{PONTOS_DE_PRESTIGIO_POR_NIVEL} pontos</small>
             </li>
           ))}
@@ -143,12 +143,12 @@ export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesb
           <div className={estilos.confirmation} role="group" aria-labelledby="prestigio-confirmacao-titulo">
             <p id="prestigio-confirmacao-titulo"><strong>Prévia do Prestígio {proximoPrestigioRotulo}.</strong> Revise exatamente o que muda antes de confirmar.</p>
             <dl className={estilos.previa}>
-              <div><dt>Nível do personagem</dt><dd>{previa.nivelPersonagemAtual} → {previa.nivelPersonagemPosterior}</dd></div>
-              <div><dt>Pontos de Prestígio</dt><dd>{previa.pontosAtuais} → {previa.pontosPosteriores}</dd></div>
-              <div><dt>XP e pontos de atributo disponíveis</dt><dd>Reiniciam em {previa.xpPosterior} XP e {previa.pontosDeAtributoPosteriores} pontos</dd></div>
-              <div><dt>Permanece</dt><dd>{previa.profissoesPreservadas} profissões, {previa.equipamentosPreservados} equipamentos, {previa.pilhasPreservadas} pilhas no inventário e {previa.nosPreservados} nós desbloqueados</dd></div>
+              <div><dt>Nível do personagem</dt><dd data-tom="perigo">{previa.nivelPersonagemAtual} → {previa.nivelPersonagemPosterior}</dd></div>
+              <div><dt>Pontos de Prestígio</dt><dd data-tom="ganho">{previa.pontosAtuais} → {previa.pontosPosteriores}</dd></div>
+              <div><dt>XP e pontos de atributo disponíveis</dt><dd data-tom="perigo">Reiniciam em {previa.xpPosterior} XP e {previa.pontosDeAtributoPosteriores} pontos</dd></div>
+              <div><dt>Permanece</dt><dd data-tom="ganho">{previa.profissoesPreservadas} profissões, {previa.equipamentosPreservados} equipamentos, {previa.pilhasPreservadas} pilhas no inventário e {previa.nosPreservados} nós desbloqueados</dd></div>
             </dl>
-            <p className={estilos.avisoPrevia}>Os atributos normais retornam aos valores iniciais da classe. Banco, progresso dos ofícios e demais dados da partida permanecem. Nenhuma alteração ocorre antes da confirmação.</p>
+            <p className={estilos.avisoPrevia}><span data-tom="atencao">Os atributos normais retornam aos valores iniciais da classe.</span> Banco, progresso dos ofícios e demais dados da partida permanecem. Nenhuma alteração ocorre antes da confirmação.</p>
             <div className="botao-linhaDeDados">
               <Button variant="secondary" size="sm" disabled={ehRealizandoPrestigio} onClick={() => definirConfirmandoPrestigio(false)}>{rotulosDaInterface.cancelar}</Button>
               <Button variant="primary" size="sm" disabled={!podeRealizarPrestigio || ehRealizandoPrestigio} loading={ehRealizandoPrestigio} onClick={() => void realizarPrestigio()}>{ehRealizandoPrestigio ? 'Aplicando…' : `${rotulosDaInterface.confirmar} Prestígio ${proximoPrestigioRotulo}`}</Button>

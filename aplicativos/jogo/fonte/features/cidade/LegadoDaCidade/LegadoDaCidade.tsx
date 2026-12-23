@@ -144,24 +144,24 @@ export function PainelDeProjetos({ partida, aoVoltar, aoConcluirProjeto }: { par
               <div><p className="secao-chamada">{DISTRITOS_DA_CIDADE.find(d => d.id === projeto.distrito)?.nome} · Nível {projeto.nivel}/4</p><h2>{projeto.nome}</h2></div>
             </div>
             <p className="atenuado">{projeto.descricao}</p>
-            <p className={estilos.estado} data-situacao={consulta.situacao}>{ROTULOS[consulta.situacao]}</p>
+            <p className={estilos.estado} data-situacao={consulta.situacao} data-tom={consulta.situacao === 'pronto' || consulta.situacao === 'concluido' ? 'ganho' : 'atencao'}>{ROTULOS[consulta.situacao]}</p>
             <details className={estilos.detalhesProjeto}>
               <summary>Requisitos e materiais <span>{consulta.materiais.length} materiais</span></summary>
             {consulta.requisitos.length > 0 ? <ul className={estilos.requisitos} aria-label="Conquistas necessárias">
-              {consulta.requisitos.map((r, i) => <li key={`${projeto.id}-${i}`}><span aria-hidden="true">{r.cumprido ? '✓' : '◇'}</span> {r.nome} {r.cumprido ? '(concluído)' : '(pendente)'}</li>)}
+              {consulta.requisitos.map((r, i) => <li key={`${projeto.id}-${i}`}><span aria-hidden="true">{r.cumprido ? '✓' : '◇'}</span> {r.nome} <span data-tom={r.cumprido ? 'ganho' : 'atencao'}>{r.cumprido ? '(concluído)' : '(pendente)'}</span></li>)}
             </ul> : null}
             <div className={estilos.materiais} aria-label="Materiais e recursos necessários">
               {consulta.materiais.map(mat => <div key={mat.idDaDefinicao}>
-                <span className={estilos.nomeMaterial}><IconeDoJogo icone={obterIconeDoItem(mat.idDaDefinicao)} tamanho={20} />{mat.nome}</span><strong>{Math.min(mat.possuido, mat.quantidade)}/{mat.quantidade}</strong>
+                <span className={estilos.nomeMaterial}><IconeDoJogo icone={obterIconeDoItem(mat.idDaDefinicao)} tamanho={20} />{mat.nome}</span><strong data-tom={mat.possuido >= mat.quantidade ? undefined : 'perigo'}>{Math.min(mat.possuido, mat.quantidade)}/{mat.quantidade}</strong>
                 <div className={estilos.barraMaterial}><div className={estilos.barraMaterialPreenchida} style={{ width: `${Math.min(100, mat.possuido / mat.quantidade * 100)}%` }} /></div>
               </div>)}
-              <div className={estilos.linhaOuro}><span className={estilos.nomeMaterial}><IconeDoJogo icone="coroa-moeda" tamanho={20} />Ouro</span><strong>{consulta.ouroDisponivel}/{consulta.ouroNecessario}</strong></div>
+              <div className={estilos.linhaOuro}><span className={estilos.nomeMaterial}><IconeDoJogo icone="coroa-moeda" tamanho={20} />Ouro</span><strong data-tom={consulta.ouroDisponivel >= consulta.ouroNecessario ? undefined : 'perigo'}>{consulta.ouroDisponivel}/{consulta.ouroNecessario}</strong></div>
               {consulta.descontoEmOuro > 0 ? <small>Desconto de {consulta.descontoEmOuro} ouro por {consulta.creditosAplicaveis} créditos históricos.</small> : null}
             </div>
             </details>
             {consulta.situacao === 'pronto' ? (
               confirmando === projeto.id ? <div className={estilos.confirmacao}>
-                <p>Confirmar a entrega dos materiais do inventário e banco e o pagamento de {consulta.ouroNecessario} moedas?</p>
+                <p data-tom="atencao">Confirmar a entrega dos materiais do inventário e banco e o pagamento de {consulta.ouroNecessario} moedas?</p>
                 <Button disabled={pendente !== null} variant="primary" onClick={() => void construir(projeto.id, projeto.nome, projeto.conclusao)}>Confirmar restauração</Button>
                 <Button disabled={pendente !== null} variant="secondary" onClick={() => definirConfirmando(null)}>Cancelar</Button>
               </div> : <Button disabled={pendente !== null} variant="primary" onClick={() => definirConfirmando(projeto.id)}>Restaurar construção</Button>

@@ -45,6 +45,8 @@ type ResumoDoPeriodoAusente = {
 
 const DURACAO_DO_AVISO_PASSAGEIRO = 6_000;
 
+export type TipoDoAviso = "informacao" | "conquista" | "erro";
+
 export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDePartidasLocais) {
   const [tela, definirTela] = useState<Tela>("carregando");
   const [partidas, definirPartidas] = useState<PartidaLocal[]>([]);
@@ -56,7 +58,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   const [criacaoPasso, definirCriacaoPasso] = useState(0);
   const [aviso, definirAviso] = useState<{
     textoExibido: string;
-    tipo: "informacao" | "conquista";
+    tipo: TipoDoAviso;
     /** Confirmações de rotina somem sozinhas; erros e orientações esperam a pessoa fechar. */
     passageiro?: boolean;
   } | null>(null);
@@ -92,6 +94,10 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     },
   });
   const filaDeAlteracoes = filaRef.current;
+
+  function definirErro(erro: unknown, padrao: string) {
+    definirAviso({ textoExibido: erro instanceof Error ? erro.message : padrao, tipo: "erro" });
+  }
 
   function definirMensagem(textoExibido: string | null) {
     definirAviso(textoExibido ? { textoExibido, tipo: "informacao" } : null);
@@ -140,11 +146,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       })
       .catch((erro: unknown) => {
         if (cancelado) return;
-        definirMensagem(
-          erro instanceof Error
-            ? erro.message
-            : "Não foi possível carregar os partidas locais.",
-        );
+        definirErro(erro, "Não foi possível carregar os partidas locais.");
         definirTela("erro");
       });
 
@@ -180,11 +182,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           if (resultado?.textoExibido) definirUltimoTrabalhoResultado(resultado.textoExibido);
         })
         .catch((erro: unknown) => {
-          definirMensagem(
-            erro instanceof Error
-              ? erro.message
-              : "Não foi possível salvar o progresso da atividade.",
-          );
+          definirErro(erro, "Não foi possível salvar o progresso da atividade.");
         });
     }, 5000);
 
@@ -195,7 +193,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   async function persistirPartidaAtiva(alterar: AlteracaoDaPartida, textoExibido?: MensagemDaAlteracao) {
     try { return await aplicarAlteracaoNaPartidaAtiva(alterar, textoExibido); }
     catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : "Não foi possível salvar a alteração.");
+      definirErro(erro, "Não foi possível salvar a alteração.");
       throw erro;
     }
   }
@@ -252,11 +250,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       definirAusenteResumo(null);
       definirTela("jogo");
     } catch (erro) {
-      definirMensagem(
-        erro instanceof Error
-          ? erro.message
-          : "Não foi possível criar o partida.",
-      );
+      definirErro(erro, "Não foi possível criar o partida.");
     } finally {
       definirEhSalvando(false);
     }
@@ -321,11 +315,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
         });
       }
     } catch (erro) {
-      definirMensagem(
-        erro instanceof Error
-          ? erro.message
-          : "Não foi possível carregar o partida.",
-      );
+      definirErro(erro, "Não foi possível carregar o partida.");
     }
   }
 
@@ -362,7 +352,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       definirMensagem("Debug pronto: nível 99, Prestígio III, recursos e conteúdo liberados. Para voltar ao personagem original, use Escolher personagem.");
       definirTela("jogo");
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : "Não foi possível preparar a partida de debug.");
+      definirErro(erro, "Não foi possível preparar a partida de debug.");
     } finally {
       debugPendente.current = false;
       definirEhPreparandoDebug(false);
@@ -446,7 +436,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       if (referenciaDeRisco.current || referenciaDaPartidaAtiva.current?.masmorra.expedicaoAtiva || referenciaDaPartidaAtiva.current?.masmorra.incursaoAutomaticaAtiva) throw new Error("Retorne a um lugar seguro antes de sair.");
       alternarPartida();
       aoSair();
-    } catch (erro) { definirMensagem(erro instanceof Error ? erro.message : "Não foi possível encerrar o acesso local."); }
+    } catch (erro) { definirErro(erro, "Não foi possível encerrar o acesso local."); }
   }
 
 

@@ -55,7 +55,7 @@ const TelaDeConfiguracoes = lazy(() => import("./configuracoes/TelaDeConfiguraco
 type PropriedadesDeEstruturaDoJogo = {
   partida: PartidaLocal;
   mensagem: string | null;
-  tipoDaMensagem: "informacao" | "conquista";
+  tipoDaMensagem: "informacao" | "conquista" | "erro";
   ultimoResultadoDoTrabalho: string | null;
   aoDispensarMensagem: () => void;
   riscoAtivo: boolean;
@@ -658,7 +658,7 @@ export default function EstruturaDoJogo({
         <div
           ref={avisoRef}
           key={mensagem}
-          className={`jogo-aviso ${tipoDaMensagem === "conquista" ? "jogo-aviso--conquista" : ""}`}
+          className={`jogo-aviso ${tipoDaMensagem === "informacao" ? "" : `jogo-aviso--${tipoDaMensagem}`}`}
           role="status"
           aria-live="polite"
           aria-atomic="true"
@@ -671,7 +671,7 @@ export default function EstruturaDoJogo({
           </span>
           <div className="jogo-aviso-conteudo">
             <span className="jogo-aviso-rotulo">
-              {tipoDaMensagem === "conquista" ? "Conquista" : /atividad|automátic/i.test(mensagem) ? "Atividade" : "Registro da jornada"}
+              {tipoDaMensagem === "erro" ? "Não deu certo" : tipoDaMensagem === "conquista" ? "Conquista" : /atividad|automátic/i.test(mensagem) ? "Atividade" : "Registro da jornada"}
             </span>
             <p className="jogo-aviso-mensagem">{mensagem}</p>
           </div>

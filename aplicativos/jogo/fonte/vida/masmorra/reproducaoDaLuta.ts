@@ -1,5 +1,6 @@
 /** @file Leitura do registro já simulado: o que a tela mostra em cada instante da luta. */
 import { GUARDA_ATIVA, type EntradaDoRegistroDeCombate, type RecursosDeCombate, type ResultadoDeCombate } from '@paralaxe/dominio'
+import { obterTomDoRegistro, type Tom } from '@/tons/tons'
 
 const ehGolpeDoInimigo = (e: EntradaDoRegistroDeCombate) => e.agente === 'inimigo' && (e.tipo === 'basico' || e.tipo === 'habilidade')
 const ehGuardaErguida = (e: EntradaDoRegistroDeCombate) => e.tipo === 'guarda' && e.mensagem.startsWith('Você ergue')
@@ -17,6 +18,7 @@ export interface MomentoDaLuta {
   recargaDaGuarda: number
   podeGuardar: boolean
   ultimaMensagem: string | null
+  tomDaMensagem: Tom | undefined
 }
 
 export function lerMomentoDaLuta(resultado: ResultadoDeCombate, instante: number, iniciais: RecursosDeCombate): MomentoDaLuta {
@@ -30,6 +32,7 @@ export function lerMomentoDaLuta(resultado: ResultadoDeCombate, instante: number
   const avisoValido = ultimoAviso >= 0 && !vistas.slice(ultimoAviso + 1).some(e => ehGolpeDoInimigo(e) || e.tipo === 'interromper' || e.tipo === 'resultado')
   const guarda = vistas.findLast(ehGuardaErguida)?.instanteEmSegundos
   const recargaDaGuarda = guarda === undefined ? 0 : Math.max(0, guarda + GUARDA_ATIVA.recargaEmSegundos - instante)
+  const ultima = vistas.findLast(e => !e.mensagem.includes('acúmulo'))
   const folego = estado?.folego ?? iniciais.folego
   return {
     vida: estado?.vida ?? iniciais.vida, mana: estado?.mana ?? iniciais.mana, folego,
@@ -41,6 +44,7 @@ export function lerMomentoDaLuta(resultado: ResultadoDeCombate, instante: number
     progressoDoGolpe: proximo ? Math.min(1, Math.max(0, (instante - anterior) / Math.max(0.01, proximo.instanteEmSegundos - anterior))) : 0,
     recargaDaGuarda,
     podeGuardar: recargaDaGuarda === 0 && instante >= 0 && instante < resultado.duracaoEmSegundos && folego >= iniciais.folegoMaximo * GUARDA_ATIVA.fracaoDeFolego,
-    ultimaMensagem: vistas.findLast(e => !e.mensagem.includes('acúmulo'))?.mensagem ?? null,
+    ultimaMensagem: ultima?.mensagem ?? null,
+    tomDaMensagem: ultima && obterTomDoRegistro(ultima),
   }
 }

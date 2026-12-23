@@ -97,7 +97,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
         {finalidades[candidato.id] ? <span className={estilos.opcaoDescricao}>{finalidades[candidato.id]}</span> : null}
         <span className={estilos.opcaoRodape}>
           <span>{rotulosDasProfissoes[candidato.idDaProfissao]} · {candidato.segundosPorAcao}s por fabricação</span>
-          <strong>{bloqueado ? `Requer ${requisitos.join(" · ")}` : receita?.id === candidato.id ? 'Atual' : 'Escolher →'}</strong>
+          <strong data-tom={bloqueado ? 'atencao' : undefined}>{bloqueado ? `Requer ${requisitos.join(" · ")}` : receita?.id === candidato.id ? 'Atual' : 'Escolher →'}</strong>
         </span>
       </Button>
     )
@@ -135,7 +135,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
           <p className={estilos.muted}>{finalidades[receita.id]}</p>
           {progresso.concluido ? (
             <div className={estilos.completion}>
-              <strong>Fabricação concluída.</strong>
+              <strong data-tom="ganho">Fabricação concluída.</strong>
               <p>O feito está registrado na Jornada.</p>
               {receita.saida.tipo === 'equipamento' ? <Button variant="primary" size="sm" onClick={aoAbrirEquipamento}>Ver equipamento</Button> : null}
             </div>
@@ -154,7 +154,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
                     <li key={ingrediente.idDaDefinicao}>
                       <div>
                         <strong>{rotulosDosItens[ingrediente.idDaDefinicao] ?? ingrediente.idDaDefinicao}</strong>
-                        <span>{ingrediente.possuido} / {ingrediente.quantidade}{ingrediente.faltante ? ` · faltam ${ingrediente.faltante}` : ' · reunido'}{ingrediente.faltante && guardadoNoBanco ? ` · ${guardadoNoBanco} no Banco` : ''}</span>
+                        <span>{ingrediente.possuido} / {ingrediente.quantidade}{' · '}<span data-tom={ingrediente.faltante ? 'perigo' : 'ganho'}>{ingrediente.faltante ? `faltam ${ingrediente.faltante}` : 'reunido'}</span>{ingrediente.faltante && guardadoNoBanco ? ` · ${guardadoNoBanco} no Banco` : ''}</span>
                       </div>
                       {ingrediente.faltante && oficioOrigem ? <Button variant="ghost" size="sm" onClick={() => aoAbrirProfissao(oficioOrigem)}>Ver {rotulosDasProfissoes[oficioOrigem]} →</Button> : null}
                     </li>

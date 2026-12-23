@@ -243,8 +243,8 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                           <IconeDoJogo icone={obterIconeDoItem(ingrediente.idDaDefinicao)} tamanho={24} />
                           <span>
                             {rotulosDosItens[ingrediente.idDaDefinicao] ?? ingrediente.idDaDefinicao}
-                            <strong>{quantidade} / {ingrediente.quantidade}</strong>
-                            {faltante ? <small>Faltam {faltante}</small> : null}
+                            <strong data-tom={faltante ? 'perigo' : undefined}>{quantidade} / {ingrediente.quantidade}</strong>
+                            {faltante ? <small data-tom="perigo">Faltam {faltante}</small> : null}
                           </span>
                           {faltante && origemProfissao ? <Button variant="secondary" size="sm" onClick={() => escolherProfissao(origemProfissao)}>Ver {rotulosDasProfissoes[origemProfissao]} →</Button> : null}
                         </div>
@@ -276,10 +276,10 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
       </div>
       {confirmacao ? <PainelRapido rotulo="Trocar trabalho principal" aoFechar={() => { if (!pendente) definirConfirmacao(null) }}>
         <h3>Iniciar {confirmacao.nome}?</h3>
-        <p>Esta ação encerra os trabalhos abaixo. Os itens já obtidos permanecem no inventário.</p>
+        <p><span data-tom="atencao">Esta ação encerra os trabalhos abaixo.</span> Os itens já obtidos permanecem no inventário.</p>
         <ul>{[trabalho, secundaria?.nomeDoResultado ?? receitaSecundaria?.nome, terciaria?.nomeDoResultado ?? receitaTerciaria?.nome].filter(Boolean).map((nome, indice) => <li key={indice}>{nome}</li>)}</ul>
         <p>A nova atividade começa após sua confirmação.</p>
-        {acaoErro ? <p role="alert">{acaoErro}</p> : null}
+        {acaoErro ? <p role="alert" className="informacao-alerta">{acaoErro}</p> : null}
         <div className="botao-linhaDeDados">
           <Button variant="secondary" disabled={pendente} onClick={() => definirConfirmacao(null)}>Manter trabalho atual</Button>
           <Button variant="primary" disabled={pendente} loading={pendente} onClick={() => { void agir(confirmacao.acao).then(ok => { if (ok) definirConfirmacao(null) }) }}>Confirmar troca</Button>

@@ -3,6 +3,7 @@
  * Converte pilhas e equipamentos guardados em entradas visuais, oferece filtros e
  * inspeção, e encaminha o comando de equipar quando esse callback estiver disponível.
  */
+import { obterTomDaOcupacao, obterTomDaRaridade } from '@/tons/tons'
 import { useRef, useState } from 'react'
 import { obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
 import { obterLimiteDeEspacosDoInventario, obterUsoDeEspacosDoInventario, obterValorPrincipalDoEquipamento, type PartidaLocal } from '@paralaxe/dominio'
@@ -81,11 +82,11 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
   return <div className={`${estilos.grid} ${compacto ? estilos.compact : ''}`}>
     <div className={estilos.legend} ref={legendaRef} tabIndex={-1}>
       <span>{compacto ? 'Na bolsa' : 'Bolsa do viajante'}</span>
-      <strong>{espacosOcupados} / {limiteDeEspacos} espaços</strong>
+      <strong data-tom={obterTomDaOcupacao(espacosOcupados, limiteDeEspacos)}>{espacosOcupados} / {limiteDeEspacos} espaços</strong>
     </div>
     <div className={`${estilos.capacity} ${ocupacao >= 85 ? estilos.capacityWarn : ''}`} data-ocupacao={ocupacao >= 100 ? 'cheia' : ocupacao >= 85 ? 'alta' : 'normal'}>
       <ProgressBar max={limiteDeEspacos || 1} value={espacosOcupados} label="Espaços da mochila ocupados" />
-      {ocupacao >= 85 ? <span>{ocupacao >= 100 ? 'Mochila cheia' : 'Pouco espaço restante'}</span> : null}
+      {ocupacao >= 85 ? <span data-tom={ocupacao >= 100 ? 'perigo' : 'atencao'}>{ocupacao >= 100 ? 'Mochila cheia' : 'Pouco espaço restante'}</span> : null}
     </div>
     <p className={estilos.resultadoFiltro} role="status" aria-live="polite" aria-atomic="true">
       {filtro === "todos" ? null : `${exibido.length} ${exibido.length === 1 ? 'item encontrado' : 'itens encontrados'} em ${filtro === 'material' ? 'Materiais' : filtro === 'consumivel' ? 'Outros itens' : 'Equipamentos'}.`}
@@ -107,7 +108,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
       <strong>{selecionadoItem.nome}</strong>
       {peca && definicao ? (
         <>
-          <p>Raridade {peca.raridade ?? 'comum'}{valor === null ? '' : ` · ${atributo} ${valor}`}</p>
+          <p>Raridade <span data-tom={obterTomDaRaridade(peca.raridade)}>{peca.raridade ?? 'comum'}</span>{valor === null ? '' : ` · ${atributo} ${valor}`}</p>
           <p>{definicaoEmUso
             ? `Em uso no mesmo espaço: ${definicaoEmUso.nome}${valorEmUso === null ? '' : ` · ${atributo} ${valorEmUso}`}`
             : 'Nenhum equipamento em uso neste espaço.'}</p>

@@ -11,6 +11,7 @@ import { KitDeInterface } from './features/ui-kit/KitDeInterface'
 import './styles/tokens.css'
 import './mundo-vivo.css'
 import './vida/vida.css'
+import './tons/tons.css'
 
 const raizElemento = document.getElementById('raiz')
 const repositorioDePartidas = criarRepositorioDePartidasIndexedDb()

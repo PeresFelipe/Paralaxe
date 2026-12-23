@@ -1,3 +1,4 @@
+import { obterTomDaChance, obterTomDaRaridade, obterTomDoDesfecho } from '@/tons/tons'
 import { rotulosDosEstilos } from "@/rotulosDoJogo";
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -82,7 +83,7 @@ function salaRotulo(sala: DefinicaoDeSalaDaMasmorra) {
 /** Escolhe a apresentação conforme preparação, viagem ativa e sala atual; não mantém uma segunda cópia da expedição. */
 export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   const { partida, aoRetorno } = props;
-  const { ultimaResposta, mensagem, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
+  const { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
     preparando, definirPreparando, presetDeIncursao, definirPresetDeIncursao, execucao, incursaoAtiva, resultadoDaIncursao,
     progressoDaIncursao, relogioIncursao, nomesDosPresets, dificuldadesDisponiveis, mapaDaExpedicao, atualSala, salaResolvido,
     tratarAceitarContrato, tratarIniciar, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair,
@@ -225,9 +226,9 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             <p className="secao-chamada">Ao entrar</p>
             <h3>Você assume o risco da expedição.</h3>
             <ul>
-              <li>{ativoTrabalhoRotulo(partida)} será pausada.</li>
+              <li data-tom="atencao">{ativoTrabalhoRotulo(partida)} será pausada.</li>
               <li>Encontrados irão para a Bolsa de Expedição.</li>
-              <li>
+              <li data-tom="perigo">
                 O conteúdo da Bolsa permanece em risco até uma saída segura.
               </li>
             </ul>
@@ -242,7 +243,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
           </Button>
         </Card>
         {mensagem ? (
-          <p className="emLinha-mensagem" role="status">
+          <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>
             {mensagem}
           </p>
         ) : null}
@@ -265,11 +266,11 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
           <h3>Preset {nomesDosPresets[incursaoAtiva.preset]}</h3>
           <div className="informacao-linhaDeDados">
             <span>Chance calculada ao iniciar</span>
-            <strong>{Math.round(incursaoAtiva.chanceDeSucesso * 100)}%</strong>
+            <strong data-tom={obterTomDaChance(incursaoAtiva.chanceDeSucesso)}>{Math.round(incursaoAtiva.chanceDeSucesso * 100)}%</strong>
           </div>
           <div className="informacao-linhaDeDados">
             <span>{resultadoDaIncursao?.concluida ? 'Resultado disponível' : 'Tempo restante'}</span>
-            <strong>{resultadoDaIncursao?.concluida ? 'Pronto para resgatar' :
+            <strong data-tom={resultadoDaIncursao?.concluida ? 'ganho' : undefined}>{resultadoDaIncursao?.concluida ? 'Pronto para resgatar' :
               Math.floor(segundosRestantes / 60) + 'm ' + String(segundosRestantes % 60).padStart(2, '0') + 's'}</strong>
           </div>
           <ProgressBar className={estilos.incursaoBarra ?? ''} value={progressoDaIncursao} max={100}
@@ -288,7 +289,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               onClick={() => void tratarCancelarIncursao()}>Cancelar sem recompensas</Button>
           </div>
         </Card>
-        {mensagem ? <p className="emLinha-mensagem" role="status">{mensagem}</p> : null}
+        {mensagem ? <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>{mensagem}</p> : null}
       </section>
     );
   }
@@ -324,7 +325,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             <span>Dún Liath</span>
         </div>
         {mensagem ? (
-          <p className="emLinha-mensagem" role="status">
+          <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>
             {mensagem}
           </p>
         ) : null}
@@ -339,13 +340,13 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             </p>
             <div className="informacao-linhaDeDados">
               <span>Serviço da Estrada</span>
-              <strong>
+              <strong data-tom={partida.combate.loboDerrotado ? 'ganho' : 'atencao'}>
                 {partida.combate.loboDerrotado ? "Concluído" : "Pendente"}
               </strong>
             </div>
             <div className="informacao-linhaDeDados">
               <span>Contrato</span>
-              <strong>
+              <strong data-tom={partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido ? 'ganho' : 'atencao'}>
                 {partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido
                   ? "Aceito"
                   : "Disponível na Taverna"}
@@ -409,9 +410,9 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               ))}
             </div>
             <p className="atenuado">
-              {presetDeIncursao === 'cautelosa' ? '15 min · 82% base · 1 Viga' :
-                presetDeIncursao === 'equilibrada' ? '30 min · 67% base · 2 Vigas' :
-                  '60 min · 52% base · 3 Vigas'} · bônus provisório de nível até 12 p.p.
+              {presetDeIncursao === 'cautelosa' ? <>15 min · <span data-tom={obterTomDaChance(.82)}>82% base</span> · 1 Viga</> :
+                presetDeIncursao === 'equilibrada' ? <>30 min · <span data-tom={obterTomDaChance(.67)}>67% base</span> · 2 Vigas</> :
+                  <>60 min · <span data-tom={obterTomDaChance(.52)}>52% base</span> · 3 Vigas</>} · bônus provisório de nível até 12 p.p.
             </p>
             <Button variant="primary" size="sm" disabled={ocupado || !partida.masmorra.dunLiathFacilConquistado}
               onClick={() => void tratarIniciarIncursao()}>
@@ -419,7 +420,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             </Button>
             {partida.masmorra.ultimaIncursaoAutomatica ? (
               <p className="atenuado">
-                Última incursão: {partida.masmorra.ultimaIncursaoAutomatica.sucesso ? 'Sucesso' : 'Falha'}
+                Última incursão: <span data-tom={partida.masmorra.ultimaIncursaoAutomatica.sucesso ? 'ganho' : 'perigo'}>{partida.masmorra.ultimaIncursaoAutomatica.sucesso ? 'Sucesso' : 'Falha'}</span>
                 {' · '}{nomesDosPresets[partida.masmorra.ultimaIncursaoAutomatica.preset]}
               </p>
             ) : null}
@@ -512,7 +513,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             {atualSala.nome}
           </h2>
         </div>
-        <div className="risco-selo">
+        <div className="risco-selo" data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>
           BOLSA ·{" "}
           {execucao.bolsaDaExpedicao.reduce(
             (total, pilha) => total + pilha.quantidade,
@@ -523,7 +524,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
       </div>
 
       {mensagem ? (
-        <p className="emLinha-mensagem" role="status">
+        <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>
           {mensagem}
         </p>
       ) : null}
@@ -632,7 +633,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
           {resultadoDeCombate ? (
             <Card className={`${estilos.resultadoEncontro} ${resultadoDeCombate.desfecho === "derrota" ? estilos.derrota : ""}`}>
               <p className="secao-chamada">Último encontro</p>
-              <h3>
+              <h3 data-tom={obterTomDoDesfecho(resultadoDeCombate.desfecho)}>
                 {resultadoDeCombate.desfecho === "vitoria"
                   ? "Vitória"
                   : resultadoDeCombate.desfecho === "derrota"
@@ -641,7 +642,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               </h3>
               <p className="atenuado">
                 {resultadoDeCombate.duracaoEmSegundos.toFixed(1)}s ·{" "}
-                {resultadoDeCombate.xpConcedido} XP · consumíveis usados permanecem
+                <span data-tom={resultadoDeCombate.xpConcedido > 0 ? 'ganho' : undefined}>{resultadoDeCombate.xpConcedido} XP</span> · consumíveis usados permanecem
                 consumidos.
               </p>
             </Card>
@@ -704,7 +705,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
         <aside className={estilos.lateral}>
           <Card appearance="framed" className="expedicao-bolsa">
             <p className="secao-chamada">Bolsa de Expedição</p>
-            <h3>Em risco</h3>
+            <h3 data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>Em risco</h3>
             {execucao.bolsaDaExpedicao.length === 0 &&
             execucao.equipamentosDaExpedicao.length === 0 ? (
               <p className="atenuado">Nada encontrado nesta expedição ainda.</p>
@@ -720,11 +721,11 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               <div className={estilos.linhaSaque} key={`${item.idDaDefinicao}-${indice}`}>
                 <IconeDoJogo icone={obterIconeDoEquipamento(item.idDaDefinicao)} tamanho={24} />
                 <span>{obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao}</span>
-                <strong>{item.raridade}</strong>
+                <strong data-tom={obterTomDaRaridade(item.raridade)}>{item.raridade}</strong>
               </div>
             ))}
             <p className="risco-texto">
-              Uma derrota perde esta Bolsa. O patrimônio que já estava seguro
+              <strong>Uma derrota perde esta Bolsa.</strong> O patrimônio que já estava seguro
               não está em risco.
             </p>
           </Card>

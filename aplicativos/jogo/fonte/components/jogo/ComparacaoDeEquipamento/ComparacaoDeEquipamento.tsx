@@ -4,12 +4,19 @@
  */
 import { obterComparacaoDeEquipamentoDaFabricacao } from "@paralaxe/conteudo";
 import type { PartidaLocal } from "@paralaxe/dominio";
+import type { Tom } from "@/tons/tons";
 import estilos from "./ComparacaoDeEquipamento.module.css";
 
 export type PropriedadesDeComparacaoDeEquipamento = {
   partida: PartidaLocal;
   idDaReceita: string;
 };
+
+/** Verde melhora e vermelho piora; no intervalo entre golpes, menos é melhor. */
+function obterTomDaDiferenca(chave: string, diferenca: number): Tom | undefined {
+  if (!diferenca) return undefined;
+  return diferenca > 0 === !chave.startsWith("intervalo") ? "ganho" : "perigo";
+}
 
 /** Não renderiza para receitas sem equipamento; apresenta as mudanças previstas para peças válidas. */
 export default function ComparacaoDeEquipamento({
@@ -39,7 +46,7 @@ export default function ComparacaoDeEquipamento({
             <dd>
               {formato(linhaDeDados.antes, linhaDeDados.chave)} → {" "}
               <strong>{formato(linhaDeDados.apos, linhaDeDados.chave)}</strong>{" "}
-              <span>
+              <span data-tom={obterTomDaDiferenca(linhaDeDados.chave, linhaDeDados.diferenca)}>
                 ({linhaDeDados.diferenca > 0 ? "+" : ""}
                 {formato(linhaDeDados.diferenca, linhaDeDados.chave)})
               </span>

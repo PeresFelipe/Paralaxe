@@ -3,6 +3,7 @@
  * Exibe as ofertas do catálogo e o saldo atual; a regra de compra no domínio calcula
  * a nova partida com débito e entrega, que é enviada ao callback de persistência.
  */
+import { obterTomDaOcupacao } from '@/tons/tons'
 import { rotulosDosEspacos } from "@/rotulosDoJogo";
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useState } from 'react'
@@ -22,7 +23,9 @@ type PropriedadesDaTelaDeMercado = {
 
 /** Mantém apenas mensagem e bloqueio de operação; os produtos e preços vêm do catálogo fixo. */
 export default function BancadaDoMercado({ partida, aoComprarOferta, aoVoltar }: PropriedadesDaTelaDeMercado) {
-  const [mensagem, definirMensagem] = useState<string | null>(null)
+  const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
+  const [mensagemDeErro, definirMensagemDeErro] = useState(false)
+  function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
   const [ofertaEmCompra, definirOfertaEmCompra] = useState<string | null>(null)
 
   /** Resolve o ID da oferta, bloqueia reenvios durante a Promise e só anuncia sucesso depois de salvar. */
@@ -36,7 +39,7 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVoltar }:
       await aoComprarOferta(oferta.id)
       definirMensagem(`${oferta.nome} comprado por ${oferta.preco} moedas.`)
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível concluir a compra.')
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível concluir a compra.', true)
     } finally {
       definirOfertaEmCompra(null)
     }
@@ -65,8 +68,8 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVoltar }:
         <CenaEmPixel cena="mercado" />
         <span>Mercado da Cidade Livre</span>
       </div>
-      <p className="atenuado">Inventário: {obterUsoDeEspacosDoInventario(partida)} / {obterLimiteDeEspacosDoInventario(partida)} espaços. A compra entrega o item na bolsa.</p>
-      {mensagem ? <p className="emLinha-mensagem" role="status">{mensagem}</p> : null}
+      <p className="atenuado">Inventário: <span data-tom={obterTomDaOcupacao(obterUsoDeEspacosDoInventario(partida), obterLimiteDeEspacosDoInventario(partida))}>{obterUsoDeEspacosDoInventario(partida)} / {obterLimiteDeEspacosDoInventario(partida)} espaços</span>. A compra entrega o item na bolsa.</p>
+      {mensagem ? <p className="emLinha-mensagem" role={mensagemDeErro ? 'alert' : 'status'}>{mensagem}</p> : null}
 
       <div className={estilos.offers}>
         {OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ.map((oferta) => {
@@ -87,9 +90,9 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVoltar }:
                     ? `Equipamento · ${rotulosDosEspacos[oferta.produto.espaco]}`
                     : `${oferta.produto.quantidade} unidade(s)`}
                 </p>
-                <div className="informacao-linhaDeDados"><span>Preço</span><strong>{oferta.preco} moedas</strong></div>
+                <div className="informacao-linhaDeDados"><span>Preço</span><strong data-tom={podePagar ? undefined : 'perigo'}>{oferta.preco} moedas</strong></div>
                 <p className="atenuado">Você possui {possuido}. {podePagar ? `Saldo após compra: ${partida.personagem.ouro - oferta.preco} moedas.` : ''}</p>
-                {!podePagar ? <p className="informacao-alerta">Faltam {oferta.preco - partida.personagem.ouro} moedas.</p> : null}
+                {!podePagar ? <p data-tom="perigo">Faltam {oferta.preco - partida.personagem.ouro} moedas.</p> : null}
                 <Button
                   variant="primary"
                   size="sm"

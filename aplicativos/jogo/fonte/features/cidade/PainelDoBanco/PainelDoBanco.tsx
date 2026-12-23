@@ -1,3 +1,4 @@
+import { obterTomDaOcupacao } from '@/tons/tons'
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 /**
  * @file Consulta e transferência entre mochila e banco da Cidade Livre.
@@ -72,13 +73,13 @@ export default function PainelDoBanco({
       <div className={estilos.capacities}>
         <Card className={estilos.capacity}>
           <span className="secao-chamada">Inventário</span>
-          <strong>
+          <strong data-tom={obterTomDaOcupacao(inventarioUso, obterLimiteDeEspacosDoInventario(partida))}>
             {inventarioUso} / {obterLimiteDeEspacosDoInventario(partida)} espaços
           </strong>
         </Card>
         <Card className={estilos.capacity}>
           <span className="secao-chamada">Banco</span>
-          <strong>
+          <strong data-tom={obterTomDaOcupacao(bancoUso, obterLimiteDeEspacosDoBanco(partida))}>
             {bancoUso} / {obterLimiteDeEspacosDoBanco(partida)} espaços
           </strong>
         </Card>

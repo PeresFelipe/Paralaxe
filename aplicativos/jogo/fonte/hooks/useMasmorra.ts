@@ -16,7 +16,9 @@ export interface PropriedadesDaMasmorra {
 }
 export const nomesDasDificuldades: Record<DificuldadeDaMasmorra, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', impossivel: 'Impossível' }
 export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAlterarEstadoDeRisco, aoAlterarEstadoDePreparacao, aoRetorno }: PropriedadesDaMasmorra) {
-  const [mensagem, definirMensagem] = useState<string | null>(null)
+  const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
+  const [mensagemDeErro, definirMensagemDeErro] = useState(false)
+  function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
   const [resultadoDeCombate, definirCombateResultado] = useState<ResultadoDeCombate | null>(null)
   const [ocupado, definirOcupado] = useState(false)
   const pendente = useRef(false)
@@ -51,7 +53,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
       aoAlterarEstadoDeRisco?.(Boolean(recuperada.masmorra.expedicaoAtiva || recuperada.masmorra.incursaoAutomaticaAtiva))
     } catch {
       definirFalhaAoRetomar(true)
-      definirMensagem('Não foi possível gravar a retomada do trabalho. Tente novamente antes de sair.')
+      definirMensagem('Não foi possível gravar a retomada do trabalho. Tente novamente antes de sair.', true)
       aoAlterarEstadoDeRisco?.(true)
     } finally { pendente.current = false; definirOcupado(false) }
   }
@@ -74,7 +76,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
       apos?.()
     } catch (erro) {
       if (propagarFalha) throw erro
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível salvar a ação da expedição.')
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível salvar a ação da expedição.', true)
       if (entrarEmRisco) {
         pendente.current = false
         await retomarTrabalho()
@@ -90,7 +92,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
   const tratarIniciarIncursao = () => executar(iniciarIncursao(presetDeIncursao, Date.now() >>> 0), true)
   const tratarFinalizarIncursao = () => executar(finalizarIncursao)
   const tratarCancelarIncursao = () => executar(cancelarIncursao)
-  return { ultimaResposta, mensagem, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
+  return { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
     preparando, definirPreparando, presetDeIncursao, definirPresetDeIncursao, execucao, incursaoAtiva, resultadoDaIncursao,
     progressoDaIncursao, relogioIncursao, nomesDosPresets, dificuldadesDisponiveis, mapaDaExpedicao, atualSala, salaResolvido,
     tratarAceitarContrato, tratarIniciar, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair,

@@ -64,7 +64,7 @@ export default function PainelDeAtributos({
           <p className="secao-chamada">Atributos</p>
           <h2>Distribuição</h2>
         </div>
-        <span className="situacao-selo">
+        <span className="situacao-selo" data-tom={faltamPontos > 0 ? 'ganho' : undefined}>
           {faltamPontos} ponto(s) restante(s)
         </span>
       </div>
@@ -92,7 +92,7 @@ export default function PainelDeAtributos({
                 >
                   −
                 </Button>
-                <strong>
+                <strong data-tom={pendente > 0 ? 'ganho' : undefined}>
                   {pendente > 0 ? `${baseValor} → ${previaValor}` : baseValor}
                 </strong>
                 <Button

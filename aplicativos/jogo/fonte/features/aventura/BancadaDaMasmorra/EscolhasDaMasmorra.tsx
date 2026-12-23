@@ -50,7 +50,7 @@ export default function EscolhasDaMasmorra({ titulo, escolhas, ocupado, selecion
       >
         <strong>{item.titulo}</strong>
         {escolha?.id === item.id && <small aria-hidden="true">Selecionada</small>}
-        <small>{item.bloqueio ?? item.detalhe}</small>
+        <small data-tom={item.bloqueio ? 'atencao' : undefined}>{item.bloqueio ?? item.detalhe}</small>
       </Button>)}
     </div>
     <p className="atenuado" role="status">
@@ -68,6 +68,6 @@ export default function EscolhasDaMasmorra({ titulo, escolhas, ocupado, selecion
         Limpar seleção
       </Button>
     </div>
-    {erro && <p role="alert">A escolha não foi salva. Tente novamente.</p>}
+    {erro && <p role="alert" className="informacao-alerta">A escolha não foi salva. Tente novamente.</p>}
   </section>
 }

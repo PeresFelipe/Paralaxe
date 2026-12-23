@@ -83,7 +83,7 @@ export default function TelaDeSelecaoDePersonagens({
                 </span>
                 <strong className={estilos.nome}>{partida.personagem.nome}</strong>
                 <small className={estilos.presente}>{obterNomeDoPresente(partida.personagem.idDoPresente)}</small>
-                <span className={estilos.acao}>
+                <span className={estilos.acao} data-tom={emExpedicao ? 'atencao' : undefined}>
                   {emExpedicao ? 'Retomar Dún Liath' : 'Continuar jornada'}
                   <span aria-hidden="true">↗</span>
                 </span>

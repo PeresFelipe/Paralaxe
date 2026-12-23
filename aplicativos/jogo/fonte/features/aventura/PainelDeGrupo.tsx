@@ -1,3 +1,4 @@
+import { obterTomDaVida, obterTomDoDesfecho } from '@/tons/tons'
 import type { PersistirAlteracaoDaPartida } from "@/services/alteracoesDaPartida"
 /** @file Grupo, formação e prévia tática não-canônica até a segunda Masmorra. */
 import { useState } from 'react'
@@ -46,7 +47,9 @@ const NOMES_DOS_MARCOS: Record<PartidaLocal['grupo']['marcoDeMira'], string> = {
 export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propriedades) {
   const [ocupado, definirOcupado] = useState(false)
   const [resultado, definirResultado] = useState<ResultadoDeCombateEmGrupo | null>(null)
-  const [mensagem, definirMensagem] = useState<string | null>(null)
+  const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
+  const [mensagemDeErro, definirMensagemDeErro] = useState(false)
+  function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
   const mira = partida.grupo.parceiros[ID_DE_MIRA]
   const ativos = partida.grupo.idsDosParceirosAtivos
   const disponivel = partida.masmorra.dunLiathFacilConquistado
@@ -65,7 +68,7 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
       definirMensagem('Formação salva.')
       definirResultado(null)
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível alterar a formação.')
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível alterar a formação.', true)
     } finally {
       definirOcupado(false)
     }
@@ -78,7 +81,7 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
       await aoPersistir(atual => recrutarMira(atual, new Date().toISOString()), 'Mira foi recrutada.')
       definirMensagem('Mira é agora uma parceira recrutada. Escolha incluí-la na formação.')
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível recrutar Mira.')
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível recrutar Mira.', true)
     } finally {
       definirOcupado(false)
     }
@@ -99,7 +102,7 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
       definirResultado(simulado)
       definirMensagem('Ensaio encerrado. Nenhum XP, item, contrato ou relação foi alterado.')
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível executar o ensaio.')
+      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível executar o ensaio.', true)
     }
   }
 
@@ -173,14 +176,14 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
           {resultado ? (
             <div className={estilos.resultado ?? ""}>
               <p className="secao-chamada">Resultado do ensaio</p>
-              <h3>{resultado.desfecho === 'vitoria' ? 'Vitória' :
+              <h3 data-tom={obterTomDoDesfecho(resultado.desfecho)}>{resultado.desfecho === 'vitoria' ? 'Vitória' :
                 resultado.desfecho === 'derrota' ? 'Derrota' : 'Tempo esgotado'}</h3>
               <p className="atenuado">
                 {resultado.duracaoEmSegundos}s · Olho de Caçadora: +{Math.round(resultado.bonusOlhoDeCacadora * 100)} p.p.
               </p>
               {resultado.combatentes.map(c => (
                 <div className="informacao-linhaDeDados" key={c.id}>
-                  <span>{c.nome}</span><strong>{Math.ceil(c.vida)}/{c.vidaMaxima} Vida</strong>
+                  <span>{c.nome}</span><strong data-tom={obterTomDaVida(c.vida, c.vidaMaxima)}>{Math.ceil(c.vida)}/{c.vidaMaxima} Vida</strong>
                 </div>
               ))}
               <p className="secao-chamada">Mudanças de foco</p>
@@ -194,7 +197,7 @@ export default function PainelDeGrupo({ partida, aoPersistir, aoVoltar }: Propri
           ) : null}
         </Card>
       </div>
-      {mensagem ? <p className="emLinha-mensagem" role="status">{mensagem}</p> : null}
+      {mensagem ? <p className="emLinha-mensagem" role={mensagemDeErro ? 'alert' : 'status'}>{mensagem}</p> : null}
     </section>
   )
 }

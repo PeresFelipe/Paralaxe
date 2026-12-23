@@ -1,3 +1,4 @@
+import { obterTomDaVida, obterTomDoDesfecho, obterTomDoRegistro } from '@/tons/tons'
 import { rotulosDosRecursos } from "@/rotulosDoJogo";
 import { useCombateDaEstrada, type PropriedadesDoCombateDaEstrada } from "@/hooks/useCombateDaEstrada";
 /**
@@ -149,7 +150,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               <div className={estilos.resourcePile}>
                 <div>
                   <span>VIDA</span>
-                  <strong>
+                  <strong data-tom={resultado ? obterTomDaVida(resultado.jogador.vida, resultado.jogador.vidaMaxima) : undefined}>
                     {resultado
                       ? `${formatoRecurso(resultado.jogador.vida)} / ${resultado.jogador.vidaMaxima}`
                       : estatisticas.vidaMaxima}
@@ -232,7 +233,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               {resultado && !executando ? (
                 <div className={`${estilos.combatResult} ${resultado.desfecho === 'derrota' ? estilos.defeat : ''}`}>
                   <p className="secao-chamada">Resultado</p>
-                  <h3>
+                  <h3 data-tom={obterTomDoDesfecho(resultado.desfecho)}>
                     {resultado.desfecho === "vitoria"
                       ? "Vitória"
                       : resultado.desfecho === "derrota"
@@ -241,7 +242,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                   </h3>
                   <p className="atenuado">
                     Duração {resultado.duracaoEmSegundos.toFixed(1)}s ·{" "}
-                    {resultado.xpConcedido} XP do encontro
+                    <span data-tom={resultado.xpConcedido > 0 ? 'ganho' : undefined}>{resultado.xpConcedido} XP do encontro</span>
                   </p>
                   <div className="botao-linhaDeDados">
                     <Button
@@ -283,7 +284,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
                         key={`${entrada.instanteEmSegundos}-${indice}`}
                       >
                         <time>{entrada.instanteEmSegundos.toFixed(1)}s</time>
-                        <span>{entrada.mensagem}</span>
+                        <span data-tom={obterTomDoRegistro(entrada)}>{entrada.mensagem}</span>
                       </div>
                     ))}
                   </div>

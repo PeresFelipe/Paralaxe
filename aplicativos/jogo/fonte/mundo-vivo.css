@@ -1,6 +1,10 @@
 @font-face{font-family:"Antiquity Print";src:url("/fontes/antiquity-print.ttf") format("truetype");font-display:swap}
 :root[data-tema="claro"] {
   color-scheme: light;
+  --tom-perigo: var(--tom-claro-perigo);
+  --tom-atencao: var(--tom-claro-atencao);
+  --tom-ganho: var(--tom-claro-ganho);
+  --tom-raro: var(--tom-claro-raro);
   --ui-color-primary: var(--mundo-tema-claro-ui-color-primary);
   --ui-color-primary-hover: var(--mundo-tema-claro-ui-color-primary-hover);
   --ui-color-primary-text: var(--mundo-tema-claro-ui-color-primary-text);
