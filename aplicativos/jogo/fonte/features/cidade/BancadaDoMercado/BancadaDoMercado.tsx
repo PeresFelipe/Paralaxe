@@ -13,7 +13,7 @@ import { Button, Card } from '@/components/ui'
 import IconeDoJogo from '@/components/jogo/IconeDoJogo'
 import { obterIconeDoProduto } from '@/iconesDosRecursos'
 import estilos from './BancadaDoMercado.module.css'
-import VendaNoMercado from './VendaNoMercado'
+import VendaNoMercado from '@/mercado/VendaNoMercado'
 
 type PropriedadesDaTelaDeMercado = {
   partida: PartidaLocal
