@@ -63,13 +63,7 @@ export function ResumoDaCidade({ partida, aoAbrirProjetos }: { partida: PartidaL
       <Card appearance="soft" className={estilos.cartaoPrincipal}>
         <div className={estilos.tituloDeSecao}>
           <IconeDoJogo icone="reconstrucao" tamanho={40} />
-          <div><p className="secao-chamada">CIDADE VIVA · RECONSTRUÇÃO</p><h2>Legado da Cidade Livre</h2></div>
-        </div>
-        <p className="atenuado">{ESTAGIOS_DA_CIDADE[estagio].descricao} Cada projeto concluído deixa uma marca em seu refúgio.</p>
-        <div className={estilos.estatisticas}>
-          <div><strong>{total}/32</strong><span>melhorias concluídas</span></div>
-          <div><strong>{visao.prontos.length}</strong><span>projetos prontos</span></div>
-          <div><strong>{visao.desbloqueados.length}</strong><span>à espera de materiais</span></div>
+          <div><h2>Reconstrução</h2><span className="atenuado">{total} de 32 melhorias</span></div>
         </div>
         {proximo !== undefined ? (
           <ProgressBar label={`Progresso para ${ESTAGIOS_DA_CIDADE[estagio + 1]?.nome ?? 'próximo estágio'}`} value={total - LIMIARES_DOS_ESTAGIOS[estagio]} max={proximo - LIMIARES_DOS_ESTAGIOS[estagio]} />
@@ -77,10 +71,10 @@ export function ResumoDaCidade({ partida, aoAbrirProjetos }: { partida: PartidaL
         {projetoEmDestaque ? (
           <div className={estilos.destaqueProjeto}>
             <IconeDoJogo icone={ICONES[projetoEmDestaque.definicao.distrito]} tamanho={40} />
-            <div><strong>{projetoEmDestaque.definicao.nome}</strong><span>{ROTULOS[projetoEmDestaque.consulta.situacao]} · {projetoEmDestaque.definicao.descricao}</span></div>
+            <div><strong>{projetoEmDestaque.definicao.nome}</strong><span>{ROTULOS[projetoEmDestaque.consulta.situacao]}</span></div>
           </div>
         ) : <p className={estilos.celebracao}>Todos os distritos foram restaurados. Seu legado permanece.</p>}
-        <Button variant="primary" onClick={aoAbrirProjetos}>Ver projetos de reconstrução</Button>
+        <Button variant="primary" onClick={aoAbrirProjetos}>Ver projetos</Button>
       </Card>
     </section>
   )

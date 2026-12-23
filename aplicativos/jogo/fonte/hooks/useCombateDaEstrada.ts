@@ -3,7 +3,7 @@ import { useRelogioDaInterface, lerTempoMonotonico } from './useRelogioDaInterfa
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   configurarEspacoDeConsumivelDeCombate, derivarEstatisticasDeCombateDoJogador,
-  simularCombate, retomarTrabalhoAposRisco, type PartidaLocal, type ResultadoDeCombate, type RecursoDoLimiarDeCombate,
+  simularCombateComContinuidade, retomarTrabalhoAposRisco, type PartidaLocal, type ResultadoDeCombate, type RecursoDoLimiarDeCombate,
 } from '@paralaxe/dominio'
 import { catalogoDeCombate, criarConfirmacaoDoCombate } from '@/services/combateDaEstrada'
 import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
@@ -98,7 +98,7 @@ export function useCombateDaEstrada({ partida, prepararRisco, aoAlterarPartida, 
     try {
       definirMensagem(null)
       const preparada = await prepararRisco()
-      const simulado = simularCombate(preparada, catalogoDeCombate, 'inimigo.estrada-lobo', semente, 180, undefined, manualEspaco)
+      const simulado = simularCombateComContinuidade(preparada, catalogoDeCombate, 'inimigo.estrada-lobo', semente, 180, undefined, manualEspaco)
       definirResultado(simulado)
       definirInicioDaReproducao(lerTempoMonotonico())
       definirRegistroAbrir(false)

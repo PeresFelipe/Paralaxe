@@ -39,9 +39,9 @@ export function ResumoDaMetaDaJornada({ partida, aoAbrir }: { partida: PartidaLo
     data-meta-resumo=""
     data-complete={progresso?.concluido ? 'true' : 'false'}
   >
-    <span><small>{progresso?.concluido ? 'Meta concluída' : 'Sua próxima conquista'}</small>
-      <strong>{receita?.nome ?? 'Escolha uma meta de fabricação'}</strong>
-      <span>{progresso ? progresso.concluido ? 'Registrada na Jornada · escolher o próximo passo' : progresso.fabricacao ? 'Na bancada · fabricação em curso' : progresso.pronto ? 'Materiais reunidos · ver produção' : `${progresso.coletado} / ${progresso.exigido} materiais reunidos` : 'Uma receita, um objetivo, no seu ritmo.'}</span>
+    <span><small>{progresso?.concluido ? 'Meta concluída' : 'Meta de fabricação'}</small>
+      <strong>{receita?.nome ?? 'Escolher uma meta'}</strong>
+      {progresso ? <span>{progresso.concluido ? 'Registrada na Jornada · escolher o próximo passo' : progresso.fabricacao ? 'Na bancada · fabricação em curso' : progresso.pronto ? 'Materiais reunidos · ver produção' : `${progresso.coletado} / ${progresso.exigido} materiais reunidos`}</span> : null}
     </span><span aria-hidden="true">→</span>
   </Button>
 }
@@ -70,48 +70,60 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
     }
   }
 
+  /** O que ainda falta para a receita ser escolhida; vazio quando já está liberada. */
+  function obterRequisitos(candidato: DefinicaoDeReceitaDeFabricacao) {
+    const nivelAtual = partida.profissoes[candidato.idDaProfissao].nivel
+    return [
+      nivelAtual < candidato.nivelExigidoDaProfissao ? `Nível ${candidato.nivelExigidoDaProfissao}` : null,
+      partida.profissoes[candidato.idDaProfissao].prestigio < (candidato.prestigioExigido ?? 0) ? `Prestígio ${candidato.prestigioExigido}` : null,
+      candidato.dificuldadeRequerida && !partida.masmorra.dificuldadesConcluidas?.includes(candidato.dificuldadeRequerida) ? `Dún Liath ${candidato.dificuldadeRequerida}` : null,
+    ].filter(Boolean)
+  }
+
+  function opcaoDeReceita(candidato: DefinicaoDeReceitaDeFabricacao) {
+    const requisitos = obterRequisitos(candidato)
+    const bloqueado = requisitos.length > 0
+    return (
+      <Button
+        variant="ghost"
+        key={candidato.id}
+        type="button"
+        className={estilos.opcao}
+        aria-pressed={receita?.id === candidato.id}
+        disabled={pendente || bloqueado}
+        onClick={() => void escolher(candidato.id)}
+      >
+        <span className={estilos.opcaoNome}>{candidato.nome}</span>
+        {finalidades[candidato.id] ? <span className={estilos.opcaoDescricao}>{finalidades[candidato.id]}</span> : null}
+        <span className={estilos.opcaoRodape}>
+          <span>{rotulosDasProfissoes[candidato.idDaProfissao]} · {candidato.segundosPorAcao}s por fabricação</span>
+          <strong>{bloqueado ? `Requer ${requisitos.join(" · ")}` : receita?.id === candidato.id ? 'Atual' : 'Escolher →'}</strong>
+        </span>
+      </Button>
+    )
+  }
+
   return (
     <section className={estilos.meta} aria-label="Meta de fabricação" aria-busy={pendente}>
       {mostrarLista ? (
         <>
           <div className={estilos.introducao}>
-            <p className={estilos.sobretitulo}>{receita ? 'Mudar objetivo' : 'Sua próxima conquista'}</p>
             <h3>{receita ? 'Escolha uma nova meta' : 'Escolha sua próxima meta'}</h3>
-            <p className={estilos.muted}>A Jornada acompanha os materiais e ajuda você a encontrar a próxima etapa.</p>
+            <p className={estilos.muted}>Escolha o que produzir e veja o que falta.</p>
             {receita ? <div className={estilos.metaAtual}>
               <span>Meta atual: <strong>{receita.nome}</strong></span>
               <Button variant="ghost" size="sm" disabled={pendente} onClick={() => definirEscolhendo(false)}>Voltar</Button>
             </div> : null}
           </div>
           <div className={estilos.options} role="group" aria-label="Receitas disponíveis">
-            {receitas.map((candidato) => {
-              const nivelAtual = partida.profissoes[candidato.idDaProfissao].nivel
-              const requisitos = [
-                nivelAtual < candidato.nivelExigidoDaProfissao ? `Nível ${candidato.nivelExigidoDaProfissao}` : null,
-                partida.profissoes[candidato.idDaProfissao].prestigio < (candidato.prestigioExigido ?? 0) ? `Prestígio ${candidato.prestigioExigido}` : null,
-                candidato.dificuldadeRequerida && !partida.masmorra.dificuldadesConcluidas?.includes(candidato.dificuldadeRequerida) ? `Dún Liath ${candidato.dificuldadeRequerida}` : null,
-              ].filter(Boolean)
-              const bloqueado = requisitos.length > 0
-              return (
-                <Button
-                  variant="ghost"
-                  key={candidato.id}
-                  type="button"
-                  className={estilos.opcao}
-                  aria-pressed={receita?.id === candidato.id}
-                  disabled={pendente || bloqueado}
-                  onClick={() => void escolher(candidato.id)}
-                >
-                  <span className={estilos.opcaoNome}>{candidato.nome}</span>
-                  <span className={estilos.opcaoDescricao}>{finalidades[candidato.id] ?? 'Prepare uma nova criação para sua jornada.'}</span>
-                  <span className={estilos.opcaoRodape}>
-                    <span>{rotulosDasProfissoes[candidato.idDaProfissao]} · {candidato.segundosPorAcao}s por fabricação</span>
-                    <strong>{bloqueado ? `Requer ${requisitos.join(" · ")}` : receita?.id === candidato.id ? 'Atual' : 'Escolher →'}</strong>
-                  </span>
-                </Button>
-              )
-            })}
+            {receitas.filter(candidato => obterRequisitos(candidato).length === 0).map(opcaoDeReceita)}
           </div>
+          {receitas.some(candidato => obterRequisitos(candidato).length > 0) ? (
+            <details className={estilos.records}>
+              <summary>Ainda bloqueadas ({receitas.filter(candidato => obterRequisitos(candidato).length > 0).length})</summary>
+              <div className={estilos.options}>{receitas.filter(candidato => obterRequisitos(candidato).length > 0).map(opcaoDeReceita)}</div>
+            </details>
+          ) : null}
         </>
       ) : receita && progresso ? (
         <>

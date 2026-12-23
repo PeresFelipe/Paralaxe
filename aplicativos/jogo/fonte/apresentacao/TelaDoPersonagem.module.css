@@ -28,15 +28,9 @@
 .visaoGeral :global(.visaoGeral-pilha) {
   min-width: 0;
 }
-.visaoGeral :global(.informacoes-gradeVisual) > div {
-  display: grid;
-  min-height: var(--ui-dimension-64px);
-  align-content: center;
-  gap: var(--ui-space-1);
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-surface-raised);
-}
+.visaoGeral h2 { margin: 0; font-size: var(--ui-font-size-lg); }
+.visaoGeral [data-ui='card'] { display: grid; gap: var(--ui-space-3); }
+.experiencia { display: grid; gap: var(--ui-space-1); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); font-variant-numeric: tabular-nums; }
 .visaoGeral :global(.profissao-resumo-gradeVisual) > div {
   min-height: var(--ui-dimension-44px);
   padding: var(--ui-space-2);

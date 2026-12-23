@@ -70,10 +70,6 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
           <h2 id="combate-titulo" className="destaque-titulo">
             Estrada Baixa
           </h2>
-          <p className="atenuado">
-            Combate automático em tempo real. A interface explica o estado e a
-            automação.
-          </p>
         </div>
         {!executando && aoRetorno ? (
           <Button variant="secondary" onClick={aoRetorno}>
@@ -125,6 +121,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
             >
               Iniciar serviço
             </Button>
+            {mensagem ? <p role="status" className="informacao-alerta">{mensagem}</p> : null}
           </Card>
         </div>
       ) : null}

@@ -10,10 +10,6 @@
 .cartaoPrincipal { display: grid; gap: var(--ui-space-4); min-width: 0; }
 .tituloDeSecao { display: flex; gap: var(--ui-space-3); align-items: center; }
 .tituloDeSecao h2 { margin: var(--ui-space-0); }
-.estatisticas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
-.estatisticas > div { display: grid; align-content: start; gap: var(--ui-space-1); min-width: 0; padding: var(--ui-space-3); background: var(--ui-color-surface-sunken); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); }
-.estatisticas strong { font-size: var(--ui-font-size-lg); font-variant-numeric: tabular-nums; }
-.estatisticas span { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
 .destaqueProjeto { display: flex; gap: var(--ui-space-3); align-items: center; background: var(--ui-color-surface-sunken); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); }
 .destaqueProjeto div { display: grid; gap: var(--ui-space-1); min-width: 0; }
 .destaqueProjeto span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
@@ -43,8 +39,6 @@
 .estadoVazio { margin-block: var(--ui-space-4); }
 @media (max-width: 720px) {
  .grade { grid-template-columns: 1fr; }
- .estatisticas { grid-template-columns: 1fr 1fr; }
- .estatisticas > div:first-child { grid-column: 1/-1; }
  .filtros > button { flex: 1 1 auto; }
  .legenda { font-size: var(--ui-font-size-sm); }
 }
@@ -65,11 +59,6 @@
 .grade {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-270px)), 1fr));
 }
-.estatisticas {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-160px)), 1fr));
-}
-.estatisticas > div:first-child { grid-column: auto; }
-.estatisticas > div { min-inline-size: 0; overflow-wrap: anywhere; }
 .destaqueProjeto > div, .topoProjeto > div { min-inline-size: 0; overflow-wrap: break-word; }
 .projeto > button { justify-self: start; inline-size: fit-content; max-inline-size: 100%; }
 .confirmacao > button { justify-self: start; inline-size: fit-content; max-inline-size: 100%; }
@@ -79,11 +68,9 @@
 .ornamento { max-inline-size: 100%; block-size: auto; }
 @media (max-width: 45rem) {
   .grade { grid-template-columns: minmax(0, 1fr); }
-  .estatisticas { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-150px)), 1fr)); }
   .cabecalhoProjetos { align-items: flex-start; }
 }
 @media (max-width: 24rem) {
-  .estatisticas { grid-template-columns: minmax(0, 1fr); }
   .topoProjeto { align-items: flex-start; }
   .destaqueProjeto { align-items: flex-start; }
   .projeto, .cartaoPrincipal { gap: var(--ui-space-3); }

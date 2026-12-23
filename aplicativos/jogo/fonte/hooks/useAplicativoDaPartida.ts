@@ -43,6 +43,8 @@ type ResumoDoPeriodoAusente = {
   detalhes: readonly string[];
 };
 
+const DURACAO_DO_AVISO_PASSAGEIRO = 6_000;
+
 export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDePartidasLocais) {
   const [tela, definirTela] = useState<Tela>("carregando");
   const [partidas, definirPartidas] = useState<PartidaLocal[]>([]);
@@ -55,7 +57,14 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   const [aviso, definirAviso] = useState<{
     textoExibido: string;
     tipo: "informacao" | "conquista";
+    /** Confirmações de rotina somem sozinhas; erros e orientações esperam a pessoa fechar. */
+    passageiro?: boolean;
   } | null>(null);
+  useEffect(() => {
+    if (!aviso?.passageiro) return;
+    const espera = window.setTimeout(() => definirAviso(atual => atual === aviso ? null : atual), DURACAO_DO_AVISO_PASSAGEIRO);
+    return () => window.clearTimeout(espera);
+  }, [aviso]);
   const mensagem = aviso?.textoExibido ?? null;
   const [ultimoResultadoDoTrabalho, definirUltimoTrabalhoResultado] = useState<string | null>(null);
   const [ausenteResumo, definirAusenteResumo] = useState<ResumoDoPeriodoAusente | null>(
@@ -112,8 +121,8 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       (antes, proxima) => {
         const marco = obterAvisoDeFabricacaoDaJornada(antes, proxima);
         const informacao = typeof textoExibido === "function" ? textoExibido() : textoExibido;
-        if (marco) definirAviso({ textoExibido: marco, tipo: "conquista" });
-        else if (informacao) definirMensagem(informacao);
+        if (marco) definirAviso({ textoExibido: marco, tipo: "conquista", passageiro: true });
+        else if (informacao) definirAviso({ textoExibido: informacao, tipo: "informacao", passageiro: true });
       },
     );
   }
