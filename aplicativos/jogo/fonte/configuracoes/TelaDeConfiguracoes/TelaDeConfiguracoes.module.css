@@ -82,6 +82,12 @@
   margin-top: 0;
 }
 
+.versao {
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-md);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Trilho rebaixado: as opções não marcadas não têm borda própria, então é o trilho que mostra que formam um único seletor. */
 .escolhas {
   display: flex;
