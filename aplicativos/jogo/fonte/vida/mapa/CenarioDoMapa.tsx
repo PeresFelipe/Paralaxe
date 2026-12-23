@@ -107,9 +107,8 @@ export default function CenarioDoMapa({ partida, selecionado, aoEscolher, childr
       {LUGARES_DO_MAPA.map(lugar => lugar.distrito && partida?.legado.distritos[lugar.distrito]
         ? <Bandeira key={lugar.id} nome="estandarte" x={lugar.area.x / BLOCO + .1} y={lugar.area.y / BLOCO + .1} /> : null)}
 
-      {/* Sem nenhuma obra, o lugar segue de pé, mas escuro e com entulho na porta. */}
+      {/* Sem nenhuma obra, o lugar segue de pé, com entulho na porta. */}
       {LUGARES_DO_MAPA.map(lugar => lugar.distrito && partida && !partida.legado.distritos[lugar.distrito] ? <g key={lugar.id}>
-        <rect x={lugar.area.x} y={lugar.area.y} width={lugar.area.largura} height={lugar.area.altura} fill="#0c1020" opacity=".42" />
         {ENTULHO.map(([nome, x, y]) => <Figura key={nome + x} nome={nome} x={(lugar.area.x + lugar.area.largura * x) / BLOCO} y={(lugar.area.y + lugar.area.altura) / BLOCO - y} />)}
       </g> : null)}
 

@@ -3,6 +3,7 @@
 .cena > svg { display: block; width: 100%; height: 100%; }
 .legenda { position: absolute; display: flex; gap: var(--ui-space-2); align-items: center; left: var(--ui-space-3); bottom: var(--ui-space-3); background: var(--ui-color-scene-shadow); color: var(--ui-color-text-on-scene); border-radius: var(--ui-radius-md); padding: var(--ui-space-2) var(--ui-space-3); font-weight: var(--ui-font-weight-bold); font-size: var(--ui-font-size-sm); max-width: 90%; }
 .resumo { display: grid; min-width: 0; gap: var(--ui-space-4); }
+.cartaoPrincipal { display: grid; gap: var(--ui-space-4); min-width: 0; }
 .tituloDeSecao { display: flex; gap: var(--ui-space-3); align-items: center; }
 .tituloDeSecao h2 { margin: var(--ui-space-0); }
 .destaqueProjeto { display: flex; gap: var(--ui-space-3); align-items: center; background: var(--ui-color-surface-sunken); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); }
@@ -39,7 +40,7 @@
 .confirmacao { display: grid; gap: var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-color-border-strong); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-raised); }
 
 /* Refinamento do Legado: não usar botões ou imagens com largura intrínseca irrestrita. */
-.cena, .resumo,
+.cena, .resumo, .cartaoPrincipal,
 .grade, .projeto, .topoProjeto, .destaqueProjeto, .confirmacao {
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -60,7 +61,7 @@
 @media (max-width: 24rem) {
   
   .destaqueProjeto { align-items: flex-start; }
-  .projeto { gap: var(--ui-space-3); }
+  .projeto, .cartaoPrincipal { gap: var(--ui-space-3); }
   .projeto > button, .confirmacao > button { justify-self: stretch; inline-size: 100%; }
   .legenda { padding: var(--ui-space-1) var(--ui-space-2); font-size: var(--ui-font-size-xs); }
 }

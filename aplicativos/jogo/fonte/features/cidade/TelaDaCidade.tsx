@@ -19,6 +19,7 @@ import {
 
 
 import type { TelaDaCidade } from "@/features/navegacao/tiposDeNavegacao";
+import { IconeDoJogo } from "@/components/jogo";
 import CenaEmPixel from "@/vida/CenaEmPixel";
 import MapaVivo from "@/vida/mapa/MapaVivo";
 import estilos from "../../apresentacao/TelaDaCidade.module.css";
@@ -150,6 +151,9 @@ export default function ComponenteDaTelaDaCidade({
       <div className={estilos.lateral}>
         <ResumoDaCidade partida={partida}
           aoAbrirProjetos={() => aoTelaDoJogo('reconstrucao')} />
+        <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="livro-abrir" tamanho={44} />} onClick={() => aoTelaDoJogo("codice")}>
+          <strong>Arquivo de descobertas</strong>
+        </Button>
       </div>
       </div>
     </section>

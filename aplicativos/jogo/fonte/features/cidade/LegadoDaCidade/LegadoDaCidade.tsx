@@ -38,23 +38,25 @@ function obterVisaoDaCidade(partida: PartidaLocal) {
 
 export function ResumoDaCidade({ partida, aoAbrirProjetos }: { partida: PartidaLocal; aoAbrirProjetos: () => void }) {
   const visao = useMemo(() => obterVisaoDaCidade(partida), [partida])
-  const estagio = estagioDoLegado(partida.legado)
   const total = totalDeMelhoriasDaCidade(partida.legado)
   const projetoEmDestaque = visao.prontos[0] ?? visao.desbloqueados[0] ?? visao.atuais[0]
   return (
     <section className={estilos.resumo} aria-label="Reconstrução da Cidade Livre">
-      <div className={estilos.tituloDeSecao}>
-        <IconeDoJogo icone={`emblema-${estagio}`} tamanho={40} />
-        <div><h2>{ESTAGIOS_DA_CIDADE[estagio].nome}</h2><span className="atenuado">{total} de {PROJETOS_DA_CIDADE.length} obras concluídas</span></div>
-      </div>
-      <ProgressBar label="Obras concluídas" value={total} max={PROJETOS_DA_CIDADE.length} />
-      {projetoEmDestaque ? (
-        <div className={estilos.destaqueProjeto}>
-          <IconeDoJogo icone={ICONES[projetoEmDestaque.definicao.distrito]} tamanho={40} />
-          <div><strong>{projetoEmDestaque.definicao.nome}</strong><span>{projetoEmDestaque.consulta.motivo ?? 'Pronta para começar.'}</span></div>
+      <CenaDaCidade partida={partida} />
+      <Card appearance="soft" className={estilos.cartaoPrincipal}>
+        <div className={estilos.tituloDeSecao}>
+          <IconeDoJogo icone="reconstrucao" tamanho={40} />
+          <div><h2>Reconstrução</h2><span className="atenuado">{total} de {PROJETOS_DA_CIDADE.length} obras concluídas</span></div>
         </div>
-      ) : <p>Todas as obras terminaram.</p>}
-      <Button variant={projetoEmDestaque ? 'primary' : 'secondary'} fullWidth onClick={aoAbrirProjetos}>Ver obras</Button>
+        <ProgressBar label="Obras concluídas" value={total} max={PROJETOS_DA_CIDADE.length} />
+        {projetoEmDestaque ? (
+          <div className={estilos.destaqueProjeto}>
+            <IconeDoJogo icone={ICONES[projetoEmDestaque.definicao.distrito]} tamanho={40} />
+            <div><strong>{projetoEmDestaque.definicao.nome}</strong><span>{projetoEmDestaque.consulta.motivo ?? 'Pronta para começar.'}</span></div>
+          </div>
+        ) : <p>Todas as obras terminaram.</p>}
+        <Button variant={projetoEmDestaque ? 'primary' : 'secondary'} fullWidth onClick={aoAbrirProjetos}>Ver obras</Button>
+      </Card>
     </section>
   )
 }
