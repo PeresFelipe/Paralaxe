@@ -15,6 +15,7 @@ import {
   criarPartidaLocal,
   abrirPacoteDeCartas,
   converterFragmentosEmPacote,
+  trocarPacotesExcedentesPorMoedas,
   equiparCartaDaProfissao,
   concederPacotesPorMarcosDeProfissao,
   pausarTrabalhoAtualDuranteRisco,
@@ -380,6 +381,10 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     await persistirPartidaAtiva(atual => converterFragmentosEmPacote(atual, new Date().toISOString()), 'Três fragmentos foram convertidos em um pacote.')
   }
 
+  async function tratarTrocarPacotesPorMoedas() {
+    await persistirPartidaAtiva(atual => trocarPacotesExcedentesPorMoedas(atual, CARTAS_DA_PROFISSAO, new Date().toISOString()), 'Pacotes trocados por moedas.')
+  }
+
   async function tratarEquiparCarta(profissao: import('@paralaxe/dominio').IdDaProfissao, idDaCarta: string | null) {
     await persistirPartidaAtiva(atual => equiparCartaDaProfissao(atual, profissao, idDaCarta, CARTAS_DA_PROFISSAO, new Date().toISOString()),
       idDaCarta ? 'Carta equipada na profissão.' : 'Carta removida da profissão.')
@@ -398,7 +403,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarResponderMinigame, tratarAlterarPrioridadeDeOficio,
     tratarIniciarReceita, tratarPararTrabalho, tratarPrestigiarProfissao,
   } = criarAcoesDeOficios(portasDasAcoes);
-  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarVenderPilha, tratarVenderEquipamento } = criarAcoesDaCidade(portasDasAcoes);
+  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarVenderPilha, tratarVenderEquipamento } = criarAcoesDaCidade(portasDasAcoes);
   const {
     tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio,
@@ -468,6 +473,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarAbrirDebug,
     tratarAbrirPacoteDeCartas,
     tratarConverterFragmentosEmPacote,
+    tratarTrocarPacotesPorMoedas,
     tratarEquiparCarta,
     riscoAtivo,
     definirRiscoAtivo,
@@ -488,7 +494,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarPararTrabalho,
     tratarPrestigiarProfissao,
     tratarConcluirProjeto,
-    tratarComprarOfertaDoMercado, tratarVenderPilha, tratarVenderEquipamento,
+    tratarComprarOfertaDoMercado, tratarAmpliar, tratarVenderPilha, tratarVenderEquipamento,
     tratarEscolherJornadaMeta,
     tratarEquipar,
     tratarDistribuirAtributos,

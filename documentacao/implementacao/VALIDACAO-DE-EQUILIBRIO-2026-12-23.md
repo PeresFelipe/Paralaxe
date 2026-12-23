@@ -22,13 +22,40 @@ As outras classes ficam entre 80% e 98% no mesmo cenário (nível 2, luvas, bota
 - Os prêmios são calculados dos níveis já salvos. O formato do save não mudou.
 - **Mago:** Pulso Arcano 24→34, Faísca Arcana 17→24, Vestes Simples 6→10. **Errante:** Lança de Viagem 13→14.
 
-## Em aberto, depende de decisão do projeto
+## Segunda rodada (versão 0.5.4)
 
-- **Nível geral 99** pede 1.737.405 XP. Uma volta completa nos sete ofícios dá 3.430 e a melhor expedição medida, 408: seriam mais de 4 mil expedições.
-- **Cartas:** a coleção de 21 fecha com cerca de 8 pacotes e o jogo dá 64. Os outros não servem para nada.
-- **Armas de prestígio** são todas de Força e Destreza. Mago e Acólito não têm uma própria.
-- **Difícil e Impossível** têm 100% de vitória para todas as classes no nível 20 com equipamento +2.
+| Ponto | Antes | Agora |
+| --- | --- | --- |
+| Nível geral 99 | Mais de 4 mil expedições | Cada 4 XP de ofício dão 1 XP geral: nível 71 depois de uma volta nos sete ofícios (375 h) e 99 com cerca de 670 h de trabalho |
+| Pacotes de cartas depois da coleção completa | Sem uso | 25 moedas cada; 3 fragmentos contam como um pacote |
+| Desafios | Sem prêmio | De 10 a 200 moedas, 380 no total. Quem já tinha concluído recebe ao abrir o jogo |
+| Armas de prestígio | Só Força e Destreza | Mais 2 cajados (Inteligência) e 2 maças (Fé) por Prestígio, na Forja 30 e 90 |
+| Mago sem arma entre o cajado inicial e a Forja 90 | Cajado de Campanha e Arco de Patrulha não caíam em lugar nenhum | Caem no Salão Partido; o cajado passou de 11 para 16 de ataque |
+| Maça do Bastião | Não usava Fé | Também cresce com Fé (grau C) |
+
+**Dificuldade.** Os inimigos da Difícil passaram de ×1,55 para ×1,7 e os da Impossível de ×1,9 para ×3. Vitórias na Impossível em 30 tentativas, sem guarda ativa:
+
+| Personagem | Guerreiro | Mago | Caçador | Acólito | Ladino | Errante |
+| --- | --- | --- | --- | --- | --- | --- |
+| Nível 25, peças da Guarnição +1 | 0% | 0% | 0% | 0% | 0% | 0% |
+| Nível 35, peças avançadas +2 | 83% | 0% | 100% | 13% | 100% | 43% |
+| Nível 45, peças avançadas +2 | 97% | 50% | 100% | 73% | 100% | 100% |
+| Nível 60, arma de Prestígio III | 100% | 100% | 100% | 100% | 100% | 100% |
+
+Caçador e Ladino já vencem a Impossível no nível 25 com peças avançadas +2. A Difícil continua em 100% para todos com essas peças.
+
+### Trazido do GDD
+
+- **§6 e §30:** a Chave Enferrujada abre os Aposentos do Oficial, saindo da Ala Administrativa. O Lacre do Comandante também abre.
+- **§29:** a Viga do Vigia é feita na Forja 45 com 3 Vigas, 2 Cruach e 1 Fragmento de Fairtheoir. O Escudo da Passagem cai do Cosantóir.
+- **§35 e §37:** moedas compram espaço permanente no Banco: bolsa +4 por vez (120, 240… até 5 compras) e banco +10 por vez (80, 160… até 5 compras), 3.000 moedas ao todo.
+
+O save ganhou dois campos opcionais, `personagem.ampliacoes` e `desafios.idsPremiados`. Saves antigos abrem sem migração e o esquema continua 19.
+
+## Em aberto
+
 - **Reforço do Vigia +2** dá o mesmo que o Reforço de Dún Liath +2 e exige mais nível de Forja.
-- **Desafios** não dão recompensa.
+- **Pedra Sem Nome** ainda não tem uso no jogo.
+- **Selo de Dún Liath (§31):** a Relíquia não existe; o Arquivo Selado entrega só um registro.
 
 Referência de tempo: um ofício chega ao nível 99 em 52 a 56 horas de trabalho.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type PartidaLocal } from '@paralaxe/dominio'
+import { gravarFormatoLegado, lerFormatoLegado } from './formatoLegado'
 import { validarIntegridadeDaPartida } from './validarIntegridadeDaPartida'
 
 function partida() {
@@ -15,6 +16,14 @@ describe('integridade do agregado migrado', () => {
     expect(() => validarIntegridadeDaPartida(atual)).not.toThrow()
     expect(atual).toEqual(copia)
   })
+  it('guarda e lê de volta as ampliações compradas e os desafios pagos', () => {
+    const atual = partida()
+    atual.personagem.ampliacoes = { bolsa: 2, banco: 5 }
+    atual.desafios.idsPremiados = ['desafio.primeira-receita']
+    const lida = lerFormatoLegado(gravarFormatoLegado(atual))
+    expect(lida).toEqual(atual)
+    expect(() => validarIntegridadeDaPartida(lida)).not.toThrow()
+  })
   it.each([
     ['ouro negativo', (p: PartidaLocal) => { p.personagem.ouro = -1 }],
     ['quantidade fracionária', (p: PartidaLocal) => { p.personagem.inventario = [{ idDaDefinicao: 'item', quantidade: 1.5 }] }],
@@ -23,6 +32,8 @@ describe('integridade do agregado migrado', () => {
     ['referência de equipamento perdida', (p: PartidaLocal) => { p.personagem.equipamento.maoPrincipal = 'ausente' }],
     ['número infinito em campo opcional', (p: PartidaLocal) => { p.personagem.prestigio.pontos = Infinity }],
     ['relógio inválido', (p: PartidaLocal) => { p.ocioso.atividadeAtiva = { idDaDefinicaoDaAtividade: 'coleta', iniciadoEm: 'ontem', processadoPorUltimoEm: 'agora', segundosRestantes: 0 } }],
+    ['ampliação acima do máximo', (p: PartidaLocal) => { p.personagem.ampliacoes = { bolsa: 6, banco: 0 } }],
+    ['desafio premiado repetido', (p: PartidaLocal) => { p.desafios.idsPremiados = ['a', 'a'] }],
     ['habilidade equipada desconhecida', (p: PartidaLocal) => { p.personagem.espacosDeHabilidadesAtivas[0] = 'inexistente' }],
   ])('recusa %s', (_nome, corromper) => {
     const atual = partida(); corromper(atual)

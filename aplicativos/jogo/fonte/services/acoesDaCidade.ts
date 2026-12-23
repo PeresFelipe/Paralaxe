@@ -2,7 +2,7 @@ import {
   obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem, obterProjetoDaCidade, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ,
 } from '@paralaxe/conteudo'
 import {
-  comprarOfertaDoMercadoDePnj, concluirProjeto, venderEquipamentoNoMercado, venderPilhaNoMercado,
+  comprarAmpliacaoDeEspaco, comprarOfertaDoMercadoDePnj, concluirProjeto, venderEquipamentoNoMercado, venderPilhaNoMercado, type LugarAmpliavel,
 } from '@paralaxe/dominio'
 import type { PortasDasAcoes } from './portasDasAcoes'
 
@@ -17,6 +17,9 @@ export function criarAcoesDaCidade({ persistir, agora }: PortasDasAcoes) {
       const oferta = OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ.find(oferta => oferta.id === id)
       if (!oferta) throw new Error('Oferta do Mercado desconhecida.')
       await persistir(atual => comprarOfertaDoMercadoDePnj(atual, oferta, agora()), `${oferta.nome} comprado por ${oferta.preco} moedas.`)
+    },
+    tratarAmpliar: async (lugar: LugarAmpliavel) => {
+      await persistir(atual => comprarAmpliacaoDeEspaco(atual, lugar, agora()))
     },
     tratarVenderPilha: async (id: string, quantidade: number) => {
       await persistir(atual => venderPilhaNoMercado(atual, id, quantidade, obterPrecoDeVendaDoItem(id) ?? 0, agora()))

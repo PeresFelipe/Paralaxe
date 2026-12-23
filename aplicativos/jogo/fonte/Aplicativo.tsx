@@ -52,13 +52,13 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
     idDaClasseSelecionada, definirIdDaClasseSelecionada, selecionadoPresenteId,
     definirSelecionadoPresenteId, criacaoPasso, definirCriacaoPasso, aviso, mensagem,
     definirMensagem, ultimoResultadoDoTrabalho,
-    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarConverterFragmentosEmPacote, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
+    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarConverterFragmentosEmPacote, tratarTrocarPacotesPorMoedas, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
     tratarCriarPartida, tratarCarregarPartida, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria, tratarIniciarAtividadeTerciaria, tratarPararAtividadeTerciaria, tratarIniciarReceita, tratarIniciarReceitaSecundaria, tratarPararReceitaSecundaria, tratarIniciarReceitaTerciaria, tratarPararReceitaTerciaria, tratarAlterarPrioridadeDeOficio, tratarResponderMinigame,
     tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio, tratarDepositarBancoPilha,
     tratarRetirarBancoPilha, tratarDepositarBancoEquipamento, tratarRetirarBancoEquipamento,
-    tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarVenderPilha, tratarVenderEquipamento,
+    tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarVenderPilha, tratarVenderEquipamento,
     persistirPartidaAtiva, prepararRisco,
     iniciarNovoPartida, alternarPartida, encerrarAcessoLocal,
   } = useAplicativoDaPartida(repositorioDePartidas);
@@ -176,6 +176,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           aoAbrirDebug={tratarAbrirDebug}
           aoAbrirPacoteDeCartas={tratarAbrirPacoteDeCartas}
           aoConverterFragmentosEmPacote={tratarConverterFragmentosEmPacote}
+          aoTrocarPacotesPorMoedas={tratarTrocarPacotesPorMoedas}
           aoEquiparCarta={tratarEquiparCarta}
           debugPendente={ehPreparandoDebug}
           temaDaInterface={temaDaInterface}
@@ -199,6 +200,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           aoPrestigiarProfissao={tratarPrestigiarProfissao}
           aoConcluirProjeto={tratarConcluirProjeto}
           aoComprarOfertaDoMercado={tratarComprarOfertaDoMercado}
+          aoAmpliar={tratarAmpliar}
           aoVenderPilha={tratarVenderPilha}
           aoVenderEquipamento={tratarVenderEquipamento}
           aoEquipar={tratarEquipar}

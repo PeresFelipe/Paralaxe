@@ -20,7 +20,7 @@ const TEMAS: Record<string, TemaDaSala> = {
   'sala.entrada': 'patio', 'sala.patio': 'patio', 'sala.muralha': 'patio',
   'sala.alojamentos': 'alojamento', 'sala.sinaleiro': 'alojamento', 'sala.protetor': 'alojamento',
   'sala.administracao': 'arquivo', 'sala.tratado': 'arquivo', 'sala.estante-oculta': 'arquivo', 'sala.registroDeDados': 'arquivo',
-  'sala.secreta.lacre': 'arquivo', 'sala.procedural.arquivo-selado': 'arquivo',
+  'sala.secreta.lacre': 'arquivo', 'sala.aposentos-oficial': 'alojamento', 'sala.procedural.arquivo-selado': 'arquivo',
   'sala.arsenal': 'arsenal', 'sala.recuperacao': 'capela',
   'sala.cosantoir': 'bastiao', 'sala.chefe-portao': 'bastiao', 'sala.fairtheoir': 'bastiao',
 }

@@ -4,7 +4,7 @@
  * A entrada é preservada e o resultado descreve produção, experiência e motivo de parada.
  */
 import type { PilhaDoInventario, PartidaLocal } from './personagem'
-import { aplicarXpDeProfissao, obterLimiteDeAusenciaDaPartida, type IdDaProfissao } from './ocioso'
+import { aplicarXpDeProfissao, converterXpDeProfissaoEmXpGeral, obterLimiteDeAusenciaDaPartida, type IdDaProfissao } from './ocioso'
 import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from './armazenamento'
 import { registrarFabricacaoDaJornada } from './jornada'
 import { segundosPorAcaoComPrioridade, type PrioridadeDeOficio } from './prioridadesDeOficio'
@@ -477,7 +477,7 @@ export function processarProgressoDeFabricacao(
   const bonusInterativo = obterBonusXpDoMinigame(partida, receita.idDaProfissao, ativo.processadoPorUltimoEm, agora)
   const profissaoXp = acoesConcluidas * (receita.xpDeProfissaoPorAcao + bonusInterativo)
   const profissaoResultado = aplicarXpDeProfissao(partida.profissoes[receita.idDaProfissao], profissaoXp)
-  const geralXp = profissaoResultado.niveisGanhos * 5
+  const geralXp = converterXpDeProfissaoEmXpGeral(partida.profissoes[receita.idDaProfissao], profissaoXp)
   // O resto do tempo acompanha apenas uma receita que pode continuar; uma receita encerrada perde o saldo.
   const segundosRestantes = naoPodeRepetir ? 0 : totalSegundos % receita.segundosPorAcao
 

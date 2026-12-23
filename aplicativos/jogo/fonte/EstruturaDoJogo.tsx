@@ -14,6 +14,7 @@ import {
   configurarHabilidadesAtivas,
   type DistribuicaoDeAtributos,
   type IdDaProfissao,
+  type LugarAmpliavel,
   type PartidaLocal,
   type ResultadoDaAberturaDePacote,
   type PrioridadeDeOficio
@@ -64,6 +65,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoAbrirDebug: () => Promise<void>;
   aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
+  aoTrocarPacotesPorMoedas: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;
   temaDaInterface: TemaDaInterface;
@@ -72,6 +74,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
   aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
+  aoAmpliar: (lugar: LugarAmpliavel) => Promise<void>;
   aoVenderEquipamento: (idDaInstancia: string) => Promise<void>;
   prepararRisco: () => Promise<PartidaLocal>;
   aoIniciarAtividade: (idDaDefinicaoDaAtividade: string) => Promise<void>;
@@ -150,6 +153,7 @@ export default function EstruturaDoJogo({
   aoAbrirDebug,
   aoAbrirPacoteDeCartas,
   aoConverterFragmentosEmPacote,
+  aoTrocarPacotesPorMoedas,
   aoEquiparCarta,
   debugPendente,
   temaDaInterface,
@@ -158,6 +162,7 @@ export default function EstruturaDoJogo({
   aoConcluirProjeto,
   aoComprarOfertaDoMercado,
   aoVenderPilha,
+  aoAmpliar,
   aoVenderEquipamento,
   prepararRisco,
   aoIniciarAtividade,
@@ -541,6 +546,7 @@ export default function EstruturaDoJogo({
               partida={partida}
               aoAbrirPacoteDeCartas={aoAbrirPacoteDeCartas}
               aoConverterFragmentosEmPacote={aoConverterFragmentosEmPacote}
+              aoTrocarPacotesPorMoedas={aoTrocarPacotesPorMoedas}
               aoEquiparCarta={aoEquiparCarta}
             />
           ) : null}
@@ -567,6 +573,7 @@ export default function EstruturaDoJogo({
               aoConcluirProjeto={aoConcluirProjeto}
               aoComprarOfertaDoMercado={aoComprarOfertaDoMercado}
               aoVenderPilha={aoVenderPilha}
+              aoAmpliar={aoAmpliar}
               aoVenderEquipamento={aoVenderEquipamento}
               aoDepositarPilhaNoBanco={aoDepositarPilhaNoBanco}
               aoRetirarPilhaDoBanco={aoRetirarPilhaDoBanco}

@@ -290,6 +290,17 @@ export function aplicarXpDeProfissao(progresso: ProgressoDeProfissao, ganhoXp: n
   }
 }
 
+/** O personagem aprende um quarto do que o ofício aprende (GDD §4: atividades dão experiência geral). */
+export const XP_DE_OFICIO_POR_XP_GERAL = 4
+
+/**
+ * Parte do XP de ofício que vira XP geral. Conta quantos múltiplos de 4 foram cruzados no nível atual,
+ * assim ganhos pequenos não se perdem no arredondamento entre uma atualização e outra.
+ */
+export function converterXpDeProfissaoEmXpGeral(progresso: ProgressoDeProfissao, ganhoXp: number) {
+  return Math.floor((progresso.xp + ganhoXp) / XP_DE_OFICIO_POR_XP_GERAL) - Math.floor(progresso.xp / XP_DE_OFICIO_POR_XP_GERAL)
+}
+
 /** Prestígio só no nível 99; progressos históricos de Prestígio permanecem válidos. */
 export function realizarPrestigioDaProfissao(partida: PartidaLocal, idDaProfissao: IdDaProfissao, agora: string): PartidaLocal {
   const progresso = partida.profissoes[idDaProfissao]
@@ -418,9 +429,8 @@ export function processarProgressoOcioso(
   const profissaoXp = acoesConcluidas * (atividade.xpDeProfissaoPorAcao + bonusFerramenta + bonusInterativo)
   const atualProfissao = partida.profissoes[atividade.idDaProfissao]
   const profissaoResultado = aplicarXpDeProfissao(atualProfissao, profissaoXp)
-  // Cada nível de profissão concede 5 XP gerais. Aqui só o total de XP é somado,
-  // sem recalcular o nível geral; atualizarNivelGeral faz isso antes de salvar.
-  const geralXp = profissaoResultado.niveisGanhos * 5
+  // Aqui só o total de XP é somado, sem recalcular o nível geral; atualizarNivelGeral faz isso antes de salvar.
+  const geralXp = converterXpDeProfissaoEmXpGeral(atualProfissao, profissaoXp)
 
   const proximoPartida: PartidaLocal = {
     ...partida,

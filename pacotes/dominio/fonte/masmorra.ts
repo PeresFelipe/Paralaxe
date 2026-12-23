@@ -9,6 +9,7 @@ import type { InstanciaDeEquipamento, RaridadeDoEquipamento } from './equipament
 import type { PartidaLocal } from './personagem'
 import type { PlanoDeIncursaoAutomatica, ResumoDaIncursaoAutomatica } from './incursaoAutomatica'
 import { verificarCapacidadeParaEquipamentoNoInventario, verificarCapacidadeParaPilhaNoInventario } from './armazenamento'
+import { ID_DO_LACRE_DO_COMANDANTE } from './geracaoDeDunLiath'
 import { adaptarInimigoParaDificuldade } from './perfisDeDunLiath'
 import {
   aplicarAchadoAosRecursos, FRACAO_DO_DANO_NA_TRAVESSIA, salaPermiteBusca, sortearAchadoDaBusca,
@@ -421,6 +422,13 @@ export function iniciarMasmorra(
   }
 }
 
+/** O Lacre do Comandante abre qualquer porta trancada da fortaleza; as outras chaves abrem só a sua. */
+export function podeEntrarNaSala(partida: PartidaLocal, sala: DefinicaoDeSalaDaMasmorra) {
+  const requisito = sala.requisitoDeItemParaEntrar
+  return !requisito || partida.personagem.inventario.some(item => item.quantidade > 0 &&
+    (item.idDaDefinicao === requisito || item.idDaDefinicao === ID_DO_LACRE_DO_COMANDANTE))
+}
+
 /** Só avança por uma saída da sala resolvida e impede revisitar salas, tornando a ramificação irreversível. */
 export function escolherCaminhoNaMasmorra(
   partida: PartidaLocal,
@@ -442,10 +450,8 @@ export function escolherCaminhoNaMasmorra(
   }
   const destino = mapaPersistido.salas.find(candidato => candidato.id === proximoSalaId)
   if (!destino) throw new Error('O corredor selecionado não pertence à estrutura desta expedição.')
-  if (destino.requisitoDeItemParaEntrar &&
-      !partida.personagem.inventario.some(item =>
-        item.idDaDefinicao === destino.requisitoDeItemParaEntrar && item.quantidade > 0)) {
-    throw new Error('A passagem permanece selada. É necessário o Lacre do Comandante.')
+  if (!podeEntrarNaSala(partida, destino)) {
+    throw new Error('A passagem está trancada e você não tem o que a abre.')
   }
   if (execucao.idsDasSalasVisitadas.includes(proximoSalaId)) {
     throw new Error("A rota da Masmorra é irreversível.")
@@ -541,7 +547,7 @@ function resolverCombateSala(
         ...proximoExecucao.equipamentosDaExpedicao,
         sortearEquipamento(
           aleatorio,
-          ["armadura.guarnicao-elmo", "armadura.guarnicao-perneiras", "arma.bastiao-maca"],
+          ["armadura.guarnicao-elmo", "armadura.guarnicao-perneiras", "arma.bastiao-maca", "arma.campanha-cajado", "arma.patrulha-arco"],
           { comum: 0.8, incomum: 0.18 },
         ),
       ],
@@ -561,7 +567,7 @@ function resolverCombateSala(
           ...proximoExecucao.equipamentosDaExpedicao,
           sortearEquipamento(
             aleatorio,
-            ["arma.vigia-lanca", "escudo.vigia-escudo", "armadura.guarnicao-perneiras"],
+            ["arma.vigia-lanca", "escudo.da-passagem", "escudo.vigia-escudo", "armadura.guarnicao-perneiras"],
             { comum: 0.55, incomum: 0.4 },
           ),
         ],
@@ -656,6 +662,12 @@ export function resolverSalaDaMasmorra(
   if (sala.id === 'sala.procedural.arquivo-selado') {
     proximoExecucao = { ...proximoExecucao,
       bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.registro-arquivo', 1) }
+  } else if (sala.id === 'sala.aposentos-oficial') {
+    proximoExecucao = { ...proximoExecucao,
+      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 2),
+      equipamentosDaExpedicao: [...proximoExecucao.equipamentosDaExpedicao, sortearEquipamento(aleatorio,
+        ['armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'arma.campanha-cajado', 'arma.patrulha-arco'],
+        { comum: 0.6, incomum: 0.38 })] }
   } else if (sala.tipo === "secreta") {
     proximoExecucao = { ...proximoExecucao,
       bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 1) }

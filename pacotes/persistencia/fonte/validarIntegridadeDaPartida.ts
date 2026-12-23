@@ -1,5 +1,5 @@
 /** Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
-import { CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH } from '@paralaxe/dominio'
+import { AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH } from '@paralaxe/dominio'
 
 function falhar(caminho: string): never { throw new Error(`Partida inválida: ${caminho}.`) }
 function registro(valor: unknown, caminho: string): Record<string, unknown> {
@@ -110,6 +110,13 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   ids(personagem.idsDasHabilidadesConhecidas, 'habilidades')
   const espacos = lista(personagem.espacosDeHabilidadesAtivas, 'espacosDeHabilidadesAtivas')
   if (espacos.length !== 4 || espacos.some(id => id !== null && !lista(personagem.idsDasHabilidadesConhecidas, 'habilidades').includes(id))) falhar('espacosDeHabilidadesAtivas')
+  if (personagem.ampliacoes !== undefined) {
+    const ampliacoes = registro(personagem.ampliacoes, 'personagem.ampliacoes')
+    for (const lugar of ['bolsa', 'banco'] as const) {
+      natural(ampliacoes[lugar], `personagem.ampliacoes.${lugar}`)
+      if (Number(ampliacoes[lugar]) > AMPLIACOES_DE_ESPACO[lugar].maximo) falhar(`personagem.ampliacoes.${lugar}: acima do máximo`)
+    }
+  }
   const prestigio = registro(personagem.prestigio, 'prestigio')
   natural(prestigio.nivel, 'prestigio.nivel'); natural(prestigio.pontos, 'prestigio.pontos')
   ids(prestigio.idsDosNosDesbloqueados, 'prestigio.idsDosNosDesbloqueados')
@@ -210,5 +217,7 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
     if (meta.concluidoEm !== null) data(meta.concluidoEm, 'jornada.meta.concluidoEm')
   }
   ids(registro(partida.codice, 'codice').idsDescobertos, 'codice.idsDescobertos')
-  ids(registro(partida.desafios, 'desafios').idsConcluidos, 'desafios.idsConcluidos')
+  const desafios = registro(partida.desafios, 'desafios')
+  ids(desafios.idsConcluidos, 'desafios.idsConcluidos')
+  if (desafios.idsPremiados !== undefined) ids(desafios.idsPremiados, 'desafios.idsPremiados')
 }

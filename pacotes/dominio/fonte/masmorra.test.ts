@@ -98,7 +98,7 @@ describe("expedição na masmorra", () => {
     partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.right", '2026-09-09T12:00:02.000Z')
     partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
     expect(() => escolherCaminhoNaMasmorra(partida, masmorra, "sala.secreta", '2026-09-09T12:00:04.000Z'))
-      .toThrow('A passagem permanece selada')
+      .toThrow('A passagem está trancada')
 
     const comLacre = {
       ...partida,

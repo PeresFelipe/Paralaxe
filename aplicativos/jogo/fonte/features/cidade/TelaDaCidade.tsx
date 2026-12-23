@@ -13,6 +13,7 @@ import {
 } from "@paralaxe/conteudo";
 import {
   type IdDaProfissao,
+  type LugarAmpliavel,
   type PartidaLocal
 } from "@paralaxe/dominio";
 
@@ -31,6 +32,7 @@ export default function ComponenteDaTelaDaCidade({
   aoConcluirProjeto,
   aoComprarOfertaDoMercado,
   aoVenderPilha,
+  aoAmpliar,
   aoVenderEquipamento,
   aoDepositarPilhaNoBanco,
   aoRetirarPilhaDoBanco,
@@ -45,6 +47,7 @@ export default function ComponenteDaTelaDaCidade({
   aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
   aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
+  aoAmpliar: (lugar: LugarAmpliavel) => Promise<void>;
   aoVenderEquipamento: (idDaInstancia: string) => Promise<void>;
   aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
   aoRetirarPilhaDoBanco: (
@@ -78,6 +81,7 @@ export default function ComponenteDaTelaDaCidade({
         aoRetirarPilha={aoRetirarPilhaDoBanco}
         aoDepositarEquipamento={aoDepositarEquipamentoNoBanco}
         aoRetirarEquipamento={aoRetirarEquipamentoDoBanco}
+        aoAmpliar={aoAmpliar}
       />
     );
   }

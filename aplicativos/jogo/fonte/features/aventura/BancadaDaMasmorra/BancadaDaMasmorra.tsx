@@ -27,7 +27,7 @@ import {
   obterDefinicaoDeEquipamento
 } from "@paralaxe/conteudo";
 import {
-  adaptarInimigoParaDificuldade, salaPermiteBusca,
+  adaptarInimigoParaDificuldade, podeEntrarNaSala, salaPermiteBusca,
   type AcoesDoJogadorNaSala
 } from "@paralaxe/dominio";
 import estilos from "./BancadaDaMasmorra.module.css";
@@ -110,8 +110,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   const golpePerto = momento?.segundosAteOGolpe != null && momento.segundosAteOGolpe <= 0.3;
   useEffect(() => { if (golpePerto) palco.current?.ameacar(true); }, [golpePerto]);
   const chavesTrancadas = atualSala?.idsDasProximasSalas.filter((id) => {
-    const requisito = mapaDaExpedicao.salas.find((sala) => sala.id === id)?.requisitoDeItemParaEntrar;
-    return requisito && !partida.personagem.inventario.some((item) => item.idDaDefinicao === requisito && item.quantidade > 0);
+    const sala = mapaDaExpedicao.salas.find((candidata) => candidata.id === id);
+    return sala && !podeEntrarNaSala(partida, sala);
   }).join('|') ?? '';
   const portasTrancadas = useMemo(() => chavesTrancadas ? chavesTrancadas.split('|') : [], [chavesTrancadas]);
   if (falhaAoRetomar) return <section className="funcionalidade-telaDoJogo">

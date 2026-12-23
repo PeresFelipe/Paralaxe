@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CARTAS_DA_PROFISSAO } from "@paralaxe/conteudo";
+import { MOEDAS_POR_PACOTE_EXCEDENTE, obterPacotesExcedentes } from "@paralaxe/dominio";
 import type {
   DefinicaoDeCartaDaProfissao,
   IdDaProfissao,
@@ -94,6 +95,7 @@ export type PropriedadesDeTelaDeCartas = {
   partida: PartidaLocal;
   aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
+  aoTrocarPacotesPorMoedas: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
 };
 
@@ -102,6 +104,7 @@ export default function TelaDeCartas({
   partida,
   aoAbrirPacoteDeCartas,
   aoConverterFragmentosEmPacote,
+  aoTrocarPacotesPorMoedas,
   aoEquiparCarta,
 }: PropriedadesDeTelaDeCartas) {
   const [aba, definirAba] = useState<AbaDeCartas>("pacotes");
@@ -129,6 +132,8 @@ export default function TelaDeCartas({
     ? partida.cartas.cartasEquipadasPorProfissao[cartaSelecionada.idDaProfissao] ?? null
     : null;
   const cartasReveladas = resultado?.cartasReveladas ?? [];
+  const colecaoCompleta = CARTAS_DA_PROFISSAO.every(carta => cartasDescobertas.has(carta.id));
+  const pacotesExcedentes = obterPacotesExcedentes(partida, CARTAS_DA_PROFISSAO);
   const secaoDaAbertura = useRef<HTMLElement>(null);
   const aberturaCompleta = Boolean(resultado && indiceRevelado >= cartasReveladas.length - 1);
 
@@ -159,14 +164,14 @@ export default function TelaDeCartas({
     }
   }
 
-  async function converterFragmentos() {
-    if (ocupado || partida.cartas.fragmentos < 3) return;
+  async function converter(acao: () => Promise<void>, mensagemDeFalha: string) {
+    if (ocupado) return;
     definirOcupado(true);
     definirErro(null);
     try {
-      await aoConverterFragmentosEmPacote();
+      await acao();
     } catch (erroDaConversao) {
-      definirErro(erroDaConversao instanceof Error ? erroDaConversao.message : "Não foi possível montar o pacote.");
+      definirErro(erroDaConversao instanceof Error ? erroDaConversao.message : mensagemDeFalha);
     } finally {
       definirOcupado(false);
     }
@@ -310,16 +315,29 @@ export default function TelaDeCartas({
               <h3>{pacote.nome}</h3>
               <p>{pacote.descricao}</p>
               <div className={estilos.acoesDoPacote}>
-                <Button variant="primary" loading={ocupado} disabled={partida.cartas.pacotesDisponiveis < 1} onClick={() => void abrirPacote(pacote.id)}>
-                  {ocupado ? "Preparando..." : "Abrir pacote"}
-                </Button>
-                {partida.cartas.fragmentos >= 3 ? (
-                  <Button variant="secondary" loading={ocupado} onClick={() => void converterFragmentos()}>
+                {colecaoCompleta ? (
+                  <Button variant="primary" loading={ocupado} disabled={pacotesExcedentes < 1}
+                    onClick={() => void converter(aoTrocarPacotesPorMoedas, "Não foi possível trocar os pacotes.")}>
+                    {pacotesExcedentes < 1 ? "Nenhum pacote para trocar"
+                      : `Trocar ${pacotesExcedentes} ${pacotesExcedentes === 1 ? "pacote" : "pacotes"} por ${(pacotesExcedentes * MOEDAS_POR_PACOTE_EXCEDENTE).toLocaleString("pt-BR")} moedas`}
+                  </Button>
+                ) : (
+                  <Button variant="primary" loading={ocupado} disabled={partida.cartas.pacotesDisponiveis < 1} onClick={() => void abrirPacote(pacote.id)}>
+                    {ocupado ? "Preparando..." : "Abrir pacote"}
+                  </Button>
+                )}
+                {!colecaoCompleta && partida.cartas.fragmentos >= 3 ? (
+                  <Button variant="secondary" loading={ocupado}
+                    onClick={() => void converter(aoConverterFragmentosEmPacote, "Não foi possível montar o pacote.")}>
                     Montar pacote · 3 fragmentos
                   </Button>
                 ) : null}
               </div>
-              <p className={estilos.notaDoPacote}>Ganhe outro a cada 10 níveis de um ofício ou com 3 fragmentos de cartas repetidas.</p>
+              <p className={estilos.notaDoPacote}>
+                {colecaoCompleta
+                  ? `Você já tem todas as cartas. Cada pacote novo, ou 3 fragmentos, vale ${MOEDAS_POR_PACOTE_EXCEDENTE} moedas.`
+                  : "Ganhe outro a cada 10 níveis de um ofício ou com 3 fragmentos de cartas repetidas."}
+              </p>
             </div>
           </article>
           ))}

@@ -15,6 +15,7 @@ Acrescentar uma camada colecionável e de especialização à progressão de Mel
 - Cada marco de dez níveis (10, 20, …, 90) em cada profissão concede um pacote uma única vez. O marco é persistido para impedir duplicação após recarga ou importação.
 - Na primeira migração para o esquema 19, os marcos já alcançados nas versões anteriores são concedidos retroativamente, além do pacote de entrada. Saves novos começam no nível 1 e recebem pacotes ao cruzar os marcos.
 - Cartas repetidas viram um fragmento; três fragmentos podem ser convertidos em um pacote.
+- Com as 21 cartas, os pacotes que sobram são trocados por 25 moedas cada. Três fragmentos contam como um pacote.
 - A abertura recebe uma semente explícita e é determinística para facilitar testes, depuração e reprodução de resultados. A aplicação gera a semente no cliente; nenhuma chamada remota é necessária.
 
 ## Persistência e compatibilidade

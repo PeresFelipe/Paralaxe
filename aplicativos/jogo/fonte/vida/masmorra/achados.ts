@@ -8,6 +8,7 @@ const NOMES: Record<string, string> = {
   'item.dun-liath.sucata': 'Sucata de Dún Liath',
   'item.dun-liath.lacre-comandante': 'Lacre do Comandante',
   'item.dun-liath.registro-arquivo': 'Registro do Arquivo Selado',
+  'item.chave.enferrujada': 'Chave Enferrujada',
   'item.fairtheoir-fragmento': 'Fragmento de Fairtheoir',
   'item.consumivel.campo-preparacao': 'Preparado de Campo',
 }

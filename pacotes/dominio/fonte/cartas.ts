@@ -143,6 +143,34 @@ export function converterFragmentosEmPacote(partida: PartidaLocal, agora: string
   }
 }
 
+/** Moedas por pacote que sobra quando a coleção já está completa. */
+export const MOEDAS_POR_PACOTE_EXCEDENTE = 25
+
+/**
+ * Pacotes que ainda podem virar moedas: só existem com a coleção completa, porque antes disso
+ * abrir vale mais. Cada três fragmentos contam como um pacote; a sobra continua guardada.
+ */
+export function obterPacotesExcedentes(partida: PartidaLocal, catalogo: readonly DefinicaoDeCartaDaProfissao[]) {
+  const obtidas = new Set(partida.cartas.idsDasCartasObtidas)
+  if (catalogo.length === 0 || catalogo.some(carta => !obtidas.has(carta.id))) return 0
+  return partida.cartas.pacotesDisponiveis + Math.floor(partida.cartas.fragmentos / 3)
+}
+
+/** Troca todos os pacotes excedentes por moedas em uma única alteração. */
+export function trocarPacotesExcedentesPorMoedas(
+  partida: PartidaLocal, catalogo: readonly DefinicaoDeCartaDaProfissao[], agora: string,
+): PartidaLocal {
+  validarHorario(agora)
+  const pacotes = obterPacotesExcedentes(partida, catalogo)
+  if (pacotes < 1) throw new Error('Complete a coleção antes de trocar pacotes por moedas.')
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    personagem: { ...partida.personagem, ouro: partida.personagem.ouro + pacotes * MOEDAS_POR_PACOTE_EXCEDENTE },
+    cartas: { ...partida.cartas, pacotesDisponiveis: 0, fragmentos: partida.cartas.fragmentos % 3 },
+  }
+}
+
 /** Equipa no máximo uma carta por profissão; null remove a carta atualmente equipada. */
 export function equiparCartaDaProfissao(
   partida: PartidaLocal,

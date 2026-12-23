@@ -2,11 +2,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   IDS_DOS_DISTRITOS, aplicarCartaNaAtividade, aplicarCartaNaReceita, calcularValorDeVenda, configurarEspacoDeConsumivelDeCombate, criarPartidaLocal,
-  derivarEstatisticasDeCombateDoJogador, ensinarEEquiparHabilidadesDeCombate, escolherCaminhoNaMasmorra, iniciarMasmorra, decidirDestinoDoProtetor,
+  derivarEstatisticasDeCombateDoJogador, ensinarEEquiparHabilidadesDeCombate, escolherCaminhoNaMasmorra, iniciarMasmorra, decidirDestinoDoProtetor, gerarDunLiathProcedural, podeEntrarNaSala,
   obterLimiteDeAusenciaDaPartida, obterLimiteDeEspacosDoBanco, planejarIncursaoAutomatica, resolverSalaDaMasmorra, type DefinicaoDeMasmorra, type IdDoDistrito, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DUN_LIATH_FACIL, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO,
+  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO,
   obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo, obterDefinicaoDeMasmorra, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem,
 } from './indice'
@@ -18,6 +18,24 @@ const nova = (classe: (typeof CLASSES_DE_PERSONAGEM)[number] = CLASSES_DE_PERSON
 const comObras = (distrito: IdDoDistrito, nivel: number): PartidaLocal => {
   const partida = nova()
   return { ...partida, legado: { ...partida.legado, distritos: { ...partida.legado.distritos, [distrito]: nivel } } }
+}
+
+/** Percorre a fortaleza até o chefe, variando o caminho pela semente. Devolve null em caso de derrota. */
+function concluir(inicial: PartidaLocal, base: DefinicaoDeMasmorra, semente: number): PartidaLocal | null {
+  const masmorra = base.dificuldade === 'facil' ? base : gerarDunLiathProcedural(base, semente)
+  let partida = iniciarMasmorra(inicial, masmorra, semente, agora)
+  for (let passo = 0; passo < 40; passo++) {
+    const expedicao = partida.masmorra.expedicaoAtiva
+    if (!expedicao) return null
+    const sala = masmorra.salas.find(item => item.id === expedicao.idDaSalaAtual)!
+    if (sala.id === 'sala.protetor' && !expedicao.decisaoSobreOProtetor) partida = decidirDestinoDoProtetor(partida, 'poupado', agora)
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, agora).partida
+    if (!partida.masmorra.expedicaoAtiva) return null
+    if (partida.masmorra.expedicaoAtiva.concluido) return partida
+    const abertas = sala.idsDasProximasSalas.filter(id => podeEntrarNaSala(partida, masmorra.salas.find(item => item.id === id)!))
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, abertas[(semente >> passo) % abertas.length]!, agora)
+  }
+  return null
 }
 
 describe('prêmio das obras', () => {
@@ -70,7 +88,6 @@ describe('venda e incursão', () => {
 })
 
 describe('primeira masmorra', () => {
-  const masmorra: DefinicaoDeMasmorra = DUN_LIATH_FACIL
   const pocao = 'item.consumivel.neantog-preparacao'
   function vence(classe: (typeof CLASSES_DE_PERSONAGEM)[number], semente: number) {
     const inicial = nova(classe)
@@ -84,19 +101,7 @@ describe('primeira masmorra', () => {
       masmorra: { ...inicial.masmorra, contratoAceito: true } }
     partida = ensinarEEquiparHabilidadesDeCombate(partida, obterConjuntoDeHabilidadesAntesDaMasmorra(classe.id), agora)
     partida = configurarEspacoDeConsumivelDeCombate(partida, 0, pocao, 'vida', 50, agora)
-    partida = iniciarMasmorra(partida, masmorra, semente, agora)
-    for (let passo = 0; passo < 40; passo++) {
-      const expedicao = partida.masmorra.expedicaoAtiva
-      if (!expedicao) return false
-      const sala = masmorra.salas.find(item => item.id === expedicao.idDaSalaAtual)!
-      if (sala.id === 'sala.protetor' && !expedicao.decisaoSobreOProtetor) partida = decidirDestinoDoProtetor(partida, 'poupado', agora)
-      partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, agora).partida
-      if (!partida.masmorra.expedicaoAtiva) return false
-      if (partida.masmorra.expedicaoAtiva.concluido) return true
-      const abertas = sala.idsDasProximasSalas.filter(id => !masmorra.salas.find(item => item.id === id)!.requisitoDeItemParaEntrar)
-      partida = escolherCaminhoNaMasmorra(partida, masmorra, abertas[(semente >> passo) % abertas.length]!, agora)
-    }
-    return false
+    return concluir(partida, DUN_LIATH_FACIL, semente) !== null
   }
 
   it('nenhuma classe preparada perde a maioria das tentativas no Fácil', () => {
@@ -106,3 +111,49 @@ describe('primeira masmorra', () => {
     }
   })
 })
+
+describe('dificuldades altas', () => {
+  it('a Impossível derruba o equipamento da guarnição e cede ao equipamento avançado', () => {
+    const lutar = (nivel: number, reforcado: boolean) => {
+      const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))
+      const pecas = reforcado
+        ? ['arma.guarnicao-espada', 'armadura.stan-bracadeiras-rebitadas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.dair-peitoral-hibrido', 'escudo.vigia-escudo']
+        : ['arma.guarnicao-espada', 'armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.iarann-couraca', 'escudo.vigia-escudo']
+      const itens = pecas.map(id => ({ idDaDefinicao: id, idDaInstancia: `teste-${id}`, nivelDeReforco: reforcado ? 2 as const : 1 as const }))
+      const pontos = nivel - 1
+      const atributos = { ...inicial.personagem.atributos }
+      atributos.vitalidade += Math.ceil(pontos * 0.4); atributos.vigor += Math.floor(pontos * 0.1); atributos.forca += pontos - Math.ceil(pontos * 0.4) - Math.floor(pontos * 0.1)
+      let partida: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem, nivel, atributos, itensDeEquipamento: itens,
+        inventario: [{ idDaDefinicao: 'item.comida.doingean-maros', quantidade: 10 }],
+        equipamento: Object.fromEntries(itens.map(item => [obterDefinicaoDeEquipamento(item.idDaDefinicao)!.espaco, item.idDaInstancia])) },
+        masmorra: { ...inicial.masmorra, contratoAceito: true, dunLiathFacilConquistado: true, dificuldadesConcluidas: ['facil', 'normal', 'dificil'] } }
+      partida = ensinarEEquiparHabilidadesDeCombate(partida, obterConjuntoDeHabilidadesAntesDaMasmorra('guerreiro'), agora)
+      partida = configurarEspacoDeConsumivelDeCombate(partida, 0, 'item.comida.doingean-maros', 'vida', 50, agora)
+      return Array.from({ length: 30 }, (_, i) => concluir(partida, DUN_LIATH_IMPOSSIVEL, (i + 1) * 104729)).filter(Boolean).length
+    }
+    expect(lutar(25, false)).toBe(0)
+    expect(lutar(45, true)).toBeGreaterThanOrEqual(20)
+  })
+})
+
+describe('equipamentos', () => {
+  it('toda peça do catálogo tem de onde vir: classe, presente, loja, forja ou Dún Liath', () => {
+    const fontes = new Set<string>([
+      ...CLASSES_DE_PERSONAGEM.flatMap(classe => Object.values(classe.equipamentosIniciais)),
+      ...PRESENTES_INICIAIS.flatMap(presente => presente.concessoes.flatMap(item => item.tipo === 'equipamento' ? [item.idDaDefinicao] : [])),
+      ...OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ.map(oferta => oferta.produto.idDaDefinicao),
+      ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap(receita => receita.saida.tipo === 'equipamento' ? [receita.saida.idDaDefinicao] : []),
+      'escudo.ultimo-vigia',
+    ])
+    const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))
+    const forte: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem, nivel: 99,
+      atributos: { vitalidade: 200, mente: 20, vigor: 60, forca: 200, destreza: 60, inteligencia: 5, fe: 5 },
+      inventario: [{ idDaDefinicao: 'item.chave.enferrujada', quantidade: 1 }] }, masmorra: { ...inicial.masmorra, contratoAceito: true } }
+    for (let semente = 1; semente <= 300; semente++) {
+      const fim = concluir(forte, DUN_LIATH_FACIL, semente * 7919)
+      for (const item of fim ? fim.masmorra.expedicaoAtiva!.equipamentosDaExpedicao : []) fontes.add(item.idDaDefinicao)
+    }
+    expect(DEFINICOES_DE_EQUIPAMENTO.map(item => item.id).filter(id => !fontes.has(id))).toEqual([])
+  })
+})
+

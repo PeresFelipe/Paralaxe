@@ -178,3 +178,12 @@ Arquivos: `pacotes/conteudo/fonte/atividadesOciosas.ts`, `receitasDeFabricacao.t
 - **GDD §30:** grafo procedural oferece opcionalmente Arquivo Selado para portadores do Lacre do Comandante; sem o Lacre, a rota normal continua válida. A sala produz Registro do Arquivo Selado na Bolsa, sem Relíquia automática. O Lacre permanece no inventário.
 - **Verificações:** `kitsDeDunLiath.test.ts`, `geracaoDeDunLiath.test.ts` e `dificuldadesDeDunLiath.test.ts` incluem kits, determinismo, limiares, proteção de sala, obtenção e perda do documento.
 - **Ainda pendem:** sinergias reais de formações e Ameaça, narrativa variável mais profunda, condição de descoberta do Selo, Incursão Automática, testes visuais e balanceamento manual.
+
+### Entrega P — experiência geral, espaço comprado e peças de Dún Liath (23/12/2026)
+
+- **GDD §4:** atividades dão experiência ao personagem, 1 XP geral a cada 4 XP de ofício.
+- **GDD §§6 e 30:** Aposentos do Oficial, abertos pela Chave Enferrujada ou pelo Lacre.
+- **GDD §29:** Viga do Vigia e Escudo da Passagem.
+- **GDD §§35 e 37:** ampliação paga da bolsa e do banco.
+- **Ainda pendem:** Selo de Dún Liath (§31), raridades Épico e Lendário (§34), proteção de itens contra venda (§35), eventos narrativos (§32) e missões secundárias (§39).
+- Números e testes em `VALIDACAO-DE-EQUILIBRIO-2026-12-23.md`.
