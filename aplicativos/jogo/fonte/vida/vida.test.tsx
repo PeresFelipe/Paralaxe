@@ -6,7 +6,7 @@ import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
 import { criarPartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/components/jogo'
 import { obterCaminhoDoIconeDoJogo, type NomeDoIconeDoJogo } from '@/iconesDosRecursos'
-import { efeitoPorIcone, obterAtrasoDoEfeito } from './efeitosDosIcones'
+import { efeitoPorIcone, obterAtrasoDoEfeito, obterEfeitoDoIcone } from './efeitosDosIcones'
 import { calcularQuantidadeDeBrasas, criarParticulas } from './motorDeParticulas'
 import { ALTURA_DO_MAPA, enquadrar, LARGURA_DO_MAPA, LUGARES_DO_MAPA, obterDadosDoLugar } from './mapa/lugaresDoMapa'
 import MapaVivo from './mapa/MapaVivo'
@@ -26,6 +26,12 @@ describe('ícones vivos', () => {
     expect(renderToStaticMarkup(<IconeDoJogo icone="espada-longa" />)).toContain('mask-image')
     expect(renderToStaticMarkup(<IconeDoJogo icone="escudo-madeira" />)).toContain('mask-image')
     expect(renderToStaticMarkup(<IconeDoJogo icone="peixe" />)).not.toContain('mask-image')
+  })
+  it('herda o gesto do ofício ou do tipo de peça nos desenhos dos itens', () => {
+    expect(obterEfeitoDoIcone('itens/material.scadan')).toBe('nadar')
+    expect(obterEfeitoDoIcone('itens/material.neantog')).toBe('folha')
+    expect(obterEfeitoDoIcone('crawl/arma.vigia-lanca')).toBe('lamina')
+    expect(obterEfeitoDoIcone('itens/item.dun-liath.viga')).toBe('balancar')
   })
   it('mantém ícones decorativos ocultos e preserva o texto alternativo quando informado', () => {
     expect(renderToStaticMarkup(<IconeDoJogo icone="chave" />)).toMatch(/^<span[^>]*aria-hidden="true"/)

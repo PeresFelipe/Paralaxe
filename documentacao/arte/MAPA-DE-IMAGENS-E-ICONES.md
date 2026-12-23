@@ -68,6 +68,8 @@ As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de 
 
 ## Ícones de materiais, equipamentos, navegação e ações
 
+> Atualização de 23/12/2026: cada item e equipamento passou a ter um desenho próprio. A associação descrita abaixo para itens é histórica; veja [Um ícone para cada item](../implementacao/ICONES-DOS-ITENS-2026-12-23.md).
+
 | Nome | Arquivo no repositório / saída gerada | URL no jogo | Uso | Ponto do código |
 | --- | --- | --- | --- | --- |
 | aparencia.png | [aplicativos/jogo/publico/arte/icones/crusenho/aparencia.png](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/publico/arte/icones/crusenho/aparencia.png) | `/arte/icones/crusenho/aparencia.png` | acoes — aparencia | [iconesDosRecursos.ts:67](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/iconesDosRecursos.ts#L67); [iconesDosRecursos.ts:239](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/iconesDosRecursos.ts#L239); [IconeDoJogo.tsx:37](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/components/jogo/IconeDoJogo/IconeDoJogo.tsx#L37) |

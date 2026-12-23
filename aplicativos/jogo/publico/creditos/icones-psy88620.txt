@@ -1,0 +1,22 @@
+Game Assets — ícones 32 x 32, de psy88620
+Origem: https://github.com/psy88620/game-assets
+Revisão: 4741995032e62412ed0aff41a9f7d6949e6c77cf
+Licença: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Verificado em: 23/12/2026
+
+A licença permite uso comercial, adaptação e redistribuição. Atribuição opcional, oferecida pelo projeto.
+Alteração: somente renomeados.
+O autor informa que os ícones foram gerados com IA e depois ajustados à grade de pixels.
+Licença original: /arte/icones/psy88620/LICENSE.txt.
+
+Arquivos em /arte/icones/psy88620/ e a origem de cada um em packs/icons/:
+armadura.iarann-couraca.png <- armor/steel_chestplate.png
+armadura.guarnicao-luvas.png <- armor/iron_gauntlets.png
+item.equipamento.airgead-anel.png <- armor/silver_ring.png
+escudo.vigia-escudo.png <- armor/tower_shield.png
+armadura.guarnicao-botas.png <- armor/steel_boots.png
+ferramenta.mineracao.picareta.png <- tools/pickaxe.png
+ferramenta.lenhador.machado-corte.png <- tools/axe.png
+ferramenta.pesca.equipamento-pesca.png <- tools/fishing_rod.png
+
+Este é um registro de proveniência preparado pelo Paralaxe.

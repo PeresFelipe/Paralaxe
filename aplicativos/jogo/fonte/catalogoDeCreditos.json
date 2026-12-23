@@ -251,7 +251,7 @@
         "url": null
       },
       "origem": null,
-      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026. Brasão do Paralaxe (escudo e espada, em SVG e PNG) e ícone da torre da Cidade Livre desenhados para o jogo em 22/12/2026.",
+      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026. Brasão do Paralaxe (escudo e espada, em SVG e PNG) e ícone da torre da Cidade Livre desenhados para o jogo em 22/12/2026. Ícones de itens em 32 × 32 desenhados por código do projeto em 23/12/2026.",
       "avisos": [
         {
           "rotulo": "Registro de origem",
@@ -289,7 +289,8 @@
         "/icones/paralaxe-512.png",
         "/arte/cidade/",
         "/arte/ui/vale-paralaxe-viva.svg",
-        "/arte/icones/paralaxe/"
+        "/arte/icones/paralaxe/",
+        "/arte/icones/itens/"
       ],
       "creditosComplementares": []
     },
@@ -636,7 +637,7 @@
           "url": "https://kenney.nl/"
         }
       ],
-      "contribuicao": "Ícone das Lanças de Viagem e do Vigia.",
+      "contribuicao": "Ícone da Lança de Viagem.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -655,6 +656,70 @@
       ],
       "arquivos": [
         "/arte/icones/kenney/lanca.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "icones-crawl",
+      "grupo": "interface",
+      "titulo": "Crawl Tiles — novembro de 2015",
+      "autores": [
+        {
+          "nome": "Artistas de Dungeon Crawl Stone Soup",
+          "url": "https://github.com/crawl/tiles"
+        }
+      ],
+      "contribuicao": "Armas de Prestígio e algumas armaduras, livros e armas comuns.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://github.com/crawl/tiles",
+      "modificacoes": "Sombra e contorno pretos trocados pelo contorno de 1 pixel do jogo; desenho centralizado e renomeado com o ID do item.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/icones/crawl/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/icones-crawl.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/icones/crawl/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "icones-psy88620",
+      "grupo": "interface",
+      "titulo": "Game Assets — ícones 32 × 32",
+      "autores": [
+        {
+          "nome": "psy88620",
+          "url": "https://github.com/psy88620/game-assets"
+        }
+      ],
+      "contribuicao": "Ferramentas de ofício, Couraça de Iarann, Anel de Airgead, Escudo do Vigia e peças da Guarnição.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://github.com/psy88620/game-assets",
+      "modificacoes": "Somente renomeados com o ID do item. O autor informa que os ícones foram gerados com IA e depois ajustados à grade de pixels.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/icones/psy88620/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/icones-psy88620.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/icones/psy88620/"
       ],
       "creditosComplementares": []
     },
