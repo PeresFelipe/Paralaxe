@@ -13,15 +13,14 @@
   box-shadow: var(--ui-shadow-md);
 }
 .destinos {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-content: stretch;
   gap: var(--ui-space-3);
 }
 .destino {
   position: relative;
   min-width: 0;
-  min-height: var(--ui-size-adventure-destination-min-height);
-  align-content: start;
+  align-content: center;
   padding: var(--ui-space-4);
   overflow: hidden;
   border-radius: var(--ui-radius-xl);
@@ -32,11 +31,6 @@
   border-color: var(--ui-color-primary);
   box-shadow: var(--ui-shadow-md);
 }
-.destino :global(h2) {
-  font-family: var(--ui-font-family-display);
-  font-size: var(--ui-font-size-xl);
-  line-height: var(--ui-line-height-tight);
-}
 .destino :global(.informacao-linhaDeDados) {
   padding-block: var(--ui-space-2);
   border-top: var(--ui-size-border) solid var(--ui-color-border);
@@ -45,10 +39,6 @@
 .destino :global(button) {
   justify-self: start;
   min-height: var(--ui-dimension-44px);
-}
-@media (max-width: 52rem) {
-  .destinos { grid-template-columns: minmax(0, 1fr); }
-  .destino { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .destino { transition: none; }

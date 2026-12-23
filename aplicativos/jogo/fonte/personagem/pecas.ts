@@ -41,7 +41,7 @@ export function descreverPeca(instancia: InstanciaDeEquipamento) {
   return [
     valor === null ? null : `${definicao.estatisticaPrincipal?.tipo === 'ataque' ? 'Poder' : 'Defesa'} ${valor}`,
     vidaMaxima ? `+${vidaMaxima} Vida` : null, manaMaxima ? `+${manaMaxima} Mana` : null, folegoMaximo ? `+${folegoMaximo} Fôlego` : null,
-  ].filter(Boolean).join(' · ') || 'Sem bônus direto'
+  ].filter(Boolean).join('\u00a0· ') || 'Sem bônus direto'
 }
 
 /** Bônus sorteados da peça, como "+3 Força · +6 Defesa". Vazio quando ela não tem nenhum. */
@@ -49,8 +49,8 @@ export function descreverAfixos(instancia: Pick<InstanciaDeEquipamento, 'idsDosA
   return (instancia.idsDosAfixos ?? []).flatMap(id => {
     const afixo = lerAfixo(id)
     if (!afixo) return []
-    return [`+${afixo.valor} ${afixo.alvo === 'precisao' ? 'Precisão' : afixo.alvo === 'defesa' ? 'Defesa' : rotulosDosAtributos[afixo.alvo]}`]
-  }).join(' · ')
+    return [`+${afixo.valor}\u00a0${afixo.alvo === 'precisao' ? 'Precisão' : afixo.alvo === 'defesa' ? 'Defesa' : rotulosDosAtributos[afixo.alvo]}`]
+  }).join('\u00a0· ')
 }
 
 export const descreverEfeitoUnico = (definicao: Pick<DefinicaoDeEquipamento, 'efeitoUnico'>) => definicao.efeitoUnico

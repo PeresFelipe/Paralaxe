@@ -120,7 +120,7 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .game-shell [data-ui=card][data-appearance=plain]{border-color:transparent;background:transparent;box-shadow:none}
 .game-shell [data-ui=card][data-appearance=framed]{border-color:var(--mundo-cor-8fccb25a);background:var(--mundo-fundo-fb30ec1d);box-shadow:var(--mundo-sombra-b422b99a)}
 .game-shell button[data-variant=primary]{border:var(--mundo-cor-04e83000);border-radius:var(--mundo-dimensao-cb588a53);background:var(--mundo-fundo-3dfef484);color:var(--mundo-cor-30678972);font-weight:var(--mundo-tipografia-afe536b3);box-shadow:var(--mundo-sombra-f9bffcbe)}
-.game-shell button[data-variant=primary]:hover:not(:disabled){background:var(--mundo-fundo-e6cd0c6a);transform:var(--mundo-valor-1698a23f)}
+.game-shell button[data-variant=primary]:hover:not(:disabled){background:var(--mundo-fundo-e6cd0c6a)}
 .game-shell button[data-variant=secondary]{border:var(--mundo-cor-632e83c8);border-radius:var(--mundo-dimensao-6bc19f97);background:var(--mundo-fundo-15dba1fe);color:var(--mundo-cor-03c3fb41)}
 .game-shell button[data-variant=secondary]:hover:not(:disabled){border-color:var(--mundo-cor-9938b85b);background:var(--mundo-fundo-d5290237)}
 .game-shell button[data-variant=ghost]{color:var(--mundo-cor-43fd0d7c)}.game-shell button[data-variant=tab]{border:var(--mundo-valor-1eae3cc3);border-radius:var(--mundo-dimensao-b6e8d5be);background:transparent;color:var(--mundo-cor-1932cec3)}
@@ -603,3 +603,17 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 .game-shell .trilha-navegacao > button { padding-inline: 0 var(--ui-space-3); }
 @media (max-width: 760px) { .telaDoJogo-tituloDaSecao { flex-flow: row wrap; } }
 @media (max-width: 23rem) { .global-recursos > div { column-gap: var(--ui-space-0-5); padding-inline: var(--ui-space-0-5); } .global-recursos dt { letter-spacing: normal; } }
+
+/* Padrão único de título, canto e respiro. Uma tela só foge daqui quando o conteúdo exige. */
+.telaDoJogo-tituloDaSecao { min-height: var(--ui-dimension-44px); padding: 0 0 var(--ui-space-3); }
+.telaDoJogo-tituloDaSecao .atenuado { margin: 0; }
+.funcionalidade-telaDoJogo > .secao-espacamento { margin-block-start: 0; }
+.game-shell [data-ui="card"], .contexto-arte, .personagem-efigie, .subnavegacao { border-radius: var(--ui-radius-xl); }
+.game-shell [data-ui="card"] h2, .game-shell [data-ui="card"] > h3 { color: var(--ui-color-text); font: var(--ui-font-weight-bold) var(--ui-font-size-lg)/var(--ui-line-height-tight) var(--ui-font-family-body); letter-spacing: normal; }
+/* Títulos dividem as linhas por igual; parágrafos não deixam uma palavra sozinha no fim. */
+.game-shell :is(h1, h2, h3) { text-wrap: balance; }
+.game-shell :is(p, small, li) { text-wrap: pretty; }
+.confirmar-painel > div { display: grid; gap: var(--ui-space-2); }
+.confirmar-painel :is(h3, p) { margin: 0; }
+/* O vão entre blocos já vem da tela; margem própria aqui dobraria a distância. */
+.funcionalidade-telaDoJogo > .emLinha-mensagem { margin: 0; }

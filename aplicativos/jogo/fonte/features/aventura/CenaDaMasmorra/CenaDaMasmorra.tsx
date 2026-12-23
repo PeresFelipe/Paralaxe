@@ -19,7 +19,7 @@ export default function CenaDaMasmorra({ mapa, barras, comandos, ...palco }: Pro
     {barras}
     <PalcoDaMasmorra {...palco} />
     {comandos}
-    <details className={estilos.mapa}><summary>Mapa explorado · {expedicao.idsDasSalasVisitadas.length} salas visitadas</summary>
+    <details className={estilos.mapa}><summary>Mapa explorado · {expedicao.idsDasSalasVisitadas.length} {expedicao.idsDasSalasVisitadas.length === 1 ? 'sala visitada' : 'salas visitadas'}</summary>
       <svg viewBox="0 0 240 180" role="img" aria-label="Percurso revelado; círculos vazios são saídas ainda não visitadas">
         {mapa.salas.flatMap(origem => origem.idsDasProximasSalas.map(destino => {
           const a = salas.find(s => s.id === origem.id); const b = salas.find(s => s.id === destino)

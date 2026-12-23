@@ -86,7 +86,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   return (
     <section className="funcionalidade-telaDoJogo atividades-telaDoJogo" aria-label="Atividades">
       <div className="telaDoJogo-tituloDaSecao">
-        <div><h1 className={`destaque-titulo ${estilos.pageTitle}`}>Atividades</h1></div>
+        <div><h1 className="destaque-titulo">Atividades</h1></div>
       </div>
       <div className={estilos.layout}>
         <SeletorDeOficios aberto={aberto ? profissaoSelecionada : null} emCurso={ativoProfissao} idDoPainel="painel-do-oficio" aoAlternar={escolherProfissao} />
@@ -129,7 +129,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
             </div> : null}
             <div className={`profissao-nivel-faixa ${estilos.levelStrip}`}>
               <strong>Nível {progresso.nivel}</strong>
-              {proximoNivelXp ? <><ProgressBar max={proximoNivelXp} value={progresso.xp} label={`XP de ${rotulosDasProfissoes[profissaoSelecionada]} até o próximo nível`} /><span>{progresso.xp} / {proximoNivelXp} XP</span></> : <span>Nível máximo</span>}
+              {proximoNivelXp ? <><ProgressBar max={proximoNivelXp} value={progresso.xp} label={`XP de ${rotulosDasProfissoes[profissaoSelecionada]} até o próximo nível`} /><span>{progresso.xp.toLocaleString('pt-BR')} / {proximoNivelXp.toLocaleString('pt-BR')} XP</span></> : <span>Nível máximo</span>}
               {progresso.prestigio >= 2 && ativoProfissao === profissaoSelecionada ? (
                 <div className={estilos.prioridade} role="group" aria-label="Prioridade dos trabalhos">
                   <p className="secao-chamada">Qual trabalho anda mais rápido</p>

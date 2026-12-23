@@ -69,7 +69,7 @@ export default function TelaDoPersonagem({
   const pendencias = contarPendencias(partida);
   return (
     <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
-      <h1 className={`destaque-titulo ${estilos.titulo}`}>Personagem</h1>
+      <div className="telaDoJogo-tituloDaSecao"><h1 className="destaque-titulo">Personagem</h1></div>
       <div className={`subnavegacao ${estilos.abas}`} role="group" aria-label="Personagem">
         {ABAS.map(({ id, rotulo, icone }) => (
           <Button variant="tab" key={id} aria-pressed={aba === id} icon={<IconeDoJogo icone={icone} tamanho={24} />} onClick={() => aoAba(id)}>

@@ -63,7 +63,7 @@ export default function PainelDaPeca({ partida, espaco, pendente, aoEquipar, aoR
                   <IconeDoJogo icone={obterIconeDoEquipamento(peca.idDaDefinicao)} tamanho={40} />
                   <div>
                     <strong>{obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome}{obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.efeitoUnico ? null : ` +${peca.nivelDeReforco}`}</strong>
-                    <span>{descreverPeca(peca)}{peca.raridade && peca.raridade !== 'comum' ? <> · <span data-tom={obterTomDaRaridade(peca.raridade)}>{rotulosDasRaridades[peca.raridade]}</span></> : null}{melhor ? <> · <span data-tom="ganho">melhor</span></> : null}</span>
+                    <span>{descreverPeca(peca)}{peca.raridade && peca.raridade !== 'comum' ? <> · <span data-tom={obterTomDaRaridade(peca.raridade)}>{rotulosDasRaridades[peca.raridade]}</span></> : null}{melhor ? <> <span data-tom="ganho" role="img" aria-label="melhor que a atual">▲</span></> : null}</span>
                   </div>
                   <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Equipar ${obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome}`} onClick={() => aoEquipar(peca.idDaInstancia)}>Equipar</Button>
                 </div>

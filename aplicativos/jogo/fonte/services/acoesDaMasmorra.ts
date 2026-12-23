@@ -47,7 +47,9 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
       mana: estatisticas.manaMaxima, manaMaxima: estatisticas.manaMaxima,
       folego: estatisticas.folegoMaximo, folegoMaximo: estatisticas.folegoMaximo }
     return { partida: iniciarMasmorraComContinuidade(atual, definicao, semente, agora, recursos),
-      mensagem: `Dún Liath iniciada. ${ativoTrabalhoRotulo(atual)} foi pausada e será retomada ao voltar à segurança.` }
+      mensagem: atual.ocioso.atividadeAtiva || atual.fabricacao.receitaAtiva
+        ? `Você entrou em Dún Liath. Trabalho parado até você voltar: ${ativoTrabalhoRotulo(atual)}.`
+        : 'Você entrou em Dún Liath.' }
   }
 }
 /** Nomes do que entrou na Bolsa nesta sala, na ordem em que foi guardado. */

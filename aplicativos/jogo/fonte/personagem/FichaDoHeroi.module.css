@@ -8,7 +8,8 @@
 .ferramentas .espaco { inline-size: var(--personagem-espaco); }
 
 .ficha .espaco { min-height: 0; transition: transform var(--ui-transition-fast), box-shadow var(--ui-transition-fast); }
-.ficha .espaco:hover { transform: translateY(calc(-1 * var(--ui-space-0-5))); }
+/* Passar o mouse muda a borda, nunca a posição: um alvo que se move sob o cursor fica tremendo na beirada. */
+.ficha .espaco:hover { box-shadow: 0 0 0 var(--ui-size-border) var(--ui-color-primary); }
 .ficha .espaco[aria-pressed='true'] { box-shadow: 0 0 0 var(--ui-space-0-5) var(--ui-color-primary); }
 .espaco > [data-ui-slot='label'] { position: static; display: grid; padding: 0; background: none; place-items: center; }
 .desenho { display: grid; place-items: center; animation: pecaChega var(--vida-tempo-entrada) backwards; }

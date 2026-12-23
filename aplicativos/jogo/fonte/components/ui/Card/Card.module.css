@@ -16,7 +16,6 @@
 .soft {
   background: var(--ui-color-surface-raised);
   border-color: transparent;
-  padding: var(--ui-space-3);
 }
 
 .plain {

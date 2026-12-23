@@ -6,9 +6,13 @@
 .passos { flex-wrap: nowrap; gap: var(--ui-space-1); }
 .passos > button { flex: 0 0 auto; white-space: nowrap; }
 .attributes { display: grid; min-inline-size: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
-.attribute { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); padding: var(--ui-space-2-5) var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-raised); transition: border-color var(--ui-transition-fast); }
+.attribute { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-0-5) var(--ui-space-3); padding: var(--ui-space-2-5) var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-raised); transition: border-color var(--ui-transition-fast); }
 .attribute[data-alterado='true'] { border-color: var(--ui-color-success); }
 .attribute > span:nth-child(2) { display: grid; gap: var(--ui-space-0-5); overflow-wrap: anywhere; font-size: var(--ui-font-size-sm); }
+.attribute > :first-child, .controls { grid-row: 1 / span 2; }
+.controls { grid-column: 3; }
+.attribute > span { align-self: end; }
+.attribute > small { grid-column: 2; align-self: start; }
 .attribute small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
 .controls { display: flex; align-items: center; gap: var(--ui-space-1); }
 .controls > button { min-width: var(--ui-dimension-44px); min-height: var(--ui-dimension-44px); padding: 0; font-size: var(--ui-font-size-lg); }
@@ -23,7 +27,13 @@
 .confirmacao > div { justify-content: flex-end; }
 @media (max-width: 60rem) { .attributes { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 45rem) { .confirmacao { inset-block-end: var(--personagem-rodape-fixo-celular); } }
-@media (max-width: 26rem) { .attribute { gap: var(--ui-space-2); padding-inline: var(--ui-space-2); } }
+/* No celular a explicação usa a largura toda; ao lado dos botões ela virava quatro linhas. */
+@media (max-width: 30rem) {
+  .attribute { gap: var(--ui-space-2); }
+  .attribute > :first-child, .controls { grid-row: 1; }
+  .attribute > span { align-self: center; }
+  .attribute > small { grid-column: 1 / -1; }
+}
 @media (prefers-reduced-motion: reduce) { .controls > strong[data-tom] { animation: none; } }
 :global(html[data-preferencia-movimento='reduzido']) .controls > strong[data-tom] { animation: none; }
 @media (max-width: 23rem) { .confirmacao dl { max-block-size: var(--ui-dimension-80px); overflow-y: auto; } .confirmacao > :global(.botao-linhaDeDados) { display: grid; grid-template-columns: auto minmax(0, 1fr); } }

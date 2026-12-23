@@ -8,4 +8,12 @@
 .nome small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); font-variant-numeric: tabular-nums; }
 .acoes { display: flex; gap: var(--ui-space-1); font-variant-numeric: tabular-nums; }
 .acoes > button { padding-inline: var(--ui-space-2-5); white-space: nowrap; }
-@media (max-width: 30rem) { .linha { grid-template-columns: auto minmax(0, 1fr); gap: var(--ui-space-2); } .acoes { grid-column: 1 / -1; justify-content: flex-end; } }
+/* No celular o nome ocupa a primeira linha; quantidade e botões dividem a segunda. */
+@media (max-width: 30rem) {
+  .linha { gap: 0 var(--ui-space-3); }
+  .linha > :first-child { grid-row: 1 / span 2; }
+  .nome { display: contents; }
+  .nome > * { overflow-wrap: anywhere; font-size: var(--ui-font-size-sm); }
+  .nome > strong { grid-column: 2 / -1; }
+  .nome > small { grid-column: 2; }
+}

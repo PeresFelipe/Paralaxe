@@ -9,13 +9,17 @@
 .destaqueProjeto { display: flex; gap: var(--ui-space-3); align-items: center; background: var(--ui-color-surface-sunken); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); }
 .destaqueProjeto div { display: grid; gap: var(--ui-space-1); min-width: 0; }
 .destaqueProjeto span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
-.cabecalhoProjetos { display: grid; gap: var(--ui-space-2); margin-block: var(--ui-space-4); }
-.filtros { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-bottom: var(--ui-space-4); }
+.cabecalhoProjetos { display: grid; gap: var(--ui-space-2); }
+.cabecalhoProjetos p { margin: 0; }
+.filtros { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); }
-.projeto { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
-.projeto > button { align-self: end; margin-top: auto; }
+/* Em coluna, para a caixa de materiais encostar embaixo e alinhar com a do cartão vizinho. */
+.projeto { display: flex; flex-direction: column; gap: var(--ui-space-3); min-width: 0; }
+.projeto p { margin: 0; }
+.projeto > .materiais { margin-block-start: auto; }
 .topoProjeto { display: flex; align-items: center; gap: var(--ui-space-3); }
-.topoProjeto h2 { margin: var(--ui-space-0); font-size: var(--ui-font-size-lg); overflow-wrap: anywhere; }
+.topoProjeto > div { display: grid; gap: var(--ui-space-1); }
+.topoProjeto h2 { margin: var(--ui-space-0); overflow-wrap: anywhere; }
 .estado { font-weight: bold; color: var(--ui-color-text); }
 .estado[data-situacao='pronto'] { color: var(--ui-color-success); }
 .requisitos { margin: var(--ui-space-0); padding: var(--ui-space-0); list-style: none; display: grid; gap: var(--ui-space-2); font-size: var(--ui-font-size-sm); }
@@ -50,7 +54,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-270px)), 1fr));
 }
 .destaqueProjeto > div, .topoProjeto > div { min-inline-size: 0; overflow-wrap: break-word; }
-.projeto > button { justify-self: start; inline-size: fit-content; max-inline-size: 100%; }
+.projeto > button { max-inline-size: 100%; }
 .confirmacao > button { justify-self: start; inline-size: fit-content; max-inline-size: 100%; }
 .filtros > button { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; }
 .materiais > div { min-inline-size: 0; }

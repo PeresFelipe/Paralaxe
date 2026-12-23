@@ -91,7 +91,6 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
             <p className="atenuado">Uma luta curta. Seu trabalho para enquanto você luta e volta sozinho depois.</p>
             <Button
               variant="primary"
-              size="lg"
               fullWidth
               onClick={() => void iniciarLuta()}
             >

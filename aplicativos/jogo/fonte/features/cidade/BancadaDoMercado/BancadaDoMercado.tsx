@@ -80,17 +80,17 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPil
                   {possuido ? ` · você tem ${possuido}` : ''}
                 </p>
                 {podePagar ? null : <p data-tom="perigo">Faltam {oferta.preco - partida.personagem.ouro} moedas</p>}
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={ofertaEmCompra !== null || !podePagar}
-                  loading={ofertaEmCompra === oferta.id}
-                  aria-label={`Comprar ${oferta.nome} por ${oferta.preco} moedas`}
-                  onClick={() => void comprar(oferta.id)}
-                >
-                  Comprar · {oferta.preco} moedas
-                </Button>
               </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={ofertaEmCompra !== null || !podePagar}
+                loading={ofertaEmCompra === oferta.id}
+                aria-label={`Comprar ${oferta.nome} por ${oferta.preco} moedas`}
+                onClick={() => void comprar(oferta.id)}
+              >
+                Comprar · {oferta.preco}
+              </Button>
             </Card>
           )
         })}

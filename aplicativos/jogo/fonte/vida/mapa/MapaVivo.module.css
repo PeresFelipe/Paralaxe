@@ -9,6 +9,8 @@
 .area:hover { fill: var(--vida-cor-foco); stroke: var(--vida-cor-reflexo); }
 .area[data-selecionada='true'] { fill: transparent; stroke: var(--vida-cor-contorno); cursor: default; animation: contorno var(--vida-tempo-respiro) infinite; }
 
+/* Sem lugar escolhido, a área de detalhes não pode reservar um vão. */
+.raiz > div:last-child:empty { position: absolute; }
 .cartao { display: grid; gap: var(--ui-space-3); animation: subir var(--vida-tempo-entrada) backwards; }
 .titulo { display: flex; align-items: center; gap: var(--ui-space-3); }
 .titulo h2, .titulo p { margin: 0; }

@@ -814,7 +814,6 @@
   --ui-cor-rgb-255-255-255-5pct: rgb(255 255 255 / 5%);
   --ui-cor-rgb-0-0-0-13pct: rgb(0 0 0 / 13%);
   --ui-duracao-s-0-18: .18s;
-  --ui-medida-rem-menos--2: -.2rem;
   --ui-cor-hex-d9b57b: #d9b57b;
   --ui-cor-rgb-43-57-60-98pct: rgb(43 57 60 / 98%);
   --ui-cor-rgb-29-41-45-98pct: rgb(29 41 45 / 98%);
@@ -1116,7 +1115,6 @@
   --mundo-cor-30678972: #1b2a20;
   --mundo-sombra-f9bffcbe: inset 0 1px rgb(255 255 255 / 27%),0 7px 18px rgb(0 0 0 / 20%);
   --mundo-fundo-e6cd0c6a: linear-gradient(120deg,#e2bd83,#f5d9a2);
-  --mundo-valor-1698a23f: translateY(-1px);
   --mundo-cor-632e83c8: 1px solid rgb(176 188 144 / 30%);
   --mundo-fundo-15dba1fe: #304737;
   --mundo-cor-03c3fb41: #e7e5cf;
@@ -1358,7 +1356,6 @@
   --ui-size-city-location-min-height: 9rem;
   --ui-size-city-scene-height: clamp(13rem, 26vw, 20rem);
   --ui-size-adventure-scene-height: clamp(13rem, 28vw, 22rem);
-  --ui-size-adventure-destination-min-height: 12rem;
   --ui-size-character-effigy-height: clamp(18rem, 36vw, 28rem);
   --ui-size-activity-card-min-width: 15rem;
   --ui-size-combat-scene-height: clamp(10rem, 24vw, 17rem);

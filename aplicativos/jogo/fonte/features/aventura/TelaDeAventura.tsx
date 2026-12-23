@@ -83,7 +83,6 @@ export default function ComponenteDaTelaDeAventura({
             <p className="atenuado">Luta curta. {partida.combate.loboDerrotado ? "Já vencida; pode repetir." : "Um bom começo."}</p>
             <Button
               variant={partida.combate.loboDerrotado ? "secondary" : "primary"}
-              size="sm"
               fullWidth
               onClick={() => aoTelaDoJogo("servico")}
             >
@@ -95,7 +94,6 @@ export default function ComponenteDaTelaDeAventura({
             <p className="atenuado">Expedição longa e perigosa, com mais recompensas.</p>
             <Button
               variant={partida.combate.loboDerrotado ? "primary" : "secondary"}
-              size="sm"
               fullWidth
               onClick={() => aoTelaDoJogo("masmorra")}
             >
@@ -105,14 +103,14 @@ export default function ComponenteDaTelaDeAventura({
           {temGrupo ? <Card className={`aventura-cartao ${estilos.destino}`}>
             <h2>Parceiros</h2>
             <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.length} de 3 ao seu lado.</p>
-            <Button variant="secondary" size="sm" fullWidth icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
+            <Button variant="secondary" fullWidth icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
               Ver grupo
             </Button>
           </Card> : null}
           <Card className={`aventura-cartao ${estilos.destino}`}>
             <h2>Desafios</h2>
             <p className="atenuado">{partida.desafios.idsConcluidos.length} de {DESAFIOS.length} concluídos.</p>
-            <Button variant="secondary" size="sm" fullWidth onClick={() => aoTelaDoJogo("desafios")}>Ver desafios</Button>
+            <Button variant="secondary" fullWidth onClick={() => aoTelaDoJogo("desafios")}>Ver desafios</Button>
           </Card>
         </div>
       </div>

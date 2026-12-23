@@ -207,9 +207,9 @@ export default function TelaDeCartas({
 
   return (
     <section className={estilos.tela} aria-labelledby="titulo-cartas">
-      <header className={estilos.cabecalho}>
+      <header className="telaDoJogo-tituloDaSecao">
         <div>
-          <h1 id="titulo-cartas">Cartas</h1>
+          <h1 id="titulo-cartas" className="destaque-titulo">Cartas</h1>
         </div>
         <p className={estilos.contadores} aria-label="Resumo da coleção">
           {partida.cartas.idsDasCartasObtidas.length} de {CARTAS_DA_PROFISSAO.length} cartas

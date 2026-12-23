@@ -11,10 +11,10 @@ export default function ValorVivo({ valor }: { valor: number }) {
   }, [valor])
   return (
     <span className="vida-valor">
-      <span key={variacao?.chave ?? 0} className={variacao ? 'vida-valor-pulso' : undefined}>{valor}</span>
+      <span key={variacao?.chave ?? 0} className={variacao ? 'vida-valor-pulso' : undefined}>{valor.toLocaleString('pt-BR')}</span>
       {variacao ? (
         <span key={`variacao-${variacao.chave}`} className="vida-valor-variacao" data-perda={variacao.quantia < 0} aria-hidden="true">
-          {variacao.quantia > 0 ? '+' : ''}{variacao.quantia}
+          {variacao.quantia > 0 ? '+' : ''}{variacao.quantia.toLocaleString('pt-BR')}
         </span>
       ) : null}
     </span>

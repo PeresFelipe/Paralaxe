@@ -9,7 +9,7 @@ import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 import { IconeDoJogo } from "@/components/jogo";
 import { Button, Card, TextField } from '@/components/ui';
 import { obterIconeDoEquipamento, obterIconeDoItem } from "@/iconesDosRecursos";
-import { rotulosDosItens } from '@/rotulosDoJogo';
+import { rotulosDasRaridades, rotulosDosItens } from '@/rotulosDoJogo';
 import { normalizarParaBusca } from '@/textoDeBusca';
 import { obterDefinicaoDeEquipamento } from "@paralaxe/conteudo";
 import {
@@ -82,8 +82,8 @@ export default function PainelDoBanco({
                 ? [{ rotulo: `${verbo} 1`, mover: () => moverPilha(idDaDefinicao, 1) }, { rotulo: 'Tudo', mover: () => moverPilha(idDaDefinicao, quantidade) }]
                 : [{ rotulo: verbo, mover: () => moverPilha(idDaDefinicao, 1) }],
             })),
-            ...equipamentos.map(({ idDaDefinicao, idDaInstancia, nivelDeReforco }) => ({
-              id: idDaInstancia, nome: obterDefinicaoDeEquipamento(idDaDefinicao)?.nome ?? idDaDefinicao, detalhe: `+${nivelDeReforco}`,
+            ...equipamentos.map(({ idDaDefinicao, idDaInstancia, nivelDeReforco, raridade }) => ({
+              id: idDaInstancia, nome: obterDefinicaoDeEquipamento(idDaDefinicao)?.nome ?? idDaDefinicao, detalhe: [raridade === 'reliquia' ? null : `+${nivelDeReforco}`, raridade && raridade !== 'comum' ? rotulosDasRaridades[raridade] : null].filter(Boolean).join(' · '),
               icone: obterIconeDoEquipamento(idDaDefinicao),
               acoes: [{ rotulo: verbo, mover: () => moverEquipamento(idDaInstancia) }],
             })),

@@ -18,6 +18,7 @@
 .somenteLeitor { position: absolute; inline-size: var(--ui-dimension-1px); block-size: var(--ui-dimension-1px); overflow: hidden; clip-path: inset(50%); }
 .caminhos { display: flex; flex-wrap: wrap; gap: var(--ui-space-1-5); margin-block-end: var(--ui-space-3); }
 .caminhos > button { flex: 0 0 auto; min-height: var(--ui-dimension-44px); white-space: nowrap; }
+@media (max-width: 30rem) { .caminhos > button { flex: 1 1 auto; } }
 .nos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
 .nos > button { align-content: start; animation: noAcende var(--vida-tempo-entrada) backwards; }
 .nos > button:nth-child(n + 3) { animation-delay: var(--vida-degrau); }

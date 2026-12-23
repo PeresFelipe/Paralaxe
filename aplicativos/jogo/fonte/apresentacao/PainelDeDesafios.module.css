@@ -42,15 +42,8 @@
 }
 .desafio h2 {
   margin: 0;
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-family-display);
-  font-size: var(--ui-font-size-lg);
-  line-height: var(--ui-line-height-tight);
 }
 .desafio > p { margin: 0; }
 .concluido { border-color: var(--ui-color-success-border); }
 .concluido .cabecalhoDesafio strong { color: var(--ui-color-success); }
 .emAndamento { border-color: var(--ui-color-border); }
-@media (max-width: 30rem) {
-  .desafio { padding: var(--ui-space-3); }
-}

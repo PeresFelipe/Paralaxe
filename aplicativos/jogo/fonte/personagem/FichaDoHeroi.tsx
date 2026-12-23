@@ -98,7 +98,7 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
         <Card as="section" className={estilos.painel} aria-labelledby="ficha-nivel">
           <div className={estilos.painelTitulo}>
             <h2 id="ficha-nivel">Nível {nivel}</h2>
-            <span className={estilos.nota}>{xpParaSubir ? `${xpNoNivel} / ${xpParaSubir} XP` : 'Nível máximo'}</span>
+            <span className={estilos.nota}>{xpParaSubir ? `${xpNoNivel.toLocaleString('pt-BR')} / ${xpParaSubir.toLocaleString('pt-BR')} XP` : 'Nível máximo'}</span>
           </div>
           {xpParaSubir ? <ProgressBar label="Experiência até o próximo nível" value={xpNoNivel} max={xpParaSubir} /> : null}
           {pontos > 0 ? <Button variant={melhores.length ? "secondary" : "primary"} onClick={aoAbrirAtributos}>Distribuir {pontos} {pontos === 1 ? 'ponto' : 'pontos'}</Button> : null}
