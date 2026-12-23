@@ -85,12 +85,12 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
     </div>
     <div className={`${estilos.capacity} ${ocupacao >= 85 ? estilos.capacityWarn : ''}`} data-ocupacao={ocupacao >= 100 ? 'cheia' : ocupacao >= 85 ? 'alta' : 'normal'}>
       <ProgressBar max={limiteDeEspacos || 1} value={espacosOcupados} label="Espaços da mochila ocupados" />
-      <span>{ocupacao >= 100 ? 'Mochila cheia' : ocupacao >= 85 ? 'Pouco espaço restante' : `${ocupacao}% da mochila ocupada`}</span>
+      {ocupacao >= 85 ? <span>{ocupacao >= 100 ? 'Mochila cheia' : 'Pouco espaço restante'}</span> : null}
     </div>
     <p className={estilos.resultadoFiltro} role="status" aria-live="polite" aria-atomic="true">
-      {filtro === "todos" ? `Mostrando ${visivel.length} ${visivel.length === 1 ? 'item' : 'itens'}${compacto && exibido.length > visivel.length ? ` de ${exibido.length}` : ''}.` : `${exibido.length} ${exibido.length === 1 ? 'item encontrado' : 'itens encontrados'} em ${filtro === 'material' ? 'Materiais' : filtro === 'consumivel' ? 'Outros itens' : 'Equipamentos'}.`}
+      {filtro === "todos" ? null : `${exibido.length} ${exibido.length === 1 ? 'item encontrado' : 'itens encontrados'} em ${filtro === 'material' ? 'Materiais' : filtro === 'consumivel' ? 'Outros itens' : 'Equipamentos'}.`}
     </p>
-    {!compacto ? <div className={estilos.filters} aria-label="Filtrar inventário">
+    {!compacto && new Set(itens.map((item) => item.tipo)).size > 1 ? <div className={estilos.filters} aria-label="Filtrar inventário">
       {([["todos", 'Tudo'], ['material', 'Materiais'], ["consumivel", 'Outros itens'], ["equipamento", 'Equipamentos']] as const).map(([id, rotulo]) =>
         <Button key={id} variant="filter" aria-pressed={filtro === id} onClick={() => { definirFiltro(id); definirSelecionado(null) }}>{rotulo}</Button>)}
     </div> : null}
@@ -114,7 +114,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
         </>
       ) : <p>{selecionadoItem.detalhe} Quantidade: {selecionadoItem.quantidade}.</p>}
       {selecionadoItem.tipo === "equipamento" && aoEquipar ? <Button variant="primary" size="sm" disabled={pendente} loading={pendente} onClick={() => void equipar(selecionadoItem.id)}>{pendente ? 'Equipando…' : 'Equipar'}</Button> : null}
-    </div> : exibido.length > 0 ? <p className={estilos.hint}>{compacto ? 'Selecione um espaço para ver o nome e os detalhes do item.' : 'Selecione um item para inspecionar. Equipamentos em uso ficam na aba Equipamento.'}</p> : null}
+    </div> : exibido.length > 0 ? <p className={estilos.hint}>Toque em um item para ver os detalhes.</p> : null}
     {compacto && itens.length > 8 ? <p className="atenuado">+{itens.length - 8} itens na bolsa completa</p> : null}
     {erro ? <p role="alert" className="informacao-alerta">{erro}</p> : null}
   </div>

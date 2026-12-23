@@ -275,6 +275,10 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await navegarPara(page, 'Cidade', 'cidade')
     await registrarCaptura(page, viewport, estados[4], resultados, diagnosticos)
 
+    // Durante o tutorial a meta de fabricação fica guardada: pular o tutorial a devolve em Atividades.
+    await navegarPara(page, 'Atividades', 'atividades')
+    await page.locator('[data-guia-do-jogador]').getByRole('button', { name: 'Pular tutorial', exact: true }).click()
+    await page.locator('[data-guia-do-jogador]').waitFor({ state: 'detached' })
     const atalhoJornada = page.locator('[data-meta-resumo]')
     await atalhoJornada.waitFor({ state: 'visible', timeout: 10000 })
     await atalhoJornada.click()

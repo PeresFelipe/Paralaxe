@@ -9,7 +9,6 @@ import { catalogoDeCombate } from './services/combateDaEstrada';
 import {
   ATIVIDADES_OCIOSAS_INICIAIS,
   CLASSES_DE_PERSONAGEM,
-  obterHistoriaDaJornada,
   RECEITAS_INICIAIS_DE_FABRICACAO
 } from "@paralaxe/conteudo";
 import {
@@ -36,6 +35,8 @@ import {
   type AcoesDoLegado
 } from './features/cidade/LegadoDaCidade';
 import GradeDoInventario from "./features/inventario/GradeDoInventario";
+import GuiaDoJogador from "./guia/GuiaDoJogador";
+import { obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "./guia/proximoPasso";
 import MetaDaJornada, { ResumoDaMetaDaJornada } from "./features/jornada/MetaDaJornada";
 import PainelRapido from "./features/navegacao/PainelRapido";
 import type { TemaDaInterface } from "./hooks/useTemaDaInterface";
@@ -204,6 +205,7 @@ export default function EstruturaDoJogo({
   const [larguraDeLeitura, definirLarguraDeLeitura] = usePreferenciaDeTela<ModoDeLargura>(
     "largura-de-leitura", "normal", MODOS_DE_LARGURA,
   );
+  const [guia, definirGuia] = usePreferenciaDeTela<"visivel" | "oculto">(`${chaveDaTela}.guia`, "visivel", ["visivel", "oculto"]);
   const [rapidoPainel, definirRapidoPainel] = useState<PainelRapidoAtivo>(null);
   const [preparacaoAtivo, definirPreparacaoAtivo] = useState(false);
 
@@ -234,10 +236,15 @@ export default function EstruturaDoJogo({
   const progressoDestacado = trabalhoDestacado
     ? obterProgressoDoTrabalho(partida, trabalhoDestacado.espaco, trabalhoDestacado.tipo)
     : null;
-  const jornada = obterHistoriaDaJornada(partida);
   const masmorraAtivo = Boolean(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva);
   // O risco temporário do combate e a expedição persistida bloqueiam a navegação e pausam o indicador de trabalho.
   const focadoRisco = riscoAtivo || masmorraAtivo;
+  // Uma orientação por vez: em Atividades a meta de fabricação só aparece depois do tutorial.
+  const proximoPasso = guia === "visivel" && !focadoRisco && destino !== "configuracoes" ? obterProximoPasso(partida) : null;
+  const passoVisivel = proximoPasso && (proximoPasso.numero !== null || destino !== "atividades") ? proximoPasso : null;
+  const noLugarDoPasso = passoVisivel !== null && estaNoLugar(passoVisivel.destino);
+  const destinoSugerido = passoVisivel && !noLugarDoPasso ? obterDestinoPrincipalDoPasso(passoVisivel) : null;
+  const mostrarAtributosVitais = destino === "personagem" || destino === "aventura";
   const conteudoRef = useRef<HTMLElement>(null);
   const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
   const rotulosDasTelasDeAventura: Record<TelaDeAventura, string> = {
@@ -310,6 +317,20 @@ export default function EstruturaDoJogo({
     definirCidadeTelaDoJogo("taverna");
   }
 
+  function estaNoLugar(lugar: DestinoDoPasso) {
+    if (lugar.tipo === "oficio") return destino === "atividades" && oficioAberto && profissaoSelecionada === lugar.profissao;
+    if (lugar.tipo === "taverna") return destino === "cidade" && cidadeTelaDoJogo === "taverna";
+    if (lugar.tipo === "cartas") return destino === "cartas";
+    return destino === "aventura" && aventuraTelaDoJogo === lugar.tipo;
+  }
+
+  function irParaOPasso(lugar: DestinoDoPasso) {
+    if (lugar.tipo === "oficio") abrirProfissao(lugar.profissao);
+    else if (lugar.tipo === "taverna") abrirTaverna();
+    else if (lugar.tipo === "cartas") ir("cartas");
+    else abrirAventura(lugar.tipo);
+  }
+
   // Conquistas ganham um estouro sobre o próprio aviso, sem alterar a mensagem anunciada.
   const avisoRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -338,8 +359,10 @@ export default function EstruturaDoJogo({
         <div className="global-recursos-grupo">
           <dl
             className="global-recursos"
+            data-somente-moeda={mostrarAtributosVitais ? undefined : "sim"}
             aria-label="Estado global do personagem"
           >
+            {mostrarAtributosVitais ? <>
             <div>
               <dt className="recurso-simbolo vida-simbolo" aria-hidden="true">
                 <IconeDoJogo icone={iconeDoPainelPorId.vidaMaxima} tamanho={19} />
@@ -361,6 +384,7 @@ export default function EstruturaDoJogo({
               <dt>Fôlego <span className="recurso-qualificador">máx.</span></dt>
               <dd><ValorVivo valor={estatisticas.folegoMaximo} /></dd>
             </div>
+            </> : null}
             <div>
               <dt className="recurso-simbolo moeda-simbolo" aria-hidden="true">
                 <IconeDoJogo icone={iconeDoPainelPorId.ouro} tamanho={19} />
@@ -410,19 +434,20 @@ export default function EstruturaDoJogo({
         <nav className="principal-navegacao" aria-label="Navegação principal">
           {(
             [
-              ["personagem", "Personagem", "elmo-barbuta", "Seu legado"],
-              ["atividades", "Atividades", "picareta", "Ofícios e recursos"],
-              ["cartas", "Cartas", "livro-abrir", "Pacotes e coleção"],
-              ["aventura", "Aventura", "espada-longa", "Além dos portões"],
-              ["cidade", "Cidade", "torre", "Abrigo e comércio"],
+              ["personagem", "Personagem", "elmo-barbuta"],
+              ["atividades", "Atividades", "picareta"],
+              ["cartas", "Cartas", "livro-abrir"],
+              ["aventura", "Aventura", "espada-longa"],
+              ["cidade", "Cidade", "torre"],
             ] as const
-          ).map(([id, rotulo, icone, detalhe]) => (
+          ).map(([id, rotulo, icone]) => (
             <Button
               variant="navigation"
               icon={<IconeDoJogo icone={icone} tamanho={32} />}
               key={id}
               disabled={focadoRisco}
               title={rotulo}
+              data-guia={destinoSugerido === id && destino !== id ? "sim" : undefined}
               aria-current={destino === id ? "page" : undefined}
               aria-label={id === "atividades" && numeroDeTrabalhosAtivos > 0
                 ? `Atividades, ${numeroDeTrabalhosAtivos} trabalho(s) em andamento`
@@ -432,7 +457,6 @@ export default function EstruturaDoJogo({
               <span>
                 {rotulo}
                 {id === "atividades" ? <SeloDeNavegacao quantidade={numeroDeTrabalhosAtivos} /> : null}
-                <small>{detalhe}</small>
               </span>
             </Button>
           ))}
@@ -448,26 +472,9 @@ export default function EstruturaDoJogo({
             aria-current={destino === "configuracoes" ? "page" : undefined}
             onClick={() => ir("configuracoes")}
           >
-            <span>
-              Configurações
-              <small>Aparência e partida</small>
-            </span>
+            <span>Configurações</span>
           </Button>
         </nav>
-        <div
-          className={`reino-situacao ${focadoRisco ? "reino-situacao--risco" : ""}`}
-        >
-          <span className="reino-leve" aria-hidden="true" />
-          <strong>{focadoRisco ? "Em expedição" : "Cidade Livre"}</strong>
-          <small>
-            {focadoRisco ? "Atividade externa pausada" : "Território seguro"}
-          </small>
-        </div>
-        <div className="barraLateral-notaDeRodape">
-          O mundo espera.
-          <br />
-          Seu legado permanece.
-        </div>
       </aside>
 
       {preparacaoAtivo && !focadoRisco ? (
@@ -515,7 +522,15 @@ export default function EstruturaDoJogo({
           ) : null}
           <LimiteDeErroDaTela key={destino}>
           <Suspense fallback={<p role="status">Carregando tela…</p>}>
-          {!focadoRisco && destino !== "configuracoes" ? (
+          {passoVisivel ? (
+            <GuiaDoJogador
+              passo={passoVisivel}
+              noLugar={noLugarDoPasso}
+              aoIr={irParaOPasso}
+              aoOcultar={() => definirGuia("oculto")}
+            />
+          ) : null}
+          {destino === "atividades" && !passoVisivel ? (
             <ResumoDaMetaDaJornada
               partida={partida}
               aoAbrir={() => definirRapidoPainel("jornada")}
@@ -523,44 +538,14 @@ export default function EstruturaDoJogo({
           ) : null}
 
           {/* As telas recebem intenções de alteração; a coordenação superior mantém a ordem das gravações. */}
-          {destino === "personagem" && personagemAba === "visaoGeral" && !focadoRisco ? (
-            <section className="sessao-resumo" aria-label="Resumo da sessão">
-              <div className="mundo-vivo-cena" aria-hidden="true">
-                <img className="mundo-vivo-ilustracao" src="/arte/ui/vale-paralaxe-viva.svg" alt="" />
-                <span className="mundo-vivo-bruma" />
-                <span className="mundo-vivo-luz mundo-vivo-luz--um" />
-                <span className="mundo-vivo-luz mundo-vivo-luz--dois" />
-                <span className="mundo-vivo-luz mundo-vivo-luz--tres" />
-                <span className="mundo-vivo-luz mundo-vivo-luz--quatro" />
-              </div>
-              <Card appearance="framed">
-                <p className="secao-chamada">Agora</p>
-                <h2>{trabalho ? "Seu trabalho continua" : "Escolha seu próximo trabalho"}</h2>
-                <IndicadorDeProgressoOcioso partida={partida} compacto />
-                <p className="atenuado">{trabalho ? "Consultar outras telas seguras mantém a atividade em execução." : "Mineração, Lenhador, Pesca e Herbologia são caminhos iniciais. Você escolhe por onde começar."}</p>
-                <Button variant="primary" onClick={() => abrirProfissao(trabalho?.idDaProfissao ?? profissaoSelecionada)}>
-                  {trabalho ? "Acompanhar trabalho" : "Escolher um ofício"}
-                </Button>
-              </Card>
-              <Card appearance="soft">
-                <p className="secao-chamada">Minha Jornada</p>
-                <h2>{jornada.titulo}</h2>
-                <p className="atenuado resumo-jornada-descricao">{jornada.corpo}</p>
-                <div className="botao-linhaDeDados resumo-jornada-acoes">
-                  <Button variant="secondary" onClick={partida.combate.loboDerrotado && !partida.masmorra.contratoAceito ? abrirTaverna : () => abrirAventura(partida.masmorra.contratoAceito ? "masmorra" : "servico")}>
-                    {partida.combate.loboDerrotado && !partida.masmorra.contratoAceito ? "Conversar na Taverna" : "Consultar preparação"}
-                  </Button>
-                  <Button variant="ghost" aria-haspopup="dialog" onClick={() => definirRapidoPainel("jornada")}>Ver meta de fabricação</Button>
-                </div>
-              </Card>
-            </section>
-          ) : null}
           {destino === "personagem" ? (
             <TelaDoPersonagem
               partida={partida}
               aba={personagemAba}
               aoAba={definirPersonagemAba}
               aoEquipar={aoEquipar}
+              profissaoDoTrabalho={trabalho?.idDaProfissao}
+              aoAbrirProfissao={abrirProfissao}
               aoIniciarReceita={aoIniciarReceita}
               aoDistribuirAtributos={aoDistribuirAtributos}
               aoRealizarPrestigioDoPersonagem={aoRealizarPrestigioDoPersonagem}
@@ -647,6 +632,8 @@ export default function EstruturaDoJogo({
               resumoDoPersonagem={`${nomeDaClasse ?? "Aventureiro"} · Nível ${partida.personagem.nivel}`}
               partidaDeTeste={Boolean(partida.depuracao)}
               bloqueado={focadoRisco}
+              guiaVisivel={guia === "visivel"}
+              aoAlternarGuia={() => definirGuia(guia === "visivel" ? "oculto" : "visivel")}
               debugPendente={debugPendente}
               aoEscolherPersonagem={aoAlternarPartida}
               aoAbrirDebug={() => { void aoAbrirDebug(); }}
@@ -656,37 +643,15 @@ export default function EstruturaDoJogo({
           </Suspense>
           </LimiteDeErroDaTela>
         </main>
-        {/* Resumo para telas amplas; a disposição compacta oferece os mesmos acessos em outros pontos da estrutura. */}
-        <aside className="jogo-companheiro" aria-label="Resumo da jornada">
-          <section className="companheiro-secao">
-            <div className="companheiro-tituloDaSecao">
-              <IconeDoJogo icone="livro-abrir" tamanho={24} />
-              <h2>Jornada</h2>
-            </div>
-            <p className="secao-chamada">{jornada.rotulo}</p>
-            <h3>{jornada.titulo}</h3>
-            <p className="companheiro-texto">{jornada.corpo}</p>
-            <Button
-              variant="secondary"
-              fullWidth
-              disabled={focadoRisco}
-              onClick={() => definirRapidoPainel("jornada")}
-            >
-              Consultar jornada
-            </Button>
-          </section>
-          <section className="companheiro-secao">
-            <GradeDoInventario partida={partida} compacto />
-            <Button
-              variant="secondary"
-              fullWidth
-              disabled={focadoRisco}
-              onClick={abrirCompletoInventario}
-            >
-              Abrir bolsa
-            </Button>
-          </section>
-        </aside>
+        {/* A bolsa acompanha só a tela em que ela muda enquanto se olha. */}
+        {destino === "atividades" ? (
+          <aside className="jogo-companheiro" aria-label="Sua bolsa">
+            <section className="companheiro-secao">
+              <GradeDoInventario partida={partida} compacto />
+              <Button variant="secondary" fullWidth onClick={abrirCompletoInventario}>Abrir bolsa</Button>
+            </section>
+          </aside>
+        ) : null}
       </div>
 
       {mensagem ? (

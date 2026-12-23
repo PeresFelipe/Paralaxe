@@ -1,11 +1,9 @@
 /* Cidade Livre: distritos como lugares reconhecíveis, com arte original e estados legíveis. */
 .raiz { display: grid; gap: var(--ui-space-4); min-width: 0; }
-.visaoGeral { align-items: stretch; }
-.raiz :global(.cidade-estabelecimentos),
-.raiz :global(.cidade-arquivo) { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
-.raiz :global(.cidade-estabelecimentos > .secao-chamada),
-.raiz :global(.cidade-arquivo > .secao-chamada) { margin: 0; }
-.raiz :global(.cidade-localDoJogo-gradeVisual) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); }
+.vista { display: grid; align-items: start; gap: var(--ui-space-4); min-width: 0; }
+.lateral > .local { min-height: 0; grid-template-columns: var(--ui-dimension-56px) minmax(0, 1fr); align-items: center; }
+.lateral { display: grid; gap: var(--ui-space-3); min-width: 0; }
+@media (min-width: 60rem) { .vista { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
 .local {
  position: relative; display: grid; min-width: 0; min-height: var(--ui-size-city-location-min-height); align-content: center; justify-items: start;
  gap: var(--ui-space-2); padding: var(--ui-space-3); overflow: hidden; border: var(--ui-size-border) solid var(--ui-color-border);
@@ -29,11 +27,9 @@
  border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background-color: var(--ui-color-surface-sunken);
 }
 @media (max-width: 52rem) {
- .raiz :global(.cidade-localDoJogo-gradeVisual) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
  .raiz :global(.cidade-contexto-disposicao) { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 30rem) {
- .raiz :global(.cidade-localDoJogo-gradeVisual) { grid-template-columns: minmax(0, 1fr); }
  .local { min-height: 0; grid-template-columns: var(--ui-dimension-56px) minmax(0, 1fr); align-items: center; }
  .local > :global([aria-hidden='true']) { grid-row: span 2; }
 }

@@ -185,7 +185,7 @@ async function verifyRiskControlsAndReload(page, viewport) {
 
   const roomBefore = await label(page.locator('#masmorra-execucao-titulo'))
   await page.locator('.trilha-navegacao').getByRole('button', { name: 'Aventura', exact: true }).click()
-  await page.getByRole('heading', { name: 'Além da segurança' }).waitFor({ state: 'visible' })
+  await page.getByRole('heading', { name: 'Aventura', exact: true }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Retomar atividade', exact: true }).click()
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible' })
   assert(await label(page.locator('#masmorra-execucao-titulo')) === roomBefore,
@@ -255,7 +255,7 @@ async function resolveRoom(page, run, viewport) {
     const bag = await page.locator('.expedicao-bolsa').innerText()
     assert(bag.includes('Em risco'), 'O risco da Bolsa não foi exibido antes da extração.')
     await extract.click()
-    await page.getByRole('heading', { name: 'Além da segurança' }).waitFor({ state: 'visible', timeout: 15000 })
+    await page.getByRole('heading', { name: 'Aventura', exact: true }).waitFor({ state: 'visible', timeout: 15000 })
     await capture(page, viewport, run.phase, 'retirada-segura')
     assert(await page.locator('.jogo-trabalho-acesso').count() === 1,
       'A atividade automática não foi retomada após a retirada segura.')
@@ -302,7 +302,7 @@ async function resolveRoom(page, run, viewport) {
     const returnButton = page.getByRole('button', { name: 'Retornar à Cidade Livre', exact: true })
     if (await returnButton.count()) {
       await returnButton.click()
-      await page.getByRole('heading', { name: 'Além da segurança' }).waitFor({ state: 'visible', timeout: 15000 })
+      await page.getByRole('heading', { name: 'Aventura', exact: true }).waitFor({ state: 'visible', timeout: 15000 })
       await capture(page, viewport, run.phase, 'chefe-derrotado-e-retorno')
       run.ended = 'chefe-derrotado'
       return

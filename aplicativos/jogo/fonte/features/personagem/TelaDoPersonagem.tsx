@@ -1,7 +1,8 @@
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 /** @file Abas de atributos, equipamentos, técnicas, inventário e prestígio. */
 import { IconeDoJogo } from "@/components/jogo";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, ProgressBar } from "@/components/ui";
+import IndicadorDeProgressoOcioso from "@/features/atividades/IndicadorDeProgressoOcioso";
 import GradeDoInventario from "@/features/inventario/GradeDoInventario";
 import PainelDeAtributos from "@/features/personagem/PainelDeAtributos";
 import PainelDePrestigio from "@/features/personagem/PainelDePrestigio";
@@ -14,6 +15,7 @@ import {
 } from "@paralaxe/conteudo";
 import {
   obterValorPrincipalDoEquipamento,
+  XP_GERAL_PARA_PROXIMO_NIVEL,
   type DistribuicaoDeAtributos,
   type IdDaProfissao,
   type PartidaLocal
@@ -30,6 +32,8 @@ export default function TelaDoPersonagem({
   aba,
   aoAba,
   aoEquipar,
+  profissaoDoTrabalho,
+  aoAbrirProfissao,
   aoIniciarReceita,
   aoDistribuirAtributos,
   aoRealizarPrestigioDoPersonagem,
@@ -39,6 +43,8 @@ export default function TelaDoPersonagem({
   aba: AbaDoPersonagem;
   aoAba: (aba: AbaDoPersonagem) => void;
   aoEquipar: (idDaInstancia: string) => Promise<void>;
+  profissaoDoTrabalho?: IdDaProfissao | undefined;
+  aoAbrirProfissao: (profissao: IdDaProfissao) => void;
   aoIniciarReceita: (
     idDaDefinicaoDaReceita: string,
     idDaInstanciaDoEquipamentoAlvo?: string | null,
@@ -52,14 +58,16 @@ export default function TelaDoPersonagem({
     (receita) => receita.saida.tipo === "equipamento-reforco",
   );
 
+  const { nivel, xp, pontosDeAtributoDisponiveis: pontos } = partida.personagem;
+  const xpDoNivel = XP_GERAL_PARA_PROXIMO_NIVEL.slice(0, nivel - 1).reduce((soma, custo) => soma + custo, 0);
+  const xpParaSubir = XP_GERAL_PARA_PROXIMO_NIVEL[nivel - 1];
+
   return (
     <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
       {mensagem ? <p role="alert">{mensagem}</p> : null}
       <div className="telaDoJogo-tituloDaSecao">
         <div>
-          <p className="secao-chamada">Personagem</p>
-          <h1 className="destaque-titulo">{partida.personagem.nome}</h1>
-          <p className="atenuado">Toda jornada deixa suas marcas.</p>
+          <h1 className="destaque-titulo">Personagem</h1>
         </div>
       </div>
       <div className={`subnavegacao ${estilos.abas}`} aria-label="Personagem">
@@ -87,8 +95,15 @@ export default function TelaDoPersonagem({
       {aba === "visaoGeral" ? (
         <div className={`personagem-disposicao ${estilos.visaoGeral}`}>
           <div className="personagem-efigie">
+            <div className="mundo-vivo-cena" aria-hidden="true">
+              <img className="mundo-vivo-ilustracao" src="/arte/ui/vale-paralaxe-viva.svg" alt="" />
+              <span className="mundo-vivo-bruma" />
+              <span className="mundo-vivo-luz mundo-vivo-luz--um" />
+              <span className="mundo-vivo-luz mundo-vivo-luz--dois" />
+              <span className="mundo-vivo-luz mundo-vivo-luz--tres" />
+              <span className="mundo-vivo-luz mundo-vivo-luz--quatro" />
+            </div>
             <RetratoVivo idDaClasse={partida.personagem.idDaClasse} />
-            <p className="efigie-rotulo">EQUIPAMENTO EM USO</p>
             <div className="equipado-suporte">
               {partida.personagem.itensDeEquipamento
                 .filter((item) =>
@@ -114,31 +129,28 @@ export default function TelaDoPersonagem({
           </div>
           <div className="visaoGeral-pilha">
             <Card>
-              <p className="secao-chamada">Seu legado</p>
-              <h2>
-                {partida.personagem.nome} · Nível {partida.personagem.nivel}
-              </h2>
-              <div className="informacoes-gradeVisual">
-                <div>
-                  <span>XP geral</span>
-                  <strong>{partida.personagem.xp}</strong>
+              <h2>Nível {nivel}</h2>
+              {xpParaSubir ? (
+                <div className={estilos.experiencia}>
+                  <ProgressBar label="Experiência até o próximo nível" value={Math.max(0, xp - xpDoNivel)} max={xpParaSubir} />
+                  <span>{Math.max(0, xp - xpDoNivel)} / {xpParaSubir} XP</span>
                 </div>
-                <div>
-                  <span>Pontos disponíveis</span>
-                  <strong>{partida.personagem.pontosDeAtributoDisponiveis}</strong>
-                </div>
-                <div>
-                  <span>Equipamentos</span>
-                  <strong>{partida.personagem.itensDeEquipamento.length}</strong>
-                </div>
-                <div>
-                  <span>Técnicas conhecidas</span>
-                  <strong>{partida.personagem.idsDasHabilidadesConhecidas.length}</strong>
-                </div>
-              </div>
+              ) : <p className="atenuado">Nível máximo alcançado.</p>}
+              {pontos > 0 ? (
+                <Button variant="primary" onClick={() => aoAba("atributos")}>
+                  Distribuir {pontos} {pontos === 1 ? "ponto" : "pontos"}
+                </Button>
+              ) : null}
             </Card>
+            {profissaoDoTrabalho ? (
+              <Card>
+                <h2>Trabalhando agora</h2>
+                <IndicadorDeProgressoOcioso partida={partida} compacto />
+                <Button variant="secondary" onClick={() => aoAbrirProfissao(profissaoDoTrabalho)}>Acompanhar</Button>
+              </Card>
+            ) : null}
             <Card>
-              <p className="secao-chamada">Domínio dos ofícios</p>
+              <h2>Ofícios</h2>
               <div className="profissao-resumo-gradeVisual">
                 {Object.entries(partida.profissoes).map(([idDaProfissao, progresso]) => (
                   <div key={idDaProfissao}>

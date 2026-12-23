@@ -67,37 +67,21 @@ export default function ComponenteDaTelaDeAventura({
     <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
       <div className="telaDoJogo-tituloDaSecao">
         <div>
-          <p className="secao-chamada">Aventura</p>
-          <h1 className="destaque-titulo">Além da segurança</h1>
-          <p className="atenuado">
-            Serviços são encontros menores; Masmorras são expedições prolongadas
-            com risco acumulado.
-          </p>
+          <h1 className="destaque-titulo">Aventura</h1>
         </div>
       </div>
       <div className={`aventura-visaoGeral-disposicao secao-espacamento ${estilos.visaoGeral}`}>
         <div className={`contexto-arte contexto-arte--aventura ${estilos.cena}`} aria-hidden="true">
           <div className="vida-panorama vida-profundidade" />
           <AtmosferaDaCena />
-          <span>Além dos portões</span>
         </div>
         <div className={`aventura-gradeVisual ${estilos.destinos}`}>
           <Card className={`aventura-cartao ${estilos.destino} ${estilos.servico}`}>
-            <p className="secao-chamada">Serviço</p>
+            <p className="secao-chamada">Luta</p>
             <h2>Estrada Baixa</h2>
-            <p className="atenuado">
-              Presença hostil confirmada. Encontro de curta duração.
-            </p>
-            <div className="informacao-linhaDeDados">
-              <span>Estado</span>
-              <strong>
-                {partida.combate.loboDerrotado
-                  ? "Concluído anteriormente"
-                  : "Disponível"}
-              </strong>
-            </div>
+            <p className="atenuado">Luta curta. {partida.combate.loboDerrotado ? "Já vencida; pode repetir." : "Um bom começo."}</p>
             <Button
-              variant="secondary"
+              variant={partida.combate.loboDerrotado ? "secondary" : "primary"}
               size="sm"
               onClick={() => aoTelaDoJogo("servico")}
             >
@@ -107,19 +91,9 @@ export default function ComponenteDaTelaDeAventura({
           <Card className={`aventura-cartao risco-painel ${estilos.destino} ${estilos.masmorra}`}>
             <p className="secao-chamada">Masmorra</p>
             <h2>Dún Liath</h2>
-            <p className="atenuado">
-              Fortaleza Cinzenta · expedição prolongada · Bolsa de Expedição.
-            </p>
-            <div className="informacao-linhaDeDados">
-              <span>Contrato</span>
-              <strong>
-                {partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido
-                  ? "Conhecido"
-                  : "Ainda não aceito"}
-              </strong>
-            </div>
+            <p className="atenuado">Expedição longa e perigosa, com mais recompensas.</p>
             <Button
-              variant="primary"
+              variant={partida.combate.loboDerrotado ? "primary" : "secondary"}
               size="sm"
               onClick={() => aoTelaDoJogo("masmorra")}
             >
@@ -127,25 +101,17 @@ export default function ComponenteDaTelaDeAventura({
             </Button>
           </Card>
           <Card className={`aventura-cartao ${estilos.destino} ${estilos.grupo}`}>
-            <p className="secao-chamada">Grupo · Ameaça</p>
-            <h2>Parceiros e formação</h2>
-            <p className="atenuado">
-              Prepare até três parceiros, conheça as regras de foco dos inimigos
-              e acompanhe a jornada de Mira após Dún Liath.
-            </p>
-            <div className="informacao-linhaDeDados">
-              <span>Parceiros ativos</span>
-              <strong>{partida.grupo.idsDosParceirosAtivos.length}/3</strong>
-            </div>
+            <p className="secao-chamada">Grupo</p>
+            <h2>Parceiros</h2>
+            <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.length} de 3 ao seu lado.</p>
             <Button variant="secondary" size="sm" icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
               Consultar Grupo
             </Button>
           </Card>
           <Card className={`aventura-cartao ${estilos.destino} ${estilos.desafios}`}>
             <p className="secao-chamada">Desafios</p>
-            <h2>Marcos da jornada</h2>
-            <p className="atenuado">Acompanhe contratos, descobertas e seu progresso.</p>
-            <div className="informacao-linhaDeDados"><span>Concluídos</span><strong>{partida.desafios.idsConcluidos.length}</strong></div>
+            <h2>Marcos</h2>
+            <p className="atenuado">{partida.desafios.idsConcluidos.length} {partida.desafios.idsConcluidos.length === 1 ? "concluído" : "concluídos"}.</p>
             <Button variant="secondary" size="sm" onClick={() => aoTelaDoJogo("desafios")}>Consultar desafios</Button>
           </Card>
         </div>
