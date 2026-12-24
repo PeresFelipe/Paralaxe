@@ -687,6 +687,8 @@
  --masmorra-opacidade-recarga: 0.6;
  --masmorra-trilho-altura: 1.75rem;
  --masmorra-marcador-largura: 0.375rem;
+ --masmorra-dedo: 1.75rem;
+ --masmorra-altura-da-instrucao: 3rem;
 
   /* Tokens complementares: paleta e medidas das telas de acesso e seleção. */
   --ui-cor-hex-e0bc80: #d9b477;

@@ -182,6 +182,16 @@ async function enterDungeon(page, viewport, testBack, testDifficulties) {
     await page.getByRole('button', { name: 'Preparar expedição', exact: true }).click()
   }
   await page.getByRole('button', { name: 'Entrar em Dún Liath', exact: true }).click()
+  // A primeira expedição pergunta a forma de jogar e abre o treino; este roteiro usa os botões.
+  const forma = page.getByRole('heading', { name: 'Como você quer jogar?' })
+  await forma.or(page.locator('#masmorra-execucao-titulo')).first().waitFor({ state: 'visible', timeout: 15000 })
+  if (await forma.isVisible()) {
+    await capture(page, viewport, 'preparacao', 'forma-de-jogar')
+    await page.getByRole('button', { name: 'Jogar pelos botões', exact: true }).click()
+    await page.getByRole('region', { name: 'Treino', exact: true }).waitFor({ state: 'visible' })
+    await capture(page, viewport, 'preparacao', 'treino')
+    await page.getByRole('button', { name: 'Pular treino', exact: true }).click()
+  }
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible', timeout: 15000 })
   await page.locator('[class*="palcoOriginal"] canvas').first().waitFor({ state: 'visible', timeout: 15000 })
   await capture(page, viewport, 'expedicao', 'entrada')

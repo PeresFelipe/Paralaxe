@@ -57,7 +57,7 @@ export function ComandosDaLuta({ luta, momento, pocoes }: { luta: Luta; momento:
   const lutando = luta.fase === 'lutando'
   return (
     <div className={estilos.comandos} data-luta-em-exibicao>
-      <div ref={guarda} className={estilos.guarda}>
+      <div ref={guarda} className={estilos.guarda} data-alvo="guarda">
         {/* aria-disabled mantém o foco no botão durante a recarga. */}
         <Button variant="primary" size="lg" aria-disabled={!lutando || !momento.podeGuardar}
           onClick={() => { if (lutando && momento.podeGuardar) luta.intervir('guarda') }}>

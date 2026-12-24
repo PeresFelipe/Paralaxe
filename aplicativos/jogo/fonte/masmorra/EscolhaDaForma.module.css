@@ -1,0 +1,21 @@
+.topo { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); }
+.topo h2 { margin: 0; outline: none; }
+.raiz > p { margin-block: var(--ui-space-2) var(--ui-space-4); }
+.opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); }
+.opcao { display: grid; grid-template-rows: auto 1fr auto; gap: var(--ui-space-3); }
+.opcao :is(h3, p) { margin: 0; }
+.arte { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-dungeon-fundo); }
+.arte picture { display: contents; }
+.arte img { inline-size: 100%; block-size: 100%; object-fit: cover; image-rendering: pixelated; }
+.lista { display: grid; gap: var(--ui-space-2); inline-size: 60%; }
+.lista b { padding: var(--ui-space-1-75) var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-dungeon-juntas); border-radius: var(--ui-radius-md); background: var(--ui-dungeon-sombra); color: var(--ui-dungeon-texto); font-size: var(--ui-font-size-xs); font-weight: var(--ui-font-weight-semibold); text-align: center; }
+.lista b:nth-child(2) { border-color: var(--masmorra-cor-perfeita); }
+@media (max-width: 720px) {
+  .opcoes { grid-template-columns: minmax(0, 1fr); }
+  /* A cena ao lado do texto: as duas opções cabem juntas na tela. */
+  .opcao { grid-template: auto auto / minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .opcao > button { grid-column: 1 / -1; }
+  .lista { gap: var(--ui-space-1); inline-size: 88%; }
+  .lista b { padding-block: var(--ui-space-1); }
+  .lista b:last-child { display: none; }
+}

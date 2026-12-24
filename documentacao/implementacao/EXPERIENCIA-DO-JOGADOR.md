@@ -44,6 +44,19 @@ O cartão também some em combate, expedição e Configurações, e vira instru�
 "Pular tutorial" e "Ocultar" gravam a preferência `guia` por personagem neste navegador, fora do save.
 Configurações › Ajuda religa as dicas e reabre "Como jogar".
 
+## Forma de jogar a masmorra
+
+Na primeira expedição, `fonte/masmorra` pergunta como a pessoa quer jogar e mostra só os controles escolhidos:
+
+- **Toque na cena:** portas, objetos e inimigos. A pista da porta aparece abaixo da cena; em bifurcações, o segundo toque confirma.
+- **Botões:** a lista de ações e rotas. A cena só ilustra.
+
+Eventos, armadilhas, o Protetor, o Portão do Bastião e os comandos da luta usam botões nas duas formas. Se a cena não carregar, os botões voltam sozinhos.
+
+Depois da escolha vem o treino daquela forma: vasculhar, passar pela porta, lutar com guarda e escolher entre dois caminhos. Ele usa a própria bancada e as regras reais sobre uma cópia da partida que vive só na tela: nada é gravado, gasto ou ganho.
+
+"Trocar" e "Rever treino" ficam abaixo da cena. As preferências `masmorra.forma` e `masmorra.treino` são por personagem neste navegador, fora do save.
+
 ## Onde cada informação ficou
 
 - Vida, Mana e Fôlego máximos: cabeçalho de Personagem e Aventura. Moeda: todas as telas.

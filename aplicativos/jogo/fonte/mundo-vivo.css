@@ -581,6 +581,11 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 .principal-navegacao > button[data-guia] > [aria-hidden="true"] { border-radius: var(--ui-radius-md); animation: guiaChamar var(--vida-tempo-respiro) infinite; }
 /* Já na tela do passo, quem pulsa é o lugar onde tocar. */
 .game-shell[data-guia-alvo="cloch"] [data-alvo="cloch"] button:first-of-type,
+[data-treino-alvo="vasculhar"] [data-alvo="vasculhar"] button:first-of-type,
+[data-treino-alvo="rota"] [data-alvo="rota"] button:first-of-type,
+[data-treino-alvo="confirmar-rota"] [data-alvo="confirmar-rota"] button:first-of-type,
+[data-treino-alvo="lutar"] [data-alvo="lutar"] button:first-of-type,
+[data-treino-alvo="guarda"] [data-alvo="guarda"] button:first-of-type,
 .game-shell[data-guia-alvo="tratada"] [data-alvo="tratada"] button:first-of-type,
 .game-shell[data-guia-alvo="pacote"] [data-alvo="pacote"] button:first-of-type,
 .game-shell[data-guia-alvo="equipar"] [data-alvo="equipar"] button:first-of-type,

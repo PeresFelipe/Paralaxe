@@ -53,9 +53,8 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
       mana: estatisticas.manaMaxima, manaMaxima: estatisticas.manaMaxima,
       folego: estatisticas.folegoMaximo, folegoMaximo: estatisticas.folegoMaximo }
     return { partida: iniciarMasmorraComContinuidade(atual, definicao, semente, agora, recursos),
-      mensagem: atual.ocioso.atividadeAtiva || atual.fabricacao.receitaAtiva
-        ? `Você entrou em Dún Liath. Trabalho parado até você voltar: ${ativoTrabalhoRotulo(atual)}.`
-        : 'Você entrou em Dún Liath.' }
+      // A faixa de risco já diz onde a pessoa está e que o trabalho parou; um aviso cobriria os primeiros comandos.
+      mensagem: '' }
   }
 }
 /** Nomes do que entrou na Bolsa nesta sala, na ordem em que foi guardado. */

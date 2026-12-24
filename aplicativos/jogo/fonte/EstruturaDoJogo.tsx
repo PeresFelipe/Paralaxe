@@ -331,6 +331,10 @@ export default function EstruturaDoJogo({
     else abrirAventura(lugar.tipo);
   }
 
+  // A expedição mostra a própria mensagem; o aviso flutuante repetiria o texto por cima da cena que se toca.
+  const naExpedicao = Boolean(partida.masmorra.expedicaoAtiva) && telaAtual === "aventura/masmorra";
+  const avisoVisivel = !naExpedicao || tipoDaMensagem !== "informacao";
+
   // Conquistas ganham um estouro sobre o próprio aviso, sem alterar a mensagem anunciada.
   const avisoRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -638,7 +642,7 @@ export default function EstruturaDoJogo({
         ) : null}
       </div>
 
-      {mensagem ? (
+      {mensagem && avisoVisivel ? (
         <div
           ref={avisoRef}
           key={mensagem}

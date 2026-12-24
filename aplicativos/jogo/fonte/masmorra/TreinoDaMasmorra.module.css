@@ -1,0 +1,11 @@
+.faixa { margin-block-end: var(--ui-space-2); border-color: var(--ui-color-primary); }
+.faixa :is(h2, p) { margin: 0; }
+.faixa h2 { font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); line-height: var(--ui-line-height-tight); }
+/* Duas linhas reservadas: a cena não pula quando a instrução muda. */
+.faixa h2 + p { min-block-size: var(--masmorra-altura-da-instrucao); margin-block-start: var(--ui-space-1); line-height: var(--ui-line-height-normal); }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.conclusao { display: grid; gap: var(--ui-space-3); }
+.conclusao :is(h2, ul) { margin: 0; }
+.conclusao h2 { outline: none; }
+.conclusao ul { display: grid; gap: var(--ui-space-2); padding-inline-start: var(--ui-space-4); }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }

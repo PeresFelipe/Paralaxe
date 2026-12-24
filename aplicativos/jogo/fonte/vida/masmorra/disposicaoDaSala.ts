@@ -61,6 +61,14 @@ export function disporSala(sala: DefinicaoDeSalaDaMasmorra): DisposicaoDaSala {
   }
 }
 
+/** Ponto da cena, em porcentagem, onde se toca para agir; os mesmos centros usados pelo palco. */
+export function obterPontoDeToque({ portas }: DisposicaoDaSala, alvo: 'busca' | 'foco' | 'porta', idDaPorta?: string | null) {
+  const { casa } = PONTOS_DE_BUSCA[0]
+  const porta = portas.find(({ id }) => id === idDaPorta) ?? portas[0]
+  const [x, y] = alvo === 'busca' ? [casa.x + 0.5, casa.y + 0.5] : alvo === 'foco' ? [7.5, 4.25] : [(porta?.x ?? 7) + 0.5, 1.25]
+  return { x: x / COLUNAS * 100, y: y / LINHAS * 100 }
+}
+
 /** Casas onde o herói pisa: piso livre, sem cantos decorados, objetos nem estacas armadas. */
 export function criarPassagem({ foco, temBusca }: DisposicaoDaSala, resolvida: boolean) {
   const bloqueadas = new Set(['1,2', '13,2', '1,7', '13,7'])

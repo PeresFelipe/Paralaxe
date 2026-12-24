@@ -2,7 +2,7 @@ import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida
 /** @file Navegação e composição das telas de Aventura. */
 import { IconeDoJogo } from "@/components/jogo";
 import { Button, Card } from "@/components/ui";
-import BancadaDaMasmorra from "@/features/aventura/BancadaDaMasmorra";
+import ExpedicaoComTreino from "@/masmorra/ExpedicaoComTreino";
 import BancadaDeCombate from "@/features/aventura/BancadaDeCombate";
 import PainelDeDesafios from "@/features/aventura/PainelDeDesafios";
 import PainelDeGrupo from "@/features/aventura/PainelDeGrupo";
@@ -55,7 +55,7 @@ export default function ComponenteDaTelaDeAventura({
   }
   if (telaDoJogo === "masmorra") {
     return (
-      <BancadaDaMasmorra
+      <ExpedicaoComTreino
         partida={partida}
         prepararRisco={prepararRisco}
         aoAlterarPartida={aoPersistir}

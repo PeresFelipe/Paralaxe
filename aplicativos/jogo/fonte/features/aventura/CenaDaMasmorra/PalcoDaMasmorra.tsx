@@ -6,6 +6,7 @@ import { criarOpcoesDoPalco } from '@/configurarPalcoDaMasmorra'
 import type { ResultadoDaAcaoDaMasmorra } from '@/services/acoesDaMasmorra'
 import { disporSala } from '@/vida/masmorra/disposicaoDaSala'
 import type { AlvoDoPalco, ControleDoPalco } from '@/vida/masmorra/palcoVivo'
+import Dedo from '@/masmorra/Dedo'
 import { useMovimentoReduzido } from '@/vida/useMovimentoReduzido'
 import estilos from './CenaDaMasmorra.module.css'
 
@@ -18,9 +19,14 @@ export interface PropriedadesDoPalco {
   ultimaResposta: RefObject<ResultadoDaAcaoDaMasmorra | null>
   controle: RefObject<ControleDoPalco | null>
   aoTocar: (alvo: AlvoDoPalco) => void
+  /** Falso quando a pessoa joga pelos botões: a cena só ilustra. */
+  tocavel: boolean
+  /** Onde o treino aponta, em porcentagem da cena. */
+  indicacao?: { x: number; y: number } | null
+  aoFalhar?: (falhou: boolean) => void
 }
 
-export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancadas, portaSelecionada, ultimaResposta, controle, aoTocar }: PropriedadesDoPalco) {
+export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancadas, portaSelecionada, ultimaResposta, controle, aoTocar, tocavel, indicacao, aoFalhar }: PropriedadesDoPalco) {
   const palco = useRef<HTMLDivElement>(null)
   const [estado, definirEstado] = useState<'carregando' | 'pronta' | 'falhou'>('carregando')
   const [tentativa, definirTentativa] = useState(0)
@@ -29,6 +35,9 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
   const protetorMorto = expedicao.decisaoSobreOProtetor === 'morto'
   const tocar = useRef(aoTocar)
   useEffect(() => { tocar.current = aoTocar })
+  const avisarFalha = useRef(aoFalhar)
+  useEffect(() => { avisarFalha.current = aoFalhar })
+  useEffect(() => { avisarFalha.current?.(estado === 'falhou') }, [estado])
   const anterior = useRef<{ id: string; resolvida: boolean; protetorMorto: boolean; vida: number } | null>(null)
 
   // Um único motor atende a expedição inteira; trocar de sala apenas remonta a cena.
@@ -42,6 +51,9 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
     const remedir = () => jogo?.scale?.updateBounds()
     const eventos = ['mousedown', 'mousemove', 'touchstart', 'touchmove'] as const
     for (const evento of eventos) parent.addEventListener(evento, remedir, { capture: true, passive: true })
+    // Sem isto, o toque que muda de tela também aperta o botão que surgir sob o dedo.
+    const conterClique = (evento: TouchEvent) => { if (evento.cancelable) evento.preventDefault() }
+    parent.addEventListener('touchend', conterClique, { passive: false })
     const falhar = () => { if (!cancelado) definirEstado('falhou') }
 
     void Promise.all([import('phaser'), import('@/vida/masmorra/palcoVivo')]).then(([{ default: motor }, { carregarPalco, criarPalcoVivo }]) => {
@@ -66,6 +78,7 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
     return () => {
       cancelado = true
       for (const evento of eventos) parent.removeEventListener(evento, remedir, { capture: true })
+      parent.removeEventListener('touchend', conterClique)
       controle.current = null
       jogo?.destroy(true)
     }
@@ -94,10 +107,12 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
       ref={palco}
       className={estilos.canvas}
       data-estado={estado}
+      data-tocavel={tocavel}
       aria-hidden={estado !== 'pronta'}
       role="img"
-      aria-label={`Sala jogável de ${sala.nome}. Tudo o que pode ser tocado aqui também aparece nos botões abaixo.`}
+      aria-label={tocavel ? `Sala jogável: ${sala.nome}. Toque nas portas, nos objetos e nos inimigos.` : `Ilustração da sala: ${sala.nome}. As ações estão nos botões abaixo.`}
     />
+    {estado === 'pronta' && indicacao ? <Dedo {...indicacao} /> : null}
     {estado !== 'pronta' && <div className={estilos.estadoPalco}>
       {estado === 'carregando' ? <p role="status">Carregando cena da masmorra…</p> : <div role="alert">
         <p>Não foi possível abrir a cena 2D. As ações da sala continuam disponíveis; você pode tentar carregar a cena novamente.</p>

@@ -1,0 +1,9 @@
+.dedo { position: absolute; inline-size: var(--masmorra-dedo); pointer-events: none; animation: tocar var(--vida-tempo-respiro) ease-in-out infinite; }
+.dedo svg { position: relative; display: block; inline-size: 100%; }
+.dedo i { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: var(--masmorra-dedo); aspect-ratio: 1; border: var(--ui-size-border-emphasis) solid var(--masmorra-cor-perfeita); transform: translate(-50%, -50%); animation: pulsar var(--vida-tempo-respiro) ease-out infinite; }
+.contorno { fill: var(--ui-dungeon-sombra); }
+.pele { fill: var(--ui-dungeon-texto); }
+@keyframes tocar { 50% { transform: translate(var(--ui-space-1), var(--ui-space-1-75)); } }
+@keyframes pulsar { 0%, 30% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dedo, .dedo i { animation: none; } }
+:global(html[data-preferencia-movimento='reduzido']) :is(.dedo, .dedo i) { animation: none; }
