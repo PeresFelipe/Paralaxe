@@ -217,7 +217,7 @@
           "url": "https://ninjikin.itch.io/"
         }
       ],
-      "contribuicao": "Tipografia da marca Paralaxe.",
+      "contribuicao": "Tipografia dos títulos do jogo.",
       "licenca": {
         "nome": "CC BY 4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
@@ -232,6 +232,34 @@
       ],
       "arquivos": [
         "/fontes/antiquity-print.ttf"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "letras-do-logo",
+      "grupo": "interface",
+      "titulo": "Metamorphous",
+      "autores": [
+        {
+          "nome": "Sorkin Type Co",
+          "url": "https://fonts.google.com/specimen/Metamorphous"
+        }
+      ],
+      "contribuicao": "Base das letras do logo Paralaxe.",
+      "licenca": {
+        "nome": "SIL Open Font License 1.1",
+        "url": "https://openfontlicense.org/"
+      },
+      "origem": "https://github.com/google/fonts/tree/main/ofl/metamorphous",
+      "modificacoes": "Contornos engrossados e esculpidos; o X, a estrela e o portal são desenhos do projeto. A fonte não é distribuída com o jogo.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/creditos/metamorphous-OFL.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/marca/paralaxe.webp"
       ],
       "creditosComplementares": []
     },
@@ -268,6 +296,7 @@
         "/favicon.svg",
         "/icones/paralaxe-192.png",
         "/icones/paralaxe-512.png",
+        "/icones/paralaxe-mascara-512.png",
         "/arte/icones/paralaxe/",
         "/arte/icones/itens/"
       ],

@@ -22,6 +22,7 @@ import {
 } from "@paralaxe/dominio";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import BrasaoDoParalaxe from "@/vida/BrasaoDoParalaxe";
+import LogoDoParalaxe from "@/vida/LogoDoParalaxe";
 import ValorVivo from "@/vida/ValorVivo";
 import { celebrar } from "@/vida/eventosDeVida";
 import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
@@ -395,7 +396,7 @@ export default function EstruturaDoJogo({
           <span className="marca-simbolo" aria-hidden="true">
             <BrasaoDoParalaxe tamanho={48} />
           </span>
-          <strong>PARALAXE</strong>
+          <strong><LogoDoParalaxe /></strong>
           <small>Crônicas da Cidade Livre</small>
           <span className="marca-ornamento" aria-hidden="true" />
         </div>

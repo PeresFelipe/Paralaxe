@@ -4,6 +4,7 @@ import { BotaoDoGoogle, RetratoDaConta } from '@/conta/PecasDaConta'
 import CreditosDosRecursos from '@/components/jogo/CreditosDosRecursos'
 import type { ContaGoogle, DisponibilidadeDoGoogle } from '@/conta/contaGoogle'
 import BrasaoDoParalaxe from '@/vida/BrasaoDoParalaxe'
+import LogoDoParalaxe from '@/vida/LogoDoParalaxe'
 import CenaDoAcesso from '@/vida/CenaDoAcesso'
 import estilos from './TelaDeAcesso.module.css'
 
@@ -29,7 +30,7 @@ export default function TelaDeAcesso({ conta, disponibilidade, conectando, temPe
       <div className={estilos.moldura}>
         <section className={estilos.historia} aria-label="Bem-vindo a Paralaxe">
             <div className={estilos.assinatura}>
-              <p className={estilos.marca}>PARALAXE</p>
+              <p className={estilos.marca}><LogoDoParalaxe /></p>
               <p className={estilos.lema}>Um refúgio entre as sombras</p>
             </div>
             <div className={estilos.convite}>

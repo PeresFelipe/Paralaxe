@@ -34,24 +34,20 @@ button:not(:disabled):active { scale: .97; }
 
 /* Brasão */
 .brasao { overflow: visible; }
-.brasao-eco { opacity: .75; animation: brasaoEco var(--vida-tempo-halo) infinite; }
-.brasao-eco--ambar { animation-direction: reverse; }
-.brasao-espada { transform-origin: 50% 65%; animation: brasaoEspada var(--vida-tempo-halo) infinite; }
-.brasao-luz { transform: skewX(-18deg); animation: brasaoLuz var(--vida-tempo-reflexo) infinite; }
-.brasao-estrela { transform-box: fill-box; transform-origin: center; animation: vidaEstrela var(--vida-tempo-reflexo) infinite; }
-@keyframes brasaoEco { 0%, 100% { transform: translate(-3%, -1%); } 50% { transform: translate(3%, 1%); } }
-@keyframes brasaoEspada { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
-@keyframes brasaoLuz { 0%, 55% { transform: translateX(0) skewX(-18deg); } 85%, 100% { transform: translateX(170%) skewX(-18deg); } }
-@keyframes vidaEstrela { 0%, 68%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 80% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+.brasao-metade { animation: brasaoMetade var(--vida-tempo-halo) infinite; }
+.brasao-metade--dourada { animation-direction: reverse; }
+.brasao-estrela { transform-box: fill-box; transform-origin: center; animation: brasaoEstrela var(--vida-tempo-halo) infinite; }
+@keyframes brasaoMetade { 0%, 100% { transform: translate(-1%, .5%); } 50% { transform: translate(1%, -.5%); } }
+@keyframes brasaoEstrela { 0%, 100% { transform: scale(.92); } 50% { transform: scale(1.06); } }
 
 /* Avisos de conquista */
 .jogo-aviso { animation: vidaAviso var(--vida-tempo-entrada); }
 @keyframes vidaAviso { from { opacity: 0; transform: translateX(12%) scale(.96); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .vida-particulas, .vida-valor-variacao, .brasao-luz, .brasao-estrela { display: none; }
+  .vida-particulas, .vida-valor-variacao { display: none; }
 }
-html[data-preferencia-movimento='reduzido'] :is(.vida-particulas, .vida-valor-variacao, .brasao-luz, .brasao-estrela) { display: none; }
+html[data-preferencia-movimento='reduzido'] :is(.vida-particulas, .vida-valor-variacao) { display: none; }
 
 /* Na expedição a mesma mensagem já aparece na tela; o aviso flutuante cobriria a sala e os comandos. Conquistas só somem durante a luta. */
 body:has(#masmorra-execucao-titulo) .jogo-aviso:not(.jogo-aviso--conquista),

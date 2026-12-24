@@ -18,6 +18,7 @@ import {
 import { useEffect } from "react";
 import { TEXTO_DA_SITUACAO, type AcessoDoJogador } from "./conta/acessoDoJogador";
 import AvisoDaConta from "./conta/AvisoDaConta";
+import LogoDoParalaxe from "./vida/LogoDoParalaxe";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import EstruturaDoJogo from "./EstruturaDoJogo";
 import TelaDeRetorno from "./retorno/TelaDeRetorno";
@@ -227,7 +228,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
       <header className="entrada-cabecalho">
         <div>
           <p className="secao-chamada">Novo jogo</p>
-          <strong className="entrada-marca">Paralaxe</strong>
+          <strong className="entrada-marca"><LogoDoParalaxe /></strong>
         </div>
         {partidas.length > 0 ? (
           <Button

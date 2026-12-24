@@ -1,4 +1,5 @@
 /** Seleção visual das partidas existentes; nenhuma ação altera os dados salvos até o clique. */
+import LogoDoParalaxe from '@/vida/LogoDoParalaxe'
 import type { ReactNode } from 'react'
 import type { IdDaClasseDoPersonagem, IdDoPresente, PartidaLocal } from '@paralaxe/dominio'
 import { Button, TextField } from '@/components/ui'
@@ -28,7 +29,7 @@ export default function TelaDeSelecaoDePersonagens({
       {avisoDoAplicativo}
       <header className={estilos.cabecalho}>
         <div className={estilos.identidade}>
-          <p className={estilos.marca}>PARALAXE</p>
+          <p className={estilos.marca}><LogoDoParalaxe /></p>
           <span className={estilos.rotuloMarca}>SUA JORNADA</span>
         </div>
         <Button variant="primary" size="md" className={estilos.novo} onClick={aoCriar}>
