@@ -2,6 +2,7 @@
  * @file Coleção de cartas complementares às sete profissões.
  * A abertura é determinística e os efeitos alteram somente velocidade e XP do trabalho da profissão.
  */
+import { obterBonusDaCidade } from './legadoDaCidade'
 import { IDS_DAS_PROFISSOES, type DefinicaoDeAtividadeOciosa, type IdDaProfissao } from './ocioso'
 import type { DefinicaoDeReceitaDeFabricacao } from './fabricacao'
 import type { PartidaLocal } from './personagem'
@@ -142,6 +143,34 @@ export function converterFragmentosEmPacote(partida: PartidaLocal, agora: string
   }
 }
 
+/** Moedas por pacote que sobra quando a coleção já está completa. */
+export const MOEDAS_POR_PACOTE_EXCEDENTE = 25
+
+/**
+ * Pacotes que ainda podem virar moedas: só existem com a coleção completa, porque antes disso
+ * abrir vale mais. Cada três fragmentos contam como um pacote; a sobra continua guardada.
+ */
+export function obterPacotesExcedentes(partida: PartidaLocal, catalogo: readonly DefinicaoDeCartaDaProfissao[]) {
+  const obtidas = new Set(partida.cartas.idsDasCartasObtidas)
+  if (catalogo.length === 0 || catalogo.some(carta => !obtidas.has(carta.id))) return 0
+  return partida.cartas.pacotesDisponiveis + Math.floor(partida.cartas.fragmentos / 3)
+}
+
+/** Troca todos os pacotes excedentes por moedas em uma única alteração. */
+export function trocarPacotesExcedentesPorMoedas(
+  partida: PartidaLocal, catalogo: readonly DefinicaoDeCartaDaProfissao[], agora: string,
+): PartidaLocal {
+  validarHorario(agora)
+  const pacotes = obterPacotesExcedentes(partida, catalogo)
+  if (pacotes < 1) throw new Error('Complete a coleção antes de trocar pacotes por moedas.')
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    personagem: { ...partida.personagem, ouro: partida.personagem.ouro + pacotes * MOEDAS_POR_PACOTE_EXCEDENTE },
+    cartas: { ...partida.cartas, pacotesDisponiveis: 0, fragmentos: partida.cartas.fragmentos % 3 },
+  }
+}
+
 /** Equipa no máximo uma carta por profissão; null remove a carta atualmente equipada. */
 export function equiparCartaDaProfissao(
   partida: PartidaLocal,
@@ -156,7 +185,7 @@ export function equiparCartaDaProfissao(
     delete equipadas[profissao]
   } else {
     const carta = catalogo.find(item => item.id === idDaCarta)
-    if (!carta || carta.idDaProfissao !== profissao) throw new Error('Essa carta não pertence à profissão selecionada.')
+    if (!carta || carta.idDaProfissao !== profissao) throw new Error('Essa carta não é desse ofício.')
     if (!partida.cartas.idsDasCartasObtidas.includes(idDaCarta)) throw new Error('Você ainda não descobriu essa carta.')
     equipadas[profissao] = idDaCarta
   }
@@ -177,18 +206,26 @@ function obterCartaEquipada(
   return catalogo.find(carta => carta.id === id && carta.idDaProfissao === profissao) ?? null
 }
 
-/** Aplica bônus sem alterar os catálogos originais nem a fonte de verdade do domínio. */
+/** Obras da praça aceleram todo ofício; as do ferreiro, só Metalurgia e Forja. */
+function obterReducaoDeTempoDaCidade(partida: PartidaLocal, profissao: IdDaProfissao) {
+  const bonus = obterBonusDaCidade(partida)
+  return bonus.reducaoDeTempoPercentual +
+    (profissao === 'metalurgia' || profissao === 'forja' ? bonus.reducaoDeTempoDoFerreiroPercentual : 0)
+}
+
+/** Aplica a carta e as obras da cidade sem alterar os catálogos originais. */
 export function aplicarCartaNaAtividade(
   partida: PartidaLocal,
   atividade: DefinicaoDeAtividadeOciosa,
   catalogo: readonly DefinicaoDeCartaDaProfissao[],
 ): DefinicaoDeAtividadeOciosa {
   const efeito = obterCartaEquipada(partida, atividade.idDaProfissao, catalogo)?.efeito
-  if (!efeito) return atividade
+  const reducaoDaCidade = obterReducaoDeTempoDaCidade(partida, atividade.idDaProfissao)
+  if (!efeito && !reducaoDaCidade) return atividade
   return {
     ...atividade,
-    xpDeProfissaoPorAcao: Math.max(1, Math.ceil(atividade.xpDeProfissaoPorAcao * (100 + efeito.bonusXpPercentual) / 100)),
-    segundosPorAcao: Math.max(1, atividade.segundosPorAcao * (100 - efeito.reducaoDeTempoPercentual) / 100),
+    xpDeProfissaoPorAcao: Math.max(1, Math.ceil(atividade.xpDeProfissaoPorAcao * (100 + (efeito?.bonusXpPercentual ?? 0)) / 100)),
+    segundosPorAcao: Math.max(1, atividade.segundosPorAcao * (100 - (efeito?.reducaoDeTempoPercentual ?? 0) - reducaoDaCidade) / 100),
   }
 }
 
@@ -198,11 +235,12 @@ export function aplicarCartaNaReceita(
   catalogo: readonly DefinicaoDeCartaDaProfissao[],
 ): DefinicaoDeReceitaDeFabricacao {
   const efeito = obterCartaEquipada(partida, receita.idDaProfissao, catalogo)?.efeito
-  if (!efeito) return receita
+  const reducaoDaCidade = obterReducaoDeTempoDaCidade(partida, receita.idDaProfissao)
+  if (!efeito && !reducaoDaCidade) return receita
   return {
     ...receita,
-    xpDeProfissaoPorAcao: Math.max(1, Math.ceil(receita.xpDeProfissaoPorAcao * (100 + efeito.bonusXpPercentual) / 100)),
-    segundosPorAcao: Math.max(1, receita.segundosPorAcao * (100 - efeito.reducaoDeTempoPercentual) / 100),
+    xpDeProfissaoPorAcao: Math.max(1, Math.ceil(receita.xpDeProfissaoPorAcao * (100 + (efeito?.bonusXpPercentual ?? 0)) / 100)),
+    segundosPorAcao: Math.max(1, receita.segundosPorAcao * (100 - (efeito?.reducaoDeTempoPercentual ?? 0) - reducaoDaCidade) / 100),
   }
 }
 

@@ -4,7 +4,7 @@
  * O desenho é decorativo: os mesmos lugares são oferecidos como botões acessíveis fora dele.
  */
 import type { CSSProperties, ReactNode } from 'react'
-import type { PartidaLocal } from '@paralaxe/dominio'
+import type { IdDaProfissao, PartidaLocal } from '@paralaxe/dominio'
 import { ALTURA_DO_MAPA, BLOCO, LARGURA_DO_MAPA, LUGARES_DO_MAPA, obterProfissoesTrabalhando, type IdDoLugar } from './lugaresDoMapa'
 import estilos from './MapaVivo.module.css'
 
@@ -36,6 +36,8 @@ const REBANHO: readonly Caminhada[] = [
   { nome: 'vaca', x: 5.6, y: 26, dx: 2.4, dy: -.4, atraso: 8 }, { nome: 'ovelha', x: 3, y: 26.6, dx: 1.2, dy: -.3, atraso: 3 },
   { nome: 'galinha', x: 8, y: 20.6, dx: 1.5, dy: .6, atraso: 2 }, { nome: 'galinha', x: 9.4, y: 21, dx: -1.2, dy: -.4, atraso: 6 },
 ]
+/** Peça, posição na largura do lugar e altura a partir da base, em blocos. */
+const ENTULHO: readonly (readonly [string, number, number])[] = [['entulho-pedra', .04, 1.1], ['entulho-caixa', .3, .9], ['entulho-pedra', .72, 1], ['entulho-caixa', .84, 1.5]]
 const CHAMINES: readonly (readonly [number, number])[] = [[16.5, 2.2], [25.5, 7.2], [26.5, 21.2]]
 const LUZES: readonly (readonly [number, number])[] = [[5, 5.4], [7, 5.4], [13.6, 5.6], [24.5, 9.6], [18.4, 25.6], [21.6, 25.6]]
 const JANELAS: Partial<Record<IdDoLugar, readonly (readonly [number, number])[]>> = {
@@ -64,9 +66,10 @@ function Trabalhador({ nome, ferramenta, x, y, ativo }: { nome: string; ferramen
 }
 
 export default function CenarioDoMapa({ partida, selecionado, aoEscolher, children }: {
-  partida: PartidaLocal; selecionado: IdDoLugar | null; aoEscolher: (id: IdDoLugar) => void; children?: ReactNode
+  /** Sem partida, a cidade aparece pronta e sem ninguém trabalhando. */
+  partida: PartidaLocal | null; selecionado: IdDoLugar | null; aoEscolher?: (id: IdDoLugar) => void; children?: ReactNode
 }) {
-  const trabalhando = obterProfissoesTrabalhando(partida)
+  const trabalhando = partida ? obterProfissoesTrabalhando(partida) : new Set<IdDaProfissao>()
   return <>
     <defs>
       <radialGradient id="mapa-tocha"><stop stopColor="#ffb457" stopOpacity=".6" /><stop offset="1" stopColor="#ff8a3a" stopOpacity="0" /></radialGradient>
@@ -101,8 +104,13 @@ export default function CenarioDoMapa({ partida, selecionado, aoEscolher, childr
 
       {/* Bandeiras dos portões; estandartes surgem com a restauração real de cada distrito. */}
       <Bandeira nome="bandeira" x={17.5} y={22.2} /><Bandeira nome="bandeira" x={21.5} y={22.2} />
-      {LUGARES_DO_MAPA.map(lugar => lugar.distrito && partida.legado.distritos[lugar.distrito]
+      {LUGARES_DO_MAPA.map(lugar => lugar.distrito && partida?.legado.distritos[lugar.distrito]
         ? <Bandeira key={lugar.id} nome="estandarte" x={lugar.area.x / BLOCO + .1} y={lugar.area.y / BLOCO + .1} /> : null)}
+
+      {/* Sem nenhuma obra, o lugar segue de pé, com entulho na porta. */}
+      {LUGARES_DO_MAPA.map(lugar => lugar.distrito && partida && !partida.legado.distritos[lugar.distrito] ? <g key={lugar.id}>
+        {ENTULHO.map(([nome, x, y]) => <Figura key={nome + x} nome={nome} x={(lugar.area.x + lugar.area.largura * x) / BLOCO} y={(lugar.area.y + lugar.area.altura) / BLOCO - y} />)}
+      </g> : null)}
 
       {/* Fumaça em blocos */}
       {CHAMINES.flatMap(([x, y]) => [0, 1.3, 2.6].map(atraso => <rect key={`${x}-${atraso}`} className={estilos.fumaca} style={passo(1.1, -2, atraso + x)} x={(x - .15) * BLOCO} y={y * BLOCO} width={PIXEL * 5} height={PIXEL * 5} fill="#dfe4dc" />))}
@@ -111,12 +119,12 @@ export default function CenarioDoMapa({ partida, selecionado, aoEscolher, childr
     {LUZES.map(([x, y], i) => <Luz key={x} x={x} y={y} atraso={i * .4} />)}
     <Luz x={24.5} y={3.2} raio={2} cor="mapa-runa" />
     {LUGARES_DO_MAPA.flatMap(lugar => {
-      const nivel = lugar.distrito ? partida.legado.distritos[lugar.distrito] : 0
+      const nivel = lugar.distrito && partida ? partida.legado.distritos[lugar.distrito] : 0
       return nivel ? (JANELAS[lugar.id] ?? []).map(([x, y]) => <Luz key={`${lugar.id}-${x}`} x={x} y={y} raio={.5 + nivel * .25} />) : []
     })}
 
     {/* Áreas: o contorno claro acompanha a seleção. */}
-    {LUGARES_DO_MAPA.map(lugar => <rect key={lugar.id} className={estilos.area} data-selecionada={selecionado === lugar.id} x={lugar.area.x} y={lugar.area.y} width={lugar.area.largura} height={lugar.area.altura} rx={PIXEL * 4} onClick={() => aoEscolher(lugar.id)} />)}
+    {aoEscolher && LUGARES_DO_MAPA.map(lugar => <rect key={lugar.id} className={estilos.area} data-selecionada={selecionado === lugar.id} x={lugar.area.x} y={lugar.area.y} width={lugar.area.largura} height={lugar.area.altura} rx={PIXEL * 4} onClick={() => aoEscolher(lugar.id)} />)}
 
     {/* Sombras de nuvens em blocos e pássaros cruzam todo o mapa. */}
     <g pointerEvents="none">

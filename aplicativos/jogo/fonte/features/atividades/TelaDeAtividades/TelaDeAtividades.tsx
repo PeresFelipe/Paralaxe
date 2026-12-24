@@ -6,12 +6,13 @@ import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
  * iniciar/parar alteram o trabalho; navegar ou consultar ingredientes mantém a atividade em andamento.
  */
 import { useState } from 'react'
-import { CARTAS_DA_PROFISSAO, RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
+import { VERBOS_DOS_OFICIOS, CARTAS_DA_PROFISSAO, RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
 import { aplicarCartaNaAtividade, aplicarCartaNaReceita, NIVEL_MAXIMO_DE_PROFISSAO, type PrioridadeDeOficio, obterBonusDaFerramentaDeColeta, obterOportunidadeDeMinigame, obterXpDeProfissaoParaProximoNivel, type PartidaLocal, type IdDaProfissao, type DefinicaoDeAtividadeOciosa, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
 import IndicadorDeProgressoOcioso from '../IndicadorDeProgressoOcioso'
 import { IconeDoJogo, ComparacaoDeEquipamento } from '@/components/jogo'
 import { obterIconeDoItem, obterIconeDoProduto, iconeDeProfissaoPorId } from '@/iconesDosRecursos'
-import { rotulosDosItens, rotulosDasProfissoes } from '@/rotulosDoJogo'
+import { obterGerundio, obterVerboDaReceita, rotulosDosItens, rotulosDasProfissoes } from '@/rotulosDoJogo'
+import { nomesDasDificuldades } from '@/hooks/useMasmorra'
 import { Button, Card, Checkbox, ProgressBar, TextField } from '@/components/ui'
 import { SeletorDeOficios } from '../SeletorDeOficios/SeletorDeOficios'
 import { CenaDoOficio } from '../CenaDoOficio/CenaDoOficio'
@@ -61,7 +62,8 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   const fabricar = RECEITAS_INICIAIS_DE_FABRICACAO.find((receita) => receita.id === partida.fabricacao.receitaAtiva?.idDaDefinicaoDaReceita)
   const receitaSecundaria = RECEITAS_INICIAIS_DE_FABRICACAO.find(r => r.id === partida.fabricacao.receitaSecundaria?.idDaDefinicaoDaReceita)
   const receitaTerciaria = RECEITAS_INICIAIS_DE_FABRICACAO.find(r => r.id === partida.fabricacao.receitaTerciaria?.idDaDefinicaoDaReceita)
-  const trabalho = ocioso?.nomeDoResultado ?? fabricar?.nome
+  const nomearReceita = (receita: DefinicaoDeReceitaDeFabricacao | undefined) => receita && `${obterVerboDaReceita(receita)} ${receita.nome}`
+  const trabalho = ocioso?.nome ?? nomearReceita(fabricar)
   const sugestao = obterSugestaoDePrioridadeDaJornada(partida)
   const minigame = obterOportunidadeDeMinigame(partida, profissaoSelecionada, new Date().toISOString())
   const ativoProfissao = ocioso?.idDaProfissao ?? fabricar?.idDaProfissao
@@ -79,6 +81,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
     else void agir(acao)
   }
   const corresponde = (nome: string) => normalizarParaBusca(nome).includes(normalizarParaBusca(busca))
+  const verboDoOficio = VERBOS_DOS_OFICIOS[profissaoSelecionada]
   const nivelLiberado = (opcao: DefinicaoDeAtividadeOciosa | DefinicaoDeReceitaDeFabricacao) => progresso.nivel >= opcao.nivelExigidoDaProfissao && progresso.prestigio >= (opcao.prestigioExigido ?? 0)
   const atividadesVisiveis = atividades.filter(a => corresponde(a.nomeDoResultado) && (mostrarBloqueados || nivelLiberado(a) || [ocioso?.id, secundaria?.id, terciaria?.id].includes(a.id)))
   const receitasVisiveis = receitas.filter(r => corresponde(r.nome) && (mostrarBloqueados || nivelLiberado(r) || [fabricar?.id, receitaSecundaria?.id, receitaTerciaria?.id].includes(r.id)))
@@ -86,68 +89,68 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   return (
     <section className="funcionalidade-telaDoJogo atividades-telaDoJogo" aria-label="Atividades">
       <div className="telaDoJogo-tituloDaSecao">
-        <div><h1 className={`destaque-titulo ${estilos.pageTitle}`}>Atividades</h1></div>
+        <div><h1 className="destaque-titulo">Atividades</h1></div>
       </div>
       <div className={estilos.layout}>
         <SeletorDeOficios aberto={aberto ? profissaoSelecionada : null} emCurso={ativoProfissao} idDoPainel="painel-do-oficio" aoAlternar={escolherProfissao} />
         {aberto ? <section key={profissaoSelecionada} id="painel-do-oficio" className={`atividades-areaDeTrabalho ${estilos.painel}`} aria-labelledby="titulo-do-oficio" aria-busy={pendente}>
           <div className={estilos.painelTitulo}>
             <h2 id="titulo-do-oficio"><IconeDoJogo icone={iconeDeProfissaoPorId[profissaoSelecionada]} tamanho={24} />{rotulosDasProfissoes[profissaoSelecionada]}</h2>
-            {ativoProfissao === profissaoSelecionada ? <span className="atividade-estado atividade-estado--executando">Trabalhando</span> : null}
+            {ativoProfissao === profissaoSelecionada ? <span className="atividade-estado atividade-estado--executando">{obterGerundio(verboDoOficio)}</span> : null}
             <Button variant="ghost" size="sm" onClick={() => escolherProfissao(null)}>Recolher</Button>
           </div>
           <div className={estilos.workbench}>
             {/* A cena só ocupa espaço no ofício em que há trabalho; nos demais, as opções vêm primeiro. */}
             {ativoProfissao === profissaoSelecionada ? <div className={`atividade-etapa ${estilos.stage}`}>
-              <CenaDoOficio profissao={profissaoSelecionada} legenda={atividades[0]?.nome ?? rotulosDasProfissoes[profissaoSelecionada]} emAtividade />
+              <CenaDoOficio profissao={profissaoSelecionada} legenda={trabalho ?? rotulosDasProfissoes[profissaoSelecionada]} emAtividade />
               <div className={`atividade-atualizado ${estilos.currentActivity}`}>
                   <IndicadorDeProgressoOcioso partida={partida} />
-                  {secundaria ? <div aria-label="Coleta secundária em andamento">
+                  {secundaria ? <div aria-label="Segundo trabalho em andamento">
                     <p className="secao-chamada">Segundo trabalho</p>
                     <IndicadorDeProgressoOcioso partida={partida} espaco="secundaria" compacto />
                     <Button variant="secondary" size="sm" disabled={pendente} onClick={() => void agir(aoPararAtividadeSecundaria)}>Parar</Button>
                   </div> : null}
-                  {terciaria ? <div aria-label="Coleta terciária em andamento">
+                  {terciaria ? <div aria-label="Terceiro trabalho em andamento">
                     <p className="secao-chamada">Terceiro trabalho</p>
                     <IndicadorDeProgressoOcioso partida={partida} espaco="terciaria" compacto />
                     <Button variant="secondary" size="sm" disabled={pendente} onClick={() => void agir(aoPararAtividadeTerciaria)}>Parar</Button>
                   </div> : null}
-                  {receitaSecundaria ? <div aria-label="Produção secundária em andamento">
+                  {receitaSecundaria ? <div aria-label="Segundo trabalho em andamento">
                     <p className="secao-chamada">Segundo trabalho</p>
                     <IndicadorDeProgressoOcioso partida={partida} espaco="secundaria" compacto />
                     <Button variant="secondary" size="sm" disabled={pendente} onClick={() => void agir(aoPararReceitaSecundaria)}>Parar</Button>
                   </div> : null}
-                  {receitaTerciaria ? <div aria-label="Produção terciária em andamento">
+                  {receitaTerciaria ? <div aria-label="Terceiro trabalho em andamento">
                     <p className="secao-chamada">Terceiro trabalho</p>
                     <IndicadorDeProgressoOcioso partida={partida} espaco="terciaria" compacto />
                     <Button variant="secondary" size="sm" disabled={pendente} onClick={() => void agir(aoPararReceitaTerciaria)}>Parar</Button>
                   </div> : null}
                 <div className="atividade-atualizado-acoes">
-                  <Button variant="secondary" disabled={pendente} onClick={() => void agir(aoPararTrabalho)}>Parar atividade</Button>
+                  <Button variant="secondary" disabled={pendente} onClick={() => void agir(aoPararTrabalho)}>Parar trabalho</Button>
                 </div>
               </div>
             </div> : null}
             <div className={`profissao-nivel-faixa ${estilos.levelStrip}`}>
               <strong>Nível {progresso.nivel}</strong>
-              {proximoNivelXp ? <><ProgressBar max={proximoNivelXp} value={progresso.xp} label={`XP de ${rotulosDasProfissoes[profissaoSelecionada]} até o próximo nível`} /><span>{progresso.xp} / {proximoNivelXp} XP</span></> : <span>Nível máximo</span>}
+              {proximoNivelXp ? <><ProgressBar max={proximoNivelXp} value={progresso.xp} label={`XP de ${rotulosDasProfissoes[profissaoSelecionada]} até o próximo nível`} /><span>{progresso.xp.toLocaleString('pt-BR')} / {proximoNivelXp.toLocaleString('pt-BR')} XP</span></> : <span>Nível máximo</span>}
               {progresso.prestigio >= 2 && ativoProfissao === profissaoSelecionada ? (
                 <div className={estilos.prioridade} role="group" aria-label="Prioridade dos trabalhos">
                   <p className="secao-chamada">Qual trabalho anda mais rápido</p>
                   {(['equilibrado', 'principal', 'secundaria'] as const).map(opcao => {
                     const atual = ocioso ? partida.ocioso.prioridade ?? 'equilibrado' : partida.fabricacao.prioridade ?? 'equilibrado'
                     const nome = opcao === 'equilibrado' ? 'Equilibrado' : opcao === 'principal' ? 'Principal' : 'Secundário'
-                    return <Button key={opcao} variant={atual === opcao ? 'primary' : 'secondary'} size="sm"
-                      disabled={pendente || atual === opcao} onClick={() => void agir(() => aoAlterarPrioridade(opcao))}>{nome}</Button>
+                    return <Button key={opcao} variant="filter" size="sm" aria-pressed={atual === opcao}
+                      disabled={pendente} onClick={() => { if (atual !== opcao) void agir(() => aoAlterarPrioridade(opcao)) }}>{nome}</Button>
                   })}
                   {sugestao ? <div className={estilos.sugestao} role="note">
-                    <strong>Sugestão: {sugestao.prioridade === 'equilibrado' ? 'Equilibrado' : sugestao.prioridade === 'principal' ? 'Prioridade principal' : 'Prioridade secundária'}</strong>
+                    <strong>Sugestão: {sugestao.prioridade === 'equilibrado' ? 'Equilibrado' : sugestao.prioridade === 'principal' ? 'Principal' : 'Secundário'}</strong>
                     <p>{sugestao.motivo}</p>
                     <details className={estilos.comparacao}>
                       <summary>Comparar as 3 prioridades</summary>
                       <ol>
                         {sugestao.opcoes.map(opcao => (
                           <li key={opcao.id}>
-                            <strong>{opcao.id === 'equilibrado' ? 'Equilibrado' : opcao.id === 'principal' ? 'Principal' : 'Secundária'} · {(opcao.pontuacao * 100).toFixed(0)}/100</strong>
+                            <strong>{opcao.id === 'equilibrado' ? 'Equilibrado' : opcao.id === 'principal' ? 'Principal' : 'Secundário'} · {(opcao.pontuacao * 100).toFixed(0)}/100</strong>
                             <span>{opcao.motivo}</span>
                           </li>
                         ))}
@@ -163,7 +166,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
               {progresso.nivel >= NIVEL_MAXIMO_DE_PROFISSAO && progresso.prestigio < 3 ? <Button variant="primary" disabled={pendente || Boolean(partida.ocioso.atividadeAtiva || partida.ocioso.atividadeSecundaria || partida.ocioso.atividadeTerciaria || partida.fabricacao.receitaAtiva || partida.fabricacao.receitaSecundaria || partida.fabricacao.receitaTerciaria)} onClick={() => void agir(() => aoPrestigiarProfissao(profissaoSelecionada))}>Realizar Prestígio {progresso.prestigio + 1} · reiniciar ofício</Button> : null}
             </div>
           </div>
-          {minigame ? <Card appearance="soft" aria-label="Minigame opcional do Ofício">
+          {minigame ? <Card appearance="soft" aria-label="Desafio opcional do ofício">
             <h2>{minigame.nome}</h2>
             <p>{minigame.instrucao}</p>
             <div className="botao-linhaDeDados">
@@ -178,7 +181,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
           <div className={estilos.options}>
             <div className={estilos.optionsHeading}><h2>{receitas.length ? 'Receitas' : 'Recursos'}</h2><span role="status">{atividadesVisiveis.length + receitasVisiveis.length} de {atividades.length + receitas.length}</span></div>
             <div className={estilos.catalogControls}>
-              <TextField label="Buscar recurso ou receita" value={busca} onChange={event => definirBusca(event.target.value)} placeholder="Buscar recurso ou receita" />
+              <TextField label={receitas.length ? 'Buscar receita' : 'Buscar recurso'} value={busca} onChange={event => definirBusca(event.target.value)} placeholder={receitas.length ? 'Buscar receita' : 'Buscar recurso'} />
               <Checkbox className={estilos.futureFilter} label="Mostrar bloqueados" checked={mostrarBloqueados} onChange={event => definirMostrarBloqueados(event.target.checked)} />
             </div>
             {atividadesVisiveis.map((atividade) => {
@@ -197,16 +200,17 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                   <p className={estilos.yield}>{atividadeComCarta.segundosPorAcao}s · +{atividadeComCarta.xpDeProfissaoPorAcao + bonusFerramenta} XP{bonusFerramenta ? ` (ferramenta +${bonusFerramenta})` : ''}</p>
                   {!desbloqueado ? <p className="informacao-alerta">Abre no nível {atividade.nivelExigidoDaProfissao}{atividade.prestigioExigido ? ` com Prestígio ${atividade.prestigioExigido}` : ''}.</p> : null}
                   <div className="botao-linhaDeDados">
-                  <Button variant={ativo ? 'secondary' : 'primary'} size="sm" disabled={pendente || !desbloqueado} aria-label={ativo ? `Parar coleta de ${atividade.nomeDoResultado}` : `Coletar ${atividade.nomeDoResultado}`} onClick={() => ativo ? void agir(aoPararTrabalho) : iniciarPrincipal(atividade.nomeDoResultado, () => aoIniciarAtividade(atividade.id))}>{ativo ? 'Em curso · Parar' : 'Coletar'}</Button>
-                  {ativaTerciaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Parar terceira coleta de ${atividade.nomeDoResultado}`} onClick={() => void agir(aoPararAtividadeTerciaria)}>3º trabalho · Parar</Button>
-                    : podeIniciarTerciaria ? <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={`Adicionar terceira coleta de ${atividade.nomeDoResultado}`} onClick={() => void agir(() => aoIniciarAtividadeTerciaria(atividade.id))}>+ 3º trabalho</Button> : null}
-                  {ativaSecundaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Parar coleta secundária de ${atividade.nomeDoResultado}`} onClick={() => void agir(aoPararAtividadeSecundaria)}>2º trabalho · Parar</Button>
-                    : podeIniciarSecundaria ? <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={`Adicionar coleta secundária de ${atividade.nomeDoResultado}`} onClick={() => void agir(() => aoIniciarAtividadeSecundaria(atividade.id))}>+ 2º trabalho</Button> : null}
+                  <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={ativo ? `Parar: ${atividade.nome}` : atividade.nome} onClick={() => ativo ? void agir(aoPararTrabalho) : iniciarPrincipal(atividade.nome, () => aoIniciarAtividade(atividade.id))}>{ativo ? 'Em curso · Parar' : verboDoOficio}</Button>
+                  {ativaTerciaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Parar terceiro trabalho: ${atividade.nome}`} onClick={() => void agir(aoPararAtividadeTerciaria)}>3º trabalho · Parar</Button>
+                    : podeIniciarTerciaria ? <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={`Terceiro trabalho: ${atividade.nome}`} onClick={() => void agir(() => aoIniciarAtividadeTerciaria(atividade.id))}>+ 3º trabalho</Button> : null}
+                  {ativaSecundaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Parar segundo trabalho: ${atividade.nome}`} onClick={() => void agir(aoPararAtividadeSecundaria)}>2º trabalho · Parar</Button>
+                    : podeIniciarSecundaria ? <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={`Segundo trabalho: ${atividade.nome}`} onClick={() => void agir(() => aoIniciarAtividadeSecundaria(atividade.id))}>+ 2º trabalho</Button> : null}
                   </div>
                 </div>
               </Card>
             })}
             {receitasVisiveis.map((receita) => {
+              const verbo = obterVerboDaReceita(receita)
               const receitaComCarta = aplicarCartaNaReceita(partida, receita, CARTAS_DA_PROFISSAO)
               const ativo = fabricar?.id === receita.id
               const ativaSecundaria = receitaSecundaria?.id === receita.id
@@ -255,13 +259,13 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                   </details> : null}
 
                   {!dificuldadeLiberada && dificuldadeRequerida
-                    ? <p className="informacao-alerta">Vença Dún Liath no {dificuldadeRequerida} antes.</p>
+                    ? <p className="informacao-alerta">Vença Dún Liath no {nomesDasDificuldades[dificuldadeRequerida]} antes.</p>
                     : null}                  {!nivelLiberado(receita) ? <p className="informacao-alerta">Abre no nível {receita.nivelExigidoDaProfissao}{receita.prestigioExigido ? ` com Prestígio ${receita.prestigioExigido}` : ''}.</p> : null}
-                  <div className="botao-linhaDeDados"><Button variant={ativo ? 'secondary' : 'primary'} size="sm" disabled={pendente || (!ativo && (!suficiente || !desbloqueado))} aria-label={ativo ? `Parar produção de ${receita.nome}` : suficiente ? `Iniciar produção de ${receita.nome}` : `Faltam materiais para ${receita.nome}`} onClick={() => ativo ? void agir(aoPararTrabalho) : iniciarPrincipal(receita.nome, () => aoIniciarReceita(receita.id))}>{ativo ? 'Em curso · Parar' : suficiente ? 'Produzir' : 'Faltam materiais'}</Button>
-                    {ativaTerciaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Parar terceira produção de ${receita.nome}`} onClick={() => void agir(aoPararReceitaTerciaria)}>3º trabalho · Parar</Button>
-                      : podeIniciarTerciaria ? <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado || !suficiente} aria-label={`Adicionar terceira produção de ${receita.nome}`} onClick={() => void agir(() => aoIniciarReceitaTerciaria(receita.id))}>+ 3º trabalho</Button> : null}
-                    {ativaSecundaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Parar produção secundária de ${receita.nome}`} onClick={() => void agir(aoPararReceitaSecundaria)}>2º trabalho · Parar</Button>
-                      : podeIniciarSecundaria ? <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado || !suficiente} aria-label={`Adicionar produção secundária de ${receita.nome}`} onClick={() => void agir(() => aoIniciarReceitaSecundaria(receita.id))}>+ 2º trabalho</Button> : null}
+                  <div className="botao-linhaDeDados">{!ativo && desbloqueado && !suficiente ? <p className="atenuado">Faltam materiais.</p> : null}{ativo || (desbloqueado && suficiente) ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={ativo ? `Parar: ${verbo} ${receita.nome}` : `${verbo} ${receita.nome}`} onClick={() => ativo ? void agir(aoPararTrabalho) : iniciarPrincipal(`${verbo} ${receita.nome}`, () => aoIniciarReceita(receita.id))}>{ativo ? 'Em curso · Parar' : verbo}</Button> : null}
+                    {ativaTerciaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Parar terceiro trabalho: ${verbo} ${receita.nome}`} onClick={() => void agir(aoPararReceitaTerciaria)}>3º trabalho · Parar</Button>
+                      : podeIniciarTerciaria ? <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado || !suficiente} aria-label={`Terceiro trabalho: ${verbo} ${receita.nome}`} onClick={() => void agir(() => aoIniciarReceitaTerciaria(receita.id))}>+ 3º trabalho</Button> : null}
+                    {ativaSecundaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Parar segundo trabalho: ${verbo} ${receita.nome}`} onClick={() => void agir(aoPararReceitaSecundaria)}>2º trabalho · Parar</Button>
+                      : podeIniciarSecundaria ? <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado || !suficiente} aria-label={`Segundo trabalho: ${verbo} ${receita.nome}`} onClick={() => void agir(() => aoIniciarReceitaSecundaria(receita.id))}>+ 2º trabalho</Button> : null}
                     <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={`Acompanhar ${receita.nome} na Jornada`} onClick={() => void agir(() => aoTrilhaReceita(receita.id))}>{partida.jornada.meta?.idDaDefinicaoDaReceita === receita.id ? 'Na Jornada' : 'Seguir'}</Button></div>
                 </div>
               </Card>
@@ -270,12 +274,12 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
             {!atividades.length && !receitas.length ? <Card><h2>Nenhuma receita aqui</h2><p className="atenuado">Você melhora equipamentos em Personagem → Herói.</p></Card> : null}
           </div>
           {ultimoResultadoDoTrabalho ? <p className={estilos.result}><span>Último resultado</span><strong>{ultimoResultadoDoTrabalho}</strong></p> : null}
-        </section> : <p className={estilos.convite}>Toque em um ofício para ver o que ele coleta ou produz.</p>}
+        </section> : <p className={estilos.convite}>Escolha um ofício para ver o que ele coleta ou produz.</p>}
       </div>
-      {confirmacao ? <PainelRapido rotulo="Trocar trabalho principal" aoFechar={() => { if (!pendente) definirConfirmacao(null) }}>
-        <h3>Iniciar {confirmacao.nome}?</h3>
+      {confirmacao ? <PainelRapido rotulo="Trocar de trabalho" aoFechar={() => { if (!pendente) definirConfirmacao(null) }}>
+        <h3>{confirmacao.nome}?</h3>
         <p><span data-tom="atencao">Estes trabalhos param.</span> O que você já ganhou continua na bolsa.</p>
-        <ul>{[trabalho, secundaria?.nomeDoResultado ?? receitaSecundaria?.nome, terciaria?.nomeDoResultado ?? receitaTerciaria?.nome].filter(Boolean).map((nome, indice) => <li key={indice}>{nome}</li>)}</ul>
+        <ul>{[trabalho, secundaria?.nome ?? nomearReceita(receitaSecundaria), terciaria?.nome ?? nomearReceita(receitaTerciaria)].filter(Boolean).map((nome, indice) => <li key={indice}>{nome}</li>)}</ul>
         {acaoErro ? <p role="alert" className="informacao-alerta">{acaoErro}</p> : null}
         <div className="botao-linhaDeDados">
           <Button variant="secondary" disabled={pendente} onClick={() => definirConfirmacao(null)}>Manter</Button>

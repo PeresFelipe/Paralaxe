@@ -2,19 +2,22 @@
  * @file Rótulos e agrupamentos usados na apresentação de profissões e itens.
  * Os IDs continuam sendo as chaves do domínio; estes textos não definem receitas nem recompensas.
  */
-import type { EspacoDeEquipamento, EstiloDeCombate, IdDaProfissao } from "@paralaxe/dominio";
-import { ATIVIDADES_DE_PRESTIGIO, RECEITAS_DE_PRESTIGIO } from "@paralaxe/conteudo";
+import type { ChaveDeAtributo, DefinicaoDeReceitaDeFabricacao, EspacoDeEquipamento, EstiloDeCombate, IdDaProfissao, RaridadeDoEquipamento } from "@paralaxe/dominio";
+import { ATIVIDADES_DE_PRESTIGIO, NOMES_DOS_OFICIOS, RECEITAS_DE_PRESTIGIO, VERBOS_DOS_OFICIOS } from "@paralaxe/conteudo";
 
-/** Nomes legíveis com acentuação para todas as profissões. */
-export const rotulosDasProfissoes: Record<IdDaProfissao, string> = {
-  mineracao: "Mineração",
-  lenhador: "Lenhador",
-  pesca: "Pesca",
-  herbologia: "Herbologia",
-  metalurgia: "Metalurgia",
-  forja: "Forja",
-  culinaria: "Culinária",
-};
+/** Nomes legíveis com acentuação para todos os ofícios. */
+export const rotulosDasProfissoes = NOMES_DOS_OFICIOS;
+
+/** Minerar → Minerando, Colher → Colhendo, Fundir → Fundindo. */
+export const obterGerundio = (verbo: string) => verbo.replace(/r$/, "ndo");
+
+/** Verbo de uma receita. Pedra não se funde, bebida não se cozinha e reforço melhora uma peça que já existe. */
+export function obterVerboDaReceita({ id, idDaProfissao, saida }: DefinicaoDeReceitaDeFabricacao): string {
+  if (saida.tipo === "equipamento-reforco") return "Aplicar";
+  if (["receita.metalurgia.tratada-cloch", "receita.metalurgia.grianchloch-refinado"].includes(id)) return "Lapidar";
+  return idDaProfissao === "culinaria" && saida.tipo === "item" && saida.idDaDefinicao.startsWith("item.consumivel.")
+    ? "Preparar" : VERBOS_DOS_OFICIOS[idDaProfissao];
+}
 
 /** Ordem das profissões de obtenção de matéria-prima na navegação. */
 export const coletaProfissoes: IdDaProfissao[] = [
@@ -103,10 +106,19 @@ export const rotulosDosItens: Record<string, string> = {
   "item.dun-liath.registro-suprimentos": "Registro de Suprimentos",
   "item.dun-liath.fragmento-tratado": "Fragmento do Tratado",
 
+  "item.dun-liath.viga": "Viga de Dún Liath",
   "item.dun-liath.registro-arquivo": "Registro do Arquivo Selado",  "item.dun-liath.lacre-comandante": "Lacre do Comandante",  "item.fairtheoir-fragmento": "Fragmento de Fairtheoir",
 };
 
 /** Espaços de equipamento como aparecem na tela; a chave é o identificador do domínio. */
+export const rotulosDosAtributos: Record<ChaveDeAtributo, string> = {
+  vitalidade: 'Vitalidade', mente: 'Mente', vigor: 'Vigor', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência', fe: 'Fé',
+};
+
+export const rotulosDasRaridades: Record<RaridadeDoEquipamento, string> = {
+  comum: 'comum', incomum: 'incomum', raro: 'raro', epico: 'épico', lendario: 'lendário', reliquia: 'relíquia',
+};
+
 export const rotulosDosEspacos: Record<EspacoDeEquipamento, string> = {
   cabeca: "Cabeça",
   peitoral: "Peitoral",

@@ -73,6 +73,24 @@ export function concederXpGeral(
   }
 }
 
+/**
+ * Acerta o nível geral pelo XP que a partida já tem. Ofícios e masmorra apenas somam XP;
+ * sem este passo, o personagem ficaria no nível antigo. Devolve a mesma partida se nada mudou.
+ */
+export function atualizarNivelGeral(partida: PartidaLocal): PartidaLocal {
+  const { personagem } = partida
+  const nivel = Math.max(personagem.nivel, obterNivelGeralPorXp(personagem.xp))
+  if (nivel === personagem.nivel) return partida
+  return {
+    ...partida,
+    personagem: {
+      ...personagem,
+      nivel,
+      pontosDeAtributoDisponiveis: personagem.pontosDeAtributoDisponiveis + nivel - personagem.nivel,
+    },
+  }
+}
+
 /** Valida toda a proposta antes de devolver os atributos alterados e descontar os pontos usados. */
 export function distribuirPontosDeAtributo(
   partida: PartidaLocal,

@@ -81,7 +81,7 @@ export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: P
                 <IconeDoJogo icone={obterIconeDaTecnica(tecnica)} tamanho={40} />
                 {resumo(tecnica)}
                 <div className={estilos.acoes}>
-                  <Button variant="primary" size="sm" disabled={pendente || vazio < 0} aria-label={`Usar ${tecnica.nome}`} onClick={() => salvar(novos => { novos[vazio] = tecnica.id }, vazio)}>Usar</Button>
+                  <Button variant="secondary" size="sm" disabled={pendente || vazio < 0} aria-label={`Usar ${tecnica.nome}`} onClick={() => salvar(novos => { novos[vazio] = tecnica.id }, vazio)}>Usar</Button>
                 </div>
               </li>
             ))}

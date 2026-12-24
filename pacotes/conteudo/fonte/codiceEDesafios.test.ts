@@ -28,4 +28,16 @@ describe('Códice e Desafios', () => {
     expect(ENTRADAS_DO_CODICE.length).toBeGreaterThan(60)
     expect(DESAFIOS.length).toBeGreaterThan(0)
   })
+
+  it('paga cada desafio uma única vez, inclusive os concluídos antes de existir prêmio', () => {
+    const partida = partidaInicial()
+    const primeira = atualizarCodiceEDesafios({ ...partida, jornada: { meta: null, idsDasReceitasFabricadas: ['receita.metalurgia.tratada-cloch'] } })
+    const moedas = DESAFIOS.find(item => item.id === 'desafio.primeira-receita')!.moedas
+    expect(primeira.personagem.ouro).toBe(partida.personagem.ouro + moedas)
+    expect(atualizarCodiceEDesafios(primeira)).toBe(primeira)
+    const antiga = { ...partida, desafios: { idsConcluidos: DESAFIOS.map(item => item.id) } }
+    const paga = atualizarCodiceEDesafios(antiga)
+    expect(paga.personagem.ouro).toBe(partida.personagem.ouro + DESAFIOS.reduce((soma, item) => soma + item.moedas, 0))
+    expect(atualizarCodiceEDesafios(paga)).toBe(paga)
+  })
 })

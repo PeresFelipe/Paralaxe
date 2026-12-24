@@ -47,7 +47,7 @@ describe('faixa do guia', () => {
   })
   it('vira instrução no lugar certo e some quando a tela já se explica', () => {
     expect(renderizar(nova, true)).not.toContain('Ir para a Mineração')
-    expect(renderizar(nova, true)).toContain('Toque em um dos botões Coletar')
+    expect(renderizar(nova, true)).toContain('Use um dos botões Minerar')
     expect(renderizar(venceu, true)).toBe('')
   })
 })

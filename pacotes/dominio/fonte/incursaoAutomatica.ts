@@ -24,10 +24,11 @@ export interface ResultadoDeIncursaoAutomatica {
   recompensa: ReadonlyArray<{ idDaDefinicao: string; quantidade: number }>
 }
 
+/** Quanto maior o risco, maior o ganho médio por hora: cerca de 3,3, 4,0 e 4,2 vigas. */
 const PRESETS: Record<PresetDeIncursao, { minutos: number; chanceBase: number; vigas: number }> = {
   cautelosa: { minutos: 15, chanceBase: 0.82, vigas: 1 },
-  equilibrada: { minutos: 30, chanceBase: 0.67, vigas: 2 },
-  ousada: { minutos: 60, chanceBase: 0.52, vigas: 3 },
+  equilibrada: { minutos: 30, chanceBase: 0.67, vigas: 3 },
+  ousada: { minutos: 60, chanceBase: 0.52, vigas: 8 },
 }
 
 /** Uma recompensa comum; documentos, Relíquias e espólios exclusivos do Chefe não entram no modo. */

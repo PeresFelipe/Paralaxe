@@ -1,5 +1,5 @@
 /** @file Onde ficam portas, objetos e obstáculos de cada sala. É só apresentação: rotas e efeitos são do domínio. */
-import { salaPermiteBusca, type DefinicaoDeSalaDaMasmorra } from '@paralaxe/dominio'
+import { salaPermiteBusca, type DefinicaoDeSalaDaMasmorra, type IdDoEventoDaMasmorra } from '@paralaxe/dominio'
 import type { Casa } from '@/terceiros/rotJs/buscaDeCaminho'
 
 /** Medidas iguais às de ferramentas/montarSpritesDaMasmorra.py. */
@@ -20,14 +20,19 @@ const TEMAS: Record<string, TemaDaSala> = {
   'sala.entrada': 'patio', 'sala.patio': 'patio', 'sala.muralha': 'patio',
   'sala.alojamentos': 'alojamento', 'sala.sinaleiro': 'alojamento', 'sala.protetor': 'alojamento',
   'sala.administracao': 'arquivo', 'sala.tratado': 'arquivo', 'sala.estante-oculta': 'arquivo', 'sala.registroDeDados': 'arquivo',
-  'sala.secreta.lacre': 'arquivo', 'sala.procedural.arquivo-selado': 'arquivo',
+  'sala.secreta.lacre': 'arquivo', 'sala.aposentos-oficial': 'alojamento', 'sala.procedural.arquivo-selado': 'arquivo',
   'sala.arsenal': 'arsenal', 'sala.recuperacao': 'capela',
   'sala.cosantoir': 'bastiao', 'sala.chefe-portao': 'bastiao', 'sala.fairtheoir': 'bastiao',
 }
 export const TEMAS_DAS_SALAS: readonly TemaDaSala[] = ['patio', 'alojamento', 'arquivo', 'galeria', 'arsenal', 'capela', 'bastiao']
 export const obterTemaDaSala = (id: string): TemaDaSala => TEMAS[id] ?? 'galeria'
 
-export type FocoDaSala = 'inimigo' | 'protetor' | 'bau' | 'altar' | 'armadilha' | null
+export type FocoDaSala = 'inimigo' | 'protetor' | 'bau' | 'altar' | 'armadilha' | 'evento' | null
+/** Objeto no centro da sala que representa cada evento. */
+const QUADRO_DO_EVENTO: Record<IdDoEventoDaMasmorra, number> = {
+  barricada: quadrosDosObjetos.barril, deposito: quadrosDosObjetos.bauFechado, ferido: quadrosDosObjetos.altar,
+  vozes: quadrosDosObjetos.estante, soldado: quadrosDosObjetos.ossos, suprimentos: quadrosDosObjetos.bauDeCouro,
+}
 /** Nomes na mesma ordem dos pontos sorteados pelo domínio. */
 export const PONTOS_DE_BUSCA = [
   { nome: 'Barril', quadro: quadrosDosObjetos.barril, casa: { x: 3, y: 4 } },
@@ -38,6 +43,7 @@ export const PONTOS_DE_BUSCA = [
 export interface DisposicaoDaSala {
   tema: TemaDaSala
   foco: FocoDaSala
+  quadroDoEvento?: number
   portas: Array<{ id: string; x: number }>
   temBusca: boolean
 }
@@ -46,7 +52,8 @@ export function disporSala(sala: DefinicaoDeSalaDaMasmorra): DisposicaoDaSala {
   const colunas = [[], [7], [4, 10], [4, 7, 10], [2, 5, 9, 12]][Math.min(4, sala.idsDasProximasSalas.length)]!
   return {
     tema: obterTemaDaSala(sala.id),
-    foco: sala.idDaDefinicaoDoInimigo ? 'inimigo' : sala.id === 'sala.protetor' ? 'protetor'
+    ...(sala.idDoEvento ? { quadroDoEvento: QUADRO_DO_EVENTO[sala.idDoEvento] } : {}),
+    foco: sala.idDoEvento ? 'evento' : sala.idDaDefinicaoDoInimigo ? 'inimigo' : sala.id === 'sala.protetor' ? 'protetor'
       : sala.tipo === 'tesouro' || sala.tipo === 'secreta' ? 'bau'
         : sala.tipo === 'recuperacao' ? 'altar' : sala.tipo === 'armadilha' ? 'armadilha' : null,
     portas: sala.idsDasProximasSalas.map((id, indice) => ({ id, x: colunas[indice] ?? 7 })),

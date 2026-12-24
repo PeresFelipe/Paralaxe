@@ -13,6 +13,7 @@ import {
 } from "@paralaxe/conteudo";
 import {
   type IdDaProfissao,
+  type LugarAmpliavel,
   type PartidaLocal
 } from "@paralaxe/dominio";
 
@@ -31,6 +32,10 @@ export default function ComponenteDaTelaDaCidade({
   aoAbrirProfissao,
   aoConcluirProjeto,
   aoComprarOfertaDoMercado,
+  aoVenderPilha,
+  aoAmpliar,
+  aoAlternarTrava,
+  aoVenderEquipamento,
   aoDepositarPilhaNoBanco,
   aoRetirarPilhaDoBanco,
   aoDepositarEquipamentoNoBanco,
@@ -43,6 +48,10 @@ export default function ComponenteDaTelaDaCidade({
   aoAbrirProfissao: (profissao: IdDaProfissao) => void;
   aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
+  aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
+  aoAmpliar: (lugar: LugarAmpliavel) => Promise<void>;
+  aoAlternarTrava: (id: string) => Promise<void>;
+  aoVenderEquipamento: (idDaInstancia: string) => Promise<void>;
   aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
   aoRetirarPilhaDoBanco: (
     idDaDefinicao: string,
@@ -63,6 +72,9 @@ export default function ComponenteDaTelaDaCidade({
       <BancadaDoMercado
         partida={partida}
         aoComprarOferta={aoComprarOfertaDoMercado}
+        aoVenderPilha={aoVenderPilha}
+        aoVenderEquipamento={aoVenderEquipamento}
+        aoAlternarTrava={aoAlternarTrava}
       />
     );
   if (telaDoJogo === "banco") {
@@ -73,6 +85,7 @@ export default function ComponenteDaTelaDaCidade({
         aoRetirarPilha={aoRetirarPilhaDoBanco}
         aoDepositarEquipamento={aoDepositarEquipamentoNoBanco}
         aoRetirarEquipamento={aoRetirarEquipamentoDoBanco}
+        aoAmpliar={aoAmpliar}
       />
     );
   }
@@ -122,30 +135,6 @@ export default function ComponenteDaTelaDaCidade({
     );
   }
 
-  // Ferreiro e Relicário ainda não têm serviço: a tela diz isso e leva ao lugar que já funciona.
-  if (telaDoJogo !== "visaoGeral") {
-    const ferreiro = telaDoJogo === "ferreiro";
-    return (
-      <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
-        <div className="telaDoJogo-tituloDaSecao">
-          <h1 className="destaque-titulo">{ferreiro ? "Ferreiro" : "Relicário"}</h1>
-          <span className="situacao-selo">Em breve</span>
-        </div>
-        <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
-          <CenaEmPixel cena={ferreiro ? "ferreiro" : "relicario"} />
-        </div>
-        <Card appearance="soft" className={estilos.emBreve}>
-          <p>{ferreiro
-            ? "O ferreiro ainda não atende. Você já pode criar equipamentos no ofício de Forja."
-            : "O salão das relíquias ainda não abriu. O que você descobriu está no Arquivo."}</p>
-          <Button variant="primary" onClick={() => ferreiro ? aoAbrirProfissao("forja") : aoTelaDoJogo("codice")}>
-            {ferreiro ? "Ir para a Forja" : "Abrir o Arquivo"}
-          </Button>
-        </Card>
-      </section>
-    );
-  }
-
   return (
     <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
       <div className="telaDoJogo-tituloDaSecao">
@@ -162,7 +151,6 @@ export default function ComponenteDaTelaDaCidade({
       <div className={estilos.lateral}>
         <ResumoDaCidade partida={partida}
           aoAbrirProjetos={() => aoTelaDoJogo('reconstrucao')} />
-        {/* Único lugar que não existe no mapa; os demais abrem por lá. */}
         <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="livro-abrir" tamanho={44} />} onClick={() => aoTelaDoJogo("codice")}>
           <strong>Arquivo de descobertas</strong>
         </Button>

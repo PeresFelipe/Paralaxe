@@ -13,5 +13,5 @@
       "@/*": ["./fonte/*"]
     }
   },
-  "include": ["fonte"]
+  "include": ["fonte", "servidor"]
 }

@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { NOMES_DOS_TIPOS_DE_SALA } from '@paralaxe/conteudo'
 import type { DefinicaoDeMasmorra } from '@paralaxe/dominio'
 import { gerarGeometriaDaExpedicao, revelarMapa } from '@/services/visualizacaoDaMasmorra'
 import PalcoDaMasmorra, { type PropriedadesDoPalco } from './PalcoDaMasmorra'
@@ -15,11 +16,11 @@ export default function CenaDaMasmorra({ mapa, barras, comandos, ...palco }: Pro
   const resolvida = expedicao.idsDasSalasResolvidas.includes(sala.id)
   const combate = Boolean(sala.idDaDefinicaoDoInimigo)
   return <section className={estilos.cena} aria-label="Cena da sala e mapa da expedição">
-    <div className={estilos.legenda}><span>Expedição solo · {sala.tipo}</span><strong role="status">{comandos ? 'Em combate' : resolvida ? (sala.idsDasProximasSalas.length ? 'Sala concluída · toque numa porta' : 'Sala concluída') : combate ? 'Encontro à frente · toque no inimigo' : sala.tipo === 'armadilha' ? 'Atravesse no tempo certo' : 'Toque na sala para explorar'}</strong></div>
+    <div className={estilos.legenda}><span>Expedição solo · {NOMES_DOS_TIPOS_DE_SALA[sala.tipo]}</span><strong role="status">{comandos ? 'Em combate' : resolvida ? (sala.idsDasProximasSalas.length ? 'Sala concluída · toque numa porta' : 'Sala concluída') : combate ? 'Encontro à frente · toque no inimigo' : sala.idDoEvento ? 'Escolha o que fazer' : sala.tipo === 'armadilha' ? 'Atravesse no tempo certo' : 'Toque na sala para explorar'}</strong></div>
     {barras}
     <PalcoDaMasmorra {...palco} />
     {comandos}
-    <details className={estilos.mapa}><summary>Mapa explorado · {expedicao.idsDasSalasVisitadas.length} salas visitadas</summary>
+    <details className={estilos.mapa}><summary>Mapa explorado · {expedicao.idsDasSalasVisitadas.length} {expedicao.idsDasSalasVisitadas.length === 1 ? 'sala visitada' : 'salas visitadas'}</summary>
       <svg viewBox="0 0 240 180" role="img" aria-label="Percurso revelado; círculos vazios são saídas ainda não visitadas">
         {mapa.salas.flatMap(origem => origem.idsDasProximasSalas.map(destino => {
           const a = salas.find(s => s.id === origem.id); const b = salas.find(s => s.id === destino)

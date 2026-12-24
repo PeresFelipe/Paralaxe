@@ -245,7 +245,7 @@ Deve manter recuperável e normalmente visível:
 - moeda principal de forma visualmente secundária;
 - acesso a configurações.
 
-Vida, Mana e Fôlego permanecem visíveis no shell seguro, mas não precisam competir visualmente com o conteúdo principal.
+Fora da luta, o topo mostra só as moedas. Vida, Mana e Fôlego aparecem na luta e na masmorra, onde mudam e pedem decisão.
 
 > **Global não significa permanentemente chamativo.**
 

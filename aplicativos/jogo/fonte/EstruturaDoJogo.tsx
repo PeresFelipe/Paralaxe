@@ -1,6 +1,6 @@
+import type { AcessoDoJogador } from "@/conta/CartaoDaConta";
 import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
 import type { PersistirAlteracaoDaPartida } from "./services/alteracoesDaPartida";
-import { catalogoDeCombate } from './services/combateDaEstrada';
 /**
  * @file Estrutura visual da partida e navegação entre Personagem, Atividades, Aventura e Cidade.
  * Recebe a partida persistida e callbacks de Aplicativo; suas abas e painéis são estado
@@ -13,15 +13,16 @@ import {
 } from "@paralaxe/conteudo";
 import {
   configurarHabilidadesAtivas,
-  derivarEstatisticasDeCombateDoJogador,
   type DistribuicaoDeAtributos,
   type IdDaProfissao,
+  type LugarAmpliavel,
   type PartidaLocal,
   type ResultadoDaAberturaDePacote,
   type PrioridadeDeOficio
 } from "@paralaxe/dominio";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import BrasaoDoParalaxe from "@/vida/BrasaoDoParalaxe";
+import LogoDoParalaxe from "@/vida/LogoDoParalaxe";
 import ValorVivo from "@/vida/ValorVivo";
 import { celebrar } from "@/vida/eventosDeVida";
 import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
@@ -63,9 +64,11 @@ type PropriedadesDeEstruturaDoJogo = {
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlternarPartida: () => void;
   aoSairDoAcesso?: () => Promise<void>;
+  acesso: AcessoDoJogador;
   aoAbrirDebug: () => Promise<void>;
   aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
+  aoTrocarPacotesPorMoedas: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;
   temaDaInterface: TemaDaInterface;
@@ -73,6 +76,10 @@ type PropriedadesDeEstruturaDoJogo = {
   aoPersistir: PersistirAlteracaoDaPartida;
   aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
+  aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
+  aoAmpliar: (lugar: LugarAmpliavel) => Promise<void>;
+  aoAlternarTrava: (id: string) => Promise<void>;
+  aoVenderEquipamento: (idDaInstancia: string) => Promise<void>;
   prepararRisco: () => Promise<PartidaLocal>;
   aoIniciarAtividade: (idDaDefinicaoDaAtividade: string) => Promise<void>;
   aoIniciarAtividadeSecundaria: (id: string) => Promise<void>;
@@ -147,9 +154,11 @@ export default function EstruturaDoJogo({
   aoAlterarEstadoDeRisco,
   aoAlternarPartida,
   aoSairDoAcesso,
+  acesso,
   aoAbrirDebug,
   aoAbrirPacoteDeCartas,
   aoConverterFragmentosEmPacote,
+  aoTrocarPacotesPorMoedas,
   aoEquiparCarta,
   debugPendente,
   temaDaInterface,
@@ -157,6 +166,10 @@ export default function EstruturaDoJogo({
   aoPersistir,
   aoConcluirProjeto,
   aoComprarOfertaDoMercado,
+  aoVenderPilha,
+  aoAmpliar,
+  aoAlternarTrava,
+  aoVenderEquipamento,
   prepararRisco,
   aoIniciarAtividade,
   aoIniciarAtividadeSecundaria,
@@ -201,7 +214,7 @@ export default function EstruturaDoJogo({
     `${chaveDaTela}.aventura`, restaurarTela ? "visaoGeral" : "masmorra", ["visaoGeral", "servico", "masmorra", "desafios", "grupo"], restaurarTela,
   );
   const [cidadeTelaDoJogo, definirCidadeTelaDoJogo] = usePreferenciaDeTela<TelaDaCidade>(
-    `${chaveDaTela}.cidade`, "visaoGeral", ["visaoGeral", "taverna", "mercado", "ferreiro", "banco", "relicario", "codice", "reconstrucao"],
+    `${chaveDaTela}.cidade`, "visaoGeral", ["visaoGeral", "taverna", "mercado", "banco", "codice", "reconstrucao"],
   );
   const [larguraDeLeitura, definirLarguraDeLeitura] = usePreferenciaDeTela<ModoDeLargura>(
     "largura-de-leitura", "normal", MODOS_DE_LARGURA,
@@ -210,10 +223,6 @@ export default function EstruturaDoJogo({
   const [rapidoPainel, definirRapidoPainel] = useState<PainelRapidoAtivo>(null);
   const [preparacaoAtivo, definirPreparacaoAtivo] = useState(false);
 
-  const estatisticas = useMemo(
-    () => derivarEstatisticasDeCombateDoJogador(partida, catalogoDeCombate),
-    [partida],
-  );
   const nomeDaClasse = CLASSES_DE_PERSONAGEM.find(
     (item) => item.id === partida.personagem.idDaClasse,
   )?.nome;
@@ -224,12 +233,12 @@ export default function EstruturaDoJogo({
     rotulo: string;
     ativo: boolean;
   }[] = [
-    { espaco: "principal", tipo: "atividade", rotulo: "Coleta principal", ativo: Boolean(partida.ocioso.atividadeAtiva) },
-    { espaco: "principal", tipo: "fabricacao", rotulo: "Produção principal", ativo: Boolean(partida.fabricacao.receitaAtiva) },
-    { espaco: "secundaria", tipo: "atividade", rotulo: "Coleta secundária", ativo: Boolean(partida.ocioso.atividadeSecundaria) },
-    { espaco: "secundaria", tipo: "fabricacao", rotulo: "Produção secundária", ativo: Boolean(partida.fabricacao.receitaSecundaria) },
-    { espaco: "terciaria", tipo: "atividade", rotulo: "Coleta terciária", ativo: Boolean(partida.ocioso.atividadeTerciaria) },
-    { espaco: "terciaria", tipo: "fabricacao", rotulo: "Produção terciária", ativo: Boolean(partida.fabricacao.receitaTerciaria) },
+    { espaco: "principal", tipo: "atividade", rotulo: "Primeiro trabalho", ativo: Boolean(partida.ocioso.atividadeAtiva) },
+    { espaco: "principal", tipo: "fabricacao", rotulo: "Primeiro trabalho", ativo: Boolean(partida.fabricacao.receitaAtiva) },
+    { espaco: "secundaria", tipo: "atividade", rotulo: "Segundo trabalho", ativo: Boolean(partida.ocioso.atividadeSecundaria) },
+    { espaco: "secundaria", tipo: "fabricacao", rotulo: "Segundo trabalho", ativo: Boolean(partida.fabricacao.receitaSecundaria) },
+    { espaco: "terciaria", tipo: "atividade", rotulo: "Terceiro trabalho", ativo: Boolean(partida.ocioso.atividadeTerciaria) },
+    { espaco: "terciaria", tipo: "fabricacao", rotulo: "Terceiro trabalho", ativo: Boolean(partida.fabricacao.receitaTerciaria) },
   ];
   const trabalhosEmExecucao = espacosDeTrabalho.filter((item) => item.ativo);
   const numeroDeTrabalhosAtivos = trabalhosEmExecucao.length;
@@ -245,7 +254,6 @@ export default function EstruturaDoJogo({
   const passoVisivel = proximoPasso && (proximoPasso.numero !== null || destino !== "atividades") ? proximoPasso : null;
   const noLugarDoPasso = passoVisivel !== null && estaNoLugar(passoVisivel.destino);
   const destinoSugerido = passoVisivel && !noLugarDoPasso ? obterDestinoPrincipalDoPasso(passoVisivel) : null;
-  const mostrarAtributosVitais = destino === "personagem" || destino === "aventura";
   const conteudoRef = useRef<HTMLElement>(null);
   const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
   const ultimaTela = useRef(telaAtual);
@@ -343,37 +351,14 @@ export default function EstruturaDoJogo({
         <div className="global-recursos-grupo">
           <dl
             className="global-recursos"
-            data-somente-moeda={mostrarAtributosVitais ? undefined : "sim"}
-            aria-label="Estado global do personagem"
+            data-somente-moeda="sim"
+            aria-label="Suas moedas"
           >
-            {mostrarAtributosVitais ? <>
-            <div>
-              <dt className="recurso-simbolo vida-simbolo" aria-hidden="true">
-                <IconeDoJogo icone={iconeDoPainelPorId.vidaMaxima} tamanho={19} />
-              </dt>
-              <dt>Vida <span className="recurso-qualificador">máx.</span></dt>
-              <dd><ValorVivo valor={estatisticas.vidaMaxima} /></dd>
-            </div>
-            <div>
-              <dt className="recurso-simbolo mana-simbolo" aria-hidden="true">
-                <IconeDoJogo icone={iconeDoPainelPorId.manaMaxima} tamanho={19} />
-              </dt>
-              <dt>Mana <span className="recurso-qualificador">máx.</span></dt>
-              <dd><ValorVivo valor={estatisticas.manaMaxima} /></dd>
-            </div>
-            <div>
-              <dt className="recurso-simbolo folego-simbolo" aria-hidden="true">
-                <IconeDoJogo icone={iconeDoPainelPorId.folegoMaximo} tamanho={19} />
-              </dt>
-              <dt>Fôlego <span className="recurso-qualificador">máx.</span></dt>
-              <dd><ValorVivo valor={estatisticas.folegoMaximo} /></dd>
-            </div>
-            </> : null}
             <div>
               <dt className="recurso-simbolo moeda-simbolo" aria-hidden="true">
                 <IconeDoJogo icone={iconeDoPainelPorId.ouro} tamanho={19} />
               </dt>
-              <dt>Moeda</dt>
+              <dt>Moedas</dt>
               <dd><ValorVivo valor={partida.personagem.ouro} /></dd>
             </div>
           </dl>
@@ -388,7 +373,7 @@ export default function EstruturaDoJogo({
               title="Ver trabalhos em andamento"
               onClick={() => definirRapidoPainel("trabalhos")}
             >
-              {numeroDeTrabalhosAtivos}
+              {numeroDeTrabalhosAtivos} em curso
             </Button>
           ) : null}
           {/* No celular o trilho vira o dock de quatro abas; este botão é a entrada das Configurações ali. No desktop ele fica oculto. */}
@@ -411,8 +396,8 @@ export default function EstruturaDoJogo({
           <span className="marca-simbolo" aria-hidden="true">
             <BrasaoDoParalaxe tamanho={48} />
           </span>
-          <strong>PARALAXE</strong>
-          <small>CRÔNICAS DA CIDADE LIVRE</small>
+          <strong><LogoDoParalaxe /></strong>
+          <small>Crônicas da Cidade Livre</small>
           <span className="marca-ornamento" aria-hidden="true" />
         </div>
         <nav className="principal-navegacao" aria-label="Navegação principal">
@@ -434,7 +419,7 @@ export default function EstruturaDoJogo({
               data-guia={destinoSugerido === id && destino !== id ? "sim" : undefined}
               aria-current={destino === id ? "page" : undefined}
               aria-label={id === "atividades" && numeroDeTrabalhosAtivos > 0
-                ? `Atividades, ${numeroDeTrabalhosAtivos} trabalho(s) em andamento`
+                ? `Atividades, ${numeroDeTrabalhosAtivos} ${numeroDeTrabalhosAtivos === 1 ? "trabalho" : "trabalhos"} em andamento`
                 : rotulo}
               onClick={() => ir(id)}
             >
@@ -463,13 +448,13 @@ export default function EstruturaDoJogo({
 
       {preparacaoAtivo && !focadoRisco ? (
         <div className="preparacao-estado-faixa">
-          <span>PREPARAÇÃO</span>
+          <span>Preparação</span>
           <strong>Seu trabalho continua</strong>
         </div>
       ) : null}
       {focadoRisco ? (
         <div className="risco-estado-faixa">
-          <span>EM RISCO</span>
+          <span>Em risco</span>
           <strong>
             {masmorraAtivo
               ? (partida.masmorra.incursaoAutomaticaAtiva ? "Incursão automática" : "Dún Liath")
@@ -518,6 +503,7 @@ export default function EstruturaDoJogo({
               aba={personagemAba}
               aoAba={definirPersonagemAba}
               aoEquipar={aoEquipar}
+              aoAlternarTrava={aoAlternarTrava}
               profissaoDoTrabalho={trabalho?.idDaProfissao}
               aoAbrirProfissao={abrirProfissao}
               aoIniciarReceita={aoIniciarReceita}
@@ -567,6 +553,7 @@ export default function EstruturaDoJogo({
               partida={partida}
               aoAbrirPacoteDeCartas={aoAbrirPacoteDeCartas}
               aoConverterFragmentosEmPacote={aoConverterFragmentosEmPacote}
+              aoTrocarPacotesPorMoedas={aoTrocarPacotesPorMoedas}
               aoEquiparCarta={aoEquiparCarta}
             />
           ) : null}
@@ -592,6 +579,10 @@ export default function EstruturaDoJogo({
               aoAbrirProfissao={abrirProfissao}
               aoConcluirProjeto={aoConcluirProjeto}
               aoComprarOfertaDoMercado={aoComprarOfertaDoMercado}
+              aoVenderPilha={aoVenderPilha}
+              aoAmpliar={aoAmpliar}
+              aoAlternarTrava={aoAlternarTrava}
+              aoVenderEquipamento={aoVenderEquipamento}
               aoDepositarPilhaNoBanco={aoDepositarPilhaNoBanco}
               aoRetirarPilhaDoBanco={aoRetirarPilhaDoBanco}
               aoDepositarEquipamentoNoBanco={aoDepositarEquipamentoNoBanco}
@@ -614,6 +605,7 @@ export default function EstruturaDoJogo({
               debugPendente={debugPendente}
               aoEscolherPersonagem={aoAlternarPartida}
               aoAbrirDebug={() => { void aoAbrirDebug(); }}
+              acesso={acesso}
               aoSairDoAcesso={aoSairDoAcesso ? () => { void aoSairDoAcesso(); } : undefined}
             />
           ) : null}
@@ -642,13 +634,13 @@ export default function EstruturaDoJogo({
         >
           <span className="jogo-aviso-icone" aria-hidden="true">
             <IconeDoJogo
-              icone={tipoDaMensagem === "conquista" ? "ferreiro" : /atividad|automátic/i.test(mensagem) ? "picareta" : "livro-abrir"}
+              icone={tipoDaMensagem === "conquista" ? "ferreiro" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "picareta" : "elmo-barbuta"}
               tamanho={24}
             />
           </span>
           <div className="jogo-aviso-conteudo">
             <span className="jogo-aviso-rotulo">
-              {tipoDaMensagem === "erro" ? "Não deu certo" : tipoDaMensagem === "conquista" ? "Conquista" : /atividad|automátic/i.test(mensagem) ? "Atividade" : "Registro da jornada"}
+              {tipoDaMensagem === "erro" ? "Não deu certo" : tipoDaMensagem === "conquista" ? "Conquista" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "Trabalho" : "Registro da jornada"}
             </span>
             <p className="jogo-aviso-mensagem">{mensagem}</p>
           </div>
@@ -709,8 +701,8 @@ export default function EstruturaDoJogo({
             </div>
           ) : (
             <Card appearance="soft">
-              <h3>Nenhum trabalho automático em andamento</h3>
-              <p className="atenuado">Escolha uma profissão para iniciar uma coleta ou produção.</p>
+              <h3>Nenhum trabalho em andamento</h3>
+              <p className="atenuado">Escolha um ofício para começar a trabalhar.</p>
               <Button
                 variant="primary"
                 fullWidth
@@ -719,7 +711,7 @@ export default function EstruturaDoJogo({
                   definirRapidoPainel(null);
                 }}
               >
-                Explorar Atividades
+                Ver ofícios
               </Button>
             </Card>
           )}
@@ -728,7 +720,7 @@ export default function EstruturaDoJogo({
 
       {rapidoPainel === "inventario" && !focadoRisco ? (
         <PainelRapido
-          rotulo="Inventário"
+          rotulo="Bolsa"
           icone={<IconeDoJogo icone={iconeDeAtalhoPorId.inventario} tamanho={32} />}
           aoFechar={() => definirRapidoPainel(null)}
         >
@@ -738,15 +730,15 @@ export default function EstruturaDoJogo({
             fullWidth
             onClick={abrirCompletoInventario}
           >
-            Abrir Inventário completo
+            Abrir bolsa completa
           </Button>
         </PainelRapido>
       ) : null}
 
       {rapidoPainel === "jornada" && !focadoRisco ? (
         <PainelRapido
-          rotulo="Jornada"
-          icone={<IconeDoJogo icone="livro-abrir" tamanho={26} />}
+          rotulo="Sua meta"
+          icone={<IconeDoJogo icone="reconstrucao" tamanho={26} />}
           aoFechar={() => definirRapidoPainel(null)}
         >
           <MetaDaJornada
@@ -756,7 +748,7 @@ export default function EstruturaDoJogo({
             aoAbrirEquipamento={abrirEquipamento}
           />
           <div className="jornada-secao">
-            <span>AGORA</span>
+            <span>Agora</span>
             <strong>{trabalho?.titulo ?? "Sem atividade automática"}</strong>
           </div>
           {partida.combate.loboDerrotado || partida.masmorra.contratoConcluido ? (

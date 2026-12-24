@@ -5,7 +5,7 @@ Licença: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
 Verificado em: 23/12/2026
 
 A licença permite uso comercial, adaptação e redistribuição. Atribuição opcional, oferecida pelo projeto.
-Alteração: somente renomeados.
+Alteração: somente renomeados; animações unidas em tiras de quatro quadros.
 O autor informa que os ícones foram gerados com IA e depois ajustados à grade de pixels.
 Licença original: /arte/icones/psy88620/LICENSE.txt.
 
@@ -18,5 +18,13 @@ armadura.guarnicao-botas.png <- armor/steel_boots.png
 ferramenta.mineracao.picareta.png <- tools/pickaxe.png
 ferramenta.lenhador.machado-corte.png <- tools/axe.png
 ferramenta.pesca.equipamento-pesca.png <- tools/fishing_rod.png
+
+Arquivos em /arte/retorno/ e a origem de cada um em packs/:
+ampulheta.png <- ui/hud/hourglass.png
+aviso.png <- ui/hud/alert_bubble.png
+experiencia.png <- icons/magic/star_fragment.png
+bau.png <- objects/chest_gold/chest_gold_1 a 4.png
+bandeira.png <- objects/banner/banner_1 a 4.png
+subida.png <- effects/level_up/level_up_1 a 4.png
 
 Este é um registro de proveniência preparado pelo Paralaxe.

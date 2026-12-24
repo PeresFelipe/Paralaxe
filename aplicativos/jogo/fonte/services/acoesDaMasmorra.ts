@@ -11,8 +11,9 @@ import {
   decidirDestinoDoProtetor, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica, cancelarIncursaoAutomatica,
   type AcoesDoJogadorNaSala, type PontoDeBusca, type DefinicaoDeMasmorra, type PartidaLocal, type ResultadoDeCombate, type DificuldadeDaMasmorra, type PresetDeIncursao,
 } from '@paralaxe/dominio'
+import { obterVerboDaReceita } from '@/rotulosDoJogo'
 import { catalogoDeCombate } from './combateDaEstrada'
-import { descreverAchado, nomearItem } from '@/vida/masmorra/achados'
+import { descreverAchado, FRASES_DO_COMPARTIMENTO, nomearItem } from '@/vida/masmorra/achados'
 export const catalogoDaMasmorra = { ...catalogoDeCombate, obterDefinicaoDeMasmorra }
 export interface ResultadoDaAcaoDaMasmorra { partida: PartidaLocal; mensagem: string; combate?: ResultadoDeCombate
   /** O que a cena mostra sobre o ponto tocado ao resolver a sala. */
@@ -25,9 +26,12 @@ export function mapaDaMasmorra(partida: PartidaLocal): DefinicaoDeMasmorra {
   return execucao?.grafoGerado ?? (execucao ? obterDefinicaoDeMasmorra(execucao.idDaDefinicaoDaMasmorra) : null) ?? DUN_LIATH_FACIL
 }
 export function ativoTrabalhoRotulo(partida: PartidaLocal) {
-  if (partida.ocioso.atividadeAtiva) return obterDefinicaoDeAtividadeOciosa(partida.ocioso.atividadeAtiva.idDaDefinicaoDaAtividade)?.nome ?? 'Atividade de coleta'
-  if (partida.fabricacao.receitaAtiva) return obterDefinicaoDeReceitaDeFabricacao(partida.fabricacao.receitaAtiva.idDaDefinicaoDaReceita)?.nome ?? 'Produção'
-  return 'Nenhuma atividade automática ativa'
+  if (partida.ocioso.atividadeAtiva) return obterDefinicaoDeAtividadeOciosa(partida.ocioso.atividadeAtiva.idDaDefinicaoDaAtividade)?.nome ?? 'Trabalho'
+  if (partida.fabricacao.receitaAtiva) {
+    const receita = obterDefinicaoDeReceitaDeFabricacao(partida.fabricacao.receitaAtiva.idDaDefinicaoDaReceita)
+    return receita ? `${obterVerboDaReceita(receita)} ${receita.nome}` : 'Trabalho'
+  }
+  return 'Nenhum trabalho em andamento'
 }
 export const aceitarContrato: AcaoDaMasmorra = (atual, agora) => {
   if (!atual.combate.loboDerrotado) throw new Error('Conclua primeiro o Serviço — Estrada Baixa.')
@@ -47,7 +51,9 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
       mana: estatisticas.manaMaxima, manaMaxima: estatisticas.manaMaxima,
       folego: estatisticas.folegoMaximo, folegoMaximo: estatisticas.folegoMaximo }
     return { partida: iniciarMasmorraComContinuidade(atual, definicao, semente, agora, recursos),
-      mensagem: `Dún Liath iniciada. ${ativoTrabalhoRotulo(atual)} foi pausada e será retomada ao voltar à segurança.` }
+      mensagem: atual.ocioso.atividadeAtiva || atual.fabricacao.receitaAtiva
+        ? `Você entrou em Dún Liath. Trabalho parado até você voltar: ${ativoTrabalhoRotulo(atual)}.`
+        : 'Você entrou em Dún Liath.' }
   }
 }
 /** Nomes do que entrou na Bolsa nesta sala, na ordem em que foi guardado. */
@@ -70,12 +76,14 @@ export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra =
   const saque = listarSaqueNovo(atual, resolvida.partida)
   const achado = resolvida.achado ? descreverAchado(resolvida.achado) : null
   const vidaPerdida = Math.round((atual.masmorra.expedicaoAtiva?.recursos.vida ?? 0) - (resolvida.partida.masmorra.expedicaoAtiva?.recursos.vida ?? 0))
-  const naBolsa = saque.length ? ` Na Bolsa: ${saque.join(', ')}.` : ''
+  const naBolsa = saque.length ? ` Na bolsa: ${saque.join(', ')}.` : ''
   const mensagem = !resolvida.partida.masmorra.expedicaoAtiva
-    ? 'A expedição terminou em derrota. A Bolsa foi perdida. Sua atividade automática anterior foi retomada.'
+    ? 'A expedição terminou em derrota. Você perdeu o que achou nela. Seu trabalho voltou.'
     : sala.id === 'sala.fairtheoir' && resolvida.resultadoDeCombate?.desfecho === 'vitoria'
       ? 'Fairtheoir caiu. Retorne em segurança para assegurar a conclusão e os saques.'
       : resolvida.resultadoDeCombate ? `${sala.nome} resolvida · ${resolvida.resultadoDeCombate.xpConcedido} XP.${naBolsa || ' Saques encontrados permanecem em risco.'}`
+        : resolvida.escolha ? `${resolvida.escolha.relato}${naBolsa}`
+        : resolvida.compartimento ? `${FRASES_DO_COMPARTIMENTO[resolvida.compartimento]}${naBolsa}`
         : achado ? `${sala.nome}: ${achado.frase}`
           : sala.tipo === 'armadilha' ? (vidaPerdida > 0 ? `${sala.nome}: a travessia custou ${vidaPerdida} de Vida.` : `${sala.nome}: você passou ileso.`)
             : `${sala.nome} resolvida.${naBolsa}`
@@ -91,15 +99,15 @@ export const decidirProtetor = (decisao: 'morto' | 'poupado'): AcaoDaMasmorra =>
 })
 export const extrairExpedicao: AcaoDaMasmorra = (atual, agora) => ({
   partida: retomarTrabalhoAposRisco(extrairExpedicaoDaMasmorra(atual, agora), agora),
-  mensagem: atual.masmorra.expedicaoAtiva?.concluido ? 'Conclusão assegurado. Bolsa transferida e atividade automática anterior retomada.' : 'Retirada segura concluída. Bolsa transferida e atividade automática anterior retomada.',
+  mensagem: atual.masmorra.expedicaoAtiva?.concluido ? 'Dún Liath concluída! O que você achou está na sua bolsa, e seu trabalho voltou.' : 'Você voltou em segurança. O que você achou está na sua bolsa, e seu trabalho voltou.',
 })
 export const iniciarIncursao = (preset: PresetDeIncursao, semente: number): AcaoDaMasmorra => (atual, agora) => {
   if (!atual.masmorra.dunLiathFacilConquistado) throw new Error('Conclua Dún Liath Fácil antes de iniciar Incursão Automática.')
-  return { partida: iniciarIncursaoAutomatica(atual, preset, atual.personagem.nivel, semente, agora), mensagem: 'Incursão Automática iniciada. Os trabalhos serão retomados ao resgatar ou cancelar.' }
+  return { partida: iniciarIncursaoAutomatica(atual, preset, atual.personagem.nivel, semente, agora), mensagem: 'Incursão Automática iniciada. Seu trabalho volta quando ela terminar ou for cancelada.' }
 }
 export const finalizarIncursao: AcaoDaMasmorra = (atual, agora) => {
   const encerrada = finalizarIncursaoAutomatica(atual, agora)
   return { partida: encerrada, mensagem: encerrada.masmorra.ultimaIncursaoAutomatica?.sucesso
-    ? 'Incursão concluída! Recompensa comum no Inventário; seus trabalhos foram retomados.' : 'A incursão falhou, sem perder itens seguros. Seus trabalhos foram retomados.' }
+    ? 'Incursão concluída! A recompensa está na sua bolsa, e seu trabalho voltou.' : 'A incursão falhou, mas você não perdeu nada. Seu trabalho voltou.' }
 }
-export const cancelarIncursao: AcaoDaMasmorra = (atual, agora) => ({ partida: cancelarIncursaoAutomatica(atual, agora), mensagem: 'Incursão cancelada sem recompensas. Seus trabalhos foram retomados.' })
+export const cancelarIncursao: AcaoDaMasmorra = (atual, agora) => ({ partida: cancelarIncursaoAutomatica(atual, agora), mensagem: 'Incursão cancelada sem recompensas. Seu trabalho voltou.' })

@@ -9,6 +9,8 @@
 .area:hover { fill: var(--vida-cor-foco); stroke: var(--vida-cor-reflexo); }
 .area[data-selecionada='true'] { fill: transparent; stroke: var(--vida-cor-contorno); cursor: default; animation: contorno var(--vida-tempo-respiro) infinite; }
 
+/* Sem lugar escolhido, a área de detalhes não pode reservar um vão. */
+.raiz > div:last-child:empty { position: absolute; }
 .cartao { display: grid; gap: var(--ui-space-3); animation: subir var(--vida-tempo-entrada) backwards; }
 .titulo { display: flex; align-items: center; gap: var(--ui-space-3); }
 .titulo h2, .titulo p { margin: 0; }
@@ -20,7 +22,6 @@
 .dados > div:nth-child(3) { animation-delay: calc(var(--vida-degrau) * 2); }
 .dados dt { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
 .dados dd { margin: 0; font-weight: var(--ui-font-weight-semibold); }
-.dica { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); text-align: center; }
 
 /* Vida do cenário. Distâncias e defasagens chegam de cada figura por --dx, --dy e --atraso. */
 .quadro[data-parado='sim'] * { animation-play-state: paused; }

@@ -46,6 +46,13 @@ def principal(crawl=None, psy=None):
         if not raiz: continue
         (DESTINO / pasta).mkdir(parents=True, exist_ok=True)
         for nome, origem in pecas.items(): tratar(Image.open(Path(raiz) / base / f'{origem}.png')).save(DESTINO / pasta / f'{nome}.png', optimize=True)
+    if psy:
+        pasta = DESTINO.parent / 'retorno'; pasta.mkdir(exist_ok=True)
+        for nome, origem in fontes.PSY_RETORNO.items():
+            quadros = [Image.open(Path(psy) / f'{origem}{n}.png').convert('RGBA') for n in ((1, 2, 3, 4) if origem.endswith('_') else ('',))]
+            tira = Image.new('RGBA', (32 * len(quadros), 32))
+            for i, quadro in enumerate(quadros): tira.paste(quadro, (32 * i, 0))
+            tira.save(pasta / f'{nome}.png', optimize=True)
 
 
 if __name__ == '__main__': principal(*sys.argv[1:3])

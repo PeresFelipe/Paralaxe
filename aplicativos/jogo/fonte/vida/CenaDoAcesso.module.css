@@ -2,67 +2,17 @@
   position: fixed;
   inset: 0;
   z-index: var(--ui-z-camada-base);
-  container-type: size;
   overflow: hidden;
   background: var(--ui-color-scene-deep);
 }
-/* Cobre a janela com folga para a profundidade; 16:9 é a proporção da ilustração. */
-.palco {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(106cqw, 188.5cqh);
-  aspect-ratio: 16 / 9;
-  background: var(--ui-access-scene) center / 100% 100% no-repeat;
-  transform: translate(-50%, -50%);
-  transition: translate var(--acesso-tempo-profundidade) ease-out;
-}
-.fogo {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--acesso-cor-fogo-nucleo), var(--acesso-cor-fogo-halo) 28%, transparent 68%);
-  mix-blend-mode: screen;
-  transform: translate(-50%, -50%);
-  animation: chama var(--vida-tempo-chama) infinite;
-}
-.fumaca { position: absolute; width: 4%; aspect-ratio: 1; }
-.fumaca i {
-  position: absolute;
-  inset: 0;
-  background: url('/arte/efeitos/kenney/fumaca.webp') center / contain no-repeat;
-  opacity: 0;
-  transform: translate(-50%, -60%) scale(.4);
-  animation: subir var(--acesso-tempo-fumaca) linear infinite;
-}
-.fumaca i:nth-child(2) { animation-delay: calc(var(--acesso-tempo-fumaca) / -3); }
-.fumaca i:nth-child(3) { animation-delay: calc(var(--acesso-tempo-fumaca) / -1.5); }
+.palco { display: block; width: 100%; height: 100%; }
 .sombra {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--ui-cor-rgb-5-12-15-34pct), transparent 48%, var(--ui-cor-rgb-5-12-15-34pct)),
+    linear-gradient(90deg, var(--ui-cor-rgb-5-12-15-80pct), var(--ui-cor-rgb-5-12-15-55pct) 38%, transparent 70%),
     linear-gradient(180deg, var(--ui-cor-rgb-5-12-15-34pct), transparent 32%, transparent 55%, var(--ui-cor-rgb-5-12-15-70pct));
 }
-@keyframes chama {
-  0%, 100% { opacity: .7; scale: 1; }
-  18% { opacity: .45; scale: .94; }
-  31% { opacity: .95; scale: 1.05; }
-  52% { opacity: .55; scale: .97; }
-  70% { opacity: 1; scale: 1.08; }
-  84% { opacity: .6; scale: 1; }
-}
-@keyframes subir {
-  20% { opacity: .34; }
-  100% { opacity: 0; transform: translate(10%, -330%) scale(1.9); }
-}
-/* Em pé só cabe um trecho da cidade: a vista passeia devagar da taverna ao portão. */
 @media (max-aspect-ratio: 1/1) {
-  .palco { animation: passear var(--acesso-tempo-passeio) ease-in-out infinite alternate; }
   .sombra { background: linear-gradient(180deg, var(--ui-cor-rgb-5-12-15-55pct), var(--ui-cor-rgb-5-12-15-12pct) 30%, var(--ui-cor-rgb-5-12-15-80pct)); }
 }
-@keyframes passear { from { transform: translate(-34%, -50%); } to { transform: translate(-54%, -50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .palco, .fogo, .fumaca i { animation: none; transition: none; }
-}
-:global(html[data-preferencia-movimento='reduzido']) :is(.palco, .fogo, .fumaca i) { animation: none; transition: none; }

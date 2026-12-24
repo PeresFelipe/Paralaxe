@@ -53,8 +53,8 @@ export default function PainelDeAtributos({ partida, aoDistribuirAtributos }: Pr
   /** O efeito vem da mesma conta do combate, medida com um ponto a mais neste personagem. */
   function efeitoDeUmPonto(chave: ChaveDeAtributo) {
     const efeitos = semPoder(compararEstatisticas(partida, somar(partida, { [chave]: 1 })))
-      .map(linha => `${linha.diferenca > 0 ? '+' : ''}${formatarEstatistica(linha.chave, linha.diferenca)} ${linha.rotulo}`)
-    return efeitos.length ? `Cada ponto: ${efeitos.slice(0, 3).join(' · ')}` : 'Sua arma não usa; só ajuda as técnicas deste tipo'
+      .map(linha => `${linha.diferenca > 0 ? '+' : ''}${formatarEstatistica(linha.chave, linha.diferenca)} ${linha.rotulo}`.replaceAll(' ', '\u00a0'))
+    return efeitos.length ? `Cada ponto: ${efeitos.slice(0, 3).join('\u00a0· ')}` : 'Sua arma não usa; só ajuda as técnicas deste tipo'
   }
 
   return (
@@ -87,8 +87,8 @@ export default function PainelDeAtributos({ partida, aoDistribuirAtributos }: Pr
               <span>
                 <strong>{nome}</strong>
                 <span>{uso}</span>
-                <small>{efeitoDeUmPonto(chave)}</small>
               </span>
+              <small>{efeitoDeUmPonto(chave)}</small>
               <div className={estilos.controls}>
                 {temPontos ? <Button variant="secondary" size="sm" disabled={pendente <= 0 || ehSalvando} onClick={() => alteracaoAtributo(chave, -passo)} aria-label={`Tirar ponto de ${nome}`}>−</Button> : null}
                 <strong aria-live="polite" key={pendente} data-tom={pendente > 0 ? 'ganho' : undefined}>{baseValor + pendente}{pendente > 0 ? <small>+{pendente}</small> : null}</strong>

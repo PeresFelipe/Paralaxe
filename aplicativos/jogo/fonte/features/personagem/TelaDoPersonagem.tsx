@@ -21,9 +21,9 @@ import estilos from "../../apresentacao/TelaDoPersonagem.module.css";
 const ABAS: readonly { id: AbaDoPersonagem; rotulo: string; icone: NomeDoIconeDoJogo }[] = [
   { id: "visaoGeral", rotulo: "Herói", icone: "elmo-barbuta" },
   { id: "atributos", rotulo: "Atributos", icone: "coracao" },
-  { id: "tecnicas", rotulo: "Técnicas", icone: "livro-abrir" },
+  { id: "tecnicas", rotulo: "Técnicas", icone: "pedraRunica" },
   { id: "inventario", rotulo: "Bolsa", icone: "mochila" },
-  { id: "prestigio", rotulo: "Prestígio", icone: "coroa-moeda" },
+  { id: "prestigio", rotulo: "Prestígio", icone: "anel" },
 ];
 
 /** Mostra em cada aba quantas decisões esperam o jogador, para ele não precisar procurar. */
@@ -41,6 +41,7 @@ export default function TelaDoPersonagem({
   aba,
   aoAba,
   aoEquipar,
+  aoAlternarTrava,
   profissaoDoTrabalho,
   aoAbrirProfissao,
   aoIniciarReceita,
@@ -53,6 +54,7 @@ export default function TelaDoPersonagem({
   aba: AbaDoPersonagem;
   aoAba: (aba: AbaDoPersonagem) => void;
   aoEquipar: (idDaInstancia: string) => Promise<void>;
+  aoAlternarTrava: (id: string) => Promise<void>;
   profissaoDoTrabalho?: IdDaProfissao | undefined;
   aoAbrirProfissao: (profissao: IdDaProfissao) => void;
   aoIniciarReceita: (
@@ -67,7 +69,7 @@ export default function TelaDoPersonagem({
   const pendencias = contarPendencias(partida);
   return (
     <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
-      <h1 className={`destaque-titulo ${estilos.titulo}`}>Personagem</h1>
+      <div className="telaDoJogo-tituloDaSecao"><h1 className="destaque-titulo">Personagem</h1></div>
       <div className={`subnavegacao ${estilos.abas}`} role="group" aria-label="Personagem">
         {ABAS.map(({ id, rotulo, icone }) => (
           <Button variant="tab" key={id} aria-pressed={aba === id} icon={<IconeDoJogo icone={icone} tamanho={24} />} onClick={() => aoAba(id)}>
@@ -89,7 +91,7 @@ export default function TelaDoPersonagem({
       ) : null}
       {aba === "atributos" ? <PainelDeAtributos partida={partida} aoDistribuirAtributos={aoDistribuirAtributos} /> : null}
       {aba === "tecnicas" ? <PainelDeTecnicas partida={partida} aoConfigurar={aoConfigurarTecnicas} /> : null}
-      {aba === "inventario" ? <Card className={estilos.inventario}><GradeDoInventario partida={partida} aoEquipar={aoEquipar} /></Card> : null}
+      {aba === "inventario" ? <Card className={estilos.inventario}><GradeDoInventario partida={partida} aoEquipar={aoEquipar} aoAlternarTrava={aoAlternarTrava} /></Card> : null}
       {aba === "prestigio" ? (
         <PainelDePrestigio
           partida={partida}

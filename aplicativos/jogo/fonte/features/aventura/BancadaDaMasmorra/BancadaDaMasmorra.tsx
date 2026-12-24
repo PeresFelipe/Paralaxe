@@ -1,5 +1,5 @@
 import { obterTomDaChance, obterTomDaRaridade, obterTomDoDesfecho } from '@/tons/tons'
-import { rotulosDosEstilos } from "@/rotulosDoJogo";
+import { rotulosDasRaridades, rotulosDosEstilos } from "@/rotulosDoJogo";
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
@@ -27,7 +27,7 @@ import {
   obterDefinicaoDeEquipamento
 } from "@paralaxe/conteudo";
 import {
-  adaptarInimigoParaDificuldade, salaPermiteBusca,
+  adaptarInimigoParaDificuldade, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
   type AcoesDoJogadorNaSala
 } from "@paralaxe/dominio";
 import estilos from "./BancadaDaMasmorra.module.css";
@@ -89,6 +89,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   }, [idDaSala]);
   const palco = useRef<ControleDoPalco | null>(null);
   const cenaRef = useRef<HTMLDivElement>(null);
+  const escolhasDoEvento = useRef<HTMLDivElement>(null);
   const [selecao, definirSelecao] = useState<{ sala: string; rota: string } | null>(null);
   const rotaSelecionada = selecao && selecao.sala === idDaSala ? selecao.rota : null;
   const selecionarRota = (rota: string | null) => definirSelecao(rota && idDaSala ? { sala: idDaSala, rota } : null);
@@ -110,8 +111,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   const golpePerto = momento?.segundosAteOGolpe != null && momento.segundosAteOGolpe <= 0.3;
   useEffect(() => { if (golpePerto) palco.current?.ameacar(true); }, [golpePerto]);
   const chavesTrancadas = atualSala?.idsDasProximasSalas.filter((id) => {
-    const requisito = mapaDaExpedicao.salas.find((sala) => sala.id === id)?.requisitoDeItemParaEntrar;
-    return requisito && !partida.personagem.inventario.some((item) => item.idDaDefinicao === requisito && item.quantidade > 0);
+    const sala = mapaDaExpedicao.salas.find((candidata) => candidata.id === id);
+    return sala && !podeEntrarNaSala(partida, sala);
   }).join('|') ?? '';
   const portasTrancadas = useMemo(() => chavesTrancadas ? chavesTrancadas.split('|') : [], [chavesTrancadas]);
   if (falhaAoRetomar) return <section className="funcionalidade-telaDoJogo">
@@ -268,7 +269,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               <>
                 <div className={estilos.opcoesEmLinha} role="group" aria-label="Escolher dificuldade">
                   {(['facil','normal','dificil','impossivel'] as const).map(d => (
-                    <Button key={d} variant={dificuldadeSelecionada === d ? 'primary' : 'secondary'}
+                    <Button key={d} variant="filter"
                       size="sm" aria-pressed={dificuldadeSelecionada === d} disabled={ocupado || !dificuldadesDisponiveis.includes(d)}
                       onClick={() => definirDificuldadeSelecionada(d)}>{nomesDasDificuldades[d]}</Button>
                   ))}
@@ -280,10 +281,11 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               </>
             ) : (
               <>
-                {partida.combate.loboDerrotado ? null : <p data-tom="atencao">Vença antes a luta da Estrada Baixa.</p>}
-                <Button variant="primary" fullWidth disabled={ocupado || !partida.combate.loboDerrotado} onClick={() => void tratarAceitarContrato()}>
-                  Aceitar contrato
-                </Button>
+                {partida.combate.loboDerrotado ? (
+                  <Button variant="primary" fullWidth disabled={ocupado} onClick={() => void tratarAceitarContrato()}>
+                    Aceitar contrato
+                  </Button>
+                ) : <p data-tom="atencao">Vença antes a luta da Estrada Baixa.</p>}
               </>
             )}
           </Card>
@@ -295,7 +297,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 <div className={estilos.opcoesEmLinha} role="group" aria-label="Tipo de incursão">
                   {(['cautelosa', 'equilibrada', 'ousada'] as const).map(preset => (
                     <Button key={preset} size="sm"
-                      variant={presetDeIncursao === preset ? 'primary' : 'secondary'}
+                      variant="filter"
                       aria-pressed={presetDeIncursao === preset}
                       disabled={ocupado}
                       onClick={() => definirPresetDeIncursao(preset)}>
@@ -305,10 +307,10 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 </div>
                 <p>
                   {presetDeIncursao === 'cautelosa' ? <>15 min · <span data-tom={obterTomDaChance(.82)}>82% de chance</span> · 1 Viga</> :
-                    presetDeIncursao === 'equilibrada' ? <>30 min · <span data-tom={obterTomDaChance(.67)}>67% de chance</span> · 2 Vigas</> :
-                      <>60 min · <span data-tom={obterTomDaChance(.52)}>52% de chance</span> · 3 Vigas</>}
-                  <span className="atenuado pequeno-texto"> (aumenta com seu nível)</span>
+                    presetDeIncursao === 'equilibrada' ? <>30 min · <span data-tom={obterTomDaChance(.67)}>67% de chance</span> · 3 Vigas</> :
+                      <>60 min · <span data-tom={obterTomDaChance(.52)}>52% de chance</span> · 8 Vigas</>}
                 </p>
+                <p className="atenuado">A chance aumenta com seu nível. O Mercado compra as Vigas.</p>
                 <Button variant="secondary" fullWidth disabled={ocupado} onClick={() => void tratarIniciarIncursao()}>
                   Iniciar Incursão Automática
                 </Button>
@@ -337,7 +339,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   const emChefePortao = atualSala.id === "sala.chefe-portao";
   const noChefe = atualSala.id === "sala.fairtheoir";
   const bloqueado = ocupado || luta.ativa;
-  const aguardaDecisao = atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor;
+  const evento = obterEventoDaMasmorra(atualSala.idDoEvento);
+  const aguardaDecisao = Boolean(evento && !salaResolvido) || atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor;
   const temBusca = salaPermiteBusca(atualSala);
   const obterInimigo = (id: string) => {
     const base = catalogoDaMasmorra.obterDefinicaoDeInimigo(id);
@@ -375,6 +378,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
     } else if (!salaResolvido) {
       if (alvo.tipo === 'busca') resolver({ pontoVasculhado: alvo.ponto });
       else if (atualSala.idDaDefinicaoDoInimigo) lutar();
+      else if (evento) escolhasDoEvento.current?.scrollIntoView({ block: 'center' });
       else if (!aguardaDecisao) resolver();
     }
   }
@@ -410,12 +414,12 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
           </h2>
         </div>
         <div className="risco-selo" data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>
-          BOLSA ·{" "}
+          Bolsa ·{" "}
           {execucao.bolsaDaExpedicao.reduce(
             (total, pilha) => total + pilha.quantidade,
             0,
           ) + execucao.equipamentosDaExpedicao.length}{" "}
-          EM RISCO
+          em risco
         </div>
       </div>
 
@@ -438,19 +442,19 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
 
             <div className={estilos.recursoGrade}>
               <div>
-                <span>VIDA</span>
+                <span>Vida</span>
                 <strong>
                   {Math.round(execucao.recursos.vida)}/{execucao.recursos.vidaMaxima}
                 </strong>
               </div>
               <div>
-                <span>MANA</span>
+                <span>Mana</span>
                 <strong>
                   {Math.round(execucao.recursos.mana)}/{execucao.recursos.manaMaxima}
                 </strong>
               </div>
               <div>
-                <span>FÔLEGO</span>
+                <span>Fôlego</span>
                 <strong>
                   {Math.round(execucao.recursos.folego)}/{execucao.recursos.folegoMaximo}
                 </strong>
@@ -476,6 +480,19 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               </div>
             ) : null}
 
+            {evento && !salaResolvido ? (
+              <div ref={escolhasDoEvento} className={estilos.escolhaNarrativa}>
+                <EscolhasDaMasmorra
+                  titulo="O que você faz?"
+                  escolhas={evento.escolhas.map(({ id, titulo, detalhe }) => ({ id, titulo, detalhe, confirmar: titulo }))}
+                  ocupado={ocupado}
+                  selecionada={rotaSelecionada}
+                  aoSelecionar={selecionarRota}
+                  aoConfirmar={idDaEscolha => tratarResolver({ idDaEscolha }, true)}
+                />
+              </div>
+            ) : null}
+
             {!salaResolvido && !luta.ativa && inimigo && inimigoDoCartaz ? (
               <div className={estilosDaLuta.encontro}>
                 <div className={estilosDaLuta.cartaz}><CenaEmPixel cena={`encontro-${inimigoDoCartaz}`} /></div>
@@ -496,7 +513,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 ocupado={bloqueado}
                 aoAtravessar={(travessia) => resolver({ travessia })}
               />
-            ) : !salaResolvido ? (
+            ) : !salaResolvido && !luta.ativa && !evento ? (
               <div className={estilosDaLuta.acoes}>
                 {temBusca ? PONTOS_DE_BUSCA.map(({ nome }, ponto) => (
                   <Button key={nome} variant="secondary" size="sm" disabled={bloqueado}
@@ -594,7 +611,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
         {/* A bolsa mostra saque provisório; o caminho percorrido fica no mapa sob a cena. */}
         <aside className={estilos.lateral}>
           <Card appearance="framed" className="expedicao-bolsa">
-            <p className="secao-chamada">Bolsa de Expedição</p>
+            <p className="secao-chamada">Bolsa da expedição</p>
             <h3 data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>Em risco</h3>
             {execucao.bolsaDaExpedicao.length === 0 &&
             execucao.equipamentosDaExpedicao.length === 0 ? (
@@ -611,7 +628,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               <div className={estilos.linhaSaque} key={`${item.idDaDefinicao}-${indice}`}>
                 <IconeDoJogo icone={obterIconeDoEquipamento(item.idDaDefinicao)} tamanho={24} />
                 <span>{obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao}</span>
-                <strong data-tom={obterTomDaRaridade(item.raridade)}>{item.raridade}</strong>
+                <strong data-tom={obterTomDaRaridade(item.raridade)}>{rotulosDasRaridades[item.raridade]}</strong>
               </div>
             ))}
             <p className="risco-texto">

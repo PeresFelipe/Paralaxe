@@ -181,7 +181,7 @@ export function obterDisponibilidadeDoNoDePrestigio(
   if (!no) return { situacao: "bloqueado", motivo: 'Nó de Prestígio não encontrado.' }
   if (possuiDesbloqueadoNo(estado, no.id)) return { situacao: "desbloqueado" }
   if (!personagemPodeRealizarPrestigio(partida)) {
-    return { situacao: "bloqueado", motivo: "Exige todas as Profissões com Prestígio I." }
+    return { situacao: "bloqueado", motivo: "Exige todos os ofícios com Prestígio I." }
   }
   if (estado.nivel < 1) {
     return { situacao: "bloqueado", motivo: 'Realize o Prestígio I do personagem.' }
@@ -269,13 +269,13 @@ export function realizarPrestigioDoPersonagem(
   agora: string,
 ): PartidaLocal {
   if (!personagemPodeRealizarPrestigio(partida)) {
-    throw new Error("Todas as Profissões precisam ter Prestígio I antes do Prestígio do personagem.")
+    throw new Error("Todos os ofícios precisam ter Prestígio I antes do Prestígio do personagem.")
   }
   if (partida.personagem.prestigio.nivel >= NIVEL_MAXIMO_DE_PRESTIGIO_DO_PERSONAGEM) {
     throw new Error('O Prestígio do personagem já atingiu o limite desta versão.')
   }
   if (partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva) {
-    throw new Error('Pare a atividade atual antes de realizar o Prestígio do personagem.')
+    throw new Error('Pare o trabalho atual antes de realizar o Prestígio do personagem.')
   }
 
   const proximoNivel = partida.personagem.prestigio.nivel + 1

@@ -16,7 +16,7 @@ Correção da auditoria: o catálogo possui seis classes. Guerreiro, Mago e Caç
 | Ícones de profissões, recursos, inventário e equipamentos. | [Shikashi’s Fantasy Icons Pack](https://shikashipx.itch.io/shikashis-fantasy-icons-pack), por [Matt Firth (shikashipx)](https://shikashipx.itch.io/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Recortes de 32 × 32 da folha v2, sem recoloração ou redesenho. |
 | Tipografia da marca Paralaxe. | [Antiquity Print](https://ninjikin.itch.io/font-antiquity-script), por [SciGho](https://ninjikin.itch.io/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | © 2021 SciGho. Arquivo da fonte preservado, sem alterações. |
 | Cenas, retratos, animações das profissões e símbolos do jogo. | Ambientação e identidade visual, por Projeto Paralaxe | Produção do projeto | Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. |
-| Panorama vetorial autoral da Cidade Livre. | Projeto Paralaxe | Produção original do projeto; sem assets de terceiros | SVG próprio em `aplicativos/jogo/publico/arte/ui/vale-paralaxe-viva.svg`, criado para o redesign Mundo Vivo. |
+| Panorama vetorial autoral da Cidade Livre. | Projeto Paralaxe | Produção original do projeto; sem assets de terceiros | SVG próprio em `documentacao/arte-cidade/pinturas-antigas/vale-paralaxe-viva.svg`, criado para o redesign Mundo Vivo. |
 
 ## Proveniência e avisos locais
 
@@ -157,3 +157,7 @@ A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já pro
 | Particle Pack 1.1 | [Kenney](https://kenney.nl/assets/particle-pack) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Sete texturas de luz e névoa, reduzidas e convertidas para WebP. [Licença original](aplicativos/jogo/publico/arte/efeitos/kenney/LICENSE.txt) e [proveniência](aplicativos/jogo/publico/creditos/efeitos-kenney.txt). |
 | Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle | [Kenney](https://kenney.nl/assets/tiny-town) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Terreno, construções, moradores e animais do mapa da Cidade Livre; peças das cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath; corpos dos heróis nas salas da masmorra. [Proveniência](aplicativos/jogo/publico/creditos/mapa-kenney.txt). |
 | Brasão, torre, barco, cristal, vagonete, peixe e cais | Projeto Paralaxe | Produção do projeto | Desenhos feitos para o jogo em SVG, PNG e código. |
+
+## Login com Google
+
+- Google G: marca registrada da Google LLC, usada sem alteração apenas no login com a conta Google. O arquivo vem do SVGL, de Pablo Hdez, sob MIT; aviso em `aplicativos/jogo/publico/creditos/svgl-MIT.txt`.

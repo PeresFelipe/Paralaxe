@@ -68,7 +68,7 @@ function trabalhosDeFabricacao(partida: PartidaLocal): TrabalhoDeMaterial[] {
 function descricaoDaEstimativa(segundos: number, materiais: readonly string[], ignorados: number): string {
   const descricao = materiais.map(id => rotulosDosItens[id] ?? id).join(' e ')
   const prazo = segundos < 60 ? `${Math.ceil(segundos)} s` : `${Math.ceil(segundos / 60)} min`
-  return `Para ${descricao}, o ingrediente mais lento levaria cerca de ${prazo}, considerando apenas os ciclos básicos. ${ignorados > 0 ? `Outros ${ignorados} ingrediente(s) da meta ainda dependem de outra atividade. ` : ''}Não considera materiais consumidos, buffs ou inventário cheio.`
+  return `Para ${descricao}, o ingrediente mais lento levaria cerca de ${prazo}, considerando apenas os ciclos básicos. ${ignorados > 0 ? `Outros ${ignorados} ingrediente(s) da meta ainda dependem de outro ofício. ` : ''}Não considera materiais gastos, bônus temporários nem bolsa cheia.`
 }
 
 /** Retorna alternativas ordenadas para os três modos; não aplica nenhuma delas. */

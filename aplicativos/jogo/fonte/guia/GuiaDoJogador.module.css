@@ -1,55 +1,21 @@
 .raiz {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: var(--ui-space-3) var(--ui-space-4);
-  margin-bottom: var(--ui-space-5);
-  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
-  overflow: hidden;
-  border: var(--ui-size-border) solid var(--ui-color-primary);
-  border-radius: var(--ui-radius-xl);
-  background: var(--ui-color-surface-raised);
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-4);
+  padding-block-end: var(--ui-space-2);
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
 }
-.icone {
-  display: grid;
-  flex: 0 0 auto;
-  width: var(--ui-dimension-56px);
-  height: var(--ui-dimension-56px);
-  place-items: center;
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-surface-sunken);
-}
-.texto { min-width: 0; }
-.texto p, .texto h2 { margin: 0; }
-.texto h2 { color: var(--ui-color-text); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-lg); line-height: var(--ui-line-height-tight); }
-.texto p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
-.texto .etapa { color: var(--ui-color-warning-text); font-size: var(--ui-font-size-xs); font-weight: var(--ui-font-weight-semibold); }
-.acoes { display: flex; align-items: center; gap: var(--ui-space-2); }
-.acoes > button { min-height: var(--ui-dimension-44px); }
-.trilha { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ui-space-0-5); }
-.trilha > i { height: var(--ui-space-1); background: var(--ui-color-border); }
-.trilha > [data-estado='feito'] { background: var(--ui-color-success); }
-.trilha > [data-estado='atual'] { background: var(--ui-color-primary); animation: vidaChama var(--vida-tempo-respiro) infinite; }
+.texto { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
+.texto strong { color: var(--ui-color-text); }
+.etapa { margin-inline-end: var(--ui-space-2); color: var(--ui-color-warning-text); font-variant-numeric: tabular-nums; }
+.raiz > button { flex: 0 0 auto; min-height: var(--ui-dimension-44px); }
 .licoes { display: grid; gap: var(--ui-space-4); margin: 0; padding: 0; list-style: none; }
 .licoes li { display: flex; align-items: flex-start; gap: var(--ui-space-3); }
 .licoes h3, .licoes p { margin: 0; }
 .licoes h3 { color: var(--ui-color-text); font-size: var(--ui-font-size-md); }
 .licoes p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
 
-@media (max-width: 760px) {
-  .raiz { grid-template-columns: auto minmax(0, 1fr); padding-inline: var(--ui-space-3); }
-  .acoes { grid-column: 1 / -1; }
-  .acoes > button:first-child:not(:only-child) { flex: 1 1 auto; }
-  .raiz[data-no-lugar] { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .raiz[data-no-lugar] > .acoes { grid-column: auto; align-self: start; }
-}
-@media (prefers-reduced-motion: reduce) { .trilha > i { animation: none !important; } }
-:global(html[data-preferencia-movimento='reduzido']) .trilha > i { animation: none !important; }
-/* No celular, título e botão já dizem o que fazer; a explicação volta quando o jogador chega ao lugar. */
-@media (max-width: 760px) {
-  .raiz { gap: var(--ui-space-2) var(--ui-space-3); }
-  .icone { width: var(--ui-dimension-44px); height: var(--ui-dimension-44px); }
-  .raiz:not([data-no-lugar]) .texto > p:not(.etapa) { display: none; }
-}
+/* No celular a linha guarda só o que fazer; a explicação volta quando o jogador chega ao lugar. */
+@media (max-width: 760px) { .raiz:not([data-no-lugar]) .explicacao { display: none; } }
+.icone { display: grid; flex: 0 0 auto; width: var(--ui-dimension-56px); height: var(--ui-dimension-56px); place-items: center; }

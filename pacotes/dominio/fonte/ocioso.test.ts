@@ -86,14 +86,25 @@ describe("progresso ocioso", () => {
     expect(segundo.partida.ocioso.atividadeAtiva?.segundosRestantes).toBe(1)
   })
 
-  it("concede 5 de experiência geral quando a profissão sobe de nível", () => {
+  it("passa um quarto da experiência do ofício para o personagem", () => {
     const iniciado = iniciarAtividadeOciosa(criarPartida(), mineracaoAtividade, '2026-09-09T12:00:00.000Z')
     const resultado = processarProgressoOcioso(iniciado, mineracaoAtividade, '2026-09-09T12:00:20.000Z')
 
     expect(resultado.niveisDeProfissaoGanhos).toBe(1)
     expect(resultado.partida.profissoes.mineracao.nivel).toBe(2)
     expect(resultado.partida.profissoes.mineracao.xp).toBe(0)
-    expect(resultado.partida.personagem.xp).toBe(5)
+    expect(resultado.partida.personagem.xp).toBe(10)
+  })
+
+  it('soma a mesma experiência geral em um lote ou em muitas atualizações pequenas', () => {
+    const inicio = Date.parse('2026-09-09T12:00:00.000Z')
+    const iniciado = iniciarAtividadeOciosa(criarPartida(), mineracaoAtividade, new Date(inicio).toISOString())
+    const lote = processarProgressoOcioso(iniciado, mineracaoAtividade, new Date(inicio + 900_000).toISOString()).partida
+    let aosPoucos = iniciado
+    for (let segundos = 5; segundos <= 900; segundos += 5) aosPoucos = processarProgressoOcioso(aosPoucos, mineracaoAtividade, new Date(inicio + segundos * 1000).toISOString()).partida
+    expect(aosPoucos.profissoes.mineracao).toEqual(lote.profissoes.mineracao)
+    // Virar de nível no meio do lote só pode arredondar um ponto por nível ganho.
+    expect(Math.abs(aosPoucos.personagem.xp - lote.personagem.xp)).toBeLessThanOrEqual(lote.profissoes.mineracao.nivel)
   })
 
   it("limita o personagem de nível 1 a quatro horas de progresso ausente", () => {

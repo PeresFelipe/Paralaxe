@@ -49,7 +49,7 @@ A cor de raridade deve continuar vinculada ao atributo textual. A versão atual 
 
 ## 4. Tipografia
 
-- Antiquity Print permanece em marca, títulos narrativos e chamadas de seção de destaque.
+- O nome do jogo usa o logo em `documentacao/identidade`. Antiquity Print permanece em títulos narrativos e chamadas de seção de destaque.
 - Inter/system permanece em textos correntes, tabelas, números, estados e controles.
 - Valores numéricos devem preferir tabular numerals.
 - Textos de descrição não devem herdar automaticamente a fonte decorativa.

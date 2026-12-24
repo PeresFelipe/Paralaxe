@@ -1,13 +1,17 @@
 import { useState } from 'react'
-import { ENTRADAS_DO_CODICE, type CategoriaDoCodice } from '@paralaxe/conteudo'
+import { ENTRADAS_DO_CODICE, obterDefinicaoDeEquipamento, type CategoriaDoCodice } from '@paralaxe/conteudo'
 import type { PartidaLocal } from '@paralaxe/dominio'
 import { Card, ProgressBar } from '@/components/ui'
-import { rotulosDosItens } from '@/rotulosDoJogo'
+import { rotulosDosEspacos, rotulosDosItens } from '@/rotulosDoJogo'
 import estilos from '@/apresentacao/PainelDoCodice.module.css'
 
-const rotulos: Record<CategoriaDoCodice, string> = { classe: 'Classes', oficio: 'Ofícios', atividade: 'Atividades', receita: 'Receitas', material: 'Materiais', equipamento: 'Equipamentos', tecnica: 'Técnicas', inimigo: 'Inimigos', masmorra: 'Masmorras', sala: 'Salas' }
+const rotulos: Record<CategoriaDoCodice, string> = { classe: 'Classes', oficio: 'Ofícios', atividade: 'Trabalhos', receita: 'Receitas', material: 'Materiais', equipamento: 'Equipamentos', tecnica: 'Técnicas', inimigo: 'Inimigos', masmorra: 'Masmorras', sala: 'Salas' }
 /** Materiais guardam no catálogo só o identificador; o nome de exibição vem dos rótulos do jogo. */
 const nomear = ({ id, categoria, nome }: (typeof ENTRADAS_DO_CODICE)[number]) => categoria === 'material' ? rotulosDosItens[id.replace(/^material\./, '')] ?? nome : nome
+const descrever = ({ id, descricao }: (typeof ENTRADAS_DO_CODICE)[number]) => {
+  const peca = id.startsWith('equipamento.') ? obterDefinicaoDeEquipamento(id.slice('equipamento.'.length)) : null
+  return peca ? `${rotulosDosEspacos[peca.espaco]}.` : descricao
+}
 const CATEGORIAS = [...new Set(ENTRADAS_DO_CODICE.map((entrada) => entrada.categoria))]
 
 /** Uma linha por categoria; as entradas só são montadas quando o jogador abre, pois passam de quinhentas. */
@@ -15,7 +19,7 @@ export default function PainelDoCodice({ partida }: { partida: PartidaLocal }) {
   const [aberta, definirAberta] = useState<CategoriaDoCodice | null>(null)
   const descobertos = new Set(partida.codice.idsDescobertos)
   return <section className="funcionalidade-telaDoJogo">
-    <div className="telaDoJogo-tituloDaSecao"><h1 className="destaque-titulo">Arquivo de descobertas</h1></div>
+    <div className="telaDoJogo-tituloDaSecao"><h1 className="destaque-titulo">Códice</h1></div>
     <Card className={estilos.total}>
       <strong>{descobertos.size} de {ENTRADAS_DO_CODICE.length} descobertas</strong>
       <ProgressBar label="Descobertas" value={descobertos.size} max={ENTRADAS_DO_CODICE.length} />
@@ -28,7 +32,7 @@ export default function PainelDoCodice({ partida }: { partida: PartidaLocal }) {
         if (!conhecidas.length) return <p key={categoria} className={estilos.vazia}>{rotulos[categoria]}{contagem}</p>
         return <details key={categoria} open={aberta === categoria}>
           <summary onClick={(evento) => { evento.preventDefault(); definirAberta(aberta === categoria ? null : categoria) }}>{rotulos[categoria]}{contagem}</summary>
-          {aberta === categoria ? <ul>{conhecidas.map((entrada) => <li key={entrada.id}><strong>{nomear(entrada)}</strong>{categoria === 'material' ? null : <span>{entrada.descricao}</span>}</li>)}</ul> : null}
+          {aberta === categoria ? <ul>{conhecidas.map((entrada) => <li key={entrada.id}><strong>{nomear(entrada)}</strong>{categoria === 'material' ? null : <span>{descrever(entrada)}</span>}</li>)}</ul> : null}
         </details>
       })}
     </div>

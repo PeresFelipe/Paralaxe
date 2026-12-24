@@ -1,36 +1,43 @@
+import type { ComponentProps } from 'react'
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import TelaDeAcesso from './TelaDeAcesso'
-import { Checkbox } from '@/components/ui'
 
-describe('entrada local', () => {
-  it('identifica o acesso local e deixa credenciais e integrações indisponíveis', () => {
-    const html = renderToStaticMarkup(<TelaDeAcesso preferencias={{ identificador: '', lembrar: false }} aoEntrarLocalmente={() => {}} aoEsquecerUsuario={() => {}} />)
-    expect(html).toContain('PARALAXE')
-    expect(html).toContain('Um refúgio entre as sombras')
-    expect(html).toContain('FANTASIA SOMBRIA · RPG IDLE')
-    expect(html).toContain('Cada escolha<br/>deixa um legado.')
-    expect(html).toContain('Domine seus ofícios. Desbrave ruínas.')
-    expect(html).toContain('Reerga a Cidade Livre, no seu ritmo.')
-    expect(html).toContain('Comece sua jornada')
-    expect(html).toContain('Não precisa de senha.')
-    expect(html).toContain('Usuário ou e-mail')
-    expect(html).toContain('Entrar no jogo')
-    expect(html).toContain('<summary>Opções de conta</summary>')
-    expect(html).toContain('Criar usuário')
-    expect(html).toContain('Esqueci a senha')
-    expect(html).not.toContain('type="password"')
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:(?!<\/button>).)*Continuar com Google/)
-    expect(html).toContain('contas online ainda não estão disponíveis')
+const nada = () => {}
+const renderizar = (ajustes: Partial<ComponentProps<typeof TelaDeAcesso>> = {}) => renderToStaticMarkup(
+  <TelaDeAcesso conta={null} disponibilidade="pronto" conectando={false} temPersonagens={false} erro={null} aoContinuar={nada} aoConectar={nada} aoEntrarComoConvidado={nada} {...ajustes} />)
+const botao = (html: string, rotulo: string) => Array.from(html.matchAll(/<button\b[^>]*>(?:(?!<\/button>).)*<\/button>/g), m => m[0])
+  .find(trecho => trecho.replace(/<[^>]+>/g, '').includes(rotulo)) ?? ''
+
+describe('tela de entrada', () => {
+  it('oferece Google e convidado, sem pedir nome nem senha', () => {
+    const html = renderizar()
+    for (const texto of ['PARALAXE', 'Um refúgio entre as sombras', 'Cada escolha<br/>deixa um legado.', 'Comece sua jornada']) expect(html).toContain(texto)
+    expect(botao(html, 'Continuar com o Google')).not.toMatch(/\sdisabled=""/)
+    expect(botao(html, 'Entrar como convidado')).not.toMatch(/\sdisabled=""/)
+    expect(html).not.toContain('<input')
   })
-  it('renderiza o identificador lembrado como texto escapado e checkbox com rótulo', () => {
-    const html = renderToStaticMarkup(<TelaDeAcesso preferencias={{ identificador: '<script>teste</script>', lembrar: true }} aoEntrarLocalmente={() => {}} aoEsquecerUsuario={() => {}} />)
-    expect(html).not.toContain('<script>teste</script>')
-    expect(html).toContain('&lt;script&gt;teste&lt;/script&gt;')
-    expect(html).toContain('Lembrar usuário')
+
+  it('mantém o convidado disponível e explica quando o Google não está', () => {
+    for (const [disponibilidade, aviso] of [['sem-configuracao', 'ainda vai ser ativado'], ['aplicativo', 'No aplicativo'], ['sem-suporte', 'Este navegador']] as const) {
+      const html = renderizar({ disponibilidade })
+      expect(botao(html, 'Continuar com o Google')).toMatch(/\sdisabled=""/)
+      expect(html).toContain(aviso)
+      expect(botao(html, 'Entrar como convidado')).not.toMatch(/\sdisabled=""/)
+    }
+  })
+
+  it('reconhece quem já conectou, com o nome tratado como texto', () => {
+    const html = renderizar({ conta: { id: '1', nome: '<script>x</script>', email: 'joao@exemplo.com', foto: null } })
     expect(html).toContain('Que bom ver você!')
-    const checkbox = renderToStaticMarkup(<Checkbox label="Lembrar usuário" checked onChange={() => {}} />)
-    expect(checkbox).toContain('type="checkbox"')
-    expect(checkbox).toContain('checked=""')
+    expect(html).toContain('&lt;script&gt;x&lt;/script&gt;')
+    for (const rotulo of ['Continuar', 'Usar outra conta', 'Entrar como convidado']) expect(botao(html, rotulo)).not.toBe('')
+  })
+
+  it('avisa o erro e trava os botões enquanto conecta', () => {
+    expect(renderizar({ erro: 'Você cancelou.' })).toMatch(/role="alert"[^>]*>Você cancelou\./)
+    const html = renderizar({ conectando: true })
+    expect(botao(html, 'Conectando')).toMatch(/\sdisabled=""/)
+    expect(botao(html, 'Entrar como convidado')).toMatch(/\sdisabled=""/)
   })
 })

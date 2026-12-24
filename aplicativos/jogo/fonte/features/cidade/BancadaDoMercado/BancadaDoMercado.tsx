@@ -1,5 +1,5 @@
 /**
- * @file Interface das compras no mercado PNJ.
+ * @file Interface das compras e vendas no mercado PNJ.
  * Exibe as ofertas do catálogo e o saldo atual; a regra de compra no domínio calcula
  * a nova partida com débito e entrega, que é enviada ao callback de persistência.
  */
@@ -13,14 +13,18 @@ import { Button, Card } from '@/components/ui'
 import IconeDoJogo from '@/components/jogo/IconeDoJogo'
 import { obterIconeDoProduto } from '@/iconesDosRecursos'
 import estilos from './BancadaDoMercado.module.css'
+import VendaNoMercado from '@/mercado/VendaNoMercado'
 
 type PropriedadesDaTelaDeMercado = {
   partida: PartidaLocal
   aoComprarOferta: (idDaOferta: string) => Promise<void>
+  aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>
+  aoVenderEquipamento: (idDaInstancia: string) => Promise<void>
+  aoAlternarTrava: (id: string) => Promise<void>
 }
 
 /** Mantém apenas mensagem e bloqueio de operação; os produtos e preços vêm do catálogo fixo. */
-export default function BancadaDoMercado({ partida, aoComprarOferta }: PropriedadesDaTelaDeMercado) {
+export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPilha, aoVenderEquipamento, aoAlternarTrava }: PropriedadesDaTelaDeMercado) {
   const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
   const [mensagemDeErro, definirMensagemDeErro] = useState(false)
   function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
@@ -76,21 +80,22 @@ export default function BancadaDoMercado({ partida, aoComprarOferta }: Proprieda
                   {possuido ? ` · você tem ${possuido}` : ''}
                 </p>
                 {podePagar ? null : <p data-tom="perigo">Faltam {oferta.preco - partida.personagem.ouro} moedas</p>}
-                <Button
-                  variant="primary"
-                  size="sm"
-                  disabled={ofertaEmCompra !== null || !podePagar}
-                  loading={ofertaEmCompra === oferta.id}
-                  aria-label={`Comprar ${oferta.nome} por ${oferta.preco} moedas`}
-                  onClick={() => void comprar(oferta.id)}
-                >
-                  Comprar · {oferta.preco} moedas
-                </Button>
               </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={ofertaEmCompra !== null || !podePagar}
+                loading={ofertaEmCompra === oferta.id}
+                aria-label={`Comprar ${oferta.nome} por ${oferta.preco} moedas`}
+                onClick={() => void comprar(oferta.id)}
+              >
+                Comprar · {oferta.preco}
+              </Button>
             </Card>
           )
         })}
       </div>
+      <VendaNoMercado partida={partida} aoVenderPilha={aoVenderPilha} aoVenderEquipamento={aoVenderEquipamento} aoAlternarTrava={aoAlternarTrava} />
     </section>
   )
 }

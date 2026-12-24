@@ -1,0 +1,19 @@
+/* Venda: mesma linha do banco, com o valor em moedas dentro do botão. */
+.raiz { min-width: 0; margin-block-start: var(--ui-space-3); box-shadow: none; }
+.titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); margin-block-end: var(--ui-space-2); }
+.titulo h2 { margin: 0; font-size: var(--ui-font-size-lg); }
+.titulo > span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); font-variant-numeric: tabular-nums; }
+.linha { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); padding-block: var(--ui-space-1-5); border-block-start: var(--ui-size-border) solid var(--ui-color-border); }
+.nome { display: grid; min-width: 0; overflow-wrap: anywhere; font-size: var(--ui-font-size-sm); }
+.nome small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); font-variant-numeric: tabular-nums; }
+.acoes { display: flex; gap: var(--ui-space-1); font-variant-numeric: tabular-nums; }
+.acoes > button { padding-inline: var(--ui-space-2-5); white-space: nowrap; }
+/* No celular o nome ocupa a primeira linha; quantidade e botões dividem a segunda. */
+@media (max-width: 30rem) {
+  .linha { gap: 0 var(--ui-space-3); }
+  .linha > :first-child { grid-row: 1 / span 2; }
+  .nome { display: contents; }
+  .nome > * { overflow-wrap: anywhere; font-size: var(--ui-font-size-sm); }
+  .nome > strong { grid-column: 2 / -1; }
+  .nome > small { grid-column: 2; }
+}

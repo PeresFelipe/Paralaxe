@@ -10,8 +10,8 @@ import type { DificuldadeDaMasmorra } from './masmorra'
 const MULTIPLICADORES: Record<DificuldadeDaMasmorra, number> = {
   facil: 1,
   normal: 1.22,
-  dificil: 1.55,
-  impossivel: 1.9,
+  dificil: 1.7,
+  impossivel: 3,
 }
 
 type InimigoDeDunLiath =

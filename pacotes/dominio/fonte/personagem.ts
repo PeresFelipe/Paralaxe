@@ -52,7 +52,11 @@ export interface EstadoDePrestigioDoPersonagem {
 
 /** Coleção e marcos concluídos são IDs estáveis; os nomes vêm dos catálogos de conteúdo. */
 export interface EstadoDoCodice { idsDescobertos: string[] }
-export interface EstadoDosDesafios { idsConcluidos: string[] }
+export interface EstadoDosDesafios {
+  idsConcluidos: string[]
+  /** Desafios cujas moedas já foram pagas. Ausente em partidas anteriores ao prêmio. */
+  idsPremiados?: string[]
+}
 
 /** Cria o progresso permanente ainda sem níveis, pontos ou nós comprados. */
 export function criarPrestigioInicialDoPersonagem(): EstadoDePrestigioDoPersonagem {
@@ -124,6 +128,12 @@ export interface EstadoDoBanco {
   itensDeEquipamento: InstanciaDeEquipamento[]
 }
 
+/** Quantas ampliações de cada lugar já foram compradas; o tamanho de cada uma fica em armazenamento.ts. */
+export interface AmpliacoesDeEspaco {
+  bolsa: number
+  banco: number
+}
+
 /** Estado individual: equipamento guarda IDs de instâncias; itensDeEquipamento guarda os objetos correspondentes. */
 export interface EstadoDoPersonagem {
   nome: string
@@ -136,6 +146,10 @@ export interface EstadoDoPersonagem {
   ouro: number
   inventario: PilhaDoInventario[]
   banco: EstadoDoBanco
+  /** Ampliações compradas (GDD §37). Ausente em partidas que nunca compraram. */
+  ampliacoes?: AmpliacoesDeEspaco
+  /** Itens que o Mercado não pode comprar: ID da instância de uma peça ou da definição de uma pilha. */
+  idsTravados?: string[]
   equipamento: IdsDosItensEquipados
   itensDeEquipamento: InstanciaDeEquipamento[]
   proximaSequenciaDeEquipamento: number

@@ -210,16 +210,16 @@
   display: grid;
   gap: var(--ui-space-2);
   padding: var(--ui-space-4);
-  border-inline-start: var(--ui-size-border-emphasis) solid var(--ui-color-primary);
+  border: var(--ui-size-border) solid var(--ui-color-border-strong);
   border-radius: var(--ui-radius-lg);
   background: var(--ui-color-surface-raised);
 }
 .inspection > strong {
-  font-family: var(--ui-font-family-display);
   font-size: var(--ui-font-size-lg);
 }
 .inspection p { margin: 0; }
-.inspection > button { justify-self: start; min-height: var(--ui-dimension-44px); }
+.acoesDoItem { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+.acoesDoItem > button { min-height: var(--ui-dimension-44px); }
 
 .grid .filters > :global(button) { flex: 0 0 auto; inline-size: auto; }
 .filters > :global(button) > :global([data-ui-slot='label']) { white-space: nowrap; }
@@ -232,3 +232,5 @@
 .completa > .inspection { position: sticky; z-index: var(--personagem-camada-fixa); inset-block-end: var(--personagem-rodape-fixo); box-shadow: var(--ui-shadow-md); }
 .completa > .inspection > strong { display: flex; align-items: center; gap: var(--ui-space-2); }
 @media (max-width: 45rem) { .completa > .inspection { inset-block-end: var(--personagem-rodape-fixo-celular); } }
+/* No celular os quatro filtros cabem numa linha só. */
+@media (max-width: 30rem) { .grid .filters > :global(button) { flex: 1 1 auto; padding-inline: var(--ui-space-1); } }

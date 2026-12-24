@@ -1,4 +1,4 @@
-/* Página de configurações: grupos empilhados, cada ajuste em uma linha com ícone, explicação e controle. */
+/* Página de configurações: grupos empilhados, cada ajuste em uma linha com explicação e controle. */
 .grupos {
   display: grid;
   gap: var(--ui-space-4);
@@ -16,38 +16,22 @@
 .grupo > h2 {
   margin: 0;
   color: var(--ui-color-text);
-  font: var(--ui-font-weight-regular) var(--ui-font-size-lg)/var(--ui-line-height-compact) var(--ui-font-family-display);
 }
 
 .linha {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "icone texto controle";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "texto controle";
   align-items: center;
   column-gap: var(--ui-space-3);
   row-gap: var(--ui-space-2-5);
   padding-block: var(--ui-space-3);
 }
 
+.linha:last-child { padding-block-end: 0; }
+
 .linha + .linha {
   border-top: var(--ui-size-border) solid var(--ui-color-border);
-}
-
-/* Mesma moldura dos ícones do trilho lateral, para a página falar a língua da navegação. */
-.icone {
-  grid-area: icone;
-  display: grid;
-  width: var(--ui-dimension-36px);
-  height: var(--ui-dimension-36px);
-  place-items: center;
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background: var(--ui-color-surface-sunken);
-}
-
-.icone :is(img, :global(.jogo-icone)) {
-  width: var(--ui-dimension-32px);
-  height: var(--ui-dimension-32px);
 }
 
 .texto {
@@ -102,10 +86,10 @@
 /* Cartão estreito: o controle ocupa a linha inteira abaixo do texto, e as opções dividem o trilho sem quebrar linha. */
 @container (max-width: 34rem) {
   .linha {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "icone texto"
-      "controle controle";
+      "texto"
+      "controle";
   }
 
   /* Botões de ação mantêm a largura do rótulo; só os seletores preenchem a linha. */
@@ -122,3 +106,5 @@
     padding-inline: var(--ui-space-2);
   }
 }
+/* No celular o jogo já ocupa a largura toda: a escolha não faria nada. */
+@media (max-width: 760px) { .somenteTelaGrande { display: none; } }

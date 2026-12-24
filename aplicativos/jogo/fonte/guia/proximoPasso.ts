@@ -37,17 +37,17 @@ function jaTrabalhou(partida: PartidaLocal) {
 function passoDeFabricacao(partida: PartidaLocal): ProximoPasso {
   const receita = obterDefinicaoDeReceitaDeFabricacao(PRIMEIRA_RECEITA)
   const progresso = receita ? obterProgressoDaMetaDaJornada(partida, receita) : null
-  const base = { id: 'fabricar', numero: 3, titulo: 'Produza seu primeiro item' }
+  const base = { id: 'fabricar', numero: 3, titulo: 'Faça seu primeiro item' }
   if (progresso && !progresso.pronto && !progresso.fabricacao) return {
     ...base,
     texto: `Junte ${progresso.exigido} Cloch na Mineração (${progresso.coletado} de ${progresso.exigido}).`,
-    textoNoLugar: `Colete Cloch: ${progresso.coletado} de ${progresso.exigido}. Pode esperar aqui ou passear pelo jogo.`,
+    textoNoLugar: `Minere Cloch: ${progresso.coletado} de ${progresso.exigido}. Pode esperar aqui ou passear pelo jogo.`,
     acao: 'Ir para a Mineração', destino: { tipo: 'oficio', profissao: 'mineracao' },
   }
   return {
     ...base,
-    texto: progresso?.fabricacao ? 'Sua Cloch Tratada está quase pronta.' : 'Você já tem o material. Produza Cloch Tratada na Metalurgia.',
-    textoNoLugar: progresso?.fabricacao ? 'Produzindo… fica pronto em segundos.' : 'Toque em Iniciar produção, logo abaixo.',
+    texto: progresso?.fabricacao ? 'Sua Cloch Tratada está quase pronta.' : 'Você já tem o material. Faça Cloch Tratada na Metalurgia.',
+    textoNoLugar: progresso?.fabricacao ? 'Lapidando… fica pronto em segundos.' : 'Use o botão Lapidar, logo abaixo.',
     acao: 'Ir para a Metalurgia', destino: { tipo: 'oficio', profissao: 'metalurgia' },
   }
 }
@@ -64,15 +64,15 @@ export function obterProximoPasso(partida: PartidaLocal): ProximoPasso | null {
 
 function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
   if (!jaTrabalhou(partida)) return {
-    id: 'coletar', numero: 1, titulo: 'Comece a coletar',
+    id: 'coletar', numero: 1, titulo: 'Comece a minerar',
     texto: 'Escolha um trabalho e ele continua sozinho, mesmo com o jogo fechado.',
-    textoNoLugar: 'Toque em um dos botões Coletar, logo abaixo.',
+    textoNoLugar: 'Use um dos botões Minerar, logo abaixo.',
     acao: 'Ir para a Mineração', destino: { tipo: 'oficio', profissao: 'mineracao' },
   }
   if (partida.cartas.idsDasCartasObtidas.length === 0 && partida.cartas.pacotesDisponiveis > 0) return {
     id: 'cartas', numero: 2, titulo: 'Abra seu pacote de cartas',
     texto: 'Você ganhou um pacote. Cada carta melhora um ofício quando equipada.',
-    textoNoLugar: 'Toque em Abrir pacote e revele as três cartas.',
+    textoNoLugar: 'Abra o pacote e revele as três cartas.',
     acao: 'Ver meu pacote', destino: { tipo: 'cartas' },
   }
   if (partida.jornada.idsDasReceitasFabricadas.length === 0) return passoDeFabricacao(partida)

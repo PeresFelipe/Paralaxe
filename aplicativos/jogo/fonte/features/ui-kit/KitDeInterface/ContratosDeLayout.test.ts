@@ -19,9 +19,11 @@ function renderizarEstrutura(riscoAtivo = false) {
   }
   const props: ComponentProps<typeof EstruturaDoJogo> = {
     partida,
+    acesso: { conta: null, disponibilidade: 'pronto', conectando: false, testes: false, saveNaConta: null, aoConectar: semEfeito, aoDesconectar: semEfeito },
     aoAbrirDebug: async () => {},
     aoAbrirPacoteDeCartas: abrirPacoteDeTeste,
     aoConverterFragmentosEmPacote: semEfeito,
+    aoTrocarPacotesPorMoedas: semEfeito,
     aoEquiparCarta: semEfeito,
     debugPendente: false, mensagem: null, tipoDaMensagem: 'informacao', ultimoResultadoDoTrabalho: null, riscoAtivo,
     aoDispensarMensagem: semEfeito, aoAlterarEstadoDeRisco: semEfeito, aoAlternarPartida: semEfeito,
@@ -29,6 +31,10 @@ function renderizarEstrutura(riscoAtivo = false) {
     aoPersistir: async alterar => alterar(partida),
     aoConcluirProjeto: semEfeito,
     aoComprarOfertaDoMercado: semEfeito,
+    aoVenderPilha: semEfeito,
+    aoAmpliar: semEfeito,
+    aoAlternarTrava: semEfeito,
+    aoVenderEquipamento: semEfeito,
     aoIniciarAtividade: semEfeito,
     aoIniciarAtividadeSecundaria: semEfeito,
     aoPararAtividadeSecundaria: semEfeito,
@@ -67,7 +73,7 @@ describe('contratos de layout do Paralaxe', () => {
     expect(css).toContain('max-width:var(--mundo-')
     expect(estrutura).toMatch(/data-largura="(?:compacta|normal|ampla)"/)
     expect(estrutura).toContain('href="#jogo-conteudo"')
-    expect(estrutura).toContain('trabalho(s) em andamento')
+    expect(estrutura).toContain('1 trabalho em andamento')
   })
 
   it('permite reproduzir cenários visuais de temas, menu e notificações', () => {
@@ -125,10 +131,10 @@ describe('contratos de layout do Paralaxe', () => {
   it('preserva a estrutura semântica do HUD e o acesso às Configurações fora da lista de descrições', () => {
     const html = renderizarEstrutura()
     const secao = html.match(/<dl class="global-recursos"[\s\S]*?<\/dl>/)?.[0] ?? ''
-    expect(secao).toContain('aria-label="Estado global do personagem"')
-    expect((secao.match(/<dt>/g) ?? []).length).toBe(4)
-    expect((secao.match(/<dt class="recurso-simbolo/g) ?? []).length).toBe(4)
-    expect((secao.match(/<dd>/g) ?? []).length).toBe(4)
+    expect(secao).toContain('aria-label="Suas moedas"')
+    expect((secao.match(/<dt>/g) ?? []).length).toBe(1)
+    expect((secao.match(/<dt class="recurso-simbolo/g) ?? []).length).toBe(1)
+    expect((secao.match(/<dd>/g) ?? []).length).toBe(1)
     expect(secao).not.toContain('<button')
     // O atalho do cabeçalho (celular) vem depois da lista; Configurações fica fora do dock de cinco destinos.
     const atalho = html.search(/<button(?=[^>]*jogo-configuracoes-acesso)(?=[^>]*aria-label="Configurações")/)
