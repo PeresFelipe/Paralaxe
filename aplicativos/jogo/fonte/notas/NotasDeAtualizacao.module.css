@@ -4,6 +4,7 @@
 .cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); padding: var(--ui-space-4); border-bottom: var(--ui-size-border) solid var(--ui-color-border); }
 .cabecalho h2 { margin: 0; font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); line-height: var(--ui-line-height-tight); }
 .cabecalho > button { flex: none; white-space: nowrap; overflow-wrap: normal; min-height: var(--ui-dimension-44px); }
+.cabecalho > button > [data-ui-slot="label"] { white-space: nowrap; }
 .lista { min-height: 0; overflow-y: auto; padding-inline: var(--ui-space-4); overscroll-behavior: contain; }
 .versao + .versao { border-top: var(--ui-size-border) solid var(--ui-color-border); }
 .versao[open] { padding-bottom: var(--ui-space-4); }
