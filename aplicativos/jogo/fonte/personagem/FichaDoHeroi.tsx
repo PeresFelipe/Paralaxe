@@ -85,7 +85,7 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
       <div className={estilos.pilha}>
         {mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}
         {melhores.length ? (
-          <Card className={estilos.convite}>
+          <Card className={estilos.convite} data-alvo="equipar">
             <p><strong data-tom="ganho">{melhores.length === 1 ? 'Há 1 peça melhor na bolsa' : `Há ${melhores.length} peças melhores na bolsa`}</strong></p>
             <Button variant="primary" size="sm" disabled={pendente} loading={pendente} onClick={() => vestir(melhores.map(peca => peca.idDaInstancia))}>{melhores.length === 1 ? 'Equipar' : 'Equipar todas'}</Button>
           </Card>

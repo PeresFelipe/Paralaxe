@@ -227,7 +227,7 @@ export function processarProgressoDaAtividadeTerciaria(
   } } }
 }
 
-const LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS = 4 * 60 * 60
+const LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS = 8 * 60 * 60
 const BONUS_DE_AUSENCIA_POR_DEZ_NIVEIS_EM_SEGUNDOS = 2 * 60 * 60
 
 /** Retorna o custo do próximo nível; null indica que a tabela não possui outra transição. */
@@ -243,7 +243,7 @@ export function criarProgressoInicialDasProfissoes(): ProgressoDeProfissaoPorId 
   ) as ProgressoDeProfissaoPorId
 }
 
-/** Limite de quatro horas, acrescido de duas horas a cada dez níveis gerais completos. */
+/** Limite de oito horas, uma noite de sono, acrescido de duas horas a cada dez níveis gerais completos. */
 export function obterLimiteDeAusenciaEmSegundos(personagemNivel: number) {
   const obtidoBonusAdicionais = Math.floor(Math.max(0, personagemNivel) / 10)
   return LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS + obtidoBonusAdicionais * BONUS_DE_AUSENCIA_POR_DEZ_NIVEIS_EM_SEGUNDOS

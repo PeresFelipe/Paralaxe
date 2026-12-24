@@ -6,16 +6,10 @@ import { useCombateDaEstrada, type PropriedadesDoCombateDaEstrada } from "@/hook
  * O domínio calcula a luta inteira antes da exibição; o temporizador desta tela revela
  * o registro aos poucos. Ao fim da apresentação, aplica o resultado e solicita sua gravação.
  */
-import { Button, Card, SelectField, TextField } from '@/components/ui';
-import {
-  CONSUMIVEIS_DE_COMBATE,
-  obterDefinicaoDeHabilidadeDeCombate
-} from "@paralaxe/conteudo";
-import {
-  type PartidaLocal,
-  type RecursoDoLimiarDeCombate
-} from "@paralaxe/dominio";
+import { Button, Card } from '@/components/ui';
+import { obterDefinicaoDeHabilidadeDeCombate } from "@paralaxe/conteudo";
 import { useEffect, useRef } from 'react';
+import PreparoDeSuprimentos from '@/suprimentos/PreparoDeSuprimentos';
 import CenaEmPixel from '@/vida/CenaEmPixel';
 import RetratoVivo from '@/vida/RetratoVivo';
 import { celebrar } from '@/vida/eventosDeVida';
@@ -23,14 +17,6 @@ import estilos from './BancadaDeCombate.module.css';
 
 function formatoRecurso(valor: number) {
   return Math.max(0, Math.round(valor));
-}
-
-function inventarioQuantidade(partida: PartidaLocal, idDaDefinicao: string) {
-  return (
-    partida.personagem.inventario.find(
-      (pilha) => pilha.idDaDefinicao === idDaDefinicao,
-    )?.quantidade ?? 0
-  );
 }
 
 /** Resolve o ID da técnica para exibir nome, custo e recarga junto de sua prioridade. */
@@ -50,7 +36,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
   const { partida, aoRetorno } = props;
   const { resultado, executando, visivelSegundos, mensagem, registroAbrir, definirRegistroAbrir,
     estatisticas, visivelRegistro, progresso, maisRecenteAvisoDeAtaque, iniciarLuta,
-    repetirSemente, atualizarConsumivelEspaco, confirmarResultado, retomarTrabalho, falhaAoRetomar, falhaAoSalvar, salvando } = useCombateDaEstrada(props);
+    repetirSemente, confirmarResultado, retomarTrabalho, falhaAoRetomar, falhaAoSalvar, salvando } = useCombateDaEstrada(props);
   // Cada novo registro já calculado pelo domínio vira um golpe na cena; o resultado não depende disso.
   const cenaRef = useRef<HTMLDivElement>(null);
   const golpesVisiveis = executando ? visivelRegistro.length : 0;
@@ -58,9 +44,6 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
     if (golpesVisiveis > 0) celebrar(cenaRef.current, 'corte');
   }, [golpesVisiveis]);
   const habilidadeEspacos = partida.personagem.espacosDeHabilidadesAtivas;
-  const { espacosDeConsumiveis } = partida.combate.preferencias;
-  const temConsumiveis = espacosDeConsumiveis.some(({ idDaDefinicao }) => idDaDefinicao)
-    || CONSUMIVEIS_DE_COMBATE.some(({ id }) => inventarioQuantidade(partida, id) > 0);
 
   return (
     <section
@@ -278,58 +261,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
         </>
       ) : null}
 
-      {/* A configuração de consumíveis fica disponível fora da reprodução do encontro. */}
-      {!executando ? (
-        <Card as="section" className={`${estilos.consumiveis} secao-espacamento`} aria-labelledby="consumiveis-titulo">
-          <h3 id="consumiveis-titulo">Comidas e poções</h3>
-          {temConsumiveis ? (
-            <>
-              <p className="atenuado">O herói usa sozinho quando a barra escolhida baixar até o limite.</p>
-              {espacosDeConsumiveis.map((espaco, indice) => {
-                const espacoIndice = indice as 0 | 1;
-                const opcoes = CONSUMIVEIS_DE_COMBATE.filter(({ id }) => id === espaco.idDaDefinicao || inventarioQuantidade(partida, id) > 0);
-                return (
-                  <div className={estilos.consumivel} key={espacoIndice}>
-                    <SelectField
-                      label={`Item ${espacoIndice + 1}`}
-                      aria-label={`Item ${espacoIndice + 1}`}
-                      value={espaco.idDaDefinicao ?? ""}
-                      onChange={(evento) => void atualizarConsumivelEspaco(espacoIndice, { idDaDefinicao: evento.target.value || null })}
-                    >
-                      <option value="">Nenhum</option>
-                      {opcoes.map(({ id, nome }) => <option key={id} value={id}>{nome} ×{inventarioQuantidade(partida, id)}</option>)}
-                    </SelectField>
-                    {espaco.idDaDefinicao ? (
-                      <SelectField
-                        label="Usar quando baixar"
-                        aria-label={`Item ${espacoIndice + 1}: usar quando baixar`}
-                        value={espaco.recursoDeUsoAutomatico ?? ""}
-                        onChange={(evento) => void atualizarConsumivelEspaco(espacoIndice, { recurso: (evento.target.value || null) as RecursoDoLimiarDeCombate | null })}
-                      >
-                        <option value="">Não usar sozinho</option>
-                        <option value="vida">Vida</option>
-                        <option value="mana">Mana</option>
-                        <option value="folego">Fôlego</option>
-                      </SelectField>
-                    ) : null}
-                    {espaco.idDaDefinicao && espaco.recursoDeUsoAutomatico ? (
-                      <TextField
-                        label="Limite (%)"
-                        aria-label={`Item ${espacoIndice + 1}: limite em porcentagem`}
-                        type="number"
-                        min="1"
-                        max="100"
-                        value={espaco.porcentagemDoLimiarDeUsoAutomatico ?? 50}
-                        onChange={(evento) => void atualizarConsumivelEspaco(espacoIndice, { limiar: Number(evento.target.value) })}
-                      />
-                    ) : null}
-                  </div>
-                );
-              })}
-            </>
-          ) : <p className="atenuado">Você não tem nenhuma. Cozinhe na Culinária ou compre no Mercado para usar na luta.</p>}
-        </Card>
-      ) : null}
+      {!executando ? <PreparoDeSuprimentos partida={partida} aoAlterarPartida={props.aoAlterarPartida} /> : null}
     </section>
   );
 }

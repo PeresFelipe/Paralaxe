@@ -583,6 +583,9 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 .game-shell[data-guia-alvo="cloch"] [data-alvo="cloch"] button:first-of-type,
 .game-shell[data-guia-alvo="tratada"] [data-alvo="tratada"] button:first-of-type,
 .game-shell[data-guia-alvo="pacote"] [data-alvo="pacote"] button:first-of-type,
+.game-shell[data-guia-alvo="equipar"] [data-alvo="equipar"] button:first-of-type,
+.game-shell[data-guia-alvo="suprimentos"] [data-alvo="suprimentos"] button:first-of-type,
+.game-shell[data-guia-alvo="cura"] [data-alvo="cura"] button:first-of-type,
 .game-shell[data-guia-alvo="luta"] [data-alvo="luta"] button:first-of-type { box-shadow: 0 0 0 var(--ui-size-border-emphasis) var(--ui-color-primary); animation: guiaChamar var(--vida-tempo-respiro) infinite; }
 @keyframes guiaChamar { 0%, 100% { box-shadow: 0 0 0 var(--ui-size-border) var(--ui-color-primary); } 50% { box-shadow: 0 0 0 var(--ui-space-1) var(--vida-cor-foco), 0 0 0 var(--ui-size-border) var(--ui-color-primary); } }
 

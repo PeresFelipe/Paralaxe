@@ -1,0 +1,8 @@
+/* Uma linha por item; os campos só aparecem quando fazem diferença. */
+.raiz { display: grid; gap: var(--ui-space-3); }
+.raiz > * { margin: 0; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.topo h3 { margin: 0; }
+.item { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-120px)), 1fr)); align-items: end; gap: var(--ui-space-3); }
+/* No celular o item ocupa a linha inteira: a quantidade fica visível e nenhum campo sobra sozinho. */
+@media (max-width: 720px) { .item > :first-child { grid-column: 1 / -1; } }

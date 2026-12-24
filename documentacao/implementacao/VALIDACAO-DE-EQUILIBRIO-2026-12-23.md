@@ -90,3 +90,10 @@ Vitórias na Impossível em 30 tentativas, sem guarda ativa, com peças avançad
 - **Pedra Sem Nome** ainda não tem uso no jogo.
 
 Referência de tempo: um ofício chega ao nível 99 em 52 a 56 horas de trabalho.
+
+## Ajustes de 24/12/2026
+
+- **Trabalho com o jogo fechado:** o limite inicial passou de 4 h para 8 h. Continua somando 2 h a cada dez níveis e 30 min por obra da Taverna.
+- **Lobo de Estrada repetido:** dá 5 XP em vez de 35. A primeira vitória não mudou.
+- **Contrato de Dún Liath:** os 2 Preparados de Campo já chegam prontos para uso. Soltos na bolsa, eles não entravam na luta.
+- **Níveis sugeridos pelo guia:** Normal 10, Difícil 25 e Impossível 45. São referências de simulação, não exigências.

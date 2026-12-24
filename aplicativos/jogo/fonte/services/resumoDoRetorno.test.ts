@@ -52,7 +52,7 @@ describe('resumo de retorno offline', () => {
     const inicial = partidaInicial()
     expect(obterDetalhesDoRetorno(inicial, inicial, 100_000_000, null).avisos).toEqual([])
     const ativo = iniciarAtividadeOciosa(inicial, cloch!, INICIO)
-    expect(obterDetalhesDoRetorno(ativo, ativo, 100_000_000, null).avisos.join(' ')).toContain('rende por até 4h.')
+    expect(obterDetalhesDoRetorno(ativo, ativo, 100_000_000, null).avisos.join(' ')).toContain('rende por até 8h.')
     expect(obterDetalhesDoRetorno(ativo, inicial, 100_000_000, 'o trabalho parou: bolsa cheia').avisos).toEqual(['O trabalho parou porque a bolsa encheu.'])
     expect(obterDetalhesDoRetorno(ativo, ativo, 0, '2º trabalho parou: bolsa cheia').avisos).toEqual(['Um dos seus trabalhos parou porque a bolsa encheu.'])
   })

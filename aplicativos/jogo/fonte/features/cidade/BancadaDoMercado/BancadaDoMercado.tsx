@@ -5,6 +5,7 @@
  */
 import { obterTomDaOcupacao } from '@/tons/tons'
 import { rotulosDosEspacos } from "@/rotulosDoJogo";
+import { OFERTA_DE_CURA } from '@/guia/proximoPasso'
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useState } from 'react'
 import { OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ } from '@paralaxe/conteudo'
@@ -69,7 +70,7 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPil
             ? partida.personagem.itensDeEquipamento.filter(i => i.idDaDefinicao === oferta.produto.idDaDefinicao).length
             : partida.personagem.inventario.find(i => i.idDaDefinicao === oferta.produto.idDaDefinicao)?.quantidade ?? 0
           return (
-            <Card appearance="soft" className="item-cartao" key={oferta.id}>
+            <Card appearance="soft" className="item-cartao" key={oferta.id} data-alvo={oferta.id === OFERTA_DE_CURA ? 'cura' : undefined}>
               <div className="item-miniatura" aria-hidden="true">
                 <IconeDoJogo icone={obterIconeDoProduto(oferta.produto)} alternativa={oferta.nome.slice(0, 1)} />
               </div>

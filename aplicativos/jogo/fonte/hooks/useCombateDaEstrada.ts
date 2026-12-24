@@ -2,8 +2,8 @@ import { useRelogioDaInterface, lerTempoMonotonico } from './useRelogioDaInterfa
 /** Coordena reprodução visual e confirmação da luta, mantendo a falha de save recuperável. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  configurarEspacoDeConsumivelDeCombate, derivarEstatisticasDeCombateDoJogador,
-  simularCombateComContinuidade, retomarTrabalhoAposRisco, type PartidaLocal, type ResultadoDeCombate, type RecursoDoLimiarDeCombate,
+  ajustarRecompensaDaEstrada, derivarEstatisticasDeCombateDoJogador,
+  simularCombateComContinuidade, retomarTrabalhoAposRisco, type PartidaLocal, type ResultadoDeCombate,
 } from '@paralaxe/dominio'
 import { catalogoDeCombate, criarConfirmacaoDoCombate } from '@/services/combateDaEstrada'
 import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
@@ -57,26 +57,6 @@ export function useCombateDaEstrada({ partida, prepararRisco, aoAlterarPartida, 
 
   useEffect(() => () => aoAlterarEstadoDeRisco?.(false), [aoAlterarEstadoDeRisco])
 
-  async function atualizarConsumivelEspaco(espacoIndice: 0 | 1, valores: {
-    idDaDefinicao?: string | null; recurso?: RecursoDoLimiarDeCombate | null; limiar?: number | null
-  }) {
-    if (executando || operacaoPendente.current) return
-    operacaoPendente.current = true
-    try {
-      await aoAlterarPartida(atual => {
-        const espaco = atual.combate.preferencias.espacosDeConsumiveis[espacoIndice]
-        return configurarEspacoDeConsumivelDeCombate(atual, espacoIndice,
-          valores.idDaDefinicao === undefined ? espaco.idDaDefinicao : valores.idDaDefinicao,
-          valores.recurso === undefined ? espaco.recursoDeUsoAutomatico : valores.recurso,
-          valores.limiar === undefined ? espaco.porcentagemDoLimiarDeUsoAutomatico : valores.limiar,
-          new Date().toISOString())
-      }, `Espaço ${espacoIndice + 1} de consumível atualizado.`)
-      definirMensagem(`Espaço ${espacoIndice + 1} de consumível atualizado.`)
-    } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível configurar o consumível.')
-    } finally { operacaoPendente.current = false }
-  }
-
   async function retomarTrabalho() {
     if (operacaoPendente.current) return
     operacaoPendente.current = true
@@ -98,7 +78,7 @@ export function useCombateDaEstrada({ partida, prepararRisco, aoAlterarPartida, 
     try {
       definirMensagem(null)
       const preparada = await prepararRisco()
-      const simulado = simularCombateComContinuidade(preparada, catalogoDeCombate, 'inimigo.estrada-lobo', semente, 180, undefined, manualEspaco)
+      const simulado = ajustarRecompensaDaEstrada(preparada, simularCombateComContinuidade(preparada, catalogoDeCombate, 'inimigo.estrada-lobo', semente, 180, undefined, manualEspaco))
       definirResultado(simulado)
       definirInicioDaReproducao(lerTempoMonotonico())
       definirRegistroAbrir(false)
@@ -115,5 +95,5 @@ export function useCombateDaEstrada({ partida, prepararRisco, aoAlterarPartida, 
   function repetirSemente() { if (resultado && !executando) void iniciarLuta(undefined, resultado.semente) }
   return { resultado, executando, visivelSegundos, mensagem, registroAbrir, definirRegistroAbrir,
     estatisticas, visivelRegistro, progresso, maisRecenteAvisoDeAtaque, iniciarLuta,
-    repetirSemente, atualizarConsumivelEspaco, confirmarResultado, retomarTrabalho, falhaAoRetomar: fase === 'falhaAoRetomar', falhaAoSalvar: fase === 'falhaAoSalvar', salvando: fase === 'salvando' }
+    repetirSemente, confirmarResultado, retomarTrabalho, falhaAoRetomar: fase === 'falhaAoRetomar', falhaAoSalvar: fase === 'falhaAoSalvar', salvando: fase === 'salvando' }
 }

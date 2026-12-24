@@ -107,14 +107,14 @@ describe("progresso ocioso", () => {
     expect(Math.abs(aosPoucos.personagem.xp - lote.personagem.xp)).toBeLessThanOrEqual(lote.profissoes.mineracao.nivel)
   })
 
-  it("limita o personagem de nível 1 a quatro horas de progresso ausente", () => {
+  it("limita o personagem de nível 1 a oito horas de progresso ausente", () => {
     const iniciado = iniciarAtividadeOciosa(criarPartida(), mineracaoAtividade, '2026-09-09T00:00:00.000Z')
     const resultado = processarProgressoOcioso(iniciado, mineracaoAtividade, '2026-09-09T12:00:00.000Z')
 
-    expect(obterLimiteDeAusenciaEmSegundos(1)).toBe(14_400)
-    expect(resultado.segundosProcessados).toBe(14_400)
-    expect(resultado.segundosLimitados).toBe(28_800)
-    expect(resultado.acoesConcluidas).toBe(3_600)
+    expect(obterLimiteDeAusenciaEmSegundos(1)).toBe(28_800)
+    expect(resultado.segundosProcessados).toBe(28_800)
+    expect(resultado.segundosLimitados).toBe(14_400)
+    expect(resultado.acoesConcluidas).toBe(7_200)
     expect(resultado.partida.ocioso.atividadeAtiva?.processadoPorUltimoEm).toBe('2026-09-09T12:00:00.000Z')
   })
 })

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, obterDefinicaoDeAtividadeOciosa } from '@paralaxe/conteudo'
 import { criarPartidaLocal, iniciarAtividadeOciosa, type PartidaLocal } from '@paralaxe/dominio'
+import { prepararCuras } from '@/suprimentos/suprimentos'
 import GuiaDoJogador from './GuiaDoJogador'
 import { obterDestinoPrincipalDoPasso, obterProximoPasso } from './proximoPasso'
 
@@ -21,17 +22,57 @@ describe('próximo passo', () => {
     expect(obterProximoPasso(comCloch(1))).toMatchObject({ texto: expect.stringContaining('1 de 3'), destino: { profissao: 'mineracao' } })
     expect(obterProximoPasso(comCloch(3))).toMatchObject({ destino: { profissao: 'metalurgia' } })
   })
-  it('segue a história depois do tutorial e se cala quando ela termina', () => {
+  it('segue a história depois do tutorial', () => {
     expect(obterProximoPasso(venceu)).toMatchObject({ id: 'brann', numero: null })
-    const comContrato = { ...venceu, masmorra: { ...nova.masmorra, contratoAceito: true } }
-    expect(obterDestinoPrincipalDoPasso(obterProximoPasso(comContrato)!)).toBe('aventura')
-    expect(obterProximoPasso({ ...venceu, masmorra: { ...nova.masmorra, contratoConcluido: true } })).toBeNull()
+    expect(obterDestinoPrincipalDoPasso(obterProximoPasso(venceu)!)).toBe('cidade')
   })
   it('não trata como iniciante quem já concluiu o contrato', () => {
-    expect(obterProximoPasso({ ...nova, combate: { ...nova.combate, loboDerrotado: true }, masmorra: { ...nova.masmorra, contratoConcluido: true } })).toBeNull()
+    expect(obterProximoPasso({ ...nova, combate: { ...nova.combate, loboDerrotado: true }, masmorra: { ...nova.masmorra, contratoConcluido: true } })?.numero).toBeNull()
   })
   it('não repete o passo das cartas para quem não tem pacote', () => {
     expect(obterProximoPasso({ ...trabalhou, cartas: { ...nova.cartas, pacotesDisponiveis: 0 } })?.id).toBe('fabricar')
+  })
+})
+
+describe('preparação para Dún Liath', () => {
+  const CURA = 'item.consumivel.campo-preparacao'
+  const comContrato = (ouro: number, curas: number): PartidaLocal => ({ ...venceu, masmorra: { ...nova.masmorra, contratoAceito: true },
+    personagem: { ...nova.personagem, ouro, inventario: curas ? [{ idDaDefinicao: CURA, quantidade: curas }] : [] } })
+  const idDe = (partida: PartidaLocal) => obterProximoPasso(partida)?.id
+  const pronta = (partida: PartidaLocal) => prepararCuras(partida, nova.criadoEm)
+
+  it('pede para preparar a poção solta, comprar o que falta e só então entrar', () => {
+    expect(idDe(comContrato(80, 2))).toBe('preparar-curas')
+    expect(idDe(pronta(comContrato(80, 2)))).toBe('comprar-curas')
+    expect(idDe(pronta(comContrato(80, 4)))).toBe('dun-liath')
+  })
+  it('não prende quem está sem moedas', () => {
+    expect(idDe(pronta(comContrato(0, 2)))).toBe('dun-liath')
+    expect(idDe(comContrato(0, 0))).toBe('cozinhar-curas')
+  })
+  it('lembra da peça melhor que ficou na bolsa', () => {
+    const base = pronta(comContrato(0, 4))
+    const luvas = { idDaInstancia: 'luvas', idDaDefinicao: 'armadura.simples-luvas', nivelDeReforco: 0 as const }
+    expect(idDe({ ...base, personagem: { ...base.personagem, itensDeEquipamento: [...base.personagem.itensDeEquipamento, luvas] } })).toBe('equipar')
+  })
+})
+
+describe('metas depois do contrato', () => {
+  const concluiu: PartidaLocal = { ...venceu, masmorra: { ...nova.masmorra, contratoConcluido: true, dunLiathFacilConquistado: true, dificuldadesConcluidas: ['facil'] } }
+  const comObra: PartidaLocal = { ...concluiu, legado: { ...nova.legado, distritos: { ...nova.legado.distritos, praca: 1 } } }
+  const noNivel = (nivel: number): PartidaLocal => ({ ...comObra, personagem: { ...nova.personagem, nivel } })
+
+  it('leva à cidade e depois à próxima dificuldade', () => {
+    expect(obterProximoPasso(concluiu)?.id).toBe('reconstruir')
+    expect(obterProximoPasso(noNivel(4))).toMatchObject({ id: 'nivel-normal', longa: true, texto: expect.stringContaining('você está no 4') })
+    expect(obterProximoPasso(noNivel(10))?.id).toBe('vencer-normal')
+  })
+  it('aponta o Prestígio quando um ofício chega ao fim e se cala depois dele', () => {
+    const comMineracao = (nivel: number, prestigio: 0 | 1): PartidaLocal => ({ ...comObra, profissoes: { ...nova.profissoes, mineracao: { nivel, xp: 0, prestigio } },
+      masmorra: { ...comObra.masmorra, dificuldadesConcluidas: ['facil', 'normal', 'dificil', 'impossivel'] } })
+    expect(obterProximoPasso(comMineracao(40, 0))?.id).toBe('oficio-maximo')
+    expect(obterProximoPasso(comMineracao(99, 0))?.id).toBe('prestigio')
+    expect(obterProximoPasso(comMineracao(1, 1))).toBeNull()
   })
 })
 

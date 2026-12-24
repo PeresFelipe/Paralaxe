@@ -27,7 +27,13 @@ Na etapa da classe, a pessoa responde quatro perguntas ou vai direto às seis cl
 3. Produzir Cloch Tratada.
 4. Vencer o Lobo de Estrada, mesmo com um trabalho em andamento: ele fica pausado e volta sozinho.
 
-Depois do tutorial, o cartão aponta para Brann e para Dún Liath, e some quando o contrato termina.
+Depois do tutorial, o cartão aponta para Brann e prepara a primeira expedição: equipar peças melhores, preparar as poções da bolsa, comprar até ter quatro curas prontas e só então entrar. Quem está sem moedas não fica preso: com uma cura pronta já pode ir.
+
+Cumprido o contrato, vêm a primeira obra da cidade, a próxima dificuldade e o primeiro Prestígio de ofício. As metas que levam horas (`longa`) aparecem só na entrada de Aventura e de Cidade.
+
+Perder em Dún Liath mostra uma dica, escolhida por `obterDicaAposDerrota`.
+
+As comidas e poções são escolhidas em `fonte/suprimentos`, usado na Estrada Baixa e em "Antes da expedição". "Preparar para mim" ocupa só espaços vazios ou esgotados.
 
 O cartão do topo mostra a cena do passo, uma frase, um botão e a trilha dos quatro passos. Na tela do passo, o botão vira "Mostrar onde" e o lugar certo pulsa: o passo informa um `alvo` e a tela marca o elemento com `data-alvo`. Sem alvo, basta esperar.
 

@@ -253,11 +253,13 @@ export default function EstruturaDoJogo({
   const focadoRisco = riscoAtivo || masmorraAtivo;
   // Uma orientação por vez: em Atividades a meta de fabricação só aparece depois do tutorial.
   const proximoPasso = guia === "visivel" && !focadoRisco && destino !== "configuracoes" ? obterProximoPasso(partida) : null;
-  const passoVisivel = proximoPasso && (proximoPasso.numero !== null || destino !== "atividades") ? proximoPasso : null;
+  const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
+  const mostrarPasso = proximoPasso && (proximoPasso.longa ? telaAtual === "aventura/visaoGeral" || telaAtual === "cidade/visaoGeral"
+    : proximoPasso.numero !== null || destino !== "atividades");
+  const passoVisivel = mostrarPasso ? proximoPasso : null;
   const noLugarDoPasso = passoVisivel !== null && estaNoLugar(passoVisivel.destino);
   const destinoSugerido = passoVisivel && !noLugarDoPasso ? obterDestinoPrincipalDoPasso(passoVisivel) : null;
   const conteudoRef = useRef<HTMLElement>(null);
-  const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
   const ultimaTela = useRef(telaAtual);
 
   useEffect(() => {
@@ -314,6 +316,8 @@ export default function EstruturaDoJogo({
   function estaNoLugar(lugar: DestinoDoPasso) {
     if (lugar.tipo === "oficio") return destino === "atividades" && oficioAberto && profissaoSelecionada === lugar.profissao;
     if (lugar.tipo === "taverna") return destino === "cidade" && cidadeTelaDoJogo === "taverna";
+    if (lugar.tipo === "mercado" || lugar.tipo === "reconstrucao") return destino === "cidade" && cidadeTelaDoJogo === lugar.tipo;
+    if (lugar.tipo === "equipamento") return destino === "personagem" && personagemAba === "visaoGeral";
     if (lugar.tipo === "cartas") return destino === "cartas";
     return destino === "aventura" && aventuraTelaDoJogo === lugar.tipo;
   }
@@ -321,6 +325,8 @@ export default function EstruturaDoJogo({
   function irParaOPasso(lugar: DestinoDoPasso) {
     if (lugar.tipo === "oficio") abrirProfissao(lugar.profissao);
     else if (lugar.tipo === "taverna") abrirTaverna();
+    else if (lugar.tipo === "mercado" || lugar.tipo === "reconstrucao") { ir("cidade"); definirCidadeTelaDoJogo(lugar.tipo); }
+    else if (lugar.tipo === "equipamento") abrirEquipamento();
     else if (lugar.tipo === "cartas") ir("cartas");
     else abrirAventura(lugar.tipo);
   }

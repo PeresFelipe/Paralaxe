@@ -1,5 +1,7 @@
 import { obterTomDaChance, obterTomDaRaridade, obterTomDoDesfecho } from '@/tons/tons'
 import { rotulosDasRaridades, rotulosDosEstilos } from "@/rotulosDoJogo";
+import PreparoDeSuprimentos from '@/suprimentos/PreparoDeSuprimentos'
+import { contarCurasProntas, CURAS_RECOMENDADAS } from '@/suprimentos/suprimentos'
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
@@ -126,9 +128,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
       (espaco) => !espaco,
     ).length;
     const haTrabalho = Boolean(partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva);
-    const vazioConsumiveis = partida.combate.preferencias.espacosDeConsumiveis.filter(
-      (espaco) => !espaco.idDaDefinicao,
-    ).length;
+    const curasProntas = contarCurasProntas(partida);
 
     return (
       <section
@@ -171,11 +171,13 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               <strong>{4 - vazioTecnicas} de 4</strong>
             </div>
             <div className="informacao-linhaDeDados">
-              <span>Comidas e poções</span>
-              <strong data-tom={vazioConsumiveis === 2 ? 'atencao' : undefined}>{2 - vazioConsumiveis} de 2</strong>
+              <span>Curas prontas</span>
+              <strong data-tom={curasProntas < CURAS_RECOMENDADAS ? 'atencao' : undefined}>{curasProntas || 'Nenhuma'}</strong>
             </div>
           </Card>
         </div>
+
+        <PreparoDeSuprimentos partida={partida} bloqueado={ocupado} aoAlterarPartida={props.aoAlterarPartida} />
 
         <Card className="confirmar-painel secao-espacamento">
           <div>
@@ -275,9 +277,11 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                   ))}
                 </div>
                 {dificuldadesDisponiveis.length < 4 ? <p className="atenuado pequeno-texto">Vencer uma dificuldade abre a próxima.</p> : null}
-                <Button variant="primary" fullWidth disabled={ocupado} onClick={() => definirPreparando(true)}>
-                  Preparar expedição
-                </Button>
+                <div data-alvo="suprimentos">
+                  <Button variant="primary" fullWidth disabled={ocupado} onClick={() => definirPreparando(true)}>
+                    Preparar expedição
+                  </Button>
+                </div>
               </>
             ) : (
               <>

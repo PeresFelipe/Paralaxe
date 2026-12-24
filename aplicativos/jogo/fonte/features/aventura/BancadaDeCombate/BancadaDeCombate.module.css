@@ -192,8 +192,3 @@
   .combateCena > img,
   .preparacaoCena > img { transform: none; }
 }
-
-/* Consumíveis: uma linha por item; os campos só aparecem quando fazem diferença. */
-.consumiveis { display: grid; gap: var(--ui-space-3); }
-.consumiveis > * { margin: 0; }
-.consumivel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-120px)), 1fr)); align-items: end; gap: var(--ui-space-3); }
