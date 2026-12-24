@@ -30,7 +30,7 @@ export default function CartaoDaConta({ acesso, indisponivel, aoSair }: { acesso
       {conta ? null : <BotaoDoGoogle disponibilidade={acesso.disponibilidade} conectando={acesso.conectando} desativado={indisponivel} aoConectar={acesso.aoConectar} />}
       <p className={estilos.nota}>{indisponivel ? 'Indisponível durante combate ou expedição.'
         : conta ? 'Desconectar não apaga seus personagens. O progresso fica salvo neste navegador.'
-          : 'Conectar não muda seus personagens. O progresso fica salvo neste navegador.'}</p>
+          : 'Conectar não muda seus personagens. O progresso fica salvo neste navegador.'} <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a></p>
       <div className={estilos.acoes}>
         {conta ? <Button variant="secondary" disabled={indisponivel} onClick={acesso.aoDesconectar}>Desconectar</Button> : null}
         <Button variant={conta ? 'ghost' : 'secondary'} disabled={indisponivel} onClick={aoSair}>Voltar à tela de entrada</Button>

@@ -60,7 +60,7 @@ export default function TelaDeAcesso({ conta, disponibilidade, conectando, erro,
               <p className={estilos.separador}>ou</p>
               <Button className={estilos.entrar} fullWidth size="lg" disabled={conectando} icon={<IconeDoJogo icone="espada-longa" tamanho={24} />} onClick={aoEntrarComoConvidado}>Entrar como convidado</Button>
             </>}
-            <p className={estilos.privacidade}>Seu progresso fica salvo neste navegador.</p>
+            <p className={estilos.privacidade}>Seu progresso fica salvo neste navegador. <a href="/privacidade">Privacidade</a></p>
           </div>
           <footer className={estilos.rodape}><CreditosDosRecursos /></footer>
           </div>
