@@ -1,6 +1,6 @@
 /** Cena compartilhada dos ofícios: quadro uniforme e versão imóvel para movimento reduzido. */
 import type { IdDaProfissao } from '@paralaxe/dominio'
-import ArteDoOficio from './ArteDoOficio'
+import ArteDoOficio from '@/vida/ArteDoOficio'
 import estilos from './CenaDoOficio.module.css'
 
 type Propriedades = { profissao: IdDaProfissao; legenda: string; emAtividade?: boolean }

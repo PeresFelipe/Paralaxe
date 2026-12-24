@@ -1,6 +1,6 @@
 /** Arte animada de um ofício, com versão imóvel para movimento reduzido. Preenche o elemento pai. */
 import type { IdDaProfissao } from '@paralaxe/dominio'
-import { useMovimentoReduzido } from '@/vida/useMovimentoReduzido'
+import { useMovimentoReduzido } from './useMovimentoReduzido'
 
 const artes: Partial<Record<IdDaProfissao, { movimento: string; estatico: string }>> = {
   mineracao: { movimento: '/arte/atividades/mineracao-suave.gif?v=5', estatico: '/arte/atividades/mineracao-estatico.png?v=3' },

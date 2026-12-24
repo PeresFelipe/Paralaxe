@@ -1,5 +1,5 @@
 /** @file A imagem de cada assunto do tutorial, feita com as mesmas artes que a pessoa vai encontrar na tela indicada. */
-import ArteDoOficio from '@/features/atividades/CenaDoOficio/ArteDoOficio'
+import ArteDoOficio from '@/vida/ArteDoOficio'
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import estilos from './CenaDoGuia.module.css'
 
