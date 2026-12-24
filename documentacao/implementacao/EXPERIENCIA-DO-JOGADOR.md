@@ -33,6 +33,8 @@ Cumprido o contrato, vêm a primeira obra da cidade, a próxima dificuldade e o 
 
 Perder em Dún Liath mostra uma dica, escolhida por `obterDicaAposDerrota`.
 
+A luta da estrada fica em `fonte/estrada`: `motorDoDuelo.ts` desenha herói e lobo em um canvas, `acontecimentos.ts` traduz cada linha do registro em gesto e texto, e `lutadores.ts` guarda as folhas de cada classe. O relógio, a guarda e as barras são os mesmos de Dún Liath (`fonte/vida/masmorra`). "Rever luta" repete o registro sem gravar nem premiar; "Lutar de novo" é uma luta nova.
+
 As comidas e poções são escolhidas em `fonte/suprimentos`, usado na Estrada Baixa e em "Antes da expedição". "Preparar para mim" ocupa só espaços vazios ou esgotados.
 
 O cartão do topo mostra a cena do passo, uma frase, um botão e a trilha dos quatro passos. Na tela do passo, o botão vira "Mostrar onde" e o lugar certo pulsa: o passo informa um `alvo` e a tela marca o elemento com `data-alvo`. Sem alvo, basta esperar.

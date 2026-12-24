@@ -1,0 +1,23 @@
+/* Duelo da Estrada Baixa: cena, barras e comandos num bloco só, para caber na tela do celular sem rolar. */
+.raiz { inline-size: 100%; max-inline-size: var(--estrada-largura); margin-inline: auto; }
+.cena { overflow: hidden; border-radius: var(--ui-radius-md); background: var(--ui-dungeon-fundo); color: var(--ui-dungeon-texto); scroll-margin-block: var(--estrada-margem-de-rolagem); }
+.palco { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 25 / 14; margin-block-end: var(--ui-space-2); font-family: var(--ui-font-family-body, inherit); }
+.tecnicas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-1-5); margin: 0; padding: var(--ui-space-1) var(--ui-space-3) 0; list-style: none; }
+.tecnicas > li { display: grid; min-inline-size: 0; justify-items: center; align-content: center; gap: var(--ui-space-1); padding: var(--ui-space-1-5) var(--ui-space-1); border: var(--ui-size-border) solid var(--ui-dungeon-pedra); border-radius: var(--ui-radius-md); font-size: var(--ui-font-size-xs); line-height: var(--ui-line-height-compact); text-align: center; hyphens: auto; }
+.tecnicas > li[data-em-uso='true'] { border-color: var(--masmorra-cor-folego); background: var(--ui-dungeon-pedra); }
+.cartao { display: grid; gap: var(--ui-space-3); margin-block-start: var(--ui-space-3); }
+.cartao :is(h3, p) { margin: 0; }
+.linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.lista { display: grid; gap: var(--ui-space-2); margin: 0; padding: 0; list-style: none; }
+.lista > li { display: flex; align-items: center; gap: var(--ui-space-2); }
+.lista small { display: block; color: var(--ui-color-text-muted); }
+.ganhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); margin: 0; }
+.ganhos > div { display: grid; justify-items: center; gap: var(--ui-space-1); padding: var(--ui-space-3) var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }
+.ganhos > div:only-child { grid-column: 1 / -1; }
+.ganhos dt { order: 2; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.ganhos dd { display: flex; align-items: center; gap: var(--ui-space-1-5); margin: 0; font-size: var(--ui-font-size-xl); font-weight: var(--ui-font-weight-semibold); }
+.acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
+.acoes > :first-child { grid-column: 1 / -1; }
+.registro { max-block-size: var(--ui-size-combat-log-max-height); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.registro > li { display: grid; grid-template-columns: minmax(var(--ui-size-combat-log-time-column), auto) minmax(0, 1fr); gap: var(--ui-space-2-5); padding-block: var(--ui-space-1-75); border-block-end: var(--ui-size-border) solid var(--ui-color-border); font-size: var(--ui-font-size-sm); }
+.registro time { color: var(--ui-color-text-muted); }

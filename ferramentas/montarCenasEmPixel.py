@@ -539,7 +539,7 @@ def culinaria(t):
     return c.iluminar((.56, .5, .52), [(160, 66, 128 + b * 2, (.72, .44, .2)), (66, 84, 74, (.26, .2, .14)), (256, 92, 74, (.26, .2, .14))])
 
 
-def estrada(t):
+def estrada(t, com_lobo=True):
     c = Tela(fundo=(44, 50, 84))
     c.caixa(0, 0, LARGURA, 20, (52, 54, 92)); c.caixa(0, 14, LARGURA, 16, (110, 78, 112)); c.caixa(0, 24, LARGURA, 14, (188, 112, 104))
     c.lapis.ellipse((232, 4, 252, 24), fill=(255, 226, 170))
@@ -559,8 +559,8 @@ def estrada(t):
     bosque_ao_fundo(c, 74, 11, ((140, 236),))
     for x, y in ((-4, 86), (12, 104), (30, 92), (290, 88), (304, 106), (276, 78), (0, 126), (300, 132)): c.por(vila(4), x, y - 16); c.por(vila(16), x, y)
     c.por(campo(71), 98, 86); c.por(vila(57), 246, 104); c.por(ruina(82), 262, 112); c.por(campo(89), 66, 122); c.por(vila(29), 60, 100)
-    # O lobo barra o caminho
-    sombra(c, 184, 125, 48); lobo(c, 160, 98, t)
+    # O lobo barra o caminho; no duelo ele é um personagem à parte
+    if com_lobo: sombra(c, 184, 125, 48); lobo(c, 160, 98, t)
     for i in range(3):
         x = (i * 110 + t * 110 / QUADROS) % (LARGURA + 60) - 40; c.imagem.alpha_composite(nevoa(), (max(0, int(x)), 116 + i * 12))
     return c.iluminar((.6, .56, .7), [(242, 14, 120, (.34, .24, .14)), (190, 110, 110, (.3, .24, .18))])

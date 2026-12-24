@@ -1028,7 +1028,36 @@
         "/arte/atividades/mineracao.gif",
         "/arte/atividades/mineracao-suave.gif",
         "/arte/atividades/mineracao-estatico.png",
-        "/arte/masmorra/"
+        "/arte/masmorra/",
+        "/arte/estrada/fundo.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "lobo-da-estrada",
+      "grupo": "personagens",
+      "titulo": "Pixel Wolf",
+      "autores": [
+        {
+          "nome": "alizard",
+          "url": "https://opengameart.org/users/alizard"
+        }
+      ],
+      "contribuicao": "Lobo do duelo na Estrada Baixa.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/pixel-wolf",
+      "modificacoes": "Quadros de corrida e salto reunidos em uma folha, com as cores e o contorno do jogo.",
+      "avisos": [
+        {
+          "rotulo": "Licença e proveniência",
+          "url": "/creditos/lobo-da-estrada.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/estrada/lobo.png"
       ],
       "creditosComplementares": []
     },

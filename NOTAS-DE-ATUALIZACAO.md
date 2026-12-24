@@ -16,6 +16,22 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.15.0 - 24/12/2026
+
+### Novidades
+
+- Estrada Baixa: a luta agora acontece na sua frente. O herói e o lobo se enfrentam, quem apanha pisca e o dano aparece na tela.
+- Erguer guarda na estrada: quando o lobo preparar o Bote, você pode se defender. É opcional, a luta segue sozinha.
+- As técnicas acendem quando o herói usa cada uma.
+- Comidas e poções podem ser usadas com um toque durante a luta.
+- Fim da luta mais claro: o prêmio aparece em destaque e a lista de golpes fica guardada em "Ver golpes".
+
+### Correções
+
+- As barras de Vida, Mana e Fôlego mostravam o final da luta desde o começo.
+- O último golpe às vezes não aparecia, e o inimigo caía com vida na barra. Valia para a estrada e para Dún Liath.
+- Rever a luta começava outra de verdade. Agora ela só passa de novo, sem gastar nem ganhar nada.
+
 ## 0.14.0 - 24/12/2026
 
 ### Novidades

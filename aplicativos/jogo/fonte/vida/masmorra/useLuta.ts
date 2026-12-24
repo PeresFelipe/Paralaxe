@@ -50,11 +50,12 @@ export function useLuta({ simular, gravar, ouvinte }: {
       const r = relogio.current
       if (luta) {
         r.instante = Math.min(luta.duracaoEmSegundos, r.instante + segundos * atual.current.velocidade)
-        while (r.vistas < luta.registro.length && luta.registro[r.vistas]!.instanteEmSegundos <= r.instante) {
+        const acabou = r.instante >= luta.duracaoEmSegundos
+        // A duração é arredondada: no fim, mostra também o golpe que ficou milésimos depois dela.
+        while (r.vistas < luta.registro.length && (acabou || luta.registro[r.vistas]!.instanteEmSegundos <= r.instante)) {
           atual.current.ouvinte.acontecer(luta.registro[r.vistas]!, atual.current.velocidade)
           r.vistas++
         }
-        const acabou = r.instante >= luta.duracaoEmSegundos
         if (acabou && r.fim === 0) atual.current.ouvinte.encerrar(luta)
         if (acabou) r.fim += segundos
         if (agora - desenhado > 50 || acabou) { desenhado = agora; definirInstante(r.instante) }

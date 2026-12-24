@@ -1,0 +1,9 @@
+Pixel Wolf — alizard
+Origem: https://opengameart.org/content/pixel-wolf
+Licença: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Verificado em: 24/12/2026
+
+A licença permite uso comercial, adaptação e redistribuição. Atribuição opcional, oferecida pelo projeto.
+Uso no Paralaxe: lobo do duelo na Estrada Baixa.
+Alteração: quadros de corrida e salto reunidos em uma folha, com as cores e o contorno do jogo.
+Montagem reproduzível: ferramentas/montarDueloDaEstrada.py.

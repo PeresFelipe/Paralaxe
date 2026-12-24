@@ -17,6 +17,8 @@
 .golpe[data-aviso='true'] .barraTrilho > span { background: var(--masmorra-cor-aviso); }
 .golpe[data-perto='true'] .barraTrilho { border-color: var(--masmorra-cor-perfeita); }
 .golpe[data-perto='true'] .barraTrilho > span { background: var(--masmorra-cor-perfeita); }
+:global(html[data-tela-apertada]) .barrasMenores { grid-template-columns: minmax(0, 1fr); }
+:global(html[data-tela-apertada]) .barraNome { white-space: normal; }
 
 .comandos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); padding: var(--ui-space-3); }
 .comandos button { min-block-size: var(--ui-dimension-44px); touch-action: manipulation; }
@@ -24,6 +26,7 @@
 @media (max-width: 35rem) { .comandos .guarda { flex: 1 0 100%; } .comandos .guarda button { inline-size: 100%; max-inline-size: none; } }
 .guarda button[aria-disabled='true'] { opacity: var(--masmorra-opacidade-recarga); cursor: default; }
 .velocidades { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+.velocidades > button > span { white-space: nowrap; overflow-wrap: normal; }
 .relato { flex: 1 1 100%; min-block-size: var(--masmorra-relato-altura); margin: 0; font-size: var(--ui-font-size-sm); }
 
 .travessia { display: grid; gap: var(--ui-space-3); }

@@ -19,21 +19,24 @@ export function concluirCombateDaEstrada(atual: PartidaLocal, resultado: Resulta
   const mensagem = resultado.desfecho === 'vitoria'
     ? `Vitória! +${xp} XP geral${ouro > 0 ? ` e +${ouro} moedas` : ''}. Seu trabalho voltou.`
     : `Você perdeu a luta${ouro < 0 ? ` e ${-ouro} moedas` : ''}. Seu trabalho voltou.`
-  return { partida: proxima, mensagem }
+  return { partida: proxima, mensagem, xp, ouro }
 }
+
+export interface ConfirmacaoDaLuta { partida: PartidaLocal; mensagem: string; xp: number; ouro: number }
 
 /** Uma reprodução confirma uma única vez; falhas de transação podem ser tentadas novamente. */
 export function criarConfirmacaoDoCombate(resultado: ResultadoDeCombate) {
-  let pendente: Promise<{ partida: PartidaLocal; mensagem: string }> | undefined
+  let pendente: Promise<ConfirmacaoDaLuta> | undefined
   return {
     confirmar(persistir: import('./alteracoesDaPartida').PersistirAlteracaoDaPartida, agora: string) {
       if (pendente) return pendente
-      let mensagem = ''
+      let ganhos = { mensagem: '', xp: 0, ouro: 0 }
+      // Sem aviso flutuante: a tela da luta já mostra o prêmio, e o aviso o cobriria.
       const tarefa = persistir(atual => {
         const concluido = concluirCombateDaEstrada(atual, resultado, agora)
-        mensagem = concluido.mensagem
+        ganhos = { mensagem: concluido.mensagem, xp: concluido.xp, ouro: concluido.ouro }
         return concluido.partida
-      }, () => mensagem).then(partida => ({ partida, mensagem }))
+      }).then(partida => ({ partida, ...ganhos }))
       pendente = tarefa
       void tarefa.catch(() => { if (pendente === tarefa) pendente = undefined })
       return tarefa

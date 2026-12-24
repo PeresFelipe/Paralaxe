@@ -1,279 +1,141 @@
-import { BotaoDoGlossario } from '@/glossario/Glossario'
-import { obterTomDaVida, obterTomDoDesfecho, obterTomDoRegistro } from '@/tons/tons'
-import { rotulosDosRecursos } from "@/rotulosDoJogo";
-import { useCombateDaEstrada, type PropriedadesDoCombateDaEstrada } from "@/hooks/useCombateDaEstrada";
 /**
- * @file Preparação, apresentação e confirmação do serviço contra o lobo da estrada.
- * O domínio calcula a luta inteira antes da exibição; o temporizador desta tela revela
- * o registro aos poucos. Ao fim da apresentação, aplica o resultado e solicita sua gravação.
+ * @file Duelo contra o Lobo de Estrada: preparo, luta em cena e prêmio, sempre no mesmo palco.
+ * O domínio calcula a luta; a cena e as barras só mostram o registro. Erguer a guarda é opcional.
  */
-import { Button, Card } from '@/components/ui';
-import { obterDefinicaoDeHabilidadeDeCombate } from "@paralaxe/conteudo";
-import { useEffect, useRef } from 'react';
-import PreparoDeSuprimentos from '@/suprimentos/PreparoDeSuprimentos';
-import CenaEmPixel from '@/vida/CenaEmPixel';
-import RetratoVivo from '@/vida/RetratoVivo';
-import { celebrar } from '@/vida/eventosDeVida';
-import estilos from './BancadaDeCombate.module.css';
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { catalogoDeCombate } from '@/services/combateDaEstrada'
+import { IconeDoJogo } from '@/components/jogo'
+import { Button, Card } from '@/components/ui'
+import { obterTecnicaEmUso } from '@/estrada/acontecimentos'
+import type { ControleDaEstrada } from '@/estrada/motorDoDuelo'
+import PalcoDaEstrada from '@/estrada/PalcoDaEstrada'
+import estilos from '@/estrada/estrada.module.css'
+import { BotaoDoGlossario } from '@/glossario/Glossario'
+import { ID_DO_LOBO, useCombateDaEstrada, type PropriedadesDoCombateDaEstrada } from '@/hooks/useCombateDaEstrada'
+import { descreverCusto, obterIconeDaTecnica } from '@/personagem/tecnicas'
+import PreparoDeSuprimentos from '@/suprimentos/PreparoDeSuprimentos'
+import { contarNaBolsa } from '@/suprimentos/suprimentos'
+import { obterTomDoDesfecho, obterTomDoRegistro } from '@/tons/tons'
+import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/vida/masmorra/PainelDaLuta'
+import { lerMomentoDaLuta } from '@/vida/masmorra/reproducaoDaLuta'
 
-function formatoRecurso(valor: number) {
-  return Math.max(0, Math.round(valor));
-}
+const titulos = { vitoria: 'Vitória', derrota: 'Derrota', tempoEsgotado: 'Ninguém venceu' } as const
 
-/** Resolve o ID da técnica para exibir nome, custo e recarga junto de sua prioridade. */
-function habilidadeDetalhesAdicionais(habilidadeId: string | null) {
-  if (!habilidadeId) return null;
-  const habilidade = obterDefinicaoDeHabilidadeDeCombate(habilidadeId);
-  if (!habilidade) return null;
-  const recurso =
-    habilidade.recurso && habilidade.custoDeRecurso !== undefined
-      ? `${rotulosDosRecursos[habilidade.recurso] ?? habilidade.recurso} ${habilidade.custoDeRecurso} · `
-      : "";
-  return { habilidade, textoExibido: `${recurso}espera ${habilidade.segundosDeRecarga}s` };
-}
-
-/** Mantém resultado e tempo visível como estado transitório e usa callbacks para pausar trabalho e persistir a luta. */
 export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) {
-  const { partida, aoRetorno } = props;
-  const { resultado, executando, visivelSegundos, mensagem, registroAbrir, definirRegistroAbrir,
-    estatisticas, visivelRegistro, progresso, maisRecenteAvisoDeAtaque, iniciarLuta,
-    repetirSemente, confirmarResultado, retomarTrabalho, falhaAoRetomar, falhaAoSalvar, salvando, reproduzindo, velocidade, mudarVelocidade, pular } = useCombateDaEstrada(props);
-  // Cada novo registro já calculado pelo domínio vira um golpe na cena; o resultado não depende disso.
-  const cenaRef = useRef<HTMLDivElement>(null);
-  const golpesVisiveis = executando ? visivelRegistro.length : 0;
-  useEffect(() => {
-    if (golpesVisiveis > 0) celebrar(cenaRef.current, 'corte');
-  }, [golpesVisiveis]);
-  const habilidadeEspacos = partida.personagem.espacosDeHabilidadesAtivas;
+  const { partida, aoRetorno } = props
+  const palco = useRef<ControleDaEstrada | null>(null)
+  const cena = useRef<HTMLDivElement>(null)
+  const ouvinte = useMemo(() => ({
+    acontecer: (...argumentos: Parameters<ControleDaEstrada['acontecer']>) => palco.current?.acontecer(...argumentos),
+    encerrar: (...argumentos: Parameters<ControleDaEstrada['encerrar']>) => palco.current?.encerrar(...argumentos),
+  }), [])
+  const { luta, fim, recursos, mensagem, preparando, assistindo, falhaAoRetomar, iniciarLuta, assistirDeNovo, retomarTrabalho } = useCombateDaEstrada({ ...props, ouvinte })
+  const temTrabalho = Boolean(partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva)
+  const [golpesAbertos, definirGolpesAbertos] = useState(false)
+
+  const lobo = catalogoDeCombate.obterDefinicaoDeInimigo(ID_DO_LOBO)
+  const tecnicas = partida.personagem.espacosDeHabilidadesAtivas.map(id => (id && catalogoDeCombate.obterDefinicaoDeHabilidade(id)) || null)
+  const vazios = tecnicas.filter(tecnica => tecnica === null).length
+  const resultado = luta.resultado ?? fim?.resultado ?? null
+  const instante = luta.resultado ? luta.instante : resultado?.duracaoEmSegundos ?? 0
+  const iniciais = fim && !luta.resultado ? fim.recursos : recursos
+  const momento = resultado ? lerMomentoDaLuta(resultado, instante, iniciais) : {
+    ...iniciais, vidaDoInimigo: null, segundaFase: false, aviso: null, segundosAteOGolpe: null, progressoDoGolpe: 0,
+    recargaDaGuarda: 0, podeGuardar: false, ultimaMensagem: null, tomDaMensagem: undefined,
+  }
+  const emUso = luta.resultado ? obterTecnicaEmUso(luta.resultado, instante, tecnicas.filter(tecnica => tecnica !== null)) : null
+  const pocoes = partida.combate.preferencias.espacosDeConsumiveis.flatMap(({ idDaDefinicao }, espaco): PocaoDaLuta[] => {
+    const nome = idDaDefinicao ? catalogoDeCombate.obterDefinicaoDeConsumivel(idDaDefinicao)?.nome : null
+    if (!idDaDefinicao || !nome) return []
+    const usadas = luta.resultado?.registro.filter(entrada => entrada.tipo === 'consumivel'
+      && entrada.instanteEmSegundos <= luta.instante && entrada.mensagem.startsWith(`${nome}:`)).length ?? 0
+    return [{ espaco: espaco as 0 | 1, idDaDefinicao, nome, quantidade: contarNaBolsa(partida, idDaDefinicao) - usadas }]
+  })
+
+  function abrirCena() {
+    definirGolpesAbertos(false)
+    palco.current?.preparar()
+    cena.current?.scrollIntoView({ block: 'start' })
+  }
+  // O cartão do guia volta depois da luta e empurra a tela: a cena e o prêmio continuam à vista.
+  const terminou = fim !== null && !luta.ativa
+  useEffect(() => { if (terminou) cena.current?.scrollIntoView({ block: 'start' }) }, [terminou])
+  const lutar = () => void iniciarLuta().then(comecou => { if (comecou) abrirCena() })
 
   return (
-    <section
-      className={`funcionalidade-telaDoJogo combate-telaDoJogo ${estilos.screen} ${executando ? "combate-telaDoJogo--executando" : ""}`}
-      aria-labelledby="combate-titulo"
-    >
+    <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`} aria-labelledby="combate-titulo">
       <div className="telaDoJogo-tituloDaSecao">
         <h2 id="combate-titulo" className="destaque-titulo">Estrada Baixa</h2>
       </div>
-
       {falhaAoRetomar ? <div role="alert" className="informacao-alerta">
         <p>{mensagem}</p>
         <Button variant="primary" onClick={() => void retomarTrabalho()}>Voltar ao trabalho</Button>
       </div> : null}
-      {falhaAoSalvar ? <div role="alert" className="informacao-alerta">
-        <p>{mensagem} O resultado ainda não foi salvo.</p>
-        <Button variant="primary" onClick={() => void confirmarResultado()}>Tentar salvar novamente</Button>
-      </div> : null}
-      {salvando ? <p role="status">Salvando…</p> : null}
-      {!executando && !resultado ? (
-        <div className="preparacao-disposicao">
-          <div className={`contexto-arte contexto-arte--risco ${estilos.preparacaoCena}`} aria-hidden="true">
-            <CenaEmPixel cena="estrada" />
-            <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
+
+      <div ref={cena} className={estilos.cena}>
+        <PalcoDaEstrada classe={partida.personagem.idDaClasse} controle={palco} />
+        {lobo ? <BarrasDaLuta nome={partida.personagem.nome} recursos={iniciais} momento={momento} inimigo={lobo} /> : null}
+        {luta.ativa ? <>
+          <ul className={estilos.tecnicas} aria-label="Suas técnicas">
+            {tecnicas.map((tecnica, indice) => (
+              <li key={tecnica?.id ?? indice} data-em-uso={tecnica !== null && tecnica.id === emUso}>
+                {tecnica ? <IconeDoJogo icone={obterIconeDaTecnica(tecnica)} tamanho={24} /> : null}
+                {tecnica?.nome ?? 'Vazio'}
+              </li>
+            ))}
+          </ul>
+          <ComandosDaLuta luta={luta} momento={momento} pocoes={pocoes} assistindo={assistindo} />
+        </> : null}
+      </div>
+
+      {!luta.ativa && !fim && !falhaAoRetomar ? <>
+        <Card as="section" className={estilos.cartao} data-alvo="luta" aria-labelledby="lobo-titulo">
+          <h3 id="lobo-titulo">Lobo de Estrada</h3>
+          <p>O herói luta sozinho. Quando o lobo preparar o Bote, você pode erguer a guarda e sofrer menos dano.</p>
+          {temTrabalho ? <p className="atenuado">Seu trabalho espera a luta e volta depois.</p> : null}
+          {mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}
+          <Button variant="primary" fullWidth loading={preparando} disabled={preparando} onClick={lutar}>Lutar</Button>
+        </Card>
+        <PreparoDeSuprimentos partida={partida} aoAlterarPartida={props.aoAlterarPartida} />
+        <Card as="section" className={estilos.cartao} aria-labelledby="tecnicas-da-luta">
+          <div className={estilos.linha}>
+            <h3 id="tecnicas-da-luta">Suas técnicas</h3>
+            <BotaoDoGlossario ids={['aviso', 'interromper', 'guarda', 'folego', 'mana', 'defesa']} />
           </div>
-          <Card as="aside" className="preparacao-resumo" data-alvo="luta">
-            <h3>Lobo de Estrada</h3>
-            <p className="atenuado">Uma luta curta. Seu trabalho para enquanto você luta e volta sozinho depois.</p>
-            <Button
-              variant="primary"
-              fullWidth
-              onClick={() => void iniciarLuta()}
-            >
-              Lutar
-            </Button>
-            {mensagem ? <p role="status" className="informacao-alerta">{mensagem}</p> : null}
-          </Card>
+          <ol className={estilos.lista}>
+            {tecnicas.map(tecnica => tecnica ? (
+              <li key={tecnica.id}>
+                <IconeDoJogo icone={obterIconeDaTecnica(tecnica)} tamanho={32} />
+                <div><strong>{tecnica.nome}</strong><small>{descreverCusto(tecnica)}</small></div>
+              </li>
+            ) : null)}
+            {vazios > 0 ? <li className="atenuado">{vazios === 1 ? '1 espaço vazio' : `${vazios} espaços vazios`}</li> : null}
+          </ol>
+        </Card>
+      </> : null}
+
+      {!luta.ativa && fim ? <Card as="section" className={estilos.cartao} aria-labelledby="fim-da-luta">
+        <h3 id="fim-da-luta" role="status" data-tom={obterTomDoDesfecho(fim.resultado.desfecho)}>{titulos[fim.resultado.desfecho]}</h3>
+        {fim.xp > 0 || fim.ouro !== 0 ? <dl className={estilos.ganhos}>
+          {fim.xp > 0 ? <div><dt>XP geral</dt><dd data-tom="ganho">+{fim.xp}</dd></div> : null}
+          {fim.ouro !== 0 ? <div><dt>{Math.abs(fim.ouro) === 1 ? 'moeda' : 'moedas'}</dt><dd data-tom={fim.ouro > 0 ? 'ganho' : 'perigo'}>{fim.ouro > 0 ? '+' : '−'}{Math.abs(fim.ouro)}</dd></div> : null}
+        </dl> : null}
+        {temTrabalho ? <p className="atenuado">Seu trabalho voltou.</p> : null}
+        <div className={estilos.acoes}>
+          <Button variant="primary" fullWidth loading={preparando} disabled={preparando} onClick={lutar}>Lutar de novo</Button>
+          <Button variant="secondary" fullWidth onClick={() => { if (assistirDeNovo()) abrirCena() }}>Rever luta</Button>
+          <Button variant="secondary" fullWidth aria-expanded={golpesAbertos} onClick={() => definirGolpesAbertos(aberto => !aberto)}>{golpesAbertos ? 'Esconder golpes' : 'Ver golpes'}</Button>
         </div>
-      ) : null}
-
-      {/* Os recursos exibidos vêm do resultado calculado; a progressão temporal nesta versão se aplica à barra e ao registro. */}
-      {executando || resultado ? (
-        <>
-          <div ref={cenaRef} className={`contexto-arte contexto-arte--combate ${estilos.combateCena}`} aria-hidden="true">
-            <CenaEmPixel cena="estrada" />
-            <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
-          </div>
-
-          {reproduzindo ? (
-            <div className={estilos.velocidades} role="group" aria-label="Velocidade da luta">
-              {([1, 2, 4] as const).map((valor) => (
-                <Button key={valor} size="sm" variant="filter" aria-pressed={velocidade === valor}
-                  aria-label={`Velocidade ${valor} vezes`} onClick={() => mudarVelocidade(valor)}>{valor}×</Button>
-              ))}
-              <Button size="sm" variant="secondary" onClick={pular}>Pular luta</Button>
-            </div>
-          ) : null}
-
-          <div className={estilos.combatGrid}>
-            <Card className={estilos.combatant}>
-              <p className="secao-chamada">Você</p>
-              <h3>{partida.personagem.nome}</h3>
-              <div className={estilos.resourcePile}>
-                <div>
-                  <span>Vida</span>
-                  <strong data-tom={resultado ? obterTomDaVida(resultado.jogador.vida, resultado.jogador.vidaMaxima) : undefined}>
-                    {resultado
-                      ? `${formatoRecurso(resultado.jogador.vida)} / ${resultado.jogador.vidaMaxima}`
-                      : estatisticas.vidaMaxima}
-                  </strong>
-                </div>
-                <div>
-                  <span>Mana</span>
-                  <strong>
-                    {resultado
-                      ? `${formatoRecurso(resultado.jogador.mana)} / ${resultado.jogador.manaMaxima}`
-                      : estatisticas.manaMaxima}
-                  </strong>
-                </div>
-                <div>
-                  <span>Fôlego</span>
-                  <strong>
-                    {resultado
-                      ? `${formatoRecurso(resultado.jogador.folego)} / ${resultado.jogador.folegoMaximo}`
-                      : estatisticas.folegoMaximo}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="secao-divisor" />
-              <p className="secao-chamada">Ordem das técnicas</p>
-              <div className="tecnica-listar">
-                {habilidadeEspacos.map((habilidadeId, indice) => {
-                  const detalhesAdicionais = habilidadeDetalhesAdicionais(habilidadeId);
-                  return (
-                    <div
-                      className="tecnica-linhaDeDados"
-                      key={`${habilidadeId ?? "vazio"}-${indice}`}
-                    >
-                      <span className="prioridade-indice">{indice + 1}</span>
-                      <div>
-                        <strong>{detalhesAdicionais?.habilidade.nome ?? "Espaço vazio"}</strong>
-                        <small>
-                          {detalhesAdicionais?.textoExibido ?? "Nenhuma técnica"}
-                        </small>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </Card>
-
-            <Card>
-              <div
-                className={estilos.progressTrack}
-                aria-label="Tempo do combate"
-              >
-                <span style={{ width: `${progresso}%` }} />
-              </div>
-              <div className={estilos.timingResources}>
-                <span>Tempo {visivelSegundos.toFixed(1)}s</span>
-                {resultado ? (
-                  <span>Fim {resultado.duracaoEmSegundos.toFixed(1)}s</span>
-                ) : null}
-              </div>
-
-              {maisRecenteAvisoDeAtaque ? (
-                <div className={estilos.attackWarning} role="status">
-                  <span className="secao-chamada">Cuidado</span>
-                  <strong>{maisRecenteAvisoDeAtaque.mensagem}</strong>
-                </div>
-              ) : null}
-
-              {mensagem ? (
-                <p className="emLinha-mensagem" role="status">
-                  {mensagem}
-                </p>
-              ) : null}
-
-              {resultado && !executando ? (
-                <div className={`${estilos.combatResult} ${resultado.desfecho === 'derrota' ? estilos.defeat : ''}`}>
-                  <h3 data-tom={obterTomDoDesfecho(resultado.desfecho)}>
-                    {resultado.desfecho === "vitoria"
-                      ? "Vitória"
-                      : resultado.desfecho === "derrota"
-                        ? "Derrota"
-                        : "Combate encerrado"}
-                  </h3>
-                  <p className="atenuado">
-                    {resultado.duracaoEmSegundos.toFixed(1)}s ·{" "}
-                    <span data-tom={resultado.xpConcedido > 0 ? 'ganho' : undefined}>{resultado.xpConcedido} XP</span>
-                  </p>
-                  <div className="botao-linhaDeDados">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={aoRetorno}
-                    >
-                      Voltar à Aventura
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={repetirSemente}
-                    >
-                      Ver de novo
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
-
-              <div className={estilos.combatLogSection}>
-                <Button
-                  variant="secondary"
-                  onClick={() => definirRegistroAbrir((atual) => !atual)}
-                  aria-expanded={registroAbrir}
-                >
-                  {registroAbrir ? "Esconder golpes" : "Ver golpes"}
-                </Button>
-                {registroAbrir ? (
-                  <div className={estilos.combatLog} aria-live="polite">
-                    {visivelRegistro.length === 0 ? (
-                      <p className="atenuado">
-                        Nenhum golpe ainda.
-                      </p>
-                    ) : null}
-                    {visivelRegistro.map((entrada, indice) => (
-                      <div
-                        className={estilos.logEntry}
-                        data-type={entrada.tipo}
-                        key={`${entrada.instanteEmSegundos}-${indice}`}
-                      >
-                        <time>{entrada.instanteEmSegundos.toFixed(1)}s</time>
-                        <span data-tom={obterTomDoRegistro(entrada)}>{entrada.mensagem}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            </Card>
-
-            <Card className={`${estilos.combatant} ${estilos.enemy}`}>
-              <p className="secao-chamada">Inimigo</p>
-              <h3>Lobo de Estrada</h3>
-              <div className="informacao-linhaDeDados">
-                <span>Vida</span>
-                <strong>60</strong>
-              </div>
-              <div className="informacao-linhaDeDados">
-                <span>Defesa</span>
-                <strong>4</strong>
-              </div>
-              <div className="informacao-linhaDeDados">
-                <span>Poder</span>
-                <strong>8</strong>
-              </div>
-              <div className="informacao-linhaDeDados">
-                <span>Intervalo</span>
-                <strong>2,25 s</strong>
-              </div>
-              <div className="risco-nota">
-                O Bote avisa 1,2 s antes e pode ser interrompido.
-              </div>
-              <BotaoDoGlossario ids={['poder', 'defesa', 'intervalo', 'aviso', 'interromper', 'guarda']} />
-            </Card>
-          </div>
-        </>
-      ) : null}
-
-      {!executando ? <PreparoDeSuprimentos partida={partida} aoAlterarPartida={props.aoAlterarPartida} /> : null}
+        {golpesAbertos ? <ol className={estilos.registro}>
+          {fim.resultado.registro.map((entrada, indice) => (
+            <li key={`${entrada.instanteEmSegundos}-${indice}`}>
+              <time>{entrada.instanteEmSegundos.toFixed(1).replace('.', ',')} s</time>
+              <span data-tom={obterTomDoRegistro(entrada)}>{entrada.mensagem}</span>
+            </li>
+          ))}
+        </ol> : null}
+        {aoRetorno ? <Button variant="ghost" fullWidth onClick={aoRetorno}>Voltar à Aventura</Button> : null}
+      </Card> : null}
     </section>
-  );
+  )
 }

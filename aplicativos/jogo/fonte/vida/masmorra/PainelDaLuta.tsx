@@ -45,7 +45,8 @@ export function BarrasDaLuta({ nome, recursos, momento, inimigo }: {
   )
 }
 
-export function ComandosDaLuta({ luta, momento, pocoes }: { luta: Luta; momento: MomentoDaLuta; pocoes: PocaoDaLuta[] }) {
+/** `assistindo` mostra só a velocidade: a luta já aconteceu e não aceita decisões. */
+export function ComandosDaLuta({ luta, momento, pocoes, assistindo = false }: { luta: Luta; momento: MomentoDaLuta; pocoes: PocaoDaLuta[]; assistindo?: boolean }) {
   const guarda = useRef<HTMLDivElement>(null)
   useEffect(() => { guarda.current?.querySelector('button')?.focus({ preventScroll: true }) }, [])
   if (luta.fase === 'falha') return (
@@ -57,21 +58,21 @@ export function ComandosDaLuta({ luta, momento, pocoes }: { luta: Luta; momento:
   const lutando = luta.fase === 'lutando'
   return (
     <div className={estilos.comandos} data-luta-em-exibicao>
-      <div ref={guarda} className={estilos.guarda} data-alvo="guarda">
+      {assistindo ? null : <div ref={guarda} className={estilos.guarda} data-alvo="guarda">
         {/* aria-disabled mantém o foco no botão durante a recarga. */}
         <Button variant="primary" size="lg" aria-disabled={!lutando || !momento.podeGuardar}
           onClick={() => { if (lutando && momento.podeGuardar) luta.intervir('guarda') }}>
           {momento.recargaDaGuarda > 0 ? `Guarda em ${Math.ceil(momento.recargaDaGuarda)}s` : 'Erguer guarda'}
         </Button>
-      </div>
-      {pocoes.map(pocao => (
+      </div>}
+      {(assistindo ? [] : pocoes).map(pocao => (
         <Button key={pocao.espaco} variant="secondary" disabled={!lutando || pocao.quantidade <= 0} onClick={() => luta.intervir('consumivel', pocao.espaco)}>
           <IconeDoJogo icone={obterIconeDoItem(pocao.idDaDefinicao)} tamanho={24} /> {pocao.nome} ×{pocao.quantidade}
         </Button>
       ))}
       <div className={estilos.velocidades} role="group" aria-label="Velocidade da luta">
         {([1, 2, 4] as VelocidadeDaLuta[]).map(v => (
-          <Button key={v} size="sm" variant="filter" aria-pressed={luta.velocidade === v} aria-label={`Velocidade ${v} vezes`} onClick={() => luta.definirVelocidade(v)}>{v}×</Button>
+          <Button key={v} size="sm" variant="filter" aria-pressed={luta.velocidade === v} aria-label={`Velocidade ${v} vezes`} onClick={() => luta.definirVelocidade(v)}>{`${v}×`}</Button>
         ))}
         <Button size="sm" variant="secondary" disabled={!lutando} onClick={luta.pular}>Pular luta</Button>
       </div>
