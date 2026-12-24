@@ -12,6 +12,7 @@ import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";
 import { VERSAO_DO_JOGO } from "@/versaoDoJogo";
 import CartaoDaConta, { type AcessoDoJogador } from "@/conta/CartaoDaConta";
 import ComoJogar from "@/guia/ComoJogar";
+import NotasDeAtualizacao from "@/notas/NotasDeAtualizacao";
 import estilos from "./TelaDeConfiguracoes.module.css";
 
 export type PropriedadesDaTelaDeConfiguracoes = {
@@ -73,6 +74,7 @@ export default function TelaDeConfiguracoes({
   aoSairDoAcesso,
 }: PropriedadesDaTelaDeConfiguracoes) {
   const [ajudaAberta, definirAjudaAberta] = useState(false);
+  const [notasAbertas, definirNotasAbertas] = useState(false);
   const acoesIndisponiveis = bloqueado || debugPendente;
   const { movimentoReduzido, definirMovimentoReduzido } = usePreferenciaDeMovimentoReduzido();
 
@@ -103,6 +105,9 @@ export default function TelaDeConfiguracoes({
           <h2 id="configuracoes-sobre">Sobre</h2>
           <LinhaDeAjuste id="configuracoes-versao" titulo="Paralaxe" descricao="RPG ocioso de fantasia sombria.">
             <strong className={estilos.versao}>Versão {VERSAO_DO_JOGO}</strong>
+          </LinhaDeAjuste>
+          <LinhaDeAjuste id="configuracoes-notas" titulo="Notas de atualização" descricao="As novidades e os bugs corrigidos em cada versão.">
+            <Button variant="secondary" aria-haspopup="dialog" onClick={() => definirNotasAbertas(true)}>Ver o que mudou</Button>
           </LinhaDeAjuste>
           <LinhaDeAjuste id="configuracoes-creditos" titulo="Quem fez a arte e o código" descricao="Autores e licenças das imagens, fontes e projetos usados no jogo.">
             <CreditosDosRecursos />
@@ -180,6 +185,7 @@ export default function TelaDeConfiguracoes({
           </LinhaDeAjuste>
         </Card> : null}
       </div>
+      {notasAbertas ? <NotasDeAtualizacao aoFechar={() => definirNotasAbertas(false)} /> : null}
       {ajudaAberta ? <ComoJogar aoFechar={() => definirAjudaAberta(false)} /> : null}
     </section>
   );

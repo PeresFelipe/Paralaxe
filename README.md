@@ -67,6 +67,12 @@ Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/cont
 - [Capturas visuais com Playwright](documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md): evidências automatizadas das jornadas reais em celular, tablet e desktop.
 - [Tradução para PT-BR](documentacao/implementacao/TRADUCAO-PTBR.md): caminhos, comandos e compatibilidade.
 
+## Notas de atualização
+
+[NOTAS-DE-ATUALIZACAO.md](NOTAS-DE-ATUALIZACAO.md) registra cada versão, com novidades e correções separadas. O jogo mostra esse mesmo arquivo em **Configurações → Sobre → Notas de atualização**.
+
+É obrigatório: toda proposta que muda o jogo sobe a versão nos dois `package.json` e escreve a nota dela. `pnpm analisar` recusa a proposta sem isso.
+
 ## Partidas existentes
 
 As partidas anteriores continuam no mesmo banco IndexedDB histórico `greywake` e são migradas do esquema anterior para o esquema 19 na leitura. O adaptador de persistência converte nomes de campos e identificadores entre o formato antigo e o domínio em português. Nomes escolhidos pelo jogador e identificadores de instâncias são preservados.
