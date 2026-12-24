@@ -4,9 +4,11 @@
  */
 import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from './armazenamento'
 import { aplicarResultadoDeCombate, type ResultadoDeCombate } from './combate'
-import { aplicarResultadoDoCombateNaEstrada } from './introducao'
+import type { BonusNosCaminhos } from './cartas'
+import { ajustarRecompensaDaEstrada, aplicarResultadoDoCombateNaEstrada } from './introducao'
 import type { PartidaLocal } from './personagem'
 import { concederXpGeral } from './progressao'
+import { acumularPercentual, guardarSobrasDaCarta, obterSobrasDaCarta } from './sobrasDasCartas'
 
 const ID_DO_LOBO = 'inimigo.estrada-lobo'
 
@@ -69,7 +71,13 @@ function criarSorteio(semente: number) {
   }
 }
 
-export function sortearSaque(saque: SaqueDaCriatura, semente: number): { moedas: number; itens: ItemObtido[] } {
+/** Chance de cada item com a carta de saque; nunca passa de certa. */
+export function aumentarChance(chance: number, saquePercentual: number) {
+  return Math.min(1, chance * (100 + saquePercentual) / 100)
+}
+
+/** O bônus aumenta a chance dos itens, não a das moedas. */
+export function sortearSaque(saque: SaqueDaCriatura, semente: number, saquePercentual = 0): { moedas: number; itens: ItemObtido[] } {
   const sorteio = criarSorteio(semente)
   /** Consome sempre dois números, para um prêmio não mudar a sorte do seguinte. */
   const sortear = ({ chance, minimo, maximo }: { chance: number; minimo: number; maximo: number }) => {
@@ -79,7 +87,7 @@ export function sortearSaque(saque: SaqueDaCriatura, semente: number): { moedas:
   return {
     moedas: saque.moedas ? sortear(saque.moedas) : 0,
     itens: saque.itens.flatMap(item => {
-      const quantidade = sortear(item)
+      const quantidade = sortear({ ...item, chance: aumentarChance(item.chance, saquePercentual) })
       return quantidade > 0 ? [{ idDaDefinicao: item.idDaDefinicao, quantidade: item.equipamento ? 1 : quantidade, equipamento: Boolean(item.equipamento) }] : []
     }),
   }
@@ -117,6 +125,7 @@ function receberItens(partida: PartidaLocal, itens: readonly ItemObtido[]) {
 /** Aplica o resultado, soma a vitória e entrega o saque. Derrota segue a regra comum: perde parte das moedas. */
 export function concluirLutaNoCaminho(
   partida: PartidaLocal, idDoInimigo: string, saque: SaqueDaCriatura, resultado: ResultadoDeCombate, agora: string,
+  bonus: BonusNosCaminhos = { saquePercentual: 0, xpPercentual: 0 },
 ): FimDaLutaNoCaminho {
   const venceu = resultado.desfecho === 'vitoria'
   const primeiraVitoria = venceu && contarVitorias(partida, idDoInimigo) === 0
@@ -131,7 +140,11 @@ export function concluirLutaNoCaminho(
       { ...proxima, personagem: { ...proxima.personagem, xp: partida.personagem.xp } },
       resultado.xpConcedido + (primeiraVitoria ? saque.primeiraVitoria.xp : 0), agora,
     )
-    const sorteado = sortearSaque(saque, resultado.semente)
+    const xpDaLuta = idDoInimigo === ID_DO_LOBO ? ajustarRecompensaDaEstrada(partida, resultado).xpConcedido : resultado.xpConcedido
+    const xpDaCarta = acumularPercentual(xpDaLuta, bonus.xpPercentual, obterSobrasDaCarta(partida, 'combate').xp)
+    if (xpDaCarta.ganho > 0) proxima = concederXpGeral(proxima, xpDaCarta.ganho, agora)
+    proxima = { ...proxima, cartas: guardarSobrasDaCarta(proxima.cartas, 'combate', { xp: xpDaCarta.sobra }) }
+    const sorteado = sortearSaque(saque, resultado.semente, bonus.saquePercentual)
     const entrega = receberItens({
       ...proxima,
       personagem: { ...proxima.personagem, ouro: proxima.personagem.ouro + sorteado.moedas + (primeiraVitoria && idDoInimigo !== ID_DO_LOBO ? saque.primeiraVitoria.moedas : 0) },

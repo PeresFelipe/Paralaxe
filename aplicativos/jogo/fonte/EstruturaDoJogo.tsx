@@ -14,6 +14,7 @@ import {
 import {
   configurarEstiloDeCombate, configurarHabilidadesAtivas,
   type DistribuicaoDeAtributos,
+  type EspacoDaCarta,
   type IdDaProfissao,
   type LugarAmpliavel,
   type PartidaLocal,
@@ -68,10 +69,9 @@ type PropriedadesDeEstruturaDoJogo = {
   aoSairDoAcesso?: () => Promise<void>;
   acesso: AcessoDoJogador;
   aoAbrirDebug: () => Promise<void>;
-  aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
-  aoConverterFragmentosEmPacote: () => Promise<void>;
+  aoAbrirPacoteDeCartas: () => Promise<ResultadoDaAberturaDePacote>;
   aoTrocarPacotesPorMoedas: () => Promise<void>;
-  aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
+  aoEquiparCarta: (espaco: EspacoDaCarta, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;
   temaDaInterface: TemaDaInterface;
   aoAlternarTema: () => void;
@@ -161,7 +161,6 @@ export default function EstruturaDoJogo({
   acesso,
   aoAbrirDebug,
   aoAbrirPacoteDeCartas,
-  aoConverterFragmentosEmPacote,
   aoTrocarPacotesPorMoedas,
   aoEquiparCarta,
   debugPendente,
@@ -229,6 +228,8 @@ export default function EstruturaDoJogo({
   const [abertura, definirAbertura] = usePreferenciaDeTela<"nova" | "vista">(`${chaveDaTela}.abertura`, "nova", ["nova", "vista"]);
   const [rapidoPainel, definirRapidoPainel] = useState<PainelRapidoAtivo>(null);
   const [preparacaoAtivo, definirPreparacaoAtivo] = useState(false);
+  const [espacoDasCartas, definirEspacoDasCartas] = useState<EspacoDaCarta | null>(null);
+  const pacotes = partida.cartas.pacotesDisponiveis;
 
   const nomeDaClasse = CLASSES_DE_PERSONAGEM.find(
     (item) => item.id === partida.personagem.idDaClasse,
@@ -277,6 +278,7 @@ export default function EstruturaDoJogo({
   /** Muda o destino principal em contexto seguro e fecha consultas rápidas para evitar painéis fora de contexto. */
   function ir(proximo: DestinoPrincipal) {
     if (focadoRisco) return;
+    definirEspacoDasCartas(null);
     definirDestino(proximo);
     definirRapidoPainel(null);
 
@@ -302,6 +304,13 @@ export default function EstruturaDoJogo({
     definirSelecionadoProfissao(profissao);
     definirOficioAberto(true);
     ir("atividades");
+  }
+
+  /** Leva direto às cartas de um ofício ou da luta. */
+  function abrirCartas(espaco: EspacoDaCarta) {
+    if (focadoRisco) return;
+    ir("cartas");
+    definirEspacoDasCartas(espaco);
   }
 
   /** Atalho seguro da jornada para inspecionar ou equipar o resultado de uma fabricação. */
@@ -437,12 +446,13 @@ export default function EstruturaDoJogo({
               aria-current={destino === id ? "page" : undefined}
               aria-label={id === "atividades" && numeroDeTrabalhosAtivos > 0
                 ? `Atividades, ${numeroDeTrabalhosAtivos} ${numeroDeTrabalhosAtivos === 1 ? "trabalho" : "trabalhos"} em andamento`
-                : rotulo}
+                : id === "cartas" && pacotes > 0 ? `Cartas, ${pacotes} ${pacotes === 1 ? "pacote" : "pacotes"} para abrir` : rotulo}
               onClick={() => ir(id)}
             >
               <span>
                 {rotulo}
                 {id === "atividades" ? <SeloDeNavegacao quantidade={numeroDeTrabalhosAtivos} /> : null}
+                {id === "cartas" ? <SeloDeNavegacao quantidade={pacotes} /> : null}
               </span>
             </Button>
           ))}
@@ -568,6 +578,7 @@ export default function EstruturaDoJogo({
               aoResponderMinigame={aoResponderMinigame}
               aoPararTrabalho={aoPararTrabalho}
               aoPrestigiarProfissao={aoPrestigiarProfissao}
+              aoVerCartas={abrirCartas}
               aoTrilhaReceita={async (idDaReceita) => {
                 if (partida.jornada.meta?.idDaDefinicaoDaReceita !== idDaReceita)
                   await aoEscolherMetaDaJornada(idDaReceita);
@@ -580,7 +591,8 @@ export default function EstruturaDoJogo({
             <TelaDeCartas
               partida={partida}
               aoAbrirPacoteDeCartas={aoAbrirPacoteDeCartas}
-              aoConverterFragmentosEmPacote={aoConverterFragmentosEmPacote}
+              espaco={espacoDasCartas}
+              aoFiltrar={definirEspacoDasCartas}
               aoTrocarPacotesPorMoedas={aoTrocarPacotesPorMoedas}
               aoEquiparCarta={aoEquiparCarta}
             />
@@ -592,6 +604,7 @@ export default function EstruturaDoJogo({
               telaDoJogo={aventuraTelaDoJogo}
               aoTelaDoJogo={definirAventuraTelaDoJogo}
               prepararRisco={prepararRisco}
+              aoVerCartas={abrirCartas}
               aoPersistir={aoPersistir}
               aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
               aoAlterarEstadoDePreparacao={definirPreparacaoAtivo}

@@ -3,8 +3,9 @@
  * O domínio calcula a luta; a cena e as barras só mostram o registro. Erguer a guarda é opcional.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { obterDefinicaoDeInimigo, obterSaque } from '@paralaxe/conteudo'
-import { XP_DO_LOBO_REPETIDO, contarVitorias, type DefinicaoDoCaminho, type ItemObtido } from '@paralaxe/dominio'
+import { CARTAS, obterDefinicaoDeInimigo, obterSaque } from '@paralaxe/conteudo'
+import { XP_DO_LOBO_REPETIDO, contarVitorias, obterBonusNosCaminhos, type DefinicaoDoCaminho, type EspacoDaCarta, type ItemObtido } from '@paralaxe/dominio'
+import CartaEmUso from '@/cartas/CartaEmUso'
 import { catalogoDeCombate } from '@/services/combateDaEstrada'
 import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card, Checkbox } from '@/components/ui'
@@ -40,8 +41,8 @@ function ListaDeItens({ itens, rotulo }: { itens: readonly ItemObtido[]; rotulo:
   </ul>
 }
 
-export default function TelaDoCaminho({ caminho, aoAbrirCaminho, ...props }: PropriedadesDaLutaNoCaminho & {
-  caminho: DefinicaoDoCaminho; aoAbrirCaminho: (id: string) => void
+export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ...props }: PropriedadesDaLutaNoCaminho & {
+  caminho: DefinicaoDoCaminho; aoAbrirCaminho: (id: string) => void; aoVerCartas: (espaco: EspacoDaCarta) => void
 }) {
   const { partida } = props
   const palco = useRef<ControleDoDuelo | null>(null)
@@ -166,12 +167,13 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, ...props }: Pro
           {temTrabalho ? <p className="atenuado">Seu trabalho espera a luta e volta depois.</p> : null}
           <h4>Saque e chance por vitória</h4>
           <ul className={estilos.saque}>
-            {listarSaque(idDoInimigo).map(({ id, nome, icone, chance, raro }) => (
+            {listarSaque(idDoInimigo, obterBonusNosCaminhos(partida, CARTAS).saquePercentual).map(({ id, nome, icone, chance, raro }) => (
               <li key={id} data-raro={raro}><IconeDoJogo icone={icone} tamanho={32} /><span>{nome}</span><strong>{chance}</strong></li>
             ))}
           </ul>
         </Card>
         <PreparoDeSuprimentos partida={partida} aoAlterarPartida={props.aoAlterarPartida} />
+        <Card as="section" className={estilosDaLuta.cartao} aria-label="Sua carta de luta"><CartaEmUso partida={partida} espaco="combate" aoVerCartas={aoVerCartas} /></Card>
         <Card as="section" className={estilosDaLuta.cartao} aria-labelledby="tecnicas-da-luta">
           <div className={estilosDaLuta.linha}>
             <h3 id="tecnicas-da-luta">Suas técnicas</h3>

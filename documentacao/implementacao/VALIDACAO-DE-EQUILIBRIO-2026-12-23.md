@@ -27,7 +27,7 @@ As outras classes ficam entre 80% e 98% no mesmo cenário (nível 2, luvas, bota
 | Ponto | Antes | Agora |
 | --- | --- | --- |
 | Nível geral 99 | Mais de 4 mil expedições | Cada 4 XP de ofício dão 1 XP geral: nível 71 depois de uma volta nos sete ofícios (375 h) e 99 com cerca de 670 h de trabalho |
-| Pacotes de cartas depois da coleção completa | Sem uso | 25 moedas cada; 3 fragmentos contam como um pacote |
+| Pacotes de cartas depois da coleção completa | Sem uso | 25 moedas cada (desde a 0.17.0, só com todas as cartas no nível máximo) |
 | Desafios | Sem prêmio | De 10 a 200 moedas, 380 no total. Quem já tinha concluído recebe ao abrir o jogo |
 | Armas de prestígio | Só Força e Destreza | Mais 2 cajados (Inteligência) e 2 maças (Fé) por Prestígio, na Forja 30 e 90 |
 | Mago sem arma entre o cajado inicial e a Forja 90 | Cajado de Campanha e Arco de Patrulha não caíam em lugar nenhum | Caem no Salão Partido; o cajado passou de 11 para 16 de ataque |

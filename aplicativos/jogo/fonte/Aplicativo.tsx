@@ -59,7 +59,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
     idDaClasseSelecionada, definirIdDaClasseSelecionada, selecionadoPresenteId,
     definirSelecionadoPresenteId, criacaoPasso, definirCriacaoPasso, aviso, mensagem,
     definirMensagem, ultimoResultadoDoTrabalho,
-    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarConverterFragmentosEmPacote, tratarTrocarPacotesPorMoedas, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
+    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarTrocarPacotesPorMoedas, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
     tratarCriarPartida, tratarCarregarPartida, tratarRenomear, tratarExcluir, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria, tratarIniciarAtividadeTerciaria, tratarPararAtividadeTerciaria, tratarIniciarReceita, tratarIniciarReceitaSecundaria, tratarPararReceitaSecundaria, tratarIniciarReceitaTerciaria, tratarPararReceitaTerciaria, tratarAlterarPrioridadeDeOficio, tratarResponderMinigame,
     tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos, tratarRefazerAtributos, avisosRecentes,
@@ -171,7 +171,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
           acesso={{ ...acesso, aoConectar: () => { void encerrarAcessoLocal(acesso.aoConectar) } }}
           aoAbrirDebug={tratarAbrirDebug}
           aoAbrirPacoteDeCartas={tratarAbrirPacoteDeCartas}
-          aoConverterFragmentosEmPacote={tratarConverterFragmentosEmPacote}
           aoTrocarPacotesPorMoedas={tratarTrocarPacotesPorMoedas}
           aoEquiparCarta={tratarEquiparCarta}
           debugPendente={ehPreparandoDebug}

@@ -6,8 +6,8 @@ import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
  * iniciar/parar alteram o trabalho; navegar ou consultar ingredientes mantém a atividade em andamento.
  */
 import { useState } from 'react'
-import { VERBOS_DOS_OFICIOS, CARTAS_DA_PROFISSAO, RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
-import { aplicarCartaNaAtividade, aplicarCartaNaReceita, NIVEL_MAXIMO_DE_PROFISSAO, type PrioridadeDeOficio, obterBonusDaFerramentaDeColeta, obterOportunidadeDeMinigame, obterXpDeProfissaoParaProximoNivel, type PartidaLocal, type IdDaProfissao, type DefinicaoDeAtividadeOciosa, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
+import { VERBOS_DOS_OFICIOS, CARTAS, RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
+import { aplicarCartaNaAtividade, aplicarCartaNaReceita, NIVEL_MAXIMO_DE_PROFISSAO, type EspacoDaCarta, type PrioridadeDeOficio, obterBonusDaFerramentaDeColeta, obterOportunidadeDeMinigame, obterXpDeProfissaoParaProximoNivel, type PartidaLocal, type IdDaProfissao, type DefinicaoDeAtividadeOciosa, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
 import IndicadorDeProgressoOcioso from '../IndicadorDeProgressoOcioso'
 import { IconeDoJogo, ComparacaoDeEquipamento } from '@/components/jogo'
 import { obterIconeDoItem, obterIconeDoProduto, iconeDeProfissaoPorId } from '@/iconesDosRecursos'
@@ -18,6 +18,8 @@ import { SeletorDeOficios } from '../SeletorDeOficios/SeletorDeOficios'
 import { CenaDoOficio } from '../CenaDoOficio/CenaDoOficio'
 import estilos from './TelaDeAtividades.module.css'
 import PainelRapido from '@/features/navegacao/PainelRapido'
+import CartaEmUso from '@/cartas/CartaEmUso'
+import { formatarNumero, obterXpComCarta } from '@/services/visualizacaoDoTrabalho'
 import { obterSugestaoDePrioridadeDaJornada } from '@/services/sugestaoDePrioridade'
 
 type PropriedadesDeTelaDeAtividades = {
@@ -43,10 +45,11 @@ type PropriedadesDeTelaDeAtividades = {
   aoPararTrabalho: () => Promise<void>
   aoPrestigiarProfissao: (id: IdDaProfissao) => Promise<void>
   aoTrilhaReceita: (idDaReceita: string) => Promise<void>
+  aoVerCartas: (espaco: EspacoDaCarta) => void
 }
 
 /** Filtra o catálogo pela profissão selecionada e combina requisitos com o inventário para explicar as ações disponíveis. */
-export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aberto, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita }: PropriedadesDeTelaDeAtividades) {
+export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aberto, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita, aoVerCartas }: PropriedadesDeTelaDeAtividades) {
   const { executar: agir, pendente, mensagem: acaoErro, limparMensagem } = useAcaoAssincrona()
   const [busca, definirBusca] = useState('')
   const [mostrarBloqueados, definirMostrarBloqueados] = useState(false)
@@ -178,6 +181,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
             <p className="atenuado">Acertou: +4 XP por ciclo por 3 minutos. Errar não custa nada.</p>
           </Card> : null}
           {acaoErro ? <p className="informacao-alerta" role="alert">{acaoErro}</p> : null}
+          <CartaEmUso partida={partida} espaco={profissaoSelecionada} aoVerCartas={aoVerCartas} />
           <div className={estilos.options}>
             <div className={estilos.optionsHeading}><h2>{receitas.length ? 'Receitas' : 'Recursos'}</h2><span role="status">{atividadesVisiveis.length + receitasVisiveis.length} de {atividades.length + receitas.length}</span></div>
             <div className={estilos.catalogControls}>
@@ -192,12 +196,12 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
               const podeIniciarSecundaria = progresso.prestigio >= 1 && ocioso?.idDaProfissao === profissaoSelecionada && !ativo && !ativaSecundaria && !terciaria
               const desbloqueado = progresso.nivel >= atividade.nivelExigidoDaProfissao && progresso.prestigio >= (atividade.prestigioExigido ?? 0)
               const bonusFerramenta = obterBonusDaFerramentaDeColeta(partida, atividade, obterDefinicaoDeEquipamento)
-              const atividadeComCarta = aplicarCartaNaAtividade(partida, atividade, CARTAS_DA_PROFISSAO)
+              const atividadeComCarta = aplicarCartaNaAtividade(partida, atividade, CARTAS)
               return <Card appearance="soft" className={estilos.option} data-active={ativo || ativaSecundaria || ativaTerciaria || undefined} data-alvo={atividade.idDaDefinicaoDoItemProduzido === 'material.cloch' ? 'cloch' : undefined} key={atividade.id}>
                 <div className="item-miniatura" aria-hidden="true"><IconeDoJogo icone={obterIconeDoItem(atividade.idDaDefinicaoDoItemProduzido)} tamanho={40} /></div>
                 <div className={estilos.optionBody}>
                   <div className={estilos.optionTitle}><h2>{atividade.nomeDoResultado}</h2><span>Tem <strong>{possuido(atividade.idDaDefinicaoDoItemProduzido)}</strong></span></div>
-                  <p className={estilos.yield}>{atividadeComCarta.segundosPorAcao}s · +{atividadeComCarta.xpDeProfissaoPorAcao + bonusFerramenta} XP{bonusFerramenta ? ` (ferramenta +${bonusFerramenta})` : ''}</p>
+                  <p className={estilos.yield}>{formatarNumero(atividadeComCarta.segundosPorAcao)}s · +{formatarNumero(obterXpComCarta(atividadeComCarta) + bonusFerramenta)} XP{bonusFerramenta ? ` (ferramenta +${bonusFerramenta})` : ''}</p>
                   {!desbloqueado ? <p className="informacao-alerta">Abre no nível {atividade.nivelExigidoDaProfissao}{atividade.prestigioExigido ? ` com Prestígio ${atividade.prestigioExigido}` : ''}.</p> : null}
                   <div className="botao-linhaDeDados">
                   <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={ativo ? `Parar: ${atividade.nome}` : atividade.nome} onClick={() => ativo ? void agir(aoPararTrabalho) : iniciarPrincipal(atividade.nome, () => aoIniciarAtividade(atividade.id))}>{ativo ? 'Em curso · Parar' : verboDoOficio}</Button>
@@ -211,7 +215,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
             })}
             {receitasVisiveis.map((receita) => {
               const verbo = obterVerboDaReceita(receita)
-              const receitaComCarta = aplicarCartaNaReceita(partida, receita, CARTAS_DA_PROFISSAO)
+              const receitaComCarta = aplicarCartaNaReceita(partida, receita, CARTAS)
               const ativo = fabricar?.id === receita.id
               const ativaSecundaria = receitaSecundaria?.id === receita.id
               const ativaTerciaria = receitaTerciaria?.id === receita.id
@@ -232,7 +236,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                 </div>
                 <div className={estilos.optionBody}>
                   <h2>{receita.nome}</h2>
-                  <p className={estilos.yield}>{receita.saida.tipo === 'item' && receita.saida.quantidade > 1 ? `Rende ${receita.saida.quantidade} · ` : ''}{receitaComCarta.segundosPorAcao}s · +{receitaComCarta.xpDeProfissaoPorAcao} XP</p>
+                  <p className={estilos.yield}>{receita.saida.tipo === 'item' && receita.saida.quantidade > 1 ? `Rende ${receita.saida.quantidade} · ` : ''}{formatarNumero(receitaComCarta.segundosPorAcao)}s · +{formatarNumero(obterXpComCarta(receitaComCarta))} XP</p>
                   <div className={estilos.ingredients}>
                     {receita.ingredientes.map((ingrediente) => {
                       const quantidade = possuido(ingrediente.idDaDefinicao)

@@ -16,6 +16,26 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.17.0 - 24/12/2026
+
+### Novidades
+
+- Carta repetida agora sobe de nível. São quatro níveis, e o efeito cresce em cada um.
+- Seis cartas de luta: dano, vida, proteção, chance crítica, XP e chance de itens. Você usa uma por vez.
+- A terceira carta de cada ofício mudou. Na coleta ela traz itens a mais; na fabricação ela economiza material.
+- As cartas ficaram mais fortes. As de XP e de itens vão de 12% a 25%, e as de tempo, de 8% a 15%.
+- Tela de Cartas refeita: cada carta mostra efeito, nível e quantas cópias faltam. Toque nela para ver os quatro níveis e equipar.
+- O ofício e os caminhos mostram qual carta está em uso.
+- O menu mostra quantos pacotes há para abrir, e um aviso aparece quando você ganha um.
+- O primeiro pacote sempre traz uma carta do ofício em que você está trabalhando, e o guia ensina a equipar.
+- Suas cartas foram mantidas. Fragmentos viraram pacotes, e os pacotes que você tinha trocado por moedas voltaram.
+
+### Correções
+
+- O bônus de XP das cartas era arredondado e rendia mais ou menos do que o escrito. Agora a conta é exata.
+- No celular, os detalhes da carta apareciam no fim da página, longe de onde você tocou.
+- Níveis ganhos com o jogo fechado agora entregam o pacote assim que você volta.
+
 ## 0.16.0 - 24/12/2026
 
 ### Novidades

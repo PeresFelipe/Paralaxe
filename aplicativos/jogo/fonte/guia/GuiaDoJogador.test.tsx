@@ -9,7 +9,7 @@ import { obterDestinoPrincipalDoPasso, obterProximoPasso } from './proximoPasso'
 const nova = criarPartidaLocal({ idDaPartida: 'guia', criadoEm: '2026-12-23T12:00:00.000Z', versaoDoConteudo: 'teste',
   nomeDoPersonagem: 'Aedan', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
 const trabalhou: PartidaLocal = { ...nova, profissoes: { ...nova.profissoes, mineracao: { ...nova.profissoes.mineracao, xp: 4 } } }
-const abriuCartas: PartidaLocal = { ...trabalhou, cartas: { ...nova.cartas, pacotesDisponiveis: 0, idsDasCartasObtidas: ['carta'] } }
+const abriuCartas: PartidaLocal = { ...trabalhou, cartas: { ...nova.cartas, pacotesDisponiveis: 0, idsDasCartasObtidas: ['carta'], cartasEquipadasPorProfissao: { mineracao: 'carta' } } }
 const comCloch = (quantidade: number): PartidaLocal => ({ ...abriuCartas, personagem: { ...nova.personagem, inventario: [{ idDaDefinicao: 'material.cloch', quantidade }] } })
 const fabricou: PartidaLocal = { ...abriuCartas, jornada: { ...nova.jornada, idsDasReceitasFabricadas: ['receita.metalurgia.tratada-cloch'] } }
 const venceu: PartidaLocal = { ...fabricou, combate: { ...nova.combate, loboDerrotado: true } }
@@ -28,6 +28,11 @@ describe('próximo passo', () => {
   })
   it('não trata como iniciante quem já concluiu o contrato', () => {
     expect(obterProximoPasso({ ...nova, combate: { ...nova.combate, loboDerrotado: true }, masmorra: { ...nova.masmorra, contratoConcluido: true } })?.numero).toBeNull()
+  })
+  it('pede para equipar enquanto nenhuma carta está em uso, e não prende quem já fabricou', () => {
+    const semEquipar: PartidaLocal = { ...abriuCartas, cartas: { ...abriuCartas.cartas, cartasEquipadasPorProfissao: {} } }
+    expect(obterProximoPasso(semEquipar)).toMatchObject({ id: 'equipar-carta', numero: 2, alvo: 'equipar-carta' })
+    expect(obterProximoPasso({ ...semEquipar, jornada: fabricou.jornada })?.id).toBe('lutar')
   })
   it('não repete o passo das cartas para quem não tem pacote', () => {
     expect(obterProximoPasso({ ...trabalhou, cartas: { ...nova.cartas, pacotesDisponiveis: 0 } })?.id).toBe('fabricar')

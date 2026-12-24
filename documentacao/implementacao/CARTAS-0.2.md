@@ -1,5 +1,7 @@
 # Cartas de Profissão — expansão 0.2
 
+> Registro histórico. As regras em vigor estão em [Sistema de cartas](SISTEMA-DE-CARTAS-PROFISSOES.md).
+
 ## Objetivo
 Oferecer uma terceira configuração de carta para cada uma das sete profissões, sem introduzir novo campo persistente, recurso ou regra de aplicação.
 

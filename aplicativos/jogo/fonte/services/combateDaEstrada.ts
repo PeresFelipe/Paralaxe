@@ -1,13 +1,14 @@
 /** Casos de uso da luta nos caminhos; relógio e gravação são fornecidos pela aplicação. */
 import {
-  obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
+  CARTAS, obterDefinicaoDeCarta, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo, obterDefinicaoDeConsumivelDeCombate, obterSaque,
 } from '@paralaxe/conteudo'
-import { concluirLutaNoCaminho, retomarTrabalhoAposRisco, type FimDaLutaNoCaminho, type ResultadoDeCombate } from '@paralaxe/dominio'
+import { concluirLutaNoCaminho, obterBonusNosCaminhos, retomarTrabalhoAposRisco, type FimDaLutaNoCaminho, type ResultadoDeCombate } from '@paralaxe/dominio'
 import type { PersistirAlteracaoDaPartida } from './alteracoesDaPartida'
 
 export const catalogoDeCombate = {
   obterDefinicaoDeEquipamento,
+  obterDefinicaoDeCarta,
   obterDefinicaoDeHabilidade: obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo,
   obterDefinicaoDeConsumivel: obterDefinicaoDeConsumivelDeCombate,
@@ -22,7 +23,7 @@ export function criarConfirmacaoDoCombate(idDoInimigo: string, resultado: Result
       let fim: FimDaLutaNoCaminho | undefined
       // Sem aviso flutuante: a tela da luta já mostra o prêmio, e o aviso o cobriria.
       const tarefa = persistir(atual => {
-        fim = concluirLutaNoCaminho(atual, idDoInimigo, obterSaque(idDoInimigo), resultado, agora)
+        fim = concluirLutaNoCaminho(atual, idDoInimigo, obterSaque(idDoInimigo), resultado, agora, obterBonusNosCaminhos(atual, CARTAS))
         return retomarTrabalhoAposRisco(fim.partida, agora)
       }).then(partida => {
         if (!fim) throw new Error('A luta não foi registrada.')

@@ -38,3 +38,4 @@ export * from './vigiliaDaCidade'
 export * from './legadoDaCidade'
 
 export * from './cartas'
+export * from './sobrasDasCartas'

@@ -4,7 +4,7 @@ import { criarAcoesDeOficios } from '@/services/acoesDeOficios';
 import { criarAcoesDoBanco } from "@/services/acoesDoBanco";
 import { criarAcoesDoPersonagem } from '@/services/acoesDoPersonagem';
 import {
-  CARTAS_DA_PROFISSAO,
+  CARTAS,
   CLASSES_DE_PERSONAGEM,
   obterAvisoDeFabricacaoDaJornada,
   obterResumoDeRetornoDaJornada,
@@ -14,9 +14,9 @@ import {
 import {
   criarPartidaLocal,
   abrirPacoteDeCartas,
-  converterFragmentosEmPacote,
+  type EspacoDaCarta,
   trocarPacotesExcedentesPorMoedas,
-  equiparCartaDaProfissao,
+  equiparCarta,
   concederPacotesPorMarcosDeProfissao,
   pausarTrabalhoAtualDuranteRisco,
   renomearPersonagem,
@@ -34,6 +34,7 @@ import {
   processarTrabalhoAtual,
 } from "../services/partida";
 import { obterDetalhesDoRetorno } from "../services/resumoDoRetorno";
+import { obterAvisoDePacote, obterOficioEmCurso } from "@/cartas/pacotes";
 import { guardarAvisoRecente, type AvisoRecente } from "@/avisos/historicoDeAvisos";
 import { obterDuracaoDoAviso } from "@/preferencias/preferenciasDeLeitura";
 import type { ResumoDoPeriodoAusente } from "../retorno/TelaDeRetorno";
@@ -131,7 +132,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
         return concederPacotesPorMarcosDeProfissao(atual, proxima)
       },
       (antes, proxima) => {
-        const marco = obterAvisoDeFabricacaoDaJornada(antes, proxima);
+        const marco = obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima);
         const informacao = typeof textoExibido === "function" ? textoExibido() : textoExibido;
         if (marco) definirAviso({ textoExibido: marco, tipo: "conquista", passageiro: true });
         else if (informacao) definirAviso({ textoExibido: informacao, tipo: "informacao", passageiro: true });
@@ -299,7 +300,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       const agora = new Date().toISOString();
       const ausencia = Date.parse(agora) - Date.parse(armazenado.atualizadoEm);
       const resultado = processarTrabalhoAtual(armazenado, agora);
-      const partidaProcessada = atualizarProgressoDerivado(resultado.partida)
+      const partidaProcessada = concederPacotesPorMarcosDeProfissao(armazenado, atualizarProgressoDerivado(resultado.partida))
       await repositorioDePartidas.salvar(partidaProcessada);
       definirPartidas((atual) => atualizarPartidaNaLista(atual, partidaProcessada));
       selecionarPartidaAtiva(partidaProcessada);
@@ -312,11 +313,11 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           duracao: formatarAusencia(ausencia),
           resultado: resultado.textoExibido,
           meta: obterResumoDeRetornoDaJornada(armazenado, partidaProcessada),
-          marco: obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada),
+          marco: [obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada), obterAvisoDePacote(armazenado, partidaProcessada)].filter(Boolean).join(' ') || null,
           detalhes: obterDetalhesDoRetorno(armazenado, partidaProcessada, ausencia, resultado.textoExibido),
         });
       } else if (resultado.textoExibido) {
-        const marco = obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada);
+        const marco = obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada) ?? obterAvisoDePacote(armazenado, partidaProcessada);
         definirAviso({
           textoExibido: marco ?? resultado.textoExibido,
           tipo: marco ? "conquista" : "informacao",
@@ -384,32 +385,24 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   }
 
   /** Abre um pacote no save, em uma gravação atômica. Não avisa o resultado: a tela revela as cartas uma a uma. */
-  async function tratarAbrirPacoteDeCartas(idDoPacote: string) {
-    if (idDoPacote !== 'oficios') throw new Error('Tipo de pacote ainda não disponível no domínio: ' + idDoPacote)
-    const semente = new Uint32Array(1)
-    if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(semente)
-    else semente[0] = Date.now() >>> 0
+  async function tratarAbrirPacoteDeCartas() {
+    const [semente] = globalThis.crypto.getRandomValues(new Uint32Array(1))
     const abertura: { resultado: ReturnType<typeof abrirPacoteDeCartas> | null } = { resultado: null }
     await persistirPartidaAtiva(atual => {
-      const resultado = abrirPacoteDeCartas(atual, CARTAS_DA_PROFISSAO, semente[0] ?? 0, new Date().toISOString())
-      abertura.resultado = resultado
-      return resultado.partida
+      abertura.resultado = abrirPacoteDeCartas(atual, CARTAS, semente!, new Date().toISOString(), obterOficioEmCurso(atual))
+      return abertura.resultado.partida
     })
     if (!abertura.resultado) throw new Error('A abertura não retornou um resultado confirmado.')
     return abertura.resultado
   }
 
-  async function tratarConverterFragmentosEmPacote() {
-    await persistirPartidaAtiva(atual => converterFragmentosEmPacote(atual, new Date().toISOString()), 'Três fragmentos foram convertidos em um pacote.')
-  }
-
   async function tratarTrocarPacotesPorMoedas() {
-    await persistirPartidaAtiva(atual => trocarPacotesExcedentesPorMoedas(atual, CARTAS_DA_PROFISSAO, new Date().toISOString()), 'Pacotes trocados por moedas.')
+    await persistirPartidaAtiva(atual => trocarPacotesExcedentesPorMoedas(atual, CARTAS, new Date().toISOString()), 'Pacotes trocados por moedas.')
   }
 
-  async function tratarEquiparCarta(profissao: import('@paralaxe/dominio').IdDaProfissao, idDaCarta: string | null) {
-    await persistirPartidaAtiva(atual => equiparCartaDaProfissao(atual, profissao, idDaCarta, CARTAS_DA_PROFISSAO, new Date().toISOString()),
-      idDaCarta ? 'Carta equipada no ofício.' : 'Carta removida do ofício.')
+  /** Sem aviso: a própria carta mostra a troca. */
+  async function tratarEquiparCarta(espaco: EspacoDaCarta, idDaCarta: string | null) {
+    await persistirPartidaAtiva(atual => equiparCarta(atual, espaco, idDaCarta, CARTAS, new Date().toISOString()))
   }
 
   const portasDasAcoes = {
@@ -494,7 +487,6 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     ehPreparandoDebug,
     tratarAbrirDebug,
     tratarAbrirPacoteDeCartas,
-    tratarConverterFragmentosEmPacote,
     tratarTrocarPacotesPorMoedas,
     tratarEquiparCarta,
     riscoAtivo,

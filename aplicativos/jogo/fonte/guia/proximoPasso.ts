@@ -25,7 +25,7 @@ export type DestinoDoPasso =
   | { tipo: 'equipamento' }
 
 /** Marca `data-alvo` do elemento que pulsa na tela do passo. */
-export type AlvoDoGuia = 'cloch' | 'tratada' | 'pacote' | 'luta' | 'equipar' | 'suprimentos' | 'cura'
+export type AlvoDoGuia = 'cloch' | 'tratada' | 'pacote' | 'equipar-carta' | 'luta' | 'equipar' | 'suprimentos' | 'cura'
 
 export type ProximoPasso = {
   id: string
@@ -91,9 +91,16 @@ function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
   }
   if (partida.cartas.idsDasCartasObtidas.length === 0 && partida.cartas.pacotesDisponiveis > 0) return {
     id: 'cartas', numero: 2, titulo: 'Abra seu pacote de cartas',
-    texto: 'Você ganhou um pacote. Cada carta melhora um ofício quando equipada.',
+    texto: 'Você ganhou um pacote. Cada carta melhora um ofício ou a luta.',
     textoNoLugar: 'Toque em Abrir pacote e revele as três cartas.', alvo: 'pacote',
     acao: 'Ver meu pacote', destino: { tipo: 'cartas' },
+  }
+  if (partida.jornada.idsDasReceitasFabricadas.length === 0 && partida.cartas.idsDasCartasObtidas.length > 0
+    && Object.keys(partida.cartas.cartasEquipadasPorProfissao).length === 0) return {
+    id: 'equipar-carta', numero: 2, titulo: 'Equipe uma carta',
+    texto: 'A carta só ajuda depois de equipada.',
+    textoNoLugar: 'Escolha uma carta e toque em Equipar.', alvo: 'equipar-carta',
+    acao: 'Ver minhas cartas', destino: { tipo: 'cartas' },
   }
   if (partida.jornada.idsDasReceitasFabricadas.length === 0) return passoDeFabricacao(partida)
   if (!partida.combate.loboDerrotado) return {

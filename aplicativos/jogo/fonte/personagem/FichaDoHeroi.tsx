@@ -1,6 +1,6 @@
 /** @file Ficha do herói: o equipamento em volta do personagem, o nível e os ofícios em uma tela só. */
 import { useRef, useState } from 'react'
-import { obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
+import { obterDefinicaoDeCarta, obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
 import { derivarEstatisticasDeCombateDoJogador, obterDanoBaseDoGolpe, XP_GERAL_PARA_PROXIMO_NIVEL,
   type EspacoDeEquipamento, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/components/jogo'
@@ -37,12 +37,12 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
   const { nivel, xp, pontosDeAtributoDisponiveis: pontos } = partida.personagem
   const xpNoNivel = Math.max(0, xp - XP_GERAL_PARA_PROXIMO_NIVEL.slice(0, nivel - 1).reduce((soma, custo) => soma + custo, 0))
   const xpParaSubir = XP_GERAL_PARA_PROXIMO_NIVEL[nivel - 1]
-  const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, { obterDefinicaoDeEquipamento })
+  const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, { obterDefinicaoDeCarta, obterDefinicaoDeEquipamento })
   const numeros: { rotulo: string; valor: number | string }[] = [
     { rotulo: 'Vida', valor: Math.round(estatisticas.vidaMaxima) },
     { rotulo: 'Mana', valor: Math.round(estatisticas.manaMaxima) },
     { rotulo: 'Fôlego', valor: Math.round(estatisticas.folegoMaximo) },
-    { rotulo: 'Dano por ataque', valor: Math.round(obterDanoBaseDoGolpe(estatisticas)) },
+    { rotulo: 'Dano por ataque', valor: Math.round(obterDanoBaseDoGolpe(estatisticas) * estatisticas.multiplicadorDeDano) },
     { rotulo: 'Defesa', valor: estatisticas.defesa },
     { rotulo: 'Chance crítica', valor: formatarEstatistica('chanceDeCritico', estatisticas.chanceDeCritico) },
     { rotulo: 'Tempo entre ataques', valor: `${formatarEstatistica('intervaloDeAcaoEmSegundos', estatisticas.intervaloDeAcaoEmSegundos)} s` },

@@ -319,7 +319,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
 
     // Fluxo integral de Cartas, usando o pacote e as recompensas reais do save descartável.
     await navegarPara(page, 'Cartas', 'cartas')
-    await page.getByRole('heading', { name: 'Pacotes disponíveis' }).waitFor({ state: 'visible' })
+    await page.getByRole('heading', { name: /para abrir$/ }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[7], resultados, diagnosticos)
 
     // Semente fixa apenas no contexto descartável do Playwright; o domínio executa o sorteio real.
@@ -346,7 +346,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     let capturouIlustracaoAnimada = false
     for (let indice = 1; indice <= 3; indice += 1) {
       await page.getByRole('button', { name: 'Revelar carta ' + indice, exact: true }).click()
-      await page.getByRole('button', { name: /revelada$/i }).nth(indice - 1).waitFor({ state: 'visible' })
+      await page.getByRole('article', { name: /revelada$/i }).nth(indice - 1).waitFor({ state: 'visible' })
       await registrarCaptura(page, viewport, estados[8 + indice], resultados, diagnosticos)
 
       if (!capturouIlustracaoAnimada && await page.locator(seletorAnimado).count() > 0) {
@@ -363,16 +363,12 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await page.getByRole('heading', { name: 'Cartas guardadas', exact: true }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[12], resultados, diagnosticos)
     await page.getByRole('button', { name: 'Ver coleção', exact: true }).click()
-    await page.getByRole('heading', { name: 'Coleção', exact: true }).waitFor({ state: 'visible' })
+    await page.getByRole('region', { name: 'Coleção', exact: true }).waitFor({ state: 'visible' })
 
-    const cartasDescobertas = await page.locator('button[aria-label*="Comum"], button[aria-label*="Incomum"]').evaluateAll(elementos =>
-      elementos.map(elemento => elemento.getAttribute('aria-label'))
-        .filter(rotulo => rotulo && rotulo !== 'Carta ainda não descoberta'),
-    )
-    const primeiraDescoberta = cartasDescobertas[0]
-    if (!primeiraDescoberta) throw new Error('O pacote não revelou nenhuma carta consultável na coleção.')
-    await page.getByRole('button', { name: primeiraDescoberta, exact: true }).click()
-    await page.getByRole('button', { name: /Equipar carta|Remover carta|Substituir carta equipada/ }).waitFor({ state: 'visible' })
+    const descobertas = page.locator('button[data-descoberta="true"]')
+    if (await descobertas.count() === 0) throw new Error('O pacote não revelou nenhuma carta consultável na coleção.')
+    await descobertas.first().click()
+    await page.getByRole('dialog').getByRole('button', { name: /^(Equipar|Tirar carta|Usar no lugar da atual)$/ }).waitFor({ state: 'visible' })
     await registrarCaptura(page, viewport, estados[13], resultados, diagnosticos)
 
     await page.emulateMedia({ reducedMotion: 'reduce' })

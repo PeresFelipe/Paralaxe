@@ -1,4 +1,5 @@
 import {
+  obterDefinicaoDeCarta,
   obterDefinicaoDeConsumivelDeCombate,
   obterDefinicaoDeEquipamento,
   obterDefinicaoDeHabilidadeDeCombate,
@@ -15,6 +16,7 @@ import { useMemo, useState } from 'react'
 import { useAcaoAssincrona } from './useAcaoAssincrona'
 
 const catalogoDeCombate = {
+  obterDefinicaoDeCarta,
   obterDefinicaoDeEquipamento,
   obterDefinicaoDeHabilidade: obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo,

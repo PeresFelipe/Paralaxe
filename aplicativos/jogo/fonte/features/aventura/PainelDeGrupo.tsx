@@ -3,7 +3,7 @@ import type { PersistirAlteracaoDaPartida } from "@/services/alteracoesDaPartida
 /** @file Grupo, formação e prévia tática não-canônica até a segunda Masmorra. */
 import { useState } from 'react'
 import {
-  obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento,
+  obterDefinicaoDeCarta, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento,
   obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterDefinicaoDeParceiro,
 } from '@paralaxe/conteudo'
 import {
@@ -18,6 +18,7 @@ interface Propriedades {
   aoPersistir: PersistirAlteracaoDaPartida
 }
 const catalogo = {
+  obterDefinicaoDeCarta,
   obterDefinicaoDeEquipamento,
   obterDefinicaoDeHabilidade: obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo,

@@ -1874,7 +1874,7 @@ Esses refinamentos podem alterar a aparência concreta sem reabrir os princípio
 
 ## Cartas — descoberta, revelação e coleção
 
-A experiência de cartas é uma área própria na navegação principal, não uma atividade. O catálogo usa o pacote real do domínio, revela as três cartas uma a uma e apresenta as recompensas depois que a alteração persistente foi confirmada. O jogador pode acelerar a sequência sem alterar o resultado. A coleção permite consultar cartas descobertas, raridades existentes, profissões, efeitos e equipamento. IDs de cartas, fragmentos, pacotes e cartas equipadas continuam no save canônico.
+A experiência de cartas é uma área própria na navegação principal, não uma atividade. O catálogo usa o pacote real do domínio, revela as três cartas uma a uma e apresenta as recompensas depois que a alteração persistente foi confirmada. O jogador pode acelerar a sequência sem alterar o resultado. A coleção é separada por ofício e luta e mostra em cada carta o efeito, o nível e as cópias que faltam. Cartas repetidas sobem de nível. IDs de cartas, cópias, pacotes e cartas equipadas continuam no save canônico.
 
 
 ## Navegação ilustrada de Atividades — revisão de 22/12/2026

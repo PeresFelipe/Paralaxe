@@ -16,6 +16,7 @@ import {
   criarLegadoInicial,
   criarEstadoInicialDoGrupo,
   criarEstadoInicialDeCartas,
+  atualizarColecaoDeCartas,
   concederPacotesPorMarcosDeProfissao,
   validarLegado,
   criarEstadoDosEquipamentosIniciais,
@@ -518,7 +519,7 @@ function normalizarPartida(dadosArmazenados: unknown): PartidaLocal {
 function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
   const partida = normalizarPartida(dadosArmazenados)
   validarIntegridadeDaPartida(partida)
-  return partida
+  return { ...partida, cartas: atualizarColecaoDeCartas(partida.cartas) }
 }
 
 /** Abre a base publicada e cria a coleção apenas na atualização inicial da estrutura. */

@@ -93,7 +93,7 @@ export function simularCombateEmGrupo(
   const bonusOlhoDeCacadora = parceiros.reduce((n, p) => n + (p.id === 'parceira.mira' ? p.bonusDeCriticoParaGrupo ?? 0 : 0), 0)
   const jogador: Ator = { id: 'jogador', nome: partida.personagem.nome, vida: stats.vidaMaxima,
     vidaMaxima: stats.vidaMaxima, defesa: stats.defesa, evasao: stats.evasao,
-    precisao: stats.precisao, poder: stats.poderDoAtaqueBasico + stats.atributos.forca * 0.6,
+    precisao: stats.precisao, poder: (stats.poderDoAtaqueBasico + stats.atributos.forca * 0.6) * stats.multiplicadorDeDano,
     chanceDeCriticoEfetiva: Math.min(0.95, stats.chanceDeCritico + bonusOlhoDeCacadora),
     intervalo: stats.intervaloDeAcaoEmSegundos, proximaAcao: stats.intervaloDeAcaoEmSegundos,
     proximaProvocacao: Number.POSITIVE_INFINITY, papel: 'jogador' }
@@ -176,7 +176,7 @@ export function simularCombateEmGrupo(
         const alvo = atores.find(a => a.id === foco.alvo.id)
         if (alvo && aleatorio() < Math.max(0.05, Math.min(0.98, 0.85 + (inimigo.precisao - alvo.evasao) * 0.005))) {
           const dano = Math.max(1, Math.round(inimigo.poder * (habilidade?.multiplicadorDeDano ?? 1)
-            * 100 / (100 + Math.max(0, alvo.defesa))))
+            * 100 / (100 + Math.max(0, alvo.defesa)) * (alvo.papel === 'jogador' ? stats.multiplicadorDeDanoRecebido : 1)))
           alvo.vida = Math.max(0, alvo.vida - dano)
           registro.push({ segundo, tipo: 'ataque', alvoId: alvo.id,
             mensagem: inimigo.nome + ' atinge ' + alvo.nome + ' em ' + dano + '.' })

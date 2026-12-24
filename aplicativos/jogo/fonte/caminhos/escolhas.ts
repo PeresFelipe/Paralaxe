@@ -1,6 +1,6 @@
 /** @file O que mostrar primeiro em cada lugar e como descrever o saque. */
 import { CAMINHOS, obterDefinicaoDeEquipamento, obterSaque } from '@paralaxe/conteudo'
-import { caminhoEstaAberto, contarVitorias, type DefinicaoDoCaminho, type PartidaLocal } from '@paralaxe/dominio'
+import { aumentarChance, caminhoEstaAberto, contarVitorias, type DefinicaoDoCaminho, type PartidaLocal } from '@paralaxe/dominio'
 import { obterIconeDoEquipamento, obterIconeDoItem, type NomeDoIconeDoJogo } from '@/iconesDosRecursos'
 import { rotulosDosItens } from '@/rotulosDoJogo'
 
@@ -28,14 +28,14 @@ export function descreverItem(id: string, equipamento: boolean): { nome: string;
 const faixa = (minimo: number, maximo: number) => minimo === maximo ? `${minimo}` : `${minimo} a ${maximo}`
 export interface LinhaDoSaque { id: string; nome: string; icone: NomeDoIconeDoJogo | undefined; chance: string; raro: boolean }
 /** Saque com a chance de cada item por vitória, do mais comum ao mais raro. */
-export function listarSaque(idDoInimigo: string): LinhaDoSaque[] {
+export function listarSaque(idDoInimigo: string, saquePercentual = 0): LinhaDoSaque[] {
   const { moedas, itens } = obterSaque(idDoInimigo)
   const porcentagem = (chance: number) => `${Math.round(chance * 100)}%`
   return [
     ...(moedas ? [{ id: 'moedas', nome: `${faixa(moedas.minimo, moedas.maximo)} ${moedas.maximo === 1 ? 'moeda' : 'moedas'}`, icone: 'coroa-moeda' as const, chance: moedas.chance, raro: false }] : []),
     ...itens.map(item => {
       const { nome, icone } = descreverItem(item.idDaDefinicao, Boolean(item.equipamento))
-      return { id: item.idDaDefinicao, nome: item.maximo > 1 ? `${nome}, ${faixa(item.minimo, item.maximo)}` : nome, icone, chance: item.chance, raro: Boolean(item.equipamento) }
+      return { id: item.idDaDefinicao, nome: item.maximo > 1 ? `${nome}, ${faixa(item.minimo, item.maximo)}` : nome, icone, chance: aumentarChance(item.chance, saquePercentual), raro: Boolean(item.equipamento) }
     }),
   ].toSorted((a, b) => b.chance - a.chance).map(linha => ({ ...linha, chance: porcentagem(linha.chance) }))
 }

@@ -10,7 +10,7 @@ import PainelDeDesafios from "@/features/aventura/PainelDeDesafios";
 import PainelDeGrupo from "@/features/aventura/PainelDeGrupo";
 import { iconeDeAtalhoPorId } from "@/iconesDosRecursos";
 import { CAMINHOS, DESAFIOS } from "@paralaxe/conteudo";
-import { caminhoEstaAberto, type PartidaLocal } from "@paralaxe/dominio";
+import { caminhoEstaAberto, type EspacoDaCarta, type PartidaLocal } from "@paralaxe/dominio";
 
 
 import type { TelaDeAventura } from "@/features/navegacao/tiposDeNavegacao";
@@ -22,6 +22,7 @@ export default function ComponenteDaTelaDeAventura({
   telaDoJogo,
   aoTelaDoJogo,
   prepararRisco,
+  aoVerCartas,
   aoPersistir,
   aoAlterarEstadoDeRisco,
   aoAlterarEstadoDePreparacao,
@@ -30,6 +31,7 @@ export default function ComponenteDaTelaDeAventura({
   telaDoJogo: TelaDeAventura;
   aoTelaDoJogo: (telaDoJogo: TelaDeAventura) => void;
   prepararRisco: () => Promise<PartidaLocal>;
+  aoVerCartas: (espaco: EspacoDaCarta) => void;
   aoPersistir: PersistirAlteracaoDaPartida;
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlterarEstadoDePreparacao: (ativo: boolean) => void;
@@ -53,6 +55,7 @@ export default function ComponenteDaTelaDeAventura({
         caminho={aberto}
         partida={partida}
         prepararRisco={prepararRisco}
+        aoVerCartas={aoVerCartas}
         aoAlterarPartida={aoPersistir}
         aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
         aoAbrirCaminho={definirIdDoCaminho}
