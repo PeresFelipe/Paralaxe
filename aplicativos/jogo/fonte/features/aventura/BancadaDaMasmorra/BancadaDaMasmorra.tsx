@@ -6,7 +6,7 @@ import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NOMES_DAS_FORMAS, type FormaDeJogar } from '@/masmorra/formaDeJogar';
 import type { AlvoDoTreino, MomentoDoTreino } from '@/masmorra/treino';
-import PistaDaPorta from './PistaDaPorta';
+import PistaDaPorta from '@/masmorra/PistaDaPorta';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
 import CenaDaMasmorra from "../CenaDaMasmorra/CenaDaMasmorra";
 import { nomesDasDificuldades, useMasmorra, type PropriedadesDaMasmorra } from "@/hooks/useMasmorra";

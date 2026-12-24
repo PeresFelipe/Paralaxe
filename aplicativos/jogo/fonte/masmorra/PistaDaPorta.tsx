@@ -1,7 +1,7 @@
 /** @file No modo de toque, o que se sabe da porta tocada. A confirmação é o segundo toque na própria porta. */
 import { Card } from '@/components/ui'
-import type { EscolhaDaMasmorra } from './EscolhasDaMasmorra'
-import estilos from './BancadaDaMasmorra.module.css'
+import type { EscolhaDaMasmorra } from '@/features/aventura/BancadaDaMasmorra/EscolhasDaMasmorra'
+import estilos from './PistaDaPorta.module.css'
 
 export default function PistaDaPorta({ porta, ramo }: { porta: EscolhaDaMasmorra | undefined; ramo: boolean }) {
   return (

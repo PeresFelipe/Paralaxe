@@ -23,8 +23,6 @@
 .formaDeJogar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); padding-block-start: var(--ui-space-2); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
 .formaDeJogar > span { margin-inline-end: auto; }
 .formaDeJogar strong { color: var(--ui-color-text); }
-.pista { display: grid; gap: var(--ui-space-1); margin-block-start: var(--ui-space-2); }
-.pista p { margin: 0; }
 
 .lateral {
   display: grid;
