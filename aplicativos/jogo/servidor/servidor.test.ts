@@ -24,6 +24,7 @@ function criarArmazenamento(itens: Map<string, unknown>): Armazenamento {
     get: async <T>(chave: string) => structuredClone(itens.get(chave)) as T | undefined,
     put: async (chave, valor) => { itens.set(chave, structuredClone(valor)) },
     list: async <T>({ prefix }: { prefix: string }) => new Map([...itens].filter(([chave]) => chave.startsWith(prefix))) as Map<string, T>,
+    delete: async chave => itens.delete(chave),
     deleteAll: async () => { itens.clear() },
   }
 }
@@ -151,6 +152,18 @@ describe('personagens na conta', () => {
     for (let i = 0; i < 30; i++) await guardar(cookie, 0, 'a', `p${i}`)
     expect((await guardar(cookie, 0, 'a', 'mais-um')).status).toBe(422)
     expect((await chamar('/api/partidas', 'POST', { cookie })).status).toBe(405)
+  })
+  it('exclui só o personagem pedido, da própria conta, sem encerrar a sessão', async () => {
+    const [ana, beto] = [await entrar(), await entrar({ sub: '456' })]
+    for (const { cookie } of [ana, beto]) for (const id of ['p1', 'p2']) await guardar(cookie, 0, 'a', id)
+    expect((await chamar('/api/partidas/p1', 'DELETE', { cookie: ana.cookie, origem: 'https://outro.exemplo' })).status).toBe(403)
+    expect((await chamar('/api/partidas/p1', 'DELETE')).status).toBe(401)
+    const resposta = await chamar('/api/partidas/p1', 'DELETE', { cookie: ana.cookie })
+    expect(resposta.status).toBe(200)
+    expect(resposta.headers.get('Set-Cookie')).toBeNull()
+    const ids = async (cookie: string) => (await (await chamar('/api/partidas', 'GET', { cookie })).json() as { partidas: { id: string }[] }).partidas.map(item => item.id)
+    expect(await ids(ana.cookie)).toEqual(['p2'])
+    expect(await ids(beto.cookie)).toEqual(['p1', 'p2'])
   })
   it('apagar a conta remove personagens e sessões', async () => {
     const { cookie } = await entrar()

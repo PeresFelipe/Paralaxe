@@ -97,3 +97,16 @@ Referência de tempo: um ofício chega ao nível 99 em 52 a 56 horas de trabalho
 - **Lobo de Estrada repetido:** dá 5 XP em vez de 35. A primeira vitória não mudou.
 - **Contrato de Dún Liath:** os 2 Preparados de Campo já chegam prontos para uso. Soltos na bolsa, eles não entravam na luta.
 - **Níveis sugeridos pelo guia:** Normal 10, Difícil 25 e Impossível 45. São referências de simulação, não exigências.
+
+## Estilo de luta (versão 0.13)
+
+A tela oferece "Defende primeiro" (valor `misto`, o padrão) e "Ataca primeiro" (`agressivo`). O valor `defensivo` escolhe sempre a mesma técnica que `misto`, por isso não aparece.
+
+Vitórias em Dún Liath Fácil em 60 tentativas, nível 2, luvas, botas e 6 Preparados de Neantóg, sem guarda ativa e com limite de Vida em 60%:
+
+| Estilo | Guerreiro | Mago | Caçador | Acólito | Ladino | Errante |
+| --- | --- | --- | --- | --- | --- | --- |
+| Defende primeiro | 82% | 28% | 65% | 82% | 95% | 38% |
+| Ataca primeiro | 100% | 68% | 98% | 32% | 98% | 87% |
+
+O padrão não mudou. As dificuldades maiores não foram comparadas.

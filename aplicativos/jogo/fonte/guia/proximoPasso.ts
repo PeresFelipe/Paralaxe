@@ -151,7 +151,7 @@ function obterPreparacao(partida: PartidaLocal): ProximoPasso | null {
 
 const nomesDasDificuldades: Record<DificuldadeDaMasmorra, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', impossivel: 'Impossível' }
 /** Nível em que a dificuldade fica razoável com equipamento da mesma fase, medido por simulação. */
-const NIVEL_SUGERIDO: Record<DificuldadeDaMasmorra, number> = { facil: 1, normal: 10, dificil: 25, impossivel: 45 }
+export const NIVEL_SUGERIDO: Record<DificuldadeDaMasmorra, number> = { facil: 1, normal: 10, dificil: 25, impossivel: 45 }
 
 /** Depois do contrato: cidade, próxima dificuldade e Prestígio de ofício. */
 function obterMetaSeguinte(partida: PartidaLocal): ProximoPasso | null {

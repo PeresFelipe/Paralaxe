@@ -488,6 +488,16 @@ describe("repositório de partidas em IndexedDB", () => {
     expect(() => finalizarIncursaoAutomatica(revisitada!, '2026-11-04T12:27:00Z')).toThrow('Não existe')
   })
 
+  it('exclui só a partida pedida e aceita um ID que não existe', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    for (const idDaPartida of ['excluir-sai', 'excluir-fica']) await repo.salvar(criarPartidaLocal({ idDaPartida,
+      criadoEm: '2026-12-24T12:00:00.000Z', versaoDoConteudo: 'test', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente }))
+    await repo.excluir('excluir-sai')
+    await repo.excluir('nunca-existiu')
+    expect(await repo.obter('excluir-sai')).toBeNull()
+    expect((await repo.obter('excluir-fica'))?.personagem.nome).toBe('Ailith')
+  })
+
   it('migra v17 preservando Incursão Automática, inventário e progresso de Dún Liath', async () => {
     const base = criarPartidaLocal({ idDaPartida: 'grupo-migracao-v17',
       criadoEm: '2026-11-04T12:00:00.000Z', versaoDoConteudo: 'test',

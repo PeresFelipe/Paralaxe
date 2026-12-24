@@ -93,7 +93,7 @@ async function abrirSessao(pedido: Request, ambiente: Ambiente) {
 async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
   const { pathname, origin } = new URL(pedido.url)
   const partida = PARTIDA.exec(pathname)?.[1]
-  const metodos = partida ? ['PUT'] : ROTAS[pathname]
+  const metodos = partida ? ['PUT', 'DELETE'] : ROTAS[pathname]
   if (!metodos) return responder({ erro: 'Endereço não encontrado.' }, 404)
   if (!metodos.includes(pedido.method)) return responder({ erro: 'Método não aceito.' }, 405, { Allow: metodos.join(', ') })
   // Além do SameSite: nenhuma outra página pode mudar algo em nome de quem está conectado.
@@ -103,7 +103,7 @@ async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
   const sessao = lerCookie(pedido)
   if (!sessao) return responder({ erro: 'Entre com o Google.' }, 401)
   let corpo: Record<string, unknown> | undefined
-  if (partida) {
+  if (partida && pedido.method === 'PUT') {
     const lido = await lerCorpo(pedido, LIMITE_DO_CORPO)
     if (!lido || !Number.isSafeInteger(lido.versaoBase) || Number(lido.versaoBase) < 0 || typeof lido.conteudo !== 'string') return responder({ erro: 'Pedido inválido.' }, 400)
     if (lido.conteudo.length > LIMITE_DA_PARTIDA) return responder({ erro: 'Este personagem é grande demais para a conta.' }, 413)
@@ -116,7 +116,8 @@ async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
     if (falha instanceof TypeError) return responder({ erro: 'Entre com o Google.' }, 401, { 'Set-Cookie': criarCookie('', 0) })
     throw falha
   }
-  const encerrou = pedido.method === 'DELETE' || resposta.status === 401
+  // Excluir um personagem mantém a sessão; sair e apagar a conta, não.
+  const encerrou = (pedido.method === 'DELETE' && !partida) || resposta.status === 401
   return responder(await resposta.json(), resposta.status, encerrou ? { 'Set-Cookie': criarCookie('', 0) } : {})
 }
 

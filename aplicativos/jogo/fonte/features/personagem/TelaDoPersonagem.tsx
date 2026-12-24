@@ -7,12 +7,14 @@ import PainelDeAtributos from "@/features/personagem/PainelDeAtributos";
 import PainelDePrestigio from "@/features/personagem/PainelDePrestigio";
 import type { NomeDoIconeDoJogo } from "@/iconesDosRecursos";
 import FichaDoHeroi from "@/personagem/FichaDoHeroi";
+import EstiloDeLuta from "@/personagem/EstiloDeLuta";
 import PainelDeTecnicas, { type EspacosDeTecnicas } from "@/personagem/PainelDeTecnicas";
 import { obterPecasMelhores } from "@/personagem/pecas";
 import {
   NOS_DE_PRESTIGIO,
   obterDisponibilidadeDoNoDePrestigio,
   type DistribuicaoDeAtributos,
+  type EstiloDeCombate,
   type IdDaProfissao,
   type PartidaLocal
 } from "@paralaxe/dominio";
@@ -47,6 +49,7 @@ export default function TelaDoPersonagem({
   aoIniciarReceita,
   aoDistribuirAtributos,
   aoConfigurarTecnicas,
+  aoConfigurarEstilo,
   aoRealizarPrestigioDoPersonagem,
   aoDesbloquearNoDePrestigio,
 }: {
@@ -63,6 +66,7 @@ export default function TelaDoPersonagem({
   ) => Promise<void>;
   aoDistribuirAtributos: (distribuicao: DistribuicaoDeAtributos) => Promise<void>;
   aoConfigurarTecnicas: (espacos: EspacosDeTecnicas) => Promise<void>;
+  aoConfigurarEstilo: (estilo: EstiloDeCombate, limite: number) => Promise<void>;
   aoRealizarPrestigioDoPersonagem: () => Promise<void>;
   aoDesbloquearNoDePrestigio: (noId: string) => Promise<void>;
 }) {
@@ -90,7 +94,7 @@ export default function TelaDoPersonagem({
         />
       ) : null}
       {aba === "atributos" ? <PainelDeAtributos partida={partida} aoDistribuirAtributos={aoDistribuirAtributos} /> : null}
-      {aba === "tecnicas" ? <PainelDeTecnicas partida={partida} aoConfigurar={aoConfigurarTecnicas} /> : null}
+      {aba === "tecnicas" ? <><EstiloDeLuta partida={partida} aoConfigurar={aoConfigurarEstilo} /><PainelDeTecnicas partida={partida} aoConfigurar={aoConfigurarTecnicas} /></> : null}
       {aba === "inventario" ? <Card className={estilos.inventario}><GradeDoInventario partida={partida} aoEquipar={aoEquipar} aoAlternarTrava={aoAlternarTrava} /></Card> : null}
       {aba === "prestigio" ? (
         <PainelDePrestigio

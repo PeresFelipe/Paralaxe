@@ -2,6 +2,8 @@
   min-width: 0;
 }
 
+.velocidades { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); margin-block: var(--ui-space-2); }
+
 .combatGrid {
   display: grid;
   grid-template-columns: .8fr 1.25fr .8fr;

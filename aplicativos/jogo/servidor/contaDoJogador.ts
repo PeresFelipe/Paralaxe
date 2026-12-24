@@ -62,6 +62,10 @@ export class ContaDoJogador {
     if (pathname === '/partidas') {
       return responder({ partidas: Array.from(guardadas, ([chave, partida]) => ({ id: chave.slice(PREFIXO.length), ...partida })) })
     }
+    if (pedido.method === 'DELETE') {
+      await this.dados.delete(PREFIXO + pathname.slice('/partidas/'.length))
+      return responder({ apagada: true })
+    }
     return this.guardar(PREFIXO + pathname.slice('/partidas/'.length), corpo as { versaoBase: number; conteudo: string }, guardadas)
   }
 

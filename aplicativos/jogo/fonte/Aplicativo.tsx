@@ -11,6 +11,7 @@ import {
   PRESENTES_INICIAIS,
 } from "@paralaxe/conteudo";
 import {
+  LIMITE_DO_NOME_DO_PERSONAGEM,
   type IdDaClasseDoPersonagem,
   type IdDoPresente,
   type PartidaLocal,
@@ -18,6 +19,7 @@ import {
 import { useEffect, useState } from "react";
 import { TEXTO_DA_SITUACAO, type AcessoDoJogador } from "./conta/acessoDoJogador";
 import AvisoDaConta from "./conta/AvisoDaConta";
+import { obterContaDoPersonagem } from "./conta/sincronizacao";
 import LogoDoParalaxe from "./vida/LogoDoParalaxe";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import EstruturaDoJogo from "./EstruturaDoJogo";
@@ -58,7 +60,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
     definirSelecionadoPresenteId, criacaoPasso, definirCriacaoPasso, aviso, mensagem,
     definirMensagem, ultimoResultadoDoTrabalho,
     ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarConverterFragmentosEmPacote, tratarTrocarPacotesPorMoedas, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
-    tratarCriarPartida, tratarCarregarPartida, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
+    tratarCriarPartida, tratarCarregarPartida, tratarRenomear, tratarExcluir, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria, tratarIniciarAtividadeTerciaria, tratarPararAtividadeTerciaria, tratarIniciarReceita, tratarIniciarReceitaSecundaria, tratarPararReceitaSecundaria, tratarIniciarReceitaTerciaria, tratarPararReceitaTerciaria, tratarAlterarPrioridadeDeOficio, tratarResponderMinigame,
     tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio, tratarDepositarBancoPilha,
@@ -69,6 +71,12 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
   } = useAplicativoDaPartida(repositorioDePartidas);
 
   const [modoDaClasse, definirModoDaClasse] = useState<'inicio' | 'perguntas' | 'classes'>('inicio')
+
+  async function excluirPersonagem(id: string, nome: string) {
+    await tratarExcluir(id)
+    acesso.saveNaConta?.aoMudarPersonagens()
+    definirMensagem(`${nome} saiu da sua lista.${acesso.conta && obterContaDoPersonagem(id, () => window.localStorage) === acesso.conta.id ? ' A cópia da conta será apagada quando você se conectar de novo.' : ''}`)
+  }
 
   function exportarBackup() {
     try {
@@ -216,6 +224,15 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
         aoExportarBackup={exportarBackup}
         aoImportarBackup={importarBackup}
         aoCarregar={id => { void tratarCarregarPartida(id) }}
+        aoRenomear={tratarRenomear}
+        aoExcluir={excluirPersonagem}
+        obterAvisoDaExclusao={id => {
+          const guardadoEm = obterContaDoPersonagem(id, () => window.localStorage)
+          if (!guardadoEm) return null
+          return acesso.saveNaConta && acesso.conta?.id === guardadoEm
+            ? 'Ele também será apagado da sua conta Google. Em outro aparelho onde você já jogou com ele, uma cópia pode continuar.'
+            : 'A cópia guardada na conta Google continua lá. Para apagar também a da conta, entre com ela antes.'
+        }}
         saidaIndisponivel={ehSalvando || ehPreparandoDebug}
         obterNomeDaClasse={obterNomeDaClasse}
         obterNomeDoPresente={obterNomeDoPresente}
@@ -284,7 +301,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
               label="Nome do personagem"
               autoFocus
               autoComplete="off"
-              maxLength={40}
+              maxLength={LIMITE_DO_NOME_DO_PERSONAGEM}
               value={nomeDoPersonagem}
               onChange={(evento) => definirPersonagemNome(evento.target.value)}
               placeholder="Nome"

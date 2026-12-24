@@ -137,9 +137,9 @@ export const rotulosDosEspacos: Record<EspacoDeEquipamento, string> = {
 };
 
 export const rotulosDosEstilos: Record<EstiloDeCombate, string> = {
-  agressivo: "Agressivo",
-  defensivo: "Defensivo",
-  misto: "Misto",
+  agressivo: "Ataca primeiro",
+  defensivo: "Defende primeiro",
+  misto: "Defende primeiro",
 };
 
 /** Recursos gastos pelas Técnicas. */

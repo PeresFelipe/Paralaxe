@@ -99,10 +99,11 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
     if (decisoes.conflitos.length || decisoes.semConta.length) definirPreparo({ sessao: nova, decisoes })
     else abrirJogo(nova)
   }
+  const contarSoDoNavegador = ({ sincronizador }: Sessao) => { void sincronizador?.listarSoDoNavegador().then(definirSoDoNavegador, () => definirSoDoNavegador([])) }
   function abrirJogo(nova: Sessao) {
     definirPreparo(null)
     definirSessao(nova)
-    void nova.sincronizador?.listarSoDoNavegador().then(definirSoDoNavegador, () => definirSoDoNavegador([]))
+    contarSoDoNavegador(nova)
   }
   function seguir(atual: Sessao, decisoes: Decisoes) {
     if (decisoes.conflitos.length || decisoes.semConta.length) definirPreparo({ sessao: atual, decisoes })
@@ -166,6 +167,7 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
       saveNaConta: sincronizador && {
         situacao, soDoNavegador: soDoNavegador.length,
         aoLevar: () => { const levadas = soDoNavegador; definirSoDoNavegador([]); void sincronizador.levarParaConta(levadas) },
+        aoMudarPersonagens: () => contarSoDoNavegador(sessao),
         aoSalvar: () => sincronizador.sincronizarAgora(),
         aoApagar: async () => { await encerrarConta(() => servidor.apagarConta()) },
       },

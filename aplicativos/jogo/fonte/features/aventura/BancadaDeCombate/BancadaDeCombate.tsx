@@ -36,7 +36,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
   const { partida, aoRetorno } = props;
   const { resultado, executando, visivelSegundos, mensagem, registroAbrir, definirRegistroAbrir,
     estatisticas, visivelRegistro, progresso, maisRecenteAvisoDeAtaque, iniciarLuta,
-    repetirSemente, confirmarResultado, retomarTrabalho, falhaAoRetomar, falhaAoSalvar, salvando } = useCombateDaEstrada(props);
+    repetirSemente, confirmarResultado, retomarTrabalho, falhaAoRetomar, falhaAoSalvar, salvando, reproduzindo, velocidade, mudarVelocidade, pular } = useCombateDaEstrada(props);
   // Cada novo registro já calculado pelo domínio vira um golpe na cena; o resultado não depende disso.
   const cenaRef = useRef<HTMLDivElement>(null);
   const golpesVisiveis = executando ? visivelRegistro.length : 0;
@@ -91,6 +91,16 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
             <CenaEmPixel cena="estrada" />
             <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
           </div>
+
+          {reproduzindo ? (
+            <div className={estilos.velocidades} role="group" aria-label="Velocidade da luta">
+              {([1, 2, 4] as const).map((valor) => (
+                <Button key={valor} size="sm" variant="filter" aria-pressed={velocidade === valor}
+                  aria-label={`Velocidade ${valor} vezes`} onClick={() => mudarVelocidade(valor)}>{valor}×</Button>
+              ))}
+              <Button size="sm" variant="secondary" onClick={pular}>Pular luta</Button>
+            </div>
+          ) : null}
 
           <div className={estilos.combatGrid}>
             <Card className={estilos.combatant}>

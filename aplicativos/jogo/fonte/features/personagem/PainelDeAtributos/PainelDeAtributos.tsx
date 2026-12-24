@@ -103,6 +103,7 @@ export default function PainelDeAtributos({ partida, aoDistribuirAtributos }: Pr
       {pendentePontos > 0 ? (
         <div className={estilos.confirmacao}>
           <MudancasDaPeca linhas={semPoder(compararEstatisticas(partida, somar(partida, rascunho)))} />
+          <p data-tom="atencao">Depois de confirmar, não dá para mudar estes pontos de lugar.</p>
           <div className="botao-linhaDeDados">
             <Button variant="secondary" disabled={ehSalvando} onClick={limparRascunho}>Desfazer</Button>
             <Button variant="primary" disabled={ehSalvando} loading={ehSalvando} onClick={() => void confirmar().then(salvou => { if (salvou) celebrar(listaRef.current, 'conquista') })}>

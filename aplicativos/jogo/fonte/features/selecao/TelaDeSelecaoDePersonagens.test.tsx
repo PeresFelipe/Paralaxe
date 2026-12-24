@@ -15,6 +15,9 @@ const propriedades = {
   aoExportarBackup: () => {},
   aoImportarBackup: async () => {},
   aoCarregar: () => {},
+  aoRenomear: async () => {},
+  aoExcluir: async () => {},
+  obterAvisoDaExclusao: () => null,
   saidaIndisponivel: false,
   obterNomeDaClasse: () => 'Guerreiro',
   obterNomeDoPresente: () => 'Bolsa de Moedas',
@@ -33,6 +36,8 @@ describe('seleção de personagens', () => {
     expect(html).toContain('Retomar Dún Liath')
     expect(html).toContain('Continuar jornada')
     expect(html).not.toContain('OFFLINE · LOCAL')
+    expect(html).toContain('aria-label="Renomear Felipe"')
+    expect(html).toContain('aria-label="Excluir Exploradora"')
     expect(html).toContain('Novo personagem')
     expect(html).not.toContain('Créditos e licenças')
   })

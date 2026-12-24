@@ -13,6 +13,7 @@ import { rotulosDasRaridades, rotulosDosItens } from '@/rotulosDoJogo'
 import { Button, ProgressBar, TextField } from '@/components/ui'
 import { mensagensDeErroDaInterface } from '@/rotulosDaInterface'
 import MudancasDaPeca from '@/personagem/MudancasDaPeca'
+import InformacoesDoItem from '@/itens/InformacoesDoItem'
 import Cadeado from '@/inventario/Cadeado'
 import { descreverAfixos, descreverEfeitoUnico, obterMudancasAoVestir } from '@/personagem/pecas'
 import estilos from './GradeDoInventario.module.css'
@@ -47,12 +48,11 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
       id: pilha.idDaDefinicao, nome: rotulosDosItens[pilha.idDaDefinicao] ?? pilha.idDaDefinicao,
       quantidade: pilha.quantidade, icone: obterIconeDoItem(pilha.idDaDefinicao),
       tipo: pilha.idDaDefinicao.startsWith('material.') ? 'material' : "consumivel",
-      detalhe: pilha.idDaDefinicao.startsWith('material.') ? 'Material para suas receitas.' : 'Item na sua bolsa.',
     })),
     ...partida.personagem.itensDeEquipamento.filter((item) => !equipado.has(item.idDaInstancia)).map((item) => {
       const definicao = obterDefinicaoDeEquipamento(item.idDaDefinicao)
       return { id: item.idDaInstancia, nome: definicao?.efeitoUnico ? definicao.nome : `${definicao?.nome ?? item.idDaDefinicao} +${item.nivelDeReforco}`,
-        quantidade: 1, icone: obterIconeDoEquipamento(item.idDaDefinicao), tipo: "equipamento", detalhe: 'Equipamento disponível para usar.' }
+        quantidade: 1, icone: obterIconeDoEquipamento(item.idDaDefinicao), tipo: "equipamento" }
     }),
   ]
   const termo = normalizar(busca)
@@ -139,7 +139,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
             : 'Nenhum equipamento em uso neste espaço.'}</p>
           {compacto || definicao.bonusDeColeta || definicao.efeitoUnico ? null : <MudancasDaPeca linhas={obterMudancasAoVestir(partida, peca)} />}
         </>
-      ) : <p>{selecionadoItem.detalhe} Quantidade: {selecionadoItem.quantidade}.</p>}
+      ) : <><p>Quantidade: {selecionadoItem.quantidade}.</p><InformacoesDoItem id={selecionadoItem.id} partida={partida} /></>}
       <div className={estilos.acoesDoItem}>
       {selecionadoItem.tipo === "equipamento" && aoEquipar ? <Button variant="primary" size="sm" disabled={pendente} loading={pendente} onClick={() => void equipar(selecionadoItem.id)}>{pendente ? 'Equipando…' : 'Equipar'}</Button> : null}
       {podeTravar ? <Button variant="secondary" size="sm" disabled={pendente} aria-pressed={estaTravado(partida, selecionadoItem.id)}

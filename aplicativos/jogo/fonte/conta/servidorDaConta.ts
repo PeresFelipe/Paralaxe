@@ -30,6 +30,7 @@ export function criarServidorDaConta(buscar: typeof fetch = (...pedido) => fetch
     sair: () => pedir('sessao', 'DELETE'),
     listar: async () => (await pedir<{ partidas: PartidaDoServidor[] }>('partidas')).partidas,
     guardar: async (id: string, versaoBase: number, conteudo: string) => (await pedir<{ versao: number }>(`partidas/${id}`, 'PUT', { versaoBase, conteudo })).versao,
+    excluir: (id: string) => pedir(`partidas/${id}`, 'DELETE'),
     apagarConta: () => pedir('conta', 'DELETE'),
   }
 }

@@ -4,6 +4,7 @@ import { configurarEspacoDeConsumivelDeCombate, type PartidaLocal, type RecursoD
 import { Button, Card, SelectField, TextField } from '@/components/ui'
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
+import { descreverEfeito } from '@/itens/informacoesDosItens'
 import { contarNaBolsa, LIMITE_PADRAO, obterRecursoPrincipal, podePrepararCuras, prepararCuras } from './suprimentos'
 import estilos from './PreparoDeSuprimentos.module.css'
 
@@ -57,7 +58,7 @@ export default function PreparoDeSuprimentos({ partida, bloqueado = false, aoAlt
                 <SelectField label={rotulo} aria-label={rotulo} disabled={bloqueado} value={espaco.idDaDefinicao ?? ''}
                   onChange={evento => alterar(indice, { idDaDefinicao: evento.target.value || null })}>
                   <option value="">Nenhum</option>
-                  {opcoes.map(({ id, nome }) => <option key={id} value={id}>{nome} ×{contarNaBolsa(partida, id)}</option>)}
+                  {opcoes.map(({ id, nome }) => <option key={id} value={id}>{nome} ×{contarNaBolsa(partida, id)} ({descreverEfeito(id)})</option>)}
                 </SelectField>
                 {espaco.idDaDefinicao ? (
                   <SelectField label="Usar quando baixar" aria-label={`${rotulo}: usar quando baixar`} disabled={bloqueado}

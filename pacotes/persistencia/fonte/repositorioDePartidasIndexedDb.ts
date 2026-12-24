@@ -618,6 +618,19 @@ export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLoca
       }
     },
 
+    // Só este registro sai; os que não puderam ser lidos e os demais personagens ficam como estão.
+    async excluir(idDaPartida) {
+      const bancoDeDados = await abrirBancoDeDados()
+      try {
+        const transacao = bancoDeDados.transaction(ARMAZENAMENTO_DE_PARTIDAS, 'readwrite')
+        const concluida = transacaoParaPromessa(transacao)
+        const requisicao = transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).delete(idDaPartida)
+        await Promise.all([requisicaoParaPromessa(requisicao), concluida])
+      } finally {
+        bancoDeDados.close()
+      }
+    },
+
     // Importações de backup são gravadas numa única transação; falha de um registro aborta o lote inteiro.
     async salvarVarias(partidas) {
       if (partidas.length === 0) return

@@ -48,6 +48,7 @@ O navegador continua sendo o save principal e o jogo funciona sem internet. Com 
 - personagem criado com a conta aberta é guardado nela; os que já existiam só vão com autorização do jogador;
 - o envio acontece no máximo a cada 60 segundos, ao sair da aba, ao desconectar e quando o jogador toca em **Salvar agora** (Configurações, grupo Conta);
 - o servidor só aceita gravar sobre a versão que o aparelho conhecia. Se os dois lados avançaram, o jogador escolhe na próxima entrada;
+- excluir um personagem (versão 0.13) tira primeiro do navegador e depois da conta. Sem conexão, a exclusão fica anotada e termina no próximo envio ou entrada. Se ele avançou em outro aparelho nesse meio-tempo, ele volta em vez de ser apagado. Como convidado, a cópia da conta não é tocada, e a tela avisa;
 - partidas de teste nunca são enviadas, e cada personagem fica ligado a uma única conta.
 
 O servidor é um Cloudflare Worker (`servidor/`) com um Durable Object por conta. `wrangler.jsonc`, na raiz, declara tudo: a primeira publicação cria o armazenamento sozinha, sem passo no painel e sem mudar o comando de publicação.
@@ -58,6 +59,7 @@ O servidor é um Cloudflare Worker (`servidor/`) com um Durable Object por conta
 | `GET` / `DELETE /api/sessao` | Verifica / encerra a sessão |
 | `GET /api/partidas` | Personagens da conta |
 | `PUT /api/partidas/:id` | Guarda um personagem; 409 se outro aparelho avançou |
+| `DELETE /api/partidas/:id` | Apaga um personagem; a sessão continua |
 | `DELETE /api/conta` | Apaga personagens e sessões |
 
 Proteções: cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, com validade de 90 dias; só o resumo SHA-256 do segredo fica guardado; origem conferida em toda alteração; limites de 1 MB por personagem e 30 por conta. Nome, e-mail e foto não são gravados no servidor.

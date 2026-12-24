@@ -257,6 +257,16 @@ function versaoPresenteEstado(presente: DefinicaoDePresente) {
   return { ouro, inventario, equipamentosConcedidos }
 }
 
+export const LIMITE_DO_NOME_DO_PERSONAGEM = 40
+
+/** Só o nome muda. `atualizadoEm` marca a última vez que o personagem foi jogado e conta o tempo fora: renomear não mexe nele. */
+export function renomearPersonagem(partida: PartidaLocal, nome: string): PartidaLocal {
+  const novo = nome.trim()
+  if (!novo) throw new Error('O personagem precisa possuir um nome.')
+  if (novo.length > LIMITE_DO_NOME_DO_PERSONAGEM) throw new Error(`O nome pode ter até ${LIMITE_DO_NOME_DO_PERSONAGEM} letras.`)
+  return { ...partida, personagem: { ...partida.personagem, nome: novo } }
+}
+
 /**
  * Valida as escolhas e constrói todos os estados iniciais.
  * Copia os atributos do catálogo e devolve uma partida nova; a gravação é responsabilidade da aplicação.
@@ -264,8 +274,8 @@ function versaoPresenteEstado(presente: DefinicaoDePresente) {
 export function criarPartidaLocal(entradaDeDados: ParametrosDeCriacaoDaPartidaLocal): PartidaLocal {
   const nomeDoPersonagem = entradaDeDados.nomeDoPersonagem.trim()
 
-  if (!entradaDeDados.idDaPartida.trim()) throw new Error("O partida precisa possuir um identificador.")
-  if (!entradaDeDados.versaoDoConteudo.trim()) throw new Error("O partida precisa registrar a versão do conteúdo.")
+  if (!entradaDeDados.idDaPartida.trim()) throw new Error("A partida precisa possuir um identificador.")
+  if (!entradaDeDados.versaoDoConteudo.trim()) throw new Error("A partida precisa registrar a versão do conteúdo.")
   if (!nomeDoPersonagem) throw new Error('O personagem precisa possuir um nome.')
 
   validarPersonagemClasse(entradaDeDados.classeDoPersonagem)

@@ -19,6 +19,7 @@ import {
   equiparCartaDaProfissao,
   concederPacotesPorMarcosDeProfissao,
   pausarTrabalhoAtualDuranteRisco,
+  renomearPersonagem,
   type IdDaClasseDoPersonagem,
   type IdDoPresente,
   type PartidaLocal
@@ -141,7 +142,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       })
       .catch((erro: unknown) => {
         if (cancelado) return;
-        definirErro(erro, "Não foi possível carregar os partidas locais.");
+        definirErro(erro, "Não foi possível carregar seus personagens.");
         definirTela("erro");
       });
 
@@ -245,7 +246,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       definirAusenteResumo(null);
       definirTela("jogo");
     } catch (erro) {
-      definirErro(erro, "Não foi possível criar o partida.");
+      definirErro(erro, "Não foi possível criar o personagem.");
     } finally {
       definirEhSalvando(false);
     }
@@ -263,7 +264,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       await filaDeAlteracoes.aguardar();
       const partidaLida = await repositorioDePartidas.obter(idDaPartida);
       if (!partidaLida) {
-        definirMensagem("Esse partida não foi encontrado no armazenamento local.");
+        definirMensagem("Este personagem não está mais neste navegador.");
         return;
       }
 
@@ -310,8 +311,24 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
         });
       }
     } catch (erro) {
-      definirErro(erro, "Não foi possível carregar o partida.");
+      definirErro(erro, "Não foi possível abrir o personagem.");
     }
+  }
+
+  /** Na lista nenhum personagem está aberto; mesmo assim, espera gravações que tenham ficado na fila. */
+  async function tratarRenomear(idDaPartida: string, nome: string) {
+    await filaDeAlteracoes.aguardar();
+    const lida = await repositorioDePartidas.obter(idDaPartida);
+    if (!lida) throw new Error("Este personagem não está mais neste navegador.");
+    const renomeada = renomearPersonagem(lida, nome);
+    await repositorioDePartidas.salvar(renomeada);
+    definirPartidas((atuais) => atuais.map((item) => item.idDaPartida === idDaPartida ? renomeada : item));
+  }
+
+  async function tratarExcluir(idDaPartida: string) {
+    await filaDeAlteracoes.aguardar();
+    await repositorioDePartidas.excluir(idDaPartida);
+    definirPartidas((atuais) => atuais.filter((item) => item.idDaPartida !== idDaPartida));
   }
 
   /** Salva uma cópia de testes antes de selecioná-la; o personagem de origem permanece intacto. */
@@ -472,6 +489,8 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     definirRiscoAtivo,
     tratarCriarPartida,
     tratarCarregarPartida,
+    tratarRenomear,
+    tratarExcluir,
     tratarIniciarAtividade,
     tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria,

@@ -4,6 +4,7 @@ import { Button, Card } from '@/components/ui'
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/iconesDosRecursos'
 import { rotulosDasRaridades, rotulosDosItens } from '@/rotulosDoJogo'
+import EscolhaDeQuantidade from '@/inventario/EscolhaDeQuantidade'
 import Cadeado from '@/inventario/Cadeado'
 import { obterTomDaRaridade } from '@/tons/tons'
 import { obterDefinicaoDeEquipamento, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem } from '@paralaxe/conteudo'
@@ -23,22 +24,23 @@ const contarMoedas = (valor: number) => `${valor.toLocaleString('pt-BR')} ${valo
 export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipamento, aoAlternarTrava }: PropriedadesDaVenda) {
   const { executar, pendente, mensagem, erro } = useAcaoAssincrona()
   const [confirmando, definirConfirmando] = useState<string | null>(null)
+  const [escolhendo, definirEscolhendo] = useState<string | null>(null)
   const { inventario, itensDeEquipamento, equipamento } = partida.personagem
   const emUso = new Set(Object.values(equipamento))
   const pilhas = inventario.flatMap(({ idDaDefinicao, quantidade }) => {
     const preco = obterPrecoDeVendaDoItem(idDaDefinicao)
     if (preco === null) return []
-    const metade = Math.floor(quantidade / 2)
-    const opcoes = [{ rotulo: 'Metade', quantidade: metade }, { rotulo: 'Tudo', quantidade }]
-      .map(opcao => ({ ...opcao, valor: calcularValorDeVenda(partida, preco, opcao.quantidade) }))
-      .filter(opcao => opcao.valor > 0)
-    return [{ id: idDaDefinicao, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, quantidade, opcoes }]
+    return [{ id: idDaDefinicao, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, quantidade, preco, valor: calcularValorDeVenda(partida, preco, quantidade) }]
   })
+  const emEscolha = pilhas.find(pilha => pilha.id === escolhendo)
   const pecas = itensDeEquipamento.flatMap(item => {
     const preco = emUso.has(item.idDaInstancia) ? null : obterPrecoDeVendaDoEquipamento(item.idDaDefinicao)
     if (preco === null) return []
     return [{ ...item, nome: obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao, valor: calcularValorDeVenda(partida, preco, 1) }]
   })
+
+  const vender = (id: string, nome: string, quantidade: number, valor: number) =>
+    executar(() => aoVenderPilha(id, quantidade), `Você vendeu ${quantidade} de ${nome} por ${contarMoedas(valor)}.`)
 
   const destravar = (id: string, nome: string) => (
     <Button variant="ghost" size="sm" disabled={pendente} aria-label={`Destravar ${nome}`}
@@ -52,18 +54,18 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
         <span>Você tem {contarMoedas(partida.personagem.ouro)}</span>
       </div>
       {mensagem ? <p className="emLinha-mensagem" role={erro ? 'alert' : 'status'}>{mensagem}</p> : null}
-      {pilhas.map(({ id, nome, quantidade, opcoes }) => (
+      {pilhas.map(({ id, nome, quantidade, valor }) => (
         <div className={estilos.linha} key={id}>
           <IconeDoJogo icone={obterIconeDoItem(id)} tamanho={32} />
           <div className={estilos.nome}><strong>{nome}</strong><small>×{quantidade}{estaTravado(partida, id) ? <> <Cadeado /></> : null}</small></div>
           <div className={estilos.acoes}>
-            {estaTravado(partida, id) ? destravar(id, nome) : opcoes.length ? opcoes.map(opcao => (
-              <Button key={opcao.rotulo} variant="secondary" size="sm" disabled={pendente}
-                aria-label={`Vender ${opcao.quantidade} de ${nome} por ${contarMoedas(opcao.valor)}`}
-                onClick={() => void executar(() => aoVenderPilha(id, opcao.quantidade), `Você vendeu ${opcao.quantidade} de ${nome} por ${contarMoedas(opcao.valor)}.`)}>
-                {opcao.rotulo} · {opcao.valor.toLocaleString('pt-BR')}
+            {estaTravado(partida, id) ? destravar(id, nome) : valor > 0 ? <>
+              {quantidade > 1 ? <Button variant="secondary" size="sm" disabled={pendente} aria-haspopup="dialog" aria-label={`Escolher quanto vender de ${nome}`} onClick={() => definirEscolhendo(id)}>Vender…</Button> : null}
+              <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Vender ${quantidade} de ${nome} por ${contarMoedas(valor)}`}
+                onClick={() => void vender(id, nome, quantidade, valor)}>
+                Tudo · {valor.toLocaleString('pt-BR')}
               </Button>
-            )) : <small className="atenuado">Junte mais para vender</small>}
+            </> : <small className="atenuado">Junte mais para vender</small>}
           </div>
         </div>
       ))}
@@ -81,6 +83,12 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
           </div>
         </div>
       ))}
+      {emEscolha ? <EscolhaDeQuantidade verbo="Vender" nome={emEscolha.nome} maximo={emEscolha.quantidade} aoFechar={() => definirEscolhendo(null)}
+        descrever={quantidade => {
+          const valor = calcularValorDeVenda(partida, emEscolha.preco, quantidade)
+          return valor > 0 ? { texto: `Você recebe ${contarMoedas(valor)}.` } : { texto: 'Isso ainda não vale 1 moeda. Aumente a quantidade.', impede: true }
+        }}
+        aoConfirmar={async quantidade => { await vender(emEscolha.id, emEscolha.nome, quantidade, calcularValorDeVenda(partida, emEscolha.preco, quantidade)) }} /> : null}
       {pilhas.length || pecas.length ? null : <p className="atenuado">Nada para vender. Trabalhe em um ofício e volte com materiais na bolsa.</p>}
     </Card>
   )

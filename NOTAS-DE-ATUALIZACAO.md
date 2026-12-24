@@ -16,6 +16,26 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.13.0 - 24/12/2026
+
+### Novidades
+
+- Personagens: agora dá para renomear e excluir na tela de escolha. Quem usa a conta Google também tira o personagem da conta.
+- Técnicas: escolha se o herói ataca ou se defende primeiro, e com quanta Vida ele passa a se defender.
+- Mercado e Banco: venda, guarde ou retire a quantidade que quiser.
+- Estrada Baixa: acelere a luta em 2 ou 4 vezes, ou pule direto para o resultado.
+- Comidas e poções mostram quanto recuperam no Mercado, na bolsa e no preparo para a luta.
+- Bolsa e Códice contam onde conseguir cada material e para que ele serve.
+- Dún Liath mostra os prêmios e o nível sugerido de cada dificuldade antes de você entrar.
+- O trabalho mostra por quanto tempo rende com o jogo fechado.
+- A ficha do personagem mostra Vida, Mana e Fôlego.
+- Antes de confirmar pontos de atributo, o jogo avisa que não dá para mudar depois.
+
+### Correções
+
+- Mensagens de erro ao criar e abrir personagens estavam mal escritas.
+- O estilo Misto não dizia o que fazia. Agora ele se chama Defende primeiro, que é o que sempre fez.
+
 ## 0.12.0 - 24/12/2026
 
 ### Novidades

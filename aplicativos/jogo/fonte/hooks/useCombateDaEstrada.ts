@@ -6,6 +6,7 @@ import {
   simularCombateComContinuidade, retomarTrabalhoAposRisco, type PartidaLocal, type ResultadoDeCombate,
 } from '@paralaxe/dominio'
 import { catalogoDeCombate, criarConfirmacaoDoCombate } from '@/services/combateDaEstrada'
+import type { VelocidadeDaLuta } from '@/vida/masmorra/useLuta'
 import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
 
 export interface PropriedadesDoCombateDaEstrada {
@@ -22,8 +23,9 @@ export function useCombateDaEstrada({ partida, prepararRisco, aoAlterarPartida, 
   const confirmacao = useMemo(() => resultado ? criarConfirmacaoDoCombate(resultado) : null, [resultado])
   const [fase, definirFase] = useState<Fase>('ocioso')
   const [inicioDaReproducao, definirInicioDaReproducao] = useState(0)
+  const [velocidade, definirVelocidade] = useState<VelocidadeDaLuta>(1)
   const agora = useRelogioDaInterface(fase === 'reproduzindo', 100, lerTempoMonotonico)
-  const visivelSegundos = resultado ? Math.min(resultado.duracaoEmSegundos, Math.max(0, (agora - inicioDaReproducao) / 1000)) : 0
+  const visivelSegundos = resultado ? Math.min(resultado.duracaoEmSegundos, Math.max(0, (agora - inicioDaReproducao) / 1000 * velocidade)) : 0
   const [mensagem, definirMensagem] = useState<string | null>(null)
   const [registroAbrir, definirRegistroAbrir] = useState(false)
   const operacaoPendente = useRef(false)
@@ -92,8 +94,19 @@ export function useCombateDaEstrada({ partida, prepararRisco, aoAlterarPartida, 
     } finally { operacaoPendente.current = false }
   }
 
+  /** A luta continua do segundo em que está; só o relógio anda mais rápido. */
+  function mudarVelocidade(nova: VelocidadeDaLuta) {
+    definirInicioDaReproducao(agora - visivelSegundos * 1000 / nova)
+    definirVelocidade(nova)
+  }
+  /** O resultado já está calculado; pular só leva a apresentação ao fim. */
+  function pular() {
+    if (fase === 'reproduzindo' && resultado) definirInicioDaReproducao(agora - resultado.duracaoEmSegundos * 1000 / velocidade)
+  }
+
   function repetirSemente() { if (resultado && !executando) void iniciarLuta(undefined, resultado.semente) }
   return { resultado, executando, visivelSegundos, mensagem, registroAbrir, definirRegistroAbrir,
     estatisticas, visivelRegistro, progresso, maisRecenteAvisoDeAtaque, iniciarLuta,
+    reproduzindo: fase === 'reproduzindo', velocidade, mudarVelocidade, pular,
     repetirSemente, confirmarResultado, retomarTrabalho, falhaAoRetomar: fase === 'falhaAoRetomar', falhaAoSalvar: fase === 'falhaAoSalvar', salvando: fase === 'salvando' }
 }

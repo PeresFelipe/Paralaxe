@@ -9,6 +9,8 @@ export interface SaveNaConta {
   aoLevar: () => void
   /** Guarda na conta agora, sem esperar o próximo envio. */
   aoSalvar: () => Promise<void>
+  /** Um personagem saiu da lista: os números acima precisam ser contados de novo. */
+  aoMudarPersonagens: () => void
   /** Apaga os personagens guardados na conta; os deste navegador ficam. */
   aoApagar: () => Promise<void>
 }

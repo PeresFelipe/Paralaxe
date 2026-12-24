@@ -38,6 +38,9 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
   const xpParaSubir = XP_GERAL_PARA_PROXIMO_NIVEL[nivel - 1]
   const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, { obterDefinicaoDeEquipamento })
   const numeros: { rotulo: string; valor: number | string }[] = [
+    { rotulo: 'Vida', valor: Math.round(estatisticas.vidaMaxima) },
+    { rotulo: 'Mana', valor: Math.round(estatisticas.manaMaxima) },
+    { rotulo: 'Fôlego', valor: Math.round(estatisticas.folegoMaximo) },
     { rotulo: 'Dano por ataque', valor: Math.round(obterDanoBaseDoGolpe(estatisticas)) },
     { rotulo: 'Defesa', valor: estatisticas.defesa },
     { rotulo: 'Chance crítica', valor: formatarEstatistica('chanceDeCritico', estatisticas.chanceDeCritico) },

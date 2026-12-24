@@ -1,0 +1,6 @@
+.janela { width: min(100%, var(--ui-dimension-500px)); padding: var(--ui-space-5); }
+.janela[open] { display: grid; gap: var(--ui-space-4); }
+.janela :is(h2, p) { margin: 0; overflow-wrap: anywhere; }
+.janela p:empty { display: none; }
+.atalhos, .acoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.acoes { justify-content: flex-end; }

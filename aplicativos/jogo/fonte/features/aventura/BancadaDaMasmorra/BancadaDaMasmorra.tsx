@@ -1,5 +1,6 @@
 import { obterTomDaChance, obterTomDaRaridade, obterTomDoDesfecho } from '@/tons/tons'
 import { rotulosDasRaridades, rotulosDosEstilos } from "@/rotulosDoJogo";
+import PremiosDaDificuldade from '@/masmorra/PremiosDaDificuldade';
 import PreparoDeSuprimentos from '@/suprimentos/PreparoDeSuprimentos'
 import { contarCurasProntas, CURAS_RECOMENDADAS } from '@/suprimentos/suprimentos'
 import CenaEmPixel from '@/vida/CenaEmPixel'
@@ -289,6 +290,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
                       onClick={() => definirDificuldadeSelecionada(d)}>{nomesDasDificuldades[d]}</Button>
                   ))}
                 </div>
+                <PremiosDaDificuldade partida={partida} dificuldade={dificuldadeSelecionada} />
                 {dificuldadesDisponiveis.length < 4 ? <p className="atenuado pequeno-texto">Vencer uma dificuldade abre a próxima.</p> : null}
                 <div data-alvo="suprimentos">
                   <Button variant="primary" fullWidth disabled={ocupado} onClick={() => definirPreparando(true)}>

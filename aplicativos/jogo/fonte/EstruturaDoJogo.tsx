@@ -12,7 +12,7 @@ import {
   RECEITAS_INICIAIS_DE_FABRICACAO
 } from "@paralaxe/conteudo";
 import {
-  configurarHabilidadesAtivas,
+  configurarEstiloDeCombate, configurarHabilidadesAtivas,
   type DistribuicaoDeAtributos,
   type IdDaProfissao,
   type LugarAmpliavel,
@@ -529,6 +529,9 @@ export default function EstruturaDoJogo({
               aoDistribuirAtributos={aoDistribuirAtributos}
               aoConfigurarTecnicas={async (espacos) => {
                 await aoPersistir((atual) => configurarHabilidadesAtivas(atual, espacos, new Date().toISOString()));
+              }}
+              aoConfigurarEstilo={async (estilo, limite) => {
+                await aoPersistir((atual) => configurarEstiloDeCombate(atual, estilo, limite, new Date().toISOString()));
               }}
               aoRealizarPrestigioDoPersonagem={aoRealizarPrestigioDoPersonagem}
               aoDesbloquearNoDePrestigio={aoDesbloquearNoDePrestigio}

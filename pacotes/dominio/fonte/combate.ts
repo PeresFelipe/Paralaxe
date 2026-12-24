@@ -350,6 +350,23 @@ export function configurarEspacoDeConsumivelDeCombate(
   }
 }
 
+/** Define o que o herói tenta primeiro e com quanta Vida ele passa a usar as técnicas defensivas. */
+export function configurarEstiloDeCombate(
+  partida: PartidaLocal,
+  estilo: EstiloDeCombate,
+  porcentagemDoLimiarDeVidaDefensiva: number,
+  agora: string,
+): PartidaLocal {
+  if (!Number.isFinite(porcentagemDoLimiarDeVidaDefensiva) || porcentagemDoLimiarDeVidaDefensiva < 1 || porcentagemDoLimiarDeVidaDefensiva > 100) {
+    throw new Error('O limite de Vida precisa estar entre 1% e 100%.')
+  }
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    combate: { ...partida.combate, preferencias: { ...partida.combate.preferencias, estilo, porcentagemDoLimiarDeVidaDefensiva } },
+  }
+}
+
 /** Une o conhecimento sem duplicatas e usa os quatro primeiros IDs recebidos como ordem de habilidades ativas. */
 export function ensinarEEquiparHabilidadesDeCombate(
   partida: PartidaLocal,
