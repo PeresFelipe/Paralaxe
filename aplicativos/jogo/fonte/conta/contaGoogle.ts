@@ -95,6 +95,15 @@ const lerParte = (parte: string) => JSON.parse(new TextDecoder().decode(decodifi
 /** Confere assinatura, emissor, destinatário, validade e nonce antes de aceitar o perfil. Usada no navegador e no servidor. */
 export async function confirmarContaGoogle(comprovante: string, nonce: string, idDoCliente: string,
   buscar: typeof fetch = fetch, agora = Date.now()): Promise<ContaGoogle> {
+  // Primeiro o que dá para conferir sem rede: pedido inventado não gera consulta ao Google.
+  let conta: ContaGoogle | null
+  try {
+    const { alg } = lerParte(comprovante.split('.')[0] ?? '')
+    const dados = lerParte(comprovante.split('.')[1] ?? '')
+    conta = lerPerfil({ sub: dados.sub, email: dados.email_verified === true ? dados.email : '', name: dados.name, picture: dados.picture })
+    if (alg !== 'RS256' || !conta || !EMISSORES.includes(String(dados.iss)) || dados.aud !== idDoCliente || dados.nonce !== nonce
+      || typeof dados.exp !== 'number' || dados.exp + TOLERANCIA_EM_SEGUNDOS < agora / 1000) throw new Error()
+  } catch { throw new Error(NAO_CONFIRMADO) }
   let chaves: (JsonWebKey & { kid?: string })[]
   try {
     const resposta = await buscar(ENDERECO_DAS_CHAVES, { credentials: 'omit' })
@@ -103,20 +112,18 @@ export async function confirmarContaGoogle(comprovante: string, nonce: string, i
   } catch { throw new Error('Sem resposta do Google. Confira sua internet e tente de novo.') }
   try {
     const [cabecalho = '', corpo = '', assinatura = ''] = comprovante.split('.')
-    const { alg, kid } = lerParte(cabecalho)
+    const { kid } = lerParte(cabecalho)
     const chave = chaves.find(item => item.kid === kid)
-    if (alg !== 'RS256' || !chave) throw new Error()
+    if (!chave) throw new Error()
     const algoritmo = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }
     const publica = await crypto.subtle.importKey('jwk', chave, algoritmo, false, ['verify'])
     if (!await crypto.subtle.verify(algoritmo, publica, decodificar(assinatura), new TextEncoder().encode(`${cabecalho}.${corpo}`))) throw new Error()
-    const dados = lerParte(corpo)
-    const segundos = agora / 1000
-    const conta = lerPerfil({ sub: dados.sub, email: dados.email_verified === true ? dados.email : '', name: dados.name, picture: dados.picture })
-    if (!conta || !EMISSORES.includes(String(dados.iss)) || dados.aud !== idDoCliente || dados.nonce !== nonce
-      || typeof dados.exp !== 'number' || dados.exp + TOLERANCIA_EM_SEGUNDOS < segundos) throw new Error()
     return conta
   } catch { throw new Error(NAO_CONFIRMADO) }
 }
+
+/** Quando um comprovante já conferido deixa de ser aceito, em milissegundos. */
+export const lerFimDoComprovante = (comprovante: string) => (Number(lerParte(comprovante.split('.')[1] ?? '').exp) + TOLERANCIA_EM_SEGUNDOS) * 1000
 
 /** Tira o comprovante do endereço assim que a página abre, antes de qualquer outra coisa poder lê-lo. */
 export function receberRetornoDoGoogle(): RetornoDoGoogle | null {

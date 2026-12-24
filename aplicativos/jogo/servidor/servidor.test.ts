@@ -8,12 +8,14 @@ const algoritmo = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }
 let par: CryptoKeyPair
 let bancos: Map<string, Map<string, unknown>>
 let ambiente: Ambiente
+let idasAoGoogle = 0
+let emissao = 0
 
 const base64 = (dados: Uint8Array) => btoa(String.fromCharCode(...dados)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const codificar = (dados: object) => base64(new TextEncoder().encode(JSON.stringify(dados)))
 async function assinar(ajustes: object = {}) {
   const conteudo = `${codificar({ alg: 'RS256', kid: 'um' })}.${codificar({ iss: 'https://accounts.google.com', aud: ID_PUBLICO_DO_CLIENTE,
-    sub: '123', nonce: 'n1', exp: Date.now() / 1000 + 3600, name: 'Ana', email: 'ana@exemplo.com', email_verified: true, ...ajustes })}`
+    sub: '123', nonce: 'n1', exp: Date.now() / 1000 + 3600, name: 'Ana', jti: String(++emissao), email: 'ana@exemplo.com', email_verified: true, ...ajustes })}`
   return `${conteudo}.${base64(new Uint8Array(await crypto.subtle.sign(algoritmo, par.privateKey, new TextEncoder().encode(conteudo))))}`
 }
 
@@ -37,7 +39,7 @@ const guardar = (cookie: string, versaoBase: number, conteudo: string, id = 'p1'
 beforeAll(async () => {
   par = await crypto.subtle.generateKey({ ...algoritmo, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ['sign', 'verify'])
   const chaves = { keys: [{ ...await crypto.subtle.exportKey('jwk', par.publicKey), kid: 'um' }] }
-  vi.stubGlobal('fetch', async () => Response.json(chaves))
+  vi.stubGlobal('fetch', async () => { idasAoGoogle++; return Response.json(chaves) })
 })
 beforeEach(() => {
   bancos = new Map()
@@ -74,6 +76,34 @@ describe('sessão', () => {
     for (const cookie of ['', '__Host-paralaxe=lixo', `__Host-paralaxe=${'a'.repeat(64)}.${'b'.repeat(64)}`]) expect((await chamar('/api/partidas', 'GET', { cookie })).status).toBe(401)
     const { cookie } = await entrar()
     expect((await chamar('/api/partidas', 'GET', { cookie: `${cookie.split('.')[0]}.${'b'.repeat(64)}` })).status).toBe(401)
+  })
+  it('aceita cada comprovante uma vez só, mesmo com a assinatura escrita de outro jeito', async () => {
+    const comprovante = await assinar()
+    const abrir = (texto: string) => chamar('/api/sessao', 'POST', { corpo: { comprovante: texto, nonce: 'n1' } })
+    expect((await abrir(comprovante)).status).toBe(200)
+    const repetida = await abrir(comprovante)
+    expect([repetida.status, repetida.headers.get('Set-Cookie')]).toEqual([401, null])
+    expect((await abrir(`${comprovante}==`)).status).toBe(401)
+    expect((await entrar()).resposta.status).toBe(200)
+  })
+  it('não consulta o Google por pedidos inventados e reaproveita as chaves', async () => {
+    await entrar()
+    const antes = idasAoGoogle
+    for (const comprovante of ['lixo', 'a.b.c', await assinar({ aud: 'outro' }), await assinar({ exp: 1 })]) {
+      expect((await chamar('/api/sessao', 'POST', { corpo: { comprovante, nonce: 'n1' } })).status).toBe(401)
+    }
+    await entrar()
+    expect(idasAoGoogle).toBe(antes)
+  })
+  it('para de ler um corpo grande demais, mesmo sem tamanho declarado', async () => {
+    for (const [caminho, metodo, limite] of [['/api/sessao', 'POST', 10_000], ['/api/partidas/p1', 'PUT', 2_000_000]] as const) {
+      let enviados = 0
+      const body = new ReadableStream<Uint8Array>({ pull(controle) { enviados += 100_000; controle.enqueue(new Uint8Array(100_000).fill(32)) } })
+      const resposta = await servidor.fetch(new Request(SITE + caminho, { method: metodo, body, duplex: 'half',
+        headers: { Origin: SITE, 'Content-Type': 'application/json', Cookie: `__Host-paralaxe=${'a'.repeat(64)}.${'b'.repeat(64)}` } } as RequestInit), ambiente)
+      expect(resposta.status).toBe(400)
+      expect(enviados).toBeLessThanOrEqual(limite + 300_000)
+    }
   })
   it('recusa pedidos vindos de outras páginas e vence depois de 90 dias', async () => {
     const { cookie } = await entrar()
