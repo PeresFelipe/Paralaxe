@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal } from './personagem'
-import { atualizarNivelGeral, distribuirPontosDeAtributo, concederXpGeral, obterNivelGeralPorXp, XP_GERAL_PARA_PROXIMO_NIVEL } from './progressao'
+import { atualizarNivelGeral, distribuirPontosDeAtributo, obterCustoParaRefazerAtributos, refazerAtributos, concederXpGeral, obterNivelGeralPorXp, XP_GERAL_PARA_PROXIMO_NIVEL } from './progressao'
 
 const classeDoPersonagem = {
   id: "errante" as const,
@@ -121,5 +121,33 @@ describe('nível geral 1–99 (GDD §4)', () => {
     expect(atualizarNivelGeral(certa)).toBe(certa)
     const antiga = { ...base, personagem: { ...base.personagem, nivel: 30, xp: 0 } }
     expect(atualizarNivelGeral(antiga)).toBe(antiga)
+  })
+})
+
+describe('refazer atributos', () => {
+  const instante = '2026-09-09T13:00:00.000Z'
+  const base = classeDoPersonagem.atributos
+  function comPontos(ouro: number) {
+    const nivel4 = concederXpGeral(criarPartida(), 475, instante)
+    const gasta = distribuirPontosDeAtributo(nivel4, { vitalidade: 1, forca: 1 }, instante)
+    return { ...gasta, personagem: { ...gasta.personagem, ouro } }
+  }
+
+  it('devolve os pontos, volta aos atributos da classe e cobra 10 moedas por ponto', () => {
+    const antes = comPontos(25)
+    expect(obterCustoParaRefazerAtributos(antes, base)).toEqual({ pontos: 2, preco: 20 })
+    const depois = refazerAtributos(antes, base, instante)
+    expect(depois.personagem.atributos).toEqual(base)
+    expect(depois.personagem.pontosDeAtributoDisponiveis).toBe(3)
+    expect(depois.personagem.ouro).toBe(5)
+    expect(antes.personagem.ouro).toBe(25)
+  })
+
+  it('recusa sem moedas, sem pontos usados ou durante a expedição', () => {
+    expect(() => refazerAtributos(comPontos(19), base, instante)).toThrow('Moedas insuficientes')
+    expect(() => refazerAtributos(criarPartida(), base, instante)).toThrow('nenhum ponto')
+    const antes = comPontos(100)
+    const emExpedicao = { ...antes, masmorra: { ...antes.masmorra, expedicaoAtiva: {} as never } }
+    expect(() => refazerAtributos(emExpedicao, base, instante)).toThrow('Termine a expedição')
   })
 })

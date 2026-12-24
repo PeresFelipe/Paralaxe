@@ -18,6 +18,7 @@ function renderizar(ajustes: Partial<PropriedadesDaTelaDeConfiguracoes> = {}) {
       resumoDoPersonagem="Guerreiro · Nível 3"
       partidaDeTeste={false}
       bloqueado={false}
+      avisosRecentes={[]}
       guiaVisivel
       aoAlternarGuia={nada}
       debugPendente={false}

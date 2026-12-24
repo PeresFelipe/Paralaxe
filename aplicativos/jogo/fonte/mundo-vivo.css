@@ -1,3 +1,8 @@
+/* Tamanho do texto: Configurações, grupo Acessibilidade. */
+html{font-size:var(--ui-escala-do-texto)}
+html[data-tamanho-do-texto='grande']{--ui-escala-do-texto:115%}
+html[data-tamanho-do-texto='muito-grande']{--ui-escala-do-texto:130%}
+small{font-size:var(--ui-font-size-xs)}
 @font-face{font-family:"Antiquity Print";src:url("/fontes/antiquity-print.ttf") format("truetype");font-display:swap}
 :root[data-tema="claro"] {
   color-scheme: light;
@@ -156,7 +161,7 @@ a{color:var(--ui-color-warning-text)}#raiz{min-height:100vh}::selection{color:va
 .criacao-progresso li[aria-current=step]{outline:var(--ui-dimension-2px) solid var(--ui-color-focus);outline-offset:var(--ui-dimension-3px);font-weight:var(--ui-font-weight-bold)}
 .criacao-foco{width:var(--mundo-dimensao-98d77bfc);margin-inline:auto;padding:var(--mundo-dimensao-46970882);border:var(--mundo-valor-60ecadaf);border-radius:var(--mundo-dimensao-970858a6);background:var(--mundo-fundo-8dc3c73e);box-shadow:var(--mundo-shadow)}
 .criacao-foco.amplo{width:var(--mundo-dimensao-a094fdf7)}.criacao-foco h1{margin:var(--mundo-dimensao-05d09a5b);color:var(--mundo-cor-a7771227);font:var(--mundo-tipografia-52accdb0)}
-.criacao-escolha-gradeVisual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mundo-dimensao-09aba6a7);margin:var(--mundo-dimensao-fdfcae54)}.botao-linhaDeDados{display:flex;flex-wrap:wrap;gap:var(--mundo-dimensao-fd2a529c);align-items:center}
+.criacao-escolha-gradeVisual{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--ui-coluna-de-escolha),1fr));gap:var(--mundo-dimensao-09aba6a7);margin:var(--mundo-dimensao-fdfcae54)}.botao-linhaDeDados{display:flex;flex-wrap:wrap;gap:var(--mundo-dimensao-fd2a529c);align-items:center}
 /* Base sem especificidade e sem !important: os estados de foco, hover e aria-invalid dos componentes continuam visíveis. */
 :where(input,select,textarea){border-color:var(--ui-color-field-border);border-radius:var(--mundo-dimensao-6bc19f97);background:var(--ui-color-field);color:var(--ui-color-text)}
 :where(input,textarea)::placeholder{color:var(--ui-color-field-placeholder)}hr{border:0;border-top:var(--mundo-valor-60ecadaf)}
@@ -566,7 +571,12 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
   .global-recursos { grid-template-columns: repeat(4, max-content); }
 }
 @media (max-width: 390px) { .global-recursos > div { padding: var(--ui-space-1-5) var(--ui-space-1); } }
-@media (max-width: 340px) { .principal-navegacao > button > [data-ui-slot="label"] { font-size: var(--ui-font-size-3xs); } }
+/* Cada aba ocupa o que a palavra pede: em cinco colunas iguais, Personagem não cabia. */
+@media (max-width: 760px) { .game-shell .principal-navegacao { grid-template-columns: repeat(5, auto); } .principal-navegacao > button > [aria-hidden="true"] { height: var(--ui-dimension-32px); } .principal-navegacao > button > [data-ui-slot="label"] { font-size: var(--ui-font-size-aba); } }
+@media (min-width: 761px) { .principal-navegacao > button > [data-ui-slot="label"], .barraLateral-sistema > button > [data-ui-slot="label"] { font-size: var(--ui-font-size-lateral); } }
+.jogo-trabalho-acesso > [data-ui-slot="label"] { white-space: nowrap; }
+@media (max-width: 960px) { .subnavegacao > button { font-size: min(1em, var(--ui-font-size-lateral)); } }
+@media (max-width: 480px) { .trabalho-acesso-texto { display: none; } }
 @media (max-width: 340px) { .jogo-barraLateral { padding-inline: var(--ui-space-0-5); } }
 /* O número de trabalhos era ouro pálido sobre bege no tema claro. */
 :root[data-tema="claro"] .jogo-trabalho-acesso { border-color: var(--ui-color-border-strong) !important; background: var(--ui-color-warning-surface) !important; color: var(--ui-color-warning-text) !important; }

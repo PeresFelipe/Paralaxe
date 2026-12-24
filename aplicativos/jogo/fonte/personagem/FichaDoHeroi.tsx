@@ -9,6 +9,7 @@ import IndicadorDeProgressoOcioso from '@/features/atividades/IndicadorDeProgres
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 import { iconeDeProfissaoPorId, obterIconeDoEquipamento } from '@/iconesDosRecursos'
 import { rotulosDasProfissoes, rotulosDosEspacos } from '@/rotulosDoJogo'
+import { BotaoDoGlossario } from '@/glossario/Glossario'
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import RetratoVivo from '@/vida/RetratoVivo'
 import ValorVivo from '@/vida/ValorVivo'
@@ -113,6 +114,7 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
               </div>
             ))}
           </dl>
+          <BotaoDoGlossario ids={['vida', 'mana', 'folego', 'dano', 'defesa', 'critico', 'intervalo']} />
         </Card>
         {profissaoDoTrabalho ? (
           <Card as="section" className={estilos.painel}>

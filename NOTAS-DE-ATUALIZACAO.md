@@ -16,6 +16,22 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.14.0 - 24/12/2026
+
+### Novidades
+
+- Tamanho do texto: escolha Normal, Grande ou Muito grande em Configurações, no grupo Acessibilidade.
+- Tempo dos avisos: as confirmações podem ficar 6 segundos, 15 segundos ou até você fechar.
+- Avisos recentes: reveja em Configurações, no grupo Ajuda, o que o jogo avisou.
+- Glossário: o que significa cada palavra do jogo. Na ficha, em Técnicas e na Estrada Baixa, toque em "O que significa?".
+- Refazer atributos: receba seus pontos de volta por 10 moedas cada e distribua de novo.
+- Bolsa: ordene por nome, quantidade ou raridade.
+
+### Correções
+
+- As letras menores do jogo ficaram maiores.
+- Com a letra grande ligada no navegador, partes da tela cresciam e outras não.
+
 ## 0.13.0 - 24/12/2026
 
 ### Novidades

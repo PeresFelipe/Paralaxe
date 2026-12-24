@@ -1,3 +1,4 @@
+import { BotaoDoGlossario } from '@/glossario/Glossario'
 import { obterTomDaVida, obterTomDoDesfecho, obterTomDoRegistro } from '@/tons/tons'
 import { rotulosDosRecursos } from "@/rotulosDoJogo";
 import { useCombateDaEstrada, type PropriedadesDoCombateDaEstrada } from "@/hooks/useCombateDaEstrada";
@@ -266,6 +267,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
               <div className="risco-nota">
                 O Bote avisa 1,2 s antes e pode ser interrompido.
               </div>
+              <BotaoDoGlossario ids={['poder', 'defesa', 'intervalo', 'aviso', 'interromper', 'guarda']} />
             </Card>
           </div>
         </>

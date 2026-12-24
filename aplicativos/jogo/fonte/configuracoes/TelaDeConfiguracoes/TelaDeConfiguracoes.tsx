@@ -11,6 +11,10 @@ import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/f
 import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";
 import { VERSAO_DO_JOGO } from "@/versaoDoJogo";
 import CartaoDaConta, { type AcessoDoJogador } from "@/conta/CartaoDaConta";
+import AvisosRecentes from "@/avisos/AvisosRecentes";
+import type { AvisoRecente } from "@/avisos/historicoDeAvisos";
+import Glossario from "@/glossario/Glossario";
+import { aplicarTamanhoDoTexto, guardarTempoDoAviso, lerTamanhoDoTexto, lerTempoDoAviso, TAMANHOS_DO_TEXTO, TEMPOS_DO_AVISO, type TamanhoDoTexto, type TempoDoAviso } from "@/preferencias/preferenciasDeLeitura";
 import ComoJogar from "@/guia/ComoJogar";
 import NotasDeAtualizacao from "@/notas/NotasDeAtualizacao";
 import estilos from "./TelaDeConfiguracoes.module.css";
@@ -25,6 +29,7 @@ export type PropriedadesDaTelaDeConfiguracoes = {
   partidaDeTeste: boolean;
   /** Combate ou expedição em andamento: as ações de partida e acesso ficam indisponíveis. */
   bloqueado: boolean;
+  avisosRecentes: readonly AvisoRecente[];
   /** Faixa de próximo passo desta partida. */
   guiaVisivel: boolean;
   aoAlternarGuia: () => void;
@@ -37,6 +42,8 @@ export type PropriedadesDaTelaDeConfiguracoes = {
 };
 
 const ROTULOS_DO_TEMA: Record<TemaDaInterface, string> = { escuro: "Escuro", claro: "Claro" };
+const ROTULOS_DO_TEXTO: Record<TamanhoDoTexto, string> = { normal: "Normal", grande: "Grande", "muito-grande": "Muito grande" };
+const ROTULOS_DO_TEMPO: Record<TempoDoAviso, string> = { curto: "6 s", longo: "15 s", "ate-fechar": "Até fechar" };
 /** Uma linha de ajuste: nome, explicação e o controle à direita. */
 function LinhaDeAjuste({ id, titulo, descricao, children }: {
   id: string;
@@ -65,6 +72,7 @@ export default function TelaDeConfiguracoes({
   resumoDoPersonagem,
   partidaDeTeste,
   bloqueado,
+  avisosRecentes,
   guiaVisivel,
   aoAlternarGuia,
   debugPendente,
@@ -74,6 +82,10 @@ export default function TelaDeConfiguracoes({
   aoSairDoAcesso,
 }: PropriedadesDaTelaDeConfiguracoes) {
   const [ajudaAberta, definirAjudaAberta] = useState(false);
+  const [glossarioAberto, definirGlossarioAberto] = useState(false);
+  const [avisosAbertos, definirAvisosAbertos] = useState(false);
+  const [texto, definirTexto] = useState(lerTamanhoDoTexto);
+  const [tempo, definirTempo] = useState(lerTempoDoAviso);
   const [notasAbertas, definirNotasAbertas] = useState(false);
   const acoesIndisponiveis = bloqueado || debugPendente;
   const { movimentoReduzido, definirMovimentoReduzido } = usePreferenciaDeMovimentoReduzido();
@@ -92,6 +104,12 @@ export default function TelaDeConfiguracoes({
           <h2 id="configuracoes-ajuda">Ajuda</h2>
           <LinhaDeAjuste id="configuracoes-como-jogar" titulo="Como jogar" descricao="O jogo explicado em cinco frases.">
             <Button variant="secondary" aria-haspopup="dialog" onClick={() => definirAjudaAberta(true)}>Ver como jogar</Button>
+          </LinhaDeAjuste>
+          <LinhaDeAjuste id="configuracoes-glossario" titulo="Glossário" descricao="O que significa cada palavra do jogo.">
+            <Button variant="secondary" aria-haspopup="dialog" onClick={() => definirGlossarioAberto(true)}>Abrir glossário</Button>
+          </LinhaDeAjuste>
+          <LinhaDeAjuste id="configuracoes-avisos" titulo="Avisos recentes" descricao="Reveja o que o jogo avisou desde que você entrou.">
+            <Button variant="secondary" aria-haspopup="dialog" onClick={() => definirAvisosAbertos(true)}>Ver avisos</Button>
           </LinhaDeAjuste>
           <LinhaDeAjuste id="configuracoes-guia" titulo="Dicas de próximo passo" descricao="Um cartão no topo com o que fazer a seguir.">
             <Button variant="secondary" aria-pressed={guiaVisivel} aria-label={`Dicas de próximo passo: ${guiaVisivel ? "Ligadas" : "Desligadas"}`} aria-describedby="configuracoes-guia-descricao" onClick={aoAlternarGuia}>
@@ -138,6 +156,24 @@ export default function TelaDeConfiguracoes({
 
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-acessibilidade">
           <h2 id="configuracoes-acessibilidade">Acessibilidade</h2>
+          <LinhaDeAjuste id="configuracoes-texto" titulo="Tamanho do texto" descricao="Muda as letras do jogo todo.">
+            <div className={estilos.escolhas} role="group" aria-labelledby="configuracoes-texto-titulo">
+              {TAMANHOS_DO_TEXTO.map((opcao) => (
+                <Button key={opcao} variant="tab" aria-pressed={texto === opcao} onClick={() => { definirTexto(opcao); aplicarTamanhoDoTexto(opcao); }}>
+                  {ROTULOS_DO_TEXTO[opcao]}
+                </Button>
+              ))}
+            </div>
+          </LinhaDeAjuste>
+          <LinhaDeAjuste id="configuracoes-tempo" titulo="Tempo dos avisos" descricao="Quanto a confirmação fica na tela. Erros sempre esperam você fechar.">
+            <div className={estilos.escolhas} role="group" aria-labelledby="configuracoes-tempo-titulo">
+              {TEMPOS_DO_AVISO.map((opcao) => (
+                <Button key={opcao} variant="tab" aria-pressed={tempo === opcao} onClick={() => { definirTempo(opcao); guardarTempoDoAviso(opcao); }}>
+                  {ROTULOS_DO_TEMPO[opcao]}
+                </Button>
+              ))}
+            </div>
+          </LinhaDeAjuste>
           <LinhaDeAjuste
             id="configuracoes-movimento"
             titulo="Reduzir movimento"
@@ -186,6 +222,8 @@ export default function TelaDeConfiguracoes({
         </Card> : null}
       </div>
       {notasAbertas ? <NotasDeAtualizacao aoFechar={() => definirNotasAbertas(false)} /> : null}
+      {glossarioAberto ? <Glossario aoFechar={() => definirGlossarioAberto(false)} /> : null}
+      {avisosAbertos ? <AvisosRecentes avisos={avisosRecentes} aoFechar={() => definirAvisosAbertos(false)} /> : null}
       {ajudaAberta ? <ComoJogar aoFechar={() => definirAjudaAberta(false)} /> : null}
     </section>
   );

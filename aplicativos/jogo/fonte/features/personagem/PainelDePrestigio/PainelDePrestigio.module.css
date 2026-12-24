@@ -75,3 +75,4 @@
 :global(html[data-preferencia-movimento='reduzido']) :is(.nos > button, .medalhas strong) { animation: none !important; }
 @media (max-width: 23rem) { .medalhas > li { padding-inline: 0; font-size: var(--ui-font-size-2xs); } }
 @media (max-width: 23rem) { .medalhas > li { flex-direction: column; } }
+@media (max-width: 45rem) { :global(html[data-tela-apertada]) .medalhas { grid-template-columns: minmax(0, 1fr); } :global(html[data-tela-apertada]) .medalhas > li { justify-content: flex-start; } :global(html[data-tela-apertada]) .cabecalho { flex-wrap: wrap; } :global(html[data-tela-apertada]) .cabecalho > div:first-child { flex: 1 1 var(--ui-dimension-180px); } }

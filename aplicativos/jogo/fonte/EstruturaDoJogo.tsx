@@ -42,6 +42,7 @@ import GuiaDoJogador from "./guia/GuiaDoJogador";
 import { obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "./guia/proximoPasso";
 import MetaDaJornada, { ResumoDaMetaDaJornada } from "./features/jornada/MetaDaJornada";
 import PainelRapido from "./features/navegacao/PainelRapido";
+import type { AvisoRecente } from "./avisos/historicoDeAvisos";
 import type { TemaDaInterface } from "./hooks/useTemaDaInterface";
 import { iconeDeAtalhoPorId, iconeDeProfissaoPorId, iconeDoPainelPorId } from "./iconesDosRecursos";
 import { rotulosDasProfissoes } from "./rotulosDoJogo";
@@ -102,6 +103,8 @@ type PropriedadesDeEstruturaDoJogo = {
   aoPrestigiarProfissao: (idDaProfissao: IdDaProfissao) => Promise<void>;
   aoEquipar: (idDaInstancia: string) => Promise<void>;
   aoDistribuirAtributos: (distribuicao: DistribuicaoDeAtributos) => Promise<void>;
+  aoRefazerAtributos: () => Promise<void>;
+  avisosRecentes: readonly AvisoRecente[];
   aoRealizarPrestigioDoPersonagem: () => Promise<void>;
   aoDesbloquearNoDePrestigio: (noId: string) => Promise<void>;
   aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
@@ -189,6 +192,8 @@ export default function EstruturaDoJogo({
   aoPrestigiarProfissao,
   aoEquipar,
   aoDistribuirAtributos,
+  aoRefazerAtributos,
+  avisosRecentes,
   aoRealizarPrestigioDoPersonagem,
   aoDesbloquearNoDePrestigio,
   aoDepositarPilhaNoBanco,
@@ -385,7 +390,7 @@ export default function EstruturaDoJogo({
               title="Ver trabalhos em andamento"
               onClick={() => definirRapidoPainel("trabalhos")}
             >
-              {numeroDeTrabalhosAtivos} em curso
+              {numeroDeTrabalhosAtivos}<span className="trabalho-acesso-texto"> em curso</span>
             </Button>
           ) : null}
           {/* No celular o trilho vira o dock de quatro abas; este botão é a entrada das Configurações ali. No desktop ele fica oculto. */}
@@ -527,6 +532,7 @@ export default function EstruturaDoJogo({
               aoAbrirProfissao={abrirProfissao}
               aoIniciarReceita={aoIniciarReceita}
               aoDistribuirAtributos={aoDistribuirAtributos}
+              aoRefazerAtributos={aoRefazerAtributos}
               aoConfigurarTecnicas={async (espacos) => {
                 await aoPersistir((atual) => configurarHabilidadesAtivas(atual, espacos, new Date().toISOString()));
               }}
@@ -622,6 +628,7 @@ export default function EstruturaDoJogo({
               resumoDoPersonagem={`${nomeDaClasse ?? "Aventureiro"} · Nível ${partida.personagem.nivel}`}
               partidaDeTeste={Boolean(partida.depuracao)}
               bloqueado={focadoRisco}
+              avisosRecentes={avisosRecentes}
               guiaVisivel={guia === "visivel"}
               aoAlternarGuia={() => definirGuia(guia === "visivel" ? "oculto" : "visivel")}
               debugPendente={debugPendente}

@@ -7,6 +7,7 @@ import PainelDeAtributos from "@/features/personagem/PainelDeAtributos";
 import PainelDePrestigio from "@/features/personagem/PainelDePrestigio";
 import type { NomeDoIconeDoJogo } from "@/iconesDosRecursos";
 import FichaDoHeroi from "@/personagem/FichaDoHeroi";
+import RefazerAtributos from "@/personagem/RefazerAtributos";
 import EstiloDeLuta from "@/personagem/EstiloDeLuta";
 import PainelDeTecnicas, { type EspacosDeTecnicas } from "@/personagem/PainelDeTecnicas";
 import { obterPecasMelhores } from "@/personagem/pecas";
@@ -48,6 +49,7 @@ export default function TelaDoPersonagem({
   aoAbrirProfissao,
   aoIniciarReceita,
   aoDistribuirAtributos,
+  aoRefazerAtributos,
   aoConfigurarTecnicas,
   aoConfigurarEstilo,
   aoRealizarPrestigioDoPersonagem,
@@ -65,6 +67,7 @@ export default function TelaDoPersonagem({
     idDaInstanciaDoEquipamentoAlvo?: string | null,
   ) => Promise<void>;
   aoDistribuirAtributos: (distribuicao: DistribuicaoDeAtributos) => Promise<void>;
+  aoRefazerAtributos: () => Promise<void>;
   aoConfigurarTecnicas: (espacos: EspacosDeTecnicas) => Promise<void>;
   aoConfigurarEstilo: (estilo: EstiloDeCombate, limite: number) => Promise<void>;
   aoRealizarPrestigioDoPersonagem: () => Promise<void>;
@@ -93,7 +96,7 @@ export default function TelaDoPersonagem({
           aoIniciarReceita={aoIniciarReceita}
         />
       ) : null}
-      {aba === "atributos" ? <PainelDeAtributos partida={partida} aoDistribuirAtributos={aoDistribuirAtributos} /> : null}
+      {aba === "atributos" ? <><PainelDeAtributos partida={partida} aoDistribuirAtributos={aoDistribuirAtributos} /><RefazerAtributos partida={partida} aoRefazer={aoRefazerAtributos} /></> : null}
       {aba === "tecnicas" ? <><EstiloDeLuta partida={partida} aoConfigurar={aoConfigurarEstilo} /><PainelDeTecnicas partida={partida} aoConfigurar={aoConfigurarTecnicas} /></> : null}
       {aba === "inventario" ? <Card className={estilos.inventario}><GradeDoInventario partida={partida} aoEquipar={aoEquipar} aoAlternarTrava={aoAlternarTrava} /></Card> : null}
       {aba === "prestigio" ? (

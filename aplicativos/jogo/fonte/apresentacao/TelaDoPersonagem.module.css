@@ -8,8 +8,8 @@
 @keyframes pendenciaChama { 50% { transform: scale(1.12); } }
 @media (max-width: 45rem) {
   .abas { gap: var(--ui-space-1); }
-  .abas.abas > button { flex-direction: column; gap: var(--ui-space-0-5); padding: var(--ui-space-1-5) 0; font-size: var(--ui-font-size-xs); }
+  .abas.abas > button { flex-direction: column; gap: var(--ui-space-0-5); padding: var(--ui-space-1-5) 0; font-size: var(--ui-font-size-aba); }
 }
 @media (prefers-reduced-motion: reduce) { .pendencia { animation: none; } }
 :global(html[data-preferencia-movimento='reduzido']) .pendencia { animation: none; }
-@media (max-width: 23rem) { .abas { padding-inline: var(--ui-space-0-5); gap: 0; } .abas > button { font-size: var(--ui-font-size-2xs); } }
+@media (max-width: 23rem) { .abas { padding-inline: var(--ui-space-0-5); gap: 0; } }

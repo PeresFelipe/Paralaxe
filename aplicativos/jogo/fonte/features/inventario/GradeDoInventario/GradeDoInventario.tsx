@@ -10,10 +10,12 @@ import { estaTravado, obterLimiteDeEspacosDoInventario, obterUsoDeEspacosDoInven
 import { IconeDoJogo } from '@/components/jogo'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/iconesDosRecursos'
 import { rotulosDasRaridades, rotulosDosItens } from '@/rotulosDoJogo'
-import { Button, ProgressBar, TextField } from '@/components/ui'
+import { Button, ProgressBar, SelectField, TextField } from '@/components/ui'
 import { mensagensDeErroDaInterface } from '@/rotulosDaInterface'
 import MudancasDaPeca from '@/personagem/MudancasDaPeca'
 import InformacoesDoItem from '@/itens/InformacoesDoItem'
+import { CHAVE_DA_ORDEM_DA_BOLSA, ORDENS_DA_BOLSA, ordenarBolsa, rotulosDasOrdens } from '@/inventario/ordemDaBolsa'
+import { guardarOpcao, lerOpcao } from '@/preferencias/preferenciasDeLeitura'
 import Cadeado from '@/inventario/Cadeado'
 import { descreverAfixos, descreverEfeitoUnico, obterMudancasAoVestir } from '@/personagem/pecas'
 import estilos from './GradeDoInventario.module.css'
@@ -34,6 +36,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
 }) {
   const [filtro, definirFiltro] = useState<Filtro>("todos")
   const [busca, definirBusca] = useState('')
+  const [ordem, definirOrdem] = useState(() => lerOpcao(CHAVE_DA_ORDEM_DA_BOLSA, ORDENS_DA_BOLSA))
   const [selecionado, definirSelecionado] = useState<string | null>(null)
   const [pendente, definirPendente] = useState(false)
   const [erro, definirErro] = useState<string | null>(null)
@@ -43,18 +46,18 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
   const ocupacao = obterPercentualDeOcupacao(espacosOcupados, limiteDeEspacos)
   const equipado = new Set(Object.values(partida.personagem.equipamento))
   // Pilhas usam o ID da definição; equipamentos usam o ID da instância para distinguir cópias com a mesma aparência.
-  const itens = [
+  const itens = ordenarBolsa([
     ...partida.personagem.inventario.map((pilha) => ({
       id: pilha.idDaDefinicao, nome: rotulosDosItens[pilha.idDaDefinicao] ?? pilha.idDaDefinicao,
       quantidade: pilha.quantidade, icone: obterIconeDoItem(pilha.idDaDefinicao),
-      tipo: pilha.idDaDefinicao.startsWith('material.') ? 'material' : "consumivel",
+      tipo: pilha.idDaDefinicao.startsWith('material.') ? 'material' : "consumivel", raridade: undefined,
     })),
     ...partida.personagem.itensDeEquipamento.filter((item) => !equipado.has(item.idDaInstancia)).map((item) => {
       const definicao = obterDefinicaoDeEquipamento(item.idDaDefinicao)
       return { id: item.idDaInstancia, nome: definicao?.efeitoUnico ? definicao.nome : `${definicao?.nome ?? item.idDaDefinicao} +${item.nivelDeReforco}`,
-        quantidade: 1, icone: obterIconeDoEquipamento(item.idDaDefinicao), tipo: "equipamento" }
+        quantidade: 1, icone: obterIconeDoEquipamento(item.idDaDefinicao), tipo: "equipamento", raridade: item.raridade ?? ('comum' as const) }
     }),
-  ]
+  ], compacto ? 'chegada' : ordem)
   const termo = normalizar(busca)
   const exibido = itens.filter((item) => (filtro === "todos" || item.tipo === filtro) && normalizar(item.nome).includes(termo))
   const visivel = compacto ? exibido.slice(0, 8) : exibido
@@ -118,6 +121,10 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
         <Button key={id} variant="filter" aria-pressed={filtro === id} onClick={() => { definirFiltro(id); definirSelecionado(null) }}>{rotulo}</Button>)}
     </div> : null}
     {!compacto && itens.length > ITENS_PARA_BUSCAR ? <TextField className={estilos.busca ?? ""} label="Procurar item" type="search" value={busca} onChange={(evento) => { definirBusca(evento.target.value); definirSelecionado(null) }} /> : null}
+    {!compacto && itens.length > 1 ? <SelectField className={estilos.ordem ?? ''} label="Ordenar por" value={ordem} onChange={(evento) => {
+      const nova = ORDENS_DA_BOLSA.find((opcao) => opcao === evento.target.value) ?? 'chegada'
+      definirOrdem(nova); guardarOpcao(CHAVE_DA_ORDEM_DA_BOLSA, nova)
+    }}>{ORDENS_DA_BOLSA.map((opcao) => <option key={opcao} value={opcao}>{rotulosDasOrdens[opcao]}</option>)}</SelectField> : null}
     <div className={compacto ? estilos.spaces : estilos.todosOsEspacos} role="group" aria-label="Itens carregados">
       {visivel.map((item) => <Button key={item.id} variant="inventory" icon={<IconeDoJogo icone={item.icone} tamanho={compacto ? 32 : 40} />}
         aria-label={`${item.nome}, quantidade ${item.quantidade}${estaTravado(partida, item.id) ? ', travado' : ''}`} aria-pressed={selecionado === item.id}

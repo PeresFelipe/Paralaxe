@@ -40,7 +40,7 @@
 .numeros > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-2); padding-block: var(--ui-space-1-5); border-block-start: var(--ui-size-border) solid var(--ui-color-border); }
 .numeros dt { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
 .numeros dd { margin: 0; font-weight: var(--ui-font-weight-bold); font-variant-numeric: tabular-nums; }
-.oficios { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ui-dimension-140px), 1fr)); gap: var(--ui-space-2); }
+.oficios { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ui-largura-do-oficio)), 1fr)); gap: var(--ui-space-2); }
 .oficios > .oficio { inline-size: 100%; border-color: transparent; background: none; justify-content: start; padding-inline: var(--ui-space-2); text-align: start; }
 .oficio > [data-ui-slot='label'] { display: grid; }
 .oficio small { color: var(--ui-color-text-muted); font-weight: var(--ui-font-weight-regular); }
@@ -50,3 +50,4 @@
 @media (max-width: 22rem) { .peca { grid-template-columns: auto minmax(0, 1fr); } .peca > button { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .desenho, .seta { animation: none; } }
 :global(html[data-preferencia-movimento='reduzido']) :is(.desenho, .seta) { animation: none; }
+@media (max-width: 45rem) { :global(html[data-tela-apertada]) .oficios { grid-template-columns: minmax(0, 1fr); } }

@@ -34,10 +34,18 @@ import {
   processarTrabalhoAtual,
 } from "../services/partida";
 import { obterDetalhesDoRetorno } from "../services/resumoDoRetorno";
+import { guardarAvisoRecente, type AvisoRecente } from "@/avisos/historicoDeAvisos";
+import { obterDuracaoDoAviso } from "@/preferencias/preferenciasDeLeitura";
 import type { ResumoDoPeriodoAusente } from "../retorno/TelaDeRetorno";
 
 type Tela = "carregando" | "partida-listar" | "criar" | "jogo" | "erro";
-const DURACAO_DO_AVISO_PASSAGEIRO = 6_000;
+
+interface Aviso {
+  textoExibido: string;
+  tipo: TipoDoAviso;
+  /** Confirmações de rotina somem sozinhas; erros e orientações esperam a pessoa fechar. */
+  passageiro?: boolean;
+}
 
 export type TipoDoAviso = "informacao" | "conquista" | "erro";
 
@@ -50,15 +58,17 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     useState<IdDaClasseDoPersonagem | null>(null);
   const [selecionadoPresenteId, definirSelecionadoPresenteId] = useState<IdDoPresente | null>(null);
   const [criacaoPasso, definirCriacaoPasso] = useState(0);
-  const [aviso, definirAviso] = useState<{
-    textoExibido: string;
-    tipo: TipoDoAviso;
-    /** Confirmações de rotina somem sozinhas; erros e orientações esperam a pessoa fechar. */
-    passageiro?: boolean;
-  } | null>(null);
+  const [aviso, definirAvisoNaTela] = useState<Aviso | null>(null);
+  const [avisosRecentes, definirAvisosRecentes] = useState<AvisoRecente[]>([]);
+  function definirAviso(novo: Aviso | null) {
+    definirAvisoNaTela(novo);
+    if (novo) definirAvisosRecentes(lista => guardarAvisoRecente(lista, novo.textoExibido, novo.tipo, Date.now()));
+  }
   useEffect(() => {
     if (!aviso?.passageiro) return;
-    const espera = window.setTimeout(() => definirAviso(atual => atual === aviso ? null : atual), DURACAO_DO_AVISO_PASSAGEIRO);
+    const duracao = obterDuracaoDoAviso();
+    if (duracao === null) return;
+    const espera = window.setTimeout(() => definirAvisoNaTela(atual => atual === aviso ? null : atual), duracao);
     return () => window.clearTimeout(espera);
   }, [aviso]);
   const mensagem = aviso?.textoExibido ?? null;
@@ -99,6 +109,8 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
 
   /** Atualiza a referência síncrona e o estado de renderização juntos para ações assíncronas enxergarem a mesma partida. */
   function selecionarPartidaAtiva(partida: PartidaLocal | null) {
+    // Os avisos são de quem está jogando: outro personagem começa com a lista vazia.
+    if (partida?.idDaPartida !== referenciaDaPartidaAtiva.current?.idDaPartida) definirAvisosRecentes([]);
     referenciaDaPartidaAtiva.current = partida;
     definirAtivoPartida(partida);
   }
@@ -415,7 +427,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   } = criarAcoesDeOficios(portasDasAcoes);
   const { tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento } = criarAcoesDaCidade(portasDasAcoes);
   const {
-    tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
+    tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos, tratarRefazerAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio,
   } = criarAcoesDoPersonagem(portasDasAcoes);
 
@@ -510,6 +522,8 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarEscolherJornadaMeta,
     tratarEquipar,
     tratarDistribuirAtributos,
+    tratarRefazerAtributos,
+    avisosRecentes,
     tratarDesbloquearPrestigioNo,
     tratarRealizarPersonagemPrestigio,
     tratarDepositarBancoPilha,

@@ -4,6 +4,7 @@
  */
 import type { EstiloDeCombate, PartidaLocal } from '@paralaxe/dominio'
 import { Button, Card, SelectField } from '@/components/ui'
+import { BotaoDoGlossario } from '@/glossario/Glossario'
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 import { rotulosDosEstilos } from '@/rotulosDoJogo'
 import estilos from './EstiloDeLuta.module.css'
@@ -33,6 +34,7 @@ export default function EstiloDeLuta({ partida, aoConfigurar }: { partida: Parti
       <p>{atacaPrimeiro
         ? 'Usa os ataques prontos antes das defesas e curas. Os inimigos caem mais rápido, mas quem vive de cura pode sofrer.'
         : 'Com a Vida nesse limite, usa as defesas e curas antes dos ataques.'}</p>
+      <BotaoDoGlossario ids={['vida', 'mana', 'folego', 'tecnica', 'espera', 'aviso', 'interromper']} />
       {erro && mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}
     </Card>
   )

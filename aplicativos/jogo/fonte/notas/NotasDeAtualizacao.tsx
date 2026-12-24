@@ -1,7 +1,6 @@
 /** @file O que mudou em cada versão, separado entre novidades e correções. */
-import { useId } from 'react'
+import JanelaDeLeitura from '@/apresentacao/JanelaDeLeitura'
 import { IconeDoJogo } from '@/components/jogo'
-import { Button, Modal } from '@/components/ui'
 import { NOTAS_DE_ATUALIZACAO, type NotaDeVersao } from './notasDeAtualizacao'
 import estilos from './NotasDeAtualizacao.module.css'
 
@@ -37,14 +36,5 @@ export function ListaDeNotas({ notas }: { notas: readonly NotaDeVersao[] }) {
 }
 
 export default function NotasDeAtualizacao({ aoFechar }: { aoFechar: () => void }) {
-  const tituloId = useId()
-  return (
-    <Modal className={estilos.janela} labelledBy={tituloId} onClose={aoFechar} closeOnBackdropClick>
-      <header className={estilos.cabecalho}>
-        <h2 id={tituloId}>Notas de atualização</h2>
-        <Button variant="secondary" size="sm" autoFocus onClick={aoFechar} aria-label="Fechar notas de atualização">Fechar</Button>
-      </header>
-      <ListaDeNotas notas={NOTAS_DE_ATUALIZACAO} />
-    </Modal>
-  )
+  return <JanelaDeLeitura titulo="Notas de atualização" aoFechar={aoFechar}><ListaDeNotas notas={NOTAS_DE_ATUALIZACAO} /></JanelaDeLeitura>
 }

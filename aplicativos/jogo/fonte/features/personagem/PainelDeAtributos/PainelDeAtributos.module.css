@@ -24,6 +24,7 @@
 .confirmacao { position: sticky; z-index: var(--personagem-camada-fixa); inset-block-end: var(--personagem-rodape-fixo); display: grid; margin-block-start: var(--ui-space-3); gap: var(--ui-space-2); padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-success-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-raised); box-shadow: var(--ui-shadow-md); }
 .confirmacao dl { grid-template-columns: repeat(auto-fill, minmax(var(--ui-dimension-96px), 1fr)); gap: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-font-size-xs); }
 .confirmacao dl > div { display: grid; gap: 0; }
+.nota { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
 .confirmacao > div { justify-content: flex-end; }
 @media (max-width: 60rem) { .attributes { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 45rem) { .confirmacao { inset-block-end: var(--personagem-rodape-fixo-celular); } }
@@ -37,3 +38,4 @@
 @media (prefers-reduced-motion: reduce) { .controls > strong[data-tom] { animation: none; } }
 :global(html[data-preferencia-movimento='reduzido']) .controls > strong[data-tom] { animation: none; }
 @media (max-width: 23rem) { .confirmacao dl { max-block-size: var(--ui-dimension-80px); overflow-y: auto; } .confirmacao > :global(.botao-linhaDeDados) { display: grid; grid-template-columns: auto minmax(0, 1fr); } }
+@media (max-width: 45rem) { :global(html[data-tela-apertada]) .attribute { grid-template-columns: auto minmax(0, 1fr); } :global(html[data-tela-apertada]) .controls { grid-column: 1 / -1; grid-row: auto; justify-self: end; } }

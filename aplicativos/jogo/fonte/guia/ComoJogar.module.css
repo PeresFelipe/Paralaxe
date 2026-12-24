@@ -11,3 +11,5 @@
 .pontos > i { width: var(--ui-space-2); height: var(--ui-space-2); background: var(--ui-color-border-strong); }
 .pontos > [data-atual] { background: var(--ui-color-primary); }
 @media (max-width: 420px) { .rodape { gap: var(--ui-space-2); } .rodape > button { padding-inline: var(--ui-space-3); } }
+.rodape { flex-wrap: wrap; }
+:is(.cabecalho, .rodape) > button > [data-ui-slot='label'] { white-space: nowrap; }
