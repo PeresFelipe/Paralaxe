@@ -5,7 +5,7 @@ import TelaDeAcesso from './TelaDeAcesso'
 
 const nada = () => {}
 const renderizar = (ajustes: Partial<ComponentProps<typeof TelaDeAcesso>> = {}) => renderToStaticMarkup(
-  <TelaDeAcesso conta={null} disponibilidade="pronto" conectando={false} temPersonagens={false} erro={null} aoContinuar={nada} aoConectar={nada} aoEntrarComoConvidado={nada} {...ajustes} />)
+  <TelaDeAcesso conta={null} disponibilidade="pronto" conectando={false} conexao="online" temPersonagens={false} erro={null} aoContinuar={nada} aoConectar={nada} aoEntrarComoConvidado={nada} {...ajustes} />)
 const botao = (html: string, rotulo: string) => Array.from(html.matchAll(/<button\b[^>]*>(?:(?!<\/button>).)*<\/button>/g), m => m[0])
   .find(trecho => trecho.replace(/<[^>]+>/g, '').includes(rotulo)) ?? ''
 
@@ -25,6 +25,17 @@ describe('tela de entrada', () => {
       expect(html).toContain(aviso)
       expect(botao(html, 'Entrar como convidado')).not.toMatch(/\sdisabled=""/)
     }
+  })
+
+  it('diz se a pessoa está online ou offline e o que muda', () => {
+    expect(renderizar()).toMatch(/role="status".*Online/)
+    const offline = renderizar({ conexao: 'sem-internet' })
+    expect(offline).toContain('Offline')
+    expect(botao(offline, 'Continuar com o Google')).toMatch(/\sdisabled=""/)
+    expect(botao(offline, 'Entrar como convidado')).not.toMatch(/\sdisabled=""/)
+    const foraDoAr = renderizar({ conexao: 'sem-servidor' })
+    expect(foraDoAr).toContain('Conta fora do ar')
+    expect(botao(foraDoAr, 'Continuar com o Google')).not.toMatch(/\sdisabled=""/)
   })
 
   it('reconhece quem já conectou, com o nome tratado como texto', () => {

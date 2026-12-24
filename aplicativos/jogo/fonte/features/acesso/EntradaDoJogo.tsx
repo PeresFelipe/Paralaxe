@@ -7,6 +7,7 @@ import { ID_DO_CLIENTE_GOOGLE } from '@/conta/configuracaoDoGoogle'
 import { confirmarContaGoogle, criarMemoriaDaConta, obterDisponibilidadeDoGoogle, prepararEntradaComGoogle, type ContaGoogle, type RetornoDoGoogle } from '@/conta/contaGoogle'
 import PreparoDaConta, { type Decisoes } from '@/conta/PreparoDaConta'
 import { criarServidorDaConta } from '@/conta/servidorDaConta'
+import { useConexao } from '@/conta/useConexao'
 import { criarSincronizador, type Conflito, type SituacaoDaConta, type Sincronizador } from '@/conta/sincronizacao'
 import TelaDeAcesso from './TelaDeAcesso/TelaDeAcesso'
 
@@ -36,6 +37,7 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
   const [conectando, definirConectando] = useState(retornoDoGoogle?.tipo === 'comprovante')
   const [erro, definirErro] = useState(retornoDoGoogle?.tipo === 'erro' ? retornoDoGoogle.mensagem : null)
   const disponibilidade = obterDisponibilidadeDoGoogle(ID_DO_CLIENTE_GOOGLE)
+  const conexao = useConexao(servidor, !sessao && !preparo)
   const desligar = useRef<(() => void) | null>(null)
   /** Último envio da sessão anterior; a próxima espera por ele para não disputar o mesmo personagem. */
   const encerramento = useRef<Promise<void>>(Promise.resolve())
@@ -160,6 +162,6 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
     return <Aplicativo repositorioDePartidas={sessao.repositorio} serializarBackup={serializarBackup} lerBackup={lerBackup}
       aoSairDoAcesso={voltarParaEntrada} acesso={acesso} />
   }
-  return <TelaDeAcesso conta={conta} disponibilidade={disponibilidade} conectando={conectando} temPersonagens={temPersonagens} erro={erro}
+  return <TelaDeAcesso conta={conta} disponibilidade={disponibilidade} conectando={conectando} conexao={conexao} temPersonagens={temPersonagens} erro={erro}
     aoContinuar={() => { if (conta) void continuarComConta(conta) }} aoConectar={conectar} aoEntrarComoConvidado={entrarComoConvidado} />
 }

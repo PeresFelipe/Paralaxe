@@ -145,7 +145,7 @@ async function criarPersonagemDeTeste(page) {
   await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
   await page.getByRole('button', { name: 'Entrar como convidado' }).click()
 
-  await page.getByRole('heading', { name: 'Sem conexão' }).waitFor({ state: 'visible' })
+  await page.getByRole('heading', { name: /^Salvo n/ }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
 
   await page.getByLabel('Nome do personagem').waitFor({ state: 'visible' })
@@ -162,6 +162,8 @@ async function criarPersonagemDeTeste(page) {
 
   await page.getByRole('button', { name: 'Criar personagem', exact: true }).click()
   await page.locator('.game-shell').waitFor({ state: 'visible', timeout: 20000 })
+  // A abertura cobre a tela na primeira partida.
+  await page.getByRole('dialog', { name: 'Como jogar' }).getByRole('button', { name: 'Fechar Como jogar' }).click()
   await page.locator('nav[aria-label="Navegação principal"]').waitFor({ state: 'visible' })
   await aguardarTela(page)
 }

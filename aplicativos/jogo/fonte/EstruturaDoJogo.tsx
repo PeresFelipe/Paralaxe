@@ -37,6 +37,7 @@ import {
   type AcoesDoLegado
 } from './features/cidade/LegadoDaCidade';
 import GradeDoInventario from "./features/inventario/GradeDoInventario";
+import ComoJogar from "./guia/ComoJogar";
 import GuiaDoJogador from "./guia/GuiaDoJogador";
 import { obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "./guia/proximoPasso";
 import MetaDaJornada, { ResumoDaMetaDaJornada } from "./features/jornada/MetaDaJornada";
@@ -220,6 +221,7 @@ export default function EstruturaDoJogo({
     "largura-de-leitura", "normal", MODOS_DE_LARGURA,
   );
   const [guia, definirGuia] = usePreferenciaDeTela<"visivel" | "oculto">(`${chaveDaTela}.guia`, "visivel", ["visivel", "oculto"]);
+  const [abertura, definirAbertura] = usePreferenciaDeTela<"nova" | "vista">(`${chaveDaTela}.abertura`, "nova", ["nova", "vista"]);
   const [rapidoPainel, definirRapidoPainel] = useState<PainelRapidoAtivo>(null);
   const [preparacaoAtivo, definirPreparacaoAtivo] = useState(false);
 
@@ -332,7 +334,7 @@ export default function EstruturaDoJogo({
   const principalClasse = `game-shell ${focadoRisco ? "jogo-estrutura--risco" : ""} ${preparacaoAtivo && !focadoRisco ? "jogo-estrutura--preparacao" : ""}`;
 
   return (
-    <div className={principalClasse} data-destination={destino} data-largura={larguraDeLeitura}>
+    <div className={principalClasse} data-destination={destino} data-largura={larguraDeLeitura} data-guia-alvo={noLugarDoPasso ? passoVisivel?.alvo : undefined}>
       <a className="pular-ligacao" href="#jogo-conteudo">
         Ir para o jogo
       </a>
@@ -485,8 +487,15 @@ export default function EstruturaDoJogo({
             <GuiaDoJogador
               passo={passoVisivel}
               noLugar={noLugarDoPasso}
+              destacado={passoVisivel.numero !== null && (destino === "atividades" || destino === "personagem")}
               aoIr={irParaOPasso}
               aoOcultar={() => definirGuia("oculto")}
+            />
+          ) : null}
+          {passoVisivel?.id === "coletar" && abertura === "nova" ? (
+            <ComoJogar
+              aoFechar={() => definirAbertura("vista")}
+              aoComecar={() => { definirAbertura("vista"); irParaOPasso(passoVisivel.destino); }}
             />
           ) : null}
           {destino === "atividades" && !passoVisivel ? (
