@@ -12,6 +12,12 @@ Cada tela responde a uma pergunta e mostra uma ação principal. Informação re
 | Aventura | Onde lutar? | Estrada Baixa; depois da primeira vitória, Dún Liath |
 | Cidade | Aonde ir? | Tocar no mapa |
 
+## Escolha do personagem
+
+Na etapa da classe, a pessoa responde quatro perguntas ou vai direto às seis classes. `fonte/criacao/sugestaoDePersonagem.ts` guarda as perguntas e os pontos: a maior soma vence, e o empate é decidido por "Em que você mais confia?". A última pergunta sugere o presente.
+
+É só sugestão: a tela mostra o motivo, a segunda opção e todas as classes, e o presente pode ser trocado na etapa seguinte. Um teste percorre todas as respostas e exige que cada classe apareça em pelo menos 10% delas.
+
 ## Próximo passo
 
 `fonte/guia/proximoPasso.ts` é a única regra que decide a orientação do topo. Ela lê a partida e não grava progresso.

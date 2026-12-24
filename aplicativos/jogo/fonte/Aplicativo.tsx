@@ -1,3 +1,4 @@
+import PerguntasDoViajante from './criacao/PerguntasDoViajante'
 import CartaoDaClasse from './features/criacao/CartaoDaClasse'
 import TelaDeSelecaoDePersonagens from './features/selecao/TelaDeSelecaoDePersonagens'
 /**
@@ -10,12 +11,11 @@ import {
   PRESENTES_INICIAIS,
 } from "@paralaxe/conteudo";
 import {
-  MODO_DA_PARTIDA,
   type IdDaClasseDoPersonagem,
   type IdDoPresente,
   type PartidaLocal,
 } from "@paralaxe/dominio";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { TEXTO_DA_SITUACAO, type AcessoDoJogador } from "./conta/acessoDoJogador";
 import AvisoDaConta from "./conta/AvisoDaConta";
 import LogoDoParalaxe from "./vida/LogoDoParalaxe";
@@ -67,6 +67,8 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
     persistirPartidaAtiva, prepararRisco,
     iniciarNovoPartida, alternarPartida, encerrarAcessoLocal,
   } = useAplicativoDaPartida(repositorioDePartidas);
+
+  const [modoDaClasse, definirModoDaClasse] = useState<'inicio' | 'perguntas' | 'classes'>('inicio')
 
   function exportarBackup() {
     try {
@@ -298,7 +300,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
                 variant="primary"
                 size="sm"
                 disabled={!nomeDoPersonagem.trim()}
-                onClick={() => definirCriacaoPasso(2)}
+                onClick={() => { definirModoDaClasse(idDaClasseSelecionada ? 'classes' : 'inicio'); definirCriacaoPasso(2) }}
               >
                 Continuar
               </Button>
@@ -307,7 +309,31 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
         ) : null}
 
         {/* A arte é decorativa; a escolha e sua identificação acessível continuam no botão da classe. */}
-        {criacaoPasso === 2 ? (
+        {criacaoPasso === 2 && modoDaClasse === 'inicio' ? (
+          <div className="criacao-foco">
+            <p className="secao-chamada">Classe inicial</p>
+            <h1 className="destaque-titulo">Como você quer escolher?</h1>
+            <p className="atenuado">Responda quatro perguntas e receba uma sugestão, ou vá direto para as seis classes.</p>
+            <div className="botao-linhaDeDados">
+              <Button variant="primary" onClick={() => definirModoDaClasse('perguntas')}>Me ajude a escolher</Button>
+              <Button variant="secondary" onClick={() => definirModoDaClasse('classes')}>Já sei o que quero</Button>
+              <Button variant="ghost" onClick={() => definirCriacaoPasso(1)}>{rotulosDaInterface.voltar}</Button>
+            </div>
+          </div>
+        ) : null}
+        {criacaoPasso === 2 && modoDaClasse === 'perguntas' ? (
+          <PerguntasDoViajante
+            aoVoltar={() => definirModoDaClasse('inicio')}
+            aoVerClasses={classe => { definirIdDaClasseSelecionada(classe); definirModoDaClasse('classes') }}
+            aoEscolher={(classe, presente) => {
+              definirIdDaClasseSelecionada(classe)
+              if (presente) definirSelecionadoPresenteId(presente)
+              definirModoDaClasse('classes')
+              definirCriacaoPasso(3)
+            }}
+          />
+        ) : null}
+        {criacaoPasso === 2 && modoDaClasse === 'classes' ? (
           <div className="criacao-foco amplo">
             <p className="secao-chamada">Classe inicial</p>
             <h1 className="destaque-titulo">Escolha como começar</h1>
@@ -320,7 +346,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
                 aoSelecionar={definirIdDaClasseSelecionada} />)}
             </div>
             <div className="botao-linhaDeDados">
-              <Button variant="secondary" onClick={() => definirCriacaoPasso(1)}>
+              <Button variant="secondary" onClick={() => definirModoDaClasse('inicio')}>
                 {rotulosDaInterface.voltar}
               </Button>
               <Button variant="primary" size="sm" disabled={!idDaClasseSelecionada} onClick={() => definirCriacaoPasso(3)}>
@@ -373,8 +399,8 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
             <h1 className="destaque-titulo">{nomeDoPersonagem}</h1>
             <div className="criacao-resumo-emExecucao">
               <div>
-                <span>Modo</span>
-                <strong>{MODO_DA_PARTIDA}</strong>
+                <span>Progresso</span>
+                <strong>{acesso.conta ? "Na sua conta" : "Neste navegador"}</strong>
               </div>
               <div>
                 <span>Classe</span>

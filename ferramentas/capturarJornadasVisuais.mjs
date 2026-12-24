@@ -152,6 +152,7 @@ async function criarPersonagemDeTeste(page) {
   await page.getByLabel('Nome do personagem').fill('Explorador Visual')
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
 
+  await page.getByRole('button', { name: 'Já sei o que quero', exact: true }).click()
   await page.getByRole('heading', { name: 'Escolha como começar' }).waitFor({ state: 'visible' })
   await page.locator('.criacao-escolha-gradeVisual button').first().click()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()

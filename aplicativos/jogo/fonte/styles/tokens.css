@@ -501,6 +501,8 @@
   --vida-cor-contorno: rgb(255 250 232 / 96%);
   --vida-cor-lamina: rgb(255 255 255 / 92%);
   --vida-cor-ouro: rgb(255 246 200 / 95%);
+  --criacao-altura-da-cena: 13rem;
+  --criacao-altura-do-resultado: 15rem;
   --guia-largura-da-janela: 36rem;
   --guia-altura-da-licao: 7rem;
   --guia-largura-da-cena: 17rem;
