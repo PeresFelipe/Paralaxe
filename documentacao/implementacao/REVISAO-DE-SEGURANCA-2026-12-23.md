@@ -8,7 +8,7 @@ O Paralaxe é um site estático. Não há servidor próprio, banco remoto, conta
 
 | Fronteira | O que entra | Proteção |
 | --- | --- | --- |
-| Tela de acesso | Nome digitado | Conveniência local; **não** é autenticação. Texto limitado e sem caracteres de controle |
+| Entrada com Google | Resposta no endereço da página | Pedido de uso único, assinatura e nonce conferidos; ver `ACESSO-LOCAL-E-AUTENTICACAO.md` |
 | Backup JSON | Arquivo escolhido pelo jogador (não confiável) | 25 MB, 200 partidas, esquema, integridade completa, transação única |
 | IndexedDB e localStorage | Dados do próprio navegador | Validação ao ler e ao gravar; registro danificado fica isolado |
 | Site publicado | Arquivos do Cloudflare | CSP e demais cabeçalhos em `publico/_headers` |

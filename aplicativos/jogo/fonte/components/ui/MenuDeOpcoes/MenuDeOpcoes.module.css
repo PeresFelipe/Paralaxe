@@ -126,8 +126,6 @@
   font-family: var(--ui-font-family-body);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-bold);
-  letter-spacing: var(--ui-letter-spacing-narrow);
-  text-transform: uppercase;
 }
 
 .opcao {

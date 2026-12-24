@@ -1,5 +1,5 @@
 {
-  "revisadoEm": "2026-12-22",
+  "revisadoEm": "2026-12-23",
   "grupos": [
     {
       "id": "personagens",
@@ -217,7 +217,7 @@
           "url": "https://ninjikin.itch.io/"
         }
       ],
-      "contribuicao": "Tipografia da marca Paralaxe.",
+      "contribuicao": "Tipografia dos títulos do jogo.",
       "licenca": {
         "nome": "CC BY 4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
@@ -232,6 +232,34 @@
       ],
       "arquivos": [
         "/fontes/antiquity-print.ttf"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "letras-do-logo",
+      "grupo": "interface",
+      "titulo": "Metamorphous",
+      "autores": [
+        {
+          "nome": "Sorkin Type Co",
+          "url": "https://fonts.google.com/specimen/Metamorphous"
+        }
+      ],
+      "contribuicao": "Base das letras do logo Paralaxe.",
+      "licenca": {
+        "nome": "SIL Open Font License 1.1",
+        "url": "https://openfontlicense.org/"
+      },
+      "origem": "https://github.com/google/fonts/tree/main/ofl/metamorphous",
+      "modificacoes": "Contornos engrossados e esculpidos; o X, a estrela e o portal são desenhos do projeto. A fonte não é distribuída com o jogo.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/creditos/metamorphous-OFL.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/marca/paralaxe.webp"
       ],
       "creditosComplementares": []
     },
@@ -261,34 +289,14 @@
       "arquivos": [
         "/arte/cenas-geradas.webp",
         "/arte/retratos-gerados.webp",
-        "/arte/cena-aventura.png",
         "/arte/retrato-guerreiro.png",
-        "/arte/atividades/culinaria.gif",
-        "/arte/atividades/culinaria-suave.gif",
-        "/arte/atividades/culinaria-estatico.png",
-        "/arte/atividades/forja.gif",
-        "/arte/atividades/forja-suave.gif",
-        "/arte/atividades/forja-estatico.png",
-        "/arte/atividades/herbologia.gif",
-        "/arte/atividades/herbologia-suave.gif",
-        "/arte/atividades/herbologia-estatico.png",
-        "/arte/atividades/lenhador.gif",
-        "/arte/atividades/lenhador-suave.gif",
-        "/arte/atividades/lenhador-estatico.png",
-        "/arte/atividades/metalurgia.gif",
-        "/arte/atividades/metalurgia-suave.gif",
-        "/arte/atividades/metalurgia-estatico.png",
-        "/arte/atividades/mineracao.gif",
-        "/arte/atividades/mineracao-suave.gif",
-        "/arte/atividades/mineracao-estatico.png",
         "/arte/atividades/pesca.gif",
         "/arte/atividades/pesca-suave.gif",
         "/arte/atividades/pesca-estatico.png",
         "/favicon.svg",
         "/icones/paralaxe-192.png",
         "/icones/paralaxe-512.png",
-        "/arte/cidade/",
-        "/arte/ui/vale-paralaxe-viva.svg",
+        "/icones/paralaxe-mascara-512.png",
         "/arte/icones/paralaxe/",
         "/arte/icones/itens/"
       ],
@@ -701,13 +709,13 @@
           "url": "https://github.com/psy88620/game-assets"
         }
       ],
-      "contribuicao": "Ferramentas de ofício, Couraça de Iarann, Anel de Airgead, Escudo do Vigia e peças da Guarnição.",
+      "contribuicao": "Ferramentas de ofício, Couraça de Iarann, Anel de Airgead, Escudo do Vigia e peças da Guarnição. Ampulheta, estrela, aviso, baú, bandeira e brilho de nível da tela de retorno.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "origem": "https://github.com/psy88620/game-assets",
-      "modificacoes": "Somente renomeados com o ID do item. O autor informa que os ícones foram gerados com IA e depois ajustados à grade de pixels.",
+      "modificacoes": "Somente renomeados; os quadros das animações da tela de retorno foram unidos em tiras. O autor informa que os ícones foram gerados com IA e depois ajustados à grade de pixels.",
       "avisos": [
         {
           "rotulo": "Licença original",
@@ -719,7 +727,8 @@
         }
       ],
       "arquivos": [
-        "/arte/icones/psy88620/"
+        "/arte/icones/psy88620/",
+        "/arte/retorno/"
       ],
       "creditosComplementares": []
     },
@@ -985,13 +994,13 @@
           "url": "https://kenney.nl/"
         }
       ],
-      "contribuicao": "Terreno, construções, moradores e animais do mapa da Cidade Livre.",
+      "contribuicao": "Mapa da Cidade Livre e cenas em pixel da cidade, da aventura e dos ofícios.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "origem": "https://kenney.nl/assets/tiny-town",
-      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann é desenho do projeto.",
+      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da cidade, de Dún Liath, da Estrada Baixa e dos ofícios (menos a Pesca) reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann e o lobo da estrada são desenhos do projeto.",
       "avisos": [
         {
           "rotulo": "Licença e proveniência",
@@ -1001,7 +1010,57 @@
       "arquivos": [
         "/arte/mapa-da-cidade/",
         "/arte/cenas-em-pixel/",
+        "/arte/atividades/culinaria.gif",
+        "/arte/atividades/culinaria-suave.gif",
+        "/arte/atividades/culinaria-estatico.png",
+        "/arte/atividades/forja.gif",
+        "/arte/atividades/forja-suave.gif",
+        "/arte/atividades/forja-estatico.png",
+        "/arte/atividades/herbologia.gif",
+        "/arte/atividades/herbologia-suave.gif",
+        "/arte/atividades/herbologia-estatico.png",
+        "/arte/atividades/lenhador.gif",
+        "/arte/atividades/lenhador-suave.gif",
+        "/arte/atividades/lenhador-estatico.png",
+        "/arte/atividades/metalurgia.gif",
+        "/arte/atividades/metalurgia-suave.gif",
+        "/arte/atividades/metalurgia-estatico.png",
+        "/arte/atividades/mineracao.gif",
+        "/arte/atividades/mineracao-suave.gif",
+        "/arte/atividades/mineracao-estatico.png",
         "/arte/masmorra/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "marca-google",
+      "grupo": "interface",
+      "titulo": "Google G — botão de login",
+      "autores": [
+        {
+          "nome": "Google",
+          "url": "https://about.google/"
+        },
+        {
+          "nome": "Pablo Hdez (SVGL)",
+          "url": "https://github.com/pheralb/svgl"
+        }
+      ],
+      "contribuicao": "Símbolo do botão Continuar com o Google.",
+      "licenca": {
+        "nome": "Marca registrada do Google LLC; arquivo do SVGL sob MIT",
+        "url": "https://developers.google.com/identity/branding-guidelines"
+      },
+      "origem": "https://github.com/pheralb/svgl",
+      "modificacoes": "Nenhuma. O símbolo é da Google e aparece só para identificar o login com a conta Google.",
+      "avisos": [
+        {
+          "rotulo": "Licença MIT do SVGL",
+          "url": "/creditos/svgl-MIT.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/interface/google.svg"
       ],
       "creditosComplementares": []
     }

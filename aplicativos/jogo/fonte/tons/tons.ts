@@ -1,11 +1,11 @@
 /**
  * @file Sentido das cores de texto do jogo. A cor reforça uma informação que já está escrita; nunca a substitui.
  * perigo (vermelho): perda, dano, falta ou erro. atencao (amarelo): requisito, risco próximo ou crítico.
- * ganho (verde): cura, conquista ou pronto. raro (azul): raridade. Sem tom: texto comum.
+ * ganho (verde): cura, conquista ou pronto. raro (azul), epico (roxo) e lendario (laranja): raridade. Sem tom: texto comum.
  */
 import type { EntradaDoRegistroDeCombate, RaridadeDoEquipamento } from '@paralaxe/dominio'
 
-export type Tom = 'perigo' | 'atencao' | 'ganho' | 'raro'
+export type Tom = 'perigo' | 'atencao' | 'ganho' | 'raro' | 'epico' | 'lendario'
 
 /** Acontecimentos rotineiros da luta ficam neutros, para que dano sofrido, avisos e curas se destaquem. */
 export function obterTomDoRegistro(entrada: Pick<EntradaDoRegistroDeCombate, 'agente' | 'tipo' | 'mensagem' | 'dano' | 'critico'>): Tom | undefined {
@@ -37,5 +37,6 @@ export function obterTomDaChance(chance: number): Tom {
 }
 
 export function obterTomDaRaridade(raridade: RaridadeDoEquipamento | undefined): Tom | undefined {
-  return raridade === 'raro' ? 'raro' : raridade === 'incomum' ? 'ganho' : undefined
+  if (!raridade || raridade === 'comum') return undefined
+  return raridade === 'incomum' ? 'ganho' : raridade === 'reliquia' ? 'lendario' : raridade
 }

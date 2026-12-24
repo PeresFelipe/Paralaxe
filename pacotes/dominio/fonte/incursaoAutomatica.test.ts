@@ -38,7 +38,7 @@ describe('Incursão Automática — núcleo determinístico', () => {
       .map(preset => planejarIncursaoAutomatica(preset, 0, 1, inicio, true))
     expect(planos.map(plano => (Date.parse(plano.terminaEm) - Date.parse(inicio)) / 60000)).toEqual([15, 30, 60])
     expect(planos.map(plano => plano.chanceDeSucesso)).toEqual([0.82, 0.67, 0.52])
-    expect(planos.map(plano => plano.recompensaPossivel[0]?.quantidade)).toEqual([1, 2, 3])
+    expect(planos.map(plano => plano.recompensaPossivel[0]?.quantidade)).toEqual([1, 3, 8])
     expect(planos.flatMap(plano => plano.recompensaPossivel.map(item => item.idDaDefinicao)))
       .toEqual(['item.dun-liath.viga', 'item.dun-liath.viga', 'item.dun-liath.viga'])
   })
@@ -66,7 +66,7 @@ describe('Incursão Automática — núcleo determinístico', () => {
     expect(consultarResultadoDaIncursaoAutomatica(planoComDuasPilhas, planoComDuasPilhas.terminaEm).sucesso).toBe(true)
     const ativa = { ...partida, masmorra: { ...partida.masmorra, incursaoAutomaticaAtiva: planoComDuasPilhas } }
     expect(() => finalizarIncursaoAutomatica(ativa, planoComDuasPilhas.terminaEm))
-      .toThrow('O Inventário não possui capacidade para esse item.')
+      .toThrow('Não há espaço na bolsa para esse item.')
     expect(ativa.masmorra.incursaoAutomaticaAtiva).toEqual(planoComDuasPilhas)
     expect(ativa.personagem.inventario).toHaveLength(23)
     expect(ativa.personagem.inventario).not.toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 })
@@ -141,7 +141,7 @@ describe('Incursão Automática — resgate transacional', () => {
     const antes = partida.personagem.inventario.map(pilha => ({ ...pilha }))
     const agora = '2026-11-04T12:15:00.000Z'
 
-    expect(() => finalizarIncursaoAutomatica(partida, agora)).toThrow('capacidade')
+    expect(() => finalizarIncursaoAutomatica(partida, agora)).toThrow('espaço na bolsa')
     expect(partida.personagem.inventario).toEqual(antes)
     expect(partida.masmorra.incursaoAutomaticaAtiva).not.toBeNull()
 

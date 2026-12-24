@@ -100,8 +100,6 @@ body:has(.dialog[open]) {
   color: var(--ui-color-primary);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-semibold);
-  letter-spacing: var(--ui-letter-spacing-wide);
-  text-transform: uppercase;
 }
 
 .list {

@@ -9,14 +9,16 @@ import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 import { IconeDoJogo } from "@/components/jogo";
 import { Button, Card, TextField } from '@/components/ui';
 import { obterIconeDoEquipamento, obterIconeDoItem } from "@/iconesDosRecursos";
-import { rotulosDosItens } from '@/rotulosDoJogo';
+import { rotulosDasRaridades, rotulosDosItens } from '@/rotulosDoJogo';
 import { normalizarParaBusca } from '@/textoDeBusca';
 import { obterDefinicaoDeEquipamento } from "@paralaxe/conteudo";
 import {
   obterLimiteDeEspacosDoBanco,
+  obterProximaAmpliacao,
   obterLimiteDeEspacosDoInventario,
   obterUsoDeEspacosDoBanco,
   obterUsoDeEspacosDoInventario,
+  type LugarAmpliavel,
   type PartidaLocal,
 } from "@paralaxe/dominio";
 import estilos from './PainelDoBanco.module.css';
@@ -27,6 +29,7 @@ type PropriedadesDePainelDoBanco = {
   aoRetirarPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
   aoDepositarEquipamento: (idDaInstancia: string) => Promise<void>;
   aoRetirarEquipamento: (idDaInstancia: string) => Promise<void>;
+  aoAmpliar: (lugar: LugarAmpliavel) => Promise<void>;
 };
 
 /** A partir desta quantidade, achar um item rolando a lista já é trabalhoso. */
@@ -39,6 +42,7 @@ export default function PainelDoBanco({
   aoRetirarPilha,
   aoDepositarEquipamento,
   aoRetirarEquipamento,
+  aoAmpliar,
 }: PropriedadesDePainelDoBanco) {
   const { executar, pendente, mensagem, erro } = useAcaoAssincrona();
   const [busca, definirBusca] = useState('');
@@ -46,7 +50,7 @@ export default function PainelDoBanco({
   const equipados = new Set(Object.values(personagem.equipamento));
   const lados = [
     {
-      titulo: 'Na bolsa', verbo: 'Guardar', vazio: 'Nada para guardar.',
+      lugar: 'bolsa' as const, titulo: 'Na bolsa', verbo: 'Guardar', vazio: 'Nada para guardar.',
       uso: obterUsoDeEspacosDoInventario(partida), limite: obterLimiteDeEspacosDoInventario(partida),
       pilhas: personagem.inventario,
       // Equipamentos vestidos não aparecem como candidatos ao depósito; o domínio também impede guardá-los enquanto equipados.
@@ -54,7 +58,7 @@ export default function PainelDoBanco({
       moverPilha: aoDepositarPilha, moverEquipamento: aoDepositarEquipamento,
     },
     {
-      titulo: 'No banco', verbo: 'Retirar', vazio: 'O banco está vazio.',
+      lugar: 'banco' as const, titulo: 'No banco', verbo: 'Retirar', vazio: 'O banco está vazio.',
       uso: obterUsoDeEspacosDoBanco(partida), limite: obterLimiteDeEspacosDoBanco(partida),
       pilhas: personagem.banco.inventario, equipamentos: personagem.banco.itensDeEquipamento,
       moverPilha: aoRetirarPilha, moverEquipamento: aoRetirarEquipamento,
@@ -69,7 +73,7 @@ export default function PainelDoBanco({
       {mensagem ? <p className="emLinha-mensagem" role={erro ? "alert" : "status"}>{mensagem}</p> : null}
       {mostrarBusca ? <TextField type="search" label="Procurar item" value={busca} onChange={(evento) => definirBusca(evento.target.value)} /> : null}
       <div className={estilos.columns}>
-        {lados.map(({ titulo, verbo, vazio, uso, limite, pilhas, equipamentos, moverPilha, moverEquipamento }) => {
+        {lados.map(({ lugar, titulo, verbo, vazio, uso, limite, pilhas, equipamentos, moverPilha, moverEquipamento }) => {
           const linhas = [
             ...pilhas.map(({ idDaDefinicao, quantidade }) => ({
               id: idDaDefinicao, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, detalhe: `×${quantidade}`,
@@ -78,12 +82,13 @@ export default function PainelDoBanco({
                 ? [{ rotulo: `${verbo} 1`, mover: () => moverPilha(idDaDefinicao, 1) }, { rotulo: 'Tudo', mover: () => moverPilha(idDaDefinicao, quantidade) }]
                 : [{ rotulo: verbo, mover: () => moverPilha(idDaDefinicao, 1) }],
             })),
-            ...equipamentos.map(({ idDaDefinicao, idDaInstancia, nivelDeReforco }) => ({
-              id: idDaInstancia, nome: obterDefinicaoDeEquipamento(idDaDefinicao)?.nome ?? idDaDefinicao, detalhe: `+${nivelDeReforco}`,
+            ...equipamentos.map(({ idDaDefinicao, idDaInstancia, nivelDeReforco, raridade }) => ({
+              id: idDaInstancia, nome: obterDefinicaoDeEquipamento(idDaDefinicao)?.nome ?? idDaDefinicao, detalhe: [raridade === 'reliquia' ? null : `+${nivelDeReforco}`, raridade && raridade !== 'comum' ? rotulosDasRaridades[raridade] : null].filter(Boolean).join(' · '),
               icone: obterIconeDoEquipamento(idDaDefinicao),
               acoes: [{ rotulo: verbo, mover: () => moverEquipamento(idDaInstancia) }],
             })),
           ];
+          const ampliacao = obterProximaAmpliacao(partida, lugar);
           const visiveis = linhas.filter((linha) => corresponde(linha.nome));
           return (
             <Card as="section" className={estilos.listCard} key={titulo} aria-label={titulo}>
@@ -91,6 +96,16 @@ export default function PainelDoBanco({
                 <h2>{titulo}</h2>
                 <span data-tom={obterTomDaOcupacao(uso, limite)}>{uso} / {limite} espaços</span>
               </div>
+              {ampliacao ? (
+                <div className={estilos.ampliacao}>
+                  <span>Mais {ampliacao.espacos} espaços por {ampliacao.preco} moedas.</span>
+                  <Button variant="secondary" size="sm" disabled={pendente || personagem.ouro < ampliacao.preco}
+                    aria-label={`Ampliar ${lugar === 'bolsa' ? 'a bolsa' : 'o banco'} em ${ampliacao.espacos} espaços por ${ampliacao.preco} moedas`}
+                    onClick={() => void executar(() => aoAmpliar(lugar), `Você ganhou ${ampliacao.espacos} espaços ${lugar === 'bolsa' ? 'na bolsa' : 'no banco'}.`)}>
+                    Ampliar
+                  </Button>
+                </div>
+              ) : null}
               {visiveis.map((linha) => (
                 <div className={estilos.row} key={linha.id}>
                   <IconeDoJogo icone={linha.icone} tamanho={32} />

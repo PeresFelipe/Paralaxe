@@ -3,7 +3,7 @@
 Referência: GDD §23. Implementação na branch `develop`.
 
 - Liberada após concluir a Dún Liath Fácil. Não é uma quinta dificuldade.
-- Presets de balanceamento provisório: Cautelosa (15min, 82%, 1 Viga), Equilibrada (30min, 67%, 2 Vigas), Ousada (60min, 52%, 3 Vigas).
+- Presets de balanceamento provisório: Cautelosa (15min, 82%, 1 Viga), Equilibrada (30min, 67%, 3 Vigas), Ousada (60min, 52%, 8 Vigas). O Mercado compra cada Viga por 30 moedas.
 - Bônus calculado do nível do personagem até 12 p.p., chance total máxima de 94%.
 - Não explora salas nem concede Relíquias, segredos, documentos ou espólios exclusivos de Fairtheoir.
 - Estado salvo com início, término, semente, chance e recompensa possível; conclusão consulta o relógio, sem consumir múltiplos intervalos.

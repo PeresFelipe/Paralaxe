@@ -50,7 +50,7 @@ describe("Jornada com conteúdo real de fabricação", () => {
     expect(concluido.profissoes).toEqual(naoAcompanhado.profissoes)
     expect(concluido.jornada.meta?.concluidoEm).toBe(tempo(36))
     expect(concluido.jornada.idsDasReceitasFabricadas).toEqual([bracadeiras.id])
-    expect(obterAvisoDeFabricacaoDaJornada(fabricacao, concluido)).toContain('Primeira fabricação registrada')
+    expect(obterAvisoDeFabricacaoDaJornada(fabricacao, concluido)).toContain('Primeira vez que você faz')
     expect(obterResumoDeRetornoDaJornada(fabricacao, concluido)).toContain('Meta concluída')
     const repeticao = processarProgressoDeFabricacao(concluido, bracadeiras, tempo(36)).partida
     expect(repeticao).toBe(concluido)

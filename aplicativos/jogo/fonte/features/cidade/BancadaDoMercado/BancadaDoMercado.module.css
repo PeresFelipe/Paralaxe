@@ -24,7 +24,8 @@
 .offers :global(.item-cartaoCorpo) {
   min-width: 0;
 }
-/* Ícone, texto e botão no mesmo eixo; no celular o botão ocupa a linha de baixo. */
-.offers :global(.item-cartao) { align-items: center; }
-.offers :global(.item-cartaoCorpo) { display: grid; gap: var(--ui-space-1); }
-.offers :global(.item-cartaoCorpo) > button { justify-self: stretch; margin-block-start: var(--ui-space-2); }
+/* Ícone, texto e botão numa linha só, com os botões na mesma margem direita. */
+.offers :global(.item-cartao) { grid-template-columns: var(--ui-dimension-56px) minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); }
+.offers :global(.item-cartaoCorpo) { display: grid; gap: var(--ui-space-0-5); }
+.offers :global(.item-cartaoCorpo) p { font-size: var(--ui-font-size-sm); }
+.offers :global(.item-cartao) > button { white-space: nowrap; }

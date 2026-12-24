@@ -7,6 +7,7 @@ import type {
   DefinicaoDeAtividadeOciosa, DefinicaoDeReceitaDeFabricacao,
   DefinicaoDeEquipamento, DefinicaoDeConsumivelDeCombate,
 } from '@paralaxe/dominio'
+import { VERBOS_DOS_OFICIOS } from './oficios'
 
 const NIVEIS = [1, 15, 30, 45, 60, 75, 90] as const
 const COLETAS = ['mineracao', 'lenhador', 'pesca', 'herbologia'] as const
@@ -86,7 +87,7 @@ export const ATIVIDADES_DE_PRESTIGIO: readonly DefinicaoDeAtividadeOciosa[] =
     NIVEIS.map((nivel, indice): DefinicaoDeAtividadeOciosa => ({
       id: `coletar.${profissao}.p${prestigio}.${slugDeRecurso((RECURSOS[profissao][prestigio-1] ?? [])[indice] ?? '')}`,
       idDaProfissao: profissao,
-      nome: `Coletar ${(RECURSOS[profissao][prestigio-1] ?? [])[indice] ?? ''} · Prestígio ${prestigio}`,
+      nome: `${VERBOS_DOS_OFICIOS[profissao]} ${(RECURSOS[profissao][prestigio-1] ?? [])[indice] ?? ''} · Prestígio ${prestigio}`,
       idDaDefinicaoDoItemProduzido: idDoRecursoDePrestigio(profissao, prestigio, indice),
       nomeDoResultado: (RECURSOS[profissao][prestigio-1] ?? [])[indice] ?? '',
       nivelExigidoDaProfissao: nivel, prestigioExigido: prestigio,
@@ -95,8 +96,34 @@ export const ATIVIDADES_DE_PRESTIGIO: readonly DefinicaoDeAtividadeOciosa[] =
     })),
   ))
 
+/**
+ * Armas para quem luta com Inteligência ou Fé, que a "Peça" de Força e Destreza não atende.
+ * Duas de cada por Prestígio, nos níveis 30 e 90, com o nome da madeira ou do metal usado.
+ */
+const ARMAS_DE_FOCO = ([1, 2, 3] as const).flatMap(prestigio => ([2, 6] as const).flatMap(indice => {
+  const ataque = 20 + prestigio*12 + indice*5
+  const madeira = RECURSOS.lenhador[prestigio-1]?.[indice] ?? ''
+  const metal = RECURSOS.mineracao[prestigio-1]?.[indice] ?? ''
+  return [
+    { prestigio, indice, ataque, tipo: 'cajado' as const, nome: `Cajado de ${madeira}`, slug: slugDeRecurso(madeira) },
+    { prestigio, indice, ataque, tipo: 'maca' as const, nome: `Maça de ${metal}`, slug: slugDeRecurso(metal) },
+  ]
+})).map(arma => ({ ...arma, id: `arma.p${arma.prestigio}.${arma.tipo}-${arma.slug}` }))
+
+const RECEITAS_DE_FOCO: readonly DefinicaoDeReceitaDeFabricacao[] = ARMAS_DE_FOCO.map(({ prestigio, indice, tipo, nome, slug, id }) => {
+  const metal = { idDaDefinicao: idDaLiga(prestigio, indice), quantidade: tipo === 'cajado' ? 1 : 3 }
+  const madeira = { idDaDefinicao: idDoRecursoDePrestigio('lenhador', prestigio, indice), quantidade: tipo === 'cajado' ? 5 : 2 }
+  return {
+    id: `receita.forja.p${prestigio}.${tipo}-${slug}`, idDaProfissao: 'forja', nome,
+    prestigioExigido: prestigio, nivelExigidoDaProfissao: NIVEIS[indice],
+    segundosPorAcao: 25 + prestigio*6 + indice*5, xpDeProfissaoPorAcao: 40 + prestigio*15 + indice*11,
+    ingredientes: tipo === 'cajado' ? [madeira, metal] : [metal, madeira],
+    saida: { tipo: 'equipamento', idDaDefinicao: id, nome },
+  }
+})
+
 export const RECEITAS_DE_PRESTIGIO: readonly DefinicaoDeReceitaDeFabricacao[] =
-  ([1, 2, 3] as const).flatMap(prestigio => NIVEIS.flatMap((nivel, indice): DefinicaoDeReceitaDeFabricacao[] => {
+  [...([1, 2, 3] as const).flatMap(prestigio => NIVEIS.flatMap((nivel, indice): DefinicaoDeReceitaDeFabricacao[] => {
     const metal = idDaLiga(prestigio, indice)
     const madeira = idDoRecursoDePrestigio('lenhador', prestigio, indice)
     const peixe = idDoRecursoDePrestigio('pesca', prestigio, indice)
@@ -126,15 +153,20 @@ export const RECEITAS_DE_PRESTIGIO: readonly DefinicaoDeReceitaDeFabricacao[] =
         saida: { tipo: 'item', idDaDefinicao: comida, nome: (PREPAROS[prestigio-1] ?? [])[indice] ?? '', quantidade: 1 },
       },
     ]
-  }))
+  })), ...RECEITAS_DE_FOCO]
 
 export const EQUIPAMENTOS_DE_PRESTIGIO: readonly DefinicaoDeEquipamento[] =
-  ([1,2,3] as const).flatMap(prestigio => NIVEIS.map((_, indice): DefinicaoDeEquipamento => ({
+  [...([1,2,3] as const).flatMap(prestigio => NIVEIS.map((_, indice): DefinicaoDeEquipamento => ({
     id: `arma.p${prestigio}.${slugDeRecurso((FORJAS[prestigio-1] ?? [])[indice] ?? '')}`,
     nome: `Peça de ${(FORJAS[prestigio-1] ?? [])[indice] ?? ''}`,
     espaco: 'maoPrincipal', estatisticaPrincipal: { tipo: 'ataque', valor: 20 + prestigio*12 + indice*5 },
     combateDaArma: { tipoDeDano: 'corte', intervaloDeAcaoEmSegundos: 2.2, escalonamento: { forca: 'B', destreza: 'C' } },
-  })))
+  }))), ...ARMAS_DE_FOCO.map(({ id, nome, tipo, ataque }): DefinicaoDeEquipamento => ({
+    id, nome, espaco: 'maoPrincipal', estatisticaPrincipal: { tipo: 'ataque', valor: ataque },
+    combateDaArma: tipo === 'cajado'
+      ? { tipoDeDano: 'arcano', intervaloDeAcaoEmSegundos: 2.4, escalonamento: { inteligencia: 'A' } }
+      : { tipoDeDano: 'impacto', intervaloDeAcaoEmSegundos: 2.3, escalonamento: { forca: 'D', fe: 'A' } },
+  }))]
 
 export const CONSUMIVEIS_DE_PRESTIGIO: readonly DefinicaoDeConsumivelDeCombate[] =
   ([1,2,3] as const).flatMap(prestigio => NIVEIS.map((_,indice): DefinicaoDeConsumivelDeCombate => ({

@@ -1,44 +1,87 @@
 # Acesso local e preparação de autenticação
 
-## Escopo entregue
+## Como a entrada funciona
 
-A entrada do Paralaxe passa pela tela de acesso antes da seleção/criação de personagens. O layout usa composição em duas áreas no desktop, cabeçalho compacto no celular, a fonte do projeto, tokens, controles existentes, a cena da Cidade Livre e o ornamento de Dark Ages UI já distribuído. A cena fica fixa atrás do formulário; `CenaDoAcesso` acende os fogos da ilustração em posições relativas a ela e acompanha o mouse. No celular, o formulário inteiro cabe na primeira tela.
+Desde a versão 0.6 há duas formas de entrar:
 
-- **Entrar localmente**: usa um nome de entrada (usuário ou e-mail), sem exigir nem coletar senha.
-- **Lembrar usuário**: consentimento desmarcado por padrão. Guarda apenas o identificador em `paralaxe.usuario-lembrado`. Desmarcar apaga essa preferência; a próxima visita pede nova entrada, sem login automático.
-- **Criar usuário** e **Esqueci a senha**: telas completas, navegáveis e acessíveis, com aviso de indisponibilidade e campos/envio desabilitados.
-- **Google**: botão desabilitado com explicação visível, sem SDK externo, pop-up, redirecionamento ou requisição.
-- **Sair do acesso local**: disponível nas telas iniciais e na página Configurações da partida (grupo Acesso). Aguarda a fila de gravação, preserva os saves e respeita os bloqueios de risco/operação.
-- Erro de armazenamento de preferência não impede jogar localmente.
+- **Entrar como convidado**: entra direto, sem nome nem senha. Os personagens ficam só neste navegador.
+- **Continuar com o Google**: vai à página do Google e volta conectado. Na próxima visita a tela já mostra nome e foto.
 
-## Limite de confiança
+O grupo **Conta**, em Configurações, permite conectar quem é convidado, desconectar e voltar à tela de entrada. Fica travado durante combate ou expedição e espera a partida terminar de salvar.
 
-Este acesso é uma conveniência local, **não autenticação nem autorização**. O identificador não prova identidade, não cria conta, não isola personagens por usuário e não criptografa o IndexedDB. As partidas existentes continuam disponíveis no mesmo navegador/origem e não são movidas nem associadas a contas fictícias. Sair não apaga personagens, só encerra o estado de acesso em memória.
+## Ativar o login com Google
 
-Nenhuma senha, token, cookie de sessão, hash de senha ou código de recuperação é gravado no cliente por esta entrega. Nenhum evento registra credenciais. O campo de senha está desabilitado. Não há e-mail enviado ou mensagem fingindo sucesso de cadastro/recuperação. Sem backend, não é possível oferecer proteção real de conta.
+1. No Google Cloud, criar um projeto e preencher a tela de permissão (tipo externo), só com `openid`, `email` e `profile`.
+2. Criar uma credencial **ID do cliente OAuth**, tipo **Aplicativo da Web**.
+3. Em **URIs de redirecionamento autorizados**, pôr `https://paralaxe.felipe-peres.workers.dev/`, com a barra no final. Para testar no computador, pôr também `http://127.0.0.1:5173/`.
+4. Copiar o ID do cliente para `fonte/conta/idDoCliente.ts`, usado pelo jogo e pelo servidor. `VITE_GOOGLE_CLIENT_ID` troca só o do jogo, para testes locais. O ID é público. A chave secreta não é usada e nunca deve entrar no repositório.
+5. Em **Branding**, informar a página inicial e a política: `https://paralaxe.felipe-peres.workers.dev/privacidade` (arquivo `publico/privacidade.html`).
+6. Publicar o aplicativo na tela de permissão; em modo de teste, só entram os e-mails cadastrados.
+
+O ID do projeto já está configurado desde a versão 0.6.3. Ao mudar quais dados o jogo usa ou onde ficam, atualizar a política antes de publicar.
+
+Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funcionando. No aplicativo Android também, porque o Google recusa login dentro de sites embutidos.
+
+## Segurança
+
+- OpenID Connect por redirecionamento, sem script do Google na página: a CSP continua aceitando só código do próprio jogo.
+- `state` e `nonce` sorteados, de uso único e válidos por dez minutos. Resposta sem pedido é recusada.
+- O comprovante sai do endereço assim que a página abre. O jogo confere assinatura, emissor, destinatário, validade e nonce, e depois o descarta.
+- Fica no navegador apenas o perfil: identificador, nome, e-mail e foto. Desconectar apaga.
+
+**Limite de confiança**: o servidor protege o acesso aos dados de cada conta, mas não valida o progresso. O jogo roda no navegador, então quem altera o próprio save engana só a si mesmo. Ranking ou comércio entre jogadores exigiriam regras calculadas no servidor.
+
+## Save na conta (desde a versão 0.7)
+
+O navegador continua sendo o save principal e o jogo funciona sem internet. Com a conta Google conectada:
+
+- personagem criado com a conta aberta é guardado nela; os que já existiam só vão com autorização do jogador;
+- o envio acontece no máximo a cada 60 segundos, ao sair da aba, ao desconectar e quando o jogador toca em **Salvar agora** (Configurações, grupo Conta);
+- o servidor só aceita gravar sobre a versão que o aparelho conhecia. Se os dois lados avançaram, o jogador escolhe na próxima entrada;
+- partidas de teste nunca são enviadas, e cada personagem fica ligado a uma única conta.
+
+O servidor é um Cloudflare Worker (`servidor/`) com um Durable Object por conta. `wrangler.jsonc`, na raiz, declara tudo: a primeira publicação cria o armazenamento sozinha, sem passo no painel e sem mudar o comando de publicação.
+
+| Pedido | Efeito |
+| --- | --- |
+| `POST /api/sessao` | Confere o comprovante do Google e abre a sessão |
+| `GET` / `DELETE /api/sessao` | Verifica / encerra a sessão |
+| `GET /api/partidas` | Personagens da conta |
+| `PUT /api/partidas/:id` | Guarda um personagem; 409 se outro aparelho avançou |
+| `DELETE /api/conta` | Apaga personagens e sessões |
+
+Proteções: cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, com validade de 90 dias; só o resumo SHA-256 do segredo fica guardado; origem conferida em toda alteração; limites de 1 MB por personagem e 30 por conta. Nome, e-mail e foto não são gravados no servidor.
+
+## Modo de testes (debug)
+
+O grupo **Testes** das Configurações e as partidas de teste só aparecem para e-mails autorizados. A lista não fica no código:
+
+1. No painel do Cloudflare, abrir o Worker **paralaxe** → **Settings** → **Variables and Secrets** → **Add**.
+2. Tipo **Secret**, nome `EMAILS_DO_MODO_DE_TESTES`, valor com o e-mail (ou vários, separados por vírgula).
+3. Publicar e entrar de novo com o Google no jogo: a permissão é decidida na entrada.
+
+Sem o segredo, ninguém vê o modo de testes. Esconder não é barreira absoluta: o código do jogo é público e alguém técnico pode alterar a página no próprio navegador, com efeito só no próprio save.
 
 ## Arquitetura
 
 | Local | Responsabilidade |
 | --- | --- |
-| `features/acesso/TelaDeAcesso` | Apresentação e navegação entre entrada/cadastro/recuperação |
-| `features/acesso/EntradaDoJogo.tsx` | Coordenação do acesso local em memória e montagem do jogo |
-| `services/acessoLocal.ts` | Preferência com porta de armazenamento injetável e normalização de tamanho/caracteres de controle |
-| `pacotes/interface/fonte/autenticacao.ts` | Contrato futuro de login por credencial, cadastro, recuperação, Google e saída |
-| `criarAutenticacaoIndisponivel` | Implementação que rejeita explicitamente integrações ainda não habilitadas; não chama rede |
-| `principal.tsx` | Ponto de composição do acesso e do repositório local |
-| `useAplicativoDaPartida` | Saída coordenada com gravações e estado de risco |
-| `components/ui/Checkbox` | Controle genérico acessível com rótulo associado e foco visível |
+| `conta/contaGoogle.ts` | Pedido, resposta, conferência do comprovante e perfil guardado |
+| `conta/idDoCliente.ts`, `conta/configuracaoDoGoogle.ts` | ID do cliente |
+| `conta/servidorDaConta.ts` | Chamadas a `/api` |
+| `conta/sincronizacao.ts` | Compara e envia personagens |
+| `conta/PreparoDaConta.tsx` | Perguntas entre o login e o jogo |
+| `conta/AvisoDaConta.tsx` | Convite para quem só tem save no navegador |
+| `servidor/indice.ts`, `servidor/contaDoJogador.ts` | Servidor e armazenamento por conta |
+| `features/acesso/EntradaDoJogo.tsx` | Decide entre convidado e conta Google |
+| `features/acesso/TelaDeAcesso` | Tela de entrada |
+| `conta/CartaoDaConta.tsx` | Grupo Conta das Configurações |
+| `publico/privacidade.html` | Política de Privacidade exigida pelo Google |
+| `conta/PecasDaConta.tsx` | Botão no padrão do Google e retrato |
 
-Estado e regras do RPG permanecem nos pacotes existentes. Não houve mudança do esquema 18, do nome físico `greywake` nem do formato histórico das partidas. O identificador do acesso não é enviado ao domínio nem inserido em um personagem.
+## Requisitos para e-mail e senha próprios
 
-## Integração online futura
-
-A porta existe; habilitar uma integração exige implementar e injetar um adaptador real e conectar os formulários. Não basta remover `disabled`. Backend, banco de contas, endpoints, client ID Google, domínio de callback e entrega de e-mails não foram provisionados nesta etapa.
-
-O contrato `ProvedorDeAutenticacao` recebe os dados de entrada somente para a operação correspondente. `ContaAutenticada` expõe metadados de conta, não um bearer token. O fluxo local deve continuar sendo distinguido de uma sessão autenticada.
-
-### Requisitos para ativação posterior
+O servidor atual aceita apenas contas Google. Os itens abaixo valem se um login próprio for criado.
 
 1. **Servidor autoritativo**: TLS, validação de dados, política clara de unicidade/canonicalização de username e e-mail, autorização por conta no servidor. Não usar o identificador lembrado como prova de identidade ou dono de save.
 2. **Senhas**: hashing de senha no servidor com algoritmo recomendado, por exemplo Argon2id, parâmetros revisados e salt individual; nunca criptografia reversível ou senha em texto. Aceitar gerenciadores de senha, permitir colar e adotar política atual de tamanho/força sem truncamento silencioso de senhas.

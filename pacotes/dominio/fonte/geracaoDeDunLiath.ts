@@ -4,6 +4,8 @@
  * Varia armadilhas, indícios e a passagem opcional; nenhuma condição bloqueia o chefe.
  */
 import type { DefinicaoDeMasmorra, DefinicaoDeSalaDaMasmorra } from './masmorra'
+import { EVENTOS_DA_MASMORRA } from './eventosDaMasmorra'
+import { salaPermiteBusca } from './interacoesDaMasmorra'
 
 /** PRNG inteiro fixo: não depende de Math.random, data ou ambiente. */
 function geradorDeSemente(semente: number) {
@@ -57,13 +59,29 @@ const SEGREDOS = [
 
 const ID_ARMADILHA = 'sala.procedural.armadilha'
 const ID_SEGREDO = 'sala.procedural.segredo'
-const ID_ARQUIVO = 'sala.procedural.arquivo-selado'
+export const ID_DO_ARQUIVO_SELADO = 'sala.procedural.arquivo-selado'
 export const ID_DO_LACRE_DO_COMANDANTE = 'item.dun-liath.lacre-comandante'
+
+/**
+ * Troca a busca comum de uma ou duas salas por um evento. Não cria salas nem muda rotas, e
+ * a sala sorteada pode ficar num ramo que o jogador não escolheu: eventos não aparecem sempre.
+ */
+function distribuirEventos(salas: DefinicaoDeSalaDaMasmorra[], aleatorio: () => number) {
+  const sortear = <T>(itens: T[]) => itens.splice(Math.floor(aleatorio() * itens.length), 1)[0]
+  const livres = salas.filter(salaPermiteBusca).map(sala => sala.id)
+  const eventos = [...EVENTOS_DA_MASMORRA]
+  const quantidade = aleatorio() < 0.5 ? 1 : 2
+  const escolhidos = new Map(Array.from({ length: quantidade }, () => [sortear(livres), sortear(eventos)] as const))
+  return salas.map(sala => {
+    const evento = escolhidos.get(sala.id)
+    return evento ? { ...sala, nome: evento.nome, descricao: evento.descricao, idDoEvento: evento.id } : sala
+  })
+}
 
 /**
  * Preserva todas as salas do catálogo-base e acrescenta duas salas procedurais;
  * com o Lacre, acrescenta uma terceira sala opcional. Cada caminho até o chefe
- * permanece entre 15 e 22 salas, incluindo uma decisão irreversível.
+ * permanece entre 15 e 23 salas, incluindo uma decisão irreversível.
  *
  * Nunca muta o catálogo-base: o chamador persiste o resultado em ExpedicaoNaMasmorra.
  */
@@ -114,20 +132,20 @@ export function gerarDunLiathProcedural(
   if (opcoes.possuiLacreDoComandante) {
     const salaSecreta = adicionais.find(sala => sala.id === ID_SEGREDO)
     if (!salaSecreta) throw new Error('Estrutura sem passagem para o Arquivo Selado.')
-    salaSecreta.idsDasProximasSalas = ['sala.passagem', ID_ARQUIVO]
+    salaSecreta.idsDasProximasSalas = ['sala.passagem', ID_DO_ARQUIVO_SELADO]
     salaSecreta.pistasDasSaidas = {
       'sala.passagem': 'Uma abertura estreita retorna ao eixo militar principal.',
-      [ID_ARQUIVO]: 'Uma porta sem insígnia guarda o entalhe de um lacre de comando.',
+      [ID_DO_ARQUIVO_SELADO]: 'Uma porta sem insígnia guarda o entalhe de um lacre de comando.',
     }
     adicionais.push({
-      id: ID_ARQUIVO,
+      id: ID_DO_ARQUIVO_SELADO,
       nome: 'Arquivo Selado',
       tipo: 'secreta',
-      descricao: 'Registros militares anteriores à ocupação recente contradizem a história oficial do bastião. O Selo de Dún Liath ainda não é uma recompensa garantida.',
+      descricao: 'Registros militares anteriores à ocupação recente contradizem a história oficial do bastião. Numa das paredes, um compartimento tem o encaixe de um documento rasgado.',
       requisitoDeItemParaEntrar: ID_DO_LACRE_DO_COMANDANTE,
       idsDasProximasSalas: ['sala.passagem'],
     })
   }
   // Preserva o grafo tutorial vigente; só acrescenta as salas procedurais desta execução.
-  return { ...base, procedural: true, salas: [...grafo, ...adicionais] }
+  return { ...base, procedural: true, salas: [...distribuirEventos(grafo, aleatorio), ...adicionais] }
 }

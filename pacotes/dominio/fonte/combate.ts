@@ -4,8 +4,10 @@
  * A simulação usa um relógio próprio e uma semente, sem esperar tempo real nem salvar dados.
  * O chamador decide quando aplicar e persistir o resultado retornado.
  */
+import { obterBonusDaCidade } from './legadoDaCidade'
 import type { AtributosDoPersonagem, PilhaDoInventario, PartidaLocal } from './personagem'
 import {
+  lerAfixo,
   obterValorPrincipalDoEquipamento,
   type TipoDeDano,
   type DefinicaoDeEquipamento,
@@ -396,9 +398,10 @@ export function derivarEstatisticasDeCombateDoJogador(
 ): EstatisticasDerivadasDeCombateDoJogador {
   const equipado = obterEquipadoDefinicoes(partida, catalogo)
   const atributos: AtributosDoPersonagem = { ...partida.personagem.atributos }
-  let simplesDefesaBonus = 0
-  let simplesPrecisaoBonus = 0
-  let maximoVidaBonus = 0
+  const cidade = obterBonusDaCidade(partida)
+  let simplesDefesaBonus = cidade.defesa
+  let simplesPrecisaoBonus = cidade.precisao
+  let maximoVidaBonus = cidade.vidaMaxima
   let maximoManaBonus = 0
   let maximoFolegoBonus = 0
   const prestigios = new Set(partida.personagem.prestigio.idsDosNosDesbloqueados)
@@ -428,22 +431,13 @@ export function derivarEstatisticasDeCombateDoJogador(
     if (id.includes('tecnica-arcano')) { atributos.destreza += 1; atributos.inteligencia += 1 }
     if (id.includes('tecnica-espirito')) { atributos.destreza += 1; atributos.fe += 1 }
   }
-  const atributoAfixos: Partial<Record<string, keyof AtributosDoPersonagem>> = {
-    "afixo.vitalidade-1": "vitalidade",
-    "afixo.mente-1": "mente",
-    "afixo.vigor-1": 'vigor',
-    "afixo.forca-1": "forca",
-    "afixo.destreza-1": "destreza",
-    "afixo.inteligencia-1": "inteligencia",
-    "afixo.fe-1": "fe",
-  }
-
   for (const entrada of equipado) {
     for (const afixoId of entrada.instancia.idsDosAfixos ?? []) {
-      const atributo = atributoAfixos[afixoId]
-      if (atributo) atributos[atributo] += 1
-      if (afixoId === "afixo.precisao-4") simplesPrecisaoBonus += 4
-      if (afixoId === "afixo.defesa-2") simplesDefesaBonus += 2
+      const afixo = lerAfixo(afixoId)
+      if (!afixo) continue
+      if (afixo.alvo === 'precisao') simplesPrecisaoBonus += afixo.valor
+      else if (afixo.alvo === 'defesa') simplesDefesaBonus += afixo.valor
+      else atributos[afixo.alvo] += afixo.valor
     }
     maximoVidaBonus += entrada.definicao.bonusDeRecursos?.vidaMaxima ?? 0
     maximoManaBonus += entrada.definicao.bonusDeRecursos?.manaMaxima ?? 0
@@ -491,6 +485,13 @@ export function derivarEstatisticasDeCombateDoJogador(
     escalonamentoDaArma: maoPrincipal.definicao.combateDaArma.escalonamento,
   }
 }
+
+/** Trégua Instável (Selo de Dún Liath): alternar técnica agressiva e defensiva fortalece a segunda (GDD §31). */
+export const TREGUA_INSTAVEL = {
+  janelaEmSegundos: 12,
+  multiplicadorDeDano: 1.25,
+  fracaoDeVidaRecuperada: 0.03,
+} as const
 
 /** Dano de um ataque básico antes de defesa e crítico: poder da arma somado ao que ela aproveita dos atributos. */
 export function obterDanoBaseDoGolpe(estatisticas: EstatisticasDerivadasDeCombateDoJogador) {
@@ -667,7 +668,7 @@ export function simularCombate(
   const trabalhoAtivoForaDaExpedicao = !partida.masmorra.expedicaoAtiva &&
     (partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva)
   if (trabalhoAtivoForaDaExpedicao) {
-    throw new Error("Interrompa a atividade Ocioso antes de iniciar um combate.")
+    throw new Error("Pare o trabalho atual antes de lutar.")
   }
 
   const encontradoInimigo = catalogo.obterDefinicaoDeInimigo(idDaDefinicaoDoInimigo)
@@ -697,6 +698,8 @@ export function simularCombate(
   let jogadorProntoEm = estatisticas.intervaloDeAcaoEmSegundos
   let inimigoProntoEm = inimigo.intervaloDeAcaoEmSegundos
   let avisoDeAtaque: EstadoDoAvisoDeAtaque | null = null
+  const temTregua = obterEquipadoDefinicoes(partida, catalogo).some(({ definicao }) => definicao.efeitoUnico === 'tregua-instavel')
+  let ultimaTecnica: { perfil: PerfilDeHabilidade; instante: number } | null = null
   let segundoFolegoUsado = false
   let inabalavelUsado = false
   // Intervenções em ordem: acrescentar uma no instante T preserva tudo o que aconteceu antes de T.
@@ -1033,6 +1036,15 @@ export function simularCombate(
 
           aplicarJogadorHabilidadeEfeitos(habilidade)
 
+          const emTregua = temTregua && ultimaTecnica !== null && ultimaTecnica.perfil !== habilidade.perfil
+            && agora - ultimaTecnica.instante <= TREGUA_INSTAVEL.janelaEmSegundos + EPSILON
+          ultimaTecnica = { perfil: habilidade.perfil, instante: agora }
+          if (emTregua && habilidade.perfil === 'defensivo') {
+            const vida = Math.min(Math.round(recursos.vidaMaxima * TREGUA_INSTAVEL.fracaoDeVidaRecuperada), Math.ceil(recursos.vidaMaxima - recursos.vida))
+            recursos.vida = Math.min(recursos.vidaMaxima, recursos.vida + vida)
+            registrar({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'habilidade', mensagem: `Trégua Instável recupera ${vida} de Vida.` })
+          }
+
           if (habilidade.curar) {
             const curar = Math.round(habilidade.curar.poderBase + escalonamentoContribuicao(estatisticas.atributos, habilidade.curar.escalonamento))
             const recuperado = Math.min(curar, recursos.vidaMaxima - recursos.vida)
@@ -1040,10 +1052,10 @@ export function simularCombate(
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} recupera ${recuperado} de Vida.` })
           } else if (habilidade.dano) {
             if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao, habilidade.dano.bonusDePrecisaoEmPontosPercentuais ?? 0)) {
-              const bruto =
+              const bruto = (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (
                 habilidade.dano.tipo === "arma-multiplicador"
                   ? obterDanoBaseDoGolpe(estatisticas) * (habilidade.dano.multiplicador ?? 1)
-                  : (habilidade.dano.poderBase ?? 0) + escalonamentoContribuicao(estatisticas.atributos, habilidade.dano.escalonamento ?? {})
+                  : (habilidade.dano.poderBase ?? 0) + escalonamentoContribuicao(estatisticas.atributos, habilidade.dano.escalonamento ?? {}))
               const sorteado = sortearDano(
                 bruto,
                 inimigo.defesa,
@@ -1053,7 +1065,7 @@ export function simularCombate(
                 inimigoDanoMultiplicador(habilidade.dano.tipoDeDano),
               )
               vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
-              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
+              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${emTregua ? ' com a Trégua Instável' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
             } else {
               registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} erra.` })
             }
@@ -1148,7 +1160,7 @@ export function simularCombate(
 
 /**
  * Debita consumíveis, soma XP, registra a luta e calcula a perda de moedas fora da masmorra.
- * Não avança níveis gerais aqui; a progressão é uma operação separada, usada pelo fluxo de introducao.ts.
+ * Não avança níveis gerais aqui; a progressão é uma operação separada, aplicada antes de salvar (atualizarNivelGeral).
  */
 export function aplicarResultadoDeCombate(
   partida: PartidaLocal,

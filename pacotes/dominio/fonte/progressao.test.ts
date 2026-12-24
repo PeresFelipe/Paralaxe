@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal } from './personagem'
-import { distribuirPontosDeAtributo, concederXpGeral, obterNivelGeralPorXp, XP_GERAL_PARA_PROXIMO_NIVEL } from './progressao'
+import { atualizarNivelGeral, distribuirPontosDeAtributo, concederXpGeral, obterNivelGeralPorXp, XP_GERAL_PARA_PROXIMO_NIVEL } from './progressao'
 
 const classeDoPersonagem = {
   id: "errante" as const,
@@ -110,5 +110,16 @@ describe('nível geral 1–99 (GDD §4)', () => {
     const partida = concederXpGeral(criarPartida(), xp, '2026-09-09T12:01:00.000Z')
     expect(partida.personagem.nivel).toBe(11)
     expect(partida.personagem.pontosDeAtributoDisponiveis).toBe(10)
+  })
+
+  it('acerta o nível de quem só recebeu XP de ofício ou masmorra, uma única vez', () => {
+    const base = criarPartida()
+    const atrasada = { ...base, personagem: { ...base.personagem, xp: 492 } }
+    const certa = atualizarNivelGeral(atrasada)
+    expect(certa.personagem.nivel).toBe(4)
+    expect(certa.personagem.pontosDeAtributoDisponiveis).toBe(base.personagem.pontosDeAtributoDisponiveis + 3)
+    expect(atualizarNivelGeral(certa)).toBe(certa)
+    const antiga = { ...base, personagem: { ...base.personagem, nivel: 30, xp: 0 } }
+    expect(atualizarNivelGeral(antiga)).toBe(antiga)
   })
 })

@@ -71,7 +71,7 @@ export function ComandosDaLuta({ luta, momento, pocoes }: { luta: Luta; momento:
       ))}
       <div className={estilos.velocidades} role="group" aria-label="Velocidade da luta">
         {([1, 2, 4] as VelocidadeDaLuta[]).map(v => (
-          <Button key={v} size="sm" variant={luta.velocidade === v ? 'primary' : 'secondary'} aria-pressed={luta.velocidade === v} aria-label={`Velocidade ${v} vezes`} onClick={() => luta.definirVelocidade(v)}>{v}×</Button>
+          <Button key={v} size="sm" variant="filter" aria-pressed={luta.velocidade === v} aria-label={`Velocidade ${v} vezes`} onClick={() => luta.definirVelocidade(v)}>{v}×</Button>
         ))}
         <Button size="sm" variant="secondary" disabled={!lutando} onClick={luta.pular}>Pular luta</Button>
       </div>

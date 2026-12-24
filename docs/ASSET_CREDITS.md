@@ -6,7 +6,7 @@ Revisão: 20/12/2026 · Branch `AQUI2`
 
 | Recurso | Autor | Licença/origem | Caminho | Modificações e atribuição |
 |---|---|---|---|---|
-| Vale da Cidade Livre — panorama vetorial | Projeto Paralaxe | Produção original do projeto; sem arte/código de terceiros | `aplicativos/jogo/publico/arte/ui/vale-paralaxe-viva.svg` | SVG desenhado para a UI Mundo Vivo; muralhas, casas, ponte, rio, vegetação, lanternas e habitantes estilizados. Crédito no catálogo e em `CREDITOS.md`. |
+| Vale da Cidade Livre — panorama vetorial | Projeto Paralaxe | Produção original do projeto; sem arte/código de terceiros | `documentacao/arte-cidade/pinturas-antigas/vale-paralaxe-viva.svg` | SVG desenhado para a UI Mundo Vivo; muralhas, casas, ponte, rio, vegetação, lanternas e habitantes estilizados. Crédito no catálogo e em `CREDITOS.md`. |
 
 ## Recursos locais preservados
 

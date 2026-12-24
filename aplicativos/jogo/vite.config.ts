@@ -69,12 +69,13 @@ export default defineConfig({
       theme_color: '#171d14',
       icons: [
         { src: '/icones/paralaxe-192.png', sizes: '192x192', type: 'image/png' },
-        { src: '/icones/paralaxe-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        { src: '/icones/paralaxe-512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/icones/paralaxe-mascara-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       ],
     },
     workbox: {
       // Só o essencial entra na instalação. Baixar as centenas de artes aqui prendia celulares lentos na versão antiga.
-      globPatterns: ['assets/*.{js,css}', 'index.html', 'tema-inicial.js', 'favicon.svg', 'fontes/*.ttf'],
+      globPatterns: ['assets/*.{js,css}', 'index.html', 'tema-inicial.js', 'favicon.svg', 'arte/marca/*.webp', 'fontes/*.ttf'],
       // Limite por arquivo do pré-cache; não é o limite de tamanho das partidas salvas.
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       cleanupOutdatedCaches: true,

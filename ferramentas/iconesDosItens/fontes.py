@@ -11,6 +11,11 @@ CRAWL = {
     'arma.p3.forja-ancestral': 'weapon/artefact/spwpn_sword_of_zonguldrok', 'arma.p3.obra-sagrada': 'weapon/artefact/urand_jihad', 'arma.p3.precisao-absoluta': 'weapon/rapier3',
     'arma.p3.forja-magistral': 'weapon/artefact/urand_arga', 'arma.p3.obra-hibrida-superior': 'weapon/triple_sword3', 'arma.p3.forja-de-lenda': 'weapon/artefact/urand_flaming_death',
     'arma.p3.obra-prima-absoluta': 'weapon/artefact/spwpn_sword_of_cerebov',
+    'arma.p1.cajado-oiche': 'staff/staff00', 'arma.p1.cajado-siorai': 'staff/staff05', 'arma.p2.cajado-dun': 'staff/staff08', 'arma.p2.cajado-seanchas': 'staff/staff06',
+    'arma.p3.cajado-eo-mugna': 'staff/staff03', 'arma.p3.cajado-craeb-uisnig': 'weapon/artefact/spwpn_staff_of_dispater',
+    'arma.p1.maca-gealach': 'weapon/mace3', 'arma.p1.maca-realta': 'weapon/morningstar2', 'arma.p2.maca-luaith': 'weapon/eveningstar1', 'arma.p2.maca-cogadh': 'weapon/eveningstar3',
+    'arma.p3.maca-nuada': 'weapon/artefact/urand_undeadhunter', 'arma.p3.maca-dagda': 'weapon/giant_spiked_club3',
+    'arma.viga-do-vigia': 'weapon/giant_spiked_club', 'escudo.da-passagem': 'armour/shields/large_shield2', 'reliquia.selo-de-dun-liath': 'amulet/celtic_yellow',
     'arma.vigia-lanca': 'weapon/spear2', 'arma.bastiao-maca': 'weapon/mace_large2', 'armadura.fundicao-pesada-peitoral': 'armour/plate1', 'armadura.acolito-vestes': 'armour/robe2',
     'armadura.stan-bracadeiras-rebitadas': 'armour/glove4', 'item.dun-liath.registro-arquivo': 'book/metal_blue', 'item.guarnicao-suprimento-registroDeDados': 'book/manual1',
 }
@@ -18,4 +23,9 @@ PSY_URL, PSY_PASTA = 'https://github.com/psy88620/game-assets', 'packs/icons'
 PSY = {
     'armadura.iarann-couraca': 'armor/steel_chestplate', 'armadura.guarnicao-luvas': 'armor/iron_gauntlets', 'item.equipamento.airgead-anel': 'armor/silver_ring', 'escudo.vigia-escudo': 'armor/tower_shield', 'armadura.guarnicao-botas': 'armor/steel_boots',
     'ferramenta.mineracao.picareta': 'tools/pickaxe', 'ferramenta.lenhador.machado-corte': 'tools/axe', 'ferramenta.pesca.equipamento-pesca': 'tools/fishing_rod',
+}
+# Tela de retorno: arquivo no jogo -> arquivo na fonte; quem termina em _ tem quatro quadros, unidos numa tira.
+PSY_RETORNO = {
+    'ampulheta': 'packs/ui/hud/hourglass', 'aviso': 'packs/ui/hud/alert_bubble', 'experiencia': 'packs/icons/magic/star_fragment',
+    'bau': 'packs/objects/chest_gold/chest_gold_', 'bandeira': 'packs/objects/banner/banner_', 'subida': 'packs/effects/level_up/level_up_',
 }

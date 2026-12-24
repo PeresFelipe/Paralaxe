@@ -17,7 +17,7 @@ export function obterAvisoDeFabricacaoDaJornada(antes: PartidaLocal, apos: Parti
   const receita = obterDefinicaoDeReceitaDeFabricacao(primeiroId ?? (metaConcluido ? meta.idDaDefinicaoDaReceita : ''))
   if (!receita) return null
   return primeiroId
-    ? `Primeira fabricação registrada: ${receita.nome}.${metaConcluido ? ' Sua meta foi concluída.' : ' Um novo feito na Jornada.'}`
+    ? `Primeira vez que você faz: ${receita.nome}.${metaConcluido ? ' Sua meta foi concluída.' : ' Um novo feito na Jornada.'}`
     : `Meta concluída: ${receita.nome}. Escolha seu próximo passo na Jornada.`
 }
 
@@ -77,8 +77,8 @@ export function obterResumoDeRetornoDaJornada(antes: PartidaLocal, apos: Partida
   if (!receita) return null
   const anterior = obterProgressoDaMetaDaJornada(antes, receita)
   const progresso = obterProgressoDaMetaDaJornada(apos, receita)
-  if (progresso.concluido) return `Meta concluída: ${receita.nome}. Sua fabricação está registrada na Jornada.`
-  if (progresso.pronto && !anterior.pronto) return `Materiais reunidos para ${receita.nome}. Sua próxima fabricação está ao alcance.`
+  if (progresso.concluido) return `Meta concluída: ${receita.nome}. Ela ficou registrada na Jornada.`
+  if (progresso.pronto && !anterior.pronto) return `Materiais reunidos para ${receita.nome}. Já dá para fazer.`
   if (progresso.coletado > anterior.coletado) return `Sua meta avançou: ${progresso.coletado} de ${progresso.exigido} materiais para ${receita.nome}.`
   return null
 }
@@ -87,7 +87,7 @@ export function obterResumoDeRetornoDaJornada(antes: PartidaLocal, apos: Partida
 export function obterHistoriaDaJornada(partida: PartidaDaHistoria) {
   if (partida.masmorra.expedicaoAtiva) return {
     rotulo: 'Em expedição', titulo: 'Expedição em Dún Liath',
-    corpo: "Sua atividade Ocioso permanece pausada até retornar a um contexto seguro.",
+    corpo: "Seu trabalho fica parado até você voltar.",
   }
   if (partida.masmorra.contratoConcluido) return {
     rotulo: 'Arco concluído', titulo: 'De volta da Fortaleza Cinzenta',
@@ -99,11 +99,11 @@ export function obterHistoriaDaJornada(partida: PartidaDaHistoria) {
   }
   if (partida.combate.loboDerrotado) return {
     rotulo: 'Novo caminho', titulo: 'Depois da Estrada Baixa',
-    corpo: 'O Serviço foi concluído. Brann possui o caminho para o contrato da Fortaleza Cinzenta.',
+    corpo: 'A estrada está segura. Brann possui o caminho para o contrato da Fortaleza Cinzenta.',
   }
   return {
     rotulo: 'Primeiro passo', titulo: 'Estrada Baixa',
-    corpo: 'Há relatos de hostilidade fora da Cidade. O Serviço em Aventura é o próximo teste conhecido de preparação.',
+    corpo: 'Há relatos de hostilidade fora da Cidade. A luta em Aventura é o próximo teste conhecido de preparação.',
   }
 }
 
@@ -130,7 +130,7 @@ export function obterDialogoDeBrann(partida: PartidaDaHistoria) {
     lembranca, acao: 'Ver contrato de Dún Liath',
   } : {
     titulo: 'Há trabalho fora dos portões.',
-    corpo: 'Prepare-se nos ofícios da cidade. Quando quiser testar seu equipamento, o Serviço — Estrada Baixa espera por você.',
+    corpo: 'Prepare-se nos ofícios da cidade. Quando quiser testar seu equipamento, a Estrada Baixa espera por você.',
     lembranca, acao: null,
   }
 }

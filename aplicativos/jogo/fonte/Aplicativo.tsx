@@ -15,11 +15,15 @@ import {
   type IdDoPresente,
   type PartidaLocal,
 } from "@paralaxe/dominio";
+import { useEffect } from "react";
+import { TEXTO_DA_SITUACAO, type AcessoDoJogador } from "./conta/acessoDoJogador";
+import AvisoDaConta from "./conta/AvisoDaConta";
+import LogoDoParalaxe from "./vida/LogoDoParalaxe";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
-import { IconeDoJogo } from "./components/jogo";
 import EstruturaDoJogo from "./EstruturaDoJogo";
+import TelaDeRetorno from "./retorno/TelaDeRetorno";
 import EstadoDoJogoWeb from "./features/aplicativo-web/EstadoDoJogoWeb";
-import { Button, Card, TextField } from './components/ui'
+import { Button, TextField } from './components/ui'
 import { useAplicativoDaPartida } from "./hooks/useAplicativoDaPartida";
 import { useTemaDaInterface } from "./hooks/useTemaDaInterface";
 import { rotulosDaInterface } from './rotulosDaInterface'
@@ -40,25 +44,26 @@ function obterNomeDoPresente(idDoPresente: IdDoPresente) {
 interface AplicativoProps {
   repositorioDePartidas: RepositorioDePartidasLocais;
   aoSairDoAcesso?: () => void;
+  acesso: AcessoDoJogador;
   serializarBackup: (partidas: readonly PartidaLocal[], geradoEm: string) => string;
   lerBackup: (conteudo: string) => PartidaLocal[];
 }
 
 /** Compõe as telas e conecta eventos à camada de aplicação da partida. */
-function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, lerBackup }: AplicativoProps) {
+function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarBackup, lerBackup }: AplicativoProps) {
   const [temaDaInterface, definirTemaDaInterface] = useTemaDaInterface();
   const {
     tela, definirTela, partidas, definirPartidas, partidaAtiva, nomeDoPersonagem, definirPersonagemNome,
     idDaClasseSelecionada, definirIdDaClasseSelecionada, selecionadoPresenteId,
     definirSelecionadoPresenteId, criacaoPasso, definirCriacaoPasso, aviso, mensagem,
     definirMensagem, ultimoResultadoDoTrabalho,
-    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarConverterFragmentosEmPacote, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
+    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarConverterFragmentosEmPacote, tratarTrocarPacotesPorMoedas, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
     tratarCriarPartida, tratarCarregarPartida, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria, tratarIniciarAtividadeTerciaria, tratarPararAtividadeTerciaria, tratarIniciarReceita, tratarIniciarReceitaSecundaria, tratarPararReceitaSecundaria, tratarIniciarReceitaTerciaria, tratarPararReceitaTerciaria, tratarAlterarPrioridadeDeOficio, tratarResponderMinigame,
     tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio, tratarDepositarBancoPilha,
     tratarRetirarBancoPilha, tratarDepositarBancoEquipamento, tratarRetirarBancoEquipamento,
-    tratarConcluirProjeto, tratarComprarOfertaDoMercado,
+    tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento,
     persistirPartidaAtiva, prepararRisco,
     iniciarNovoPartida, alternarPartida, encerrarAcessoLocal,
   } = useAplicativoDaPartida(repositorioDePartidas);
@@ -81,6 +86,10 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
     }
   }
 
+  // Outro aparelho avançou o mesmo personagem: o jogador precisa saber na hora, não só nas Configurações.
+  const situacaoDaConta = acesso.saveNaConta?.situacao;
+  useEffect(() => { if (situacaoDaConta === "conflito" && tela === "jogo") definirMensagem(TEXTO_DA_SITUACAO.conflito); }, [situacaoDaConta, tela]);
+
   async function importarBackup(arquivo: File) {
     try {
       if (arquivo.size > 25 * 1024 * 1024) throw new Error('O arquivo excede o limite de 25 MB.')
@@ -95,7 +104,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
       const atualizadas = await repositorioDePartidas.listar()
       definirPartidas(atualizadas)
       const ignoradas = partidasDoBackup.length - novas.length
-      definirMensagem(`Importação concluída: ${novas.length} personagem(ns) restaurado(s); ${ignoradas} ID(s) já existente(s) foram preservados sem sobrescrita.`)
+      definirMensagem(`Importação concluída: ${novas.length} ${novas.length === 1 ? 'personagem restaurado' : 'personagens restaurados'}${ignoradas ? `; ${ignoradas} já existiam aqui e não foram trocados` : ''}.`)
     } catch (erro) {
       definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível importar o backup.')
     }
@@ -126,41 +135,11 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
   if (tela === "jogo" && partidaAtiva) {
     if (ausenteResumo) {
       return (
-        <main className="ausente-retorno-tela">
-          <Card as="section" className="ausente-retorno-cartao">
-            <p className="secao-chamada">Bem-vindo de volta</p>
-            <h1 className="destaque-titulo">{partidaAtiva.personagem.nome}</h1>
-            <p className="ausente-duracao">
-              Ausente por <strong>{ausenteResumo.duracao}</strong>
-            </p>
-            <div className="ausente-resultado">
-              <span>Durante sua ausência</span>
-              <strong>{ausenteResumo.resultado}</strong>
-            </div>
-            {ausenteResumo.detalhes.length > 0 ? (
-              <section className="ausente-detalhes" aria-label="Detalhes do progresso durante a ausência">
-                <h2>O que mudou</h2>
-                <ul>{ausenteResumo.detalhes.map((detalhe) => <li key={detalhe}>{detalhe}</li>)}</ul>
-              </section>
-            ) : null}
-            {ausenteResumo.meta ? (
-              <div className="ausente-meta-resultado">
-                <IconeDoJogo icone="livro-abrir" tamanho={32} />
-                <p>{ausenteResumo.meta}</p>
-              </div>
-            ) : null}
-            {ausenteResumo.marco ? (
-              <p className="ausente-marco">{ausenteResumo.marco}</p>
-            ) : null}
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => definirAusenteResumo(null)}
-            >
-              Continuar
-            </Button>
-          </Card>
-        </main>
+        <TelaDeRetorno
+          nome={partidaAtiva.personagem.nome}
+          resumo={ausenteResumo}
+          aoContinuar={() => definirAusenteResumo(null)}
+        />
       );
     }
 
@@ -178,9 +157,12 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           aoAlterarEstadoDeRisco={definirRiscoAtivo}
           aoAlternarPartida={alternarPartida}
           {...(aoSairDoAcesso ? { aoSairDoAcesso: () => encerrarAcessoLocal(aoSairDoAcesso) } : {})}
+          // Conectar sai da página: antes, a partida precisa terminar de salvar.
+          acesso={{ ...acesso, aoConectar: () => { void encerrarAcessoLocal(acesso.aoConectar) } }}
           aoAbrirDebug={tratarAbrirDebug}
           aoAbrirPacoteDeCartas={tratarAbrirPacoteDeCartas}
           aoConverterFragmentosEmPacote={tratarConverterFragmentosEmPacote}
+          aoTrocarPacotesPorMoedas={tratarTrocarPacotesPorMoedas}
           aoEquiparCarta={tratarEquiparCarta}
           debugPendente={ehPreparandoDebug}
           temaDaInterface={temaDaInterface}
@@ -204,6 +186,10 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           aoPrestigiarProfissao={tratarPrestigiarProfissao}
           aoConcluirProjeto={tratarConcluirProjeto}
           aoComprarOfertaDoMercado={tratarComprarOfertaDoMercado}
+          aoAmpliar={tratarAmpliar}
+          aoAlternarTrava={tratarAlternarTrava}
+          aoVenderPilha={tratarVenderPilha}
+          aoVenderEquipamento={tratarVenderEquipamento}
           aoEquipar={tratarEquipar}
           aoDistribuirAtributos={tratarDistribuirAtributos}
           aoRealizarPrestigioDoPersonagem={tratarRealizarPersonagemPrestigio}
@@ -223,6 +209,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
         partidas={partidas}
         mensagem={mensagem}
         avisoDoAplicativo={<EstadoDoJogoWeb podeAtualizar />}
+        avisoDaConta={<AvisoDaConta acesso={{ ...acesso, aoConectar: () => { void encerrarAcessoLocal(acesso.aoConectar) } }} temPersonagens={partidas.length > 0} />}
         aoCriar={iniciarNovoPartida}
         aoExportarBackup={exportarBackup}
         aoImportarBackup={importarBackup}
@@ -241,7 +228,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
       <header className="entrada-cabecalho">
         <div>
           <p className="secao-chamada">Novo jogo</p>
-          <strong className="entrada-marca">Paralaxe</strong>
+          <strong className="entrada-marca"><LogoDoParalaxe /></strong>
         </div>
         {partidas.length > 0 ? (
           <Button
@@ -422,7 +409,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           </div>
         ) : null}
       </section>
-      {aoSairDoAcesso ? <Button variant="ghost" disabled={ehSalvando || ehPreparandoDebug} onClick={() => void encerrarAcessoLocal(aoSairDoAcesso)}>Sair do acesso local</Button> : null}
+      {aoSairDoAcesso ? <Button variant="ghost" disabled={ehSalvando || ehPreparandoDebug} onClick={() => void encerrarAcessoLocal(aoSairDoAcesso)}>Voltar à tela de entrada</Button> : null}
     </main>
   );
 }

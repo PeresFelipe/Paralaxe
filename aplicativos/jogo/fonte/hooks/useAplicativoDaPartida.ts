@@ -4,7 +4,6 @@ import { criarAcoesDeOficios } from '@/services/acoesDeOficios';
 import { criarAcoesDoBanco } from "@/services/acoesDoBanco";
 import { criarAcoesDoPersonagem } from '@/services/acoesDoPersonagem';
 import {
-  atualizarCodiceEDesafios,
   CARTAS_DA_PROFISSAO,
   CLASSES_DE_PERSONAGEM,
   obterAvisoDeFabricacaoDaJornada,
@@ -16,6 +15,7 @@ import {
   criarPartidaLocal,
   abrirPacoteDeCartas,
   converterFragmentosEmPacote,
+  trocarPacotesExcedentesPorMoedas,
   equiparCartaDaProfissao,
   concederPacotesPorMarcosDeProfissao,
   pausarTrabalhoAtualDuranteRisco,
@@ -25,7 +25,7 @@ import {
 } from "@paralaxe/dominio";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { criarFilaDeAlteracoesDaPartida,type AlteracaoDaPartida,type MensagemDaAlteracao } from "../services/alteracoesDaPartida";
+import { atualizarProgressoDerivado,criarFilaDeAlteracoesDaPartida,type AlteracaoDaPartida,type MensagemDaAlteracao } from "../services/alteracoesDaPartida";
 import {
   atualizarPartidaNaLista,
   criarIdDaPartida,
@@ -33,16 +33,9 @@ import {
   processarTrabalhoAtual,
 } from "../services/partida";
 import { obterDetalhesDoRetorno } from "../services/resumoDoRetorno";
+import type { ResumoDoPeriodoAusente } from "../retorno/TelaDeRetorno";
 
 type Tela = "carregando" | "partida-listar" | "criar" | "jogo" | "erro";
-type ResumoDoPeriodoAusente = {
-  duracao: string;
-  resultado: string;
-  meta: string | null;
-  marco: string | null;
-  detalhes: readonly string[];
-};
-
 const DURACAO_DO_AVISO_PASSAGEIRO = 6_000;
 
 export type TipoDoAviso = "informacao" | "conquista" | "erro";
@@ -121,7 +114,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   ): Promise<PartidaLocal> {
     return filaDeAlteracoes.aplicar(
       atual => {
-        const proxima = atualizarCodiceEDesafios(atualizar(atual))
+        const proxima = atualizarProgressoDerivado(atualizar(atual))
         return concederPacotesPorMarcosDeProfissao(atual, proxima)
       },
       (antes, proxima) => {
@@ -184,7 +177,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           if (resultado?.textoExibido) definirUltimoTrabalhoResultado(resultado.textoExibido);
         })
         .catch((erro: unknown) => {
-          definirErro(erro, "Não foi possível salvar o progresso da atividade.");
+          definirErro(erro, "Não foi possível salvar o progresso do trabalho.");
         });
     }, 5000);
 
@@ -237,7 +230,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
 
     try {
       const agora = new Date().toISOString();
-      const partida = atualizarCodiceEDesafios(criarPartidaLocal({
+      const partida = atualizarProgressoDerivado(criarPartidaLocal({
         idDaPartida: criarIdDaPartida(),
         criadoEm: agora,
         versaoDoConteudo: VERSAO_DO_CONTEUDO,
@@ -274,7 +267,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
         return;
       }
 
-      const armazenado = atualizarCodiceEDesafios(partidaLida)
+      const armazenado = atualizarProgressoDerivado(partidaLida)
 
       if (armazenado.masmorra.expedicaoAtiva || armazenado.masmorra.incursaoAutomaticaAtiva) {
         if (armazenado !== partidaLida) await repositorioDePartidas.salvar(armazenado)
@@ -293,7 +286,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       const agora = new Date().toISOString();
       const ausencia = Date.parse(agora) - Date.parse(armazenado.atualizadoEm);
       const resultado = processarTrabalhoAtual(armazenado, agora);
-      const partidaProcessada = atualizarCodiceEDesafios(resultado.partida)
+      const partidaProcessada = atualizarProgressoDerivado(resultado.partida)
       await repositorioDePartidas.salvar(partidaProcessada);
       definirPartidas((atual) => atualizarPartidaNaLista(atual, partidaProcessada));
       selecionarPartidaAtiva(partidaProcessada);
@@ -381,9 +374,13 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     await persistirPartidaAtiva(atual => converterFragmentosEmPacote(atual, new Date().toISOString()), 'Três fragmentos foram convertidos em um pacote.')
   }
 
+  async function tratarTrocarPacotesPorMoedas() {
+    await persistirPartidaAtiva(atual => trocarPacotesExcedentesPorMoedas(atual, CARTAS_DA_PROFISSAO, new Date().toISOString()), 'Pacotes trocados por moedas.')
+  }
+
   async function tratarEquiparCarta(profissao: import('@paralaxe/dominio').IdDaProfissao, idDaCarta: string | null) {
     await persistirPartidaAtiva(atual => equiparCartaDaProfissao(atual, profissao, idDaCarta, CARTAS_DA_PROFISSAO, new Date().toISOString()),
-      idDaCarta ? 'Carta equipada na profissão.' : 'Carta removida da profissão.')
+      idDaCarta ? 'Carta equipada no ofício.' : 'Carta removida do ofício.')
   }
 
   const portasDasAcoes = {
@@ -399,7 +396,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarResponderMinigame, tratarAlterarPrioridadeDeOficio,
     tratarIniciarReceita, tratarPararTrabalho, tratarPrestigiarProfissao,
   } = criarAcoesDeOficios(portasDasAcoes);
-  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado } = criarAcoesDaCidade(portasDasAcoes);
+  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento } = criarAcoesDaCidade(portasDasAcoes);
   const {
     tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio,
@@ -438,7 +435,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       if (referenciaDeRisco.current || referenciaDaPartidaAtiva.current?.masmorra.expedicaoAtiva || referenciaDaPartidaAtiva.current?.masmorra.incursaoAutomaticaAtiva) throw new Error("Retorne a um lugar seguro antes de sair.");
       alternarPartida();
       aoSair();
-    } catch (erro) { definirErro(erro, "Não foi possível encerrar o acesso local."); }
+    } catch (erro) { definirErro(erro, "Não foi possível sair agora."); }
   }
 
 
@@ -469,6 +466,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarAbrirDebug,
     tratarAbrirPacoteDeCartas,
     tratarConverterFragmentosEmPacote,
+    tratarTrocarPacotesPorMoedas,
     tratarEquiparCarta,
     riscoAtivo,
     definirRiscoAtivo,
@@ -489,7 +487,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarPararTrabalho,
     tratarPrestigiarProfissao,
     tratarConcluirProjeto,
-    tratarComprarOfertaDoMercado,
+    tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento,
     tratarEscolherJornadaMeta,
     tratarEquipar,
     tratarDistribuirAtributos,

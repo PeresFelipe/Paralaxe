@@ -1,10 +1,6 @@
 /* Cidade Viva: apenas tokens de design já presentes na arquitetura Paralaxe. */
 .cena { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-xl); background: var(--ui-color-scene-deep); isolation: isolate; }
-.imagemResponsiva { display: block; width: 100%; height: 100%; }
-.imagemFinal { width: 100%; height: 100%; display: block; object-fit: contain; }
-.reservaVisual { display: grid; place-content: center; gap: var(--ui-space-2); width: 100%; height: 100%; text-align: center; padding: var(--ui-space-4); background: linear-gradient(145deg, var(--ui-color-scene-deep), var(--ui-color-scene-mid)); }
-.reservaVisual > span { font-size: var(--ui-font-size-display-large); }
-.reservaVisual small { color: var(--ui-color-text-muted); }
+.cena > svg { display: block; width: 100%; height: 100%; }
 .legenda { position: absolute; display: flex; gap: var(--ui-space-2); align-items: center; left: var(--ui-space-3); bottom: var(--ui-space-3); background: var(--ui-color-scene-shadow); color: var(--ui-color-text-on-scene); border-radius: var(--ui-radius-md); padding: var(--ui-space-2) var(--ui-space-3); font-weight: var(--ui-font-weight-bold); font-size: var(--ui-font-size-sm); max-width: 90%; }
 .resumo { display: grid; min-width: 0; gap: var(--ui-space-4); }
 .cartaoPrincipal { display: grid; gap: var(--ui-space-4); min-width: 0; }
@@ -13,21 +9,23 @@
 .destaqueProjeto { display: flex; gap: var(--ui-space-3); align-items: center; background: var(--ui-color-surface-sunken); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); }
 .destaqueProjeto div { display: grid; gap: var(--ui-space-1); min-width: 0; }
 .destaqueProjeto span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
-.cabecalhoProjetos { display: grid; gap: var(--ui-space-2); margin-block: var(--ui-space-4); }
-.filtros { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-bottom: var(--ui-space-4); }
+.cabecalhoProjetos { display: grid; gap: var(--ui-space-2); }
+.cabecalhoProjetos p { margin: 0; }
+.filtros { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); }
-.projeto { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
-.projeto > button { align-self: end; margin-top: auto; }
+/* Em coluna, para a caixa de materiais encostar embaixo e alinhar com a do cartão vizinho. */
+.projeto { display: flex; flex-direction: column; gap: var(--ui-space-3); min-width: 0; }
+.projeto p { margin: 0; }
+.projeto > .materiais { margin-block-start: auto; }
 .topoProjeto { display: flex; align-items: center; gap: var(--ui-space-3); }
-.topoProjeto h2 { margin: var(--ui-space-0); font-size: var(--ui-font-size-lg); overflow-wrap: anywhere; }
+.topoProjeto > div { display: grid; gap: var(--ui-space-1); }
+.topoProjeto h2 { margin: var(--ui-space-0); overflow-wrap: anywhere; }
 .estado { font-weight: bold; color: var(--ui-color-text); }
 .estado[data-situacao='pronto'] { color: var(--ui-color-success); }
-.requisitos { margin: var(--ui-space-0); padding-inline-start: var(--ui-space-5); display: grid; gap: var(--ui-space-2); font-size: var(--ui-font-size-sm); }
+.requisitos { margin: var(--ui-space-0); padding: var(--ui-space-0); list-style: none; display: grid; gap: var(--ui-space-2); font-size: var(--ui-font-size-sm); }
 .materiais { display: grid; gap: var(--ui-space-2); padding: var(--ui-space-3); background: var(--ui-color-surface-sunken); border-radius: var(--ui-radius-md); }
 .materiais > div:not(.linhaOuro) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ui-space-2); }
 .materiais strong { font-variant-numeric: tabular-nums; }
-.barraMaterial { grid-column: 1/-1; width: 100%; height: var(--ui-size-border-strong); background: var(--ui-color-border); border-radius: var(--ui-radius-pill); overflow: hidden; }
-.barraMaterialPreenchida { height: 100%; background: var(--ui-color-primary); border-radius: inherit; }
 .linhaOuro { display: flex; justify-content: space-between; gap: var(--ui-space-2); }
 .materiais small { color: var(--ui-color-text-muted); }
 .concluido, .celebracao { color: var(--ui-color-success); }
@@ -46,19 +44,17 @@
 .confirmacao { display: grid; gap: var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-color-border-strong); padding: var(--ui-space-3); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-raised); }
 
 /* Refinamento do Legado: não usar botões ou imagens com largura intrínseca irrestrita. */
-.cena, .imagemResponsiva, .imagemFinal, .resumo, .cartaoPrincipal,
+.cena, .resumo, .cartaoPrincipal,
 .grade, .projeto, .topoProjeto, .destaqueProjeto, .confirmacao {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
-.imagemResponsiva, .imagemFinal { inline-size: 100%; block-size: 100%; }
-.imagemFinal { object-fit: contain; }
 .legenda { max-inline-size: calc(100% - var(--ui-space-6)); overflow-wrap: break-word; }
 .grade {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-270px)), 1fr));
 }
 .destaqueProjeto > div, .topoProjeto > div { min-inline-size: 0; overflow-wrap: break-word; }
-.projeto > button { justify-self: start; inline-size: fit-content; max-inline-size: 100%; }
+.projeto > button { max-inline-size: 100%; }
 .confirmacao > button { justify-self: start; inline-size: fit-content; max-inline-size: 100%; }
 .filtros > button { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; }
 .materiais > div { min-inline-size: 0; }
@@ -74,33 +70,6 @@
   .legenda { padding: var(--ui-space-1) var(--ui-space-2); font-size: var(--ui-font-size-xs); }
 }
 
-/* Projetos mostram situação e ação primeiro; materiais ficam à disposição por demanda. */
-.detalhesProjeto {
-  min-width: 0;
-  border-top: var(--ui-size-border) solid var(--ui-color-border);
-  padding-top: var(--ui-space-2);
-}
-.detalhesProjeto > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-2);
-  min-height: var(--ui-size-control-sm);
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-family-body);
-  font-size: var(--ui-font-size-sm);
-  cursor: pointer;
-}
-.detalhesProjeto > summary:focus-visible {
-  outline: var(--ui-size-focus-ring) solid var(--ui-color-focus);
-  outline-offset: var(--ui-space-1);
-}
-.detalhesProjeto > summary span {
-  color: var(--ui-color-text-muted);
-  font-size: var(--ui-font-size-xs);
-}
-.detalhesProjeto[open] > summary { margin-bottom: var(--ui-space-3); }
-
 .nomeMaterial {
   display: flex;
   align-items: center;
@@ -110,7 +79,3 @@
 .somenteLeitor { position: absolute; inline-size: var(--ui-dimension-1px); block-size: var(--ui-dimension-1px); overflow: hidden; clip-path: inset(50%); }
 /* Na tela de projetos o panorama é contexto: não pode empurrar os projetos para fora da primeira tela. */
 :global(.funcionalidade-telaDoJogo) > .cena { max-block-size: var(--ui-dimension-270px); }
-:global(.funcionalidade-telaDoJogo) > .cena .imagemFinal { object-fit: cover; }
-.detalhesProjeto > summary { justify-content: flex-start; gap: var(--ui-space-2); }
-.detalhesProjeto > summary::before { content: '▸'; color: var(--ui-color-warning-text); }
-.detalhesProjeto[open] > summary::before { content: '▾'; }

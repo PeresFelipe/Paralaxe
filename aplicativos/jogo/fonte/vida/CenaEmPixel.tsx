@@ -2,7 +2,7 @@
 import { useMovimentoReduzido } from './useMovimentoReduzido'
 
 export type NomeDoEncontro = `encontro-${string}`
-export type NomeDaCena = 'taverna' | 'mercado' | 'ferreiro' | 'relicario' | 'dun-liath' | 'brann'
+export type NomeDaCena = 'taverna' | 'mercado' | 'ferreiro' | 'relicario' | 'dun-liath' | 'estrada' | 'brann'
 
 export function obterCaminhoDaCena(cena: NomeDaCena | NomeDoEncontro, imovel: boolean) {
   return `/arte/${cena.startsWith('encontro-') ? 'masmorra' : 'cenas-em-pixel'}/${cena}.${imovel ? 'png' : 'gif'}`

@@ -20,6 +20,7 @@ describe('tons do texto', () => {
   it('traduz desfecho, chance e raridade', () => {
     expect(['vitoria', 'derrota', 'tempo-esgotado'].map(obterTomDoDesfecho)).toEqual(['ganho', 'perigo', 'atencao'])
     expect([0.82, 0.67, 0.52].map(obterTomDaChance)).toEqual(['ganho', 'atencao', 'perigo'])
-    expect([undefined, 'comum', 'incomum', 'raro'].map(r => obterTomDaRaridade(r as 'raro'))).toEqual([undefined, undefined, 'ganho', 'raro'])
+    expect([undefined, 'comum', 'incomum', 'raro', 'epico', 'lendario', 'reliquia'].map(r => obterTomDaRaridade(r as 'raro')))
+      .toEqual([undefined, undefined, 'ganho', 'raro', 'epico', 'lendario', 'lendario'])
   })
 })

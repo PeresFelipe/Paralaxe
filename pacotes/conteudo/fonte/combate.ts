@@ -33,7 +33,7 @@ export const HABILIDADES_DE_COMBATE = [
     podeInterromper: true,
     dano: {
       tipo: "base-escalonamento",
-      poderBase: 24,
+      poderBase: 34,
       tipoDeDano: "arcano",
       escalonamento: { inteligencia: 'A' },
     },
@@ -115,7 +115,7 @@ export const HABILIDADES_DE_COMBATE = [
     podeInterromper: true,
     dano: {
       tipo: "base-escalonamento",
-      poderBase: 17,
+      poderBase: 24,
       tipoDeDano: "arcano",
       escalonamento: { inteligencia: 'B' },
     },

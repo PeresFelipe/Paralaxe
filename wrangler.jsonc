@@ -1,0 +1,15 @@
+{
+  // Site e servidor da conta no Cloudflare. A pasta publicada também vem do comando de deploy (--assets).
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "paralaxe",
+  "main": "aplicativos/jogo/servidor/indice.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "aplicativos/jogo/dist" },
+  // Um armazenamento por conta Google, criado pelo próprio Cloudflare na primeira publicação.
+  "durable_objects": { "bindings": [{ "name": "CONTAS", "class_name": "ContaDoJogador" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ContaDoJogador"] }],
+  // Preserva o que for configurado no painel. O segredo EMAILS_DO_MODO_DE_TESTES existe só lá.
+  "keep_vars": true,
+  "workers_dev": true,
+  "preview_urls": false
+}

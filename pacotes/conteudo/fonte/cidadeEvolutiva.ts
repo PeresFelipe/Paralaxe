@@ -1,5 +1,5 @@
 /** Catálogo de reconstrução. Custos e textos pertencem ao conteúdo, não ao React. */
-import type { DefinicaoDoDistrito, IdDoDistrito } from '@paralaxe/dominio'
+import { BONUS_POR_OBRA, type DefinicaoDoDistrito, type IdDoDistrito } from '@paralaxe/dominio'
 
 export const ESTAGIOS_DA_CIDADE = [
   { id: 0, nome: 'Cinzas da Fundação', descricao: 'A cidade resiste entre ruínas, névoa e silêncio.' },
@@ -14,9 +14,9 @@ export const DISTRITOS_DA_CIDADE: readonly DefinicaoDoDistrito[] = [
   { id: 'taverna', nome: 'Taverna', descricao: 'Mais luzes, abrigo e histórias ao redor do fogo.', custosPorNivel: [3, 8, 15, 27] },
   { id: 'ferreiro', nome: 'Ferreiro', descricao: 'A oficina volta a ecoar metal e esperança.', custosPorNivel: [4, 9, 17, 30] },
   { id: 'mercado', nome: 'Mercado', descricao: 'Os mercadores ocupam novamente os caminhos.', custosPorNivel: [4, 10, 18, 32] },
-  { id: 'banco', nome: 'Armazém', descricao: 'O depósito volta a proteger os bens da cidade.', custosPorNivel: [4, 10, 19, 33] },
+  { id: 'banco', nome: 'Banco', descricao: 'O depósito volta a proteger os bens da cidade.', custosPorNivel: [4, 10, 19, 33] },
   { id: 'relicario', nome: 'Relicário', descricao: 'Os símbolos esquecidos retornam às paredes.', custosPorNivel: [5, 11, 20, 35] },
-  { id: 'codice', nome: 'Biblioteca / Códice', descricao: 'Livros e manuscritos reocupam as estantes.', custosPorNivel: [5, 12, 21, 38] },
+  { id: 'codice', nome: 'Códice', descricao: 'Livros e manuscritos reocupam as estantes.', custosPorNivel: [5, 12, 21, 38] },
   { id: 'muralhas', nome: 'Muralhas e Portão', descricao: 'Pedra a pedra, a proteção é restaurada.', custosPorNivel: [6, 13, 23, 40] },
 ]
 
@@ -26,30 +26,14 @@ export function obterDistritoDaCidade(id: IdDoDistrito): DefinicaoDoDistrito {
   return distrito
 }
 
-/** Imagens e camadas só são requisitadas quando estiverem presentes e habilitadas. */
-export interface CamadaDaCidade {
-  id: IdDoDistrito
-  nivelMinimo: number
-  caminho: string
-  disponivel: boolean
+/** Texto do prêmio de uma obra. Os números vêm da regra, para tela e cálculo nunca discordarem. */
+export const PREMIO_DA_OBRA: Readonly<Record<IdDoDistrito, (obras: number) => string>> = {
+  praca: obras => `ofícios ${obras * BONUS_POR_OBRA.praca.reducaoDeTempoPercentual}% mais rápidos`,
+  taverna: obras => `+${(obras * BONUS_POR_OBRA.taverna.segundosDeAusencia) / 60} min de trabalho com o jogo fechado`,
+  ferreiro: obras => `Metalurgia e Forja ${obras * BONUS_POR_OBRA.ferreiro.reducaoDeTempoPercentual}% mais rápidas`,
+  mercado: obras => `+${obras * BONUS_POR_OBRA.mercado.vendaPercentual}% de moedas nas vendas`,
+  banco: obras => `+${obras * BONUS_POR_OBRA.banco.espacosNoBanco} espaços no banco`,
+  relicario: obras => `+${obras * BONUS_POR_OBRA.relicario.vidaMaxima} de vida máxima`,
+  codice: obras => `+${obras * BONUS_POR_OBRA.codice.precisao} de precisão`,
+  muralhas: obras => `+${obras * BONUS_POR_OBRA.muralhas.defesa} de defesa`,
 }
-
-export interface CenaDaCidadeDefinida {
-  estagio: number
-  caminho: string
-  disponivel: boolean
-  /** PNGs/WebP transparentes, alinhados à mesma cena 16:9. */
-  camadas: readonly CamadaDaCidade[]
-}
-
-export const CENAS_DA_CIDADE: readonly CenaDaCidadeDefinida[] = [0, 1, 2, 3, 4].map(estagio => ({
-  estagio,
-  caminho: `/arte/cidade/cidade-estagio-${estagio}.webp`,
-  disponivel: true,
-  camadas: DISTRITOS_DA_CIDADE.map(distrito => ({
-    id: distrito.id,
-    nivelMinimo: 1,
-    caminho: `/arte/cidade/camadas/${distrito.id}.webp`,
-    disponivel: false,
-  })),
-}))

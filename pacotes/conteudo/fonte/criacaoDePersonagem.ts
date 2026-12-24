@@ -130,7 +130,7 @@ export const PRESENTES_INICIAIS = [
   {
     id: "enferrujada-chave",
     nome: 'Chave Enferrujada',
-    resumo: 'Exploração e acesso antecipado a um segredo opcional.',
+    resumo: 'Abre os Aposentos do Oficial, um quarto trancado em Dún Liath.',
     concessoes: [{ tipo: 'item', idDaDefinicao: "item.chave.enferrujada", quantidade: 1 }],
   },
   {

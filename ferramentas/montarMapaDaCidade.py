@@ -210,6 +210,7 @@ FIGURAS = {
     'ovelha': campo(120), 'vaca': campo(121), 'galinha': campo(122), 'camponesa': campo(108), 'fazendeiro': campo(109),
     'maga': ruina(84), 'mineiro': ruina(86), 'lenhador': ruina(87), 'pescador': ruina(85), 'ferreiro': ruina(88),
     'cavaleiro': ruina(96), 'guarda': ruina(97), 'moradora': ruina(99), 'anciao': ruina(100), 'patrulheiro': ruina(112), 'fantasma': ruina(121),
+    'entulho-pedra': campo(77), 'entulho-caixa': ruina(82),
     'carroca': vila(57), 'picareta': vila(115), 'machado': vila(127), 'bandeira-1': agua(70), 'bandeira-2': agua(71),
     'estandarte-1': agua(88), 'estandarte-2': agua(89),
 }

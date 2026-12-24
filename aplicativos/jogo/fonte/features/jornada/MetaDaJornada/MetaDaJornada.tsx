@@ -7,7 +7,8 @@ import { RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefi
 import { obterProgressoDaMetaDaJornada, type PartidaLocal, type IdDaProfissao, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
 import { ComparacaoDeEquipamento, IconeDoJogo } from '@/components/jogo'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/iconesDosRecursos'
-import { rotulosDosItens, rotulosDasProfissoes } from '@/rotulosDoJogo'
+import { nomesDasDificuldades } from '@/hooks/useMasmorra'
+import { obterVerboDaReceita, rotulosDosItens, rotulosDasProfissoes } from '@/rotulosDoJogo'
 import { Button, ProgressBar, TextField } from '@/components/ui'
 import { normalizarParaBusca } from '@/textoDeBusca'
 import estilos from './MetaDaJornada.module.css'
@@ -34,15 +35,15 @@ export function ResumoDaMetaDaJornada({ partida, aoAbrir }: { partida: PartidaLo
   const progresso = receita ? obterProgressoDaMetaDaJornada(partida, receita) : null
   return <Button
     variant="journey"
-    icon={<IconeDoJogo icone="livro-abrir" tamanho={28} />}
+    icon={<IconeDoJogo icone="reconstrucao" tamanho={28} />}
     onClick={aoAbrir}
     aria-haspopup="dialog"
     data-meta-resumo=""
     data-complete={progresso?.concluido ? 'true' : 'false'}
   >
-    <span><small>{progresso?.concluido ? 'Meta concluída' : 'Meta de fabricação'}</small>
+    <span><small>{progresso?.concluido ? 'Meta concluída' : 'Sua meta'}</small>
       <strong>{receita?.nome ?? 'Escolher uma meta'}</strong>
-      {progresso ? <span>{progresso.concluido ? 'Escolha a próxima' : progresso.fabricacao ? 'Fabricando' : progresso.pronto ? 'Pronto para produzir' : `${progresso.coletado} / ${progresso.exigido} materiais`}</span> : null}
+      {progresso ? <span>{progresso.concluido ? 'Escolha a próxima' : progresso.fabricacao ? 'Em andamento' : progresso.pronto ? 'Pronto para fazer' : `${progresso.coletado} / ${progresso.exigido} materiais`}</span> : null}
     </span><span aria-hidden="true">→</span>
   </Button>
 }
@@ -78,7 +79,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
     return [
       nivelAtual < candidato.nivelExigidoDaProfissao ? `Nível ${candidato.nivelExigidoDaProfissao}` : null,
       partida.profissoes[candidato.idDaProfissao].prestigio < (candidato.prestigioExigido ?? 0) ? `Prestígio ${candidato.prestigioExigido}` : null,
-      candidato.dificuldadeRequerida && !partida.masmorra.dificuldadesConcluidas?.includes(candidato.dificuldadeRequerida) ? `Dún Liath ${candidato.dificuldadeRequerida}` : null,
+      candidato.dificuldadeRequerida && !partida.masmorra.dificuldadesConcluidas?.includes(candidato.dificuldadeRequerida) ? `Dún Liath ${nomesDasDificuldades[candidato.dificuldadeRequerida]}` : null,
     ].filter(Boolean)
   }
 
@@ -110,12 +111,12 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
   const bloqueadas = encontradas.filter(candidato => obterRequisitos(candidato).length > 0)
 
   return (
-    <section className={estilos.meta} aria-label="Meta de fabricação" aria-busy={pendente}>
+    <section className={estilos.meta} aria-label="Sua meta" aria-busy={pendente}>
       {mostrarLista ? (
         <>
           <div className={estilos.introducao}>
             <h3>{receita ? 'Escolha uma nova meta' : 'Escolha sua próxima meta'}</h3>
-            <p className={estilos.muted}>Escolha o que produzir e veja o que falta.</p>
+            <p className={estilos.muted}>Escolha o que fazer e veja o que falta.</p>
             {receita ? <div className={estilos.metaAtual}>
               <span>Meta atual: <strong>{receita.nome}</strong></span>
               <Button variant="ghost" size="sm" disabled={pendente} onClick={() => definirEscolhendo(false)}>Voltar</Button>
@@ -143,13 +144,13 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
           <p className={estilos.muted}>{finalidades[receita.id]}</p>
           {progresso.concluido ? (
             <div className={estilos.completion}>
-              <strong data-tom="ganho">Fabricação concluída.</strong>
+              <strong data-tom="ganho">Pronto!</strong>
               {receita.saida.tipo === 'equipamento' ? <Button variant="primary" size="sm" onClick={aoAbrirEquipamento}>Ver equipamento</Button> : null}
             </div>
           ) : (
             <>
               <ProgressBar value={progresso.coletado} max={progresso.exigido || 1} label={`Materiais para ${receita.nome}`} />
-              <p className={estilos.progressLabel}>{progresso.fabricacao ? 'Fabricação em curso' : progresso.pronto ? 'Materiais reunidos' : `${progresso.coletado} / ${progresso.exigido} materiais na bolsa`}</p>
+              <p className={estilos.progressLabel}>{progresso.fabricacao ? 'Em andamento' : progresso.pronto ? 'Materiais reunidos' : `${progresso.coletado} / ${progresso.exigido} materiais na bolsa`}</p>
               <ul className={estilos.ingredients}>
                 {progresso.ingredientes.map((ingrediente) => {
                   const origem = ATIVIDADES_OCIOSAS_INICIAIS.find((atividade) => atividade.idDaDefinicaoDoItemProduzido === ingrediente.idDaDefinicao)
@@ -169,7 +170,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
                 })}
               </ul>
               <Button variant="primary" size="sm" fullWidth onClick={() => aoAbrirProfissao(receita.idDaProfissao)}>
-                {progresso.fabricacao ? 'Ver fabricação em curso' : `Ver produção · ${rotulosDasProfissoes[receita.idDaProfissao]}`}
+                {progresso.fabricacao ? 'Ver o trabalho' : `${obterVerboDaReceita(receita)} em ${rotulosDasProfissoes[receita.idDaProfissao]}`}
               </Button>
               <details className={estilos.records}>
                 <summary>Comparar com o atual</summary>
@@ -189,7 +190,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
       {erro ? <p role="alert" className="informacao-alerta">{erro}</p> : null}
       {partida.jornada.idsDasReceitasFabricadas.length ? (
         <details className={estilos.records}>
-          <summary>Fabricações registradas ({partida.jornada.idsDasReceitasFabricadas.length})</summary>
+          <summary>Receitas já feitas ({partida.jornada.idsDasReceitasFabricadas.length})</summary>
           <ul>{partida.jornada.idsDasReceitasFabricadas.map((id) => <li key={id}>{obterDefinicaoDeReceitaDeFabricacao(id)?.nome ?? 'Receita de uma jornada anterior'}</li>)}</ul>
         </details>
       ) : null}

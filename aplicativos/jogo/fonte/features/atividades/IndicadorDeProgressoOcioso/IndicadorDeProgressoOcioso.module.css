@@ -20,8 +20,7 @@
 .detalhes small {
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--ui-letter-spacing-wide);
+  
 }
 
 .titulo strong {

@@ -62,10 +62,31 @@ async function capture(page, viewport, phase, description) {
   await page.screenshot({ path: join(out, filename), fullPage: true, animations: 'disabled' })
   captures.push({ viewport: viewport.id, phase, description: description || room, filename, ...metrics })
 }
+// O modo de testes só abre para uma conta autorizada pelo servidor; aqui ele é simulado.
+async function authorizeTests(page) {
+  const saved = new Map()
+  await page.route('**/api/**', route => {
+    const request = route.request()
+    const id = request.url().split('/api/partidas/')[1]
+    if (id) {
+      const { versaoBase, conteudo } = request.postDataJSON()
+      saved.set(id, { id, versao: versaoBase + 1, conteudo })
+      return route.fulfill({ json: { versao: versaoBase + 1 } })
+    }
+    return route.fulfill({ json: request.url().endsWith('/partidas') ? { partidas: [...saved.values()] } : { testes: true } })
+  })
+  await page.addInitScript(([key, account]) => localStorage.setItem(key, account), [
+    'paralaxe.conta-google', JSON.stringify({ id: '1', nome: 'Conta de teste', email: '', foto: null })])
+}
+async function enterWithAccount(page) {
+  const button = page.getByRole('button', { name: /^Continuar/ })
+  await button.waitFor({ state: 'visible', timeout: 15000 })
+  await button.click()
+}
 async function createPlayer(page) {
-  await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
-  await page.getByLabel('Usuário ou e-mail').fill('masmorra.playwright@paralaxe.local')
-  await page.getByRole('button', { name: /Entrar no jogo/i }).click()
+  await authorizeTests(page)
+  await page.reload({ waitUntil: 'networkidle' })
+  await enterWithAccount(page)
   await page.getByRole('heading', { name: 'Sem conexão' }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByLabel('Nome do personagem').waitFor({ state: 'visible' })
@@ -113,7 +134,7 @@ async function verifyDebugIsolation(page) {
 async function startWork(page, viewport) {
   await nav(page, 'Atividades', 'atividades')
   await page.getByRole('button', { name: 'Mineração', exact: true }).click()
-  const collect = page.getByRole('button', { name: /^Coletar / }).first()
+  const collect = page.getByRole('button', { name: /^Minerar / }).first()
   await collect.waitFor({ state: 'visible' })
   const workLabel = await label(collect)
   await collect.click()
@@ -138,7 +159,7 @@ async function testIncursion(page, viewport) {
   await page.getByRole('heading', { name: 'Dún Liath' }).waitFor({ state: 'visible' })
   await capture(page, viewport, 'incursao', 'cancelada')
   assert(await page.locator('.jogo-trabalho-acesso').count() === 1,
-    'A coleta não foi retomada ao cancelar a Incursão.')
+    'O trabalho não foi retomado ao cancelar a Incursão.')
 }
 async function enterDungeon(page, viewport, testBack, testDifficulties) {
   if (testDifficulties) {
@@ -186,18 +207,16 @@ async function verifyRiskControlsAndReload(page, viewport) {
   const roomBefore = await label(page.locator('#masmorra-execucao-titulo'))
   await page.locator('.trilha-navegacao').getByRole('button', { name: 'Aventura', exact: true }).click()
   await page.getByRole('heading', { name: 'Aventura', exact: true }).waitFor({ state: 'visible' })
-  await page.getByRole('button', { name: 'Retomar atividade', exact: true }).click()
+  await page.getByRole('button', { name: 'Voltar à expedição', exact: true }).click()
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible' })
   assert(await label(page.locator('#masmorra-execucao-titulo')) === roomBefore,
     'A trilha de retorno não abriu a mesma sala.')
   await capture(page, viewport, 'expedicao', 'retomar-pela-aventura')
 
   await page.reload({ waitUntil: 'networkidle' })
-  // O acesso local é estado da aplicação, não uma sessão persistida.
+  // A entrada é estado da aplicação, não uma sessão persistida.
   // Refazê-lo é necessário antes de a tela de partidas consultar o IndexedDB.
-  await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
-  await page.getByLabel('Usuário ou e-mail').fill('masmorra.playwright@paralaxe.local')
-  await page.getByRole('button', { name: /Entrar no jogo/i }).click()
+  await enterWithAccount(page)
 
   // Diferencia falha no IndexedDB de uma simples demora da interface.
   await page.waitForFunction(() => {
@@ -295,6 +314,19 @@ async function resolveRoom(page, run, viewport) {
     }
     assert(await page.locator('#masmorra-execucao-titulo').count() === 1,
       'A ação de resolver "' + title + '" saiu da expedição sem resultado.')
+  }
+
+  // Evento com escolha: decide e só depois procura a saída da sala.
+  const evento = page.getByRole('region', { name: 'O que você faz?' })
+  if (await evento.count()) {
+    const escolha = evento.locator('button[aria-pressed]').first()
+    const nome = (await escolha.locator('strong').first().textContent())?.trim() ?? ''
+    if (viewport.isMobile) await escolha.tap()
+    else await escolha.click()
+    await capture(page, viewport, run.phase, 'evento-' + slug(title))
+    await evento.getByRole('button', { name: nome, exact: true }).last().click()
+    await evento.waitFor({ state: 'detached', timeout: 15000 })
+    await aguardarMasmorraLivre(page)
   }
 
   title = await label(page.locator('#masmorra-execucao-titulo'))

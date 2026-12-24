@@ -22,8 +22,6 @@
   margin: 0;
   color: var(--ui-color-warning-text);
   font: var(--ui-font-weight-semibold) var(--ui-font-size-2xs)/var(--ui-line-height-normal) var(--ui-font-family-body);
-  letter-spacing: var(--ui-letter-spacing-caps);
-  text-transform: uppercase;
 }
 
 .muted {

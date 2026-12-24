@@ -96,7 +96,7 @@ export function KitDeInterface() {
           </Card>
           <Card className={styles.card}>
             <h3>Seleção</h3>
-            <SelectField label="Profissão" value={profissao} onChange={(evento) => definirProfissao(evento.target.value)}>
+            <SelectField label="Ofício" value={profissao} onChange={(evento) => definirProfissao(evento.target.value)}>
               <option value="mineracao">Mineração</option>
               <option value="pesca">Pesca</option>
               <option value="herbologia">Herbologia</option>
@@ -129,7 +129,7 @@ export function KitDeInterface() {
           <span className="jogo-aviso-icone" aria-hidden="true">✦</span>
           <div className="jogo-aviso-conteudo">
             <span className="jogo-aviso-rotulo">Registro da jornada</span>
-            <p className="jogo-aviso-mensagem">+2 Giúis · +16 XP de Profissão</p>
+            <p className="jogo-aviso-mensagem">+2 Giúis · +16 XP de Lenhador</p>
           </div>
           <Button variant="icon" className="jogo-aviso-fechar" aria-label="Fechar aviso de teste">×</Button>
         </div>

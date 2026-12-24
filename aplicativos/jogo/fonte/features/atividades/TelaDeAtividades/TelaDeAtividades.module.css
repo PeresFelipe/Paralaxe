@@ -12,15 +12,6 @@
   min-width: 0;
 }
 
-/* A escala medieval é limitada apenas nesta tela: preserva Antiquity Print nos demais módulos. */
-:global(.atividades-telaDoJogo) .pageTitle {
-  font-family: var(--ui-font-family-display);
-  font-size: var(--ui-font-size-2xl);
-  line-height: var(--ui-oficios-linha-114);
-  letter-spacing:var(--ui-oficios-linha-115);
-}
-
-
 /* A arte fica ao lado do progresso em telas largas, sem crescer com a janela. */
 :global(.atividades-telaDoJogo) .stage {
   display: grid;
@@ -47,7 +38,7 @@
 .optionsHeading h2 {
   margin: 0;
   color: var(--ui-color-text);
-  font-size: var(--ui-font-size-xl);
+  font-size: var(--ui-font-size-lg);
 }
 
 .optionsHeading > span {
@@ -154,8 +145,6 @@
 .result > span {
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-xs);
-  letter-spacing:var(--ui-oficios-linha-116);
-  text-transform: uppercase;
 }
 
 .result > strong {
@@ -255,6 +244,10 @@
 .currentActivity p { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
 .currentActivity :global(.atividade-atualizado-acoes):empty { display: none; }
 .workbench .levelStrip { margin-top: var(--ui-space-3); padding: var(--ui-space-3) 0 0; border-top: var(--ui-size-border) solid var(--ui-color-border); border-bottom: 0; font-size: var(--ui-font-size-xs); }
+.workbench .levelStrip:first-child { margin: 0; padding: 0; border: 0; }
+.workbench .levelStrip details > p { margin: 0; }
+/* A área de toque é maior que o texto; sem compensar, a caixa parece ter uma linha sobrando. */
+.workbench .levelStrip details:not([open]) { margin-block-end: calc(-1 * var(--ui-space-3)); }
 .workbench .levelStrip progress { max-width: none; }
 .workbench .levelStrip > div { flex-basis: 100%; }
 .futureFilter { min-height: var(--ui-dimension-44px); }
@@ -302,8 +295,7 @@
   color: var(--ui-color-warning-text);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: var(--ui-letter-spacing-wide);
+  
 }
 .professionCard[data-rarity="incomum"] { border-color: var(--ui-color-primary); }
 
@@ -311,22 +303,24 @@
 .options { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-size-resource-tile-min)), 1fr)); align-items: start; gap: var(--ui-space-3); }
 .optionsHeading, .catalogControls { grid-column: 1 / -1; }
 .optionsHeading { padding-block-end: var(--ui-space-2); border-bottom: var(--ui-size-border) solid var(--ui-color-border); }
-.options .option { align-self: stretch; grid-template-columns: var(--ui-size-activity-option-icon) minmax(0, 1fr); align-content: start; gap: var(--ui-space-3); min-width: 0; padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface); box-shadow: var(--ui-shadow-sm); transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast); }
+.options .option { align-self: stretch; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: var(--ui-space-3); min-width: 0; padding: var(--ui-space-4); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface); box-shadow: var(--ui-shadow-sm); transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast); }
 .options .option[data-active='true'] { border-color: var(--ui-color-primary); background: var(--ui-color-surface-raised); box-shadow: var(--ui-shadow-md); }
 .options .option :global(.item-miniatura) { display: grid; width: var(--ui-size-activity-icon); height: var(--ui-size-activity-icon); place-items: center; border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }
 .options .optionBody { display: grid; align-content: start; gap: var(--ui-space-2); }
 .options .optionTitle { align-items: flex-start; }
-.options .option h2 { font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-tight); }
+.options .option.option h2 { font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-tight); }
 .options .yield { margin: 0; padding: 0; border: 0; font-size: var(--ui-font-size-xs); }
 .options .ingredients { display: grid; gap: var(--ui-space-1); margin: 0; }
 .options .ingredientRow { align-items: center; gap: var(--ui-space-2); padding-block: var(--ui-space-0-5); border: 0; }
+/* Todos os atalhos na mesma largura e na mesma margem direita, com o botão da receita embaixo deles. */
+.options .ingredientRow > button, .options .option :global(.botao-linhaDeDados) > p + button { min-width: var(--ui-dimension-128px); }
+.options .option :global(.botao-linhaDeDados) > p { flex: 1 1 0; margin: 0; font-size: var(--ui-font-size-sm); }
 .options .ingredientRow > :global(.jogo-icone) { flex: 0 0 auto; }
 .options .ingredientRow > span { flex: 1 1 0; font-size: var(--ui-font-size-xs); }
 .options .option :global(.botao-linhaDeDados) { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
 .options .option :global(.botao-linhaDeDados) > * { max-width: 100%; }
 @media (max-width: 45rem) {
   .options { grid-template-columns: minmax(0, 1fr); }
-  .options .option { grid-template-columns: var(--ui-size-activity-option-icon-compact) minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .options .option { transition: none; } }
 
@@ -375,7 +369,7 @@
 /* Painel do ofício aberto pelos quadrados. */
 .painel { animation: abrir-oficio var(--ui-transition-normal); }
 .painelTitulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); margin-block-end: var(--ui-space-3); }
-.painelTitulo h2 { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; color: var(--ui-color-text); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); }
+.painelTitulo h2 { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; color: var(--ui-color-text); font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-xl); }
 .painelTitulo button { margin-inline-start: auto; }
 .workbench .levelStrip:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .convite { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }

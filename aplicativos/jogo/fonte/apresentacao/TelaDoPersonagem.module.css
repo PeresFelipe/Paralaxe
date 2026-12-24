@@ -1,6 +1,5 @@
 /* Personagem: cinco abas sempre visíveis; cada painel cuida do próprio conteúdo. */
 .raiz { display: grid; gap: var(--ui-space-4); min-width: 0; }
-.titulo { margin: 0; }
 .abas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ui-space-2); overflow: visible; }
 .abas > button { position: relative; min-width: 0; min-height: var(--ui-dimension-44px); padding-inline: var(--ui-space-2); }
 .pendencia { position: absolute; inset: calc(-1 * var(--ui-space-1-5)) calc(-1 * var(--ui-space-1)) auto auto; min-width: var(--ui-dimension-20px); padding-inline: var(--ui-space-1); border-radius: var(--ui-radius-pill); background: var(--ui-color-primary); color: var(--ui-color-primary-text); font-size: var(--ui-font-size-xs); font-weight: var(--ui-font-weight-bold); line-height: var(--ui-line-height-spacious); text-align: center; animation: pendenciaChama var(--vida-tempo-respiro) infinite; }

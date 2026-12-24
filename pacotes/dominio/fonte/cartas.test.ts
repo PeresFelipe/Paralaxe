@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { DefinicaoDeCartaDaProfissao } from './cartas'
 import {
   abrirPacoteDeCartas, aplicarCartaNaAtividade, aplicarCartaNaReceita, converterFragmentosEmPacote,
+  MOEDAS_POR_PACOTE_EXCEDENTE, obterPacotesExcedentes, trocarPacotesExcedentesPorMoedas,
   criarEstadoInicialDeCartas, equiparCartaDaProfissao, concederPacotesPorMarcosDeProfissao,
 } from './cartas'
 import type { DefinicaoDeAtividadeOciosa } from './ocioso'
@@ -43,6 +44,18 @@ function obterCartaDoTeste(id: string): DefinicaoDeCartaDaProfissao {
   return carta
 }
 describe('cartas complementares às profissões', () => {
+  it('troca pacotes por moedas só com a coleção completa, contando fragmentos de três em três', () => {
+    const agora = '2026-12-23T01:00:00.000Z'
+    const incompleta = partidaComCartas([cartas[0]!.id], 9, 9)
+    expect(obterPacotesExcedentes(incompleta, cartas)).toBe(0)
+    expect(() => trocarPacotesExcedentesPorMoedas(incompleta, cartas, agora)).toThrow('Complete a coleção')
+    const completa = partidaComCartas(cartas.map(carta => carta.id), 4, 8)
+    const trocada = trocarPacotesExcedentesPorMoedas(completa, cartas, agora)
+    expect(trocada.personagem.ouro).toBe(completa.personagem.ouro + 6 * MOEDAS_POR_PACOTE_EXCEDENTE)
+    expect(trocada.cartas).toMatchObject({ pacotesDisponiveis: 0, fragmentos: 2 })
+    expect(() => trocarPacotesExcedentesPorMoedas(trocada, cartas, agora)).toThrow()
+  })
+
   it('abre três cartas distintas de forma determinística com a mesma semente', () => {
     const a = abrirPacoteDeCartas(partidaComCartas(), cartas, 1234, '2026-12-20T01:00:00.000Z')
     const b = abrirPacoteDeCartas(partidaComCartas(), cartas, 1234, '2026-12-20T02:00:00.000Z')

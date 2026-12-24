@@ -168,6 +168,21 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
     ],
     saida: { tipo: 'equipamento-reforco', nome: 'Reforço do Vigia +2', nivelDeReforcoAlvo: 2 },
   },
+  // GDD §29: arma pesada feita da viga que o Vigia usava. Dá uso às vigas trazidas da fortaleza.
+  {
+    id: 'receita.forja.viga-do-vigia',
+    idDaProfissao: 'forja',
+    nome: 'Viga do Vigia',
+    nivelExigidoDaProfissao: 45,
+    segundosPorAcao: 60,
+    xpDeProfissaoPorAcao: 130,
+    ingredientes: [
+      { idDaDefinicao: 'item.dun-liath.viga', quantidade: 3 },
+      { idDaDefinicao: 'material.cruach', quantidade: 2 },
+      { idDaDefinicao: 'item.fairtheoir-fragmento', quantidade: 1 },
+    ],
+    saida: { tipo: 'equipamento', idDaDefinicao: 'arma.viga-do-vigia', nome: 'Viga do Vigia' },
+  },
   // GDD §§12–14: integração do nível 20–30. Valores numéricos e peças são conteúdo provisório.
   {
     id: 'receita.metalurgia.lingote-copar',
@@ -274,7 +289,7 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
   {
     id: 'receita.metalurgia.fundicao-pesada',
     idDaProfissao: 'metalurgia',
-    nome: 'Fundição Pesada',
+    nome: 'Placa de Fundição Pesada',
     nivelExigidoDaProfissao: 45,
     segundosPorAcao: 28,
     xpDeProfissaoPorAcao: 56,

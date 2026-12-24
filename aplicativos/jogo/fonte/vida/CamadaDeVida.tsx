@@ -1,5 +1,5 @@
 /**
- * @file Camada decorativa única do aplicativo: partículas, luz do ponteiro, inclinação dos cartões
+ * @file Camada decorativa única do aplicativo: partículas, inclinação dos cartões
  * e profundidade das cenas. Não captura cliques nem foco e se desliga com movimento reduzido.
  */
 import { useEffect, useRef } from 'react'
@@ -37,7 +37,6 @@ export default function CamadaDeVida() {
       quadro = 0
       if (!ultimo) return
       const { clientX, clientY, target } = ultimo
-      motor?.iluminar(clientX, clientY, true)
       const alvo = target instanceof Element ? target.closest<HTMLElement>(ALVOS_INCLINAVEIS) : null
       if (alvo !== inclinado) soltarInclinado()
       if (alvo) {
@@ -67,7 +66,6 @@ export default function CamadaDeVida() {
     }
     function aoSair() {
       ultimo = null
-      motor?.iluminar(0, 0, false)
       soltarInclinado()
     }
     function aoPressionar(evento: PointerEvent) {

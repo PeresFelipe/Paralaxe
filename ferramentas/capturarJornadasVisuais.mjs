@@ -28,7 +28,7 @@ const estados = [
   { id: '03-aventura', nome: 'Aventura' },
   { id: '04-cidade', nome: 'Cidade' },
   { id: '05-jornada', nome: 'Jornada · painel rápido' },
-  { id: '06-inventario', nome: 'Inventário · acesso contextual' },
+  { id: '06-inventario', nome: 'Bolsa · acesso contextual' },
   { id: '07-cartas-pacotes', nome: 'Cartas · catálogo de pacotes' },
   { id: '08-cartas-abertura', nome: 'Cartas · pacote aberto e cartas seladas' },
   { id: '09-cartas-primeira-revelacao', nome: 'Cartas · primeira revelação' },
@@ -142,9 +142,8 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
 }
 
 async function criarPersonagemDeTeste(page) {
-  await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
-  await page.getByLabel('Usuário ou e-mail').fill('captura.visual@paralaxe.local')
-  await page.getByRole('button', { name: /Entrar no jogo/i }).click()
+  await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
+  await page.getByRole('button', { name: 'Entrar como convidado' }).click()
 
   await page.getByRole('heading', { name: 'Sem conexão' }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
@@ -258,7 +257,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
 
   try {
     await page.goto(base, { waitUntil: 'networkidle', timeout: 45000 })
-    await page.getByLabel('Usuário ou e-mail').waitFor({ state: 'visible', timeout: 15000 })
+    await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
     await registrarCaptura(page, viewport, estados[0], resultados, diagnosticos)
 
     await criarPersonagemDeTeste(page)
@@ -284,8 +283,8 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
     await atalhoJornada.click()
     const dialogoJornada = page.getByRole('dialog')
     await dialogoJornada.waitFor({ state: 'visible', timeout: 10000 })
-    await dialogoJornada.getByRole('heading', { name: 'Jornada' }).waitFor({ state: 'visible' })
-    const fecharJornada = page.getByRole('button', { name: 'Fechar Jornada', exact: true })
+    await dialogoJornada.getByRole('heading', { name: 'Sua meta' }).waitFor({ state: 'visible' })
+    const fecharJornada = page.getByRole('button', { name: 'Fechar Sua meta', exact: true })
     await fecharJornada.waitFor({ state: 'visible' })
     if (await fecharJornada.isDisabled()) throw new Error('Diálogo Jornada aberto, mas controle acessível de fechar está desabilitado.')
     await registrarCaptura(page, viewport, estados[5], resultados, diagnosticos)

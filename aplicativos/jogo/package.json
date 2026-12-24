@@ -1,12 +1,12 @@
 {
   "name": "@paralaxe/jogo",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.7.2",
   "type": "module",
   "scripts": {
     "desenvolver": "vite --host 127.0.0.1",
     "compilar": "tsc -b && vite build",
-    "analisar": "oxlint fonte vite.config.ts",
+    "analisar": "oxlint fonte servidor vite.config.ts",
     "testar": "vitest run --pool=threads --maxWorkers=1",
     "visualizar": "vite preview --host 127.0.0.1",
     "verificar:tipos": "tsc -b"

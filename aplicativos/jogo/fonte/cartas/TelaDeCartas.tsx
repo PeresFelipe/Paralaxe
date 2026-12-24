@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CARTAS_DA_PROFISSAO } from "@paralaxe/conteudo";
+import { MOEDAS_POR_PACOTE_EXCEDENTE, obterPacotesExcedentes } from "@paralaxe/dominio";
 import type {
   DefinicaoDeCartaDaProfissao,
   IdDaProfissao,
@@ -78,7 +79,7 @@ function CartaDaColecao({
       onClick={aoSelecionar}
     >
       <span className={estilos.cartaArte}>
-        {descoberta ? <IlustracaoDaCarta carta={carta} /> : <span className={estilos.cartaMisterio} aria-hidden="true">✦</span>}
+        {descoberta ? <IlustracaoDaCarta carta={carta} /> : <span className={estilos.cartaMisterio} aria-hidden="true">?</span>}
         {equipada ? <span className={estilos.seloEquipada}>Equipada</span> : null}
       </span>
       <span className={estilos.cartaMetadados}>
@@ -94,6 +95,7 @@ export type PropriedadesDeTelaDeCartas = {
   partida: PartidaLocal;
   aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
   aoConverterFragmentosEmPacote: () => Promise<void>;
+  aoTrocarPacotesPorMoedas: () => Promise<void>;
   aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
 };
 
@@ -102,6 +104,7 @@ export default function TelaDeCartas({
   partida,
   aoAbrirPacoteDeCartas,
   aoConverterFragmentosEmPacote,
+  aoTrocarPacotesPorMoedas,
   aoEquiparCarta,
 }: PropriedadesDeTelaDeCartas) {
   const [aba, definirAba] = useState<AbaDeCartas>("pacotes");
@@ -129,6 +132,8 @@ export default function TelaDeCartas({
     ? partida.cartas.cartasEquipadasPorProfissao[cartaSelecionada.idDaProfissao] ?? null
     : null;
   const cartasReveladas = resultado?.cartasReveladas ?? [];
+  const colecaoCompleta = CARTAS_DA_PROFISSAO.every(carta => cartasDescobertas.has(carta.id));
+  const pacotesExcedentes = obterPacotesExcedentes(partida, CARTAS_DA_PROFISSAO);
   const secaoDaAbertura = useRef<HTMLElement>(null);
   const aberturaCompleta = Boolean(resultado && indiceRevelado >= cartasReveladas.length - 1);
 
@@ -159,14 +164,14 @@ export default function TelaDeCartas({
     }
   }
 
-  async function converterFragmentos() {
-    if (ocupado || partida.cartas.fragmentos < 3) return;
+  async function converter(acao: () => Promise<void>, mensagemDeFalha: string) {
+    if (ocupado) return;
     definirOcupado(true);
     definirErro(null);
     try {
-      await aoConverterFragmentosEmPacote();
+      await acao();
     } catch (erroDaConversao) {
-      definirErro(erroDaConversao instanceof Error ? erroDaConversao.message : "Não foi possível montar o pacote.");
+      definirErro(erroDaConversao instanceof Error ? erroDaConversao.message : mensagemDeFalha);
     } finally {
       definirOcupado(false);
     }
@@ -202,15 +207,15 @@ export default function TelaDeCartas({
 
   return (
     <section className={estilos.tela} aria-labelledby="titulo-cartas">
-      <header className={estilos.cabecalho}>
+      <header className="telaDoJogo-tituloDaSecao">
         <div>
-          <h1 id="titulo-cartas">Cartas</h1>
+          <h1 id="titulo-cartas" className="destaque-titulo">Cartas</h1>
         </div>
-        <div className={estilos.contadores} aria-label="Resumo da coleção">
-          <span><strong>{partida.cartas.idsDasCartasObtidas.length}</strong><small>de {CARTAS_DA_PROFISSAO.length} cartas</small></span>
-          <span><strong>{partida.cartas.pacotesDisponiveis}</strong><small>{partida.cartas.pacotesDisponiveis === 1 ? "pacote" : "pacotes"}</small></span>
-          <span><strong>{partida.cartas.fragmentos}</strong><small>fragmentos</small></span>
-        </div>
+        <p className={estilos.contadores} aria-label="Resumo da coleção">
+          {partida.cartas.idsDasCartasObtidas.length} de {CARTAS_DA_PROFISSAO.length} cartas
+          {partida.cartas.pacotesDisponiveis ? ` · ${partida.cartas.pacotesDisponiveis} ${partida.cartas.pacotesDisponiveis === 1 ? "pacote" : "pacotes"}` : ""}
+          {partida.cartas.fragmentos ? ` · ${partida.cartas.fragmentos} ${partida.cartas.fragmentos === 1 ? "fragmento" : "fragmentos"}` : ""}
+        </p>
       </header>
 
       <nav className={estilos.abas} aria-label="Áreas de cartas">
@@ -310,16 +315,29 @@ export default function TelaDeCartas({
               <h3>{pacote.nome}</h3>
               <p>{pacote.descricao}</p>
               <div className={estilos.acoesDoPacote}>
-                <Button variant="primary" loading={ocupado} disabled={partida.cartas.pacotesDisponiveis < 1} onClick={() => void abrirPacote(pacote.id)}>
-                  {ocupado ? "Preparando..." : "Abrir pacote"}
-                </Button>
-                {partida.cartas.fragmentos >= 3 ? (
-                  <Button variant="secondary" loading={ocupado} onClick={() => void converterFragmentos()}>
+                {colecaoCompleta ? (
+                  <Button variant="primary" loading={ocupado} disabled={pacotesExcedentes < 1}
+                    onClick={() => void converter(aoTrocarPacotesPorMoedas, "Não foi possível trocar os pacotes.")}>
+                    {pacotesExcedentes < 1 ? "Nenhum pacote para trocar"
+                      : `Trocar ${pacotesExcedentes} ${pacotesExcedentes === 1 ? "pacote" : "pacotes"} por ${(pacotesExcedentes * MOEDAS_POR_PACOTE_EXCEDENTE).toLocaleString("pt-BR")} moedas`}
+                  </Button>
+                ) : (
+                  <Button variant="primary" loading={ocupado} disabled={partida.cartas.pacotesDisponiveis < 1} onClick={() => void abrirPacote(pacote.id)}>
+                    {ocupado ? "Preparando..." : "Abrir pacote"}
+                  </Button>
+                )}
+                {!colecaoCompleta && partida.cartas.fragmentos >= 3 ? (
+                  <Button variant="secondary" loading={ocupado}
+                    onClick={() => void converter(aoConverterFragmentosEmPacote, "Não foi possível montar o pacote.")}>
                     Montar pacote · 3 fragmentos
                   </Button>
                 ) : null}
               </div>
-              <p className={estilos.notaDoPacote}>Ganhe outro a cada 10 níveis de um ofício ou com 3 fragmentos de cartas repetidas.</p>
+              <p className={estilos.notaDoPacote}>
+                {colecaoCompleta
+                  ? `Você já tem todas as cartas. Cada pacote novo, ou 3 fragmentos, vale ${MOEDAS_POR_PACOTE_EXCEDENTE} moedas.`
+                  : "Ganhe outro a cada 10 níveis de um ofício ou com 3 fragmentos de cartas repetidas."}
+              </p>
             </div>
           </article>
           ))}
@@ -339,7 +357,7 @@ export default function TelaDeCartas({
                 </Button>
               ))}
             </div>
-            <div className={estilos.filtroProfissoes} aria-label="Filtrar por profissão">
+            <div className={estilos.filtroProfissoes} aria-label="Filtrar por ofício">
               <Button variant="filter" aria-pressed={filtroProfissao === "todas"} onClick={() => definirFiltroProfissao("todas")}>Todos os ofícios</Button>
               {PROFISSOES.map(profissao => (
                 <Button key={profissao} variant="filter" aria-pressed={filtroProfissao === profissao} onClick={() => definirFiltroProfissao(profissao)}>
@@ -381,9 +399,7 @@ export default function TelaDeCartas({
                 </>
               ) : (
                 <div className={estilos.detalheVazio}>
-                  <span aria-hidden="true">✦</span>
-                  <h3>Escolha uma carta</h3>
-                  <p>Toque em uma carta descoberta para ver o efeito e equipar.</p>
+                  <p>{cartasDescobertas.size ? "Escolha uma carta descoberta para ver o efeito e equipar." : "Você ainda não tem cartas. Abra um pacote para começar."}</p>
                 </div>
               )}
             </aside>

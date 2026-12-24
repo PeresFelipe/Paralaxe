@@ -1,4 +1,5 @@
 /** Seleção visual das partidas existentes; nenhuma ação altera os dados salvos até o clique. */
+import LogoDoParalaxe from '@/vida/LogoDoParalaxe'
 import type { ReactNode } from 'react'
 import type { IdDaClasseDoPersonagem, IdDoPresente, PartidaLocal } from '@paralaxe/dominio'
 import { Button, TextField } from '@/components/ui'
@@ -16,18 +17,19 @@ interface Propriedades {
   obterNomeDaClasse: (id: IdDaClasseDoPersonagem) => string
   obterNomeDoPresente: (id: IdDoPresente) => string
   avisoDoAplicativo?: ReactNode
+  avisoDaConta?: ReactNode
 }
 
 export default function TelaDeSelecaoDePersonagens({
   partidas, mensagem, aoCriar, aoCarregar, aoSair, saidaIndisponivel, aoExportarBackup, aoImportarBackup,
-  obterNomeDaClasse, obterNomeDoPresente, avisoDoAplicativo,
+  obterNomeDaClasse, obterNomeDoPresente, avisoDoAplicativo, avisoDaConta,
 }: Propriedades) {
   return (
     <main className={"entrada-estrutura " + estilos.tela}>
       {avisoDoAplicativo}
       <header className={estilos.cabecalho}>
         <div className={estilos.identidade}>
-          <p className={estilos.marca}>PARALAXE</p>
+          <p className={estilos.marca}><LogoDoParalaxe /></p>
           <span className={estilos.rotuloMarca}>SUA JORNADA</span>
         </div>
         <Button variant="primary" size="md" className={estilos.novo} onClick={aoCriar}>
@@ -40,6 +42,8 @@ export default function TelaDeSelecaoDePersonagens({
       </section>
 
       {mensagem ? <p className="emLinha-mensagem" role="status">{mensagem}</p> : null}
+
+      {avisoDaConta}
 
       {partidas.length > 0 ? (
         <section className={estilos.grade} aria-label="Personagens salvos">
@@ -95,7 +99,7 @@ export default function TelaDeSelecaoDePersonagens({
         </div>
         {aoSair ? (
           <Button variant="ghost" className={estilos.sair} disabled={saidaIndisponivel} onClick={aoSair}>
-            Sair do acesso local
+            Voltar à tela de entrada
           </Button>
         ) : null}
       </footer>

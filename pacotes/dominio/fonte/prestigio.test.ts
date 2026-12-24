@@ -80,7 +80,7 @@ describe("Árvore de Prestígio do personagem", () => {
     expect(prontidao).toEqual({ pronto: false, profissoesProntas: 0, totalDeProfissoes: 7 })
     expect(obterDisponibilidadeDoNoDePrestigio(partida, NOS_DE_PRESTIGIO[0]!.id)).toEqual({
       situacao: "bloqueado",
-      motivo: "Exige todas as Profissões com Prestígio I.",
+      motivo: "Exige todos os ofícios com Prestígio I.",
     })
 
     const prontoBase = prontoPartida(0)

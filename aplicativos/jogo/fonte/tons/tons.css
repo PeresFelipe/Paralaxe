@@ -4,6 +4,8 @@
 :root [data-tom='atencao'][data-tom][data-tom], :root .informacao-alerta:not([role='alert']) { color: var(--tom-atencao); }
 :root [data-tom='ganho'][data-tom][data-tom] { color: var(--tom-ganho); }
 :root [data-tom='raro'][data-tom][data-tom] { color: var(--tom-raro); }
+:root [data-tom='epico'][data-tom][data-tom] { color: var(--tom-epico); }
+:root [data-tom='lendario'][data-tom][data-tom] { color: var(--tom-lendario); }
 .emLinha-mensagem[role='alert'] { border-color: var(--ui-color-danger-border); background: var(--ui-color-danger-surface); }
 .jogo-aviso--erro { border-color: var(--ui-color-danger-border); }
 .jogo-aviso--erro .jogo-aviso-rotulo { color: var(--tom-perigo); }

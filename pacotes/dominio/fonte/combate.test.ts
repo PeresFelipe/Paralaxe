@@ -174,7 +174,7 @@ describe("motor de combate", () => {
     }
 
     expect(() => simularCombate(partidaComTrabalho, catalogo, estradaLobo.id, 4))
-      .toThrow('Interrompa a atividade Ocioso antes de iniciar um combate.')
+      .toThrow('Pare o trabalho atual antes de lutar.')
 
     // O encontro curto usa uma cópia sem o trabalho: mesma luta, e a partida continua com ele.
     expect(simularCombateComContinuidade(partidaComTrabalho, catalogo, estradaLobo.id, 4)).toEqual(simularCombate(base, catalogo, estradaLobo.id, 4))

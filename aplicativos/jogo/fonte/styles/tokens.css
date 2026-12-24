@@ -39,7 +39,7 @@
   --acesso-tempo-profundidade: 420ms;
   --acesso-tempo-fumaca: 11s;
   --acesso-tempo-passeio: 48s;
-  --ui-access-scene: url('/arte/cidade/cidade-estagio-0.webp');
+  --ui-access-scene: url('/arte/cenas-em-pixel/estrada.png');
   --ui-access-scene-overlay: linear-gradient(180deg, rgb(8 15 16 / 55%), rgb(8 15 16 / 20%) 35%, rgb(8 15 16 / 94%));
   --ui-access-scene-inset: inset 0 0 8rem rgb(8 15 16 / 40%);
 
@@ -80,14 +80,20 @@
   --tom-escuro-atencao: #ffd45e;
   --tom-escuro-ganho: #94dc80;
   --tom-escuro-raro: #86c8f7;
+  --tom-escuro-epico: #d3a8ff;
+  --tom-escuro-lendario: #ffab5c;
   --tom-claro-perigo: #a8201a;
   --tom-claro-atencao: #744a00;
   --tom-claro-ganho: #28602b;
   --tom-claro-raro: #1c568f;
+  --tom-claro-epico: #6b3a9c;
+  --tom-claro-lendario: #8f4300;
   --tom-perigo: var(--tom-escuro-perigo);
   --tom-atencao: var(--tom-escuro-atencao);
   --tom-ganho: var(--tom-escuro-ganho);
   --tom-raro: var(--tom-escuro-raro);
+  --tom-epico: var(--tom-escuro-epico);
+  --tom-lendario: var(--tom-escuro-lendario);
   --ui-color-resource-health: #cb8170;
   --ui-color-resource-breath: #96a56f;
   --ui-color-scene-deep: #14251f;
@@ -128,6 +134,15 @@
   --ui-frame-gold: url('/arte/interface/dark-ages/frame-gold.png');
   --ui-frame-dark: url('/arte/interface/dark-ages/frame-dark.png');
   --ui-frame-dark-slice: 12;
+  --ui-retorno-largura: 60rem;
+  --ui-retorno-peca: 5rem;
+  --ui-retorno-colunas: minmax(0, 1.1fr) minmax(0, 1fr);
+  --ui-retorno-bau: url('/arte/retorno/bau.png');
+  --ui-retorno-bandeira: url('/arte/retorno/bandeira.png');
+  --ui-retorno-subida: url('/arte/retorno/subida.png');
+  --ui-retorno-tempo-bau: 720ms;
+  --ui-retorno-tempo-laco: 800ms;
+  --ui-retorno-passo: 70ms;
   --ui-flourish-gold: url('/arte/interface/dark-ages/flourish-gold.png');
   --ui-image-generated-scene: url('/arte/cenas-geradas.webp?v=6');
   --ui-image-generated-portrait: url('/arte/retratos-gerados.webp?v=6');
@@ -336,20 +351,20 @@
   --ui-dimension-100px: 100px;
 
   /* Forma */
-  --ui-radius-sm: 5px;
-  --ui-radius-md: 9px;
-  --ui-radius-lg: 13px;
-  --ui-radius-xl: 18px;
+  --ui-radius-sm: 3px;
+  --ui-radius-md: 4px;
+  --ui-radius-lg: 6px;
+  --ui-radius-xl: 6px;
   --ui-radius-pill: 999px;
   --ui-radius-2xs: 0.1875rem;
   --ui-radius-control: 0.3125rem;
-  --ui-radius-2xl: 23px;
-  --ui-radius-3xl: 1.5rem;
+  --ui-radius-2xl: 8px;
+  --ui-radius-3xl: .5rem;
   --ui-radius-none: 0;
-  --ui-radius-compact: 0.625rem;
-  --ui-radius-xl-compact: 1rem;
-  --ui-radius-15px: 0.9375rem;
-  --ui-radius-19px: 1.1875rem;
+  --ui-radius-compact: 0.25rem;
+  --ui-radius-xl-compact: 0.375rem;
+  --ui-radius-15px: 0.375rem;
+  --ui-radius-19px: 0.375rem;
 
   /* Tipografia */
   --ui-font-family-body: Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -456,6 +471,7 @@
   --vida-tempo-chama: 1.7s ease-in-out;
   --vida-tempo-respiro: 2.6s ease-in-out;
   --vida-tempo-halo: 5s ease-in-out;
+  --vida-altura-logo: 1.72em;
   --vida-tempo-salto: 480ms ease-out;
   --vida-tempo-pulso: 460ms ease-out;
   --vida-tempo-variacao: 1.5s ease-out;
@@ -480,7 +496,7 @@
   --vida-tempo-deriva-linear: 30s linear;
   --vida-tempo-nuvem: 48s linear;
   --vida-tempo-passaros: 19s linear;
-  --vida-raio-mapa: 1.75rem;
+  --vida-raio-mapa: 0.375rem;
   --vida-sombra-mapa: inset 0 0 60px rgb(4 14 11 / 55%);
   --vida-cor-contorno: rgb(255 250 232 / 96%);
   --vida-cor-lamina: rgb(255 255 255 / 92%);
@@ -808,7 +824,6 @@
   --ui-cor-rgb-255-255-255-5pct: rgb(255 255 255 / 5%);
   --ui-cor-rgb-0-0-0-13pct: rgb(0 0 0 / 13%);
   --ui-duracao-s-0-18: .18s;
-  --ui-medida-rem-menos--2: -.2rem;
   --ui-cor-hex-d9b57b: #d9b57b;
   --ui-cor-rgb-43-57-60-98pct: rgb(43 57 60 / 98%);
   --ui-cor-rgb-29-41-45-98pct: rgb(29 41 45 / 98%);
@@ -915,7 +930,7 @@
   --mundo-dimensao-a7550e3e: 30px;
   --mundo-dimensao-68c306ad: 28px 19px 22px;
   --mundo-valor-60ecadaf: 1px solid var(--mundo-line);
-  --mundo-fundo-9e4ef23b: linear-gradient(180deg,rgb(25 45 35 / 98%),rgb(17 32 25 / 98%)),url("/arte/cidade/cidade-estagio-0.webp") center/cover;
+  --mundo-fundo-9e4ef23b: linear-gradient(180deg,rgb(25 45 35 / 98%),rgb(17 32 25 / 98%));
   --mundo-sombra-d0c26eb2: 10px 0 38px rgb(0 0 0 / 14%);
   --mundo-dimensao-485188c3: 4px;
   --mundo-dimensao-81c7b93b: 6px 8px 22px;
@@ -1110,7 +1125,6 @@
   --mundo-cor-30678972: #1b2a20;
   --mundo-sombra-f9bffcbe: inset 0 1px rgb(255 255 255 / 27%),0 7px 18px rgb(0 0 0 / 20%);
   --mundo-fundo-e6cd0c6a: linear-gradient(120deg,#e2bd83,#f5d9a2);
-  --mundo-valor-1698a23f: translateY(-1px);
   --mundo-cor-632e83c8: 1px solid rgb(176 188 144 / 30%);
   --mundo-fundo-15dba1fe: #304737;
   --mundo-cor-03c3fb41: #e7e5cf;
@@ -1173,7 +1187,7 @@
   --mundo-dimensao-bda604d5: 2px 0 0;
   --mundo-cor-0548b967: #efe7d2;
   --mundo-dimensao-8759f904: clamp(18px,4vw,52px);
-  --mundo-fundo-f27e066d: linear-gradient(135deg,rgb(18 34 26 / 92%),rgb(25 46 34 / 94%)),url("/arte/cidade/cidade-estagio-0.webp") center/cover fixed;
+  --mundo-fundo-f27e066d: linear-gradient(135deg,rgb(18 34 26 / 92%),rgb(25 46 34 / 94%)),url("/arte/cenas-em-pixel/estrada.png") center/cover fixed;
   --mundo-dimensao-69edd8ad: min(1040px,100%);
   --mundo-valor-70475b91: 28px;
   --mundo-cor-e72451ca: #edcf97;
@@ -1332,7 +1346,7 @@
   --mundo-fundo-c5956e7c: #e7dcc4;
   --mundo-cor-650b4665: #6c4d22;
   --mundo-fundo-c94e8384: #f5f1e5;
-  --mundo-fundo-b5820525: linear-gradient(135deg,rgb(226 226 207 / 93%),rgb(239 231 211 / 94%)),url("/arte/cidade/cidade-estagio-0.webp") center/cover fixed;
+  --mundo-fundo-b5820525: linear-gradient(135deg,rgb(226 226 207 / 93%),rgb(239 231 211 / 94%)),url("/arte/cenas-em-pixel/estrada.png") center/cover fixed;
   --mundo-fundo-fd14b02b: rgb(247 242 228 / 96%);
   --mundo-cor-10481582: #4e5d4c;
   --mundo-fundo-293105b9: rgb(236 231 216 / 97%);
@@ -1352,10 +1366,14 @@
   --ui-size-city-location-min-height: 9rem;
   --ui-size-city-scene-height: clamp(13rem, 26vw, 20rem);
   --ui-size-adventure-scene-height: clamp(13rem, 28vw, 22rem);
-  --ui-size-adventure-destination-min-height: 12rem;
   --ui-size-character-effigy-height: clamp(18rem, 36vw, 28rem);
   --ui-size-activity-card-min-width: 15rem;
   --ui-size-combat-scene-height: clamp(10rem, 24vw, 17rem);
   --ui-layer-scene-art: -2;
   --ui-layer-scene-gradient: -1;
+  /* Cores do botão claro definidas pelo Google; iguais nos dois temas. */
+  --google-fundo: #fff;
+  --google-fundo-destaque: #f2f2f2;
+  --google-borda: #747775;
+  --google-texto: #1f1f1f;
 }
