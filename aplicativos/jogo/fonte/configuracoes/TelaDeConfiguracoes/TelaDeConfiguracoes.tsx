@@ -91,7 +91,7 @@ export default function TelaDeConfiguracoes({
           <LinhaDeAjuste id="configuracoes-como-jogar" titulo="Como jogar" descricao="O jogo explicado em cinco frases.">
             <Button variant="secondary" aria-haspopup="dialog" onClick={() => definirAjudaAberta(true)}>Ver como jogar</Button>
           </LinhaDeAjuste>
-          <LinhaDeAjuste id="configuracoes-guia" titulo="Dicas de próximo passo" descricao="Uma linha no topo com o que fazer a seguir.">
+          <LinhaDeAjuste id="configuracoes-guia" titulo="Dicas de próximo passo" descricao="Um cartão no topo com o que fazer a seguir.">
             <Button variant="secondary" aria-pressed={guiaVisivel} aria-label={`Dicas de próximo passo: ${guiaVisivel ? "Ligadas" : "Desligadas"}`} aria-describedby="configuracoes-guia-descricao" onClick={aoAlternarGuia}>
               {guiaVisivel ? "Ligadas" : "Desligadas"}
             </Button>

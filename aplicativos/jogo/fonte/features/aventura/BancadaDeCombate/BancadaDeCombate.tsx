@@ -86,7 +86,7 @@ export default function BancadaDeCombate(props: PropriedadesDoCombateDaEstrada) 
             <CenaEmPixel cena="estrada" />
             <RetratoVivo idDaClasse={partida.personagem.idDaClasse} compacto />
           </div>
-          <Card as="aside" className="preparacao-resumo">
+          <Card as="aside" className="preparacao-resumo" data-alvo="luta">
             <h3>Lobo de Estrada</h3>
             <p className="atenuado">Uma luta curta. Seu trabalho para enquanto você luta e volta sozinho depois.</p>
             <Button

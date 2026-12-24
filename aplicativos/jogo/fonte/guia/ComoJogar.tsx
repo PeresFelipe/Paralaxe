@@ -1,28 +1,46 @@
-/** @file Resumo do jogo em quatro frases, consultável a qualquer momento em Configurações. */
-import { IconeDoJogo } from '@/components/jogo'
-import PainelRapido from '@/features/navegacao/PainelRapido'
-import type { NomeDoIconeDoJogo } from '@/iconesDosRecursos'
-import estilos from './GuiaDoJogador.module.css'
+/** @file O jogo em cinco cenas: abre sozinho na primeira partida e pode ser revisto em Configurações. */
+import { useId, useState } from 'react'
+import { Button, Modal } from '@/components/ui'
+import CenaDoGuia, { type AssuntoDoGuia } from './CenaDoGuia'
+import estilos from './ComoJogar.module.css'
 
-const LICOES: readonly { icone: NomeDoIconeDoJogo; titulo: string; texto: string }[] = [
-  { icone: 'picareta', titulo: 'Trabalhe', texto: 'Em Atividades, escolha um ofício. Ele rende materiais sozinho, mesmo com o jogo fechado.' },
-  { icone: 'ferreiro', titulo: 'Produza', texto: 'Use os materiais em Metalurgia, Forja e Culinária para criar equipamentos e comida.' },
-  { icone: 'livro-abrir', titulo: 'Equipe cartas', texto: 'Abra pacotes em Cartas. Cada ofício aceita uma carta, que o deixa mais rápido ou com mais experiência.' },
-  { icone: 'espada-longa', titulo: 'Lute', texto: 'Em Aventura, comece pela Estrada Baixa. Durante a luta, o trabalho fica em pausa.' },
-  { icone: 'torre', titulo: 'Reconstrua', texto: 'Na Cidade, entregue materiais e moedas para restaurar a vila.' },
+const LICOES: readonly { cena: AssuntoDoGuia; titulo: string; texto: string }[] = [
+  { cena: 'minerar', titulo: 'Trabalhe', texto: 'Escolha um ofício em Atividades. Ele rende sozinho, mesmo com o jogo fechado.' },
+  { cena: 'lapidar', titulo: 'Produza', texto: 'Transforme os materiais em equipamentos e comida.' },
+  { cena: 'cartas', titulo: 'Equipe cartas', texto: 'Abra pacotes e ponha uma carta em cada ofício. Ela deixa o trabalho melhor.' },
+  { cena: 'lutar', titulo: 'Lute', texto: 'Em Aventura, comece pela Estrada Baixa. O trabalho espera a luta acabar.' },
+  { cena: 'taverna', titulo: 'Reconstrua', texto: 'Na Cidade, entregue materiais e moedas para restaurar a vila.' },
 ]
 
-export default function ComoJogar({ aoFechar }: { aoFechar: () => void }) {
+export default function ComoJogar({ aoFechar, aoComecar }: {
+  aoFechar: () => void
+  /** Na primeira partida, a última cena leva direto ao primeiro passo. */
+  aoComecar?: () => void
+}) {
+  const [indice, definirIndice] = useState(0)
+  const tituloId = useId()
+  const licao = LICOES[indice]!
+  const ultima = indice === LICOES.length - 1
   return (
-    <PainelRapido rotulo="Como jogar" aoFechar={aoFechar}>
-      <ol className={estilos.licoes}>
-        {LICOES.map(licao => (
-          <li key={licao.titulo}>
-            <span className={estilos.icone} aria-hidden="true"><IconeDoJogo icone={licao.icone} tamanho={36} /></span>
-            <div><h3>{licao.titulo}</h3><p>{licao.texto}</p></div>
-          </li>
-        ))}
-      </ol>
-    </PainelRapido>
+    <Modal className={estilos.janela} labelledBy={tituloId} onClose={aoFechar}>
+      <header className={estilos.cabecalho}>
+        <h2 id={tituloId}>Como jogar</h2>
+        <Button variant="ghost" size="sm" onClick={aoFechar} aria-label="Fechar Como jogar">{aoComecar ? 'Pular' : 'Fechar'}</Button>
+      </header>
+      <CenaDoGuia assunto={licao.cena} />
+      <div className={estilos.licao} aria-live="polite">
+        <h3>{licao.titulo}</h3>
+        <p>{licao.texto}</p>
+      </div>
+      <footer className={estilos.rodape}>
+        <Button variant="secondary" disabled={indice === 0} onClick={() => definirIndice(indice - 1)}>Voltar</Button>
+        <span className={estilos.pontos} role="img" aria-label={`Cena ${indice + 1} de ${LICOES.length}`}>
+          {LICOES.map((item, posicao) => <i key={item.titulo} data-atual={posicao === indice || undefined} />)}
+        </span>
+        <Button variant="primary" autoFocus onClick={() => ultima ? (aoComecar ?? aoFechar)() : definirIndice(indice + 1)}>
+          {ultima ? aoComecar ? 'Começar a minerar' : 'Entendi' : 'Próximo'}
+        </Button>
+      </footer>
+    </Modal>
   )
 }

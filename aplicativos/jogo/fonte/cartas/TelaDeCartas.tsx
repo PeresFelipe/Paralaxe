@@ -314,7 +314,7 @@ export default function TelaDeCartas({
             <div className={estilos.pacoteInformacoes}>
               <h3>{pacote.nome}</h3>
               <p>{pacote.descricao}</p>
-              <div className={estilos.acoesDoPacote}>
+              <div className={estilos.acoesDoPacote} data-alvo="pacote">
                 {colecaoCompleta ? (
                   <Button variant="primary" loading={ocupado} disabled={pacotesExcedentes < 1}
                     onClick={() => void converter(aoTrocarPacotesPorMoedas, "Não foi possível trocar os pacotes.")}>

@@ -167,6 +167,20 @@
   line-height: var(--ui-line-height-normal);
   outline: none;
 }
+/* As três barras dizem o mesmo que o texto: cheias, vazias ou pela metade. */
+.conexao { display: flex; align-items: center; gap: var(--ui-space-3); margin-bottom: var(--ui-space-4); padding: var(--ui-space-2) var(--ui-space-3); border: var(--ui-space-pixel) solid var(--sinal-cor); border-radius: var(--ui-oficios-medida-64); background: var(--ui-cor-rgb-9-20-25-77pct); --sinal-cor: var(--acesso-suave); }
+.conexao p { display: grid; min-width: 0; margin: 0; }
+.conexao strong { color: var(--sinal-cor); font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-tight); }
+.conexao p > span { color: var(--acesso-texto); font-size: var(--ui-medida-rem-0-8125); line-height: var(--ui-line-height-normal); }
+.conexao[data-conexao='online'] { --sinal-cor: var(--ui-color-success); }
+.conexao[data-conexao='sem-internet'] { --sinal-cor: var(--ui-cor-hex-f7b6af); }
+.conexao[data-conexao='sem-servidor'] { --sinal-cor: var(--acesso-ouro-brilho); }
+.sinal { display: flex; flex: 0 0 auto; align-items: end; gap: var(--ui-space-0-5); height: var(--ui-space-6); }
+.sinal > i { width: var(--ui-space-1-5); height: 40%; border: var(--ui-space-pixel) solid var(--sinal-cor); }
+.sinal > i:nth-child(2) { height: 70%; }
+.sinal > i:nth-child(3) { height: 100%; }
+.conexao[data-conexao='online'] .sinal > i, .conexao[data-conexao='sem-servidor'] .sinal > i:first-child { background: var(--sinal-cor); }
+
 .introducao {
   margin: var(--ui-oficios-medida-67) 0 var(--ui-oficios-medida-57);
   color: var(--acesso-suave);

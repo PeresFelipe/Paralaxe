@@ -1,21 +1,25 @@
-.raiz {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-2);
-  margin-bottom: var(--ui-space-4);
-  padding-block-end: var(--ui-space-2);
-  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
-}
-.texto { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
-.texto strong { color: var(--ui-color-text); }
-.etapa { margin-inline-end: var(--ui-space-2); color: var(--ui-color-warning-text); font-variant-numeric: tabular-nums; }
-.raiz > button { flex: 0 0 auto; min-height: var(--ui-dimension-44px); }
-.licoes { display: grid; gap: var(--ui-space-4); margin: 0; padding: 0; list-style: none; }
-.licoes li { display: flex; align-items: flex-start; gap: var(--ui-space-3); }
-.licoes h3, .licoes p { margin: 0; }
-.licoes h3 { color: var(--ui-color-text); font-size: var(--ui-font-size-md); }
-.licoes p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
+.raiz { display: grid; grid-template-columns: minmax(0, var(--guia-largura-da-cena)) minmax(0, 1fr); align-items: center; gap: var(--ui-space-4); margin-bottom: var(--ui-space-5); padding: var(--ui-space-4); border: var(--ui-size-border-emphasis) solid var(--ui-color-primary); border-radius: var(--ui-radius-xl); background: var(--ui-color-surface-raised); }
+.corpo { display: grid; justify-items: start; gap: var(--ui-space-2); min-width: 0; }
+.corpo > button { min-height: var(--ui-dimension-44px); margin-top: var(--ui-space-1); }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); width: 100%; }
+.topo > button { min-height: var(--ui-dimension-44px); }
+.etapa { margin: 0; color: var(--ui-color-warning-text); font-size: var(--ui-font-size-sm); font-weight: var(--ui-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.texto h2, .texto p { margin: 0; }
+.texto h2 { color: var(--ui-color-text); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); line-height: var(--ui-line-height-tight); }
+.texto p { margin-top: var(--ui-space-1); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-normal); }
+.trilha { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-2); margin: 0; padding: 0; list-style: none; }
+.trilha > li { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: var(--ui-space-2); min-width: 0; padding: var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.trilha > [data-estado='feito'] { border-color: var(--ui-color-success-border); background: var(--ui-color-success-surface); color: var(--ui-color-text); }
+.trilha > [data-estado='atual'] { border-color: var(--ui-color-primary); background: var(--ui-color-warning-surface); color: var(--ui-color-warning-text); font-weight: var(--ui-font-weight-semibold); }
+.trilha > [data-estado='depois'] > :first-child { opacity: .55; }
 
-/* No celular a linha guarda só o que fazer; a explicação volta quando o jogador chega ao lugar. */
-@media (max-width: 760px) { .raiz:not([data-no-lugar]) .explicacao { display: none; } }
-.icone { display: grid; flex: 0 0 auto; width: var(--ui-dimension-56px); height: var(--ui-dimension-56px); place-items: center; }
+@media (max-width: 760px) {
+  .raiz { grid-template-columns: var(--guia-largura-da-cena-no-celular) minmax(0, 1fr); gap: var(--ui-space-3); padding: var(--ui-space-3); }
+  .cena { align-self: start; }
+  .corpo { display: contents; }
+  .topo { grid-column: 1 / -1; grid-row: 1; }
+  .raiz .corpo > button { grid-column: 1 / -1; width: 100%; margin: 0; }
+  .texto h2 { font-size: var(--ui-font-size-lg); }
+  .texto p { font-size: var(--ui-font-size-sm); }
+  .trilha > li { flex-direction: column; gap: var(--ui-space-0-5); padding: var(--ui-space-1); font-size: var(--ui-font-size-xs); }
+}

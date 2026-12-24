@@ -87,7 +87,7 @@ async function createPlayer(page) {
   await authorizeTests(page)
   await page.reload({ waitUntil: 'networkidle' })
   await enterWithAccount(page)
-  await page.getByRole('heading', { name: 'Sem conexão' }).waitFor({ state: 'visible' })
+  await page.getByRole('heading', { name: /^Salvo n/ }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByLabel('Nome do personagem').waitFor({ state: 'visible' })
   await page.getByLabel('Nome do personagem').fill('Explorador de Masmorra')
@@ -99,6 +99,8 @@ async function createPlayer(page) {
   await page.locator('.criacao-escolha-gradeVisual button').first().click()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByRole('button', { name: 'Criar personagem', exact: true }).click()
+  // A abertura cobre a tela na primeira partida.
+  await page.getByRole('dialog', { name: 'Como jogar' }).getByRole('button', { name: 'Fechar Como jogar' }).click()
   await waitGame(page)
 }
 // Configurações é uma página: no desktop a entrada fica no trilho lateral; no celular, no cabeçalho.

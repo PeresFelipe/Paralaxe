@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
-import { criarPartidaLocal, type PartidaLocal } from '@paralaxe/dominio'
+import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, obterDefinicaoDeAtividadeOciosa } from '@paralaxe/conteudo'
+import { criarPartidaLocal, iniciarAtividadeOciosa, type PartidaLocal } from '@paralaxe/dominio'
 import GuiaDoJogador from './GuiaDoJogador'
 import { obterDestinoPrincipalDoPasso, obterProximoPasso } from './proximoPasso'
 
@@ -35,9 +35,17 @@ describe('próximo passo', () => {
   })
 })
 
-describe('faixa do guia', () => {
+describe('alvo do passo', () => {
+  it('aponta para o botão certo e para de apontar quando basta esperar', () => {
+    expect([nova, trabalhou, abriuCartas, comCloch(3), fabricou].map(partida => obterProximoPasso(partida)?.alvo)).toEqual(['cloch', 'pacote', 'cloch', 'tratada', 'luta'])
+    const minerando = iniciarAtividadeOciosa(abriuCartas, obterDefinicaoDeAtividadeOciosa('coletar.mineracao.cloch')!, nova.criadoEm)
+    expect(obterProximoPasso(minerando)?.alvo).toBeUndefined()
+  })
+})
+
+describe('cartão do guia', () => {
   const renderizar = (partida: PartidaLocal, noLugar: boolean) =>
-    renderToStaticMarkup(<GuiaDoJogador passo={obterProximoPasso(partida)!} noLugar={noLugar} aoIr={() => {}} aoOcultar={() => {}} />)
+    renderToStaticMarkup(<GuiaDoJogador passo={obterProximoPasso(partida)!} noLugar={noLugar} destacado aoIr={() => {}} aoOcultar={() => {}} />)
 
   it('oferece um caminho e a opção de pular', () => {
     const html = renderizar(nova, false)
@@ -47,7 +55,7 @@ describe('faixa do guia', () => {
   })
   it('vira instrução no lugar certo e some quando a tela já se explica', () => {
     expect(renderizar(nova, true)).not.toContain('Ir para a Mineração')
-    expect(renderizar(nova, true)).toContain('Use um dos botões Minerar')
+    expect(renderizar(nova, true)).toContain('Toque em Minerar na linha da Cloch')
     expect(renderizar(venceu, true)).toBe('')
   })
 })

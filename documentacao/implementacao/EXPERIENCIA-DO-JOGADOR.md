@@ -16,16 +16,21 @@ Cada tela responde a uma pergunta e mostra uma ação principal. Informação re
 
 `fonte/guia/proximoPasso.ts` é a única regra que decide a orientação do topo. Ela lê a partida e não grava progresso.
 
-1. Coletar um recurso.
+1. Minerar Cloch.
 2. Abrir o pacote de cartas inicial.
 3. Produzir Cloch Tratada.
 4. Vencer o Lobo de Estrada, mesmo com um trabalho em andamento: ele fica pausado e volta sozinho.
 
-Depois do tutorial, a faixa aponta para Brann e para Dún Liath, e some quando o contrato termina.
-Ela também some em combate, expedição e Configurações, e vira instrução quando a pessoa já está na tela certa.
+Depois do tutorial, o cartão aponta para Brann e para Dún Liath, e some quando o contrato termina.
+
+O cartão do topo mostra a cena do passo, uma frase, um botão e a trilha dos quatro passos. Na tela do passo, o botão vira "Mostrar onde" e o lugar certo pulsa: o passo informa um `alvo` e a tela marca o elemento com `data-alvo`. Sem alvo, basta esperar.
+
+Na primeira partida, "Como jogar" abre sozinho em cinco cenas e termina levando à Mineração. A preferência `abertura`, por personagem neste navegador, evita que abra de novo.
+
+O cartão também some em combate, expedição e Configurações, e vira instrução quando a pessoa já está na tela certa.
 
 "Pular tutorial" e "Ocultar" gravam a preferência `guia` por personagem neste navegador, fora do save.
-Configurações › Ajuda religa as dicas e abre o resumo "Como jogar".
+Configurações › Ajuda religa as dicas e reabre "Como jogar".
 
 ## Onde cada informação ficou
 

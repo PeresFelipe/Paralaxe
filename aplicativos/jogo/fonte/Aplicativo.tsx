@@ -241,7 +241,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
       </header>
       <section className="criacao-etapa">
         <ol className="criacao-progresso" aria-label="Etapas da criação do personagem">
-          {["Modo", "Nome", "Classe inicial", "Presente", "Confirmação"].map((etapa, passo) => (
+          {["Progresso", "Nome", "Classe inicial", "Presente", "Confirmação"].map((etapa, passo) => (
             <li
               key={etapa}
               aria-label={etapa}
@@ -253,14 +253,15 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
           ))}
         </ol>
 
-        {/* Assistente de cinco etapas: modo, nome, classe, presente e confirmação. As escolhas ainda não criam a partida. */}
+        {/* Assistente de cinco etapas: progresso, nome, classe, presente e confirmação. As escolhas ainda não criam a partida. */}
         {criacaoPasso === 0 ? (
           <div className="criacao-foco">
-            <p className="secao-chamada">Modo</p>
-            <h1 className="destaque-titulo">Sem conexão</h1>
+            <p className="secao-chamada">Progresso</p>
+            <h1 className="destaque-titulo">{acesso.conta ? "Salvo na sua conta" : "Salvo neste navegador"}</h1>
             <p className="atenuado">
-              Este personagem usa partida local persistente. Nenhum sistema Conectado
-              é necessário para jogar.
+              {acesso.conta
+                ? "Este personagem fica na sua conta Google. Entre com ela em outro aparelho para continuar."
+                : "Você joga como convidado. Conecte o Google quando quiser, em Configurações, para guardar o personagem na conta."}
             </p>
             <Button
               variant="primary"

@@ -501,6 +501,10 @@
   --vida-cor-contorno: rgb(255 250 232 / 96%);
   --vida-cor-lamina: rgb(255 255 255 / 92%);
   --vida-cor-ouro: rgb(255 246 200 / 95%);
+  --guia-largura-da-janela: 36rem;
+  --guia-altura-da-licao: 7rem;
+  --guia-largura-da-cena: 17rem;
+  --guia-largura-da-cena-no-celular: 7rem;
   --vida-cor-gema: rgb(200 255 250 / 80%);
   --vida-cor-reflexo: rgb(255 255 255 / 45%);
   --vida-cor-foco: rgb(255 226 160 / 16%);

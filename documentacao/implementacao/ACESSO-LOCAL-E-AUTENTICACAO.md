@@ -31,6 +31,16 @@ Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funci
 
 **Limite de confiança**: o servidor protege o acesso aos dados de cada conta, mas não valida o progresso. O jogo roda no navegador, então quem altera o próprio save engana só a si mesmo. Ranking ou comércio entre jogadores exigiriam regras calculadas no servidor.
 
+## Online ou offline na entrada
+
+A tela de entrada mostra a situação real, em `fonte/conta/useConexao.ts`:
+
+- **Online:** o servidor da conta respondeu, mesmo que só para pedir login.
+- **Offline:** o aparelho está sem internet. O botão do Google fica desligado; convidado e conta já conhecida continuam entrando.
+- **Conta fora do ar:** há internet, mas o servidor não respondeu direito.
+
+A conferência acontece ao abrir, quando a rede muda e ao voltar para a aba. Fora do ar, repete a cada 20 segundos.
+
 ## Save na conta (desde a versão 0.7)
 
 O navegador continua sendo o save principal e o jogo funciona sem internet. Com a conta Google conectada:

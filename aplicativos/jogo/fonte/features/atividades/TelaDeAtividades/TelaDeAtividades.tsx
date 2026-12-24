@@ -193,7 +193,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
               const desbloqueado = progresso.nivel >= atividade.nivelExigidoDaProfissao && progresso.prestigio >= (atividade.prestigioExigido ?? 0)
               const bonusFerramenta = obterBonusDaFerramentaDeColeta(partida, atividade, obterDefinicaoDeEquipamento)
               const atividadeComCarta = aplicarCartaNaAtividade(partida, atividade, CARTAS_DA_PROFISSAO)
-              return <Card appearance="soft" className={estilos.option} data-active={ativo || ativaSecundaria || ativaTerciaria || undefined} key={atividade.id}>
+              return <Card appearance="soft" className={estilos.option} data-active={ativo || ativaSecundaria || ativaTerciaria || undefined} data-alvo={atividade.idDaDefinicaoDoItemProduzido === 'material.cloch' ? 'cloch' : undefined} key={atividade.id}>
                 <div className="item-miniatura" aria-hidden="true"><IconeDoJogo icone={obterIconeDoItem(atividade.idDaDefinicaoDoItemProduzido)} tamanho={40} /></div>
                 <div className={estilos.optionBody}>
                   <div className={estilos.optionTitle}><h2>{atividade.nomeDoResultado}</h2><span>Tem <strong>{possuido(atividade.idDaDefinicaoDoItemProduzido)}</strong></span></div>
@@ -226,7 +226,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                 Boolean(partida.masmorra.dificuldadesConcluidas?.includes(dificuldadeRequerida))
               const desbloqueado = progresso.nivel >= receita.nivelExigidoDaProfissao &&
                 progresso.prestigio >= (receita.prestigioExigido ?? 0) && dificuldadeLiberada
-              return <Card appearance="soft" className={estilos.option} data-active={ativo || ativaSecundaria || ativaTerciaria || undefined} key={receita.id}>
+              return <Card appearance="soft" className={estilos.option} data-active={ativo || ativaSecundaria || ativaTerciaria || undefined} data-alvo={receita.id === 'receita.metalurgia.tratada-cloch' ? 'tratada' : undefined} key={receita.id}>
                 <div className="item-miniatura" aria-hidden="true">
                   <IconeDoJogo icone={receita.saida.tipo === 'equipamento-reforco' ? 'ferreiro' : obterIconeDoProduto(receita.saida)} tamanho={40} alternativa={receita.saida.nome.slice(0, 1)} />
                 </div>
