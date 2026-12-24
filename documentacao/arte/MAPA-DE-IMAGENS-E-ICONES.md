@@ -196,6 +196,8 @@ As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de 
 
 ## Cenas e retratos
 
+> Caminhos da Aventura (24/12/2026): `arte/caminhos/criaturas/`, `arte/caminhos/objetos.png` e `arte/caminhos/fundos/`, montados por `ferramentas/montarCaminhos.py` e usados em `fonte/caminhos`.
+>
 > Duelo da Estrada Baixa (24/12/2026): `arte/estrada/fundo.png` e `arte/estrada/lobo.png`, montados por `ferramentas/montarDueloDaEstrada.py` e usados em `fonte/estrada`. Os heróis usam as folhas originais de `arte/classes`.
 
 | Nome | Arquivo no repositório / saída gerada | URL no jogo | Uso | Ponto do código |

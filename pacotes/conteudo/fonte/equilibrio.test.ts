@@ -6,7 +6,7 @@ import {
   obterLimiteDeAusenciaDaPartida, obterLimiteDeEspacosDoBanco, planejarIncursaoAutomatica, resolverSalaDaMasmorra, type DefinicaoDeMasmorra, type IdDoDistrito, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO,
+  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO, SAQUES,
   obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo, obterDefinicaoDeMasmorra, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem,
 } from './indice'
@@ -152,12 +152,13 @@ describe('dificuldades altas', () => {
 })
 
 describe('equipamentos', () => {
-  it('toda peça do catálogo tem de onde vir: classe, presente, loja, forja ou Dún Liath', () => {
+  it('toda peça do catálogo tem de onde vir: classe, presente, loja, forja, caminhos ou Dún Liath', () => {
     const fontes = new Set<string>([
       ...CLASSES_DE_PERSONAGEM.flatMap(classe => Object.values(classe.equipamentosIniciais)),
       ...PRESENTES_INICIAIS.flatMap(presente => presente.concessoes.flatMap(item => item.tipo === 'equipamento' ? [item.idDaDefinicao] : [])),
       ...OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ.map(oferta => oferta.produto.idDaDefinicao),
       ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap(receita => receita.saida.tipo === 'equipamento' ? [receita.saida.idDaDefinicao] : []),
+      ...Object.values(SAQUES).flatMap(saque => saque.itens.flatMap(item => item.equipamento ? [item.idDaDefinicao] : [])),
       'escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath', // primeira vitória na Difícil e Arquivo Selado
     ])
     const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))

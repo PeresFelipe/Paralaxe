@@ -709,7 +709,7 @@
           "url": "https://github.com/psy88620/game-assets"
         }
       ],
-      "contribuicao": "Ferramentas de ofício, Couraça de Iarann, Anel de Airgead, Escudo do Vigia e peças da Guarnição. Ampulheta, estrela, aviso, baú, bandeira e brilho de nível da tela de retorno.",
+      "contribuicao": "Espólios e peças raras dos caminhos, ferramentas de ofício, Couraça de Iarann, Anel de Airgead, Escudo do Vigia e peças da Guarnição. Ampulheta, estrela, aviso, baú, bandeira e brilho de nível da tela de retorno.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -729,6 +729,38 @@
       "arquivos": [
         "/arte/icones/psy88620/",
         "/arte/retorno/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "caminhos-psy88620",
+      "grupo": "personagens",
+      "titulo": "Game Assets — criaturas e cenários",
+      "autores": [
+        {
+          "nome": "psy88620",
+          "url": "https://github.com/psy88620/game-assets"
+        }
+      ],
+      "contribuicao": "Criaturas, objetos e fundos do Bosque Antigo, do Castelo Vazio e da Gruta Funda, e os bichos da Estrada Baixa, menos o lobo.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://github.com/psy88620/game-assets",
+      "modificacoes": "Quadros unidos em folhas, fundos recortados com o chão refeito, e gestos de luta da galinha e do porco compostos a partir da caminhada. O autor informa que os personagens foram gerados com IA e depois ajustados à grade de pixels.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/caminhos/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/caminhos-psy88620.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/caminhos/"
       ],
       "creditosComplementares": []
     },

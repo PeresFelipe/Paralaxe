@@ -1,4 +1,4 @@
-/** @file Desenhos do duelo: folhas de quadros de cada classe e do lobo. Todos olham para a direita, salvo aviso. */
+/** @file Desenhos do duelo: folhas de quadros de cada classe. Todas olham para a direita, salvo aviso. */
 import type { IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 
 export interface Folha { arquivo: string; quadros: number }
@@ -41,7 +41,3 @@ export const HEROIS: Record<IdDaClasseDoPersonagem, DesenhoDoHeroi> = {
   ladino: { largura: 85, altura: 64, centro: 53, pes: 63, escala: 3, espelhado: true, alcance: 'perto', parado: { arquivo: '/arte/classes/ladino/SpriteForge/ladino-idle.png', quadros: 3 } },
   errante: { largura: 50, altura: 37, centro: 24, pes: 36, escala: 5, alcance: 'perto', parado: { arquivo: '/arte/classes/errante/rvros/errante-idle.png', quadros: 5 } },
 }
-
-/** Quadros: 0-4 corrida, 5 e 6 dano, 7 preparo do Bote, 8 salto. Montado por ferramentas/montarDueloDaEstrada.py. */
-export const LOBO = { arquivo: '/arte/estrada/lobo.png', largura: 66, altura: 46, escala: 4, parado: 2, corrida: [0, 1, 2, 3, 4], dano: 5, preparo: 7, salto: 8, topoDoSalto: 18 } as const
-export const FUNDO_DA_ESTRADA = '/arte/estrada/fundo.png'

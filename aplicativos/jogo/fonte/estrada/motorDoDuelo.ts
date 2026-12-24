@@ -1,17 +1,19 @@
 /**
- * @file Cena do duelo em um canvas: herói e lobo frente a frente, golpes, clarões e números.
+ * @file Cena do duelo em um canvas: herói e criatura frente a frente, golpes, clarões e números.
  * Só apresenta o que o registro da luta já decidiu. Com movimento reduzido, os lutadores trocam de pose
  * sem avançar, tremer nem piscar, e os números continuam aparecendo.
  */
 import type { IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 import { lerAcontecimento, type Gesto, type Lado, type TomDoTexto } from './acontecimentos'
 import type { OuvinteDaLuta } from '@/vida/masmorra/useLuta'
-import { FUNDO_DA_ESTRADA, HEROIS, LOBO, type Folha } from './lutadores'
+import type { DesenhoDaCriatura } from '@/caminhos/criaturas'
+import { HEROIS, type Folha } from './lutadores'
 
 export const LARGURA_DO_PALCO = 800
 export const ALTURA_DO_PALCO = 448
 const CHAO = 400
-const LUGAR = { heroi: 232, lobo: 556 } as const
+const LUGAR = { heroi: 232, inimigo: 556 } as const
+const ESCALA_DO_INIMIGO = 4
 const CORES: Record<TomDoTexto, string> = {
   dano: '#ffe9b8', critico: '#ffb52e', sofrido: '#ff9584', cura: '#8fe08b', guarda: '#8ff5e6', aviso: '#ffb84d', calmo: '#e4dccb',
 }
@@ -27,7 +29,7 @@ interface Acao { tipo: 'parado' | 'golpe' | 'guarda' | 'preparo' | 'queda'; inic
 interface Efeito { tipo: 'corte' | 'flecha' | 'magia' | 'brilho' | 'escudo'; em: Lado; inicio: number; duracao: number }
 interface Texto { texto: string; em: Lado; cor: string; inicio: number; tamanho: number; desvio: number }
 
-export interface ControleDaEstrada {
+export interface ControleDoDuelo {
   preparar: () => void
   acontecer: OuvinteDaLuta['acontecer']
   encerrar: OuvinteDaLuta['encerrar']
@@ -44,8 +46,8 @@ const limitar = (valor: number) => Math.min(1, Math.max(0, valor))
 /** Vai rápido até o alvo, segura um instante e volta. */
 const avancar = (p: number) => p < 0.36 ? (p / 0.36) ** 2 : p < 0.55 ? 1 : 1 - ((p - 0.55) / 0.45) ** 2
 
-export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseDoPersonagem, reduzido: boolean): ControleDaEstrada {
-  const parado: ControleDaEstrada = { preparar() {}, acontecer() {}, encerrar() {}, destruir() {} }
+export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoPersonagem, criatura: DesenhoDaCriatura, arquivoDoFundo: string, reduzido: boolean): ControleDoDuelo {
+  const parado: ControleDoDuelo = { preparar() {}, acontecer() {}, encerrar() {}, destruir() {} }
   const lapis = tela.getContext('2d')
   const recorte = document.createElement('canvas')
   const tinta = recorte.getContext('2d')
@@ -53,14 +55,16 @@ export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseD
   const contexto = lapis
   const pincel = tinta
   const heroi = HEROIS[classe]
-  const fundo = carregar(FUNDO_DA_ESTRADA)
-  const lobo = carregar(LOBO.arquivo)
+  const fundo = carregar(arquivoDoFundo)
+  const folhaDoInimigo = carregar(criatura.arquivo)
+  const alturaDoInimigo = (criatura.pes - criatura.topo) * ESCALA_DO_INIMIGO
+  const meio = Math.min(140, alturaDoInimigo / 2)
   const folhas = new Map<Folha, HTMLImageElement>()
   for (const folha of [heroi.parado, heroi.golpe, heroi.dano, heroi.guarda, heroi.queda]) if (folha) folhas.set(folha, carregar(folha.arquivo))
   const fonte = getComputedStyle(tela).fontFamily || 'sans-serif'
 
-  const acoes: Record<Lado, Acao> = { heroi: { tipo: 'parado', inicio: 0, duracao: 0 }, lobo: { tipo: 'parado', inicio: 0, duracao: 0 } }
-  const feridos: Record<Lado, { inicio: number; duracao: number }> = { heroi: { inicio: -1e9, duracao: 1 }, lobo: { inicio: -1e9, duracao: 1 } }
+  const acoes: Record<Lado, Acao> = { heroi: { tipo: 'parado', inicio: 0, duracao: 0 }, inimigo: { tipo: 'parado', inicio: 0, duracao: 0 } }
+  const feridos: Record<Lado, { inicio: number; duracao: number }> = { heroi: { inicio: -1e9, duracao: 1 }, inimigo: { inicio: -1e9, duracao: 1 } }
   let efeitos: Efeito[] = []
   let textos: Texto[] = []
   let tremor = { inicio: -1e9, duracao: 1, forca: 0 }
@@ -82,14 +86,15 @@ export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseD
   function fazer(gesto: Gesto, velocidade: number, agora: number) {
     const acerto = reduzido ? agora : agora + ACERTO / velocidade
     if (gesto.tipo === 'golpe') {
-      const outro = gesto.de === 'heroi' ? 'lobo' : 'heroi'
+      const outro = gesto.de === 'heroi' ? 'inimigo' : 'heroi'
       acoes[gesto.de] = { tipo: 'golpe', inicio: agora, duracao: GOLPE / velocidade, forte: gesto.forte }
       if (gesto.de === 'heroi') efeitos.push(heroi.alcance === 'perto'
-        ? { tipo: 'corte', em: 'lobo', inicio: acerto, duracao: 190 / velocidade }
-        : { tipo: heroi.alcance, em: 'lobo', inicio: agora, duracao: (ACERTO + 40) / velocidade })
+        ? { tipo: 'corte', em: 'inimigo', inicio: acerto, duracao: 190 / velocidade }
+        : { tipo: heroi.alcance, em: 'inimigo', inicio: agora, duracao: (ACERTO + 40) / velocidade })
+      else if (criatura.alcance !== 'perto') efeitos.push({ tipo: criatura.alcance, em: 'heroi', inicio: agora, duracao: (ACERTO + 40) / velocidade })
       if (gesto.acertou) ferir(outro, acerto, velocidade, gesto.forte)
-    } else if (gesto.tipo === 'aviso') acoes.lobo = { tipo: 'preparo', inicio: agora, duracao: Number.POSITIVE_INFINITY }
-    else if (gesto.tipo === 'interrompido') { acoes.lobo = { tipo: 'parado', inicio: agora, duracao: 0 }; ferir('lobo', acerto, velocidade, false) }
+    } else if (gesto.tipo === 'aviso') acoes.inimigo = { tipo: 'preparo', inicio: agora, duracao: Number.POSITIVE_INFINITY }
+    else if (gesto.tipo === 'interrompido') { acoes.inimigo = { tipo: 'parado', inicio: agora, duracao: 0 }; ferir('inimigo', acerto, velocidade, false) }
     else if (gesto.tipo === 'guarda') {
       acoes.heroi = { tipo: 'guarda', inicio: agora, duracao: GUARDA / velocidade }
       efeitos.push({ tipo: 'escudo', em: 'heroi', inicio: agora, duracao: (gesto.perfeita ? 700 : 450) / velocidade })
@@ -99,17 +104,17 @@ export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseD
 
   /** Recorta um quadro, clareia se preciso e desenha com os pés no chão. */
   function desenharQuadro(imagem: HTMLImageElement, q: number, largura: number, altura: number, opcoes: {
-    x: number; y: number; centro: number; pes: number; escala: number; espelhar?: boolean; tombado?: boolean; estica?: number; cor?: string | null
+    x: number; y: number; centro: number; pes: number; escala: number; espelhar?: boolean; topoAoTombar?: number | undefined; estica?: number; cor?: string | null
   }) {
-    const { x, y, centro, pes, escala, espelhar, tombado, estica = 1, cor } = opcoes
+    const { x, y, centro, pes, escala, espelhar, topoAoTombar, estica = 1, cor } = opcoes
     recorte.width = largura
     recorte.height = altura
     pincel.drawImage(imagem, q * largura, 0, largura, altura, 0, 0, largura, altura)
     if (cor) { pincel.globalCompositeOperation = 'source-atop'; pincel.fillStyle = cor; pincel.fillRect(0, 0, largura, altura); pincel.globalCompositeOperation = 'source-over' }
     contexto.save()
     contexto.translate(Math.round(x), Math.round(y))
-    contexto.scale((espelhar ? -1 : 1) * escala / Math.sqrt(estica), (tombado ? -1 : 1) * escala * estica)
-    contexto.drawImage(recorte, -centro, tombado ? -LOBO.topoDoSalto : -pes)
+    contexto.scale((espelhar ? -1 : 1) * escala / Math.sqrt(estica), (topoAoTombar === undefined ? 1 : -1) * escala * estica)
+    contexto.drawImage(recorte, -centro, topoAoTombar === undefined ? -pes : -topoAoTombar)
     contexto.restore()
   }
 
@@ -127,24 +132,33 @@ export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseD
       const p = (agora - feridos[lado].inicio) / feridos[lado].duracao
       return p < 0 || p >= 1 ? null : reduzido ? 'rgba(208, 96, 90, .45)' : p < 0.4 ? 'rgba(255, 244, 230, .9)' : 'rgba(208, 96, 90, .45)'
     }
-    for (const lado of ['heroi', 'lobo'] as const) if (acoes[lado].tipo !== 'queda' && agora >= acoes[lado].inicio + acoes[lado].duracao) acoes[lado] = { tipo: 'parado', inicio: agora, duracao: Number.POSITIVE_INFINITY }
+    for (const lado of ['heroi', 'inimigo'] as const) if (acoes[lado].tipo !== 'queda' && agora >= acoes[lado].inicio + acoes[lado].duracao) acoes[lado] = { tipo: 'parado', inicio: agora, duracao: Number.POSITIVE_INFINITY }
 
-    // Lobo
-    const doLobo = acoes.lobo
-    const pLobo = limitar((agora - doLobo.inicio) / (doLobo.tipo === 'queda' ? QUEDA : doLobo.duracao))
-    const feridoLobo = clarao('lobo')
-    let xLobo = LUGAR.lobo + chegada * 260
-    let alto = 0
-    let pose: number = chegada > 0 ? LOBO.corrida[Math.floor(passo * 12) % 5]! : LOBO.parado
-    if (doLobo.tipo === 'preparo') { pose = LOBO.preparo; if (!reduzido) xLobo += 20 + Math.sin(passo * 34) * 2 }
-    else if (doLobo.tipo === 'golpe') {
-      pose = LOBO.salto
-      if (!reduzido) { const a = avancar(pLobo); xLobo -= a * 210; alto = Math.sin(Math.min(1, pLobo / 0.6) * Math.PI) * (doLobo.forte ? 74 : 34); if (pLobo > 0.55) pose = LOBO.corrida[Math.floor(passo * 14) % 5]! }
-    } else if (doLobo.tipo === 'queda') pose = LOBO.salto
-    else if (feridoLobo) pose = LOBO.dano
-    if (feridoLobo && !reduzido) xLobo += 18
-    const tombou = doLobo.tipo === 'queda' && (reduzido || pLobo > 0.35)
-    if (doLobo.tipo === 'queda' && !reduzido) { xLobo += pLobo * 26; alto = Math.sin(Math.min(1, pLobo / 0.7) * Math.PI) * 46 }
+    // Criatura
+    const doInimigo = acoes.inimigo
+    const pInimigo = limitar((agora - doInimigo.inicio) / (doInimigo.tipo === 'queda' ? QUEDA : doInimigo.duracao))
+    const feridoInimigo = clarao('inimigo')
+    const deLonge = criatura.alcance !== 'perto'
+    const quadroDe = (quadros: readonly number[], p: number) => quadros[Math.min(quadros.length - 1, Math.floor(p * quadros.length))]!
+    let xInimigo = LUGAR.inimigo + chegada * 260
+    let alto = criatura.voo * ESCALA_DO_INIMIGO + (criatura.voo && !reduzido ? Math.sin(passo * 3) * 6 : 0)
+    let pose = chegada > 0 ? criatura.andar[Math.floor(passo * 12) % criatura.andar.length]! : criatura.parado[reduzido ? 0 : Math.floor(passo * 5) % criatura.parado.length]!
+    if (doInimigo.tipo === 'preparo') { pose = criatura.preparo; if (!reduzido) xInimigo += 20 + Math.sin(passo * 34) * 2 }
+    else if (doInimigo.tipo === 'golpe') {
+      pose = reduzido ? quadroDe(criatura.golpe, 0.5) : quadroDe(criatura.golpe, pInimigo)
+      if (!reduzido) {
+        xInimigo -= avancar(pInimigo) * (deLonge ? 26 : 210)
+        if (!deLonge) alto += Math.sin(Math.min(1, pInimigo / 0.6) * Math.PI) * (doInimigo.forte ? 74 : 34)
+      }
+    } else if (doInimigo.tipo === 'queda') pose = quadroDe(criatura.queda, reduzido ? 1 : pInimigo)
+    else if (feridoInimigo) pose = criatura.dano
+    if (feridoInimigo && !reduzido) xInimigo += 18
+    const caiu = doInimigo.tipo === 'queda'
+    const tombou = caiu && criatura.topoAoTombar !== undefined && (reduzido || pInimigo > 0.35)
+    if (caiu) {
+      if (criatura.voo) alto *= 1 - pInimigo
+      if (!reduzido) { xInimigo += pInimigo * 26; if (criatura.topoAoTombar !== undefined) alto = Math.sin(Math.min(1, pInimigo / 0.7) * Math.PI) * 46 }
+    }
 
     // Herói
     const doHeroi = acoes.heroi
@@ -165,25 +179,26 @@ export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseD
     if (feridoHeroi && !reduzido) xHeroi -= 14
 
     sombra(xHeroi, 52, 0)
-    sombra(xLobo + 4, 78, alto)
+    sombra(xInimigo + 4, Math.round(criatura.largura * 1.2), alto)
     const caido = doHeroi.tipo === 'queda' && !heroi.queda
     const imagem = folhas.get(folha)
-    const imagemDoLobo = pronta(lobo) ? lobo : null
-    const desenharLobo = () => {
-      if (imagemDoLobo) desenharQuadro(imagemDoLobo, pose, LOBO.largura, LOBO.altura, {
-        x: xLobo, y: CHAO - alto + (pose === LOBO.parado && !reduzido ? Math.round(Math.sin(passo * 4)) * 2 : 0), centro: 33, pes: 44, escala: LOBO.escala, tombado: tombou,
-        cor: feridoLobo ?? (tombou ? 'rgba(27, 20, 32, .5)' : null),
+    const desenharInimigo = () => {
+      if (!pronta(folhaDoInimigo)) return
+      desenharQuadro(folhaDoInimigo, pose, criatura.largura, criatura.altura, {
+        x: xInimigo, y: CHAO - alto + (criatura.parado.length === 1 && pose === criatura.parado[0] && !reduzido ? Math.round(Math.sin(passo * 4)) * 2 : 0),
+        centro: criatura.largura / 2, pes: criatura.pes, escala: ESCALA_DO_INIMIGO, espelhar: criatura.olhaPara === 'direita',
+        topoAoTombar: tombou ? criatura.topoAoTombar : undefined, cor: feridoInimigo ?? (tombou ? 'rgba(27, 20, 32, .5)' : null),
       })
     }
-    if (doLobo.tipo !== 'golpe') desenharLobo()
+    if (doInimigo.tipo !== 'golpe') desenharInimigo()
     if (pronta(imagem)) {
       contexto.save()
       if (caido) { const giro = reduzido ? 1 : pHeroi; contexto.translate(xHeroi, CHAO); contexto.rotate(-Math.PI / 2 * giro); contexto.translate(-xHeroi, -CHAO) }
       desenharQuadro(imagem, q, heroi.largura, heroi.altura, { x: xHeroi, y: CHAO, centro: heroi.centro, pes: heroi.pes, escala: heroi.escala, estica, cor: feridoHeroi, ...(heroi.espelhado ? { espelhar: true } : {}) })
       contexto.restore()
     }
-    if (doLobo.tipo === 'golpe') desenharLobo()
-    if (doLobo.tipo === 'preparo') escreverAgora('!', xLobo - 116, 226, CORES.aviso, reduzido ? 64 : 64 + Math.sin(passo * 16) * 8)
+    if (doInimigo.tipo === 'golpe') desenharInimigo()
+    if (doInimigo.tipo === 'preparo') escreverAgora('!', xInimigo - Math.max(84, criatura.largura * 1.7), Math.max(150, CHAO - alto - alturaDoInimigo + 40), CORES.aviso, reduzido ? 64 : 64 + Math.sin(passo * 16) * 8)
   }
 
   function escreverAgora(texto: string, x: number, y: number, cor: string, tamanho: number) {
@@ -205,12 +220,13 @@ export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseD
     contexto.globalAlpha = 1 - p ** 2
     if (tipo === 'corte') {
       contexto.strokeStyle = '#fff3cf'; contexto.lineWidth = 10 * (1 - p) + 3; contexto.lineCap = 'round'
-      contexto.beginPath(); contexto.arc(x - 90, CHAO - 90, 76, -1.3, -1.3 + 2.5 * (reduzido ? 1 : limitar(p * 1.8))); contexto.stroke()
+      contexto.beginPath(); contexto.arc(x - 90, CHAO - Math.max(56, meio), 76, -1.3, -1.3 + 2.5 * (reduzido ? 1 : limitar(p * 1.8))); contexto.stroke()
     } else if (tipo === 'flecha' || tipo === 'magia') {
-      const aonde = LUGAR.heroi + 60 + (LUGAR.lobo - 70 - LUGAR.heroi - 60) * (reduzido ? 1 : p); const y = CHAO - 84
+      const [de, ate] = em === 'inimigo' ? [LUGAR.heroi + 60, LUGAR.inimigo - 70] : [LUGAR.inimigo - 60, LUGAR.heroi + 40]
+      const aonde = de + (ate - de) * (reduzido ? 1 : p); const y = CHAO - 84
       contexto.globalAlpha = 1
       if (tipo === 'flecha') { contexto.fillStyle = '#24121c'; contexto.fillRect(aonde - 48, y - 6, 60, 12); contexto.fillStyle = '#e9c58a'; contexto.fillRect(aonde - 44, y - 2, 44, 4); contexto.fillStyle = '#dfe6f0'; contexto.fillRect(aonde, y - 4, 10, 8) }
-      else { const cor = classe === 'acolito' ? '255, 226, 140' : '143, 214, 255'; const luz = contexto.createRadialGradient(aonde, y, 4, aonde, y, 34); luz.addColorStop(0, '#fff'); luz.addColorStop(0.4, `rgba(${cor}, .95)`); luz.addColorStop(1, `rgba(${cor}, 0)`); contexto.fillStyle = luz; contexto.fillRect(aonde - 34, y - 34, 68, 68) }
+      else { const cor = em === 'heroi' ? criatura.corDaMagia ?? '255, 158, 74' : classe === 'acolito' ? '255, 226, 140' : '143, 214, 255'; const luz = contexto.createRadialGradient(aonde, y, 4, aonde, y, 34); luz.addColorStop(0, '#fff'); luz.addColorStop(0.4, `rgba(${cor}, .95)`); luz.addColorStop(1, `rgba(${cor}, 0)`); contexto.fillStyle = luz; contexto.fillRect(aonde - 34, y - 34, 68, 68) }
     } else {
       const cor = tipo === 'escudo' ? '143, 245, 230' : '143, 224, 139'
       contexto.strokeStyle = `rgba(${cor}, .95)`; contexto.lineWidth = 7
@@ -244,14 +260,14 @@ export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseD
       escreverAgora(texto.texto, LUGAR[texto.em] + texto.desvio, 208 - (reduzido ? 0 : p * 62), texto.cor, texto.tamanho)
       contexto.globalAlpha = 1
     }
-    if (encerrada) escreverAgora(acoes.lobo.tipo === 'queda' ? 'Vitória!' : acoes.heroi.tipo === 'queda' ? 'Derrota' : 'Fim da luta', LARGURA_DO_PALCO / 2, 130, acoes.lobo.tipo === 'queda' ? CORES.critico : CORES.sofrido, 76)
+    if (encerrada) escreverAgora(acoes.inimigo.tipo === 'queda' ? 'Vitória!' : acoes.heroi.tipo === 'queda' ? 'Derrota' : 'Fim da luta', LARGURA_DO_PALCO / 2, 130, acoes.inimigo.tipo === 'queda' ? CORES.critico : CORES.sofrido, 76)
   }
   quadro = requestAnimationFrame(desenhar)
 
   return {
     preparar() {
       acoes.heroi = { tipo: 'parado', inicio: 0, duracao: 0 }
-      acoes.lobo = { tipo: 'parado', inicio: 0, duracao: 0 }
+      acoes.inimigo = { tipo: 'parado', inicio: 0, duracao: 0 }
       efeitos = []
       textos = []
       vida = null
@@ -266,7 +282,7 @@ export function criarPalcoDaEstrada(tela: HTMLCanvasElement, classe: IdDaClasseD
     encerrar({ desfecho }) {
       const agora = performance.now()
       encerrada = true
-      if (desfecho === 'vitoria') acoes.lobo = { tipo: 'queda', inicio: agora, duracao: QUEDA }
+      if (desfecho === 'vitoria') acoes.inimigo = { tipo: 'queda', inicio: agora, duracao: QUEDA }
       else if (desfecho === 'derrota') acoes.heroi = { tipo: 'queda', inicio: agora, duracao: QUEDA }
     },
     destruir() { cancelAnimationFrame(quadro) },

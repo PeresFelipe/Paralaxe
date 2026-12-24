@@ -14,11 +14,11 @@ const linha = (parcial: Partial<EntradaDoRegistroDeCombate>): EntradaDoRegistroD
 describe('acontecimentos do duelo', () => {
   it('mostra o golpe do herói com o dano do registro e destaca o crítico', () => {
     expect(lerAcontecimento(linha({ dano: 7, critico: true, mensagem: 'Corte causa 7.' }), 100)).toEqual([
-      { tipo: 'golpe', de: 'heroi', acertou: true, forte: true }, { tipo: 'texto', em: 'lobo', texto: '−7!', tom: 'critico' },
+      { tipo: 'golpe', de: 'heroi', acertou: true, forte: true }, { tipo: 'texto', em: 'inimigo', texto: '−7!', tom: 'critico' },
     ])
   })
   it('mostra erro, esquiva, aviso e guarda perfeita', () => {
-    expect(lerAcontecimento(linha({ mensagem: 'Corte erra.' }), 100)[1]).toMatchObject({ em: 'lobo', texto: 'Errou' })
+    expect(lerAcontecimento(linha({ mensagem: 'Corte erra.' }), 100)[1]).toMatchObject({ em: 'inimigo', texto: 'Errou' })
     expect(lerAcontecimento(linha({ agente: 'inimigo', mensagem: 'O lobo erra.' }), 100)[1]).toMatchObject({ em: 'heroi', texto: 'Esquivou' })
     expect(lerAcontecimento(linha({ agente: 'inimigo', tipo: 'avisoDeAtaque' }), 100)).toEqual([{ tipo: 'aviso' }])
     expect(lerAcontecimento(linha({ tipo: 'guarda', mensagem: 'Guarda perfeita! Lobo fica exposto.' }), 100)).toMatchObject([{ perfeita: true }, { texto: 'Perfeita!' }])

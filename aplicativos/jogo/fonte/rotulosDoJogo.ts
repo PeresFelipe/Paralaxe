@@ -3,7 +3,7 @@
  * Os IDs continuam sendo as chaves do domínio; estes textos não definem receitas nem recompensas.
  */
 import type { ChaveDeAtributo, DefinicaoDeReceitaDeFabricacao, EspacoDeEquipamento, EstiloDeCombate, IdDaProfissao, RaridadeDoEquipamento } from "@paralaxe/dominio";
-import { ATIVIDADES_DE_PRESTIGIO, NOMES_DOS_OFICIOS, RECEITAS_DE_PRESTIGIO, VERBOS_DOS_OFICIOS } from "@paralaxe/conteudo";
+import { ATIVIDADES_DE_PRESTIGIO, ESPOLIOS_DOS_CAMINHOS, NOMES_DOS_OFICIOS, RECEITAS_DE_PRESTIGIO, VERBOS_DOS_OFICIOS } from "@paralaxe/conteudo";
 
 /** Nomes legíveis com acentuação para todos os ofícios. */
 export const rotulosDasProfissoes = NOMES_DOS_OFICIOS;
@@ -102,6 +102,7 @@ export const rotulosDosItens: Record<string, string> = {
   "item.guarnicao-suprimento-registroDeDados": "Registro de Suprimentos",
   "item.tratado-fragmento": "Fragmento do Tratado",
 
+  ...Object.fromEntries(ESPOLIOS_DOS_CAMINHOS.map(({ id, nome }) => [id, nome])),
   "item.dun-liath.sucata": "Sucata de Dún Liath",
   "item.dun-liath.registro-suprimentos": "Registro de Suprimentos",
   "item.dun-liath.fragmento-tratado": "Fragmento do Tratado",

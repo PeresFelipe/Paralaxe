@@ -1,7 +1,7 @@
 /** @file Traduz cada linha do registro da luta no que a cena deve mostrar. Nenhum número é calculado aqui. */
 import type { DefinicaoDeHabilidadeDeCombate, EntradaDoRegistroDeCombate, ResultadoDeCombate } from '@paralaxe/dominio'
 
-export type Lado = 'heroi' | 'lobo'
+export type Lado = 'heroi' | 'inimigo'
 export type TomDoTexto = 'dano' | 'critico' | 'sofrido' | 'cura' | 'guarda' | 'aviso' | 'calmo'
 export type Gesto =
   | { tipo: 'golpe'; de: Lado; acertou: boolean; forte: boolean }
@@ -18,21 +18,21 @@ export function lerAcontecimento(entrada: EntradaDoRegistroDeCombate, vidaAnteri
   const gestos: Gesto[] = []
   const texto = (em: Lado, conteudo: string, tom: TomDoTexto) => gestos.push({ tipo: 'texto', em, texto: conteudo, tom })
   if (agente === 'jogador') {
-    if (tipo === 'interromper') { gestos.push({ tipo: 'interrompido' }); texto('lobo', 'Interrompido!', 'guarda') }
+    if (tipo === 'interromper') { gestos.push({ tipo: 'interrompido' }); texto('inimigo', 'Interrompido!', 'guarda') }
     else if (tipo === 'guarda') {
       const perfeita = mensagem.startsWith('Guarda perfeita')
       gestos.push({ tipo: 'guarda', perfeita })
       if (perfeita) texto('heroi', 'Perfeita!', 'guarda')
     } else if (dano || /\berra\.$/.test(mensagem)) {
       gestos.push({ tipo: 'golpe', de: 'heroi', acertou: Boolean(dano), forte: Boolean(critico) })
-      if (dano) texto('lobo', `−${dano}${critico ? '!' : ''}`, critico ? 'critico' : 'dano')
-      else texto('lobo', 'Errou', 'calmo')
+      if (dano) texto('inimigo', `−${dano}${critico ? '!' : ''}`, critico ? 'critico' : 'dano')
+      else texto('inimigo', 'Errou', 'calmo')
     } else if (tipo !== 'resultado') gestos.push({ tipo: 'brilho', em: 'heroi' })
   } else if (agente === 'inimigo') {
     if (tipo === 'avisoDeAtaque') gestos.push({ tipo: 'aviso' })
-    else if (tipo === 'postura') gestos.push({ tipo: 'brilho', em: 'lobo' })
+    else if (tipo === 'postura') gestos.push({ tipo: 'brilho', em: 'inimigo' })
     else if (tipo === 'basico' || tipo === 'habilidade') {
-      gestos.push({ tipo: 'golpe', de: 'lobo', acertou: Boolean(dano), forte: tipo === 'habilidade' })
+      gestos.push({ tipo: 'golpe', de: 'inimigo', acertou: Boolean(dano), forte: tipo === 'habilidade' })
       texto('heroi', dano ? `−${dano}` : 'Esquivou', dano ? 'sofrido' : 'calmo')
     }
   } else if (tipo === 'situacao' && dano) texto('heroi', `−${dano}`, 'sofrido')

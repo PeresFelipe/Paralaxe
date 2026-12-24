@@ -16,6 +16,22 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.16.0 - 24/12/2026
+
+### Novidades
+
+- Caminhos: a Aventura agora tem quatro lugares. Estrada Baixa, Bosque Antigo, Castelo Vazio e Gruta Funda. O chefe de cada um abre o seguinte.
+- Criaturas: são 21, da Galinha Brava ao Dragão da Gruta. Cada uma tem vida, golpes e resistências próprias.
+- Cenas para tocar: os bichos passeiam, o herói anda até onde você toca, barris quebram, baús abrem, árvores balançam e tochas apagam.
+- Saque: cada criatura mostra o que pode deixar e a chance de cada item. Há seis materiais novos para vender e quatro peças raras, uma por chefe.
+- Lutar sem parar: marque a opção e o herói emenda uma luta na outra, somando os ganhos, até perder ou você mandar parar.
+- Três desafios novos: vencer o Rei Gosma, o Rei Esquecido e o Dragão da Gruta.
+- Pular ou acelerar uma luta curta pode pedir alguns segundos de fôlego antes da próxima.
+
+### Correções
+
+- Luta na estrada com o tema claro: os avisos em vermelho e verde ficaram fáceis de ler.
+
 ## 0.15.0 - 24/12/2026
 
 ### Novidades

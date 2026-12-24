@@ -1,7 +1,10 @@
-/* Duelo da Estrada Baixa: cena, barras e comandos num bloco só, para caber na tela do celular sem rolar. */
+/* Duelo nos caminhos: cena, barras e comandos num bloco só, para caber na tela do celular sem rolar. */
 .raiz { inline-size: 100%; max-inline-size: var(--estrada-largura); margin-inline: auto; }
+/* A luta é sempre escura, também no tema claro. */
+.cena { --tom-perigo: var(--tom-escuro-perigo); --tom-atencao: var(--tom-escuro-atencao); --tom-ganho: var(--tom-escuro-ganho); }
 .cena { overflow: hidden; border-radius: var(--ui-radius-md); background: var(--ui-dungeon-fundo); color: var(--ui-dungeon-texto); scroll-margin-block: var(--estrada-margem-de-rolagem); }
-.palco { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 25 / 14; margin-block-end: var(--ui-space-2); font-family: var(--ui-font-family-body, inherit); }
+.palco { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 25 / 14; font-family: var(--ui-font-family-body, inherit); }
+.palco + * { margin-block-start: var(--ui-space-2); }
 .tecnicas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-1-5); margin: 0; padding: var(--ui-space-1) var(--ui-space-3) 0; list-style: none; }
 .tecnicas > li { display: grid; min-inline-size: 0; justify-items: center; align-content: center; gap: var(--ui-space-1); padding: var(--ui-space-1-5) var(--ui-space-1); border: var(--ui-size-border) solid var(--ui-dungeon-pedra); border-radius: var(--ui-radius-md); font-size: var(--ui-font-size-xs); line-height: var(--ui-line-height-compact); text-align: center; hyphens: auto; }
 .tecnicas > li[data-em-uso='true'] { border-color: var(--masmorra-cor-folego); background: var(--ui-dungeon-pedra); }

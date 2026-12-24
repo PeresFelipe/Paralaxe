@@ -3,6 +3,7 @@
  * Poder, custo, recarga e intervalos são parâmetros consumidos pelo simulador; este
  * arquivo não sorteia ataques nem altera partidas. Os IDs também são usados nas partidas salvas.
  */
+import { INIMIGOS_DOS_CAMINHOS } from './caminhos'
 import { CONSUMIVEIS_DE_PRESTIGIO } from './conteudoDePrestigios'
 import type {
   IdDaClasseDoPersonagem,
@@ -257,6 +258,7 @@ export const CONSUMIVEIS_DE_COMBATE = [
 
 /** Cada inimigo define cadência e habilidades ordenadas; avisos de ataque criam uma janela de reação no motor. */
 export const INIMIGOS = [
+  ...INIMIGOS_DOS_CAMINHOS,
   {
     id: "inimigo.estrada-lobo",
     nome: 'Lobo de Estrada',

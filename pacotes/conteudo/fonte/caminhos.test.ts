@@ -1,0 +1,146 @@
+/** Protege os caminhos da Aventura: catálogo coerente, saque entregue como a tela promete e lutas vencíveis no nível sugerido. */
+import { describe, expect, it } from 'vitest'
+import {
+  LIMITE_DE_PILHA_DE_MATERIAIS_V01, caminhoEstaAberto, concluirLutaNoCaminho, contarVitorias, criarPartidaLocal, ensinarEEquiparHabilidadesDeCombate, obterLimiteDeEspacosDoInventario,
+  simularCombate, sortearSaque, type AtributosDoPersonagem, type IdDaClasseDoPersonagem, type PartidaLocal,
+} from '@paralaxe/dominio'
+import {
+  CAMINHOS, CLASSES_DE_PERSONAGEM, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, INIMIGOS_DOS_CAMINHOS, PRESENTES_INICIAIS, SAQUES, obterCaminho, obterConjuntoDeHabilidadesAntesDaMasmorra,
+  obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem, obterSaque,
+} from './indice'
+
+const agora = '2026-12-24T12:00:00.000Z'
+const catalogo = { obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidade: obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterDefinicaoDeConsumivel: obterDefinicaoDeConsumivelDeCombate }
+const nova = (classe: (typeof CLASSES_DE_PERSONAGEM)[number] = CLASSES_DE_PERSONAGEM[0]) => criarPartidaLocal({ idDaPartida: 'caminhos', criadoEm: agora,
+  versaoDoConteudo: 'teste', nomeDoPersonagem: 'Teste', classeDoPersonagem: classe, presente: PRESENTES_INICIAIS[0]! })
+const vencer = (partida: PartidaLocal, id: string, semente = 1) => {
+  const luta = simularCombate(partida, catalogo, id, semente)
+  return concluirLutaNoCaminho(partida, id, obterSaque(id), { ...luta, desfecho: 'vitoria' }, agora)
+}
+const quantidade = (partida: PartidaLocal, id: string) => partida.personagem.inventario.find(item => item.idDaDefinicao === id)?.quantidade ?? 0
+
+describe('catálogo dos caminhos', () => {
+  it('cada criatura existe, vive em um só lugar e tem saque que o Mercado compra', () => {
+    const ids = CAMINHOS.flatMap(caminho => [...caminho.idsDosInimigos])
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(new Set(ids)).toEqual(new Set(Object.keys(SAQUES)))
+    expect(new Set(ids)).toEqual(new Set([...INIMIGOS_DOS_CAMINHOS.map(inimigo => inimigo.id), 'inimigo.estrada-lobo']))
+    for (const id of ids) {
+      expect(obterDefinicaoDeInimigo(id), id).not.toBeNull()
+      for (const item of obterSaque(id).itens) {
+        expect(item.equipamento ? obterPrecoDeVendaDoEquipamento(item.idDaDefinicao) : obterPrecoDeVendaDoItem(item.idDaDefinicao), item.idDaDefinicao).toBeGreaterThan(0)
+      }
+    }
+  })
+  it('todo espólio e toda peça sai de alguma criatura', () => {
+    const saem = new Set(Object.values(SAQUES).flatMap(saque => saque.itens.map(item => item.idDaDefinicao)))
+    for (const { id } of [...ESPOLIOS_DOS_CAMINHOS, ...EQUIPAMENTOS_DOS_CAMINHOS]) expect(saem.has(id), id).toBe(true)
+  })
+  it('o chefe de cada lugar abre o seguinte', () => {
+    expect(CAMINHOS[0]!.idDoInimigoQueAbre).toBeNull()
+    CAMINHOS.forEach((caminho, indice) => {
+      expect(caminho.idsDosInimigos).toContain(caminho.idDoChefe)
+      if (indice > 0) expect(caminho.idDoInimigoQueAbre).toBe(CAMINHOS[indice - 1]!.idDoChefe)
+    })
+  })
+})
+
+describe('vitória em um caminho', () => {
+  it('soma a vitória e paga o prêmio da primeira só uma vez', () => {
+    const primeira = vencer(nova(), 'inimigo.porco')
+    const segunda = vencer(primeira.partida, 'inimigo.porco')
+    expect([primeira.primeiraVitoria, segunda.primeiraVitoria]).toEqual([true, false])
+    expect(primeira.xp - segunda.xp).toBe(20)
+    expect(primeira.moedas - segunda.moedas).toBe(6)
+    let nivel = nova()
+    for (let i = 0; i < 60; i++) nivel = vencer(nivel, 'inimigo.porco', i).partida
+    expect(nivel.personagem.nivel).toBeGreaterThan(1)
+    expect(contarVitorias(segunda.partida, 'inimigo.porco')).toBe(2)
+  })
+  it('o lobo mantém o prêmio da introdução e abre o Bosque, também em partidas antigas', () => {
+    const bosque = obterCaminho('bosque')!
+    const inicial = nova()
+    expect(caminhoEstaAberto(inicial, bosque)).toBe(false)
+    const { partida, moedas } = vencer(inicial, 'inimigo.estrada-lobo')
+    expect(moedas).toBe(40)
+    expect(caminhoEstaAberto(partida, bosque)).toBe(true)
+    const antiga: PartidaLocal = { ...inicial, combate: { ...inicial.combate, loboDerrotado: true } }
+    expect(caminhoEstaAberto(antiga, bosque)).toBe(true)
+    expect(contarVitorias(vencer(antiga, 'inimigo.estrada-lobo').partida, 'inimigo.estrada-lobo')).toBe(2)
+  })
+  it('derrota não dá saque nem conta vitória', () => {
+    const luta = simularCombate(nova(), catalogo, 'inimigo.dragao', 3)
+    expect(luta.desfecho).toBe('derrota')
+    const fim = concluirLutaNoCaminho(nova(), 'inimigo.dragao', obterSaque('inimigo.dragao'), luta, agora)
+    expect(fim.itens).toEqual([])
+    expect(fim.moedas).toBeLessThanOrEqual(0)
+    expect(contarVitorias(fim.partida, 'inimigo.dragao')).toBe(0)
+  })
+  it('entrega cada item e cada peça sorteada', () => {
+    const semente = Array.from({ length: 500 }, (_, i) => i).find(i => sortearSaque(obterSaque('inimigo.estrada-lobo'), i).itens.length === 2)!
+    const inicial = nova()
+    const fim = vencer(inicial, 'inimigo.estrada-lobo', semente)
+    expect(fim.itens.map(item => item.idDaDefinicao)).toEqual(['item.espolio.couro', 'caminho.colar-de-presas'])
+    expect(quantidade(fim.partida, 'item.espolio.couro')).toBe(1)
+    expect(fim.partida.personagem.itensDeEquipamento.at(-1)?.idDaDefinicao).toBe('caminho.colar-de-presas')
+    expect(fim.partida.personagem.proximaSequenciaDeEquipamento).toBe(inicial.personagem.proximaSequenciaDeEquipamento + 1)
+  })
+  it('com a bolsa cheia, a vitória vale e a tela sabe o que ficou para trás', () => {
+    const inicial = nova()
+    const cheia: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem,
+      inventario: Array.from({ length: obterLimiteDeEspacosDoInventario(inicial) }, (_, i) => ({ idDaDefinicao: `item.teste-${i}`, quantidade: 1 })) } }
+    const semente = Array.from({ length: 500 }, (_, i) => i).find(i => sortearSaque(obterSaque('inimigo.galinha'), i).itens.length === 1)!
+    const fim = vencer(cheia, 'inimigo.galinha', semente)
+    expect(fim.itens).toEqual([])
+    expect(fim.deixados).toEqual([{ idDaDefinicao: 'item.espolio.pena', quantidade: 1, equipamento: false }])
+    expect(contarVitorias(fim.partida, 'inimigo.galinha')).toBe(1)
+    const quase: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem, inventario: [{ idDaDefinicao: 'item.espolio.pena', quantidade: LIMITE_DE_PILHA_DE_MATERIAIS_V01 }] } }
+    expect(quantidade(vencer(quase, 'inimigo.galinha', semente).partida, 'item.espolio.pena')).toBe(LIMITE_DE_PILHA_DE_MATERIAIS_V01)
+  })
+  it('o sorteio segue as chances mostradas', () => {
+    for (const [id, saque] of Object.entries(SAQUES)) for (const item of saque.itens) {
+      const total = 4000
+      const saiu = Array.from({ length: total }, (_, i) => sortearSaque(saque, i * 7919)).filter(({ itens }) => itens.some(obtido => obtido.idDaDefinicao === item.idDaDefinicao)).length
+      expect(Math.abs(saiu / total - item.chance), `${id} ${item.idDaDefinicao}`).toBeLessThan(0.035)
+    }
+  })
+})
+
+describe('dificuldade medida em 2026-12-24', () => {
+  const principal: Record<IdDaClasseDoPersonagem, keyof AtributosDoPersonagem> = { guerreiro: 'forca', mago: 'inteligencia', cacador: 'destreza', acolito: 'fe', ladino: 'destreza', errante: 'forca' }
+  const armas: Partial<Record<IdDaClasseDoPersonagem, string>> = { guerreiro: 'arma.guarnicao-espada', mago: 'arma.campanha-cajado', cacador: 'arma.beith-arco', acolito: 'arma.bastiao-maca', errante: 'arma.vigia-lanca' }
+  /** Personagem do nível com equipamento comum da fase, sem poções, sem guarda e sem Prestígio. */
+  function montar(classe: (typeof CLASSES_DE_PERSONAGEM)[number], nivel: number): PartidaLocal {
+    const base = ensinarEEquiparHabilidadesDeCombate(nova(classe), obterConjuntoDeHabilidadesAntesDaMasmorra(classe.id), agora)
+    const pontos = nivel - 1
+    const atributos = { ...base.personagem.atributos }
+    atributos[principal[classe.id]] += Math.ceil(pontos * 0.55)
+    atributos.vitalidade += Math.floor(pontos * 0.45)
+    const pecas = nivel < 2 ? [] : nivel < 12 ? ['armadura.simples-luvas', 'armadura.simples-botas']
+      : ['armadura.guarnicao-elmo', 'armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-perneiras', ...(armas[classe.id] ? [armas[classe.id]!] : []), ...(nivel >= 30 ? ['armadura.iarann-couraca'] : [])]
+    const itensDeEquipamento = [...base.personagem.itensDeEquipamento]
+    const equipamento = { ...base.personagem.equipamento }
+    pecas.forEach((idDaDefinicao, indice) => {
+      const idDaInstancia = `eq-teste-${indice}`
+      itensDeEquipamento.push({ idDaInstancia, idDaDefinicao, nivelDeReforco: nivel >= 12 ? 1 : 0 })
+      equipamento[obterDefinicaoDeEquipamento(idDaDefinicao)!.espaco] = idDaInstancia
+    })
+    return { ...base, personagem: { ...base.personagem, nivel, atributos, itensDeEquipamento, equipamento } }
+  }
+  const taxa = (partida: PartidaLocal, id: string) => Array.from({ length: 30 }, (_, i) => simularCombate(partida, catalogo, id, i * 77 + 1)).filter(luta => luta.desfecho === 'vitoria').length / 30
+
+  it('qualquer classe nova vence tudo na Estrada Baixa', () => {
+    for (const classe of CLASSES_DE_PERSONAGEM) for (const id of CAMINHOS[0]!.idsDosInimigos) expect(taxa(nova(classe), id), `${classe.id} ${id}`).toBe(1)
+  })
+  it('no nível sugerido, criaturas comuns são seguras e o chefe é possível', () => {
+    for (const caminho of CAMINHOS) for (const classe of CLASSES_DE_PERSONAGEM) {
+      const partida = montar(classe, caminho.nivelSugerido)
+      for (const id of caminho.idsDosInimigos) if (id !== caminho.idDoChefe) expect(taxa(partida, id), `${classe.id} ${id}`).toBeGreaterThan(0.6)
+      const doChefe = montar(classe, obterDefinicaoDeInimigo(caminho.idDoChefe)!.nivelDeCombate)
+      expect(taxa(doChefe, caminho.idDoChefe), `${classe.id} ${caminho.idDoChefe}`).toBeGreaterThan(0.4)
+    }
+  })
+  it('um personagem novo não passa do Castelo na força', () => {
+    for (const classe of CLASSES_DE_PERSONAGEM) expect(taxa(nova(classe), 'inimigo.rei-esquecido')).toBe(0)
+  })
+})

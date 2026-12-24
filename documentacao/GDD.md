@@ -2575,7 +2575,9 @@ Outros papéis de PNJ podem existir dentro dessas estruturas.
 
 ## Mundo
 
-Não existe estrutura de progressão por regiões nem sistema de viagem entre regiões.
+A Aventura tem caminhos: lugares com criaturas, saque próprio e um chefe que abre o seguinte (Estrada Baixa, Bosque Antigo, Castelo Vazio e Gruta Funda). Não há viagem: um lugar aberto é acessado direto pelo mapa.
+
+Os caminhos são opcionais. Não bloqueiam ofícios, a história nem Dún Liath, que continua sendo a expedição longa.
 
 Atividades e Masmorras são acessadas diretamente pelos sistemas do jogo respeitando requisitos.
 

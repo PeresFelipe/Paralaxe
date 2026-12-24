@@ -53,10 +53,16 @@ export function obterOfertaDoMercadoDePnj(ofertaId: string): OfertaDoMercadoDePn
  */
 const SEGUNDOS_POR_MOEDA = 40
 
-/** Espólios comuns de Dún Liath. Documentos, chaves, relíquias e o fragmento do chefe não são vendidos. */
+/** Espólios de Dún Liath e dos caminhos. Documentos, chaves, relíquias e o fragmento do chefe não são vendidos. */
 const PRECO_DOS_ESPOLIOS: Readonly<Record<string, number>> = {
   'item.dun-liath.viga': 30,
   'item.dun-liath.sucata': 10,
+  'item.espolio.pena': 1,
+  'item.espolio.couro': 2,
+  'item.espolio.goma': 2,
+  'item.espolio.osso': 3,
+  'item.espolio.trapo': 3,
+  'item.espolio.rubi': 25,
 }
 const EQUIPAMENTOS_SEM_VENDA: ReadonlySet<string> = new Set(['escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath'])
 

@@ -165,6 +165,9 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   }
   if (consumiveis.length !== 2) falhar('consumiveis')
   if (typeof combate.loboDerrotado !== 'boolean') falhar('combate.loboDerrotado')
+  if (combate.vitoriasPorInimigo !== undefined) for (const [id, vitorias] of Object.entries(registro(combate.vitoriasPorInimigo, 'combate.vitoriasPorInimigo'))) {
+    identificador(id, 'combate.vitoriasPorInimigo.id'); natural(vitorias, `combate.vitoriasPorInimigo.${id}`)
+  }
   const masmorra = registro(partida.masmorra, 'masmorra')
   for (const chave of ['dunLiathFacilConquistado', 'contratoAceito', 'contratoConcluido', 'guardaInstintivaDesbloqueada']) if (typeof masmorra[chave] !== 'boolean') falhar(`masmorra.${chave}`)
   if (masmorra.expedicaoAtiva !== null) {

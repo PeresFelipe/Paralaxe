@@ -700,6 +700,13 @@
  --masmorra-altura-da-instrucao: 3rem;
  --estrada-largura: 44rem;
  --estrada-margem-de-rolagem: 6rem;
+ --caminho-miniatura: 3rem;
+ --caminho-miniatura-larga: 4.25rem;
+ --caminho-silhueta: 0.55;
+ --caminho-tempo-da-criatura: 900ms;
+ --caminho-trilha: 1.25rem;
+ --caminho-largura-do-item: 9rem;
+ --caminho-largura-do-cartao: 15rem;
 
   /* Tokens complementares: paleta e medidas das telas de acesso e seleção. */
   --ui-cor-hex-e0bc80: #d9b477;

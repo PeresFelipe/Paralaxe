@@ -142,7 +142,8 @@ Os caminhos abaixo são links para os arquivos reais do repositório. Cada descr
 | [aplicativos/jogo/fonte/Aplicativo.tsx](../../aplicativos/jogo/fonte/Aplicativo.tsx) | Composição das telas de entrada e da partida. |
 | [aplicativos/jogo/fonte/hooks/useAplicativoDaPartida.ts](../../aplicativos/jogo/fonte/hooks/useAplicativoDaPartida.ts) | Estado de aplicação e fluxos de carregar, criar, selecionar e salvar partidas. |
 | [aplicativos/jogo/fonte/features/aventura/BancadaDaMasmorra](../../aplicativos/jogo/fonte/features/aventura/BancadaDaMasmorra) | Fluxo de Dún Liath: contrato, preparação segura, expedição por salas e retorno. |
-| [aplicativos/jogo/fonte/features/aventura/BancadaDeCombate](../../aplicativos/jogo/fonte/features/aventura/BancadaDeCombate) | Preparação, duelo em cena e prêmio do serviço contra o lobo da estrada; a cena fica em `fonte/estrada`. |
+| [aplicativos/jogo/fonte/caminhos](../../aplicativos/jogo/fonte/caminhos) | Mapa dos caminhos, cena viva de cada lugar, saque, duelo e lutas em sequência; o motor do duelo fica em `fonte/estrada`. |
+| [pacotes/dominio/fonte/caminhos.ts](../../pacotes/dominio/fonte/caminhos.ts) | Abertura dos lugares, contagem de vitórias e sorteio do saque; as definições ficam em `pacotes/conteudo/fonte/caminhos.ts`. |
 | [aplicativos/jogo/fonte/features/cidade/BancadaDoMercado](../../aplicativos/jogo/fonte/features/cidade/BancadaDoMercado) | Interface das compras no mercado PNJ. |
 | [aplicativos/jogo/fonte/components/jogo/ComparacaoDeEquipamento](../../aplicativos/jogo/fonte/components/jogo/ComparacaoDeEquipamento) | Apresenta a previsão de uma peça fabricada em relação ao equipamento em uso. |
 | [aplicativos/jogo/fonte/components/jogo/CreditosDosRecursos](../../aplicativos/jogo/fonte/components/jogo/CreditosDosRecursos) | Créditos apresentados a partir do catálogo único de recursos. |

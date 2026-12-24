@@ -210,6 +210,8 @@ export interface EstadoDeCombate {
   preferencias: PreferenciasDeCombate
   ultimaExpedicao: ResumoDeCombate | null
   loboDerrotado: boolean
+  /** Vitórias por criatura; ausente nas partidas anteriores aos caminhos. */
+  vitoriasPorInimigo?: Record<string, number>
 }
 
 /** Converte os graus de escalonamento da arma ou magia em pesos aplicados aos atributos. */

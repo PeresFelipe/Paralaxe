@@ -22,6 +22,8 @@ CRAWL = {
 PSY_URL, PSY_PASTA = 'https://github.com/psy88620/game-assets', 'packs/icons'
 PSY = {
     'armadura.iarann-couraca': 'armor/steel_chestplate', 'armadura.guarnicao-luvas': 'armor/iron_gauntlets', 'item.equipamento.airgead-anel': 'armor/silver_ring', 'escudo.vigia-escudo': 'armor/tower_shield', 'armadura.guarnicao-botas': 'armor/steel_boots',
+    'item.espolio.pena': 'magic/quill', 'item.espolio.couro': 'materials/leather_hide', 'item.espolio.goma': '../objects/decals/goo', 'item.espolio.osso': 'materials/bone', 'item.espolio.trapo': 'materials/cloth', 'item.espolio.rubi': 'materials/ruby',
+    'caminho.colar-de-presas': 'armor/tooth_necklace', 'caminho.coroa-viscosa': 'armor/gold_crown', 'caminho.manto-do-rei': 'armor/red_cloak', 'caminho.anel-de-brasa': 'armor/ruby_ring',
     'ferramenta.mineracao.picareta': 'tools/pickaxe', 'ferramenta.lenhador.machado-corte': 'tools/axe', 'ferramenta.pesca.equipamento-pesca': 'tools/fishing_rod',
 }
 # Tela de retorno: arquivo no jogo -> arquivo na fonte; quem termina em _ tem quatro quadros, unidos numa tira.

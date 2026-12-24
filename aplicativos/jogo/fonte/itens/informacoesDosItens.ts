@@ -1,6 +1,6 @@
 /** @file O que um item faz, onde se consegue e para que serve. Tudo sai do catálogo e das regras; nada é estimado aqui. */
 import {
-  ATIVIDADES_OCIOSAS_INICIAIS, CONSUMIVEIS_DE_COMBATE, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PRESENTES_INICIAIS, PROJETOS_DA_CIDADE, RECEITAS_INICIAIS_DE_FABRICACAO,
+  ATIVIDADES_OCIOSAS_INICIAIS, CAMINHOS, SAQUES, obterDefinicaoDeInimigo, CONSUMIVEIS_DE_COMBATE, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PRESENTES_INICIAIS, PROJETOS_DA_CIDADE, RECEITAS_INICIAIS_DE_FABRICACAO,
 } from '@paralaxe/conteudo'
 import type { DefinicaoDeConsumivelDeCombate, PartidaLocal } from '@paralaxe/dominio'
 import { rotulosDasProfissoes, rotulosDosRecursos } from '@/rotulosDoJogo'
@@ -46,9 +46,18 @@ export function obterOrigens(id: string): string[] {
     ...Array.from(niveis, ([oficio, nivel]) => `${oficio}, nível ${nivel}`),
     ...(oferta ? [`Mercado, por ${oferta.preco} moedas`] : []),
     ...(EM_DUN_LIATH[id] ? [EM_DUN_LIATH[id]] : []),
+    ...obterOrigensNosCaminhos(id),
   ]
   const presente = PRESENTES_INICIAIS.some(({ concessoes }) => concessoes.some(concessao => 'idDaDefinicao' in concessao && concessao.idDaDefinicao === id))
   return origens.length ? origens : presente ? ['Presente do começo da jornada'] : []
+}
+
+/** "Rato de Estrada e Lobo de Estrada, na Estrada Baixa": quem deixa o item e onde vive. */
+export function obterOrigensNosCaminhos(id: string): string[] {
+  return CAMINHOS.flatMap(({ nome, idsDosInimigos }) => {
+    const donos = idsDosInimigos.filter(inimigo => SAQUES[inimigo]?.itens.some(item => item.idDaDefinicao === id)).map(inimigo => obterDefinicaoDeInimigo(inimigo)?.nome)
+    return donos.length ? [`${nome}, ao vencer ${donos.join(' ou ')}`] : []
+  })
 }
 
 const MAXIMO_DE_USOS = 3

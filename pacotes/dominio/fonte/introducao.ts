@@ -9,6 +9,9 @@ import { concederXpGeral } from './progressao'
 /** Repetir o lobo é treino: sem isto, segundos de luta fácil renderiam mais que uma expedição. */
 export const XP_DO_LOBO_REPETIDO = 5
 
+/** Somado ao prêmio comum, só na primeira vitória. */
+export const PREMIO_DA_PRIMEIRA_ESTRADA = { moedas: 40, xp: 25 } as const
+
 /** Recompensa que vale para esta partida; aplicar duas vezes dá o mesmo resultado. */
 export function ajustarRecompensaDaEstrada(partida: PartidaLocal, resultado: ResultadoDeCombate): ResultadoDeCombate {
   if (!partida.combate.loboDerrotado || resultado.xpConcedido <= XP_DO_LOBO_REPETIDO) return resultado
@@ -43,9 +46,9 @@ export function aplicarResultadoDoCombateNaEstrada(
     personagem: {
       ...proximo.personagem,
       xp: partida.personagem.xp,
-      ouro: proximo.personagem.ouro + 40,
+      ouro: proximo.personagem.ouro + PREMIO_DA_PRIMEIRA_ESTRADA.moedas,
     },
   }
 
-  return concederXpGeral(proximo, resultado.xpConcedido + 25, agora)
+  return concederXpGeral(proximo, resultado.xpConcedido + PREMIO_DA_PRIMEIRA_ESTRADA.xp, agora)
 }

@@ -110,3 +110,20 @@ Vitórias em Dún Liath Fácil em 60 tentativas, nível 2, luvas, botas e 6 Prep
 | Ataca primeiro | 100% | 68% | 98% | 32% | 98% | 87% |
 
 O padrão não mudou. As dificuldades maiores não foram comparadas.
+
+## Caminhos da Aventura (versão 0.16)
+
+Medido com 80 lutas simuladas por classe e criatura: técnicas iniciais, equipamento comum da fase, sem poções, sem guarda ativa e sem Prestígio.
+
+| Lugar | Nível sugerido | Criaturas comuns, no nível sugerido | Chefe, no nível dele |
+| --- | --- | --- | --- |
+| Estrada Baixa | 1 | 100% em todas as classes | 100% em todas |
+| Bosque Antigo | 5 | 100% em todas | Nível 9: 100% em todas |
+| Castelo Vazio | 15 | 99% a 100% | Nível 20: Mago 91%, demais 100% |
+| Gruta Funda | 30 | 81% a 100% | Nível 40: Mago 54%, Acólito 59%, Errante 80%, demais 100% |
+
+- **Mago, Acólito e Errante** têm menos folga contra o Dragão. Poções, guarda e mais níveis contam mais para eles.
+- **Ganho por hora**, assistindo em velocidade 1 e vendendo todo o saque: de 40 a 450 moedas e de 1.100 a 6.900 XP geral, conforme a criatura. O trabalho comum rende cerca de 90 moedas e 2.200 XP por hora, mas continua com o jogo fechado.
+- **Limites protegidos por `caminhos.test.ts`:** comuns acima de 60% no nível sugerido e chefe acima de 40% no nível dele, em cada classe.
+- **Ritmo:** cada luta ocupa ao menos metade da sua duração, mesmo pulada. Sem isso, pular renderia muito mais que jogar.
+- **Trabalho parado:** durante a luta o ofício espera. É uma troca, não uma soma.

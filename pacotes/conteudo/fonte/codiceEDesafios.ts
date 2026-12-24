@@ -2,7 +2,7 @@
  * @file Catálogo de conhecimento e desafios da campanha local.
  * Descobertas vêm de fatos do save; cada desafio paga algumas moedas uma única vez.
  */
-import type { PartidaLocal } from '@paralaxe/dominio'
+import { contarVitorias, type PartidaLocal } from '@paralaxe/dominio'
 import { CLASSES_DE_PERSONAGEM } from './criacaoDePersonagem'
 import { ATIVIDADES_OCIOSAS_INICIAIS } from './atividadesOciosas'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from './receitasDeFabricacao'
@@ -58,6 +58,7 @@ export function obterDescobertasComprovadas(partida: PartidaLocal): string[] {
     else ids.add(`material.${id}`)
   }
   if (partida.combate.ultimaExpedicao?.desfecho === 'vitoria') ids.add(`inimigo.${partida.combate.ultimaExpedicao.idDaDefinicaoDoInimigo}`)
+  for (const { id } of INIMIGOS) if (contarVitorias(partida, id) > 0) ids.add(`inimigo.${id}`)
   const salasVisitadas = partida.masmorra.expedicaoAtiva?.idsDasSalasVisitadas ?? []
   salasVisitadas.forEach((id) => ids.add(`sala.${id}`))
   if (partida.masmorra.expedicaoAtiva || partida.masmorra.dunLiathFacilConquistado) ids.add(`masmorra.${DUN_LIATH_FACIL.id}`)
@@ -69,7 +70,10 @@ export interface Desafio { id: string; nome: string; descricao: string; alvo: nu
 /** Metas que podem ser calculadas de registros persistidos. O prêmio cresce com o tempo que a meta exige. */
 export const DESAFIOS: readonly Desafio[] = [
   { id: 'desafio.primeira-receita', nome: 'Mãos à obra', descricao: 'Conclua sua primeira receita.', alvo: 1, moedas: 10, progresso: (p) => Math.min(1, p.jornada.idsDasReceitasFabricadas.length) },
-  { id: 'desafio.primeira-vitoria', nome: 'A estrada não perdoa', descricao: 'Vença a luta da Estrada Baixa.', alvo: 1, moedas: 15, progresso: (p) => Number(p.combate.loboDerrotado) },
+  { id: 'desafio.primeira-vitoria', nome: 'A estrada não perdoa', descricao: 'Vença o Lobo de Estrada, na Estrada Baixa.', alvo: 1, moedas: 15, progresso: (p) => Number(p.combate.loboDerrotado) },
+  { id: 'desafio.rei-gosma', nome: 'Coroa de gosma', descricao: 'Vença o Rei Gosma, no Bosque Antigo.', alvo: 1, moedas: 30, progresso: (p) => Math.min(1, contarVitorias(p, 'inimigo.rei-gosma')) },
+  { id: 'desafio.rei-esquecido', nome: 'O trono vazio', descricao: 'Vença o Rei Esquecido, no Castelo Vazio.', alvo: 1, moedas: 60, progresso: (p) => Math.min(1, contarVitorias(p, 'inimigo.rei-esquecido')) },
+  { id: 'desafio.dragao', nome: 'Fim da gruta', descricao: 'Vença o Dragão da Gruta.', alvo: 1, moedas: 150, progresso: (p) => Math.min(1, contarVitorias(p, 'inimigo.dragao')) },
   { id: 'desafio.contrato-dun-liath', nome: 'A Fortaleza Cinzenta', descricao: 'Conclua o contrato de Dún Liath.', alvo: 1, moedas: 40, progresso: (p) => Number(p.masmorra.contratoConcluido) },
   { id: 'desafio.primeiro-oficio-prestigio', nome: 'Mestre de ofício', descricao: 'Alcance Prestígio I em um ofício.', alvo: 1, moedas: 100, progresso: (p) => Number(Object.values(p.profissoes).some((oficio) => oficio.prestigio >= 1)) },
   { id: 'desafio.codice-10', nome: 'Olhos atentos', descricao: 'Tenha 10 descobertas no Códice.', alvo: 10, moedas: 15, progresso: (p) => p.codice.idsDescobertos.length },
