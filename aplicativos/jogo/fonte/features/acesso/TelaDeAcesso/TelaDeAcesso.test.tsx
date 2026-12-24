@@ -5,7 +5,7 @@ import TelaDeAcesso from './TelaDeAcesso'
 
 const nada = () => {}
 const renderizar = (ajustes: Partial<ComponentProps<typeof TelaDeAcesso>> = {}) => renderToStaticMarkup(
-  <TelaDeAcesso conta={null} disponibilidade="pronto" conectando={false} erro={null} aoContinuar={nada} aoConectar={nada} aoEntrarComoConvidado={nada} {...ajustes} />)
+  <TelaDeAcesso conta={null} disponibilidade="pronto" conectando={false} temPersonagens={false} erro={null} aoContinuar={nada} aoConectar={nada} aoEntrarComoConvidado={nada} {...ajustes} />)
 const botao = (html: string, rotulo: string) => Array.from(html.matchAll(/<button\b[^>]*>(?:(?!<\/button>).)*<\/button>/g), m => m[0])
   .find(trecho => trecho.replace(/<[^>]+>/g, '').includes(rotulo)) ?? ''
 

@@ -62,9 +62,31 @@ async function capture(page, viewport, phase, description) {
   await page.screenshot({ path: join(out, filename), fullPage: true, animations: 'disabled' })
   captures.push({ viewport: viewport.id, phase, description: description || room, filename, ...metrics })
 }
+// O modo de testes só abre para uma conta autorizada pelo servidor; aqui ele é simulado.
+async function authorizeTests(page) {
+  const saved = new Map()
+  await page.route('**/api/**', route => {
+    const request = route.request()
+    const id = request.url().split('/api/partidas/')[1]
+    if (id) {
+      const { versaoBase, conteudo } = request.postDataJSON()
+      saved.set(id, { id, versao: versaoBase + 1, conteudo })
+      return route.fulfill({ json: { versao: versaoBase + 1 } })
+    }
+    return route.fulfill({ json: request.url().endsWith('/partidas') ? { partidas: [...saved.values()] } : { testes: true } })
+  })
+  await page.addInitScript(([key, account]) => localStorage.setItem(key, account), [
+    'paralaxe.conta-google', JSON.stringify({ id: '1', nome: 'Conta de teste', email: '', foto: null })])
+}
+async function enterWithAccount(page) {
+  const button = page.getByRole('button', { name: /^Continuar/ })
+  await button.waitFor({ state: 'visible', timeout: 15000 })
+  await button.click()
+}
 async function createPlayer(page) {
-  await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
-  await page.getByRole('button', { name: 'Entrar como convidado' }).click()
+  await authorizeTests(page)
+  await page.reload({ waitUntil: 'networkidle' })
+  await enterWithAccount(page)
   await page.getByRole('heading', { name: 'Sem conexão' }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByLabel('Nome do personagem').waitFor({ state: 'visible' })
@@ -192,10 +214,9 @@ async function verifyRiskControlsAndReload(page, viewport) {
   await capture(page, viewport, 'expedicao', 'retomar-pela-aventura')
 
   await page.reload({ waitUntil: 'networkidle' })
-  // A entrada como convidado é estado da aplicação, não uma sessão persistida.
+  // A entrada é estado da aplicação, não uma sessão persistida.
   // Refazê-lo é necessário antes de a tela de partidas consultar o IndexedDB.
-  await page.getByRole('button', { name: 'Entrar como convidado' }).waitFor({ state: 'visible', timeout: 15000 })
-  await page.getByRole('button', { name: 'Entrar como convidado' }).click()
+  await enterWithAccount(page)
 
   // Diferencia falha no IndexedDB de uma simples demora da interface.
   await page.waitForFunction(() => {

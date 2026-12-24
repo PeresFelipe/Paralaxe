@@ -1,5 +1,7 @@
 # Debug local — tudo no máximo
 
+Desde a versão 0.7 o grupo **Testes** só aparece para contas Google autorizadas no servidor. Como autorizar: [Modo de testes](ACESSO-LOCAL-E-AUTENTICACAO.md#modo-de-testes-debug).
+
 Na página **Configurações** (entrada no trilho lateral; no celular, a engrenagem do cabeçalho), no grupo **Testes**, selecione **Debug: tudo no máximo**. A página fica bloqueada durante combate ou expedição, como os demais destinos.
 
 A ação grava e abre uma cópia do personagem selecionado, identificada por `[DEBUG]`. A partida original mantém seu próprio ID e progresso. O save de teste aparece na seleção de personagens e continua disponível após fechar/reabrir o jogo. Para voltar, use **Escolher personagem**. Dentro do debug, a mesma opção passa a **Repor tudo no máximo**, reutilizando o ID do teste em vez de criar outra cópia.

@@ -23,7 +23,7 @@ const buscar = (async () => new Response(chaves)) as typeof fetch
 async function assinar(ajustes: object = {}, { chave = par.privateKey, cabecalho = {} }: { chave?: CryptoKey; cabecalho?: object } = {}) {
   const conteudo = `${codificar({ alg: 'RS256', kid: 'um', ...cabecalho })}.${codificar({
     iss: 'https://accounts.google.com', aud: CLIENTE, sub: '123', nonce: 'n1', exp: AGORA / 1000 + 3600,
-    name: 'João Viajante', email: 'joao@exemplo.com', picture: FOTO, ...ajustes })}`
+    name: 'João Viajante', email: 'joao@exemplo.com', email_verified: true, picture: FOTO, ...ajustes })}`
   return `${conteudo}.${base64(new Uint8Array(await crypto.subtle.sign(algoritmo, chave, new TextEncoder().encode(conteudo))))}`
 }
 
@@ -86,6 +86,10 @@ describe('comprovante do Google', () => {
       await assinar({}, { chave: outroPar.privateKey }), `${cabecalho}.${corpoTrocado}.${assinatura}`,
       await assinar({}, { cabecalho: { alg: 'none' } }), await assinar({}, { cabecalho: { kid: 'dois' } }), 'lixo', '',
     ]) await expect(confirmarContaGoogle(falso, 'n1', CLIENTE, buscar, AGORA)).rejects.toThrow('Não foi possível confirmar')
+  })
+
+  it('não aceita e-mail que o Google não confirmou', async () => {
+    await expect(confirmarContaGoogle(await assinar({ email_verified: false }), 'n1', CLIENTE, buscar, AGORA)).resolves.toMatchObject({ email: '' })
   })
 
   it('explica a falta de internet e descarta foto de fora do Google', async () => {

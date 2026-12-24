@@ -36,27 +36,33 @@ a { color: #edcf91; text-underline-offset: 3px; }
 <li>seu nome, e-mail e foto de perfil;</li>
 <li>um número que identifica a sua conta no jogo.</li>
 </ul>
-<p>Eles servem só para mostrar quem está jogando. O jogo não recebe a sua senha e não tem acesso aos seus e-mails, contatos ou arquivos.</p>
+<p>Eles servem para mostrar quem está jogando e abrir os personagens da sua conta. O jogo não recebe a sua senha e não tem acesso aos seus e-mails, contatos ou arquivos.</p>
 
 <h2>Onde os dados ficam</h2>
-<p>Seu perfil, seus personagens e suas preferências ficam guardados no navegador que você usa. O Paralaxe não tem um servidor que guarde essas informações. Por isso, o progresso não passa sozinho de um aparelho para outro.</p>
+<ul>
+<li><strong>Convidado:</strong> personagens e preferências ficam só no navegador que você usa. Nada é enviado.</li>
+<li><strong>Conta Google:</strong> os personagens também ficam no servidor do Paralaxe, na Cloudflare, para você continuar em outro aparelho. Os que já existiam no navegador só são enviados se você escolher.</li>
+</ul>
+<p>No servidor, os personagens ficam ligados a um código gerado a partir do número da sua conta. Seu nome, e-mail e foto não são guardados lá: ficam só no seu navegador. O e-mail passa pelo servidor no momento da entrada, apenas para conferir permissões, e é descartado.</p>
+<p>Para manter você conectado, o jogo usa um cookie que vence em 90 dias. Ele não serve para rastreamento.</p>
 
 <h2>Quem mais participa</h2>
 <ul>
 <li><strong>Google:</strong> confirma a sua conta quando você entra e fornece a sua foto. Vale a <a href="https://policies.google.com/privacy?hl=pt-BR" rel="noreferrer">política de privacidade do Google</a>.</li>
-<li><strong>Cloudflare:</strong> hospeda o site. Como toda hospedagem, recebe dados técnicos do acesso, como o endereço IP. Vale a <a href="https://www.cloudflare.com/pt-br/privacypolicy/" rel="noreferrer">política de privacidade da Cloudflare</a>.</li>
+<li><strong>Cloudflare:</strong> hospeda o site e guarda os personagens das contas. Como toda hospedagem, recebe dados técnicos do acesso, como o endereço IP. Vale a <a href="https://www.cloudflare.com/pt-br/privacypolicy/" rel="noreferrer">política de privacidade da Cloudflare</a>.</li>
 </ul>
 <p>O Paralaxe não vende nem compartilha os seus dados, não mostra anúncios e não usa ferramentas de rastreamento.</p>
 
 <h2>Como apagar</h2>
 <ul>
-<li><strong>Conta Google:</strong> no jogo, abra Configurações e toque em Desconectar. Seu nome, e-mail e foto são apagados do navegador.</li>
+<li><strong>Personagens no servidor:</strong> no jogo, abra Configurações e toque em Apagar dados da conta. A remoção é imediata e não pode ser desfeita.</li>
+<li><strong>Perfil do Google:</strong> em Configurações, toque em Desconectar. Seu nome, e-mail e foto são apagados do navegador.</li>
 <li><strong>Permissão no Google:</strong> remova o Paralaxe em <a href="https://myaccount.google.com/connections" rel="noreferrer">myaccount.google.com/connections</a>.</li>
-<li><strong>Tudo, inclusive os personagens:</strong> limpe os dados deste site no seu navegador. Isso não pode ser desfeito.</li>
+<li><strong>Personagens deste navegador:</strong> limpe os dados deste site no seu navegador. Isso não pode ser desfeito.</li>
 </ul>
 
 <h2>Mudanças e contato</h2>
-<p>Se o jogo passar a usar outros dados ou a guardá-los em um servidor, esta página será atualizada antes.</p>
+<p>Se o jogo passar a usar outros dados, esta página será atualizada antes.</p>
 <p>Dúvidas e pedidos podem ser enviados pela <a href="https://github.com/PeresFelipe/Paralaxe/issues" rel="noreferrer">página do projeto no GitHub</a>. As mensagens lá são públicas: não escreva dados pessoais.</p>
 </main>
 </body>

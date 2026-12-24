@@ -16,11 +16,12 @@ interface Propriedades {
   obterNomeDaClasse: (id: IdDaClasseDoPersonagem) => string
   obterNomeDoPresente: (id: IdDoPresente) => string
   avisoDoAplicativo?: ReactNode
+  avisoDaConta?: ReactNode
 }
 
 export default function TelaDeSelecaoDePersonagens({
   partidas, mensagem, aoCriar, aoCarregar, aoSair, saidaIndisponivel, aoExportarBackup, aoImportarBackup,
-  obterNomeDaClasse, obterNomeDoPresente, avisoDoAplicativo,
+  obterNomeDaClasse, obterNomeDoPresente, avisoDoAplicativo, avisoDaConta,
 }: Propriedades) {
   return (
     <main className={"entrada-estrutura " + estilos.tela}>
@@ -40,6 +41,8 @@ export default function TelaDeSelecaoDePersonagens({
       </section>
 
       {mensagem ? <p className="emLinha-mensagem" role="status">{mensagem}</p> : null}
+
+      {avisoDaConta}
 
       {partidas.length > 0 ? (
         <section className={estilos.grade} aria-label="Personagens salvos">

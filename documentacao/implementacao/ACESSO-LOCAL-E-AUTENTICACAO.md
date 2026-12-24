@@ -2,9 +2,9 @@
 
 ## Como a entrada funciona
 
-Desde a versão 0.6 há duas formas de entrar, ambas com as mesmas partidas deste navegador:
+Desde a versão 0.6 há duas formas de entrar:
 
-- **Entrar como convidado**: entra direto, sem nome nem senha.
+- **Entrar como convidado**: entra direto, sem nome nem senha. Os personagens ficam só neste navegador.
 - **Continuar com o Google**: vai à página do Google e volta conectado. Na próxima visita a tela já mostra nome e foto.
 
 O grupo **Conta**, em Configurações, permite conectar quem é convidado, desconectar e voltar à tela de entrada. Fica travado durante combate ou expedição e espera a partida terminar de salvar.
@@ -14,7 +14,7 @@ O grupo **Conta**, em Configurações, permite conectar quem é convidado, desco
 1. No Google Cloud, criar um projeto e preencher a tela de permissão (tipo externo), só com `openid`, `email` e `profile`.
 2. Criar uma credencial **ID do cliente OAuth**, tipo **Aplicativo da Web**.
 3. Em **URIs de redirecionamento autorizados**, pôr `https://paralaxe.felipe-peres.workers.dev/`, com a barra no final. Para testar no computador, pôr também `http://127.0.0.1:5173/`.
-4. Copiar o ID do cliente para `fonte/conta/configuracaoDoGoogle.ts` ou para a variável de compilação `VITE_GOOGLE_CLIENT_ID`. O ID é público. A chave secreta não é usada e nunca deve entrar no repositório.
+4. Copiar o ID do cliente para `fonte/conta/idDoCliente.ts`, usado pelo jogo e pelo servidor. `VITE_GOOGLE_CLIENT_ID` troca só o do jogo, para testes locais. O ID é público. A chave secreta não é usada e nunca deve entrar no repositório.
 5. Em **Branding**, informar a página inicial e a política: `https://paralaxe.felipe-peres.workers.dev/privacidade` (arquivo `publico/privacidade.html`).
 6. Publicar o aplicativo na tela de permissão; em modo de teste, só entram os e-mails cadastrados.
 
@@ -29,23 +29,59 @@ Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funci
 - O comprovante sai do endereço assim que a página abre. O jogo confere assinatura, emissor, destinatário, validade e nonce, e depois o descarta.
 - Fica no navegador apenas o perfil: identificador, nome, e-mail e foto. Desconectar apaga.
 
-**Limite de confiança**: a conta identifica quem joga, mas não protege dados. As partidas são do navegador, não da conta: quem usa o mesmo navegador vê os mesmos personagens. Guardar progresso na nuvem ou contar usuários exige um servidor que confira o comprovante por conta própria.
+**Limite de confiança**: o servidor protege o acesso aos dados de cada conta, mas não valida o progresso. O jogo roda no navegador, então quem altera o próprio save engana só a si mesmo. Ranking ou comércio entre jogadores exigiriam regras calculadas no servidor.
+
+## Save na conta (desde a versão 0.7)
+
+O navegador continua sendo o save principal e o jogo funciona sem internet. Com a conta Google conectada:
+
+- personagem criado com a conta aberta é guardado nela; os que já existiam só vão com autorização do jogador;
+- o envio acontece no máximo a cada 60 segundos, ao sair da aba e ao desconectar;
+- o servidor só aceita gravar sobre a versão que o aparelho conhecia. Se os dois lados avançaram, o jogador escolhe na próxima entrada;
+- partidas de teste nunca são enviadas, e cada personagem fica ligado a uma única conta.
+
+O servidor é um Cloudflare Worker (`servidor/`) com um Durable Object por conta. `wrangler.jsonc`, na raiz, declara tudo: a primeira publicação cria o armazenamento sozinha, sem passo no painel e sem mudar o comando de publicação.
+
+| Pedido | Efeito |
+| --- | --- |
+| `POST /api/sessao` | Confere o comprovante do Google e abre a sessão |
+| `GET` / `DELETE /api/sessao` | Verifica / encerra a sessão |
+| `GET /api/partidas` | Personagens da conta |
+| `PUT /api/partidas/:id` | Guarda um personagem; 409 se outro aparelho avançou |
+| `DELETE /api/conta` | Apaga personagens e sessões |
+
+Proteções: cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, com validade de 90 dias; só o resumo SHA-256 do segredo fica guardado; origem conferida em toda alteração; limites de 1 MB por personagem e 30 por conta. Nome, e-mail e foto não são gravados no servidor.
+
+## Modo de testes (debug)
+
+O grupo **Testes** das Configurações e as partidas de teste só aparecem para e-mails autorizados. A lista não fica no código:
+
+1. No painel do Cloudflare, abrir o Worker **paralaxe** → **Settings** → **Variables and Secrets** → **Add**.
+2. Tipo **Secret**, nome `EMAILS_DO_MODO_DE_TESTES`, valor com o e-mail (ou vários, separados por vírgula).
+3. Publicar e entrar de novo com o Google no jogo: a permissão é decidida na entrada.
+
+Sem o segredo, ninguém vê o modo de testes. Esconder não é barreira absoluta: o código do jogo é público e alguém técnico pode alterar a página no próprio navegador, com efeito só no próprio save.
 
 ## Arquitetura
 
 | Local | Responsabilidade |
 | --- | --- |
 | `conta/contaGoogle.ts` | Pedido, resposta, conferência do comprovante e perfil guardado |
-| `conta/configuracaoDoGoogle.ts` | ID do cliente |
+| `conta/idDoCliente.ts`, `conta/configuracaoDoGoogle.ts` | ID do cliente |
+| `conta/servidorDaConta.ts` | Chamadas a `/api` |
+| `conta/sincronizacao.ts` | Compara e envia personagens |
+| `conta/PreparoDaConta.tsx` | Perguntas entre o login e o jogo |
+| `conta/AvisoDaConta.tsx` | Convite para quem só tem save no navegador |
+| `servidor/indice.ts`, `servidor/contaDoJogador.ts` | Servidor e armazenamento por conta |
 | `features/acesso/EntradaDoJogo.tsx` | Decide entre convidado e conta Google |
 | `features/acesso/TelaDeAcesso` | Tela de entrada |
 | `conta/CartaoDaConta.tsx` | Grupo Conta das Configurações |
 | `publico/privacidade.html` | Política de Privacidade exigida pelo Google |
 | `conta/PecasDaConta.tsx` | Botão no padrão do Google e retrato |
 
-## Próxima etapa: servidor
+## Requisitos para e-mail e senha próprios
 
-### Requisitos
+O servidor atual aceita apenas contas Google. Os itens abaixo valem se um login próprio for criado.
 
 1. **Servidor autoritativo**: TLS, validação de dados, política clara de unicidade/canonicalização de username e e-mail, autorização por conta no servidor. Não usar o identificador lembrado como prova de identidade ou dono de save.
 2. **Senhas**: hashing de senha no servidor com algoritmo recomendado, por exemplo Argon2id, parâmetros revisados e salt individual; nunca criptografia reversível ou senha em texto. Aceitar gerenciadores de senha, permitir colar e adotar política atual de tamanho/força sem truncamento silencioso de senhas.

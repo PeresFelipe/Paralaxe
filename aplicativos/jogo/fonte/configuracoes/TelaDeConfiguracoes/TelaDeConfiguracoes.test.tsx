@@ -4,7 +4,7 @@ import type { AcessoDoJogador } from '@/conta/CartaoDaConta'
 import TelaDeConfiguracoes, { type PropriedadesDaTelaDeConfiguracoes } from './TelaDeConfiguracoes'
 
 const nada = () => {}
-const convidado: AcessoDoJogador = { conta: null, disponibilidade: 'pronto', conectando: false, aoConectar: nada, aoDesconectar: nada }
+const convidado: AcessoDoJogador = { conta: null, disponibilidade: 'pronto', conectando: false, aoConectar: nada, aoDesconectar: nada, testes: false, saveNaConta: null }
 const conectado: AcessoDoJogador = { ...convidado, conta: { id: '1', nome: 'João <b>', email: 'joao@exemplo.com', foto: null } }
 
 function renderizar(ajustes: Partial<PropriedadesDaTelaDeConfiguracoes> = {}) {
@@ -40,7 +40,7 @@ describe('página de configurações', () => {
   it('é uma página com título próprio e todos os grupos de ajustes', () => {
     const html = renderizar()
     expect(html).toContain('<h1 class="destaque-titulo" id="configuracoes-titulo">Configurações</h1>')
-    for (const grupo of ['Ajuda', 'Aparência', 'Acessibilidade', 'Partida', 'Conta', 'Testes', 'Sobre']) expect(html).toContain(`>${grupo}</h2>`)
+    for (const grupo of ['Ajuda', 'Aparência', 'Acessibilidade', 'Partida', 'Conta', 'Sobre']) expect(html).toContain(`>${grupo}</h2>`)
   })
 
   it('mostra a versão do jogo no Sobre, logo depois da Ajuda', () => {
@@ -79,7 +79,7 @@ describe('página de configurações', () => {
   })
 
   it('bloqueia troca de personagem, saída e debug durante combate ou expedição', () => {
-    const html = renderizar({ bloqueado: true })
+    const html = renderizar({ bloqueado: true, acesso: { ...convidado, testes: true } })
     for (const rotulo of ['Escolher personagem', 'Voltar à tela de entrada', 'Continuar com o Google', 'Debug: tudo no máximo']) {
       expect(botao(html, rotulo)).toMatch(/\sdisabled=""/)
     }
@@ -89,9 +89,8 @@ describe('página de configurações', () => {
     expect(botao(html, 'Claro')).not.toMatch(/\sdisabled=""/)
   })
 
-  it('oferece repor a partida de teste e omite a conta quando não há sessão', () => {
-    const html = renderizar({ partidaDeTeste: true, aoSairDoAcesso: undefined })
-    expect(botao(html, 'Repor tudo no máximo')).not.toBe('')
+  it('omite a conta quando não há sessão', () => {
+    const html = renderizar({ aoSairDoAcesso: undefined })
     expect(html).not.toContain('Voltar à tela de entrada')
     expect(html).not.toContain('>Conta</h2>')
   })
@@ -111,5 +110,21 @@ describe('página de configurações', () => {
     expect(botao(html, 'Desconectar')).not.toMatch(/\sdisabled=""/)
     expect(botao(html, 'Continuar com o Google')).toBe('')
     expect(botao(renderizar({ acesso: conectado, bloqueado: true }), 'Desconectar')).toMatch(/\sdisabled=""/)
+  })
+
+  it('só mostra os testes para a conta autorizada pelo servidor', () => {
+    for (const acesso of [undefined, convidado, conectado]) expect(renderizar({ acesso, partidaDeTeste: true })).not.toContain('Testes</h2>')
+    const html = renderizar({ acesso: { ...conectado, testes: true }, partidaDeTeste: true })
+    expect(botao(html, 'Repor tudo no máximo')).not.toBe('')
+  })
+
+  it('conta onde o progresso está e o que falta levar', () => {
+    const saveNaConta = { situacao: 'em-dia', soDoNavegador: 2, aoLevar: nada, aoApagar: async () => {} } as const
+    const html = renderizar({ acesso: { ...conectado, saveNaConta } })
+    expect(html).toContain('Seu progresso está guardado na conta.')
+    expect(html).toContain('2 personagens estão só neste navegador.')
+    const vencida = renderizar({ acesso: { ...conectado, saveNaConta: { ...saveNaConta, situacao: 'sem-sessao' } } })
+    expect(botao(vencida, 'Continuar com o Google')).not.toBe('')
+    expect(botao(vencida, 'Apagar dados da conta')).toBe('')
   })
 })

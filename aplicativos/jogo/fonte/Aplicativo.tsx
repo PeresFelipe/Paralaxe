@@ -15,7 +15,9 @@ import {
   type IdDoPresente,
   type PartidaLocal,
 } from "@paralaxe/dominio";
-import type { AcessoDoJogador } from "./conta/CartaoDaConta";
+import { useEffect } from "react";
+import { TEXTO_DA_SITUACAO, type AcessoDoJogador } from "./conta/acessoDoJogador";
+import AvisoDaConta from "./conta/AvisoDaConta";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import EstruturaDoJogo from "./EstruturaDoJogo";
 import TelaDeRetorno from "./retorno/TelaDeRetorno";
@@ -82,6 +84,10 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
       definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível exportar o backup.')
     }
   }
+
+  // Outro aparelho avançou o mesmo personagem: o jogador precisa saber na hora, não só nas Configurações.
+  const situacaoDaConta = acesso.saveNaConta?.situacao;
+  useEffect(() => { if (situacaoDaConta === "conflito" && tela === "jogo") definirMensagem(TEXTO_DA_SITUACAO.conflito); }, [situacaoDaConta, tela]);
 
   async function importarBackup(arquivo: File) {
     try {
@@ -202,6 +208,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
         partidas={partidas}
         mensagem={mensagem}
         avisoDoAplicativo={<EstadoDoJogoWeb podeAtualizar />}
+        avisoDaConta={<AvisoDaConta acesso={{ ...acesso, aoConectar: () => { void encerrarAcessoLocal(acesso.aoConectar) } }} temPersonagens={partidas.length > 0} />}
         aoCriar={iniciarNovoPartida}
         aoExportarBackup={exportarBackup}
         aoImportarBackup={importarBackup}

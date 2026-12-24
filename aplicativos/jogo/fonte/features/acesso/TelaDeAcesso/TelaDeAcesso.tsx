@@ -12,6 +12,8 @@ interface Propriedades {
   conta: ContaGoogle | null
   disponibilidade: DisponibilidadeDoGoogle
   conectando: boolean
+  /** Já existem personagens neste navegador. */
+  temPersonagens: boolean
   erro: string | null
   aoContinuar: () => void
   aoConectar: () => void
@@ -19,7 +21,7 @@ interface Propriedades {
 }
 
 /** Entrada do jogo: conta Google ou convidado. Nenhuma senha passa por aqui. */
-export default function TelaDeAcesso({ conta, disponibilidade, conectando, erro, aoContinuar, aoConectar, aoEntrarComoConvidado }: Propriedades) {
+export default function TelaDeAcesso({ conta, disponibilidade, conectando, temPersonagens, erro, aoContinuar, aoConectar, aoEntrarComoConvidado }: Propriedades) {
   return (
     <main className={estilos.pagina}>
       <a className={estilos.pular} href="#acesso-formulario">Ir para o acesso</a>
@@ -43,7 +45,8 @@ export default function TelaDeAcesso({ conta, disponibilidade, conectando, erro,
           <div className={estilos.painel}>
           <div className={estilos.conteudo} id="acesso-formulario" tabIndex={-1}>
             <h1 id="acesso-titulo">{conta ? 'Que bom ver você!' : 'Comece sua jornada'}</h1>
-            <p className={estilos.introducao}>{conta ? 'Continue de onde parou.' : 'Escolha como quer entrar.'}</p>
+            <p className={estilos.introducao}>{conta ? 'Continue de onde parou.' : temPersonagens && disponibilidade === 'pronto'
+              ? 'Você já tem personagens aqui. Entre com seu Gmail para guardá-los na sua conta.' : 'Escolha como quer entrar.'}</p>
             {erro ? <p className={estilos.erro} role="alert">{erro}</p> : null}
             {conta ? <>
               <div className={estilos.conta}>
@@ -60,7 +63,7 @@ export default function TelaDeAcesso({ conta, disponibilidade, conectando, erro,
               <p className={estilos.separador}>ou</p>
               <Button className={estilos.entrar} fullWidth size="lg" disabled={conectando} icon={<IconeDoJogo icone="espada-longa" tamanho={24} />} onClick={aoEntrarComoConvidado}>Entrar como convidado</Button>
             </>}
-            <p className={estilos.privacidade}>Seu progresso fica salvo neste navegador. <a href="/privacidade">Privacidade</a></p>
+            <p className={estilos.privacidade}>Convidado salva só neste navegador. <a href="/privacidade">Privacidade</a></p>
           </div>
           <footer className={estilos.rodape}><CreditosDosRecursos /></footer>
           </div>

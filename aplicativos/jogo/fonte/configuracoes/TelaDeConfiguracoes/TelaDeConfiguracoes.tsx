@@ -163,7 +163,7 @@ export default function TelaDeConfiguracoes({
           </LinhaDeAjuste>
         </Card>
 
-        <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-testes">
+        {acesso?.testes ? <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-testes">
           <h2 id="configuracoes-testes">Testes</h2>
           <LinhaDeAjuste
             id="configuracoes-debug"
@@ -178,7 +178,7 @@ export default function TelaDeConfiguracoes({
               {debugPendente ? "Preparando debug…" : partidaDeTeste ? "Repor tudo no máximo" : "Debug: tudo no máximo"}
             </Button>
           </LinhaDeAjuste>
-        </Card>
+        </Card> : null}
       </div>
       {ajudaAberta ? <ComoJogar aoFechar={() => definirAjudaAberta(false)} /> : null}
     </section>

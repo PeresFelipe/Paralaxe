@@ -1,8 +1,8 @@
 /**
  * @file Entrada com Google por OpenID Connect, só com redirecionamento: nenhum script de fora roda no jogo.
  * O Google devolve um comprovante assinado no endereço; aqui ele é conferido e descartado. Fica guardado
- * apenas o perfil (nome, e-mail e foto). Isso identifica quem joga, mas não protege dados no servidor:
- * quando houver um, ele precisa conferir o comprovante por conta própria.
+ * apenas o perfil (nome, e-mail e foto). Isso mostra quem joga, mas não dá acesso a nada: o servidor confere
+ * o mesmo comprovante por conta própria antes de abrir a sessão.
  */
 export interface ContaGoogle { id: string; nome: string; email: string; foto: string | null }
 export type DisponibilidadeDoGoogle = 'pronto' | 'sem-configuracao' | 'aplicativo' | 'sem-suporte'
@@ -92,7 +92,7 @@ export function lerRetornoDoGoogle(fragmento: string, sessao: () => Armazenament
 const decodificar = (parte: string) => Uint8Array.from(atob(parte.replace(/-/g, '+').replace(/_/g, '/')), letra => letra.charCodeAt(0))
 const lerParte = (parte: string) => JSON.parse(new TextDecoder().decode(decodificar(parte))) as Record<string, unknown>
 
-/** Confere assinatura, emissor, destinatário, validade e nonce antes de aceitar o perfil. */
+/** Confere assinatura, emissor, destinatário, validade e nonce antes de aceitar o perfil. Usada no navegador e no servidor. */
 export async function confirmarContaGoogle(comprovante: string, nonce: string, idDoCliente: string,
   buscar: typeof fetch = fetch, agora = Date.now()): Promise<ContaGoogle> {
   let chaves: (JsonWebKey & { kid?: string })[]
@@ -111,7 +111,7 @@ export async function confirmarContaGoogle(comprovante: string, nonce: string, i
     if (!await crypto.subtle.verify(algoritmo, publica, decodificar(assinatura), new TextEncoder().encode(`${cabecalho}.${corpo}`))) throw new Error()
     const dados = lerParte(corpo)
     const segundos = agora / 1000
-    const conta = lerPerfil({ sub: dados.sub, email: dados.email, name: dados.name, picture: dados.picture })
+    const conta = lerPerfil({ sub: dados.sub, email: dados.email_verified === true ? dados.email : '', name: dados.name, picture: dados.picture })
     if (!conta || !EMISSORES.includes(String(dados.iss)) || dados.aud !== idDoCliente || dados.nonce !== nonce
       || typeof dados.exp !== 'number' || dados.exp + TOLERANCIA_EM_SEGUNDOS < segundos) throw new Error()
     return conta
