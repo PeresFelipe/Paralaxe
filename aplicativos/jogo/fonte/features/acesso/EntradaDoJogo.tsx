@@ -153,6 +153,7 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
       saveNaConta: sincronizador && {
         situacao, soDoNavegador: soDoNavegador.length,
         aoLevar: () => { const levadas = soDoNavegador; definirSoDoNavegador([]); void sincronizador.levarParaConta(levadas) },
+        aoSalvar: () => sincronizador.sincronizarAgora(),
         aoApagar: async () => { await encerrarConta(() => servidor.apagarConta()) },
       },
     }

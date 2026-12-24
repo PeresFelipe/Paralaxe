@@ -7,6 +7,8 @@ export interface SaveNaConta {
   /** Personagens que ainda estão só neste navegador. */
   soDoNavegador: number
   aoLevar: () => void
+  /** Guarda na conta agora, sem esperar o próximo envio. */
+  aoSalvar: () => Promise<void>
   /** Apaga os personagens guardados na conta; os deste navegador ficam. */
   aoApagar: () => Promise<void>
 }

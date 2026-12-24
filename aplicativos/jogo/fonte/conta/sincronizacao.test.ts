@@ -39,6 +39,7 @@ function criarServidor() {
       if ((guardadas.get(id)?.versao ?? 0) !== base) throw new FalhaDaConta('conflito', 'outro aparelho')
       guardadas.set(id, { versao: base + 1, conteudo }); return base + 1
     },
+    verificar: async () => { verificar(); return { testes: false } },
   } as ServidorDaConta
   return { servidor, guardadas, estado, ouro: (id: string) => lerBackup(guardadas.get(id)!.conteudo)[0]!.personagem.ouro }
 }
@@ -82,6 +83,18 @@ describe('sincronização com a conta', () => {
     vi.useRealTimers()
     expect(nuvem.estado.envios).toBe(1)
     expect(nuvem.ouro('p1')).toBe(19)
+  })
+  it('salvar agora não espera o intervalo e diz a verdade quando não há conexão', async () => {
+    const conta = criarNavegador().abrir(nuvem.servidor)
+    await conta.repositorio.salvar(criarPartida('p1', 4))
+    await conta.sincronizarAgora()
+    expect([nuvem.ouro('p1'), conta.obterSituacao()]).toEqual([4, 'em-dia'])
+    nuvem.estado.falha = new FalhaDaConta('sem-conexao', '')
+    await conta.sincronizarAgora()
+    expect(conta.obterSituacao()).toBe('sem-conexao')
+    nuvem.estado.falha = null
+    await conta.sincronizarAgora()
+    expect([nuvem.estado.envios, conta.obterSituacao()]).toEqual([1, 'em-dia'])
   })
   it('sem internet guarda depois, sem perder nada', async () => {
     const navegador = criarNavegador(), conta = navegador.abrir(nuvem.servidor)

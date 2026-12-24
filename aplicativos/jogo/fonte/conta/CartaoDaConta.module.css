@@ -12,6 +12,7 @@
 .situacao[data-situacao='enviando'] { color: var(--ui-color-text-muted); }
 .situacao:not([data-situacao='em-dia'], [data-situacao='enviando']) { color: var(--ui-color-warning-text); }
 .levar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.levar p { flex: 1 1 var(--ui-dimension-240px); min-width: 0; }
 .confirmacao { width: min(100%, var(--ui-dimension-500px)); padding: var(--ui-space-5); }
 .confirmacao[open] { display: grid; gap: var(--ui-space-4); }
 .confirmacao :is(h2, p) { margin: 0; }

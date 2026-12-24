@@ -13,6 +13,13 @@ export default function CartaoDaConta({ acesso, indisponivel, aoSair }: { acesso
   const [confirmando, definirConfirmando] = useState(false)
   const [apagando, definirApagando] = useState(false)
   const [erro, definirErro] = useState<string | null>(null)
+  const [salvando, definirSalvando] = useState(false)
+  const [salvoAs, definirSalvoAs] = useState<string | null>(null)
+  async function salvar() {
+    definirSalvando(true)
+    try { await saveNaConta?.aoSalvar(); definirSalvoAs(new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })) }
+    finally { definirSalvando(false) }
+  }
   async function apagar() {
     definirApagando(true)
     definirErro(null)
@@ -31,7 +38,13 @@ export default function CartaoDaConta({ acesso, indisponivel, aoSair }: { acesso
           {conta ? <span className={estilos.conectado} data-tom="ganho">✓ Conectado com o Google</span> : null}
         </div>
       </div>
-      {saveNaConta ? <p className={estilos.situacao} role="status" data-situacao={saveNaConta.situacao}>{TEXTO_DA_SITUACAO[saveNaConta.situacao]}</p> : null}
+      {saveNaConta ? (
+        <div className={estilos.levar}>
+          <p className={estilos.situacao} role="status" data-situacao={saveNaConta.situacao}>{saveNaConta.situacao === 'em-dia' && salvoAs ? `Salvo na conta às ${salvoAs}.` : TEXTO_DA_SITUACAO[saveNaConta.situacao]}</p>
+          {saveNaConta.situacao === 'sem-sessao' || saveNaConta.situacao === 'conflito' ? null
+            : <Button variant="secondary" size="sm" loading={salvando} disabled={salvando} onClick={() => { void salvar() }}>Salvar agora</Button>}
+        </div>
+      ) : null}
       {saveNaConta?.situacao === 'sem-sessao' ? <BotaoDoGoogle disponibilidade={acesso.disponibilidade} conectando={acesso.conectando} desativado={indisponivel} aoConectar={acesso.aoConectar} /> : null}
       {saveNaConta && saveNaConta.soDoNavegador > 0 && saveNaConta.situacao !== 'sem-sessao' ? (
         <div className={estilos.levar}>

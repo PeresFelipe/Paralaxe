@@ -36,7 +36,7 @@ Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funci
 O navegador continua sendo o save principal e o jogo funciona sem internet. Com a conta Google conectada:
 
 - personagem criado com a conta aberta é guardado nela; os que já existiam só vão com autorização do jogador;
-- o envio acontece no máximo a cada 60 segundos, ao sair da aba e ao desconectar;
+- o envio acontece no máximo a cada 60 segundos, ao sair da aba, ao desconectar e quando o jogador toca em **Salvar agora** (Configurações, grupo Conta);
 - o servidor só aceita gravar sobre a versão que o aparelho conhecia. Se os dois lados avançaram, o jogador escolhe na próxima entrada;
 - partidas de teste nunca são enviadas, e cada personagem fica ligado a uma única conta.
 

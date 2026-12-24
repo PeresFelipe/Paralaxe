@@ -189,6 +189,19 @@ export function criarSincronizador({ conta, repositorio, servidor, armazenamento
       }),
     } satisfies RepositorioDePartidasLocais,
     enviarAgora,
+    /** Pedido do jogador: envia tudo que mudou e confere a conta mesmo sem nada pendente. */
+    async sincronizarAgora() {
+      const vinculos = lerVinculos()
+      for (const partida of await repositorio.listar()) {
+        const vinculo = vinculos[partida.idDaPartida]
+        if (!partida.depuracao && vinculo?.conta === conta && !ilegiveis.has(partida.idDaPartida) && vinculo.marca !== marcar(partida)) pendentes.add(partida.idDaPartida)
+      }
+      const haviaPendentes = [...pendentes].some(id => !emConflito.has(id))
+      await enviarAgora()
+      if (haviaPendentes || emConflito.size) return
+      try { await servidor.verificar(); mudarSituacao('em-dia') }
+      catch (falha) { mudarSituacao(falha instanceof FalhaDaConta ? falha.motivo : 'recusado') }
+    },
     /** Último envio; depois disso, salvar volta a ser só do navegador. */
     async encerrar() { await enviarAgora(); encerrado = true; if (relogio) clearTimeout(relogio) },
     obterSituacao: () => situacao,

@@ -119,12 +119,14 @@ describe('página de configurações', () => {
   })
 
   it('conta onde o progresso está e o que falta levar', () => {
-    const saveNaConta = { situacao: 'em-dia', soDoNavegador: 2, aoLevar: nada, aoApagar: async () => {} } as const
+    const saveNaConta = { situacao: 'em-dia', soDoNavegador: 2, aoLevar: nada, aoSalvar: async () => {}, aoApagar: async () => {} } as const
     const html = renderizar({ acesso: { ...conectado, saveNaConta } })
     expect(html).toContain('Seu progresso está guardado na conta.')
+    expect(botao(html, 'Salvar agora')).not.toMatch(/\sdisabled=""/)
     expect(html).toContain('2 personagens estão só neste navegador.')
     const vencida = renderizar({ acesso: { ...conectado, saveNaConta: { ...saveNaConta, situacao: 'sem-sessao' } } })
     expect(botao(vencida, 'Continuar com o Google')).not.toBe('')
+    expect(botao(vencida, 'Salvar agora')).toBe('')
     expect(botao(vencida, 'Apagar dados da conta')).toBe('')
   })
 })
