@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
-import type { ResultadoDeCombate } from './combate'
+import type { ResultadoDeCombate } from './tiposDeCombate'
 import { ajustarRecompensaDaEstrada, aplicarResultadoDoCombateNaEstrada } from './introducao'
 
 const classeDoPersonagem: DefinicaoDeClasseDoPersonagem = {

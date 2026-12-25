@@ -4,8 +4,8 @@
  * técnicas usam os efeitos que o motor de combate solo consegue resolver.
  * Não altera os inimigos globais nem os arquivos de partidas persistidas.
  */
-import type { DefinicaoDeHabilidadeDoInimigo, DefinicaoDeInimigo } from './combate'
-import type { DificuldadeDaMasmorra } from './masmorra'
+import type { DefinicaoDeHabilidadeDoInimigo, DefinicaoDeInimigo } from './tiposDeCombate'
+import type { DificuldadeDaMasmorra } from './tiposDaMasmorra'
 
 const MULTIPLICADORES: Record<DificuldadeDaMasmorra, number> = {
   facil: 1,

@@ -4,7 +4,8 @@
  */
 import { gastarAnimo, obterAnimo } from './animo'
 import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from './armazenamento'
-import { aplicarResultadoDeCombate, type ResultadoDeCombate } from './combate'
+import { aplicarResultadoDeCombate } from './combate'
+import type { ResultadoDeCombate } from './tiposDeCombate'
 import type { BonusNosCaminhos } from './cartas'
 import { ajustarRecompensaDaEstrada, aplicarResultadoDoCombateNaEstrada } from './introducao'
 import type { PartidaLocal } from './personagem'

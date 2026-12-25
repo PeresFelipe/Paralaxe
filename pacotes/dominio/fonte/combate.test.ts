@@ -5,19 +5,13 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente, type PartidaLocal } from './personagem'
-import {
-  aplicarResultadoDeCombate,
-  configurarEspacoDeConsumivelDeCombate,
-  configurarHabilidadesAtivas,
-  derivarEstatisticasDeCombateDoJogador,
-  simularCombate,
-  type DefinicaoDeHabilidadeDeCombate,
-  type ResultadoDeCombate,
-  type DefinicaoDeInimigo,
-} from './combate'
+import { aplicarResultadoDeCombate, simularCombate } from './combate'
+import { configurarEspacoDeConsumivelDeCombate, configurarHabilidadesAtivas } from './preferenciasDeCombate'
+import { derivarEstatisticasDeCombateDoJogador } from './estatisticasDeCombate'
+import type { DefinicaoDeHabilidadeDeCombate, ResultadoDeCombate, DefinicaoDeInimigo } from './tiposDeCombate'
 import type { DefinicaoDeEquipamento } from './equipamento'
 import { iniciarMasmorraComContinuidade, simularCombateComContinuidade } from './continuidade'
-import type { DefinicaoDeMasmorra } from './masmorra'
+import type { DefinicaoDeMasmorra } from './tiposDaMasmorra'
 
 const classeDoPersonagem: DefinicaoDeClasseDoPersonagem = {
   id: "errante",

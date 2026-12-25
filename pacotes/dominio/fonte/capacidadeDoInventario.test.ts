@@ -8,7 +8,9 @@ import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDe
 import { processarProgressoOcioso, iniciarAtividadeOciosa, type DefinicaoDeAtividadeOciosa } from './ocioso'
 import { processarProgressoDeFabricacao, iniciarReceitaDeFabricacao, type DefinicaoDeReceitaDeFabricacao } from './fabricacao'
 import { comprarOfertaDoMercadoDePnj } from './economia'
-import { aceitarContratoDeDunLiath, criarExpedicaoNaMasmorra, extrairExpedicaoDaMasmorra, type DefinicaoDeMasmorra } from './masmorra'
+import { aceitarContratoDeDunLiath, criarExpedicaoNaMasmorra } from './masmorra'
+import { extrairExpedicaoDaMasmorra } from './retornoDaMasmorra'
+import type { DefinicaoDeMasmorra } from './tiposDaMasmorra'
 import { LIMITE_DE_PILHA_DE_CONSUMIVEIS_V01, LIMITE_DE_ESPACOS_DO_INVENTARIO_V01 } from './armazenamento'
 
 const classeDoPersonagem: DefinicaoDeClasseDoPersonagem = {

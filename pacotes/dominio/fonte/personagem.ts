@@ -6,10 +6,11 @@
 import type { EstadoDoAnimo } from './animo'
 import type { EstadoDaVidaReal } from './vidaReal'
 import type { EstadoDosPedidos } from './quadroDePedidos'
-import { criarEspacosPadraoDeConsumiveis, type EstadoDeCombate } from './combate'
+import { criarEspacosPadraoDeConsumiveis } from './preferenciasDeCombate'
+import type { EstadoDeCombate } from './tiposDeCombate'
 import { criarEstadoInicialDoGrupo, type EstadoDoGrupo } from './grupo'
 import { type EstadoDeFabricacao } from './fabricacao'
-import { type EstadoDeProgressoDaMasmorra } from './masmorra'
+import type { EstadoDeProgressoDaMasmorra } from './tiposDaMasmorra'
 import {
   criarEstadoDosEquipamentosIniciais,
   type IdsDosItensEquipados,

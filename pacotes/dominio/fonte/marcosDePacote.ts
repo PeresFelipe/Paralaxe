@@ -3,7 +3,7 @@
  * Cada marco paga uma vez e fica registrado na partida. Marcos já alcançados em partidas antigas são pagos na primeira verificação.
  */
 import { contarVitorias } from './caminhos'
-import { DIFICULDADES_DE_DUN_LIATH } from './masmorra'
+import { DIFICULDADES_DE_DUN_LIATH } from './tiposDaMasmorra'
 import { IDS_DAS_PROFISSOES } from './ocioso'
 import type { PartidaLocal } from './personagem'
 
