@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { exigirConsoleLimpo, observarConsole } from './observarConsole.mjs'
 
 const base = process.env.PARALAXE_URL || 'http://127.0.0.1:4173'
 const out = resolve(process.env.PARALAXE_EVIDENCIAS || 'artefatos/validacao-visual/masmorra')
@@ -466,10 +467,7 @@ async function runViewport(browser, viewport) {
   })
   const page = await context.newPage()
   page.setDefaultTimeout(12000)
-  page.on('pageerror', error => diagnostics.push({ viewport: viewport.id, kind: 'pageerror', message: error.message }))
-  page.on('console', message => {
-    if (message.type() === 'error') diagnostics.push({ viewport: viewport.id, kind: 'console', message: message.text() })
-  })
+  observarConsole(page, item => diagnostics.push({ viewport: viewport.id, ...item }))
   try {
     await page.goto(base, { waitUntil: 'networkidle', timeout: 45000 })
     await capture(page, viewport, 'acesso', 'entrada-local')
@@ -507,8 +505,6 @@ async function runViewport(browser, viewport) {
     assert(second.ended === 'chefe-derrotado', 'A segunda expedição não derrotou o chefe e retornou à Cidade.')
     assert(second.combats.length > 0, 'Nenhum combate foi efetivamente executado.')
     assert(second.combats.every(item => item.outcome === 'Vitória'), 'Um ou mais combates não foram vencidos.')
-    const pageErrors = diagnostics.filter(item => item.viewport === viewport.id && item.kind === 'pageerror')
-    assert(pageErrors.length === 0, 'Erros JavaScript no navegador: ' + JSON.stringify(pageErrors))
     return {
       viewport: viewport.id,
       safeExtraction: first.ended,
@@ -538,6 +534,7 @@ async function main() {
       results.push(await runViewport(browser, viewport))
       console.log('Playthrough concluído: ' + JSON.stringify(results[results.length - 1]))
     }
+    exigirConsoleLimpo(diagnostics)
   } catch (failure) {
     error = failure instanceof Error ? failure.message : String(failure)
     throw failure
@@ -548,8 +545,6 @@ async function main() {
       base,
       viewports,
       captureCount: captures.length,
-      pageErrorCount: diagnostics.filter(item => item.kind === 'pageerror').length,
-      consoleErrorCount: diagnostics.filter(item => item.kind === 'console').length,
       captures,
       diagnostics,
       results,

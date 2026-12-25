@@ -19,7 +19,7 @@ Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface respons
 | Node.js 24 | Runtime de desenvolvimento e CI | Versão recomendada; compatível com o intervalo de engines do workspace |
 | pnpm 12.30.1 | Workspace e instalação reproduzível | Fixado pelo `packageManager`; instalado por `pnpm/setup` com cache e sem Corepack |
 | Vitest 5 | Testes unitários e de contratos | Mantido; teste dedicado para escala e resolução lógica do palco |
-| Playwright 1.66 | Capturas responsivas e jornada jogável em navegador | Executado no workflow visual; instalação temporária, sem dependência de produção |
+| Playwright 1.66 | Capturas responsivas e jornada jogável em navegador | Executado no workflow visual; versão fixada no workflow, sem dependência de produção |
 | Oxlint 1.x | Análise rápida de TypeScript | Manifesto mantém a faixa `^1.99.0`; lockfile fixa a versão efetivamente instalada |
 | vite-plugin-pwa 2 / Workbox 7 | Instalação e cache offline da aplicação web | Mesma política de cache; o `glob` do Workbox é forçado para a versão 14 em `pnpm-workspace.yaml`, por segurança |
 | Capacitor 9 / Android SDK 37 / Java 21 | Empacotamento Android e WebView | Mantidos; geração e verificação de APK adicionadas à validação do PR |
@@ -50,7 +50,7 @@ Os workflows do PR executam:
 
 1. convenções de idioma, arquitetura, CSS Modules e lockfile;
 2. TypeScript, testes Vitest, créditos/licenças e build de produção;
-3. capturas Playwright em desktop, tablet e celular e uma jornada jogável de Dún Liath em modo Debug;
+3. capturas Playwright em desktop, tablet e celular e uma jornada jogável de Dún Liath em modo Debug, que falham se o console do navegador tiver erro ou aviso;
 4. compilação do APK Android, verificação de assinatura e publicação do artefato de debug.
 
 A execução de Chromium/Android CI é evidência automatizada; não substitui a homologação em aparelho físico (WebView, rotação, retomada após background, contexto gráfico, bateria e toque).

@@ -1,5 +1,5 @@
 # Executa verificações de arquitetura, código, idioma e build.
-name: Validar versão 0.1
+name: Validar o jogo
 
 on:
   push:
@@ -9,6 +9,11 @@ on:
 
 permissions:
   contents: read
+
+# Um envio novo no mesmo PR cancela a execução que ficou velha.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validar:
@@ -42,11 +47,16 @@ jobs:
       - name: Testar o verificador de idioma
         run: node --test ferramentas/verificarIdioma.test.mjs
 
+      - name: Testar o observador do console do navegador
+        run: node --test ferramentas/observarConsole.test.mjs
+
       - name: Verificar cadência dos GIFs originais e derivados
         run: node --test ferramentas/prepararAnimacoesDeOficios.test.mjs
 
       - name: Recusar vulnerabilidades graves no que vai para o jogador
-        run: pnpm audit --prod --audit-level high
+        run: |
+          pnpm audit --prod --audit-level high
+          npm audit --prefix aplicativos/paralaxe-android --audit-level high
 
       - name: Analisar arquitetura, CSS e dependências
         run: pnpm analisar

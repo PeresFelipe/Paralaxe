@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { exigirConsoleLimpo, observarConsole } from './observarConsole.mjs'
 
 const raiz = fileURLToPath(new URL('../', import.meta.url))
 const base = process.env.PARALAXE_URL ?? 'http://127.0.0.1:4173'
@@ -126,11 +127,10 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
   }
 
   resultados.push(item)
+  page.__aoCapturar(estado)
   diagnosticos.push({
     viewport: viewport.id,
     estado: estado.id,
-    errosPagina: page.__errosPagina,
-    errosConsole: page.__errosConsole,
     auditoriaDeControles: {
       total: auditoriaDeControles.total,
       semRotulo: auditoriaDeControles.semRotulo,
@@ -240,7 +240,7 @@ async function navegarPara(page, nome, destino) {
   await aguardarTela(page)
 }
 
-async function executarViewport(browser, viewport, resultados, diagnosticos) {
+async function executarViewport(browser, viewport, resultados, diagnosticos, doConsole) {
   const contexto = await browser.newContext({
     viewport: { width: viewport.largura, height: viewport.altura },
     deviceScaleFactor: 1,
@@ -251,12 +251,9 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
   })
   const page = await contexto.newPage()
   page.setDefaultTimeout(12000)
-  page.__errosPagina = []
-  page.__errosConsole = []
-  page.on('pageerror', erro => page.__errosPagina.push(erro.message))
-  page.on('console', mensagem => {
-    if (mensagem.type() === 'error') page.__errosConsole.push(mensagem.text())
-  })
+  let telaAtual = estados[0].id
+  observarConsole(page, item => doConsole.push({ viewport: viewport.id, depoisDe: telaAtual, ...item }))
+  page.__aoCapturar = estado => { telaAtual = estado.id }
 
   try {
     await page.goto(base, { waitUntil: 'networkidle', timeout: 45000 })
@@ -385,7 +382,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos) {
   }
 }
 
-function criarIndice(resultados, diagnosticos, erro) {
+function criarIndice(resultados, doConsole, erro) {
   const cartoes = resultados.map(item =>
     '<article><h2>' + escaparHtml(item.dispositivo) + ' · ' + escaparHtml(item.tela) + '</h2>' +
     '<p>' + item.largura + ' × ' + item.altura +
@@ -393,12 +390,6 @@ function criarIndice(resultados, diagnosticos, erro) {
     '</p><a href="' + escaparHtml(item.arquivo) + '"><img src="' + escaparHtml(item.arquivo) +
     '" loading="lazy" alt="' + escaparHtml(item.tela + ' em ' + item.dispositivo) + '"></a></article>'
   ).join('\n')
-  const resumo = diagnosticos.map(item => ({
-    viewport: item.viewport,
-    estado: item.estado,
-    errosPagina: item.errosPagina.length,
-    errosConsole: item.errosConsole.length,
-  }))
   const aviso = erro ? '<p class="erro">Captura interrompida: ' + escaparHtml(erro) + '</p>' : ''
   const html = '<!doctype html><html lang="pt-BR"><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -411,7 +402,7 @@ function criarIndice(resultados, diagnosticos, erro) {
     '<h1>Paralaxe · Evidências visuais</h1>' +
     '<p>Capturas geradas com Playwright em contextos descartáveis. Cada viewport começa sem saves locais.</p>' +
     aviso + '<main>' + cartoes + '</main>' +
-    '<h2>Diagnóstico de execução</h2><pre>' + escaparHtml(JSON.stringify(resumo, null, 2)) + '</pre></html>'
+    '<h2>Diagnóstico de execução</h2><pre>' + escaparHtml(doConsole.length ? JSON.stringify(doConsole, null, 2) : 'Console limpo.') + '</pre></html>'
   writeFileSync(join(saida, 'index.html'), html)
 }
 
@@ -421,6 +412,7 @@ async function principal() {
   const browser = await chromium.launch({ headless: true })
   const resultados = []
   const diagnosticos = []
+  const doConsole = []
   let erroCaptura = null
 
   try {
@@ -428,7 +420,7 @@ async function principal() {
     if (!resposta.ok) throw new Error('Preview indisponível em ' + base + ' (HTTP ' + resposta.status + ').')
     for (const viewport of viewports) {
       console.log('Iniciando viewport: ' + viewport.nome)
-      await executarViewport(browser, viewport, resultados, diagnosticos)
+      await executarViewport(browser, viewport, resultados, diagnosticos, doConsole)
     }
   } catch (erro) {
     erroCaptura = erro instanceof Error ? erro.message : String(erro)
@@ -443,13 +435,15 @@ async function principal() {
       estados,
       capturas: resultados,
       diagnosticos,
+      console: doConsole,
       erro: erroCaptura,
     }
     writeFileSync(join(saida, 'manifesto.json'), JSON.stringify(manifesto, null, 2) + '\n')
-    criarIndice(resultados, diagnosticos, erroCaptura)
+    criarIndice(resultados, doConsole, erroCaptura)
   }
 
   if (erroCaptura) throw new Error('As capturas visuais não foram concluídas: ' + erroCaptura)
+  exigirConsoleLimpo(doConsole)
   console.log('Concluído: ' + resultados.length + ' capturas em ' + viewports.length + ' viewports.')
   console.log('Índice visual: ' + join(saida, 'index.html'))
 }
