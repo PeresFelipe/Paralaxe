@@ -43,6 +43,7 @@
 .itens { grid-template-columns: repeat(auto-fit, minmax(var(--caminho-largura-do-item), 1fr)); }
 .itens > li { display: flex; align-items: center; gap: var(--ui-space-2); min-inline-size: 0; }
 .saque > li[data-raro='true'] > span, .itens > li[data-raro='true'] { color: var(--tom-raro); }
+.dobro { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; color: var(--tom-ganho); font-weight: var(--ui-font-weight-semibold); }
 .sequencia { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); padding: 0 var(--ui-space-3) var(--ui-space-3); font-size: var(--ui-font-size-sm); }
 .outros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--caminho-largura-do-cartao)), 1fr)); gap: var(--ui-space-3); }
 

@@ -4,7 +4,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CARTAS, obterDefinicaoDeInimigo, obterSaque } from '@paralaxe/conteudo'
-import { XP_DO_LOBO_REPETIDO, contarVitorias, obterBonusNosCaminhos, type DefinicaoDoCaminho, type EspacoDaCarta, type ItemObtido } from '@paralaxe/dominio'
+import { ANIMO_MAXIMO, XP_DO_LOBO_REPETIDO, contarVitorias, obterAnimo, obterBonusNosCaminhos, type DefinicaoDoCaminho, type EspacoDaCarta, type ItemObtido } from '@paralaxe/dominio'
+import FaixaDoAnimo from '@/animo/FaixaDoAnimo'
 import CartaEmUso from '@/cartas/CartaEmUso'
 import { catalogoDeCombate } from '@/services/combateDaEstrada'
 import { IconeDoJogo } from '@/components/jogo'
@@ -104,6 +105,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
 
   const rotuloDeLutar = espera > 0 ? `Recuperando o fôlego: ${espera}s` : null
   const ganhos = semParar || sessao.vitorias > 1 ? sessao : fim
+  const dobrados = sessao.vitorias > 1 ? sessao.dobrados : Number(fim?.usouAnimo ?? false)
 
   return (
     <section className={`funcionalidade-telaDoJogo ${estilosDaLuta.raiz}`} aria-labelledby="caminho-titulo">
@@ -165,6 +167,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
           <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={() => { if (querSequencia) ligarSequencia(); lutar() }}>{rotuloDeLutar ?? 'Lutar'}</Button>
           <Checkbox label="Lutar sem parar, até perder ou eu mandar" checked={querSequencia} onChange={evento => definirQuerSequencia(evento.currentTarget.checked)} />
           {temTrabalho ? <p className="atenuado">Seu trabalho espera a luta e volta depois.</p> : null}
+          <FaixaDoAnimo partida={partida} dentro />
           <h4>Saque e chance por vitória</h4>
           <ul className={estilos.saque}>
             {listarSaque(idDoInimigo, obterBonusNosCaminhos(partida, CARTAS).saquePercentual).map(({ id, nome, icone, chance, raro }) => (
@@ -177,7 +180,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
         <Card as="section" className={estilosDaLuta.cartao} aria-labelledby="tecnicas-da-luta">
           <div className={estilosDaLuta.linha}>
             <h3 id="tecnicas-da-luta">Suas técnicas</h3>
-            <BotaoDoGlossario ids={['aviso', 'interromper', 'guarda', 'folego', 'mana', 'defesa']} />
+            <BotaoDoGlossario ids={['aviso', 'interromper', 'guarda', 'folego', 'mana', 'defesa', 'animo']} />
           </div>
           <ol className={estilosDaLuta.lista}>
             {tecnicas.map(tecnica => tecnica ? (
@@ -200,6 +203,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
           {ganhos.moedas !== 0 ? <div><dt>{Math.abs(ganhos.moedas) === 1 ? 'moeda' : 'moedas'}</dt><dd data-tom={ganhos.moedas > 0 ? 'ganho' : 'perigo'}>{ganhos.moedas > 0 ? '+' : '−'}{Math.abs(ganhos.moedas)}</dd></div> : null}
         </dl> : null}
         <ListaDeItens itens={ganhos.itens} rotulo="Itens ganhos" />
+        {dobrados > 0 ? <p className={estilos.dobro}><IconeDoJogo icone="animo" tamanho={24} />{dobrados === 1 ? 'Saque em dobro' : `${dobrados} saques em dobro`} · Ânimo {obterAnimo(partida).pontos} de {ANIMO_MAXIMO}</p> : null}
         {ganhos.deixados.length > 0 ? <p data-tom="atencao">Bolsa cheia. Ficou para trás: {ganhos.deixados.map(item => `${item.quantidade}× ${descreverItem(item.idDaDefinicao, item.equipamento).nome}`).join(', ')}.</p> : null}
         {aberto ? <p>Um novo caminho se abriu: <strong>{aberto.nome}</strong>.</p> : null}
         {semParar ? <Button variant="secondary" fullWidth onClick={pararSequencia}>Parar de lutar</Button> : <>

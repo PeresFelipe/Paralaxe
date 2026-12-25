@@ -200,6 +200,17 @@ describe("repositório de partidas em IndexedDB", () => {
     await expect(repo.salvar({ ...nova, cartas: { ...nova.cartas, sobrasPorEspaco: { mineracao: { xp: 100, itens: 0, material: 0 } } } })).rejects.toThrow('sobrasPorEspaco')
   })
 
+  it('guarda o Ânimo sem alterar nada e recusa valores impossíveis', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'com-animo', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const partida: PartidaLocal = { ...base, animo: { pontos: 5, segundos: 900 } }
+    await repo.salvar(partida)
+    expect(await repo.obter(base.idDaPartida)).toEqual(partida)
+    for (const animo of [{ pontos: 9, segundos: 0 }, { pontos: -1, segundos: 0 }, { pontos: 1, segundos: 1800 }]) {
+      await expect(repo.salvar({ ...partida, animo })).rejects.toThrow('Partida inválida: animo')
+    }
+  })
+
   it('guarda o quadro de pedidos e os pacotes escolhidos sem alterar nada', async () => {
     const base = criarPartidaLocal({ idDaPartida: 'com-quadro', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
     const repo = criarRepositorioDePartidasIndexedDb()

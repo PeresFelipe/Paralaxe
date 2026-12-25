@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CartaRevelada, DefinicaoDeCarta, PartidaLocal } from "@paralaxe/dominio";
 import { Button } from "@/components/ui";
+import { tocar } from "@/som/tocador";
 import { descreverCopias, descreverEfeito, rotularRaridade, rotulosDosEspacos } from "./descreverCarta";
 import IlustracaoDaCarta from "./IlustracaoDaCarta";
 import estilos from "./cartas.module.css";
@@ -16,6 +17,10 @@ export default function AberturaDePacote({ partida, reveladas, ocupado, podeAbri
   aoAbrirOutro: () => void; aoVerColecao: () => void; aoEquipar: (carta: DefinicaoDeCarta) => void;
 }) {
   const [viradas, definirViradas] = useState(0);
+  function virarAte(total: number) {
+    tocar(reveladas.slice(viradas, total).some(({ carta }) => carta.raridade !== "comum") ? "carta-rara" : "carta");
+    definirViradas(total);
+  }
   const secao = useRef<HTMLElement>(null);
   const completa = viradas >= reveladas.length;
 
@@ -32,7 +37,7 @@ export default function AberturaDePacote({ partida, reveladas, ocupado, podeAbri
     <section ref={secao} className={estilos.abertura} aria-labelledby="titulo-abertura">
       <div className={estilos.aberturaCabecalho}>
         <h2 id="titulo-abertura">{completa ? "Cartas guardadas" : "Vire uma carta por vez"}</h2>
-        {completa ? null : <Button variant="ghost" size="sm" onClick={() => definirViradas(reveladas.length)}>Revelar todas</Button>}
+        {completa ? null : <Button variant="ghost" size="sm" data-som="proprio" onClick={() => virarAte(reveladas.length)}>Revelar todas</Button>}
       </div>
       <ol className={estilos.cartasDaAbertura}>
         {reveladas.map((revelada, indice) => {
@@ -53,8 +58,8 @@ export default function AberturaDePacote({ partida, reveladas, ocupado, podeAbri
                   </div>
                 </article>
               ) : (
-                <Button variant="ghost" className={estilos.cartaSelada} data-carta-selada="" disabled={indice !== viradas}
-                  aria-label={`Revelar carta ${indice + 1}`} onClick={() => definirViradas(indice + 1)}>
+                <Button variant="ghost" className={estilos.cartaSelada} data-carta-selada="" data-som="proprio" disabled={indice !== viradas}
+                  aria-label={`Revelar carta ${indice + 1}`} onClick={() => virarAte(indice + 1)}>
                   <img src="/arte/cartas/verso-carta.svg" alt="" />
                   <span>{indice + 1}</span>
                 </Button>

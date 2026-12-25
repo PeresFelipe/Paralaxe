@@ -25,6 +25,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import BrasaoDoParalaxe from "@/vida/BrasaoDoParalaxe";
 import LogoDoParalaxe from "@/vida/LogoDoParalaxe";
 import ValorVivo from "@/vida/ValorVivo";
+import { useSonsDaPartida } from "@/som/useSonsDaPartida";
 import { celebrar } from "@/vida/eventosDeVida";
 import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
 import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from "./services/visualizacaoDoTrabalho";
@@ -353,6 +354,8 @@ export default function EstruturaDoJogo({
   // A expedição mostra a própria mensagem; o aviso flutuante repetiria o texto por cima da cena que se toca.
   const naExpedicao = Boolean(partida.masmorra.expedicaoAtiva) && telaAtual === "aventura/masmorra";
   const avisoVisivel = !naExpedicao || tipoDaMensagem !== "informacao";
+
+  useSonsDaPartida(partida, focadoRisco, { mensagem, tipo: tipoDaMensagem });
 
   // Conquistas ganham um estouro sobre o próprio aviso, sem alterar a mensagem anunciada.
   const avisoRef = useRef<HTMLDivElement>(null);

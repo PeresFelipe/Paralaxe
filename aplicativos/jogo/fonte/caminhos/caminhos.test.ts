@@ -61,11 +61,11 @@ describe('escolhas da tela', () => {
 describe('sequência de lutas', () => {
   it('soma prêmios e junta itens iguais sem alterar a conta anterior', () => {
     const pena = { idDaDefinicao: 'item.espolio.pena', quantidade: 1, equipamento: false }
-    const uma = somarNaSessao(SESSAO_VAZIA, { xp: 2, moedas: 3, itens: [pena], deixados: [] }, true)
-    const duas = somarNaSessao(uma, { xp: 2, moedas: 0, itens: [pena], deixados: [pena] }, true)
-    expect(duas).toMatchObject({ vitorias: 2, xp: 4, moedas: 3, itens: [{ quantidade: 2 }], deixados: [{ quantidade: 1 }] })
+    const uma = somarNaSessao(SESSAO_VAZIA, { xp: 2, moedas: 3, itens: [pena], deixados: [], usouAnimo: false }, true)
+    const duas = somarNaSessao(uma, { xp: 2, moedas: 0, itens: [pena], deixados: [pena], usouAnimo: true }, true)
+    expect(duas).toMatchObject({ vitorias: 2, xp: 4, moedas: 3, itens: [{ quantidade: 2 }], deixados: [{ quantidade: 1 }], dobrados: 1 })
     expect(uma.itens[0]!.quantidade).toBe(1)
-    expect(somarNaSessao(duas, { xp: 0, moedas: -5, itens: [], deixados: [] }, false)).toMatchObject({ vitorias: 2, moedas: -2 })
+    expect(somarNaSessao(duas, { xp: 0, moedas: -5, itens: [], deixados: [], usouAnimo: false }, false)).toMatchObject({ vitorias: 2, moedas: -2 })
   })
   it('pular a luta não rende mais que assistir em velocidade 2', () => {
     expect(obterEsperaEntreLutas(30, 2)).toBe(13)

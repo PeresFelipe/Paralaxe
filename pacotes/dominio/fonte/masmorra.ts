@@ -3,6 +3,7 @@
  * O saque permanece separado do inventário seguro até a extração. Uma derrota descarta
  * a expedição, mas pode preservar a decisão narrativa sobre o Protetor.
  */
+import { CHANCE_DE_RARO_POR_ANIMO, gastarAnimo, obterAnimoDaExpedicao } from './animo'
 import type { CatalogoDeConteudoDeCombate, EntradaDoRegistroDeCombate, IntervencaoDeCombate, ResultadoDeCombate, RecursosDeCombate } from './combate'
 import { aplicarResultadoDeCombate, simularCombate } from './combate'
 import type { InstanciaDeEquipamento, RaridadeDoEquipamento } from './equipamento'
@@ -76,6 +77,8 @@ export interface ExpedicaoNaMasmorra {
   idDaDefinicaoDaMasmorra: string
   dificuldade: DificuldadeDaMasmorra
   semente: number
+  /** Ânimo gasto na entrada; melhora a chance de peça rara até o fim da viagem. */
+  animoUsado?: number
   /** Snapshot imutável do grafo gerado. Saves antigos usam o catálogo fixo sem esta propriedade. */
   grafoGerado?: DefinicaoDeMasmorra | null
   idDaSalaAtual: string
@@ -295,8 +298,9 @@ function simularFairtheoirEncontro(
 }
 
 /** O topo do sorteio pertence à dificuldade; o resto usa as faixas da sala, e o que sobrar delas é raro. */
-function sortearRaridade(aleatorio: () => number, comum: number, incomum: number, dificuldade: DificuldadeDaMasmorra): RaridadeDoEquipamento {
-  const { raro, epico, lendario } = CHANCES_POR_DIFICULDADE[dificuldade]
+function sortearRaridade(aleatorio: () => number, comum: number, incomum: number, { dificuldade, animoUsado = 0 }: Pick<ExpedicaoNaMasmorra, 'dificuldade' | 'animoUsado'>): RaridadeDoEquipamento {
+  const { epico, lendario, raro: daDificuldade } = CHANCES_POR_DIFICULDADE[dificuldade]
+  const raro = daDificuldade + animoUsado * CHANCE_DE_RARO_POR_ANIMO
   const valor = aleatorio()
   if (valor >= 1 - lendario) return 'lendario'
   if (valor >= 1 - lendario - epico) return 'epico'
@@ -322,12 +326,12 @@ function sortearEquipamento(
   aleatorio: () => number,
   definicaoIds: readonly string[],
   raridadeLimiares: { comum: number; incomum: number },
-  dificuldade: DificuldadeDaMasmorra,
+  expedicao: Pick<ExpedicaoNaMasmorra, 'dificuldade' | 'animoUsado'>,
 ): EquipamentoDaExpedicao {
   const idDaDefinicao = definicaoIds[Math.floor(aleatorio() * definicaoIds.length)] ?? definicaoIds[0]
   if (!idDaDefinicao) throw new Error('Pool de equipamento vazio.')
 
-  const raridade = sortearRaridade(aleatorio, raridadeLimiares.comum, raridadeLimiares.incomum, dificuldade)
+  const raridade = sortearRaridade(aleatorio, raridadeLimiares.comum, raridadeLimiares.incomum, expedicao)
   return { idDaDefinicao, raridade, idsDosAfixos: sortearAfixos(aleatorio, raridade) }
 }
 
@@ -440,13 +444,14 @@ export function iniciarMasmorra(
     throw new Error(`Conclua a dificuldade anterior antes de acessar ${masmorra.dificuldade}.`)
   }
 
+  const animoUsado = obterAnimoDaExpedicao(partida)
   return {
-    ...partida,
+    ...gastarAnimo(partida, animoUsado),
     atualizadoEm: agora,
     personagem: { ...partida.personagem, idDaLocalizacaoAtual: masmorra.id },
     masmorra: {
       ...partida.masmorra,
-      expedicaoAtiva: criarExpedicaoNaMasmorra(partida, masmorra, semente, agora, recursosIniciais),
+      expedicaoAtiva: { ...criarExpedicaoNaMasmorra(partida, masmorra, semente, agora, recursosIniciais), ...(animoUsado > 0 ? { animoUsado } : {}) },
     },
   }
 }
@@ -564,7 +569,7 @@ function resolverCombateSala(
           aleatorio,
           ["armadura.guarnicao-luvas", "armadura.guarnicao-botas", "arma.guarnicao-espada"],
           { comum: 0.85, incomum: 0.14 },
-          execucao.dificuldade,
+          execucao,
         ),
       ],
     }
@@ -579,7 +584,7 @@ function resolverCombateSala(
           aleatorio,
           ["armadura.guarnicao-elmo", "armadura.guarnicao-perneiras", "arma.bastiao-maca", "arma.campanha-cajado", "arma.patrulha-arco"],
           { comum: 0.8, incomum: 0.18 },
-          execucao.dificuldade,
+          execucao,
         ),
       ],
     }
@@ -600,7 +605,7 @@ function resolverCombateSala(
             aleatorio,
             ["arma.vigia-lanca", "escudo.da-passagem", "escudo.vigia-escudo", "armadura.guarnicao-perneiras"],
             { comum: 0.55, incomum: 0.4 },
-            execucao.dificuldade,
+            execucao,
           ),
         ],
       }
@@ -700,7 +705,7 @@ export function resolverSalaDaMasmorra(
       bolsaDaExpedicao: (escolha.itens ?? []).reduce((bolsa, item) => adicionarPilha(bolsa, item.idDaDefinicao, item.quantidade), proximoExecucao.bolsaDaExpedicao),
       equipamentosDaExpedicao: escolha.peca ? [...proximoExecucao.equipamentosDaExpedicao, sortearEquipamento(aleatorio,
         ['armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-perneiras', 'arma.guarnicao-espada', 'arma.campanha-cajado', 'arma.patrulha-arco'],
-        { comum: 0.7, incomum: 0.28 }, execucao.dificuldade)] : proximoExecucao.equipamentosDaExpedicao }
+        { comum: 0.7, incomum: 0.28 }, execucao)] : proximoExecucao.equipamentosDaExpedicao }
   }
 
   // Assim como qualquer saque de expedição, o registro e a Relíquia são perdidos na derrota.
@@ -716,7 +721,7 @@ export function resolverSalaDaMasmorra(
       bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 2),
       equipamentosDaExpedicao: [...proximoExecucao.equipamentosDaExpedicao, sortearEquipamento(aleatorio,
         ['armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'arma.campanha-cajado', 'arma.patrulha-arco'],
-        { comum: 0.6, incomum: 0.38 }, execucao.dificuldade)] }
+        { comum: 0.6, incomum: 0.38 }, execucao)] }
   } else if (sala.tipo === "secreta") {
     proximoExecucao = { ...proximoExecucao,
       bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 1) }
@@ -746,7 +751,7 @@ export function resolverSalaDaMasmorra(
       ...proximoExecucao,
       equipamentosDaExpedicao: [
         ...proximoExecucao.equipamentosDaExpedicao,
-        sortearEquipamento(aleatorio, ["armadura.guarnicao-elmo"], { comum: 1, incomum: 0 }, execucao.dificuldade),
+        sortearEquipamento(aleatorio, ["armadura.guarnicao-elmo"], { comum: 1, incomum: 0 }, execucao),
       ],
     }
   }

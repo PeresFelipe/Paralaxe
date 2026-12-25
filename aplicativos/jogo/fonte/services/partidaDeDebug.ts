@@ -6,6 +6,7 @@ import {
   obterConjuntoDeHabilidadesAntesDaMasmorra,
 } from '@paralaxe/conteudo'
 import {
+  ANIMO_MAXIMO,
   CHAVES_DOS_ATRIBUTOS, IDS_DAS_PROFISSOES, IDS_DOS_DISTRITOS,
   DIFICULDADES_DE_DUN_LIATH, NOS_DE_PRESTIGIO, NIVEL_GERAL_MAXIMO,
   NIVEL_MAXIMO_DE_PROFISSAO, XP_GERAL_PARA_PROXIMO_NIVEL,
@@ -92,6 +93,7 @@ export function criarPartidaDeDebug(origem: PartidaLocal, id: string, agora: str
   partida.codice = { idsDescobertos: [...new Set(ENTRADAS_DO_CODICE.map(e => e.id))] }
   partida.desafios = { idsConcluidos: DESAFIOS.map(d => d.id) }
   delete partida.pedidos
+  partida.animo = { pontos: ANIMO_MAXIMO, segundos: 0 }
   partida.legado = {
     distritos: Object.fromEntries(IDS_DOS_DISTRITOS.map(id => [id, 4])) as PartidaLocal['legado']['distritos'],
     creditosDeTransicao: 0,

@@ -169,7 +169,7 @@ aplicativos/jogo (features, hooks e composição React)
 - Estado transitório de interação (seleção, confirmação, envio pendente e erro visível) pertence ao hook/feature que executa a ação. O domínio continua puro; telas capturam falhas na fronteira assíncrona e mostram mensagens com `role="alert"` ou `role="status"`. Mensagens técnicas realmente repetidas ficam em `rotulosDaInterface.ts`; mensagens de regras continuam vindo do domínio.
 - Números de balanceamento e definições do jogo pertencem a `pacotes/conteudo` e regras canônicas a `pacotes/dominio`, não a CSS/UI. A camada visual não cria cópias editáveis desses valores.
 - Recursos distribuídos são associados a uma atribuição em `catalogoDeCreditos.json`; `pnpm verificar:creditos` confere cobertura, avisos locais e links em HTTPS. Os dois PNGs de ambientação e a URL segura do perfil do autor foram incluídos na correção desta revisão.
-- O projeto não distribui áudio hoje. Não há serviço, estado ou controles de áudio em uso para extrair; quando um recurso sonoro for adicionado, mantenha a reprodução em um adaptador de infraestrutura e prefira eventos/estado acessíveis a controles dentro de regras de domínio.
+- O som fica em `aplicativos/jogo/fonte/som/`: `sons.ts` decide o que toca (função pura), `tocador.ts` é o único que fala com o Web Audio e `CamadaDeSom.tsx` o libera no primeiro toque. Nenhuma regra de domínio conhece som, toda informação sonora também aparece na tela e qualquer falha de áudio fica em silêncio.
 
 ## Verificações
 

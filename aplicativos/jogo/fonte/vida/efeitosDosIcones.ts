@@ -21,7 +21,7 @@ export const efeitoPorIcone: Record<Exclude<NomeDoIconeDoJogo, NomeDoIconeDeItem
   'caldeirao-fogo': 'fogo', ferreiro: 'fogo',
   'pocao-verde': 'liquido', 'pocao-vermelho': 'liquido', 'frasco-vermelho': 'liquido', 'cozido-peixe': 'liquido',
   erva: 'folha', capa: 'folha', 'tunica-verde': 'folha', 'armadura-couro': 'folha', torre: 'balancar',
-  caneca: 'liquido', barraca: 'balancar', sacrario: 'gema', reconstrucao: 'trabalhar', quadro: 'balancar',
+  caneca: 'liquido', barraca: 'balancar', sacrario: 'gema', reconstrucao: 'trabalhar', quadro: 'balancar', animo: 'gema',
   'emblema-0': 'balancar', 'emblema-1': 'balancar', 'emblema-2': 'balancar', 'emblema-3': 'balancar', 'emblema-4': 'balancar',
   coracao: 'pulsar', pulmoes: 'respirar',
   picareta: 'trabalhar', machado: 'trabalhar', almofariz: 'trabalhar', 'pesca-vara': 'trabalhar', arco: 'trabalhar',

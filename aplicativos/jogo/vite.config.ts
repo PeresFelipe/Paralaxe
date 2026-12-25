@@ -95,7 +95,7 @@ export default defineConfig({
           options: { precacheFallback: { fallbackURL: 'index.html' } },
         },
         {
-          urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(arte|icones|creditos|fontes)\//.test(url.pathname),
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(arte|icones|creditos|fontes|sons\/efeitos)\//.test(url.pathname),
           handler: 'StaleWhileRevalidate',
           options: { cacheName: 'paralaxe-arte', cacheableResponse: { statuses: [200] } },
         },

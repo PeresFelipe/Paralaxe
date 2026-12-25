@@ -5,6 +5,7 @@ import { Button, Card, ProgressBar } from '@/components/ui'
 import { CenaDoOficio } from '@/features/atividades/CenaDoOficio/CenaDoOficio'
 import { iconeDeProfissaoPorId, obterIconeDoProduto } from '@/iconesDosRecursos'
 import type { DetalhesDoRetorno, ItemDoRetorno, OficioDoRetorno } from '@/services/resumoDoRetorno'
+import { descreverSaquesEmDobro } from '@/animo/animo'
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import estilos from './TelaDeRetorno.module.css'
 
@@ -60,7 +61,7 @@ function Oficio({ oficio }: { oficio: OficioDoRetorno }) {
 }
 
 export default function TelaDeRetorno({ nome, resumo, aoContinuar }: { nome: string; resumo: ResumoDoPeriodoAusente; aoContinuar: () => void }) {
-  const { oficio, trabalhoAtual, ganhos, gastos, oficios, xpTotal, nivelDoPersonagem, avisos } = resumo.detalhes
+  const { oficio, trabalhoAtual, ganhos, gastos, oficios, xpTotal, nivelDoPersonagem, animo, avisos } = resumo.detalhes
   const totalDeItens = ganhos.reduce((soma, item) => soma + item.quantidade, 0)
   const temMeta = Boolean(resumo.meta || resumo.marco)
   return (
@@ -110,6 +111,9 @@ export default function TelaDeRetorno({ nome, resumo, aoContinuar }: { nome: str
           {!ganhos.length && !oficios.length ? <p>{resumo.resultado}</p> : null}
         </div>
 
+        {animo ? (
+          <div className={estilos.faixa}><IconeDoJogo icone="animo" tamanho={32} /><div><p><strong className={estilos.subiu}>+{animo.ganho} de Ânimo.</strong> {descreverSaquesEmDobro(animo.total)}</p></div></div>
+        ) : null}
         {avisos.length ? (
           <div className={estilos.faixa} data-tipo="aviso"><Icone nome="aviso" /><div>{avisos.map(aviso => <p key={aviso}>{aviso}</p>)}</div></div>
         ) : null}

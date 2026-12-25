@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { obterLimiteDeAusenciaDaPartida, type PartidaLocal } from "@paralaxe/dominio";
+import { descreverAnimoDoTrabalho } from "@/animo/animo";
 import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from '@/services/visualizacaoDoTrabalho';
 import { rotulosDasProfissoes } from '@/rotulosDoJogo';
 import { formatarDuracao } from '@/services/formatarDuracao';
@@ -180,6 +181,10 @@ export default function IndicadorDeProgressoOcioso({
           <span>
             <small>Com o jogo fechado</small>
             <strong>Rende por até {formatarDuracao(obterLimiteDeAusenciaDaPartida(partida))}</strong>
+          </span>
+          <span>
+            <small>Ânimo para lutar</small>
+            <strong>{descreverAnimoDoTrabalho(partida)}</strong>
           </span>
         </div>
         <details className={estilos.explicacao}>

@@ -11,6 +11,7 @@ import { receberRetornoDoGoogle } from './conta/contaGoogle'
 import { recuperarTelasSubstituidas } from './atualizacao/atualizacaoDoJogo'
 import { marcarTelaApertada } from './preferencias/preferenciasDeLeitura'
 import CamadaDeVida from './vida/CamadaDeVida'
+import CamadaDeSom from './som/CamadaDeSom'
 import { KitDeInterface } from './features/ui-kit/KitDeInterface'
 import './styles/tokens.css'
 import './mundo-vivo.css'
@@ -30,6 +31,7 @@ window.addEventListener('resize', marcarTelaApertada)
 createRoot(raizElemento).render(
   <StrictMode>
     <CamadaDeVida />
+    <CamadaDeSom />
     {import.meta.env.DEV && window.location.pathname === '/ui-kit'
       ? <KitDeInterface />
       : <LimiteDeErroDaTela jogoInteiro><EntradaDoJogo retornoDoGoogle={retornoDoGoogle} repositorioDePartidas={repositorioDePartidas}

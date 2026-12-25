@@ -78,10 +78,10 @@ export type NomeDoIconeDoJogo = NomeDoIconeShikashi | NomeDoIconeCrusenho | Nome
 export type NomeDoIconeDeItem = `${"itens" | "crawl" | "psy88620"}/${string}`;
 
 /** Desenhos do projeto no mesmo traço de 32 pixels; a cidade tem um emblema por estágio. */
-type NomeDoIconeParalaxe = "torre" | "caneca" | "barraca" | "sacrario" | "reconstrucao" | "quadro" | `emblema-${0 | 1 | 2 | 3 | 4}`;
+type NomeDoIconeParalaxe = "torre" | "caneca" | "barraca" | "sacrario" | "reconstrucao" | "quadro" | "animo" | `emblema-${0 | 1 | 2 | 3 | 4}`;
 
 const iconesParalaxe: ReadonlySet<NomeDoIconeDoJogo> = new Set<NomeDoIconeParalaxe>([
-  "torre", "caneca", "barraca", "sacrario", "reconstrucao", "quadro", "emblema-0", "emblema-1", "emblema-2", "emblema-3", "emblema-4",
+  "torre", "caneca", "barraca", "sacrario", "reconstrucao", "quadro", "animo", "emblema-0", "emblema-1", "emblema-2", "emblema-3", "emblema-4",
 ]);
 const iconesCrusenho: ReadonlySet<NomeDoIconeDoJogo> = new Set([...Object.values(iconeDeAtalhoPorId), ...Object.values(iconeDeAcaoPorId)]);
 

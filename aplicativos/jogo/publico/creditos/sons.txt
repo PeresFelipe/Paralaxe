@@ -1,0 +1,46 @@
+SONS E MÚSICAS DO PARALAXE
+
+Todos os arquivos estão em domínio público, sob CC0 1.0 Universal.
+O uso comercial é livre e o crédito não é exigido. Agradecemos aos autores mesmo assim.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Licenças conferidas nas páginas de origem em 25/12/2026.
+Preparo: silêncio cortado, volume igualado e conversão para MP3, por ferramentas/prepararSons.py.
+
+50 RPG sound effects, por Kenney
+https://opengameart.org/content/50-rpg-sound-effects
+- confirmar.mp3: bookPlace1.ogg
+- golpe.mp3: knifeSlice.ogg
+- errou.mp3: cloth3.ogg
+- sofrido.mp3: chop.ogg
+- guarda.mp3: metalPot3.ogg
+- aviso.mp3: drawKnife2.ogg
+- moeda.mp3: handleCoins2.ogg
+- carta.mp3: bookFlip2.ogg
+
+85 Short music jingles, por Kenney
+https://opengameart.org/content/85-short-music-jingles
+- cura.mp3: jingles_NES01.ogg
+- vitoria.mp3: jingles_NES12.ogg
+- derrota.mp3: jingles_NES11.ogg
+- nivel.mp3: jingles_NES03.ogg
+- obra.mp3: jingles_NES08.ogg
+- conquista.mp3: jingles_NES09.ogg
+- erro.mp3: jingles_NES02.ogg
+- carta-rara.mp3: jingles_NES16.ogg
+
+Interface Sounds, por Kenney
+https://kenney.nl/assets/interface-sounds
+- toque.mp3: select_001.wav
+
+20 Sword Sound Effects, por StarNinjas
+https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+- critico.mp3: sword_clash.5.ogg
+
+Medieval: Exploration, por RandomMind
+https://opengameart.org/content/medieval-exploration
+- vila.mp3: Exploration.wav
+
+Medieval: Battle, por RandomMind
+https://opengameart.org/content/medieval-battle
+- luta.mp3: battle_1.wav

@@ -16,6 +16,18 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.20.0 - 25/12/2026
+
+### Novidades
+
+- O jogo agora tem som: golpes, guarda, moedas, cartas, subida de nível, obras e botões.
+- Há uma música para a vila e outra para as lutas e Dún Liath. O som começa no primeiro toque e para quando você sai do jogo.
+- Em Configurações, Som, você escolhe o volume dos efeitos e da música, ou desliga cada um.
+- Chegou o Ânimo. Cada 30 minutos de trabalho juntam 1, até 8, com o jogo aberto ou fechado.
+- Nos caminhos, cada Ânimo dobra as moedas e os itens de uma vitória. Só é usado quando algo cai.
+- Em Dún Liath, a expedição leva até 4 de Ânimo e aumenta a chance de peças raras.
+- Quando você volta ao jogo, o resumo mostra o Ânimo que juntou.
+
 ## 0.19.0 - 25/12/2026
 
 ### Novidades

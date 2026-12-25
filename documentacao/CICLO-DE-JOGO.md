@@ -58,7 +58,7 @@ Limite desta pesquisa: os textos completos não puderam ser abertos daqui. Os ac
 
 1. **Voltar:** o resumo mostra o que chegou e qual pedido andou.
 2. **Usar:** entregar, fabricar ou construir.
-3. **Jogar:** algumas lutas ou uma expedição, com o Vigor juntado no trabalho.
+3. **Jogar:** algumas lutas ou uma expedição, com o Ânimo juntado no trabalho.
 4. **Preparar a saída:** escolher o trabalho que alimenta o próximo passo. O jogo diz quando fica pronto e que já dá para fechar.
 
 ## Mecânicas
@@ -104,12 +104,15 @@ Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco
 - Com todas as cartas do tipo escolhido no máximo, fechar paga 60 moedas.
 - **Em aberto:** os quadros não têm limite, então a coleção de cartas enche mais rápido. Pela conta de 10 horas de ofício e dois quadros por dia, cairia de umas três semanas para cerca de metade. É estimativa; medir com jogadores antes de mexer nos pacotes por nível.
 
-### 3. Vigor
+### 3. Ânimo (feita na 0.20.0)
 
-- Cada hora de ofício, com o jogo aberto ou fechado, junta 1 Vigor, até 8.
-- Cada vitória nos Caminhos gasta 1 e dobra o espólio daquela luta. Uma expedição gasta até 4 e melhora a chance de peça rara.
-- Sem Vigor, tudo rende o normal de hoje. O texto nunca fala em perda.
-- Efeito esperado: quem deixou trabalhando volta com vontade de lutar; quem lutou bastante tem motivo para deixar trabalhando.
+Nasceu como "Vigor". O nome mudou porque o jogo já tem o atributo Vigor e o Fôlego das lutas.
+
+- Cada 30 minutos de ofício, com o jogo aberto ou fechado, juntam 1 Ânimo, até 8. A ideia inicial era 1 por hora; com 30 minutos, quem volta depois de meia jornada já encontra a reserva cheia.
+- Nos caminhos, 1 Ânimo dobra as moedas e os itens de uma vitória. Só é gasto quando algo cai. XP, primeira vitória e primeira derrota do guardião não dobram.
+- Uma reserva cheia dura de 8 a 30 vitórias, conforme a criatura, e no máximo dobra o saque delas.
+- Em Dún Liath, a expedição leva até 4. Cada um soma 5% à chance de peça rara. O treino não gasta.
+- Sem Ânimo, tudo rende o normal de sempre. O texto nunca fala em perda.
 
 ### 4. Cartas em todos os modos
 
@@ -137,7 +140,7 @@ São ferramentas que aumentam acesso no curto prazo e, segundo o estudo de 2022,
 | --- | --- | --- |
 | 1 (feita) | Receitas, obras e cartas que cruzam os modos | Sem isso, qualquer pedido seria só uma lista de tarefas |
 | 2 (feita) | Quadro de Pedidos | Mostra o ciclo e dá motivo a cada visita |
-| 3 | Vigor | Equilibra trabalhar e jogar, já com a economia nova medida |
+| 3 (feita) | Ânimo | Equilibra trabalhar e jogar, já com a economia nova medida |
 | 4 | Condições da masmorra e quadros de Prestígio | Mantém quem já viu tudo |
 
 ## Como saber se funcionou

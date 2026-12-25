@@ -32,7 +32,7 @@ import { rotulosDaInterface } from "@/rotulosDaInterface";
 import {
   obterDefinicaoDeEquipamento
 } from "@paralaxe/conteudo";
-import {
+import { CHANCE_DE_RARO_POR_ANIMO, obterAnimoDaExpedicao,
   adaptarInimigoParaDificuldade, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
   type AcoesDoJogadorNaSala
 } from "@paralaxe/dominio";
@@ -143,6 +143,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
     ).length;
     const haTrabalho = Boolean(partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva);
     const curasProntas = contarCurasProntas(partida);
+    const animoLevado = obterAnimoDaExpedicao(partida);
 
     return (
       <section
@@ -187,6 +188,10 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
             <div className="informacao-linhaDeDados">
               <span>Curas prontas</span>
               <strong data-tom={curasProntas < CURAS_RECOMENDADAS ? 'atencao' : undefined}>{curasProntas || 'Nenhuma'}</strong>
+            </div>
+            <div className="informacao-linhaDeDados">
+              <span>Ânimo</span>
+              <strong data-tom={animoLevado > 0 ? 'ganho' : undefined}>{animoLevado > 0 ? `Leva ${animoLevado}: +${Math.round(animoLevado * CHANCE_DE_RARO_POR_ANIMO * 100)}% em peças raras` : 'Nenhum'}</strong>
             </div>
           </Card>
         </div>
