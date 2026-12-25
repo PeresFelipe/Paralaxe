@@ -7,7 +7,6 @@
 const DO_NAVEGADOR_DE_TESTES = [
   /GL Driver Message/,
   /Automatic fallback to software WebGL/,
-  /^WebGL: .*software/i,
 ]
 
 export function ignorarMensagem(texto) {
