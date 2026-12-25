@@ -2,8 +2,8 @@
  * @file Decisões ativas do jogador nas salas: travessia de armadilhas e busca em salas de evento.
  * Agir bem reduz perdas ou rende um achado pequeno; ignorar a interação nunca bloqueia a rota.
  */
-import type { RecursosDeCombate } from './combate'
-import type { DefinicaoDeSalaDaMasmorra } from './masmorra'
+import type { RecursosDeCombate } from './tiposDeCombate'
+import type { DefinicaoDeSalaDaMasmorra } from './tiposDaMasmorra'
 
 export type DesempenhoNaTravessia = 'perfeita' | 'parcial' | 'falha'
 export type PontoDeBusca = 0 | 1 | 2

@@ -25,3 +25,4 @@ export * from './projetosDaCidade'
 export * from './quadroDePedidos'
 
 export * from './cartas'
+export * from './vidaReal'

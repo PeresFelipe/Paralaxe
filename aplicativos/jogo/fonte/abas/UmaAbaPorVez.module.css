@@ -1,0 +1,6 @@
+.tela { display: grid; min-height: 100dvh; place-content: center; grid-template-columns: minmax(0, var(--ui-dimension-560px)); padding: var(--ui-space-4); }
+.cartao { display: grid; min-width: 0; justify-items: center; gap: var(--ui-space-5); padding: var(--ui-space-6) var(--ui-space-5); text-align: center; }
+.cartao :is(h1, p) { margin: 0; }
+.cartao h1 { margin-bottom: var(--ui-space-2); font: var(--ui-font-weight-semibold) var(--ui-font-size-xl)/var(--ui-line-height-tight) var(--ui-font-family-display); }
+.cartao p { color: var(--ui-color-text-muted); text-wrap: balance; }
+.cartao .marca { font-size: var(--ui-font-size-xl); }

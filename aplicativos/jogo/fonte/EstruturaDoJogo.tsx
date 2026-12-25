@@ -7,9 +7,7 @@ import type { PersistirAlteracaoDaPartida } from "./services/alteracoesDaPartida
  * transitório de apresentação. Consultar outra tela não inicia nem cancela um trabalho.
  */
 import {
-  ATIVIDADES_OCIOSAS_INICIAIS,
-  CLASSES_DE_PERSONAGEM,
-  RECEITAS_INICIAIS_DE_FABRICACAO
+  CLASSES_DE_PERSONAGEM
 } from "@paralaxe/conteudo";
 import {
   configurarEstiloDeCombate, configurarHabilidadesAtivas,
@@ -22,18 +20,17 @@ import {
   type PrioridadeDeOficio
 } from "@paralaxe/dominio";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import BrasaoDoParalaxe from "@/vida/BrasaoDoParalaxe";
-import LogoDoParalaxe from "@/vida/LogoDoParalaxe";
-import ValorVivo from "@/vida/ValorVivo";
+import { useSonsDaPartida } from "@/som/useSonsDaPartida";
 import { celebrar } from "@/vida/eventosDeVida";
-import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
-import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from "./services/visualizacaoDoTrabalho";
 import { MODOS_DE_LARGURA, type ModoDeLargura } from "./features/navegacao/modosDeLargura";
 import { lembrarPreferenciaDeTela, usePreferenciaDeTela } from "./hooks/usePreferenciaDeTela";
 
-import { IconeDoJogo } from "./components/jogo";
-import { Button, Card } from "./components/ui";
-import { SeloDeNavegacao } from "./components/ui/SeloDeNavegacao/SeloDeNavegacao";
+import { Button } from "./components/ui";
+import AvisoDoJogo from "./estrutura/AvisoDoJogo";
+import BarraLateral from "./estrutura/BarraLateral";
+import BarraSuperior from "./estrutura/BarraSuperior";
+import PaineisRapidos from "./estrutura/PaineisRapidos";
+import { listarTrabalhosEmCurso, obterTrabalhoPrincipal } from "./estrutura/trabalhosEmCurso";
 import {
   type AcoesDoLegado
 } from './features/cidade/LegadoDaCidade';
@@ -42,12 +39,9 @@ import { contarPendenciasDoQuadro } from "./pedidos/pedidos";
 import ComoJogar from "./guia/ComoJogar";
 import GuiaDoJogador from "./guia/GuiaDoJogador";
 import { obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "./guia/proximoPasso";
-import MetaDaJornada, { ResumoDaMetaDaJornada } from "./features/jornada/MetaDaJornada";
-import PainelRapido from "./features/navegacao/PainelRapido";
+import { ResumoDaMetaDaJornada } from "./features/jornada/MetaDaJornada";
 import type { AvisoRecente } from "./avisos/historicoDeAvisos";
 import type { TemaDaInterface } from "./hooks/useTemaDaInterface";
-import { iconeDeAtalhoPorId, iconeDeProfissaoPorId, iconeDoPainelPorId } from "./iconesDosRecursos";
-import { rotulosDasProfissoes } from "./rotulosDoJogo";
 
 import type { AbaDoPersonagem, DestinoPrincipal, PainelRapidoAtivo, TelaDaCidade, TelaDeAventura } from "./features/navegacao/tiposDeNavegacao";
 const TelaDoPersonagem = lazy(() => import("./features/personagem/TelaDoPersonagem"));
@@ -117,37 +111,6 @@ type PropriedadesDeEstruturaDoJogo = {
   aoRetirarEquipamentoDoBanco: (idDaInstancia: string) => Promise<void>;
 };
 
-/** Resume a coleta ou receita efetivamente selecionada na partida, independentemente da tela em consulta. */
-function ativoTrabalho(partida: PartidaLocal) {
-  if (partida.ocioso.atividadeAtiva) {
-    const atividade = ATIVIDADES_OCIOSAS_INICIAIS.find(
-      (candidato) =>
-        candidato.id === partida.ocioso.atividadeAtiva?.idDaDefinicaoDaAtividade,
-    );
-    return atividade
-      ? {
-          titulo: `${rotulosDasProfissoes[atividade.idDaProfissao]} · ${atividade.nomeDoResultado}`,
-          detalhe: `${atividade.segundosPorAcao}s por ciclo`,
-          idDaProfissao: atividade.idDaProfissao,
-        }
-      : null;
-  }
-  if (partida.fabricacao.receitaAtiva) {
-    const receita = RECEITAS_INICIAIS_DE_FABRICACAO.find(
-      (candidato) =>
-        candidato.id === partida.fabricacao.receitaAtiva?.idDaDefinicaoDaReceita,
-    );
-    return receita
-      ? {
-          titulo: `${rotulosDasProfissoes[receita.idDaProfissao]} · ${receita.nome}`,
-          detalhe: `${receita.segundosPorAcao}s por ciclo`,
-          idDaProfissao: receita.idDaProfissao,
-        }
-      : null;
-  }
-  return null;
-}
-
 /** Compõe cabeçalho, navegação, conteúdo, resumo lateral e acesso ao progresso do trabalho. */
 export default function EstruturaDoJogo({
   partida,
@@ -212,7 +175,7 @@ export default function EstruturaDoJogo({
     `${chaveDaTela}.personagem`, "visaoGeral", ["visaoGeral", "atributos", "tecnicas", "inventario", "prestigio"],
   );
   const [profissaoSelecionada, definirSelecionadoProfissao] = usePreferenciaDeTela<IdDaProfissao>(
-    `${chaveDaTela}.oficio`, ativoTrabalho(partida)?.idDaProfissao ?? "mineracao", ["mineracao", "lenhador", "pesca", "herbologia", "metalurgia", "forja", "culinaria"],
+    `${chaveDaTela}.oficio`, obterTrabalhoPrincipal(partida)?.idDaProfissao ?? "mineracao", ["mineracao", "lenhador", "pesca", "herbologia", "metalurgia", "forja", "culinaria"],
   );
   // A tela de Atividades abre só com os quadrados; atalhos para um ofício já o trazem expandido.
   const [oficioAberto, definirOficioAberto] = useState(false);
@@ -236,26 +199,9 @@ export default function EstruturaDoJogo({
   const nomeDaClasse = CLASSES_DE_PERSONAGEM.find(
     (item) => item.id === partida.personagem.idDaClasse,
   )?.nome;
-  const trabalho = ativoTrabalho(partida);
-  const espacosDeTrabalho: {
-    espaco: EspacoDoTrabalho;
-    tipo: TipoDoTrabalho;
-    rotulo: string;
-    ativo: boolean;
-  }[] = [
-    { espaco: "principal", tipo: "atividade", rotulo: "Primeiro trabalho", ativo: Boolean(partida.ocioso.atividadeAtiva) },
-    { espaco: "principal", tipo: "fabricacao", rotulo: "Primeiro trabalho", ativo: Boolean(partida.fabricacao.receitaAtiva) },
-    { espaco: "secundaria", tipo: "atividade", rotulo: "Segundo trabalho", ativo: Boolean(partida.ocioso.atividadeSecundaria) },
-    { espaco: "secundaria", tipo: "fabricacao", rotulo: "Segundo trabalho", ativo: Boolean(partida.fabricacao.receitaSecundaria) },
-    { espaco: "terciaria", tipo: "atividade", rotulo: "Terceiro trabalho", ativo: Boolean(partida.ocioso.atividadeTerciaria) },
-    { espaco: "terciaria", tipo: "fabricacao", rotulo: "Terceiro trabalho", ativo: Boolean(partida.fabricacao.receitaTerciaria) },
-  ];
-  const trabalhosEmExecucao = espacosDeTrabalho.filter((item) => item.ativo);
+  const trabalho = obterTrabalhoPrincipal(partida);
+  const trabalhosEmExecucao = listarTrabalhosEmCurso(partida);
   const numeroDeTrabalhosAtivos = trabalhosEmExecucao.length;
-  const trabalhoDestacado = trabalhosEmExecucao[0];
-  const progressoDestacado = trabalhoDestacado
-    ? obterProgressoDoTrabalho(partida, trabalhoDestacado.espaco, trabalhoDestacado.tipo)
-    : null;
   const masmorraAtivo = Boolean(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva);
   // O risco temporário do combate e a expedição persistida bloqueiam a navegação e pausam o indicador de trabalho.
   const focadoRisco = riscoAtivo || masmorraAtivo;
@@ -354,6 +300,8 @@ export default function EstruturaDoJogo({
   const naExpedicao = Boolean(partida.masmorra.expedicaoAtiva) && telaAtual === "aventura/masmorra";
   const avisoVisivel = !naExpedicao || tipoDaMensagem !== "informacao";
 
+  useSonsDaPartida(partida, focadoRisco, { mensagem, tipo: tipoDaMensagem });
+
   // Conquistas ganham um estouro sobre o próprio aviso, sem alterar a mensagem anunciada.
   const avisoRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -367,118 +315,10 @@ export default function EstruturaDoJogo({
       <a className="pular-ligacao" href="#jogo-conteudo">
         Ir para o jogo
       </a>
-      <header className="jogo-barraSuperior">
-        <div className="jogador-identidade">
-          <div className="avatar-marcador" aria-hidden="true">
-            <IconeDoJogo icone="elmo-barbuta" tamanho={32} />
-          </div>
-          <div>
-            <strong className="jogador-nome">{partida.personagem.nome}</strong>
-            <span>
-              {nomeDaClasse} · Nível {partida.personagem.nivel}
-            </span>
-          </div>
-        </div>
-        <div className="global-recursos-grupo">
-          <dl
-            className="global-recursos"
-            data-somente-moeda="sim"
-            aria-label="Suas moedas"
-          >
-            <div>
-              <dt className="recurso-simbolo moeda-simbolo" aria-hidden="true">
-                <IconeDoJogo icone={iconeDoPainelPorId.ouro} tamanho={19} />
-              </dt>
-              <dt>Moedas</dt>
-              <dd><ValorVivo valor={partida.personagem.ouro} /></dd>
-            </div>
-          </dl>
-          {numeroDeTrabalhosAtivos > 0 && !focadoRisco ? (
-            <Button
-              className="jogo-trabalho-acesso"
-              variant="activity"
-              size="sm"
-              icon={<IconeDoJogo icone={progressoDestacado ? iconeDeProfissaoPorId[progressoDestacado.idDaProfissao] : "picareta"} tamanho={20} />}
-              aria-haspopup="dialog"
-              aria-label={`Consultar ${numeroDeTrabalhosAtivos} ${numeroDeTrabalhosAtivos === 1 ? "trabalho em andamento" : "trabalhos em andamento"}`}
-              title="Ver trabalhos em andamento"
-              onClick={() => definirRapidoPainel("trabalhos")}
-            >
-              {numeroDeTrabalhosAtivos}<span className="trabalho-acesso-texto"> em curso</span>
-            </Button>
-          ) : null}
-          {/* No celular o trilho vira o dock de quatro abas; este botão é a entrada das Configurações ali. No desktop ele fica oculto. */}
-          <Button
-            className="jogo-configuracoes-acesso"
-            variant="icon"
-            disabled={focadoRisco}
-            aria-label="Configurações"
-            title="Configurações"
-            aria-current={destino === "configuracoes" ? "page" : undefined}
-            onClick={() => ir("configuracoes")}
-          >
-            <IconeDoJogo icone="opcoes" tamanho={32} />
-          </Button>
-        </div>
-      </header>
+      <BarraSuperior partida={partida} nomeDaClasse={nomeDaClasse} trabalhos={trabalhosEmExecucao} destino={destino} bloqueada={focadoRisco}
+        aoVerTrabalhos={() => definirRapidoPainel("trabalhos")} aoIr={ir} />
 
-      <aside className="jogo-barraLateral" aria-label="Menu do jogo">
-        <div className="jogo-marca">
-          <span className="marca-simbolo" aria-hidden="true">
-            <BrasaoDoParalaxe tamanho={48} />
-          </span>
-          <strong><LogoDoParalaxe /></strong>
-          <small>Crônicas da Cidade Livre</small>
-          <span className="marca-ornamento" aria-hidden="true" />
-        </div>
-        <nav className="principal-navegacao" aria-label="Navegação principal">
-          {(
-            [
-              ["personagem", "Personagem", "elmo-barbuta"],
-              ["atividades", "Atividades", "picareta"],
-              ["cartas", "Cartas", "livro-abrir"],
-              ["aventura", "Aventura", "espada-longa"],
-              ["cidade", "Cidade", "torre"],
-            ] as const
-          ).map(([id, rotulo, icone]) => (
-            <Button
-              variant="navigation"
-              icon={<IconeDoJogo icone={icone} tamanho={32} />}
-              key={id}
-              disabled={focadoRisco}
-              title={rotulo}
-              data-guia={destinoSugerido === id && destino !== id ? "sim" : undefined}
-              aria-current={destino === id ? "page" : undefined}
-              aria-label={id === "atividades" && numeroDeTrabalhosAtivos > 0
-                ? `Atividades, ${numeroDeTrabalhosAtivos} ${numeroDeTrabalhosAtivos === 1 ? "trabalho" : "trabalhos"} em andamento`
-                : id === "cartas" && pacotes > 0 ? `Cartas, ${pacotes} ${pacotes === 1 ? "pacote" : "pacotes"} para abrir`
-                : id === "cidade" && pedidosProntos > 0 ? `Cidade, ${pedidosProntos} ${pedidosProntos === 1 ? "novidade" : "novidades"} no Quadro de Pedidos` : rotulo}
-              onClick={() => ir(id)}
-            >
-              <span>
-                {rotulo}
-                {id === "atividades" ? <SeloDeNavegacao quantidade={numeroDeTrabalhosAtivos} /> : null}
-                {id === "cartas" ? <SeloDeNavegacao quantidade={pacotes} /> : null}
-                {id === "cidade" ? <SeloDeNavegacao quantidade={pedidosProntos} /> : null}
-              </span>
-            </Button>
-          ))}
-        </nav>
-        {/* Fora da navegação principal: o dock móvel continua com quatro destinos. */}
-        <nav className="principal-navegacao barraLateral-sistema" aria-label="Sistema">
-          <Button
-            variant="navigation"
-            icon={<IconeDoJogo icone="opcoes" tamanho={32} />}
-            disabled={focadoRisco}
-            title="Configurações"
-            aria-label="Configurações"
-            aria-current={destino === "configuracoes" ? "page" : undefined}
-            onClick={() => ir("configuracoes")}
-          >
-            <span>Configurações</span>
-          </Button>
-        </nav>
-      </aside>
+      <BarraLateral destino={destino} sugerido={destinoSugerido} bloqueada={focadoRisco} trabalhos={numeroDeTrabalhosAtivos} pacotes={pacotes} pedidos={pedidosProntos} aoIr={ir} />
 
       {preparacaoAtivo && !focadoRisco ? (
         <div className="preparacao-estado-faixa">
@@ -584,6 +424,7 @@ export default function EstruturaDoJogo({
               aoAlterarPrioridade={aoAlterarPrioridade}
               aoResponderMinigame={aoResponderMinigame}
               aoPararTrabalho={aoPararTrabalho}
+              aoPersistir={aoPersistir}
               aoPrestigiarProfissao={aoPrestigiarProfissao}
               aoVerCartas={abrirCartas}
               aoTrilhaReceita={async (idDaReceita) => {
@@ -674,153 +515,29 @@ export default function EstruturaDoJogo({
         ) : null}
       </div>
 
-      {mensagem && avisoVisivel ? (
-        <div
-          ref={avisoRef}
-          key={mensagem}
-          className={`jogo-aviso ${tipoDaMensagem === "informacao" ? "" : `jogo-aviso--${tipoDaMensagem}`}`}
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <span className="jogo-aviso-icone" aria-hidden="true">
-            <IconeDoJogo
-              icone={tipoDaMensagem === "conquista" ? "ferreiro" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "picareta" : "elmo-barbuta"}
-              tamanho={24}
-            />
-          </span>
-          <div className="jogo-aviso-conteudo">
-            <span className="jogo-aviso-rotulo">
-              {tipoDaMensagem === "erro" ? "Não deu certo" : tipoDaMensagem === "conquista" ? "Conquista" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "Trabalho" : "Registro da jornada"}
-            </span>
-            <p className="jogo-aviso-mensagem">{mensagem}</p>
-          </div>
-          <Button
-            className="jogo-aviso-fechar"
-            variant="icon"
-            onClick={aoDispensarMensagem}
-            aria-label="Dispensar mensagem"
-          >
-            ×
-          </Button>
-        </div>
-      ) : null}
+      {mensagem && avisoVisivel ? <AvisoDoJogo key={mensagem} ref={avisoRef} mensagem={mensagem} tipo={tipoDaMensagem} aoDispensar={aoDispensarMensagem} /> : null}
 
       {/* Consultas rápidas são diálogos de contexto seguro e não criam outra cópia da partida. */}
-      {rapidoPainel === "trabalhos" && !focadoRisco ? (
-        <PainelRapido
-          rotulo="Trabalhos em andamento"
-          icone={<IconeDoJogo icone="picareta" tamanho={26} />}
+      {rapidoPainel && !focadoRisco ? (
+        <PaineisRapidos
+          painel={rapidoPainel}
+          partida={partida}
+          trabalhos={trabalhosEmExecucao}
+          tituloDoTrabalho={trabalho?.titulo}
           aoFechar={() => definirRapidoPainel(null)}
-        >
-          <p className="atenuado">
-            Olhar outro ofício não para o trabalho.
-          </p>
-          {trabalhosEmExecucao.length ? (
-            <div className="trabalhos-ativos-lista">
-              {trabalhosEmExecucao.map((item) => {
-                const progressoAtual = obterProgressoDoTrabalho(partida, item.espaco, item.tipo);
-                if (!progressoAtual) return null;
-                return (
-                  <section className="trabalho-ativo-cartao" key={`${item.tipo}-${item.espaco}`}>
-                    <div className="trabalho-ativo-cabecalho">
-                      <span>{item.rotulo}</span>
-                      <strong>{progressoAtual.titulo}</strong>
-                    </div>
-                    <IndicadorDeProgressoOcioso
-                      partida={partida}
-                      espaco={item.espaco}
-                      tipo={item.tipo}
-                      compacto
-                      pausado={focadoRisco}
-                    />
-                    <p className="trabalho-ativo-resultado">{progressoAtual.proximoResultado}</p>
-                    <Button
-                      variant="secondary"
-                      fullWidth
-                      onClick={() => {
-                        definirSelecionadoProfissao(progressoAtual.idDaProfissao);
-                        definirDestino("atividades");
-                        definirRapidoPainel(null);
-                      }}
-                    >
-                      Ver ofício
-                    </Button>
-                  </section>
-                );
-              })}
-            </div>
-          ) : (
-            <Card appearance="soft">
-              <h3>Nenhum trabalho em andamento</h3>
-              <p className="atenuado">Escolha um ofício para começar a trabalhar.</p>
-              <Button
-                variant="primary"
-                fullWidth
-                onClick={() => {
-                  definirDestino("atividades");
-                  definirRapidoPainel(null);
-                }}
-              >
-                Ver ofícios
-              </Button>
-            </Card>
-          )}
-        </PainelRapido>
-      ) : null}
-
-      {rapidoPainel === "inventario" && !focadoRisco ? (
-        <PainelRapido
-          rotulo="Bolsa"
-          icone={<IconeDoJogo icone={iconeDeAtalhoPorId.inventario} tamanho={32} />}
-          aoFechar={() => definirRapidoPainel(null)}
-        >
-          <GradeDoInventario partida={partida} compacto aoEquipar={aoEquipar} />
-          <Button
-            variant="secondary"
-            fullWidth
-            onClick={abrirCompletoInventario}
-          >
-            Abrir bolsa completa
-          </Button>
-        </PainelRapido>
-      ) : null}
-
-      {rapidoPainel === "jornada" && !focadoRisco ? (
-        <PainelRapido
-          rotulo="Sua meta"
-          icone={<IconeDoJogo icone="reconstrucao" tamanho={26} />}
-          aoFechar={() => definirRapidoPainel(null)}
-        >
-          <MetaDaJornada
-            partida={partida}
-            aoEscolherMeta={aoEscolherMetaDaJornada}
-            aoAbrirProfissao={abrirProfissao}
-            aoAbrirEquipamento={abrirEquipamento}
-          />
-          <div className="jornada-secao">
-            <span>Agora</span>
-            <strong>{trabalho?.titulo ?? "Sem atividade automática"}</strong>
-          </div>
-          {partida.combate.loboDerrotado || partida.masmorra.contratoConcluido ? (
-            <Button
-              variant="secondary"
-              fullWidth
-              onClick={abrirTaverna}
-            >
-              Conversar com Brann
-            </Button>
-          ) : null}
-          <Button
-            variant="secondary"
-            fullWidth
-            onClick={() =>
-              abrirAventura((partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "masmorra" : "visaoGeral")
-            }
-          >
-            Ver em Aventura
-          </Button>
-        </PainelRapido>
+          aoVerOficio={(profissao) => {
+            if (profissao) definirSelecionadoProfissao(profissao);
+            definirDestino("atividades");
+            definirRapidoPainel(null);
+          }}
+          aoEquipar={aoEquipar}
+          aoAbrirBolsa={abrirCompletoInventario}
+          aoEscolherMeta={aoEscolherMetaDaJornada}
+          aoAbrirProfissao={abrirProfissao}
+          aoAbrirEquipamento={abrirEquipamento}
+          aoAbrirTaverna={abrirTaverna}
+          aoAbrirAventura={() => abrirAventura(masmorraAtivo ? "masmorra" : "visaoGeral")}
+        />
       ) : null}
     </div>
   );

@@ -8,7 +8,7 @@ const LICOES: readonly { cena: AssuntoDoGuia; titulo: string; texto: string }[] 
   { cena: 'minerar', titulo: 'Trabalhe', texto: 'Escolha um ofício em Atividades. Ele rende sozinho, mesmo com o jogo fechado.' },
   { cena: 'lapidar', titulo: 'Produza', texto: 'Transforme os materiais em equipamentos e comida.' },
   { cena: 'cartas', titulo: 'Equipe cartas', texto: 'Abra pacotes e use uma carta em cada ofício e uma na luta. Repetida sobe de nível.' },
-  { cena: 'lutar', titulo: 'Lute', texto: 'Em Aventura, comece pela Estrada Baixa. O trabalho espera a luta acabar.' },
+  { cena: 'lutar', titulo: 'Lute', texto: 'Em Aventura, comece pela Estrada Baixa. Trabalhar junta Ânimo, e ele dobra o saque.' },
   { cena: 'obras', titulo: 'Reconstrua', texto: 'Na Cidade, entregue materiais e moedas para restaurar a vila.' },
   { cena: 'taverna', titulo: 'Ajude', texto: 'O Quadro de Pedidos abre na Cidade depois da primeira luta. Três pedidos valem um pacote de cartas.' },
 ]

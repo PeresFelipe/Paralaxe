@@ -2,11 +2,10 @@
  * @file Créditos apresentados a partir do catálogo único de recursos.
  * A janela reúne autoria, origem, adaptações e avisos sem duplicar esses dados no JSX.
  */
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import catalogo from '@/catalogoDeCreditos.json'
-import estilos from './CreditosDosRecursos.module.css'
-import { IconeDoJogo } from '..'
-import { Button, Modal } from '../../ui'
+import estilos from './JanelaDeCreditos.module.css'
+import { Button, Modal } from '@/components/ui'
 
 /** Filtra um grupo e apresenta suas contribuições e as atribuições complementares. */
 function ListaDeContribuicoes({ grupo }: { grupo: string }) {
@@ -38,7 +37,7 @@ function ListaDeContribuicoes({ grupo }: { grupo: string }) {
 }
 
 /** Modal acessível com título exclusivo e devolução do foco ao elemento que o abriu. */
-function JanelaDeCreditos({ aoFechar }: { aoFechar: () => void }) {
+export default function JanelaDeCreditos({ aoFechar }: { aoFechar: () => void }) {
   const id = useId()
 
   // O portal coloca o diálogo fora da navegação lateral, evitando recortes ou
@@ -74,15 +73,4 @@ function JanelaDeCreditos({ aoFechar }: { aoFechar: () => void }) {
       <a href="/creditos/LEIA-ME.txt" target="_blank" rel="noopener noreferrer">Consultar os avisos<span className={estilos.visuallyHidden}> (abre em nova aba)</span> <span aria-hidden="true">↗</span></a>
     </footer>
   </Modal>
-}
-
-/** Mantém apenas o estado de abertura; desmontar a janela executa a restauração do foco. */
-export default function CreditosDosRecursos() {
-  const [aberto, definirAberto] = useState(false)
-  return <div className={estilos.trigger}>
-    <Button variant="secondary" icon={<IconeDoJogo icone="livro-abrir" tamanho={24} />} aria-haspopup="dialog" onClick={() => definirAberto(true)}>
-      Créditos e licenças <span aria-hidden="true">→</span>
-    </Button>
-    {aberto ? <JanelaDeCreditos aoFechar={() => definirAberto(false)} /> : null}
-  </div>
 }

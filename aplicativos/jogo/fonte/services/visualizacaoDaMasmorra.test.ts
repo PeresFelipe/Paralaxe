@@ -3,7 +3,6 @@ import { DUN_LIATH_FACIL } from '@paralaxe/conteudo'
 import type { ExpedicaoNaMasmorra } from '@paralaxe/dominio'
 import { criarMapaVisual, revelarMapa } from './visualizacaoDaMasmorra'
 import { DungeonGenerator } from '../terceiros/dungeonCrawlerNow/DungeonGenerator'
-import { projectHex } from '../terceiros/hexaBattle/projecaoIsometrica'
 
 describe('apresentação da masmorra com código MIT', () => {
   it('cobre todas as salas sem alterar as conexões do domínio, para 100 sementes', () => {
@@ -30,9 +29,7 @@ describe('apresentação da masmorra com código MIT', () => {
     expedicao.idsDasSalasResolvidas.push(entrada.id)
     expect(revelarMapa(DUN_LIATH_FACIL, expedicao).find(s => s.id === entrada.id)?.estado).toBe('cleared')
   })
-  it('projeta o piso sem depender do motor original e rejeita dimensões inválidas', () => {
-    expect(projectHex({ q: 0, r: 0 })).toEqual({ x: 0, y: 0 })
-    expect(projectHex({ q: 1, r: 1 }).x).toBe(30)
+  it('rejeita dimensões inválidas', () => {
     expect(() => new DungeonGenerator(1, 1)).toThrow()
   })
 })

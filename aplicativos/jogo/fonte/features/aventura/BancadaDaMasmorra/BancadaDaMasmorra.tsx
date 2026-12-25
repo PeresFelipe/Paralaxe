@@ -1,8 +1,9 @@
-import { obterTomDaChance, obterTomDaRaridade, obterTomDoDesfecho } from '@/tons/tons'
-import { rotulosDasRaridades, rotulosDosEstilos } from "@/rotulosDoJogo";
-import PremiosDaDificuldade from '@/masmorra/PremiosDaDificuldade';
-import PreparoDeSuprimentos from '@/suprimentos/PreparoDeSuprimentos'
-import { contarCurasProntas, CURAS_RECOMENDADAS } from '@/suprimentos/suprimentos'
+import { obterTomDoDesfecho } from '@/tons/tons'
+import BolsaDaExpedicao from '@/masmorra/BolsaDaExpedicao';
+import EntradaDaMasmorra from '@/masmorra/EntradaDaMasmorra';
+import IncursaoEmAndamento from '@/masmorra/IncursaoEmAndamento';
+import PreparacaoDaExpedicao from '@/masmorra/PreparacaoDaExpedicao';
+import { TEXTOS_DAS_SALAS } from '@/masmorra/textosDasSalas';
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NOMES_DAS_FORMAS, type FormaDeJogar } from '@/masmorra/formaDeJogar';
@@ -11,7 +12,7 @@ import PistaDaPorta from '@/masmorra/PistaDaPorta';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
 import CenaDaMasmorra from "../CenaDaMasmorra/CenaDaMasmorra";
 import { nomesDasDificuldades, useMasmorra, type PropriedadesDaMasmorra } from "@/hooks/useMasmorra";
-import { ativoTrabalhoRotulo, catalogoDaMasmorra, resolverSala } from "@/services/acoesDaMasmorra";
+import { catalogoDaMasmorra, resolverSala } from "@/services/acoesDaMasmorra";
 import { nomearItem } from '@/vida/masmorra/achados';
 import { disporSala, obterPontoDeToque, PONTOS_DE_BUSCA } from '@/vida/masmorra/disposicaoDaSala';
 import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/vida/masmorra/PainelDaLuta';
@@ -25,56 +26,12 @@ import estilosDaLuta from '@/vida/masmorra/masmorra.module.css';
  * A viagem ativa vive na partida persistida; mensagem, preparação e último resultado
  * são estados de apresentação. Toda decisão relevante solicita gravação por callback.
  */
-import IconeDoJogo from "@/components/jogo/IconeDoJogo";
-import { Button, Card, ProgressBar } from "@/components/ui";
-import { obterIconeDoEquipamento, obterIconeDoItem } from "@/iconesDosRecursos";
-import { rotulosDaInterface } from "@/rotulosDaInterface";
-import {
-  obterDefinicaoDeEquipamento
-} from "@paralaxe/conteudo";
+import { Button, Card } from "@/components/ui";
 import {
   adaptarInimigoParaDificuldade, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
   type AcoesDoJogadorNaSala
 } from "@paralaxe/dominio";
 import estilos from "./BancadaDaMasmorra.module.css";
-
-/** Texto de ambientação por ID; rotas, inimigos e efeitos das salas vêm dos catálogos e do domínio. */
-const salaTexto: Record<string, string> = {
-  "sala.entrada":
-    "A fortaleza está silenciosa. O caminho para dentro ainda está aberto.",
-  "sala.patio":
-    "Duas rotas se separam entre alojamentos militares e a ala administrativa.",
-  "sala.alojamentos":
-    "Marcas recentes cruzam os antigos alojamentos da guarnição.",
-  "sala.administracao":
-    "Papéis apodrecidos e selos humanos permanecem entre armários quebrados.",
-  "sala.tratado":
-    "Um fragmento antigo registra que humanos e monstros já negociaram formalmente.",
-  "sala.depositos":
-    "O depósito foi esvaziado às pressas. Há sinais de ocupação recente.",
-  "sala.crubach": "Um Crúbach bloqueia a galeria estreita.",
-  "sala.protetor":
-    "Uma criatura ferida protege outra menor. Ela fala, entende você e teme o que fará em seguida.",
-  "sala.tromghiallach":
-    "A massa de Tromghiallach ocupa o salão como uma muralha viva.",
-  "sala.arsenal":
-    "O arsenal abandonado ainda guarda uma peça utilizável da antiga guarnição.",
-  "sala.registroDeDados":
-    "O Registro de Suprimentos da Guarnição sobreviveu entre caixas partidas.",
-  "sala.inferior-salao":
-    "O salão inferior carrega sinais de evacuação e improviso defensivo.",
-  "sala.muralha":
-    "Da muralha interna, a passagem para o coração do bastião fica evidente.",
-  "sala.passagem":
-    "A arquitetura se estreita antes da passagem interna do bastião.",
-  "sala.cosantoir": "Cosantóir guarda o acesso às câmaras finais.",
-  "sala.recuperacao":
-    "Uma capela silenciosa oferece a última oportunidade de se recompor ou retirar.",
-  "sala.chefe-portao":
-    "Além da porta está o ser que manteve este lugar protegido.",
-  "sala.fairtheoir":
-    "Fairtheoir espera sem falar. O combate revelará duas fases do Último Vigia.",
-};
 
 /** Escolhe a apresentação conforme preparação, viagem ativa e sala atual; não mantém uma segunda cópia da expedição. */
 export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
@@ -85,11 +42,9 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
   orientar?: (momento: MomentoDoTreino) => { faixa: ReactNode; alvo: AlvoDoTreino }
 }) {
   const { partida, forma, aoTrocarForma, aoReverTreino, orientar } = props;
-  const { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
-    preparando, definirPreparando, presetDeIncursao, definirPresetDeIncursao, execucao, incursaoAtiva, resultadoDaIncursao,
-    progressoDaIncursao, relogioIncursao, nomesDosPresets, dificuldadesDisponiveis, mapaDaExpedicao, atualSala, salaResolvido,
-    tratarAceitarContrato, tratarIniciar, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair,
-    tratarIniciarIncursao, tratarFinalizarIncursao, tratarCancelarIncursao } = useMasmorra(props);
+  const masmorra = useMasmorra(props);
+  const { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, preparando, execucao, incursaoAtiva,
+    mapaDaExpedicao, atualSala, salaResolvido, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair } = masmorra;
   const tituloDaSala = useRef<HTMLHeadingElement>(null);
   const idDaSala = atualSala?.id;
   const salaAnterior = useRef(idDaSala);
@@ -138,213 +93,15 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
   </section>;
   // A preparação só existe sem viagem ativa e informa as consequências antes de chamar tratarIniciar.
   if (!execucao && !incursaoAtiva && preparando) {
-    const vazioTecnicas = partida.personagem.espacosDeHabilidadesAtivas.filter(
-      (espaco) => !espaco,
-    ).length;
-    const haTrabalho = Boolean(partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva);
-    const curasProntas = contarCurasProntas(partida);
-
-    return (
-      <section
-        className="funcionalidade-telaDoJogo preparacao-telaDoJogo"
-        aria-labelledby="preparacao-titulo"
-      >
-        <div className="telaDoJogo-tituloDaSecao">
-          <div>
-            <h2 id="preparacao-titulo" className="destaque-titulo">
-              Antes da expedição
-            </h2>
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => definirPreparando(false)}
-          >
-            {rotulosDaInterface.voltar}
-          </Button>
-        </div>
-
-        <div className="preparacao-disposicao">
-          <div className="contexto-arte contexto-arte--risco" aria-hidden="true">
-            <CenaEmPixel cena="dun-liath" />
-          </div>
-          <Card as="aside" className="preparacao-resumo">
-            <h3>
-              {partida.personagem.nome} · Nv. {partida.personagem.nivel}
-            </h3>
-            <div className="informacao-linhaDeDados">
-              <span>Estilo</span>
-              <strong>{rotulosDosEstilos[partida.combate.preferencias.estilo]}</strong>
-            </div>
-            <div className="informacao-linhaDeDados">
-              <span>Dificuldade</span>
-              <strong>{nomesDasDificuldades[dificuldadeSelecionada]}</strong>
-            </div>
-            <div className="informacao-linhaDeDados">
-              <span>Técnicas em uso</span>
-              <strong>{4 - vazioTecnicas} de 4</strong>
-            </div>
-            <div className="informacao-linhaDeDados">
-              <span>Curas prontas</span>
-              <strong data-tom={curasProntas < CURAS_RECOMENDADAS ? 'atencao' : undefined}>{curasProntas || 'Nenhuma'}</strong>
-            </div>
-          </Card>
-        </div>
-
-        <PreparoDeSuprimentos partida={partida} bloqueado={ocupado} aoAlterarPartida={props.aoAlterarPartida} />
-
-        <Card className="confirmar-painel secao-espacamento">
-          <div>
-            <h3>Pronto para entrar?</h3>
-            <p>O que você achar fica <span data-tom="perigo">em risco</span> até sair em segurança.{haTrabalho ? <> <span data-tom="atencao">{ativoTrabalhoRotulo(partida)}</span> para até você voltar.</> : null}</p>
-          </div>
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={ocupado}
-            onClick={() => void tratarIniciar()}
-          >
-            Entrar em Dún Liath
-          </Button>
-        </Card>
-        {mensagem ? (
-          <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>
-            {mensagem}
-          </p>
-        ) : null}
-      </section>
-    );
+    return <PreparacaoDaExpedicao {...props} masmorra={masmorra} />;
   }
 
   if (incursaoAtiva) {
-    const segundosRestantes = Math.max(0, Math.ceil((Date.parse(incursaoAtiva.terminaEm) - relogioIncursao) / 1000));
-    return (
-      <section className="funcionalidade-telaDoJogo" aria-labelledby="incursao-em-curso">
-        <div className="telaDoJogo-tituloDaSecao">
-          <div>
-            <h2 id="incursao-em-curso" className="destaque-titulo">Incursão em andamento</h2>
-            <p className="atenuado">Seu trabalho fica parado até o fim.</p>
-          </div>
-        </div>
-        <Card className={estilos.incursaoPainel}>
-          <h3>{nomesDosPresets[incursaoAtiva.preset]}</h3>
-          <div className="informacao-linhaDeDados">
-            <span>Chance de sucesso</span>
-            <strong data-tom={obterTomDaChance(incursaoAtiva.chanceDeSucesso)}>{Math.round(incursaoAtiva.chanceDeSucesso * 100)}%</strong>
-          </div>
-          <div className="informacao-linhaDeDados">
-            <span>{resultadoDaIncursao?.concluida ? 'Resultado' : 'Falta'}</span>
-            <strong data-tom={resultadoDaIncursao?.concluida ? 'ganho' : undefined}>{resultadoDaIncursao?.concluida ? 'Pronto para resgatar' :
-              Math.floor(segundosRestantes / 60) + 'm ' + String(segundosRestantes % 60).padStart(2, '0') + 's'}</strong>
-          </div>
-          <ProgressBar className={estilos.incursaoBarra ?? ''} value={progressoDaIncursao} max={100}
-            label="Progresso da Incursão Automática" />
-          <p className="atenuado">
-            Se der certo: {incursaoAtiva.recompensaPossivel.map(item =>
-              item.quantidade + '× ' + nomearItem(item.idDaDefinicao)).join(', ')}.
-          </p>
-          <div className="botao-linhaDeDados">
-            {resultadoDaIncursao?.concluida ? (
-              <Button variant="primary" size="sm" disabled={ocupado}
-                onClick={() => void tratarFinalizarIncursao()}>Resgatar resultado</Button>
-            ) : null}
-            <Button variant="secondary" size="sm" disabled={ocupado}
-              onClick={() => void tratarCancelarIncursao()}>Cancelar sem recompensas</Button>
-          </div>
-        </Card>
-        {mensagem ? <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>{mensagem}</p> : null}
-      </section>
-    );
+    return <IncursaoEmAndamento masmorra={masmorra} />;
   }
 
   if (!execucao) {
-    const temContrato = partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido;
-    return (
-      <section
-        className="funcionalidade-telaDoJogo"
-        aria-labelledby="masmorra-titulo"
-      >
-        <div className="telaDoJogo-tituloDaSecao">
-          <h2 id="masmorra-titulo" className="destaque-titulo">Dún Liath</h2>
-        </div>
-
-        <div className="contexto-arte contexto-arte--masmorra" aria-hidden="true">
-          <CenaEmPixel cena="dun-liath" />
-        </div>
-        {mensagem ? (
-          <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>
-            {mensagem}
-          </p>
-        ) : null}
-
-        <div className={`${estilos.entradaGrade} secao-espacamento`}>
-          <Card className="risco-painel">
-            <h3>Expedição</h3>
-            <p className="atenuado">Atravesse a fortaleza e recupere o Registro de Suprimentos. O que você achar só é seu depois de sair em segurança.</p>
-            {temContrato ? (
-              <>
-                <div className={estilos.opcoesEmLinha} role="group" aria-label="Escolher dificuldade">
-                  {(['facil','normal','dificil','impossivel'] as const).map(d => (
-                    <Button key={d} variant="filter"
-                      size="sm" aria-pressed={dificuldadeSelecionada === d} disabled={ocupado || !dificuldadesDisponiveis.includes(d)}
-                      onClick={() => definirDificuldadeSelecionada(d)}>{nomesDasDificuldades[d]}</Button>
-                  ))}
-                </div>
-                <PremiosDaDificuldade partida={partida} dificuldade={dificuldadeSelecionada} />
-                {dificuldadesDisponiveis.length < 4 ? <p className="atenuado pequeno-texto">Vencer uma dificuldade abre a próxima.</p> : null}
-                <div data-alvo="suprimentos">
-                  <Button variant="primary" fullWidth disabled={ocupado} onClick={() => definirPreparando(true)}>
-                    Preparar expedição
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <>
-                {partida.combate.loboDerrotado ? (
-                  <Button variant="primary" fullWidth disabled={ocupado} onClick={() => void tratarAceitarContrato()}>
-                    Aceitar contrato
-                  </Button>
-                ) : <p data-tom="atencao">Vença antes a luta da Estrada Baixa.</p>}
-              </>
-            )}
-          </Card>
-          <Card className={estilos.incursaoPainel}>
-            <h3>Incursão automática</h3>
-            {partida.masmorra.dunLiathFacilConquistado ? (
-              <>
-                <p className="atenuado">O herói vai sozinho e seu trabalho para. Rende menos que explorar.</p>
-                <div className={estilos.opcoesEmLinha} role="group" aria-label="Tipo de incursão">
-                  {(['cautelosa', 'equilibrada', 'ousada'] as const).map(preset => (
-                    <Button key={preset} size="sm"
-                      variant="filter"
-                      aria-pressed={presetDeIncursao === preset}
-                      disabled={ocupado}
-                      onClick={() => definirPresetDeIncursao(preset)}>
-                      {nomesDosPresets[preset]}
-                    </Button>
-                  ))}
-                </div>
-                <p>
-                  {presetDeIncursao === 'cautelosa' ? <>15 min · <span data-tom={obterTomDaChance(.82)}>82% de chance</span> · 1 Viga</> :
-                    presetDeIncursao === 'equilibrada' ? <>30 min · <span data-tom={obterTomDaChance(.67)}>67% de chance</span> · 3 Vigas</> :
-                      <>60 min · <span data-tom={obterTomDaChance(.52)}>52% de chance</span> · 8 Vigas</>}
-                </p>
-                <p className="atenuado">A chance aumenta com seu nível. O Mercado compra as Vigas.</p>
-                <Button variant="secondary" fullWidth disabled={ocupado} onClick={() => void tratarIniciarIncursao()}>
-                  Iniciar Incursão Automática
-                </Button>
-                {partida.masmorra.ultimaIncursaoAutomatica ? (
-                  <p className="atenuado">
-                    Última: <span data-tom={partida.masmorra.ultimaIncursaoAutomatica.sucesso ? 'ganho' : 'perigo'}>{partida.masmorra.ultimaIncursaoAutomatica.sucesso ? 'sucesso' : 'falha'}</span>
-                    {' · '}{nomesDosPresets[partida.masmorra.ultimaIncursaoAutomatica.preset]}
-                  </p>
-                ) : null}
-              </>
-            ) : <p className="atenuado">Mande o herói sozinho para a masmorra. Abre quando você vencer Dún Liath no Fácil.</p>}
-          </Card>
-        </div>
-      </section>
-    );
+    return <EntradaDaMasmorra partida={partida} masmorra={masmorra} />;
   }
 
   if (!atualSala) {
@@ -474,7 +231,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
           )}
           {!comBotoes && salaResolvido && rotas.length > 0 && !emChefePortao ? <PistaDaPorta porta={portaTocada} ramo={ramoEscolha} /> : null}
           {orientacao && (!comBotoes || salaResolvido || luta.ativa) ? null : <Card className={estilos.salaPainel}>
-            {orientacao ? null : <><p className="atenuado">{atualSala.descricao ?? salaTexto[atualSala.id] ?? 'A fortificação muda, mas as marcas da guerra e da ocupação permanecem.'}</p>
+            {orientacao ? null : <><p className="atenuado">{atualSala.descricao ?? TEXTOS_DAS_SALAS[atualSala.id] ?? 'A fortificação muda, mas as marcas da guerra e da ocupação permanecem.'}</p>
 
             <div className={estilos.recursoGrade}>
               <div>
@@ -646,31 +403,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
 
         {/* A bolsa mostra saque provisório; o caminho percorrido fica no mapa sob a cena. */}
         {orientacao ? null : <aside className={estilos.lateral}>
-          <Card appearance="framed" className="expedicao-bolsa">
-            <p className="secao-chamada">Bolsa da expedição</p>
-            <h3 data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>Em risco</h3>
-            {execucao.bolsaDaExpedicao.length === 0 &&
-            execucao.equipamentosDaExpedicao.length === 0 ? (
-              <p className="atenuado">Nada encontrado nesta expedição ainda.</p>
-            ) : null}
-            {execucao.bolsaDaExpedicao.map((pilha) => (
-              <div className={estilos.linhaSaque} key={pilha.idDaDefinicao}>
-                <IconeDoJogo icone={obterIconeDoItem(pilha.idDaDefinicao)} tamanho={24} />
-                <span>{nomearItem(pilha.idDaDefinicao)}</span>
-                <strong>×{pilha.quantidade}</strong>
-              </div>
-            ))}
-            {execucao.equipamentosDaExpedicao.map((item, indice) => (
-              <div className={estilos.linhaSaque} key={`${item.idDaDefinicao}-${indice}`}>
-                <IconeDoJogo icone={obterIconeDoEquipamento(item.idDaDefinicao)} tamanho={24} />
-                <span>{obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao}</span>
-                <strong data-tom={obterTomDaRaridade(item.raridade)}>{rotulosDasRaridades[item.raridade]}</strong>
-              </div>
-            ))}
-            <p className="risco-texto">
-              <strong>Se perder a luta, você perde o que está aqui.</strong>
-            </p>
-          </Card>
+          <BolsaDaExpedicao execucao={execucao} />
 
           {execucao.extracaoSeguraDisponivel && !execucao.concluido && !emChefePortao && !noChefe ? (
             <Button

@@ -7,6 +7,8 @@ import {
 import {
   aplicarCartaNaAtividade,
   aplicarCartaNaReceita,
+  contarSegundosDeTrabalho,
+  juntarAnimo,
   processarProgressoDeFabricacao,
   processarProgressoDaReceitaSecundaria,
   ajustarReceitaPrincipalPorPrioridade,
@@ -66,11 +68,13 @@ export function processarTrabalhoAtual(
       const primeira = partida.ocioso.prioridade === 'secundaria' && secundaria
         ? processarProgressoDaAtividadeSecundaria(partida, secundaria, agora, obterDefinicaoDeEquipamento)
         : null
+      // Trabalhos ao mesmo tempo contam o mesmo relógio: só o principal junta Ânimo.
+      const principal = ajustarAtividadePrincipalPorPrioridade(atividade, partida.ocioso.prioridade)
       const resultado = processarProgressoOcioso(
         primeira?.partida ?? partida,
-        ajustarAtividadePrincipalPorPrioridade(atividade, partida.ocioso.prioridade),
-        agora, obterDefinicaoDeEquipamento,
+        principal, agora, obterDefinicaoDeEquipamento,
       )
+      const animado = (final: PartidaLocal) => juntarAnimo(final, contarSegundosDeTrabalho(resultado, principal.segundosPorAcao, Boolean(final.ocioso.atividadeAtiva)))
       const adicional = primeira ?? (secundaria
         ? processarProgressoDaAtividadeSecundaria(resultado.partida, secundaria, agora, obterDefinicaoDeEquipamento)
         : null)
@@ -104,7 +108,7 @@ export function processarTrabalhoAtual(
         ? ' · o trabalho parou: bolsa cheia'
         : ''
       return {
-        partida: proxima,
+        partida: animado(proxima),
         textoExibido:
           resultado.acoesConcluidas > 0
             ? `+${resultado.itensConcedidos} ${atividade.nomeDoResultado} · +${resultado.xpDeProfissaoConcedido} XP${nivelTextoExibido}${limitadoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
@@ -126,11 +130,12 @@ export function processarTrabalhoAtual(
       const primeira = partida.fabricacao.prioridade === 'secundaria' && secundaria
         ? processarProgressoDaReceitaSecundaria(partida, secundaria, agora)
         : null
+      const principal = ajustarReceitaPrincipalPorPrioridade(receita, partida.fabricacao.prioridade)
       const resultado = processarProgressoDeFabricacao(
         primeira?.partida ?? partida,
-        ajustarReceitaPrincipalPorPrioridade(receita, partida.fabricacao.prioridade),
-        agora,
+        principal, agora,
       )
+      const animado = (final: PartidaLocal) => juntarAnimo(final, contarSegundosDeTrabalho(resultado, principal.segundosPorAcao, Boolean(final.fabricacao.receitaAtiva)))
       const adicional = primeira ?? (secundaria
         ? processarProgressoDaReceitaSecundaria(resultado.partida, secundaria, agora)
         : null)
@@ -164,7 +169,7 @@ export function processarTrabalhoAtual(
         ? ' · o trabalho parou: bolsa cheia'
         : ''
       return {
-        partida: proxima,
+        partida: animado(proxima),
         textoExibido:
           resultado.acoesConcluidas > 0
             ? `${receita.nome}: +${totalSaida || resultado.acoesConcluidas} · +${resultado.xpDeProfissaoConcedido} XP${interrompidoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`

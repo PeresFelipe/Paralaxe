@@ -1,32 +1,3 @@
-.trigger {
-  margin-top: var(--ui-space-4);
-  color: var(--ui-color-text-muted);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-line-height-normal);
-}
-
-.trigger summary {
-  width: fit-content;
-  min-height: var(--ui-size-navigation-control);
-  padding-block: var(--ui-space-3);
-  cursor: pointer;
-}
-
-.trigger p {
-  margin: var(--ui-space-1) 0 var(--ui-space-2);
-  overflow-wrap: anywhere;
-}
-
-.trigger a {
-  color: var(--ui-color-warning-text);
-  text-underline-offset: var(--ui-space-0-75);
-}
-
-.trigger :is(summary, a):focus-visible {
-  outline: var(--ui-size-focus-ring) solid var(--ui-color-focus);
-  outline-offset: var(--ui-space-1);
-}
-
 .dialog {
   box-sizing: border-box;
   width: min(var(--ui-size-dialog-lg), calc(100vw - var(--ui-space-8)));

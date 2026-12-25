@@ -4,7 +4,7 @@
  * A entrada é preservada e o resultado descreve produção, experiência e motivo de parada.
  */
 import type { PilhaDoInventario, PartidaLocal } from './personagem'
-import { aplicarXpDeProfissao, converterXpDeProfissaoEmXpGeral, obterLimiteDeAusenciaDaPartida, type IdDaProfissao } from './ocioso'
+import { aplicarXpDeProfissao, converterXpDeProfissaoEmXpGeral, obterInstanteProcessado, obterLimiteDeAusenciaDaPartida, type IdDaProfissao } from './ocioso'
 import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from './armazenamento'
 import { registrarFabricacaoDaJornada } from './jornada'
 import { segundosPorAcaoComPrioridade, type PrioridadeDeOficio } from './prioridadesDeOficio'
@@ -205,9 +205,6 @@ export function iniciarReceitaDeFabricacao(
     },
   }
 }
-
-/** P1: velocidade secundária provisória; a quantidade e o XP por ciclo não mudam. */
-export const EFICIENCIA_PRODUCAO_SECUNDARIA_PRESTIGIO_I = 0.5
 
 export function ajustarReceitaParaSegundoEspaco(receita: DefinicaoDeReceitaDeFabricacao, prioridade?: PrioridadeDeOficio): DefinicaoDeReceitaDeFabricacao {
   return { ...receita, segundosPorAcao: segundosPorAcaoComPrioridade(receita.segundosPorAcao, prioridade, 'secundaria') }
@@ -517,7 +514,7 @@ export function processarProgressoDeFabricacao(
       ...partida.fabricacao,
       receitaAtiva: naoPodeRepetir
         ? null
-        : { ...ativo, processadoPorUltimoEm: agora, segundosRestantes },
+        : { ...ativo, processadoPorUltimoEm: obterInstanteProcessado(ultimoProcessadoMs, segundosProcessados, segundosLimitados, agora), segundosRestantes },
     },
   }
 

@@ -6,8 +6,6 @@
 export const FASE_DA_VERSAO = "fase-1-local" as const
 export const MODO_DA_PARTIDA = "LOCAL" as const
 
-export type FaseDaVersao = typeof FASE_DA_VERSAO
-export type ModoDaPartida = typeof MODO_DA_PARTIDA
 
 export * from './personagem'
 export * from './ocioso'
@@ -17,11 +15,16 @@ export * from './minigamesDeOficio'
 export * from './equipamento'
 export * from './fabricacao'
 export * from './jornada'
+export * from './tiposDeCombate'
+export * from './preferenciasDeCombate'
+export { derivarEstatisticasDeCombateDoJogador, obterDanoBaseDoGolpe } from './estatisticasDeCombate'
 export * from './combate'
 export * from './grupo'
 export * from './ameaca'
 export * from './combateEmGrupo'
+export * from './tiposDaMasmorra'
 export * from './masmorra'
+export { encerrarExpedicaoComDerrota, extrairExpedicaoDaMasmorra } from './retornoDaMasmorra'
 export * from './interacoesDaMasmorra'
 export * from './eventosDaMasmorra'
 export * from './incursaoAutomatica'
@@ -31,6 +34,8 @@ export * from './progressao'
 export * from './prestigio'
 export * from './economia'
 export * from './introducao'
+export * from './animo'
+export * from './vidaReal'
 export * from './caminhos'
 export * from './continuidade'
 export * from './armazenamento'

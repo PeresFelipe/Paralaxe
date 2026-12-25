@@ -17,7 +17,8 @@ describe('glossário', () => {
     const peca = { estatisticaPrincipal: { tipo: 'defesa', valor: 100 } } as unknown as DefinicaoDeEquipamento
     expect([1, 2].map((nivel) => obterValorPrincipalDoEquipamento(peca, nivel as 1 | 2))).toEqual([115, 130])
     expect(GUARDA_ATIVA.multiplicadorDeDano).toBe(0.5)
-    const regras = readFileSync(new URL('../../../../pacotes/dominio/fonte/combate.ts', import.meta.url), 'utf8')
+    const regras = ['combate', 'calculosDeCombate', 'escolhaDeTecnica', 'estatisticasDeCombate']
+      .map(arquivo => readFileSync(new URL(`../../../../pacotes/dominio/fonte/${arquivo}.ts`, import.meta.url), 'utf8')).join('\n')
     for (const trecho of ['critico ? 1.5 : 1', 'venenoAte = agora + 10', 'queimaduraAte = agora + 6', 'congelamentoAte = agora + 5', 'atordoadoAte = agora + 1.5']) expect(regras).toContain(trecho)
   })
 })

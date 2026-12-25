@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui'
 import { IconeDoJogo } from '@/components/jogo'
 import { BotaoDoGoogle, RetratoDaConta } from '@/conta/PecasDaConta'
-import CreditosDosRecursos from '@/components/jogo/CreditosDosRecursos'
+import CreditosDosRecursos from '@/creditos/CreditosDosRecursos'
 import type { ContaGoogle, DisponibilidadeDoGoogle } from '@/conta/contaGoogle'
 import type { Conexao } from '@/conta/useConexao'
 import BrasaoDoParalaxe from '@/vida/BrasaoDoParalaxe'

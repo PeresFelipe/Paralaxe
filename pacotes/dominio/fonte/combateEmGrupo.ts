@@ -4,7 +4,8 @@
  * O modo demonstração é explicitamente não narrativo, sem convocar ou recrutar PNJs.
  */
 import type { PartidaLocal } from './personagem'
-import { derivarEstatisticasDeCombateDoJogador, type CatalogoDeConteudoDeCombate, type DefinicaoDeHabilidadeDoInimigo } from './combate'
+import { derivarEstatisticasDeCombateDoJogador } from './estatisticasDeCombate'
+import type { CatalogoDeConteudoDeCombate, DefinicaoDeHabilidadeDoInimigo } from './tiposDeCombate'
 import { criarEstadoDeAmeaca, escolherAlvoDaAmeaca, provocarInimigo, registrarAmeaca,
   type EstadoDeAmeaca } from './ameaca'
 

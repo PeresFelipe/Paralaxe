@@ -5,7 +5,7 @@ import {
   simularCombate, sortearSaque, type AtributosDoPersonagem, type IdDaClasseDoPersonagem, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  atualizarQuadroDePedidos, CAMINHOS, CLASSES_DE_PERSONAGEM, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, INIMIGOS_DOS_CAMINHOS, PRESENTES_INICIAIS, SAQUES, obterCaminho, obterConjuntoDeHabilidadesAntesDaMasmorra,
+  atualizarQuadroDePedidos, CAMINHOS, CLASSES_DE_PERSONAGEM, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, INIMIGOS_DOS_CAMINHOS, PRESENTES_INICIAIS, SAQUES, obterConjuntoDeHabilidadesAntesDaMasmorra,
   obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem, obterSaque,
 } from './indice'
 
@@ -58,7 +58,7 @@ describe('vitória em um caminho', () => {
     expect(contarVitorias(segunda.partida, 'inimigo.porco')).toBe(2)
   })
   it('o lobo mantém o prêmio da introdução e abre o Bosque, também em partidas antigas', () => {
-    const bosque = obterCaminho('bosque')!
+    const bosque = CAMINHOS.find(({ id }) => id === 'bosque')!
     const inicial = nova()
     expect(caminhoEstaAberto(inicial, bosque)).toBe(false)
     const { partida, moedas } = vencer(inicial, 'inimigo.estrada-lobo')

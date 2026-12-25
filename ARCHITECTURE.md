@@ -56,10 +56,6 @@ aplicativos/jogo/fonte/
         ComparacaoDeEquipamento.tsx
         ComparacaoDeEquipamento.module.css
         index.ts
-      CreditosDosRecursos/
-        CreditosDosRecursos.tsx
-        CreditosDosRecursos.module.css
-        index.ts
   features/               # composição das áreas/telas do jogo
     aplicativo-web/
       EstadoDoJogoWeb/
@@ -169,7 +165,7 @@ aplicativos/jogo (features, hooks e composição React)
 - Estado transitório de interação (seleção, confirmação, envio pendente e erro visível) pertence ao hook/feature que executa a ação. O domínio continua puro; telas capturam falhas na fronteira assíncrona e mostram mensagens com `role="alert"` ou `role="status"`. Mensagens técnicas realmente repetidas ficam em `rotulosDaInterface.ts`; mensagens de regras continuam vindo do domínio.
 - Números de balanceamento e definições do jogo pertencem a `pacotes/conteudo` e regras canônicas a `pacotes/dominio`, não a CSS/UI. A camada visual não cria cópias editáveis desses valores.
 - Recursos distribuídos são associados a uma atribuição em `catalogoDeCreditos.json`; `pnpm verificar:creditos` confere cobertura, avisos locais e links em HTTPS. Os dois PNGs de ambientação e a URL segura do perfil do autor foram incluídos na correção desta revisão.
-- O projeto não distribui áudio hoje. Não há serviço, estado ou controles de áudio em uso para extrair; quando um recurso sonoro for adicionado, mantenha a reprodução em um adaptador de infraestrutura e prefira eventos/estado acessíveis a controles dentro de regras de domínio.
+- O som fica em `aplicativos/jogo/fonte/som/`: `sons.ts` decide o que toca (função pura), `tocador.ts` é o único que fala com o Web Audio e `CamadaDeSom.tsx` o libera no primeiro toque. Nenhuma regra de domínio conhece som, toda informação sonora também aparece na tela e qualquer falha de áudio fica em silêncio.
 
 ## Verificações
 
@@ -207,9 +203,9 @@ O fim da reprodução visual não confirma um combate: o risco permanece bloquea
 ## Integridade, carregamento e estilos por funcionalidade
 
 - A persistência verifica a integridade do agregado depois das migrações e antes de substituir um save atual. Valida estrutura, datas, números finitos, quantidades, IDs duplicados e referências entre equipamentos/habilidades. As validações existentes de Vigília e Legado continuam sendo aplicadas. Não consultar catálogos de conteúdo no adaptador nem alterar o formato histórico para organizar código.
-- `EstruturaDoJogo` compõe o shell. `TelaDoPersonagem`, `TelaDeAventura`, `TelaDaCidade` e `TelaDeAtividades` carregam por `React.lazy`, com `Suspense` na área de conteúdo. Cabeçalho e navegação permanecem montados durante o carregamento.
+- `EstruturaDoJogo` compõe o shell. As peças fixas ficam em `estrutura/` (`BarraSuperior`, `BarraLateral`, `AvisoDoJogo`, `PaineisRapidos`) e as etapas de Dún Liath em `masmorra/` (`EntradaDaMasmorra`, `PreparacaoDaExpedicao`, `IncursaoEmAndamento`, `BolsaDaExpedicao`); `BancadaDaMasmorra` cuida só da sala em jogo. `TelaDoPersonagem`, `TelaDeAventura`, `TelaDaCidade` e `TelaDeAtividades` carregam por `React.lazy`, com `Suspense` na área de conteúdo. Cabeçalho e navegação permanecem montados durante o carregamento.
 - Todos os módulos da distribuição, imagens efetivamente exibidas, fontes e avisos de licença permanecem no pré-cache da PWA. Apenas fontes de geração e artes sem consumidor são excluídas por `globIgnores`; continuam disponíveis no repositório e na distribuição. Reavaliar essas exclusões se um arquivo passar a ser usado pela interface.
-- `features/criacao/CartaoDaClasse` possui a seleção, arte decorativa e CSS Module da classe. `Button` recebe conteúdo genérico; não estiliza `.criacao-classe-*`. Preservar tokens, proporções, quadros e redução de movimento ao modificar esse componente.
+- `features/criacao/CartaoDaClasse` possui a seleção da classe; a arte vem de `criacao/ArteDaClasse`, que usa as folhas de `estrada/lutadores` sempre em ampliação inteira. `Button` recebe conteúdo genérico; não estiliza `.criacao-classe-*`. Preservar tokens, proporções, quadros e redução de movimento ao modificar esse componente.
 - Testes de concorrência e falha exercitam a fila/casos de uso; testes semânticos renderizam HTML. Testes estáticos de CSS continuam úteis para tokens/cascata, mas não substituem verificação visual em navegador.
 
 
@@ -233,3 +229,15 @@ A checagem CSS ignora comentários e mantém exceções somente para breakpoints
 ## Seção independente Cartas
 
 A navegação principal inclui o destino cartas, independente de Atividades. A tela é responsável apenas por apresentação, filtros, seleção e comandos tipados. O hook da partida chama o domínio para abrir o pacote e retorna o resultado somente após a persistência; o componente não calcula recompensas. Consulte docs/CARDS_OPENING.md para fluxo, atlas de arte e limitações atuais.
+
+## Limite de profundidade na validação de saves
+
+A validação recursiva do agregado de partida aplica limite explícito de 256 níveis a todos os campos, inclusive extensões opcionais. Isso protege importação/restauração contra objetos excessivamente aninhados que poderiam esgotar a pilha JavaScript; a validação continua sem mutar o objeto e rejeita o save com erro de caminho. O limite não altera o esquema persistido nem a migração de saves legítimos, cuja estrutura é rasa.
+
+## Uma aba por vez
+
+`abas/disputaDoJogo.ts` usa a trava do navegador (`navigator.locks`) para que só uma aba tenha a partida aberta. Sem isso, duas abas gravariam o mesmo personagem e a última apagaria o progresso da outra. Quem chega depois vê a tela de `UmaAbaPorVez` e pode tomar a vez; a aba anterior se desmonta e volta a esperar. Navegadores sem a trava jogam sem essa proteção.
+
+## Relógio do trabalho
+
+O progresso conta segundos inteiros. `obterInstanteProcessado` guarda até onde o relógio foi contado, e a fração que sobra entra na atualização seguinte: o jogo aberto rende o mesmo que o fechado.

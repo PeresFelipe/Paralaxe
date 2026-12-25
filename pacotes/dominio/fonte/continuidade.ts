@@ -3,9 +3,11 @@
  * Mantém a seleção de coleta ou receita, mas desloca sua referência de tempo para que
  * o período passado em combate ou masmorra não gere produção paralela.
  */
-import { simularCombate, type RecursosDeCombate } from './combate'
+import { simularCombate } from './combate'
+import type { RecursosDeCombate } from './tiposDeCombate'
 import type { PartidaLocal } from './personagem'
-import { iniciarMasmorra, type DefinicaoDeMasmorra } from './masmorra'
+import { iniciarMasmorra } from './masmorra'
+import type { DefinicaoDeMasmorra } from './tiposDaMasmorra'
 
 /**
  * Congela a referência de tempo do trabalho ocioso selecionado.

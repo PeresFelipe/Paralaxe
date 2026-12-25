@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CAMINHOS, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, obterCaminho } from '@paralaxe/conteudo'
+import { CAMINHOS, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
 import { criarPartidaLocal, type PartidaLocal } from '@paralaxe/dominio'
 import { obterDesenhoDaCriatura } from './criaturas'
 import { escolherCriatura, listarSaque, obterCaminhoAtual } from './escolhas'
@@ -38,7 +38,7 @@ describe('arte dos caminhos', () => {
 
 describe('escolhas da tela', () => {
   it('começa pelo lobo, depois mostra quem falta vencer e por fim o chefe', () => {
-    const estrada = obterCaminho('estrada')!
+    const estrada = CAMINHOS.find(({ id }) => id === 'estrada')!
     expect(escolherCriatura(partida(), estrada)).toBe('inimigo.estrada-lobo')
     expect(escolherCriatura(partida({}, true), estrada)).toBe('inimigo.galinha')
     const todas = Object.fromEntries(estrada.idsDosInimigos.map(id => [id, 1]))
@@ -61,11 +61,11 @@ describe('escolhas da tela', () => {
 describe('sequência de lutas', () => {
   it('soma prêmios e junta itens iguais sem alterar a conta anterior', () => {
     const pena = { idDaDefinicao: 'item.espolio.pena', quantidade: 1, equipamento: false }
-    const uma = somarNaSessao(SESSAO_VAZIA, { xp: 2, moedas: 3, itens: [pena], deixados: [] }, true)
-    const duas = somarNaSessao(uma, { xp: 2, moedas: 0, itens: [pena], deixados: [pena] }, true)
-    expect(duas).toMatchObject({ vitorias: 2, xp: 4, moedas: 3, itens: [{ quantidade: 2 }], deixados: [{ quantidade: 1 }] })
+    const uma = somarNaSessao(SESSAO_VAZIA, { xp: 2, moedas: 3, itens: [pena], deixados: [], usouAnimo: false }, true)
+    const duas = somarNaSessao(uma, { xp: 2, moedas: 0, itens: [pena], deixados: [pena], usouAnimo: true }, true)
+    expect(duas).toMatchObject({ vitorias: 2, xp: 4, moedas: 3, itens: [{ quantidade: 2 }], deixados: [{ quantidade: 1 }], dobrados: 1 })
     expect(uma.itens[0]!.quantidade).toBe(1)
-    expect(somarNaSessao(duas, { xp: 0, moedas: -5, itens: [], deixados: [] }, false)).toMatchObject({ vitorias: 2, moedas: -2 })
+    expect(somarNaSessao(duas, { xp: 0, moedas: -5, itens: [], deixados: [], usouAnimo: false }, false)).toMatchObject({ vitorias: 2, moedas: -2 })
   })
   it('pular a luta não rende mais que assistir em velocidade 2', () => {
     expect(obterEsperaEntreLutas(30, 2)).toBe(13)

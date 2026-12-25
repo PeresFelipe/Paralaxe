@@ -10,6 +10,10 @@
       "titulo": "Interface e tipografia"
     },
     {
+      "id": "sons",
+      "titulo": "Sons e músicas"
+    },
+    {
       "id": "projeto",
       "titulo": "Produção do projeto"
     },
@@ -289,8 +293,6 @@
       "arquivos": [
         "/arte/cenas-geradas.webp",
         "/arte/retratos-gerados.webp",
-        "/arte/retrato-guerreiro.png",
-        "/arte/atividades/pesca.gif",
         "/arte/atividades/pesca-suave.gif",
         "/arte/atividades/pesca-estatico.png",
         "/favicon.svg",
@@ -826,7 +828,7 @@
           "url": "https://github.com/itajaja/hb"
         }
       ],
-      "contribuicao": "Indexação e seleção de alvos para as decisões de Dún Liath; projeção hexagonal da primeira cena.",
+      "contribuicao": "Indexação e seleção de alvos para as decisões de Dún Liath.",
       "licenca": {
         "nome": "MIT",
         "url": "/creditos/hexa-battle.txt"
@@ -1042,22 +1044,16 @@
       "arquivos": [
         "/arte/mapa-da-cidade/",
         "/arte/cenas-em-pixel/",
-        "/arte/atividades/culinaria.gif",
         "/arte/atividades/culinaria-suave.gif",
         "/arte/atividades/culinaria-estatico.png",
-        "/arte/atividades/forja.gif",
         "/arte/atividades/forja-suave.gif",
         "/arte/atividades/forja-estatico.png",
-        "/arte/atividades/herbologia.gif",
         "/arte/atividades/herbologia-suave.gif",
         "/arte/atividades/herbologia-estatico.png",
-        "/arte/atividades/lenhador.gif",
         "/arte/atividades/lenhador-suave.gif",
         "/arte/atividades/lenhador-estatico.png",
-        "/arte/atividades/metalurgia.gif",
         "/arte/atividades/metalurgia-suave.gif",
         "/arte/atividades/metalurgia-estatico.png",
-        "/arte/atividades/mineracao.gif",
         "/arte/atividades/mineracao-suave.gif",
         "/arte/atividades/mineracao-estatico.png",
         "/arte/masmorra/",
@@ -1122,6 +1118,188 @@
       ],
       "arquivos": [
         "/arte/interface/google.svg"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "sons-rpg-kenney",
+      "grupo": "sons",
+      "titulo": "50 RPG sound effects — golpes, moedas e cartas",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Sons de luta, moedas, cartas e botões principais.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/50-rpg-sound-effects",
+      "modificacoes": "Silêncio cortado, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/confirmar.mp3",
+        "/sons/efeitos/golpe.mp3",
+        "/sons/efeitos/errou.mp3",
+        "/sons/efeitos/sofrido.mp3",
+        "/sons/efeitos/guarda.mp3",
+        "/sons/efeitos/aviso.mp3",
+        "/sons/efeitos/moeda.mp3",
+        "/sons/efeitos/carta.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "sons-melodias-kenney",
+      "grupo": "sons",
+      "titulo": "85 Short music jingles — vitória, nível e avisos",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Melodias curtas de vitória, nível, obra, cura e avisos.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/85-short-music-jingles",
+      "modificacoes": "Silêncio cortado, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/cura.mp3",
+        "/sons/efeitos/vitoria.mp3",
+        "/sons/efeitos/derrota.mp3",
+        "/sons/efeitos/nivel.mp3",
+        "/sons/efeitos/obra.mp3",
+        "/sons/efeitos/conquista.mp3",
+        "/sons/efeitos/erro.mp3",
+        "/sons/efeitos/carta-rara.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "sons-interface-kenney",
+      "grupo": "sons",
+      "titulo": "Interface Sounds — toque",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Som discreto dos botões.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney.nl/assets/interface-sounds",
+      "modificacoes": "Silêncio cortado, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/toque.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "sons-espada-starninjas",
+      "grupo": "sons",
+      "titulo": "20 Sword Sound Effects — golpe crítico",
+      "autores": [
+        {
+          "nome": "StarNinjas",
+          "url": "https://opengameart.org/users/starninjas"
+        }
+      ],
+      "contribuicao": "Choque de espadas do golpe crítico.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+      "modificacoes": "Silêncio cortado, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/critico.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "musica-vila",
+      "grupo": "sons",
+      "titulo": "Medieval: Exploration",
+      "autores": [
+        {
+          "nome": "RandomMind",
+          "url": "https://opengameart.org/users/randommind"
+        }
+      ],
+      "contribuicao": "Música da vila e do trabalho.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/medieval-exploration",
+      "modificacoes": "Volume igualado, fim silencioso cortado para repetir e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/musicas/vila.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "musica-luta",
+      "grupo": "sons",
+      "titulo": "Medieval: Battle",
+      "autores": [
+        {
+          "nome": "RandomMind",
+          "url": "https://opengameart.org/users/randommind"
+        }
+      ],
+      "contribuicao": "Música das lutas e de Dún Liath.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/medieval-battle",
+      "modificacoes": "Volume igualado, fim silencioso cortado para repetir e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/musicas/luta.mp3"
       ],
       "creditosComplementares": []
     }

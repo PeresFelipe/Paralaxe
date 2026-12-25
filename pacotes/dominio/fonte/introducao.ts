@@ -3,7 +3,8 @@
  * Reaproveita o resultado do motor e acrescenta o bônus do primeiro serviço uma única vez.
  */
 import type { PartidaLocal } from './personagem'
-import { aplicarResultadoDeCombate, type ResultadoDeCombate } from './combate'
+import { aplicarResultadoDeCombate } from './combate'
+import type { ResultadoDeCombate } from './tiposDeCombate'
 import { concederXpGeral } from './progressao'
 
 /** Repetir o lobo é treino: sem isto, segundos de luta fácil renderiam mais que uma expedição. */

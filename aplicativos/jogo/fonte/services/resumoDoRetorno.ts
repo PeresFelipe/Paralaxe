@@ -1,6 +1,6 @@
 /** Relato puro do período reconciliado pelo domínio, sem alterar recompensas nem saves. */
 import { obterDefinicaoDeAtividadeOciosa, obterDefinicaoDeEquipamento, obterDefinicaoDeReceitaDeFabricacao, VERBOS_DOS_OFICIOS } from '@paralaxe/conteudo'
-import { obterLimiteDeAusenciaDaPartida, obterXpDeProfissaoParaProximoNivel, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
+import { obterAnimo, obterLimiteDeAusenciaDaPartida, obterXpDeProfissaoParaProximoNivel, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
 import { formatarAusencia } from './partida'
 import { obterGerundio, obterVerboDaReceita, rotulosDosItens, rotulosDasProfissoes } from '../rotulosDoJogo'
 
@@ -32,6 +32,8 @@ export interface DetalhesDoRetorno {
   oficios: readonly OficioDoRetorno[]
   xpTotal: number
   nivelDoPersonagem: { anterior: number; atual: number } | null
+  /** Ânimo juntado no período; nulo quando nada entrou. */
+  animo: { ganho: number; total: number } | null
   avisos: readonly string[]
 }
 
@@ -94,6 +96,7 @@ export function obterDetalhesDoRetorno(
   const sujeito = trabalhoAtual ? 'Um dos seus trabalhos' : 'O trabalho'
   if (relato && /bolsa cheia/i.test(relato)) avisos.push(`${sujeito} parou porque a bolsa encheu.`)
   else if (relato && /faltam materiais/i.test(relato)) avisos.push(`${sujeito} parou por falta de materiais.`)
+  const [animoAnterior, animoAtual] = [obterAnimo(anterior).pontos, obterAnimo(posterior).pontos]
   const [nivelAnterior, nivelAtual] = [anterior.personagem.nivel, posterior.personagem.nivel]
   return {
     oficio: trabalhoAnterior?.oficio ?? null,
@@ -103,6 +106,7 @@ export function obterDetalhesDoRetorno(
     oficios,
     xpTotal: oficios.reduce((soma, oficio) => soma + oficio.xpGanho, 0),
     nivelDoPersonagem: nivelAtual > nivelAnterior ? { anterior: nivelAnterior, atual: nivelAtual } : null,
+    animo: animoAtual > animoAnterior ? { ganho: animoAtual - animoAnterior, total: animoAtual } : null,
     avisos,
   }
 }

@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
-import { aceitarContratoDeDunLiath, type DefinicaoDeMasmorra } from './masmorra'
+import { aceitarContratoDeDunLiath } from './masmorra'
+import type { DefinicaoDeMasmorra } from './tiposDaMasmorra'
 import { iniciarAtividadeOciosa, type DefinicaoDeAtividadeOciosa } from './ocioso'
 import {
   pausarTrabalhoAtualDuranteRisco,

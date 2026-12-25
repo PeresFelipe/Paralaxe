@@ -10,8 +10,8 @@ Os links abaixo do inventário continuam apontando para o snapshot documentado. 
 
 | Uso | Ponto atual do código |
 | --- | --- |
-| GIFs e faixas Idle das seis classes | `aplicativos/jogo/fonte/features/criacao/CartaoDaClasse/CartaoDaClasse.tsx` |
-| Animação e dimensão da arte de classe | `aplicativos/jogo/fonte/features/criacao/CartaoDaClasse/CartaoDaClasse.module.css` |
+| Folhas Idle das seis classes na escolha | `aplicativos/jogo/fonte/criacao/ArteDaClasse.tsx` |
+| Animação e dimensão da arte de classe | `aplicativos/jogo/fonte/criacao/ArteDaClasse.module.css` |
 | Ícones das abas do personagem | `aplicativos/jogo/fonte/features/personagem/TelaDoPersonagem.tsx` |
 | Ícones dos atalhos de Aventura | `aplicativos/jogo/fonte/features/aventura/TelaDeAventura.tsx` |
 | Ícones dos locais da Cidade | `aplicativos/jogo/fonte/features/cidade/TelaDaCidade.tsx` |

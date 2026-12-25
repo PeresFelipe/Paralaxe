@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { usePreferenciaDeMovimentoReduzido } from './preferenciaMovimentoReduzido';
-import { CreditosDosRecursos } from "@/components/jogo";
+import CreditosDosRecursos from "@/creditos/CreditosDosRecursos";
 import { Button, Card } from "@/components/ui";
 import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/features/navegacao/modosDeLargura";
 import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";
@@ -15,6 +15,7 @@ import AvisosRecentes from "@/avisos/AvisosRecentes";
 import type { AvisoRecente } from "@/avisos/historicoDeAvisos";
 import Glossario from "@/glossario/Glossario";
 import { aplicarTamanhoDoTexto, guardarTempoDoAviso, lerTamanhoDoTexto, lerTempoDoAviso, TAMANHOS_DO_TEXTO, TEMPOS_DO_AVISO, type TamanhoDoTexto, type TempoDoAviso } from "@/preferencias/preferenciasDeLeitura";
+import EscolhaDeVolume from "@/som/EscolhaDeVolume";
 import ComoJogar from "@/guia/ComoJogar";
 import NotasDeAtualizacao from "@/notas/NotasDeAtualizacao";
 import estilos from "./TelaDeConfiguracoes.module.css";
@@ -62,7 +63,7 @@ function LinhaDeAjuste({ id, titulo, descricao, children }: {
   );
 }
 
-/** Agrupa Conta, Ajuda, Sobre, Aparência, Acessibilidade, Partida e Testes, mostrando sempre a escolha atual. */
+/** Agrupa Conta, Ajuda, Sobre, Aparência, Som, Acessibilidade, Partida e Testes, mostrando sempre a escolha atual. */
 export default function TelaDeConfiguracoes({
   tema,
   aoEscolherTema,
@@ -152,6 +153,16 @@ export default function TelaDeConfiguracoes({
               ))}
             </div>
           </LinhaDeAjuste></div>
+        </Card>
+
+        <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-som">
+          <h2 id="configuracoes-som">Som</h2>
+          <LinhaDeAjuste id="configuracoes-efeitos" titulo="Efeitos" descricao="Golpes, moedas, cartas e botões.">
+            <EscolhaDeVolume canal="efeitos" rotuladoPor="configuracoes-efeitos-titulo" className={estilos.escolhas} />
+          </LinhaDeAjuste>
+          <LinhaDeAjuste id="configuracoes-musica" titulo="Música" descricao="Muda da vila para as lutas. Silencia quando você sai do jogo.">
+            <EscolhaDeVolume canal="musica" rotuladoPor="configuracoes-musica-titulo" className={estilos.escolhas} />
+          </LinhaDeAjuste>
         </Card>
 
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-acessibilidade">

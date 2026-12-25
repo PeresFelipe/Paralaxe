@@ -84,6 +84,9 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
     return () => window.removeEventListener('pageshow', reabrir)
   }, [])
 
+  // Outra aba tomou a vez: esta para de enviar para a conta.
+  useEffect(() => () => desligar.current?.(), [])
+
   async function entrarComConta(escolhida: ContaGoogle, testes: boolean) {
     const repositorio = testes ? repositorioDePartidas : ocultarTestes(repositorioDePartidas)
     const sincronizador = criarSincronizador({ conta: escolhida.id, repositorio, servidor, armazenamento: () => window.localStorage, serializarBackup, lerBackup })

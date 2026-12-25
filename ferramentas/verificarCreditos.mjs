@@ -26,8 +26,8 @@ async function listarArquivos(pasta) {
   return arquivos
 }
 const arquivos = await listarArquivos(publico)
-/** Restringe a cobertura obrigatória aos formatos de imagem e fonte distribuídos. */
-const recursosVisuais = arquivos.filter((arquivo) => /\.(png|gif|webp|svg|ttf|woff2?|jpe?g|avif|otf)$/i.test(arquivo))
+/** Restringe a cobertura obrigatória aos formatos de imagem, fonte e som distribuídos. */
+const recursosVisuais = arquivos.filter((arquivo) => /\.(png|gif|webp|svg|ttf|woff2?|jpe?g|avif|otf|mp3)$/i.test(arquivo))
 /** Caminhos terminados em / abrangem uma pasta inteira; os demais identificam um único arquivo. */
 const pertence = (arquivo, caminho) => caminho.endsWith('/') ? arquivo.startsWith(caminho) : arquivo === caminho
 const avisos = new Set(['/creditos/LEIA-ME.txt'])

@@ -1,5 +1,5 @@
 /** Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
-import { ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH, MODOS_DOS_PEDIDOS, PEDIDOS_POR_QUADRO } from '@paralaxe/dominio'
+import { MINUTOS_DE_VIDA_REAL_POR_DIA, ANIMO_MAXIMO, ANIMO_MAXIMO_POR_EXPEDICAO, SEGUNDOS_DE_TRABALHO_POR_ANIMO, ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH, MODOS_DOS_PEDIDOS, PEDIDOS_POR_QUADRO } from '@paralaxe/dominio'
 
 function falhar(caminho: string): never { throw new Error(`Partida inválida: ${caminho}.`) }
 function registro(valor: unknown, caminho: string): Record<string, unknown> {
@@ -129,6 +129,16 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
     natural(escolhidos.oficio, 'cartas.pacotesEscolhidos.oficio'); natural(escolhidos.luta, 'cartas.pacotesEscolhidos.luta')
     if (Number(escolhidos.oficio) + Number(escolhidos.luta) > Number(cartas.pacotesDisponiveis)) falhar('cartas.pacotesEscolhidos: acima dos disponíveis')
   }
+  if (partida.animo !== undefined) {
+    const animo = registro(partida.animo, 'animo')
+    natural(animo.pontos, 'animo.pontos'); natural(animo.segundos, 'animo.segundos')
+    if ((animo.pontos as number) > ANIMO_MAXIMO || (animo.segundos as number) >= SEGUNDOS_DE_TRABALHO_POR_ANIMO) falhar('animo')
+  }
+  if (partida.vidaReal !== undefined) {
+    const vidaReal = registro(partida.vidaReal, 'vidaReal')
+    natural(vidaReal.minutos, 'vidaReal.minutos')
+    if (typeof vidaReal.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(vidaReal.dia) || typeof vidaReal.animoRecebido !== 'boolean' || (vidaReal.minutos as number) > MINUTOS_DE_VIDA_REAL_POR_DIA) falhar('vidaReal')
+  }
   if (partida.pedidos !== undefined) {
     const quadro = registro(partida.pedidos, 'pedidos')
     natural(quadro.quadrosFechados, 'pedidos.quadrosFechados')
@@ -204,6 +214,7 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   for (const chave of ['dunLiathFacilConquistado', 'contratoAceito', 'contratoConcluido', 'guardaInstintivaDesbloqueada']) if (typeof masmorra[chave] !== 'boolean') falhar(`masmorra.${chave}`)
   if (masmorra.expedicaoAtiva !== null) {
     const expedicao = registro(masmorra.expedicaoAtiva, 'expedicao')
+    if (expedicao.animoUsado !== undefined) { natural(expedicao.animoUsado, 'expedicao.animoUsado'); if ((expedicao.animoUsado as number) > ANIMO_MAXIMO_POR_EXPEDICAO) falhar('expedicao.animoUsado') }
     identificador(expedicao.idDaDefinicaoDaMasmorra, 'expedicao.idDaDefinicaoDaMasmorra')
     identificador(expedicao.idDaSalaAtual, 'expedicao.idDaSalaAtual')
     opcao(expedicao.dificuldade, DIFICULDADES_DE_DUN_LIATH, 'expedicao.dificuldade')

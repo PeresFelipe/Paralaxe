@@ -3,6 +3,8 @@
  * atual, sem mudar o que passou. O resultado só é gravado no fim e continua disponível se a gravação falhar.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { obterSomDoAcontecimento } from '@/som/sons'
+import { tocar } from '@/som/tocador'
 import type { EntradaDoRegistroDeCombate, IntervencaoDeCombate, ResultadoDeCombate } from '@paralaxe/dominio'
 
 export type VelocidadeDaLuta = 1 | 2 | 4
@@ -53,10 +55,16 @@ export function useLuta({ simular, gravar, ouvinte }: {
         const acabou = r.instante >= luta.duracaoEmSegundos
         // A duração é arredondada: no fim, mostra também o golpe que ficou milésimos depois dela.
         while (r.vistas < luta.registro.length && (acabou || luta.registro[r.vistas]!.instanteEmSegundos <= r.instante)) {
-          atual.current.ouvinte.acontecer(luta.registro[r.vistas]!, atual.current.velocidade)
+          const entrada = luta.registro[r.vistas]!
+          atual.current.ouvinte.acontecer(entrada, atual.current.velocidade)
+          const som = obterSomDoAcontecimento(entrada)
+          if (som) tocar(som)
           r.vistas++
         }
-        if (acabou && r.fim === 0) atual.current.ouvinte.encerrar(luta)
+        if (acabou && r.fim === 0) {
+          atual.current.ouvinte.encerrar(luta)
+          tocar(luta.desfecho === 'vitoria' ? 'vitoria' : 'derrota')
+        }
         if (acabou) r.fim += segundos
         if (agora - desenhado > 50 || acabou) { desenhado = agora; definirInstante(r.instante) }
         if (r.fim >= DESFECHO) { void salvar(); return }

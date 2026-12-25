@@ -2,8 +2,10 @@
  * @file Caminhos da Aventura: lugares com criaturas, saque próprio e um chefe que abre o lugar seguinte.
  * O domínio sorteia e entrega; nomes, chances e valores vêm do conteúdo. Os lugares são destinos diretos, sem viagem.
  */
+import { gastarAnimo, obterAnimo } from './animo'
 import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from './armazenamento'
-import { aplicarResultadoDeCombate, type ResultadoDeCombate } from './combate'
+import { aplicarResultadoDeCombate } from './combate'
+import type { ResultadoDeCombate } from './tiposDeCombate'
 import type { BonusNosCaminhos } from './cartas'
 import { ajustarRecompensaDaEstrada, aplicarResultadoDoCombateNaEstrada } from './introducao'
 import type { PartidaLocal } from './personagem'
@@ -46,6 +48,8 @@ export interface FimDaLutaNoCaminho {
   /** Itens sorteados que não couberam na bolsa. */
   deixados: ItemObtido[]
   primeiraVitoria: boolean
+  /** O saque veio em dobro. */
+  usouAnimo: boolean
 }
 
 /** Partidas antigas só lembram que venceram o lobo, não quantas vezes. */
@@ -93,6 +97,11 @@ export function sortearSaque(saque: SaqueDaCriatura, semente: number, saquePerce
   }
 }
 
+/** Peças entram uma a uma, porque cada equipamento é uma instância própria. */
+function dobrarSaque({ moedas, itens }: { moedas: number; itens: ItemObtido[] }) {
+  return { moedas: moedas * 2, itens: itens.flatMap(item => item.equipamento ? [item, item] : [{ ...item, quantidade: item.quantidade * 2 }]) }
+}
+
 /** Entrega o que cabe na bolsa; uma bolsa cheia nunca impede de registrar a vitória. */
 function receberItens(partida: PartidaLocal, itens: readonly ItemObtido[]) {
   let atual = partida
@@ -134,6 +143,7 @@ export function concluirLutaNoCaminho(
     : aplicarResultadoDeCombate(partida, idDoInimigo, resultado, agora)
   let itens: ItemObtido[] = []
   let deixados: ItemObtido[] = []
+  let usouAnimo = false
   if (venceu) {
     // O motor só soma a XP; a progressão recalcula níveis e pontos a partir do valor anterior. A regra do lobo já faz isso.
     if (idDoInimigo !== ID_DO_LOBO) proxima = concederXpGeral(
@@ -144,7 +154,11 @@ export function concluirLutaNoCaminho(
     const xpDaCarta = acumularPercentual(xpDaLuta, bonus.xpPercentual, obterSobrasDaCarta(partida, 'combate').xp)
     if (xpDaCarta.ganho > 0) proxima = concederXpGeral(proxima, xpDaCarta.ganho, agora)
     proxima = { ...proxima, cartas: guardarSobrasDaCarta(proxima.cartas, 'combate', { xp: xpDaCarta.sobra }) }
-    const sorteado = sortearSaque(saque, resultado.semente, bonus.saquePercentual)
+    const comum = sortearSaque(saque, resultado.semente, bonus.saquePercentual)
+    // Vitória sem saque não gasta Ânimo: não haveria o que dobrar.
+    usouAnimo = obterAnimo(partida).pontos > 0 && (comum.moedas > 0 || comum.itens.length > 0)
+    if (usouAnimo) proxima = gastarAnimo(proxima, 1)
+    const sorteado = usouAnimo ? dobrarSaque(comum) : comum
     const entrega = receberItens({
       ...proxima,
       personagem: { ...proxima.personagem, ouro: proxima.personagem.ouro + sorteado.moedas + (primeiraVitoria && idDoInimigo !== ID_DO_LOBO ? saque.primeiraVitoria.moedas : 0) },
@@ -155,7 +169,7 @@ export function concluirLutaNoCaminho(
     deixados = entrega.deixados
   }
   return {
-    partida: proxima, itens, deixados, primeiraVitoria,
+    partida: proxima, itens, deixados, primeiraVitoria, usouAnimo,
     xp: proxima.personagem.xp - partida.personagem.xp, moedas: proxima.personagem.ouro - partida.personagem.ouro,
   }
 }

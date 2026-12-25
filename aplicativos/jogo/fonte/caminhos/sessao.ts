@@ -1,8 +1,8 @@
 /** @file Soma do que a sequência de lutas rendeu e ritmo entre uma luta e outra. */
 import type { FimDaLutaNoCaminho, ItemObtido } from '@paralaxe/dominio'
 
-export interface SessaoDeLutas { vitorias: number; xp: number; moedas: number; itens: readonly ItemObtido[]; deixados: readonly ItemObtido[] }
-export const SESSAO_VAZIA: SessaoDeLutas = { vitorias: 0, xp: 0, moedas: 0, itens: [], deixados: [] }
+export interface SessaoDeLutas { vitorias: number; xp: number; moedas: number; itens: readonly ItemObtido[]; deixados: readonly ItemObtido[]; /** Saques que vieram em dobro. */ dobrados: number }
+export const SESSAO_VAZIA: SessaoDeLutas = { vitorias: 0, xp: 0, moedas: 0, itens: [], deixados: [], dobrados: 0 }
 
 export function juntarItens(antes: readonly ItemObtido[], novos: readonly ItemObtido[]): ItemObtido[] {
   const soma = antes.map(item => ({ ...item }))
@@ -14,10 +14,11 @@ export function juntarItens(antes: readonly ItemObtido[], novos: readonly ItemOb
   return soma
 }
 
-export function somarNaSessao(sessao: SessaoDeLutas, fim: Pick<FimDaLutaNoCaminho, 'xp' | 'moedas' | 'itens' | 'deixados'>, venceu: boolean): SessaoDeLutas {
+export function somarNaSessao(sessao: SessaoDeLutas, fim: Pick<FimDaLutaNoCaminho, 'xp' | 'moedas' | 'itens' | 'deixados' | 'usouAnimo'>, venceu: boolean): SessaoDeLutas {
   return {
     vitorias: sessao.vitorias + Number(venceu), xp: sessao.xp + fim.xp, moedas: sessao.moedas + fim.moedas,
     itens: juntarItens(sessao.itens, fim.itens), deixados: juntarItens(sessao.deixados, fim.deixados),
+    dobrados: sessao.dobrados + Number(fim.usouAnimo),
   }
 }
 

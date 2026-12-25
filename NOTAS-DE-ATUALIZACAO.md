@@ -16,6 +16,55 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.23.1 - 25/12/2026
+
+### Correções
+
+- Na escolha da classe, os heróis apareciam pequenos e borrados. Agora estão maiores, nítidos e com os pés na mesma linha.
+
+## 0.23.0 - 25/12/2026
+
+### Novidades
+
+- Se o Paralaxe já estiver aberto em outra aba, o jogo avisa e você escolhe em qual quer jogar.
+- O jogo ficou mais leve para baixar e abrir.
+
+### Correções
+
+- O trabalho rendia um pouco menos com o jogo aberto do que fechado. Agora rende igual.
+- Jogar em duas abas ao mesmo tempo podia apagar parte do progresso.
+
+## 0.22.0 - 25/12/2026
+
+### Novidades
+
+- Na Vida Real, você vê o nível que vai alcançar antes de receber, e uma cena comemora o ganho.
+- Arrumar a casa também conta e dá XP em Metalurgia ou Herbologia.
+- O ofício em que você está trabalhando já vem escolhido, quando a atividade permite.
+- A lista de palavras do jogo agora explica a Vida Real.
+
+## 0.21.0 - 25/12/2026
+
+### Novidades
+
+- Chegou a Vida Real, em Atividades. Conte o que você fez fora do jogo e receba XP: caminhada, corrida, treino, cozinha, leitura ou estudo.
+- Cada 10 minutos seus valem 5 de trabalho. Em algumas atividades, você escolhe o ofício que ganha.
+- Correr ou pedalar dá XP direto para o herói. Dormir bem dá 2 de Ânimo, uma vez por dia.
+- Dá para contar até 40 minutos por dia, e o limite renova à meia-noite.
+- O jogo não grava o que você fez, só quantos minutos já usou no dia.
+
+## 0.20.0 - 25/12/2026
+
+### Novidades
+
+- O jogo agora tem som: golpes, guarda, moedas, cartas, subida de nível, obras e botões.
+- Há uma música para a vila e outra para as lutas e Dún Liath. O som começa no primeiro toque e para quando você sai do jogo.
+- Em Configurações, Som, você escolhe o volume dos efeitos e da música, ou desliga cada um.
+- Chegou o Ânimo. Cada 30 minutos de trabalho juntam 1, até 8, com o jogo aberto ou fechado.
+- Nos caminhos, cada Ânimo dobra as moedas e os itens de uma vitória. Só é usado quando algo cai.
+- Em Dún Liath, a expedição leva até 4 de Ânimo e aumenta a chance de peças raras.
+- Quando você volta ao jogo, o resumo mostra o Ânimo que juntou.
+
 ## 0.19.0 - 25/12/2026
 
 ### Novidades

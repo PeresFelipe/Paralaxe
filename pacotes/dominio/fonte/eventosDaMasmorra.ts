@@ -2,7 +2,7 @@
  * @file Seis encontros sem luta de Dún Liath (GDD §32), cada um com duas escolhas.
  * O detalhe da escolha informa risco e contexto, nunca o resultado exato. Nenhuma é a correta.
  */
-import type { RecursosDeCombate } from './combate'
+import type { RecursosDeCombate } from './tiposDeCombate'
 
 export const IDS_DOS_EVENTOS = ['barricada', 'deposito', 'ferido', 'vozes', 'soldado', 'suprimentos'] as const
 export type IdDoEventoDaMasmorra = (typeof IDS_DOS_EVENTOS)[number]

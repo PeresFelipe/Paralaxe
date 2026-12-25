@@ -3,7 +3,7 @@
  * Mantém a identidade narrativa, salas canônicas e caminho garantido até Fairtheoir.
  * Varia armadilhas, indícios e a passagem opcional; nenhuma condição bloqueia o chefe.
  */
-import type { DefinicaoDeMasmorra, DefinicaoDeSalaDaMasmorra } from './masmorra'
+import type { DefinicaoDeMasmorra, DefinicaoDeSalaDaMasmorra } from './tiposDaMasmorra'
 import { EVENTOS_DA_MASMORRA } from './eventosDaMasmorra'
 import { salaPermiteBusca } from './interacoesDaMasmorra'
 

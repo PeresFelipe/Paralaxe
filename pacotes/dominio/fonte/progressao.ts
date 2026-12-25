@@ -23,8 +23,6 @@ export const XP_GERAL_PARA_PROXIMO_NIVEL = [
 
 /** Regra canônica: níveis gerais 1–99. Os custos novos são valores provisórios. */
 export const NIVEL_GERAL_MAXIMO = 99
-/** Alias legado para evitar quebra de importações antigas, mantendo o limite efetivo atualizado. */
-export const NIVEL_GERAL_MAXIMO_V01 = NIVEL_GERAL_MAXIMO
 
 export type DistribuicaoDeAtributos = Partial<Record<ChaveDeAtributo, number>>
 

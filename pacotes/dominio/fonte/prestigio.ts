@@ -115,8 +115,6 @@ export const NOS_DE_PRESTIGIO: readonly DefinicaoDeNoDePrestigio[] = [
   hibridoNo("prestigio.hibrido.tecnica-espirito.inquisidor", "tecnica-espirito", 'Inquisidor', '+1 Destreza e +1 Fé.', 2, 2, ["prestigio.hibrido.tecnica-espirito.conviccao-golpe"], [{ ramo: "tecnica", contagem: 4 }, { ramo: "espirito", contagem: 4 }]),
 ] as const
 
-export type IdDoNoDePrestigio = (typeof NOS_DE_PRESTIGIO)[number]['id']
-
 export const ROTULOS_DOS_RAMOS_DE_PRESTIGIO: Record<RamoPuroDePrestigio, string> = {
   corpo: 'Corpo',
   arcano: 'Arcano',

@@ -110,9 +110,6 @@ export const SAQUES: Readonly<Record<string, SaqueDaCriatura>> = {
   'inimigo.dragao': { moedas: moedas(1, 1, 5), itens: [item('item.espolio.rubi', 0.08), peca('caminho.anel-de-brasa', 0.04)], primeiraVitoria: { moedas: 200, xp: 1000 } },
 }
 
-export function obterCaminho(id: string): DefinicaoDoCaminho | null {
-  return CAMINHOS.find(caminho => caminho.id === id) ?? null
-}
 export function obterSaque(idDoInimigo: string): SaqueDaCriatura {
   const saque = Object.hasOwn(SAQUES, idDoInimigo) ? SAQUES[idDoInimigo] : undefined
   if (!saque) throw new Error('Esta criatura não vive em nenhum caminho.')

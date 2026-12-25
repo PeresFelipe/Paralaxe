@@ -5,17 +5,9 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
-import {
-  aceitarContratoDeDunLiath,
-  escolherCaminhoNaMasmorra,
-  decidirDestinoDoProtetor,
-  extrairExpedicaoDaMasmorra,
-  encerrarExpedicaoComDerrota,
-  resolverSalaDaMasmorra,
-  iniciarMasmorra,
-  type CatalogoDeConteudoDaMasmorra,
-  type DefinicaoDeMasmorra,
-} from './masmorra'
+import { aceitarContratoDeDunLiath, escolherCaminhoNaMasmorra, decidirDestinoDoProtetor, resolverSalaDaMasmorra, iniciarMasmorra } from './masmorra'
+import { extrairExpedicaoDaMasmorra, encerrarExpedicaoComDerrota } from './retornoDaMasmorra'
+import type { CatalogoDeConteudoDaMasmorra, DefinicaoDeMasmorra } from './tiposDaMasmorra'
 
 const classeDefinicao: DefinicaoDeClasseDoPersonagem = {
   id: "errante",

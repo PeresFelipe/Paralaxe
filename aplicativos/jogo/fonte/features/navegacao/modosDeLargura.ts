@@ -14,8 +14,3 @@ export const rotuloDoModoDeLargura: Record<ModoDeLargura, string> = {
   normal: 'Confortável',
   ampla: 'Ampla',
 }
-
-export function proximoModoDeLargura(atual: ModoDeLargura): ModoDeLargura {
-  const indice = MODOS_DE_LARGURA.indexOf(atual)
-  return MODOS_DE_LARGURA[(indice + 1) % MODOS_DE_LARGURA.length] ?? 'normal'
-}

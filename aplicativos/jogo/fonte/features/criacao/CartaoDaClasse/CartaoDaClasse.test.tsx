@@ -10,8 +10,7 @@ describe('cartão de escolha da classe', () => {
     expect(html).toContain(`<strong>${definicao.nome}</strong>`)
     expect(html).toContain('data-with-art="true"')
     expect(html).toContain('/arte/classes/')
-    if (definicao.id === 'guerreiro' || definicao.id === 'mago') expect(html).toContain('alt=""')
-    else expect(html).toContain('aria-hidden="true"')
+    expect(html).toContain('aria-hidden="true"')
     expect(html.match(/<button\b/g)).toHaveLength(1)
   })
   it('distingue a classe não selecionada sem alterar os dados do catálogo', () => {

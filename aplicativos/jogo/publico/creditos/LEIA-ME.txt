@@ -82,5 +82,6 @@ Crusenho: /creditos/icones-crusenho.txt — CC BY 4.0.
 Kenney: /creditos/icones-kenney.txt — CC0 1.0.
 Crawl Tiles: /creditos/icones-crawl.txt — CC0 1.0.
 psy88620: /creditos/icones-psy88620.txt — CC0 1.0.
+Sons e músicas, de Kenney, RandomMind e StarNinjas: /creditos/sons.txt — CC0 1.0.
 Criaturas, objetos e fundos dos caminhos, de psy88620: /creditos/caminhos-psy88620.txt — CC0 1.0.
 Licenças originais em /arte/icones/crusenho/LICENSE.txt e /arte/icones/kenney/LICENSE.txt.

@@ -271,34 +271,6 @@
   .workbench .levelStrip details { flex-basis: 100%; margin-left: 0; }
 }
 
-.cardsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-180px)), 1fr));
-  gap: var(--ui-space-3);
-}
-.professionCard {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ui-space-2);
-  min-width: 0;
-  padding: var(--ui-space-3);
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-raised);
-}
-.professionCard h3,
-.professionCard p { margin: 0; }
-.professionCard h3 { font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-lg); }
-.professionCard p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
-.cardRarity {
-  color: var(--ui-color-warning-text);
-  font-size: var(--ui-font-size-xs);
-  font-weight: var(--ui-font-weight-semibold);
-  
-}
-.professionCard[data-rarity="incomum"] { border-color: var(--ui-color-primary); }
-
 /* Catálogo de recursos e receitas: bancadas visuais com ações e dados originais preservados. */
 .options { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-size-resource-tile-min)), 1fr)); align-items: start; gap: var(--ui-space-3); }
 .optionsHeading, .catalogControls { grid-column: 1 / -1; }
@@ -323,48 +295,6 @@
   .options { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .options .option { transition: none; } }
-
-
-/* Cartas de ofício: coleção com acabamento de códice, distinta dos controles de atividade. */
-.cardsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-size-activity-card-min-width)), 1fr));
-  gap: var(--ui-space-3);
-}
-.professionCard {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-4);
-  border: var(--ui-size-border) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-xl);
-  background: linear-gradient(145deg, var(--ui-color-surface-raised), var(--ui-color-surface));
-  box-shadow: var(--ui-shadow-sm);
-}
-.professionCard::before {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--ui-size-border-emphasis);
-  border-radius: var(--ui-radius-xl) 0 0 var(--ui-radius-xl);
-  background: var(--ui-color-border-strong);
-  content: '';
-}
-.professionCard[data-rarity='incomum']::before { background: var(--ui-color-primary); }
-.professionCard h3 {
-  margin: 0;
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-family-display);
-  font-size: var(--ui-font-size-lg);
-}
-.professionCard p {
-  margin: 0;
-  color: var(--ui-color-text-muted);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-line-height-normal);
-}
-.professionCard :global(button) { justify-self: start; min-height: var(--ui-dimension-44px); }
 
 /* Painel do ofício aberto pelos quadrados. */
 .painel { animation: abrir-oficio var(--ui-transition-normal); }

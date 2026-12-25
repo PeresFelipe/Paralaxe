@@ -3,6 +3,7 @@ import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida
 import { IconeDoJogo } from "@/components/jogo";
 import { Button, Card } from "@/components/ui";
 import ExpedicaoComTreino from "@/masmorra/ExpedicaoComTreino";
+import FaixaDoAnimo from "@/animo/FaixaDoAnimo";
 import MapaDosCaminhos from "@/caminhos/MapaDosCaminhos";
 import TelaDoCaminho from "@/caminhos/TelaDoCaminho";
 import { usePreferenciaDeTela } from "@/hooks/usePreferenciaDeTela";
@@ -82,6 +83,7 @@ export default function ComponenteDaTelaDeAventura({
           <h1 className="destaque-titulo">Aventura</h1>
         </div>
       </div>
+      <FaixaDoAnimo partida={partida} />
       <MapaDosCaminhos partida={partida} aoAbrir={id => { definirIdDoCaminho(id); aoTelaDoJogo("servico"); }} />
       <div className={estilosDoMapa.outros}>
           <Card className={`aventura-cartao risco-painel ${estilos.destino}`}>

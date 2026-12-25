@@ -11,7 +11,7 @@ import {
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem'
 import { obterDefinicaoDeReceitaDeFabricacao } from './receitasDeFabricacao'
 import { ATIVIDADES_OCIOSAS_INICIAIS } from './atividadesOciosas'
-import { obterDialogoDeBrann, obterComparacaoDeEquipamentoDaFabricacao, obterAvisoDeFabricacaoDaJornada, obterResumoDeRetornoDaJornada, obterHistoriaDaJornada } from './jornada'
+import { obterDialogoDeBrann, obterComparacaoDeEquipamentoDaFabricacao, obterAvisoDeFabricacaoDaJornada, obterResumoDeRetornoDaJornada } from './jornada'
 
 /** Gera horários relativos ao mesmo instante em UTC, sem depender do fuso do computador. */
 const tempo = (segundos: number) => new Date(Date.UTC(2026, 8, 15, 12, 0, segundos)).toISOString()
@@ -129,7 +129,6 @@ describe("encerramento do primeiro arco", () => {
     partida.combate.loboDerrotado = true
     partida.masmorra.contratoAceito = true
     partida.masmorra.contratoConcluido = true
-    expect(obterHistoriaDaJornada(partida).rotulo).toBe('Arco concluído')
     expect(obterDialogoDeBrann(partida).acao).toBe('Revisitar Dún Liath')
     expect(obterDialogoDeBrann(partida).lembranca).toBeNull()
   })
@@ -139,7 +138,6 @@ describe("encerramento do primeiro arco", () => {
     partida.combate.loboDerrotado = true
     partida.masmorra.contratoAceito = true
     partida.masmorra.dunLiathProtetor = decisao
-    expect(obterHistoriaDaJornada(partida).rotulo).toBe('Contrato em andamento')
     expect(obterDialogoDeBrann(partida).lembranca).not.toBeNull()
     expect(obterDialogoDeBrann(partida).acao).toBe('Rever preparação de Dún Liath')
     expect(obterDialogoDeBrann(partida).corpo).toContain('ainda precisamos recuperar')
