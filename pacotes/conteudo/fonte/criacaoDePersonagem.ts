@@ -136,25 +136,25 @@ export const PRESENTES_INICIAIS = [
   {
     id: "moeda-bolsaDeMoedas",
     nome: 'Bolsa de Moedas',
-    resumo: 'Começa com 60 moedas adicionais.',
+    resumo: 'Começa com 60 moedas a mais.',
     concessoes: [{ tipo: "ouro", quantidadeTotal: 60 }],
   },
   {
     id: "carmesim-frasco",
     nome: 'Frasco Carmesim',
-    resumo: 'Consumível raro de emergência para recuperar Vida.',
+    resumo: 'Recupera Vida em uma emergência. É raro.',
     concessoes: [{ tipo: 'item', idDaDefinicao: "item.consumivel.carmesim-frasco", quantidade: 1 }],
   },
   {
     id: "viajante-anel",
     nome: 'Anel do Viajante',
-    resumo: 'Pequeno bônus versátil enquanto estiver equipado.',
+    resumo: 'Um pequeno bônus enquanto estiver equipado.',
     concessoes: [{ tipo: "equipamento", idDaDefinicao: "item.equipamento.viajante-anel", espacoParaEquipar: "anel1" }],
   },
   {
     id: "semNome-pedra",
     nome: 'Pedra Sem Nome',
-    resumo: 'Objeto ligado a lore, diálogo e conteúdo secreto.',
+    resumo: 'Só uma lembrança. Não ajuda em nada por enquanto.',
     concessoes: [{ tipo: 'item', idDaDefinicao: "item.missao.semNome-pedra", quantidade: 1 }],
   },
   {
@@ -169,7 +169,7 @@ export const PRESENTES_INICIAIS = [
   {
     id: "nenhum",
     nome: 'Nenhum Presente',
-    resumo: 'Nenhuma vantagem e nenhuma compensação escondida.',
+    resumo: 'Começa sem ajuda.',
     concessoes: [],
   },
 ] as const satisfies readonly DefinicaoDePresente[]

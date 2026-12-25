@@ -16,6 +16,20 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.24.0 - 25/12/2026
+
+### Novidades
+
+- O jogo ganhou uma letra própria nos títulos, no mesmo traço pixelado dos desenhos e com todos os acentos.
+- Botões, painéis e abas agora têm cantos retos e relevo de pixel, no lugar de brilhos e degradês.
+- Na criação do personagem, tudo fica centralizado e cada presente mostra o seu desenho.
+- A tela de entrada e várias telas do jogo têm menos texto repetido.
+
+### Correções
+
+- Na revisão do personagem, os nomes e as escolhas apareciam grudados.
+- A Pedra Sem Nome prometia diálogos e segredos que ainda não existem. Agora a descrição diz a verdade.
+
 ## 0.23.1 - 25/12/2026
 
 ### Correções

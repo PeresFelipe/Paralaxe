@@ -335,7 +335,6 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
 
           {resultadoDeCombate && !orientacao ? (
             <Card className={`${estilos.resultadoEncontro} ${resultadoDeCombate.desfecho === "derrota" ? estilos.derrota : ""}`}>
-              <p className="secao-chamada">Último encontro</p>
               <h3 data-tom={obterTomDoDesfecho(resultadoDeCombate.desfecho)}>
                 {resultadoDeCombate.desfecho === "vitoria"
                   ? "Vitória"

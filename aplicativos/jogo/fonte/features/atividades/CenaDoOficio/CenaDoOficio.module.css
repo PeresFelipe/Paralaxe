@@ -5,7 +5,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--ui-oficios-medida-51);
+  border-radius: var(--ui-radius-md);
   background: transparent;
   box-shadow: none;
 }
@@ -16,7 +16,7 @@
   aspect-ratio: 16 / 9;
   max-height: var(--ui-oficios-medida-91);
   overflow: hidden;
-  border-radius: var(--ui-oficios-medida-64);
+  border-radius: var(--ui-radius-md);
   background: var(--ui-oficios-cor-89);
 }
 .palco picture, .palco img {

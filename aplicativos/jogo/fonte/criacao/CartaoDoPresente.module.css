@@ -1,0 +1,4 @@
+.opcao { display: grid; grid-template-columns: var(--ui-dimension-56px) minmax(0, 1fr); align-items: center; gap: var(--ui-space-1) var(--ui-space-3); }
+.icone { display: grid; grid-row: span 2; place-items: center; }
+.opcao > strong { align-self: end; }
+.resumo { align-self: start; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }

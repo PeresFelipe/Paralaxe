@@ -351,24 +351,24 @@
   --ui-dimension-100px: 100px;
 
   /* Forma */
-  --ui-radius-sm: 3px;
-  --ui-radius-md: 4px;
-  --ui-radius-lg: 6px;
-  --ui-radius-xl: 6px;
-  --ui-radius-pill: 999px;
-  --ui-radius-2xs: 0.1875rem;
-  --ui-radius-control: 0.3125rem;
-  --ui-radius-2xl: 8px;
-  --ui-radius-3xl: .5rem;
+  --ui-radius-sm: 2px;
+  --ui-radius-md: 2px;
+  --ui-radius-lg: 2px;
+  --ui-radius-xl: 2px;
+  --ui-radius-pill: 2px;
+  --ui-radius-2xs: 2px;
+  --ui-radius-control: 2px;
+  --ui-radius-2xl: 2px;
+  --ui-radius-3xl: 2px;
   --ui-radius-none: 0;
-  --ui-radius-compact: 0.25rem;
-  --ui-radius-xl-compact: 0.375rem;
-  --ui-radius-15px: 0.375rem;
-  --ui-radius-19px: 0.375rem;
+  --ui-radius-compact: 2px;
+  --ui-radius-xl-compact: 2px;
+  --ui-radius-15px: 2px;
+  --ui-radius-19px: 2px;
 
   /* Tipografia */
   --ui-font-family-body: Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --ui-font-family-display: Georgia,"Times New Roman",serif;
+  --ui-font-family-display: "Jersey 15",Inter,ui-sans-serif,system-ui,sans-serif;
   --ui-font-family-antiquity: "Antiquity Print",Georgia,serif;
   /* Nenhum texto fica abaixo de 0.75rem. A escala multiplica o tamanho escolhido no navegador. */
   --ui-escala-do-texto: 100%;
@@ -444,13 +444,18 @@
   --ui-font-size-hero: clamp(2rem, 4vw, 3.3rem);
 
   /* Elevação e movimento */
-  --ui-shadow-sm: 0 2px 6px rgb(52 53 42 / 8%);
-  --ui-shadow-md: 0 6px 18px rgb(52 53 42 / 10%);
-  --ui-shadow-lg: 0 26px 70px rgb(0 0 0 / 40%);
-  --ui-shadow-navigation: 0 6px 18px var(--ui-color-card-shadow);
-  --ui-shadow-scene: 0 12px 32px var(--ui-color-card-shadow);
-  --ui-shadow-success-glow: 0 0 8px var(--ui-color-success-border);
-  --ui-shadow-action-glow: 0 0 6px var(--ui-color-primary-outline);
+  /* Relevo de pixel: luz em cima, sombra embaixo, sempre em degrau seco. */
+  --ui-relevo-do-botao: inset 0 2px 0 rgb(255 255 255 / 28%), inset 0 -3px 0 rgb(0 0 0 / 26%);
+  --ui-relevo-do-botao-secundario: inset 0 2px 0 rgb(255 255 255 / 8%), inset 0 -3px 0 rgb(0 0 0 / 24%);
+  --ui-relevo-apertado: inset 0 3px 0 rgb(0 0 0 / 26%);
+  --ui-relevo-do-painel: inset 0 2px 0 rgb(255 255 255 / 5%), 0 3px 0 rgb(0 0 0 / 26%);
+  --ui-shadow-sm: none;
+  --ui-shadow-md: none;
+  --ui-shadow-lg: 0 4px 0 rgb(0 0 0 / 45%);
+  --ui-shadow-navigation: none;
+  --ui-shadow-scene: none;
+  --ui-shadow-success-glow: none;
+  --ui-shadow-action-glow: none;
   --ui-shadow-selection-ring: 0 0 0 var(--ui-size-border) var(--ui-color-inventory-selected-outline);
   --ui-shadow-focus-ring: 0 0 0 var(--ui-size-focus-ring) var(--ui-color-primary-outline);
   --ui-shadow-inset-focus: inset 0 0 0 var(--ui-size-focus-ring) var(--ui-color-primary-outline);
@@ -467,7 +472,6 @@
   --ui-motion-reduced-duration: 0.01ms;
   /* Paralaxe vivo: ritmo, luz e medidas das animações da interface. */
   --vida-camada-particulas: 44;
-  --vida-perspectiva: 700px;
   --vida-degrau: 60ms;
   --vida-tempo-entrada: 420ms cubic-bezier(.2, .8, .2, 1);
   --vida-tempo-icone: 4.6s ease-in-out;
@@ -505,8 +509,8 @@
   --vida-tempo-deriva-linear: 30s linear;
   --vida-tempo-nuvem: 48s linear;
   --vida-tempo-passaros: 19s linear;
-  --vida-raio-mapa: 0.375rem;
-  --vida-sombra-mapa: inset 0 0 60px rgb(4 14 11 / 55%);
+  --vida-raio-mapa: 2px;
+  --vida-sombra-mapa: none;
   --vida-cor-contorno: rgb(255 250 232 / 96%);
   --vida-cor-lamina: rgb(255 255 255 / 92%);
   --vida-cor-ouro: rgb(255 246 200 / 95%);
@@ -520,7 +524,6 @@
   --vida-cor-reflexo: rgb(255 255 255 / 45%);
   --vida-cor-foco: rgb(255 226 160 / 16%);
   --vida-cor-lanterna: rgb(255 150 62 / 34%);
-  --vida-cor-halo: rgb(255 205 120 / 30%);
   --vida-cor-sombra: rgb(0 0 0 / 60%);
   /* Limite vertical para navegação em landscape de baixa altura. */
   --ui-layout-landscape-navigation-max-height: 38dvh;
@@ -889,8 +892,8 @@
   --mundo-ink: #13231d;
   --mundo-gold: #d9b477;
   --mundo-line: rgb(191 190 148 / 20%);
-  --mundo-panel: rgb(25 43 34 / 94%);
-  --mundo-shadow: 0 18px 46px rgb(4 12 8 / 34%);
+  --mundo-panel: #1b2d25;
+  --mundo-shadow: var(--ui-relevo-do-painel);
 }
 :root {
   --mundo-tema-claro-ui-color-primary: #80551f;
@@ -933,7 +936,7 @@
 }
 :root {
 --mundo-dimensao-a55e9d98: 320px;
-  --mundo-fundo-f909a086: radial-gradient(ellipse at 65% 0%,rgb(89 119 82 / 19%),transparent 42rem),#14241e;
+  --mundo-fundo-f909a086: #14241e;
   --mundo-tipografia-380b1537: 0.9375rem/1.55 var(--ui-font-family-body);
   --mundo-valor-f0f33588: 3px solid var(--ui-color-focus);
   --mundo-dimensao-737253ca: 3px;
@@ -955,25 +958,25 @@
   --mundo-dimensao-a7550e3e: 30px;
   --mundo-dimensao-68c306ad: 28px 19px 22px;
   --mundo-valor-60ecadaf: 1px solid var(--mundo-line);
-  --mundo-fundo-9e4ef23b: linear-gradient(180deg,rgb(25 45 35 / 98%),rgb(17 32 25 / 98%));
-  --mundo-sombra-d0c26eb2: 10px 0 38px rgb(0 0 0 / 14%);
+  --mundo-fundo-9e4ef23b: #16271f;
+  --mundo-sombra-d0c26eb2: none;
   --mundo-dimensao-485188c3: 4px;
   --mundo-dimensao-81c7b93b: 6px 8px 22px;
   --mundo-dimensao-65607304: 54px;
   --mundo-valor-a00fc00a: 10px;
   --mundo-cor-e35791ac: 1px solid rgb(218 183 121 / 48%);
-  --mundo-dimensao-912cf19e: 17px 17px 7px 17px;
-  --mundo-fundo-cb0007c0: linear-gradient(145deg,#435d46,#1d3228);
-  --mundo-sombra-e3c39ce4: inset 0 1px rgb(255 255 255 / 13%),0 10px 24px rgb(0 0 0 / 22%);
+  --mundo-dimensao-912cf19e: 2px;
+  --mundo-fundo-cb0007c0: #1b2d25;
+  --mundo-sombra-e3c39ce4: none;
   --mundo-cor-7c58e908: #f1d8a6;
   /* Marca da lateral em uma linha com o símbolo: a 16px a palavra mede cerca de 144px e cabe ao lado dele no trilho de 232px. */
   --mundo-tipografia-bb7579e9: 400 1rem/1.05 var(--ui-font-family-antiquity);
   --mundo-tipografia-0ad221fd: .06em;
-  --mundo-sombra-c70e6873: 0 4px 16px rgb(0 0 0 / 34%);
+  --mundo-sombra-c70e6873: none;
   --mundo-cor-3859dc76: #a9b79d;
   --mundo-tipografia-09ecf550: 0.75rem;
   --mundo-tipografia-f41e9f72: 700;
-  --mundo-tipografia-4e4deed1: .19em;
+  --mundo-tipografia-4e4deed1: normal;
   --mundo-dimensao-96936bb4: 1px;
   --mundo-valor-74f08803: 17px;
   --mundo-dimensao-b6e8d5be: 7px;
@@ -981,7 +984,7 @@
   --mundo-dimensao-e6da409d: 13px;
   --mundo-dimensao-6066f8dd: 11px 13px;
   --mundo-valor-1eae3cc3: 1px solid transparent;
-  --mundo-dimensao-e10b5b28: 12px;
+  --mundo-dimensao-e10b5b28: 2px;
   --mundo-cor-9c23741a: #bec8b4;
   --mundo-movimento-0a8c844a: background .22s,border-color .22s,transform .22s,color .22s;
   --mundo-valor-42e933eb: translateX(3px);
@@ -989,13 +992,13 @@
   --mundo-fundo-4bba4a0e: rgb(66 91 64 / 27%);
   --mundo-cor-306fdde8: #f4e7c9;
   --mundo-cor-6527a8ff: rgb(217 180 119 / 42%);
-  --mundo-fundo-6808a46e: linear-gradient(100deg,rgb(217 180 119 / 17%),rgb(65 89 63 / 22%));
+  --mundo-fundo-6808a46e: #34493a;
   --mundo-cor-06d4ea3f: #f5dfb4;
-  --mundo-sombra-9738e59d: inset 3px 0 #d9b477,0 9px 22px rgb(0 0 0 / 14%);
+  --mundo-sombra-9738e59d: none;
   --mundo-dimensao-7842f3a2: 12px;
   --mundo-dimensao-d9ba3bc8: 5px;
   --mundo-fundo-4aa9626b: #e5c589;
-  --mundo-sombra-6dd57d18: 0 0 12px #e5c589;
+  --mundo-sombra-6dd57d18: none;
   --mundo-valor-845b1ea4: 0 0 34px;
   --mundo-dimensao-63de8c4a: 34px;
   --mundo-cor-19c4959a: #c0aa7b;
@@ -1026,16 +1029,16 @@
   --mundo-camada-5b2fec83: 30;
   --mundo-dimensao-caabf8ff: 20px;
   --mundo-dimensao-e5d89624: 12px 28px;
-  --mundo-fundo-eaf71b34: rgb(20 36 29 / 94%);
-  --mundo-sombra-42ebb417: 0 8px 28px rgb(0 0 0 / 13%);
-  --mundo-valor-69e09bbe: blur(18px);
+  --mundo-fundo-eaf71b34: #16271f;
+  --mundo-sombra-42ebb417: none;
+  --mundo-valor-69e09bbe: none;
   --mundo-valor-503d8b87: 0 0 48px;
   --mundo-dimensao-34ef7dc1: 48px;
   --mundo-cor-7c58ec19: 1px solid rgb(216 185 128 / 40%);
-  --mundo-dimensao-11621993: 50% 50% 13px 13px;
-  --mundo-fundo-6f621d57: linear-gradient(145deg,#53684d,#253a2d);
+  --mundo-dimensao-11621993: 2px;
+  --mundo-fundo-6f621d57: #304737;
   --mundo-cor-486dc2e1: #e6c68c;
-  --mundo-sombra-9ef42917: inset 0 1px rgb(255 255 255 / 15%);
+  --mundo-sombra-9ef42917: none;
   --mundo-cor-528ae529: #f1e6cb;
   --mundo-tipografia-fa1dbdb8: 600 1rem/1.2 var(--ui-font-family-display);
   --mundo-cor-6a31615f: #99aa98;
@@ -1045,7 +1048,7 @@
   --mundo-dimensao-3dde3171: 23px auto;
   --mundo-dimensao-931e1393: 7px 10px;
   --mundo-cor-65f16193: 1px solid rgb(166 179 142 / 18%);
-  --mundo-fundo-8ceeeae9: rgb(39 59 46 / 62%);
+  --mundo-fundo-8ceeeae9: #22362b;
   --mundo-cor-2c6c366e: #a7b5a0;
   --mundo-tipografia-bdefd5d6: .07em;
   --mundo-dimensao-3b6dfd1a: 23px;
@@ -1055,7 +1058,7 @@
   --mundo-cor-22d271c3: #a9c28b;
   --mundo-cor-a3c22d0f: #e2bd71;
   --mundo-cor-fdfae88a: #f2e5c7;
-  --mundo-tipografia-ab9c926a: 700 0.8125rem/1.15 var(--ui-font-family-display);
+  --mundo-tipografia-ab9c926a: 700 0.8125rem/1.15 var(--ui-font-family-body);
   --mundo-cor-b3c6d2d1: #9aa897;
   --mundo-tipografia-7884424b: 0.75rem;
   --mundo-dimensao-ce5896d9: 40px;
@@ -1074,8 +1077,8 @@
   --mundo-dimensao-530d6715: 110px;
   --mundo-dimensao-4f9e249b: 15px;
   --mundo-dimensao-de8c6ea0: 14px;
-  --mundo-dimensao-be357196: 16px;
-  --mundo-fundo-38ac39b5: linear-gradient(160deg,rgb(36 57 44 / 94%),rgb(22 39 30 / 96%));
+  --mundo-dimensao-be357196: 2px;
+  --mundo-fundo-38ac39b5: #1b2d25;
   --mundo-valor-06593b08: 16px;
   --mundo-cor-b2f4290e: #eee3c7;
   --mundo-tipografia-8f60bf17: 600 1.0625rem/1.2 var(--ui-font-family-display);
@@ -1088,7 +1091,7 @@
   --mundo-fundo-9e8c9edd: #463921;
   --mundo-cor-44ac0069: #f3d69a;
   --mundo-tipografia-afe536b3: 800;
-  --mundo-tipografia-9bcaea2c: .16em;
+  --mundo-tipografia-9bcaea2c: normal;
   --mundo-fundo-659facd1: #482b27;
   --mundo-cor-1f5fb1e4: #f1c1a6;
   --mundo-dimensao-5791c48a: 3px 0 0;
@@ -1117,7 +1120,7 @@
   --mundo-movimento-c909409d: -.8s;
   --mundo-dimensao-d63f8d82: 17px 18px;
   --mundo-cor-683f8a51: 1px solid rgb(224 195 138 / 30%);
-  --mundo-dimensao-2cd14219: 12px;
+  --mundo-dimensao-2cd14219: 2px;
   --mundo-fundo-7b73a6c6: rgb(20 36 28 / 91%);
   --mundo-sombra-9419c063: 0 14px 36px rgb(0 0 0 / 24%);
   --mundo-valor-743b319d: blur(8px);
@@ -1133,23 +1136,23 @@
   --mundo-tipografia-08218cab: .17em;
   --mundo-tipografia-72b1e1ea: 1.4;
   --mundo-cor-d541cd4e: #f2e8cf;
-  --mundo-tipografia-b985cf20: 500 clamp(1.75rem,3.3vw,2.6875rem)/1.08 var(--ui-font-family-display);
-  --mundo-tipografia-d349e0f1: -.025em;
+  --mundo-tipografia-b985cf20: 400 clamp(1.875rem,3vw,2.25rem)/1 var(--ui-font-family-display);
+  --mundo-tipografia-d349e0f1: normal;
   --mundo-cor-c65ce295: #aab8a6;
   --mundo-dimensao-5789bd1c: 9px 0 0;
-  --mundo-dimensao-d5396c83: 13px;
-  --mundo-sombra-549e7bf1: 0 12px 30px rgb(3 10 6 / 17%);
+  --mundo-dimensao-d5396c83: 2px;
+  --mundo-sombra-549e7bf1: var(--ui-relevo-do-painel);
   --mundo-cor-36f4a919: rgb(146 170 124 / 22%);
   --mundo-fundo-78e953d3: rgb(39 59 45 / 83%);
   --mundo-cor-8fccb25a: rgb(216 180 119 / 42%);
-  --mundo-fundo-fb30ec1d: linear-gradient(145deg,rgb(47 63 44 / 95%),rgb(25 42 32 / 96%));
-  --mundo-sombra-b422b99a: inset 0 1px rgb(255 255 255 / 7%),var(--mundo-shadow);
+  --mundo-fundo-fb30ec1d: #263b30;
+  --mundo-sombra-b422b99a: var(--ui-relevo-do-painel);
   --mundo-cor-04e83000: 1px solid #f1d39a;
   --mundo-dimensao-cb588a53: 8px;
-  --mundo-fundo-3dfef484: linear-gradient(120deg,#d1a96d,#e8c88f);
+  --mundo-fundo-3dfef484: #d9b477;
   --mundo-cor-30678972: #1b2a20;
-  --mundo-sombra-f9bffcbe: inset 0 1px rgb(255 255 255 / 27%),0 7px 18px rgb(0 0 0 / 20%);
-  --mundo-fundo-e6cd0c6a: linear-gradient(120deg,#e2bd83,#f5d9a2);
+  --mundo-sombra-f9bffcbe: var(--ui-relevo-do-botao);
+  --mundo-fundo-e6cd0c6a: #eac68b;
   --mundo-cor-632e83c8: 1px solid rgb(176 188 144 / 30%);
   --mundo-fundo-15dba1fe: #304737;
   --mundo-cor-03c3fb41: #e7e5cf;
@@ -1161,7 +1164,7 @@
   --mundo-fundo-fb471c8a: rgb(205 163 95 / 13%);
   --mundo-cor-a82a5d3d: #f1d6a3;
   --mundo-dimensao-27fa8bb9: 6px;
-  --mundo-fundo-62ddcd62: rgb(18 33 25 / 72%);
+  --mundo-fundo-62ddcd62: #122019;
   --mundo-valor-e387d4fe: 14px;
   --mundo-valor-2f4dbbef: 13px;
   --mundo-cor-928f1e4e: #aab99f;
@@ -1171,8 +1174,8 @@
   --mundo-dimensao-347d72c4: 18px;
   --mundo-dimensao-943f1652: 380px;
   --mundo-cor-37aee460: 1px solid rgb(202 179 126 / 32%);
-  --mundo-dimensao-61818e6f: 14px;
-  --mundo-fundo-4197f68e: radial-gradient(ellipse at 50% 24%,rgb(198 163 103 / 26%),transparent 46%),linear-gradient(160deg,#314a39,#192d24);
+  --mundo-dimensao-61818e6f: 2px;
+  --mundo-fundo-4197f68e: #1b2d25;
   --mundo-fundo-a02e232e: linear-gradient(180deg,transparent,rgb(15 28 21 / 80%));
   --mundo-dimensao-3c3a5b39: 12px 10px 62px;
   --mundo-sombra-02cbb5aa: drop-shadow(0 16px 22px rgb(0 0 0 / 30%));
@@ -1202,7 +1205,7 @@
   --mundo-dimensao-5e81f67c: min(460px,calc(100vw - 32px));
   --mundo-cor-4111f120: 1px solid rgb(218 183 121 / 44%);
   --mundo-fundo-d4cad223: #1b3025;
-  --mundo-sombra-04037b91: 0 20px 55px rgb(0 0 0 / 42%);
+  --mundo-sombra-04037b91: var(--ui-shadow-lg);
   --mundo-cor-941148de: #b9cb80;
   --mundo-fundo-c0fb0124: #293d2b;
   --mundo-dimensao-ca267448: 32px;
@@ -1212,7 +1215,7 @@
   --mundo-dimensao-bda604d5: 2px 0 0;
   --mundo-cor-0548b967: #efe7d2;
   --mundo-dimensao-8759f904: clamp(18px,4vw,52px);
-  --mundo-fundo-f27e066d: linear-gradient(135deg,rgb(18 34 26 / 92%),rgb(25 46 34 / 94%)),url("/arte/cenas-em-pixel/estrada.png") center/cover fixed;
+  --mundo-fundo-f27e066d: linear-gradient(rgb(18 34 26 / 78%),rgb(18 34 26 / 78%)),url("/arte/cenas-em-pixel/estrada.png") center/cover fixed;
   --mundo-dimensao-69edd8ad: min(1040px,100%);
   --mundo-valor-70475b91: 28px;
   --mundo-cor-e72451ca: #edcf97;
@@ -1227,12 +1230,12 @@
   --mundo-cor-93cf18d8: #19271f;
   --mundo-dimensao-98d77bfc: min(590px,100%);
   --mundo-dimensao-46970882: clamp(22px,4vw,42px);
-  --mundo-dimensao-970858a6: 18px;
-  --mundo-fundo-8dc3c73e: rgb(25 44 33 / 95%);
+  --mundo-dimensao-970858a6: 2px;
+  --mundo-fundo-8dc3c73e: #1b2d25;
   --mundo-dimensao-a094fdf7: min(960px,100%);
   --mundo-dimensao-05d09a5b: 5px 0 12px;
   --mundo-cor-a7771227: #f0e4c7;
-  --mundo-tipografia-52accdb0: 500 clamp(1.625rem,4vw,2.5rem)/1.1 var(--ui-font-family-display);
+  --mundo-tipografia-52accdb0: 400 clamp(1.75rem,3.4vw,2.25rem)/1.05 var(--ui-font-family-display);
   --mundo-dimensao-09aba6a7: 11px;
   --mundo-dimensao-fdfcae54: 18px 0;
   --mundo-dimensao-ed9a0cbb: min(700px,100%);
@@ -1243,13 +1246,13 @@
   --mundo-fundo-8e9d126e: #15291f;
   --mundo-cor-93dae830: #f1ecd9;
   --mundo-cor-f65b5f60: #829582;
-  --mundo-sombra-11afbc6c: 0 24px 70px rgb(0 0 0 / 48%);
+  --mundo-sombra-11afbc6c: var(--ui-shadow-lg);
   --mundo-fundo-437f2676: rgb(5 12 8 / 76%);
-  --mundo-valor-90f6b779: blur(4px);
-  --mundo-dimensao-07f8fac7: 99px;
+  --mundo-valor-90f6b779: none;
+  --mundo-dimensao-07f8fac7: 2px;
   --mundo-fundo-c74dba8d: #101d16;
   --mundo-cor-bdbf334f: #d7b477;
-  --mundo-fundo-74825ea6: linear-gradient(90deg,#819d68,#d8bd7b);
+  --mundo-fundo-74825ea6: #a8c58d;
   --mundo-valor-e16406b5: scale(1.06) translateY(-5px);
   --mundo-dimensao-644dc4eb: repeat(4,minmax(64px,1fr));
   --mundo-dimensao-36ec7657: 86px minmax(0,1fr);
@@ -1271,12 +1274,12 @@
   --mundo-camada-ed378e1e: 60;
   --mundo-dimensao-a5a34a24: 0 8px calc(7px + env(safe-area-inset-bottom));
   --mundo-cor-37a60c52: 1px solid rgb(215 183 125 / 30%);
-  --mundo-fundo-29dd8c41: rgb(18 34 26 / 97%);
-  --mundo-sombra-11bc3a19: 0 -10px 28px rgb(0 0 0 / 35%);
+  --mundo-fundo-29dd8c41: #16271f;
+  --mundo-sombra-11bc3a19: none;
   --mundo-dimensao-11e844e0: 58px;
   --mundo-dimensao-78418bf1: 4px 2px;
-  --mundo-sombra-3ef05435: inset 0 -2px #d9b477;
-  --mundo-fundo-ce6ea9ac: rgb(217 180 119 / 10%);
+  --mundo-sombra-3ef05435: none;
+  --mundo-fundo-ce6ea9ac: #34493a;
   --mundo-tipografia-d8feed4c: 1.15;
   --mundo-dimensao-d67f5cba: 13px 12px 28px;
   --mundo-valor-07360ba9: 20px;
@@ -1306,7 +1309,7 @@
   --mundo-valor-bc5a2c30: 1px solid var(--ui-color-border-strong);
   --mundo-valor-5830a4c0: 3px solid var(--ui-color-warning);
   --mundo-dimensao-c5e32b18: 4px 9px;
-  --mundo-tipografia-0000e1bb: .04em;
+  --mundo-tipografia-0000e1bb: normal;
   --mundo-dimensao-a3f2988d: 22px 0;
   --mundo-valor-728b9d82: 1px solid var(--ui-color-border);
   --mundo-dimensao-5e85bb22: 12px 0;
@@ -1319,9 +1322,9 @@
   --mundo-dimensao-3c999bce: 30px minmax(0,1fr);
   --mundo-dimensao-5f413b8c: 9px 0;
   --mundo-dimensao-9ca9deda: minmax(0,260px) minmax(0,1fr);
-  --mundo-sombra-fb43af5c: 0 12px 28px rgb(0 0 0 / 20%);
+  --mundo-sombra-fb43af5c: none;
   --mundo-dimensao-670035e1: 8px 4px 2px;
-  --mundo-tipografia-39ef4ee2: italic 0.75rem/1.45 var(--ui-font-family-display);
+  --mundo-tipografia-39ef4ee2: 0.75rem/1.45 var(--ui-font-family-body);
   --mundo-dimensao-d3ccebe1: 6px 0 8px;
   --mundo-tipografia-beec8e20: 1.125rem;
   --mundo-dimensao-9ae316ed: 8px 13px;
@@ -1332,12 +1335,12 @@
   --mundo-tipografia-ecfa8f9a: 1.35;
   --mundo-tipografia-c6afe486: .14em;
   --mundo-fundo-94a84562: #8a997b;
-  --mundo-sombra-b6911542: 0 0 10px rgb(168 197 141 / 55%);
+  --mundo-sombra-b6911542: none;
   --mundo-tipografia-e19ae817: 1.5rem;
   --mundo-dimensao-41bcd384: 58px minmax(0,1fr);
-  --mundo-fundo-eefc1a17: radial-gradient(ellipse at 65% 0%,rgb(150 166 119 / 18%),transparent 42rem),#e8e2d1;
+  --mundo-fundo-eefc1a17: #e8e2d1;
   --mundo-cor-f34d947a: #293529;
-  --mundo-fundo-a87fa63d: linear-gradient(180deg,rgb(238 232 216 / 97%),rgb(221 222 201 / 98%));
+  --mundo-fundo-a87fa63d: #e3dfcd;
   --mundo-cor-d4ba68e6: rgb(87 105 75 / 24%);
   --mundo-cor-57d6995c: #36452f;
   --mundo-cor-7a9f77f7: #56664f;
@@ -1346,7 +1349,7 @@
   --mundo-cor-14f0e7db: #594320;
   /* Legenda das abas do trilho no tema claro: agora visível no desktop, precisa de 4.5:1 também sobre o fundo da aba ativa. */
   --mundo-cor-c93b904d: #4f5e49;
-  --mundo-fundo-7b348995: rgb(239 233 219 / 95%);
+  --mundo-fundo-7b348995: #e3dfcd;
   --mundo-fundo-94178fb2: #e3e5d6;
   --mundo-cor-224ec706: #c3c5ae;
   --mundo-cor-b9c88328: #4f5f49;
@@ -1356,9 +1359,9 @@
   --mundo-cor-ff8654a3: #3a4933;
   --mundo-cor-c74e74c2: #5c6d59;
   --mundo-fundo-8af5e7d5: #f2eddf;
-  --mundo-sombra-d1aeba67: 0 8px 20px rgb(52 65 45 / 10%);
+  --mundo-sombra-d1aeba67: var(--ui-relevo-do-painel);
   --mundo-fundo-a373a9ce: #e7eadb;
-  --mundo-fundo-7017b5c4: linear-gradient(145deg,#f0e6d0,#e4e8d7);
+  --mundo-fundo-7017b5c4: #efe7d3;
   --mundo-cor-02d98fff: #c6af7d;
   --mundo-fundo-7bf96df0: rgb(247 242 228 / 93%);
   --mundo-cor-6e274acd: #4f5e49;
@@ -1371,12 +1374,12 @@
   --mundo-fundo-c5956e7c: #e7dcc4;
   --mundo-cor-650b4665: #6c4d22;
   --mundo-fundo-c94e8384: #f5f1e5;
-  --mundo-fundo-b5820525: linear-gradient(135deg,rgb(226 226 207 / 93%),rgb(239 231 211 / 94%)),url("/arte/cenas-em-pixel/estrada.png") center/cover fixed;
-  --mundo-fundo-fd14b02b: rgb(247 242 228 / 96%);
+  --mundo-fundo-b5820525: linear-gradient(rgb(226 226 207 / 80%),rgb(226 226 207 / 80%)),url("/arte/cenas-em-pixel/estrada.png") center/cover fixed;
+  --mundo-fundo-fd14b02b: #f7f2e4;
   --mundo-cor-10481582: #4e5d4c;
-  --mundo-fundo-293105b9: rgb(236 231 216 / 97%);
+  --mundo-fundo-293105b9: #e3dfcd;
   --mundo-fundo-a07ba371: #e3d9c1;
-  --mundo-sombra-e42d4ec6: inset 0 -2px #9a6b2d;
+  --mundo-sombra-e42d4ec6: none;
 }
 /* Navegação ilustrada dos ofícios e blocos de consulta. */
 :root {

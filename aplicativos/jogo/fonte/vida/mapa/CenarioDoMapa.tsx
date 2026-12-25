@@ -124,7 +124,7 @@ export default function CenarioDoMapa({ partida, selecionado, aoEscolher, childr
     })}
 
     {/* Áreas: o contorno claro acompanha a seleção. */}
-    {aoEscolher && LUGARES_DO_MAPA.map(lugar => <rect key={lugar.id} className={estilos.area} data-selecionada={selecionado === lugar.id} x={lugar.area.x} y={lugar.area.y} width={lugar.area.largura} height={lugar.area.altura} rx={PIXEL * 4} onClick={() => aoEscolher(lugar.id)} />)}
+    {aoEscolher && LUGARES_DO_MAPA.map(lugar => <rect key={lugar.id} className={estilos.area} data-selecionada={selecionado === lugar.id} x={lugar.area.x} y={lugar.area.y} width={lugar.area.largura} height={lugar.area.altura} onClick={() => aoEscolher(lugar.id)} />)}
 
     {/* Sombras de nuvens em blocos e pássaros cruzam todo o mapa. */}
     <g pointerEvents="none">

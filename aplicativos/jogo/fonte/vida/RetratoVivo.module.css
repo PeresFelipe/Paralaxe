@@ -2,8 +2,6 @@
 .palco { position: absolute; inset: 0 0 var(--vida-retrato-base); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: end center; cursor: pointer; --altura: var(--vida-retrato-altura); }
 .compacto { inset: 0 0 0 45%; cursor: default; --altura: var(--vida-retrato-altura-compacta); }
 .palco > * { grid-area: 1 / 1; }
-.halo { height: 100%; max-width: 80%; aspect-ratio: 1; align-self: center; border-radius: 50%; background: radial-gradient(circle, var(--vida-cor-halo), transparent 65%); animation: haloRespira var(--vida-tempo-halo) infinite; }
-.compacto .halo { display: none; }
 .sombra { width: calc(var(--altura) * .7); height: calc(var(--altura) * .1); border-radius: 50%; background: radial-gradient(closest-side, var(--vida-cor-sombra), transparent); animation: sombraRespira var(--vida-tempo-respiro) infinite; }
 .heroi { display: grid; height: var(--altura); place-items: end center; transform-origin: 50% 100%; animation: heroiRespira var(--vida-tempo-respiro) infinite; }
 .palco:not(.compacto):active .heroi { animation: heroiSalta var(--vida-tempo-salto) 1; }
@@ -21,7 +19,6 @@
 @keyframes heroiRespira { 0%, 100% { transform: scale(1); } 50% { transform: scale(.99, 1.018); } }
 @keyframes heroiSalta { 0%, 100% { transform: translateY(0) scale(1); } 20% { transform: scale(1.08, .9); } 55% { transform: translateY(-12%) scale(.96, 1.05); } }
 @keyframes sombraRespira { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.94); } }
-@keyframes haloRespira { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.05); } }
 :global(html[data-preferencia-movimento='reduzido']) .palco * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .palco * { animation: none !important; } }
 /* Na ficha de uma coluna o palco é mais baixo; o herói cabe inteiro acima do equipamento. */

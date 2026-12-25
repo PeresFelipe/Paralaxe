@@ -50,7 +50,7 @@
 .preenchimento {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--ui-color-primary-hover), var(--ui-color-warning));
+  background: var(--ui-color-primary);
   width: 100%;
   transform: scaleX(0);
   transform-origin: left;

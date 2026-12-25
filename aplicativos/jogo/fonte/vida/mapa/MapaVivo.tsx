@@ -60,7 +60,7 @@ export default function MapaVivo({ partida, aoVisitar }: { partida: PartidaLocal
             <dl className={estilos.dados}>
               {obterDadosDoLugar(lugar, partida).map(dado => <div key={dado.rotulo}><dt>{dado.rotulo}</dt><dd>{dado.valor}</dd></div>)}
             </dl>
-            <Button variant="primary" fullWidth onClick={() => aoVisitar(lugar.destino)}>{lugar.acao} <span aria-hidden="true">→</span></Button>
+            <Button variant="primary" fullWidth onClick={() => aoVisitar(lugar.destino)}>{lugar.acao}</Button>
           </Card>
         ) : null}
       </div>
