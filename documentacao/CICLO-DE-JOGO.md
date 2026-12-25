@@ -125,6 +125,16 @@ Nasceu como "Vigor". O nome mudou porque o jogo já tem o atributo Vigor e o Fô
 - Cada Prestígio traz um quadro com pedidos próprios. Hoje ele troca principalmente a lista de materiais.
 - Depois: segunda masmorra, com espólios para uma nova leva de obras.
 
+## Vida Real (primeira parte feita na 0.21.0)
+
+Traz para o jogo o que a pessoa fez fora dele, em Atividades.
+
+- Vale tempo de trabalho: 2 minutos reais contam como 1 de ofício, a 2 XP por segundo. Serve igual do nível 1 ao 99.
+- O registro é de confiança, então para em 40 minutos reais por dia (20 de ofício). Correr ou pedalar vai direto para o herói; dormir bem dá 2 de Ânimo, uma vez por dia.
+- Sem sequência de dias, sem calorias, sem peso. Quem não usa não perde nada.
+- A partida guarda só o dia, os minutos usados e se o Ânimo da noite foi recebido. O que a pessoa fez não é gravado.
+- **Próxima parte:** no aplicativo Android, ler passos e sono da Conexão Saúde, com limite próprio e maior. O Google Fit está sendo encerrado e não serve. Antes de publicar na Play Store, confirmar se o uso por um jogo é aceito.
+
 ## O que não fazer
 
 - Sequência de dias, prêmio que some à meia-noite ou contagem regressiva de medo.

@@ -16,6 +16,16 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.21.0 - 25/12/2026
+
+### Novidades
+
+- Chegou a Vida Real, em Atividades. Conte o que você fez fora do jogo e receba XP: caminhada, corrida, treino, cozinha, leitura ou estudo.
+- Cada 10 minutos seus valem 5 de trabalho. Em algumas atividades, você escolhe o ofício que ganha.
+- Correr ou pedalar dá XP direto para o herói. Dormir bem dá 2 de Ânimo, uma vez por dia.
+- Dá para contar até 40 minutos por dia, e o limite renova à meia-noite.
+- O jogo não grava o que você fez, só quantos minutos já usou no dia.
+
 ## 0.20.0 - 25/12/2026
 
 ### Novidades

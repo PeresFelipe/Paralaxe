@@ -587,6 +587,7 @@ export default function EstruturaDoJogo({
               aoAlterarPrioridade={aoAlterarPrioridade}
               aoResponderMinigame={aoResponderMinigame}
               aoPararTrabalho={aoPararTrabalho}
+              aoPersistir={aoPersistir}
               aoPrestigiarProfissao={aoPrestigiarProfissao}
               aoVerCartas={abrirCartas}
               aoTrilhaReceita={async (idDaReceita) => {

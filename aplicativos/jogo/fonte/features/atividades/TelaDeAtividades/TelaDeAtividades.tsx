@@ -17,6 +17,8 @@ import { nomesDasDificuldades } from '@/hooks/useMasmorra'
 import { Button, Card, Checkbox, ProgressBar, TextField } from '@/components/ui'
 import { SeletorDeOficios } from '../SeletorDeOficios/SeletorDeOficios'
 import { CenaDoOficio } from '../CenaDoOficio/CenaDoOficio'
+import TelaDaVidaReal, { AtalhoDaVidaReal } from '@/vidaReal/TelaDaVidaReal'
+import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
 import estilos from './TelaDeAtividades.module.css'
 import PainelRapido from '@/features/navegacao/PainelRapido'
 import CartaEmUso from '@/cartas/CartaEmUso'
@@ -47,12 +49,14 @@ type PropriedadesDeTelaDeAtividades = {
   aoPrestigiarProfissao: (id: IdDaProfissao) => Promise<void>
   aoTrilhaReceita: (idDaReceita: string) => Promise<void>
   aoVerCartas: (espaco: EspacoDaCarta) => void
+  aoPersistir: PersistirAlteracaoDaPartida
 }
 
 /** Filtra o catálogo pela profissão selecionada e combina requisitos com o inventário para explicar as ações disponíveis. */
-export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aberto, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita, aoVerCartas }: PropriedadesDeTelaDeAtividades) {
+export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aberto, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita, aoVerCartas, aoPersistir }: PropriedadesDeTelaDeAtividades) {
   const { executar: agir, pendente, mensagem: acaoErro, limparMensagem } = useAcaoAssincrona()
   const [busca, definirBusca] = useState('')
+  const [naVidaReal, definirNaVidaReal] = useState(false)
   const [mostrarBloqueados, definirMostrarBloqueados] = useState(false)
   const [confirmacao, definirConfirmacao] = useState<{ nome: string; acao: () => Promise<void> } | null>(null)
   const progresso = partida.profissoes[profissaoSelecionada]
@@ -89,6 +93,9 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   const nivelLiberado = (opcao: DefinicaoDeAtividadeOciosa | DefinicaoDeReceitaDeFabricacao) => progresso.nivel >= opcao.nivelExigidoDaProfissao && progresso.prestigio >= (opcao.prestigioExigido ?? 0)
   const atividadesVisiveis = atividades.filter(a => corresponde(a.nomeDoResultado) && (mostrarBloqueados || nivelLiberado(a) || [ocioso?.id, secundaria?.id, terciaria?.id].includes(a.id)))
   const receitasVisiveis = receitas.filter(r => corresponde(r.nome) && (mostrarBloqueados || nivelLiberado(r) || [fabricar?.id, receitaSecundaria?.id, receitaTerciaria?.id].includes(r.id)))
+
+  // Um ofício aberto por um atalho vem antes da Vida Real.
+  if (naVidaReal && !aberto) return <TelaDaVidaReal partida={partida} aoPersistir={aoPersistir} aoVoltar={() => definirNaVidaReal(false)} />
 
   return (
     <section className="funcionalidade-telaDoJogo atividades-telaDoJogo" aria-label="Atividades">
@@ -280,6 +287,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
           </div>
           {ultimoResultadoDoTrabalho ? <p className={estilos.result}><span>Último resultado</span><strong>{ultimoResultadoDoTrabalho}</strong></p> : null}
         </section> : <p className={estilos.convite}>Escolha um ofício para ver o que ele coleta ou produz.</p>}
+        {aberto ? null : <AtalhoDaVidaReal partida={partida} aoAbrir={() => definirNaVidaReal(true)} />}
       </div>
       {confirmacao ? <PainelRapido rotulo="Trocar de trabalho" aoFechar={() => { if (!pendente) definirConfirmacao(null) }}>
         <h3>{confirmacao.nome}?</h3>

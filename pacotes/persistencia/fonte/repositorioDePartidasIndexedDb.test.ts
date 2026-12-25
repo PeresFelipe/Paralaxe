@@ -211,6 +211,17 @@ describe("repositório de partidas em IndexedDB", () => {
     }
   })
 
+  it('guarda o uso da Vida Real sem alterar nada e recusa valores impossíveis', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'com-vida-real', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const vidaReal = { dia: '2026-12-25', minutos: 30, animoRecebido: true }
+    await repo.salvar({ ...base, vidaReal })
+    expect(await repo.obter(base.idDaPartida)).toEqual({ ...base, vidaReal })
+    for (const errado of [{ ...vidaReal, minutos: 41 }, { ...vidaReal, dia: 'hoje' }]) {
+      await expect(repo.salvar({ ...base, vidaReal: errado })).rejects.toThrow('Partida inválida: vidaReal')
+    }
+  })
+
   it('guarda o quadro de pedidos e os pacotes escolhidos sem alterar nada', async () => {
     const base = criarPartidaLocal({ idDaPartida: 'com-quadro', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
     const repo = criarRepositorioDePartidasIndexedDb()

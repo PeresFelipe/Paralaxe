@@ -4,6 +4,7 @@
  * do chamador, sem acessar React, relógio global ou armazenamento do navegador.
  */
 import type { EstadoDoAnimo } from './animo'
+import type { EstadoDaVidaReal } from './vidaReal'
 import type { EstadoDosPedidos } from './quadroDePedidos'
 import { criarEspacosPadraoDeConsumiveis, type EstadoDeCombate } from './combate'
 import { criarEstadoInicialDoGrupo, type EstadoDoGrupo } from './grupo'
@@ -194,6 +195,8 @@ export interface PartidaLocal {
   pedidos?: EstadoDosPedidos
   /** Ausente até o primeiro trabalho contado. */
   animo?: EstadoDoAnimo
+  /** Quanto do limite diário da Vida Real já foi usado. Nunca o que a pessoa fez. */
+  vidaReal?: EstadoDaVidaReal
 }
 
 export interface ParametrosDeCriacaoDaPartidaLocal {
