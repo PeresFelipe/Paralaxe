@@ -1,14 +1,26 @@
 # Revisão de segurança e arquitetura de segurança
 
-Data: 23/12/2026
+Data: 23/12/2026. Atualizada em 25/12/2026.
+
+## Atualização de 25/12/2026
+
+Leitura das mudanças entre `features/automacaoIA` e a versão 0.17.2 com o método de revisão de mudanças da skill oficial `security-audit`, do Cloudflare. Foi uma passada de leitura sobre servidor da conta, login, validação do save, armazenamento, dependências e automações. Não é a auditoria completa da skill nem um teste de invasão.
+
+| Gravidade | Problema | Correção |
+| --- | --- | --- |
+| Baixa | Apagar a conta também apagava a trava que impede usar o mesmo comprovante do Google duas vezes | Os resumos dos comprovantes usados sobrevivem à exclusão; coberto por teste |
+| CI | O aplicativo Android instalava dependências sem lockfile; por isso o Capacitor 9.2.1 entrou antes dos 3 dias de espera | `package-lock.json` próprio, `npm ci` nos APKs, versão 9.2.0 e auditoria na validação |
+
+O texto abaixo é da revisão de 23/12, com os itens já resolvidos atualizados.
 
 ## Arquitetura atual
 
-O Paralaxe é um site estático. Não há servidor próprio, banco remoto, conta online, pagamento nem envio de dados do jogador.
+O jogo roda no navegador. Desde a versão 0.7, quem conecta o Google pode guardar o save na conta, em um servidor próprio (`servidor/`, Cloudflare Worker). Convidados não enviam nada. Não há pagamento.
 
 | Fronteira | O que entra | Proteção |
 | --- | --- | --- |
 | Entrada com Google | Resposta no endereço da página | Pedido de uso único, assinatura e nonce conferidos; ver `ACESSO-LOCAL-E-AUTENTICACAO.md` |
+| Servidor da conta (`/api`) | Pedidos de qualquer origem | Cookie inacessível à página, origem conferida, limites de tamanho, uma área isolada por conta |
 | Backup JSON | Arquivo escolhido pelo jogador (não confiável) | 25 MB, 200 partidas, esquema, integridade completa, transação única |
 | IndexedDB e localStorage | Dados do próprio navegador | Validação ao ler e ao gravar; registro danificado fica isolado |
 | Site publicado | Arquivos do Cloudflare | CSP e demais cabeçalhos em `publico/_headers` |
@@ -39,7 +51,6 @@ Ranking, comércio ou contas exigirão um servidor que recalcule e autorize tudo
 ## Riscos que permanecem
 
 - `style-src` ainda permite estilo embutido, usado pela biblioteca do campo de seleção. Não permite executar script.
-- Restam 3 avisos moderados (`glob` e `minimatch`) na geração do modo offline. Só rodam na compilação, com padrões escritos por nós; o gerador ainda exige essas versões.
-- O invólucro Android não tem lockfile próprio, e os cabeçalhos do Cloudflare não valem dentro do APK. O APK gerado é de depuração, não serve para loja.
+- No aplicativo Android, os cabeçalhos do Cloudflare não valem dentro do APK. O APK gerado é de depuração, não serve para loja.
 - `main` e `features/automacaoIA` não têm proteção de branch, e os alertas do Dependabot estão desligados. São configurações do GitHub.
 - Quem usa o mesmo navegador vê os mesmos personagens. O backup não é cifrado.

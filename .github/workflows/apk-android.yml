@@ -30,6 +30,11 @@ on:
 permissions:
   contents: read
 
+# Um envio novo no mesmo PR cancela a execução que ficou velha.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-android:
     name: Build Paralaxe debug APK
@@ -54,7 +59,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-          cache-dependency-path: aplicativos/paralaxe-android/package.json
+          cache-dependency-path: aplicativos/paralaxe-android/package-lock.json
 
       - name: Localizar ferramentas do Android SDK
         shell: bash
@@ -72,7 +77,7 @@ jobs:
 
       - name: Instalar dependências do Capacitor
         working-directory: aplicativos/paralaxe-android
-        run: npm install --no-package-lock --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Criar projeto Android e sincronizar interface
         working-directory: aplicativos/paralaxe-android

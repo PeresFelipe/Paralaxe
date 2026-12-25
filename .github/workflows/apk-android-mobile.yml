@@ -46,7 +46,7 @@ jobs:
 
       - name: Instalar dependências Android
         working-directory: aplicativos/paralaxe-android
-        run: npm install
+        run: npm ci --no-audit --no-fund
 
       - name: Criar projeto Android
         working-directory: aplicativos/paralaxe-android
