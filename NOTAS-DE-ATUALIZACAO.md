@@ -16,6 +16,13 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.17.1 - 25/12/2026
+
+### Novidades
+
+- As peças internas do jogo foram atualizadas para as versões mais recentes. As regras e a sua partida continuam iguais.
+- O aplicativo para Android agora precisa do Android 8 ou mais novo.
+
 ## 0.17.0 - 24/12/2026
 
 ### Novidades

@@ -4,7 +4,7 @@ Este projeto empacota o jogo web em `../jogo` como aplicativo Android.
 A folha `fonte/android-mobile.css` complementa o shell responsivo com ajustes de
 toque, rolagem, áreas seguras e leitura em telas pequenas.
 
-O empacotamento é independente do workspace pnpm e usa Capacitor 8.
+O empacotamento é independente do workspace pnpm e usa Capacitor 9: exige Node.js 24 para gerar e Android 8 (API 26) ou mais novo para instalar.
 
 ## Gerar localmente
 
