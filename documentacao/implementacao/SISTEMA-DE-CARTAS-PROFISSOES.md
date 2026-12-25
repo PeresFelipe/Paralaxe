@@ -13,6 +13,7 @@ Acrescentar uma camada colecionável e de especialização à progressão de Mel
 - Os valores ficam só em `pacotes/conteudo/fonte/cartas.ts`, um por nível. A tela lê o catálogo; nenhum número é repetido em texto.
 - Níveis: 1, 2, 4 e 7 cópias somadas. Cada pacote sorteia três cartas entre as que ainda não chegaram ao nível 4, sem repetir enquanto houver outra. Comum pesa 4 e incomum 1.
 - São 189 cópias no total. Os 65 pacotes do jogo trazem 195: um inicial, um a cada 10 níveis até o 80 em sete ofícios (56), um por chefe dos caminhos (4) e um por dificuldade de Dún Liath (4). Os marcos ficam em `pacotes/dominio/fonte/marcosDePacote.ts` e pagam uma vez, também em partidas antigas. O marco do nível 90 saiu na 0.18.0; quem já o recebeu fica com ele. Só depois do nível máximo em tudo os pacotes valem 25 moedas.
+- Cada Quadro de Pedidos fechado soma um pacote de ofício ou de luta, à escolha. `pacotesEscolhidos` diz quantos dos `pacotesDisponiveis` são desses; eles são abertos primeiro e só trazem cartas do tipo, enquanto houver.
 - O primeiro pacote sempre traz uma carta do ofício em curso, para que a primeira escolha sirva na hora.
 - XP, itens e material usam sobras guardadas em centésimos (`sobrasDasCartas.ts`): +12% entrega 112 a cada 100, em uma visita longa ou em muitas curtas. Peça de chefe usada como reforço nunca é economizada.
 - Golpe Firme, Pele de Carvalho, Pé Firme e Olho do Falcão valem em toda luta, inclusive na masmorra. Lição da Estrada e Faro de Caçador valem nos caminhos da Aventura.

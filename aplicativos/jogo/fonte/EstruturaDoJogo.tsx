@@ -29,7 +29,7 @@ import { celebrar } from "@/vida/eventosDeVida";
 import IndicadorDeProgressoOcioso from "./features/atividades/IndicadorDeProgressoOcioso";
 import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from "./services/visualizacaoDoTrabalho";
 import { MODOS_DE_LARGURA, type ModoDeLargura } from "./features/navegacao/modosDeLargura";
-import { usePreferenciaDeTela } from "./hooks/usePreferenciaDeTela";
+import { lembrarPreferenciaDeTela, usePreferenciaDeTela } from "./hooks/usePreferenciaDeTela";
 
 import { IconeDoJogo } from "./components/jogo";
 import { Button, Card } from "./components/ui";
@@ -38,6 +38,7 @@ import {
   type AcoesDoLegado
 } from './features/cidade/LegadoDaCidade';
 import GradeDoInventario from "./features/inventario/GradeDoInventario";
+import { contarPendenciasDoQuadro } from "./pedidos/pedidos";
 import ComoJogar from "./guia/ComoJogar";
 import GuiaDoJogador from "./guia/GuiaDoJogador";
 import { obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "./guia/proximoPasso";
@@ -219,7 +220,7 @@ export default function EstruturaDoJogo({
     `${chaveDaTela}.aventura`, restaurarTela ? "visaoGeral" : "masmorra", ["visaoGeral", "servico", "masmorra", "desafios", "grupo"], restaurarTela,
   );
   const [cidadeTelaDoJogo, definirCidadeTelaDoJogo] = usePreferenciaDeTela<TelaDaCidade>(
-    `${chaveDaTela}.cidade`, "visaoGeral", ["visaoGeral", "taverna", "mercado", "banco", "codice", "reconstrucao"],
+    `${chaveDaTela}.cidade`, "visaoGeral", ["visaoGeral", "taverna", "mercado", "banco", "codice", "reconstrucao", "pedidos"],
   );
   const [larguraDeLeitura, definirLarguraDeLeitura] = usePreferenciaDeTela<ModoDeLargura>(
     "largura-de-leitura", "normal", MODOS_DE_LARGURA,
@@ -230,6 +231,7 @@ export default function EstruturaDoJogo({
   const [preparacaoAtivo, definirPreparacaoAtivo] = useState(false);
   const [espacoDasCartas, definirEspacoDasCartas] = useState<EspacoDaCarta | null>(null);
   const pacotes = partida.cartas.pacotesDisponiveis;
+  const pedidosProntos = contarPendenciasDoQuadro(partida);
 
   const nomeDaClasse = CLASSES_DE_PERSONAGEM.find(
     (item) => item.id === partida.personagem.idDaClasse,
@@ -258,7 +260,7 @@ export default function EstruturaDoJogo({
   // O risco temporário do combate e a expedição persistida bloqueiam a navegação e pausam o indicador de trabalho.
   const focadoRisco = riscoAtivo || masmorraAtivo;
   // Uma orientação por vez: em Atividades a meta de fabricação só aparece depois do tutorial.
-  const proximoPasso = guia === "visivel" && !focadoRisco && destino !== "configuracoes" ? obterProximoPasso(partida) : null;
+  const proximoPasso = guia === "visivel" && !focadoRisco && destino !== "configuracoes" ? obterProximoPasso(partida, destino === "aventura") : null;
   const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
   const mostrarPasso = proximoPasso && (proximoPasso.longa ? telaAtual === "aventura/visaoGeral" || telaAtual === "cidade/visaoGeral"
     : proximoPasso.numero !== null || destino !== "atividades");
@@ -330,7 +332,7 @@ export default function EstruturaDoJogo({
   function estaNoLugar(lugar: DestinoDoPasso) {
     if (lugar.tipo === "oficio") return destino === "atividades" && oficioAberto && profissaoSelecionada === lugar.profissao;
     if (lugar.tipo === "taverna") return destino === "cidade" && cidadeTelaDoJogo === "taverna";
-    if (lugar.tipo === "mercado" || lugar.tipo === "reconstrucao") return destino === "cidade" && cidadeTelaDoJogo === lugar.tipo;
+    if (lugar.tipo === "mercado" || lugar.tipo === "reconstrucao" || lugar.tipo === "pedidos") return destino === "cidade" && cidadeTelaDoJogo === lugar.tipo;
     if (lugar.tipo === "equipamento") return destino === "personagem" && personagemAba === "visaoGeral";
     if (lugar.tipo === "cartas") return destino === "cartas";
     return destino === "aventura" && aventuraTelaDoJogo === lugar.tipo;
@@ -339,10 +341,13 @@ export default function EstruturaDoJogo({
   function irParaOPasso(lugar: DestinoDoPasso) {
     if (lugar.tipo === "oficio") abrirProfissao(lugar.profissao);
     else if (lugar.tipo === "taverna") abrirTaverna();
-    else if (lugar.tipo === "mercado" || lugar.tipo === "reconstrucao") { ir("cidade"); definirCidadeTelaDoJogo(lugar.tipo); }
+    else if (lugar.tipo === "mercado" || lugar.tipo === "reconstrucao" || lugar.tipo === "pedidos") { ir("cidade"); definirCidadeTelaDoJogo(lugar.tipo); }
     else if (lugar.tipo === "equipamento") abrirEquipamento();
     else if (lugar.tipo === "cartas") ir("cartas");
-    else abrirAventura(lugar.tipo);
+    else {
+      if (lugar.tipo === "servico" && lugar.caminho) lembrarPreferenciaDeTela(`${partida.idDaPartida}.caminho`, lugar.caminho);
+      abrirAventura(lugar.tipo);
+    }
   }
 
   // A expedição mostra a própria mensagem; o aviso flutuante repetiria o texto por cima da cena que se toca.
@@ -446,13 +451,15 @@ export default function EstruturaDoJogo({
               aria-current={destino === id ? "page" : undefined}
               aria-label={id === "atividades" && numeroDeTrabalhosAtivos > 0
                 ? `Atividades, ${numeroDeTrabalhosAtivos} ${numeroDeTrabalhosAtivos === 1 ? "trabalho" : "trabalhos"} em andamento`
-                : id === "cartas" && pacotes > 0 ? `Cartas, ${pacotes} ${pacotes === 1 ? "pacote" : "pacotes"} para abrir` : rotulo}
+                : id === "cartas" && pacotes > 0 ? `Cartas, ${pacotes} ${pacotes === 1 ? "pacote" : "pacotes"} para abrir`
+                : id === "cidade" && pedidosProntos > 0 ? `Cidade, ${pedidosProntos} ${pedidosProntos === 1 ? "novidade" : "novidades"} no Quadro de Pedidos` : rotulo}
               onClick={() => ir(id)}
             >
               <span>
                 {rotulo}
                 {id === "atividades" ? <SeloDeNavegacao quantidade={numeroDeTrabalhosAtivos} /> : null}
                 {id === "cartas" ? <SeloDeNavegacao quantidade={pacotes} /> : null}
+                {id === "cidade" ? <SeloDeNavegacao quantidade={pedidosProntos} /> : null}
               </span>
             </Button>
           ))}
@@ -619,6 +626,8 @@ export default function EstruturaDoJogo({
               aoAbrirAventura={() => abrirAventura("masmorra")}
               aoAbrirProfissao={abrirProfissao}
               aoConcluirProjeto={aoConcluirProjeto}
+              aoPersistir={aoPersistir}
+              aoIr={irParaOPasso}
               aoComprarOfertaDoMercado={aoComprarOfertaDoMercado}
               aoVenderPilha={aoVenderPilha}
               aoAmpliar={aoAmpliar}

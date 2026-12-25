@@ -176,6 +176,20 @@ function consumirPilha(pilhas: readonly PilhaDoInventario[], id: string, quantid
   return { pilhas: resultado, restante }
 }
 
+/** Gasta primeiro a bolsa, depois o banco. Se faltar algo, nada é retirado. */
+export function retirarMateriais(partida: PartidaLocal, materiais: readonly PilhaDoInventario[]): PartidaLocal {
+  let inventario = partida.personagem.inventario
+  let banco = partida.personagem.banco.inventario
+  for (const material of materiais) {
+    const retirada = consumirPilha(inventario, material.idDaDefinicao, material.quantidade)
+    inventario = retirada.pilhas
+    const noBanco = consumirPilha(banco, material.idDaDefinicao, retirada.restante)
+    banco = noBanco.pilhas
+    if (noBanco.restante) throw new Error('Materiais insuficientes. Nenhum recurso foi consumido.')
+  }
+  return { ...partida, personagem: { ...partida.personagem, inventario, banco: { ...partida.personagem.banco, inventario: banco } } }
+}
+
 /** Um comando sobre a última partida: verifica tudo antes do débito e da única melhoria. */
 export function concluirProjeto(partida: PartidaLocal, projeto: DefinicaoDeProjetoDaCidade, agora: string): PartidaLocal {
   if (!Number.isFinite(Date.parse(agora))) throw new Error('Horário inválido para concluir a construção.')
@@ -183,22 +197,13 @@ export function concluirProjeto(partida: PartidaLocal, projeto: DefinicaoDeProje
   const consulta = consultarProjeto(partida, projeto)
   if (consulta.situacao === 'concluido') return partida // idempotência: não desconta de novo
   if (consulta.situacao !== 'pronto') throw new Error(consulta.motivo ?? 'Projeto indisponível.')
-  let inventario = partida.personagem.inventario
-  let banco = partida.personagem.banco.inventario
-  for (const material of projeto.materiais) {
-    const retirada = consumirPilha(inventario, material.idDaDefinicao, material.quantidade)
-    inventario = retirada.pilhas
-    const noBanco = consumirPilha(banco, material.idDaDefinicao, retirada.restante)
-    banco = noBanco.pilhas
-    if (noBanco.restante) throw new Error('Materiais insuficientes. Nenhum recurso foi consumido.')
-  }
+  const { personagem } = retirarMateriais(partida, projeto.materiais)
   const historico = [...partida.legado.historico, {
     idDoProjeto: projeto.id, idDoDistrito: projeto.distrito, nivel: projeto.nivel, concluidoEm: agora,
   }].slice(-120)
   return {
     ...partida, atualizadoEm: agora,
-    personagem: { ...partida.personagem, ouro: partida.personagem.ouro - consulta.ouroNecessario,
-      inventario, banco: { ...partida.personagem.banco, inventario: banco } },
+    personagem: { ...personagem, ouro: personagem.ouro - consulta.ouroNecessario },
     legado: { ...partida.legado,
       creditosDeTransicao: partida.legado.creditosDeTransicao - consulta.creditosAplicaveis,
       distritos: { ...partida.legado.distritos, [projeto.distrito]: projeto.nivel }, historico },

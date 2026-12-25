@@ -22,5 +22,6 @@ export * from './jornada'
 export * from './codiceEDesafios'
 export * from './cidadeEvolutiva'
 export * from './projetosDaCidade'
+export * from './quadroDePedidos'
 
 export * from './cartas'

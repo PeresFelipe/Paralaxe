@@ -41,8 +41,13 @@ export interface DefinicaoDeCarta {
   efeito: EfeitoDaCarta
 }
 
+/** Pacote escolhido no Quadro de Pedidos: só cartas de ofício ou só cartas de luta. */
+export type TipoDoPacote = 'oficio' | 'luta'
+
 export interface EstadoDeCartas {
+  /** Todos os pacotes fechados, incluindo os de `pacotesEscolhidos`. */
   pacotesDisponiveis: number
+  pacotesEscolhidos?: Record<TipoDoPacote, number>
   /** Sem uso desde que as repetidas sobem de nível; fica em zero para partidas antigas continuarem legíveis. */
   fragmentos: number
   idsDasCartasObtidas: string[]
@@ -136,6 +141,11 @@ function sortearCarta(candidatas: readonly DefinicaoDeCarta[], sorteio: () => nu
   return candidatas.find(carta => (ponto -= peso(carta)) < 0) ?? candidatas.at(-1)!
 }
 
+/** Os pacotes escolhidos saem primeiro; null é o pacote comum, com cartas de todos os tipos. */
+export function obterTipoDoProximoPacote({ cartas }: Pick<PartidaLocal, 'cartas'>): TipoDoPacote | null {
+  return (['luta', 'oficio'] as const).find(tipo => (cartas.pacotesEscolhidos?.[tipo] ?? 0) > 0) ?? null
+}
+
 /**
  * Revela três cartas que ainda podem subir de nível, diferentes entre si enquanto houver escolha.
  * No primeiro pacote, a primeira carta é do espaço indicado, para já servir ao trabalho de quem começa.
@@ -157,15 +167,18 @@ export function abrirPacoteDeCartas(
   }
 
   const sorteio = criarGeradorDeCartas(semente)
+  const tipo = obterTipoDoProximoPacote({ cartas })
   const copias = new Map(ordenadas.map(({ id }) => [id, obterCopiasDaCarta({ cartas }, id)]))
   const reveladas: CartaRevelada[] = []
   for (let indice = 0; indice < CARTAS_POR_PACOTE; indice += 1) {
     const abertas = ordenadas.filter(({ id }) => copias.get(id)! < COPIAS_MAXIMAS)
     if (abertas.length === 0) break
-    const diferentes = abertas.filter(({ id }) => !reveladas.some(({ carta }) => carta.id === id))
-    const garantidas = indice === 0 && cartas.idsDasCartasObtidas.length === 0
+    // Se as cartas do tipo escolhido acabarem, o pacote completa com as outras.
+    const doTipo = tipo ? abertas.filter(({ espaco }) => (espaco === 'combate') === (tipo === 'luta')) : abertas
+    const diferentes = (doTipo.length > 0 ? doTipo : abertas).filter(({ id }) => !reveladas.some(({ carta }) => carta.id === id))
+    const garantidas = !tipo && indice === 0 && cartas.idsDasCartasObtidas.length === 0
       ? abertas.filter(({ espaco }) => espaco === espacoDoPrimeiroPacote) : []
-    const carta = sortearCarta([garantidas, diferentes].find(lista => lista.length > 0) ?? abertas, sorteio)
+    const carta = sortearCarta([garantidas, diferentes, doTipo].find(lista => lista.length > 0) ?? abertas, sorteio)
     const anteriores = copias.get(carta.id)!
     copias.set(carta.id, anteriores + 1)
     reveladas.push({
@@ -182,6 +195,7 @@ export function abrirPacoteDeCartas(
       cartas: {
         ...cartas,
         pacotesDisponiveis: cartas.pacotesDisponiveis - 1,
+        ...(tipo ? { pacotesEscolhidos: { ...cartas.pacotesEscolhidos!, [tipo]: cartas.pacotesEscolhidos![tipo] - 1 } } : {}),
         idsDasCartasObtidas: [...new Set([...cartas.idsDasCartasObtidas, ...reveladas.map(({ carta }) => carta.id)])].sort(),
         copiasPorCarta: { ...cartas.copiasPorCarta, ...Object.fromEntries(reveladas.map(({ carta }) => [carta.id, copias.get(carta.id)!])) },
       },
@@ -209,7 +223,7 @@ export function trocarPacotesExcedentesPorMoedas(
     ...partida,
     atualizadoEm: agora,
     personagem: { ...partida.personagem, ouro: partida.personagem.ouro + pacotes * MOEDAS_POR_PACOTE_EXCEDENTE },
-    cartas: { ...partida.cartas, pacotesDisponiveis: 0 },
+    cartas: { ...partida.cartas, pacotesDisponiveis: 0, ...(partida.cartas.pacotesEscolhidos ? { pacotesEscolhidos: { oficio: 0, luta: 0 } } : {}) },
   }
 }
 

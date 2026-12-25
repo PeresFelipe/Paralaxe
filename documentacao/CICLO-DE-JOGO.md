@@ -90,6 +90,20 @@ Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco
 - Só entram modos já abertos, com quantidade para o nível da pessoa.
 - Substitui a caça por "o que faço agora?": o guia aponta para o pedido mais perto de terminar.
 
+**Entregue na 0.19.0:** regras em `pacotes/dominio/fonte/quadroDePedidos.ts`; moradores, alvos e quantidades em `pacotes/conteudo/fonte/quadroDePedidos.ts`; tela em `aplicativos/jogo/fonte/pedidos`.
+
+- Abre depois do Lobo de Estrada. Modo fechado ou esgotado dá lugar a uma entrega de coleta ou de metalurgia, então sempre há três pedidos possíveis sem depender de carta ou obra.
+- Entregas pedem de 3 a 22 minutos de trabalho e pagam o preço do Mercado. Luta, carta e obra pagam 15 moedas, porque já rendem por si. Os alvos giram a cada quadro, sem sorteio.
+
+| Pedido | Tempo, sem estoque |
+| --- | --- |
+| Comida | 8 a 21 min de trabalho, com o jogo aberto ou fechado |
+| Luta | 2 a 3 min na Estrada; 5 a 6 min nos outros caminhos (simulado com as seis classes, no nível sugerido) |
+| Dún Liath | uma viga ou três sucatas, cerca de 15 min; o dobro depois do Normal |
+
+- Com todas as cartas do tipo escolhido no máximo, fechar paga 60 moedas.
+- **Em aberto:** os quadros não têm limite, então a coleção de cartas enche mais rápido. Pela conta de 10 horas de ofício e dois quadros por dia, cairia de umas três semanas para cerca de metade. É estimativa; medir com jogadores antes de mexer nos pacotes por nível.
+
 ### 3. Vigor
 
 - Cada hora de ofício, com o jogo aberto ou fechado, junta 1 Vigor, até 8.
@@ -122,7 +136,7 @@ São ferramentas que aumentam acesso no curto prazo e, segundo o estudo de 2022,
 | Etapa | Entrega | Por que nesta ordem |
 | --- | --- | --- |
 | 1 (feita) | Receitas, obras e cartas que cruzam os modos | Sem isso, qualquer pedido seria só uma lista de tarefas |
-| 2 | Quadro de Pedidos | Mostra o ciclo e dá motivo a cada visita |
+| 2 (feita) | Quadro de Pedidos | Mostra o ciclo e dá motivo a cada visita |
 | 3 | Vigor | Equilibra trabalhar e jogar, já com a economia nova medida |
 | 4 | Condições da masmorra e quadros de Prestígio | Mantém quem já viu tudo |
 

@@ -2,9 +2,10 @@
  * @file Regra única do "próximo passo": o tutorial de quatro passos, a preparação para Dún Liath e as metas seguintes.
  * Tudo é deduzido da partida; nada aqui grava progresso, por isso partidas antigas pulam o que já fizeram.
  */
-import { obterDefinicaoDeReceitaDeFabricacao, obterOfertaDoMercadoDePnj } from '@paralaxe/conteudo'
-import { NIVEL_MAXIMO_DE_PROFISSAO, obterDificuldadesDesbloqueadasDaMasmorra, obterProgressoDaMetaDaJornada, type DificuldadeDaMasmorra, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
+import { descreverPedido, MORADORES_DOS_PEDIDOS, obterDefinicaoDeReceitaDeFabricacao, obterOfertaDoMercadoDePnj, obterPedidoMaisProximo, pedidoEstaPronto } from '@paralaxe/conteudo'
+import { NIVEL_MAXIMO_DE_PROFISSAO, obterDificuldadesDesbloqueadasDaMasmorra, obterProgressoDaMetaDaJornada, obterProgressoDoPedido, quadroPodeFechar, type DificuldadeDaMasmorra, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
 import type { DestinoPrincipal } from '@/features/navegacao/tiposDeNavegacao'
+import { obterDestinoDoPedido } from '@/pedidos/pedidos'
 import { obterPecasDeCombateMelhores } from '@/personagem/pecas'
 import { rotulosDasProfissoes } from '@/rotulosDoJogo'
 import { contarCurasProntas, CURAS_RECOMENDADAS, podePrepararCuras } from '@/suprimentos/suprimentos'
@@ -17,11 +18,13 @@ const PRIMEIRA_RECEITA = 'receita.metalurgia.tratada-cloch'
 export type DestinoDoPasso =
   | { tipo: 'oficio'; profissao: IdDaProfissao }
   | { tipo: 'cartas' }
-  | { tipo: 'servico' }
+  /** Sem caminho, abre o último visitado. */
+  | { tipo: 'servico'; caminho?: string }
   | { tipo: 'masmorra' }
   | { tipo: 'taverna' }
   | { tipo: 'mercado' }
   | { tipo: 'reconstrucao' }
+  | { tipo: 'pedidos' }
   | { tipo: 'equipamento' }
 
 /** Marca `data-alvo` do elemento que pulsa na tela do passo. */
@@ -77,9 +80,9 @@ function jaConheceOJogo({ combate, masmorra }: PartidaLocal) {
   return combate.loboDerrotado && (masmorra.contratoAceito || masmorra.contratoConcluido)
 }
 
-/** O primeiro passo ainda não feito; null quando não há nada a sugerir. */
-export function obterProximoPasso(partida: PartidaLocal): ProximoPasso | null {
-  return (jaConheceOJogo(partida) ? null : obterPassoDoTutorial(partida)) ?? obterPassoDaHistoria(partida)
+/** O primeiro passo ainda não feito; null quando não há nada a sugerir. Na Aventura, a próxima dificuldade vem antes dos pedidos. */
+export function obterProximoPasso(partida: PartidaLocal, naAventura = false): ProximoPasso | null {
+  return (jaConheceOJogo(partida) ? null : obterPassoDoTutorial(partida)) ?? obterPassoDaHistoria(partida, naAventura)
 }
 
 function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
@@ -112,8 +115,8 @@ function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
   return null
 }
 
-function obterPassoDaHistoria(partida: PartidaLocal): ProximoPasso | null {
-  if (partida.masmorra.contratoConcluido) return obterMetaSeguinte(partida)
+function obterPassoDaHistoria(partida: PartidaLocal, naAventura: boolean): ProximoPasso | null {
+  if (partida.masmorra.contratoConcluido) return obterMetaSeguinte(partida, naAventura)
   if (partida.masmorra.contratoAceito) return obterPreparacao(partida) ?? {
     id: 'dun-liath', numero: null, titulo: 'Explore Dún Liath',
     texto: 'Recupere o Registro de Suprimentos para cumprir o contrato.',
@@ -160,8 +163,30 @@ const nomesDasDificuldades: Record<DificuldadeDaMasmorra, string> = { facil: 'F�
 /** Nível em que a dificuldade fica razoável com equipamento da mesma fase, medido por simulação. */
 export const NIVEL_SUGERIDO: Record<DificuldadeDaMasmorra, number> = { facil: 1, normal: 10, dificil: 25, impossivel: 45 }
 
-/** Depois do contrato: cidade, próxima dificuldade e Prestígio de ofício. */
-function obterMetaSeguinte(partida: PartidaLocal): ProximoPasso | null {
+/** O pedido mais perto de terminar. Aparece só nas telas de entrada; no resto do jogo basta o número no menu. */
+function obterPassoDoQuadro(partida: PartidaLocal): ProximoPasso | null {
+  if (quadroPodeFechar(partida)) return {
+    id: 'fechar-quadro', numero: null, titulo: 'Escolha seu pacote de cartas',
+    texto: 'Você fez três pedidos. Feche o quadro e escolha o prêmio.',
+    acao: 'Ver o quadro', destino: { tipo: 'pedidos' }, longa: true,
+  }
+  const pedido = obterPedidoMaisProximo(partida)
+  if (!pedido) return null
+  const { nome } = MORADORES_DOS_PEDIDOS[pedido.modo]
+  if (pedidoEstaPronto(partida, pedido)) return {
+    id: `entregar-${pedido.modo}`, numero: null, titulo: `Entregue o pedido de ${nome}`,
+    texto: 'Você já tem tudo o que foi pedido.',
+    acao: 'Ver o quadro', destino: { tipo: 'pedidos' }, longa: true,
+  }
+  const contagem = pedido.quantidade > 1 ? `: ${obterProgressoDoPedido(partida, pedido)} de ${pedido.quantidade}` : ''
+  return {
+    id: `pedido-${pedido.modo}`, numero: null, titulo: `Pedido de ${nome}`,
+    texto: `${descreverPedido(pedido)}${contagem}.`, ...obterDestinoDoPedido(partida, pedido), longa: true,
+  }
+}
+
+/** Depois do contrato: cidade, pedidos, próxima dificuldade e Prestígio de ofício. */
+function obterMetaSeguinte(partida: PartidaLocal, naAventura: boolean): ProximoPasso | null {
   if (Object.values(partida.legado.distritos).every(nivel => nivel === 0)) return {
     id: 'reconstruir', numero: null, titulo: 'Reconstrua a cidade',
     texto: 'Cada obra dá um prêmio que vale para sempre. Escolha a primeira.',
@@ -177,9 +202,12 @@ function obterMetaSeguinte(partida: PartidaLocal): ProximoPasso | null {
     texto: `${nome} chegou ao nível máximo. O ofício recomeça, e você passa a fazer dois trabalhos dele ao mesmo tempo.`, ...irAoOficio,
   }
   const { masmorra, personagem: { nivel } } = partida
+  const passoDoQuadro = obterPassoDoQuadro(partida)
   const concluidas = masmorra.dificuldadesConcluidas ?? []
   const proxima = obterDificuldadesDesbloqueadasDaMasmorra(masmorra)
     .find(dificuldade => !concluidas.includes(dificuldade) && !(dificuldade === 'facil' && masmorra.dunLiathFacilConquistado))
+  const podeVencer = proxima !== undefined && nivel >= NIVEL_SUGERIDO[proxima]
+  if (passoDoQuadro && !(naAventura && podeVencer)) return passoDoQuadro
   if (proxima) {
     const sugerido = NIVEL_SUGERIDO[proxima]
     if (nivel < sugerido) return {
@@ -204,7 +232,7 @@ export function obterDestinoPrincipalDoPasso({ destino }: ProximoPasso): Destino
     case 'oficio': return 'atividades'
     case 'cartas': return 'cartas'
     case 'equipamento': return 'personagem'
-    case 'taverna': case 'mercado': case 'reconstrucao': return 'cidade'
+    case 'taverna': case 'mercado': case 'reconstrucao': case 'pedidos': return 'cidade'
     default: return 'aventura'
   }
 }

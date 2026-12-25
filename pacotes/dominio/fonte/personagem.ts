@@ -3,6 +3,7 @@
  * Reúne o estado persistível dos sistemas; recebe horário, identificadores e conteúdo
  * do chamador, sem acessar React, relógio global ou armazenamento do navegador.
  */
+import type { EstadoDosPedidos } from './quadroDePedidos'
 import { criarEspacosPadraoDeConsumiveis, type EstadoDeCombate } from './combate'
 import { criarEstadoInicialDoGrupo, type EstadoDoGrupo } from './grupo'
 import { type EstadoDeFabricacao } from './fabricacao'
@@ -188,6 +189,8 @@ export interface PartidaLocal {
   cartas: EstadoDeCartas
   vigilia: EstadoDaVigilia // Arquivo histórico da versão 12; não atua no gameplay atual.
   legado: EstadoDoLegado
+  /** Ausente até o Quadro de Pedidos abrir pela primeira vez. */
+  pedidos?: EstadoDosPedidos
 }
 
 export interface ParametrosDeCriacaoDaPartidaLocal {
