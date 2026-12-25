@@ -108,9 +108,6 @@ export function obterBonusDaFerramentaDeColeta(
   return Math.max(0, Math.floor(definicao.bonusDeColeta.xpAdicionalPorAcao))
 }
 
-/** Prestígio I: ciclo secundário em 50% da velocidade-base. Balanceamento provisório. */
-export const EFICIENCIA_SECUNDARIA_PRESTIGIO_I = 0.5
-
 /** A atividade secundária mantém o mesmo produto e XP, mas exige mais tempo por ciclo. */
 export function ajustarAtividadeParaSegundoEspaco(atividade: DefinicaoDeAtividadeOciosa, prioridade?: PrioridadeDeOficio): DefinicaoDeAtividadeOciosa {
   return { ...atividade, segundosPorAcao: segundosPorAcaoComPrioridade(atividade.segundosPorAcao, prioridade, 'secundaria') }
@@ -250,6 +247,15 @@ export function criarProgressoInicialDasProfissoes(): ProgressoDeProfissaoPorId 
 export function obterLimiteDeAusenciaEmSegundos(personagemNivel: number) {
   const obtidoBonusAdicionais = Math.floor(Math.max(0, personagemNivel) / 10)
   return LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS + obtidoBonusAdicionais * BONUS_DE_AUSENCIA_POR_DEZ_NIVEIS_EM_SEGUNDOS
+}
+
+/**
+ * Até onde o relógio do trabalho foi contado. A conta usa segundos inteiros: a fração que sobra fica
+ * para a próxima atualização, senão o jogo aberto renderia menos que o fechado.
+ * Além do limite de ausência, o tempo excedente é descartado e o relógio recomeça em agora.
+ */
+export function obterInstanteProcessado(ultimoProcessadoMs: number, segundosProcessados: number, segundosLimitados: number, agora: string): string {
+  return segundosLimitados > 0 ? agora : new Date(ultimoProcessadoMs + segundosProcessados * 1000).toISOString()
 }
 
 /** Limite do personagem com as obras da taverna. */
@@ -463,7 +469,7 @@ export function processarProgressoOcioso(
         ? null
         : {
             ...ativo,
-            processadoPorUltimoEm: agora,
+            processadoPorUltimoEm: obterInstanteProcessado(ultimoProcessadoMs, segundosProcessados, segundosLimitados, agora),
             segundosRestantes,
           },
     },

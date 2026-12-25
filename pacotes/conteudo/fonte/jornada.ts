@@ -83,30 +83,6 @@ export function obterResumoDeRetornoDaJornada(antes: PartidaLocal, apos: Partida
   return null
 }
 
-/** Prioriza expedição ativa, contrato concluído, contrato aceito e vitória na estrada para orientar o próximo passo. */
-export function obterHistoriaDaJornada(partida: PartidaDaHistoria) {
-  if (partida.masmorra.expedicaoAtiva) return {
-    rotulo: 'Em expedição', titulo: 'Expedição em Dún Liath',
-    corpo: "Seu trabalho fica parado até você voltar.",
-  }
-  if (partida.masmorra.contratoConcluido) return {
-    rotulo: 'Arco concluído', titulo: 'De volta da Fortaleza Cinzenta',
-    corpo: 'O contrato de Dún Liath foi cumprido. Brann tem palavras sobre seu retorno. Este arco termina aqui; você pode preparar outro equipamento ou revisitar os encontros conhecidos.',
-  }
-  if (partida.masmorra.contratoAceito) return {
-    rotulo: 'Contrato em andamento', titulo: 'Fortaleza Cinzenta',
-    corpo: 'O contrato de Dún Liath está ativo. Revise sua preparação em Aventura e recupere o Registro de Suprimentos para concluir o trabalho.',
-  }
-  if (partida.combate.loboDerrotado) return {
-    rotulo: 'Novo caminho', titulo: 'Depois da Estrada Baixa',
-    corpo: 'A estrada está segura. Brann possui o caminho para o contrato da Fortaleza Cinzenta.',
-  }
-  return {
-    rotulo: 'Primeiro passo', titulo: 'Estrada Baixa',
-    corpo: 'Há relatos de hostilidade fora da Cidade. A luta em Aventura é o próximo teste conhecido de preparação.',
-  }
-}
-
 /** Seleciona a fala e a ação do PNJ e acrescenta a lembrança da escolha sobre o Protetor, quando registrada. */
 export function obterDialogoDeBrann(partida: PartidaDaHistoria) {
   const lembranca = partida.masmorra.dunLiathProtetor === "poupado"

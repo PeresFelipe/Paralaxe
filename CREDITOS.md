@@ -141,7 +141,7 @@ A entrada do jogo reutiliza o ornamento dourado do **Dark Ages UI**, de [Hypnobi
 - Game Assets — psy88620, CC0 1.0: criaturas, objetos e fundos dos caminhos da Aventura. O autor informa que os personagens foram gerados com IA e depois ajustados à grade de pixels. Procedência em `aplicativos/jogo/publico/creditos/caminhos-psy88620.txt`.
 - Pixel Wolf — alizard, CC0 1.0: lobo do duelo na Estrada Baixa. Procedência em `aplicativos/jogo/publico/creditos/lobo-da-estrada.txt`.
 - Dungeon Crawler Now — John VonDrashek, MIT: gerador de salas e estados extraídos do RoomManager. Aviso integral em `aplicativos/jogo/publico/creditos/dungeon-crawler-now.txt`.
-- Hexa Battle — Giacomo Tagliabue, MIT: fórmulas de projeção isométrica e seleção de alvos adaptada para as escolhas da masmorra. Aviso integral em `aplicativos/jogo/publico/creditos/hexa-battle.txt`.
+- Hexa Battle — Giacomo Tagliabue, MIT: seleção de alvos adaptada para as escolhas da masmorra. Aviso integral em `aplicativos/jogo/publico/creditos/hexa-battle.txt`.
 
 Versões, caminhos e modificações: `documentacao/implementacao/DUNGEON-2D-REUSO.md`.
 
@@ -150,7 +150,7 @@ A sala jogável de Dún Liath usa a busca de caminho A* do [ROT.js 2.2.1](https:
 
 ### Áreas ilustradas de Atividades — 22/12/2026
 
-A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já produzidas para o Paralaxe em `aplicativos/jogo/publico/arte/atividades`: uma imagem PNG estática por profissão e a animação GIF correspondente. Os arquivos animados são carregados somente no bloco selecionado; o recurso `prefers-reduced-motion` mantém a versão estática. Nenhum asset externo foi incorporado nesta refatoração. As versões `*-suave.gif` são saídas derivadas, não versionadas no repositório, geradas por `ferramentas/prepararAnimacoesDeOficios.mjs` a partir dos sete GIFs originais. Elas também são cobertas pelo crédito de ambientação e listadas no catálogo porque a preparação/teste do projeto as gera antes da verificação de créditos e do build.
+A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já produzidas para o Paralaxe em `aplicativos/jogo/publico/arte/atividades`: uma imagem PNG estática por profissão e a animação GIF correspondente. Os sete GIFs originais ficam em `documentacao/arte/oficios-originais` e não vão para quem joga. Os arquivos animados são carregados somente no bloco selecionado; o recurso `prefers-reduced-motion` mantém a versão estática. Nenhum asset externo foi incorporado nesta refatoração. As versões `*-suave.gif` são saídas derivadas, não versionadas no repositório, geradas por `ferramentas/prepararAnimacoesDeOficios.mjs` a partir dos sete GIFs originais. Elas também são cobertas pelo crédito de ambientação e listadas no catálogo porque a preparação/teste do projeto as gera antes da verificação de créditos e do build.
 
 ## Jogo vivo — 22/12/2026
 

@@ -20,12 +20,6 @@ export const DISTRITOS_DA_CIDADE: readonly DefinicaoDoDistrito[] = [
   { id: 'muralhas', nome: 'Muralhas e Portão', descricao: 'Pedra a pedra, a proteção é restaurada.', custosPorNivel: [6, 13, 23, 40] },
 ]
 
-export function obterDistritoDaCidade(id: IdDoDistrito): DefinicaoDoDistrito {
-  const distrito = DISTRITOS_DA_CIDADE.find(item => item.id === id)
-  if (!distrito) throw new Error(`Distrito desconhecido: ${id}`)
-  return distrito
-}
-
 /** Texto do prêmio de uma obra. Os números vêm da regra, para tela e cálculo nunca discordarem. */
 export const PREMIO_DA_OBRA: Readonly<Record<IdDoDistrito, (obras: number) => string>> = {
   praca: obras => `ofícios ${obras * BONUS_POR_OBRA.praca.reducaoDeTempoPercentual}% mais rápidos`,

@@ -293,8 +293,6 @@
       "arquivos": [
         "/arte/cenas-geradas.webp",
         "/arte/retratos-gerados.webp",
-        "/arte/retrato-guerreiro.png",
-        "/arte/atividades/pesca.gif",
         "/arte/atividades/pesca-suave.gif",
         "/arte/atividades/pesca-estatico.png",
         "/favicon.svg",
@@ -830,7 +828,7 @@
           "url": "https://github.com/itajaja/hb"
         }
       ],
-      "contribuicao": "Indexação e seleção de alvos para as decisões de Dún Liath; projeção hexagonal da primeira cena.",
+      "contribuicao": "Indexação e seleção de alvos para as decisões de Dún Liath.",
       "licenca": {
         "nome": "MIT",
         "url": "/creditos/hexa-battle.txt"
@@ -1046,22 +1044,16 @@
       "arquivos": [
         "/arte/mapa-da-cidade/",
         "/arte/cenas-em-pixel/",
-        "/arte/atividades/culinaria.gif",
         "/arte/atividades/culinaria-suave.gif",
         "/arte/atividades/culinaria-estatico.png",
-        "/arte/atividades/forja.gif",
         "/arte/atividades/forja-suave.gif",
         "/arte/atividades/forja-estatico.png",
-        "/arte/atividades/herbologia.gif",
         "/arte/atividades/herbologia-suave.gif",
         "/arte/atividades/herbologia-estatico.png",
-        "/arte/atividades/lenhador.gif",
         "/arte/atividades/lenhador-suave.gif",
         "/arte/atividades/lenhador-estatico.png",
-        "/arte/atividades/metalurgia.gif",
         "/arte/atividades/metalurgia-suave.gif",
         "/arte/atividades/metalurgia-estatico.png",
-        "/arte/atividades/mineracao.gif",
         "/arte/atividades/mineracao-suave.gif",
         "/arte/atividades/mineracao-estatico.png",
         "/arte/masmorra/",

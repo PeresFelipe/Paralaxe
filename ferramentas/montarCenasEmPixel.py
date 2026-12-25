@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 OFICIOS = RAIZ / 'aplicativos/jogo/publico/arte/atividades'
+GIFS_DOS_OFICIOS = RAIZ / 'documentacao/arte/oficios-originais'
 CENAS = RAIZ / 'aplicativos/jogo/publico/arte/cenas-em-pixel'
 ICONES = RAIZ / 'aplicativos/jogo/publico/arte/icones/paralaxe'
 FOLHAS = RAIZ / 'documentacao/arte/sprites'
@@ -566,7 +567,7 @@ def estrada(t, com_lobo=True):
     return c.iluminar((.6, .56, .7), [(242, 14, 120, (.34, .24, .14)), (190, 110, 110, (.3, .24, .18))])
 
 
-def salvar(nome, quadros, escala, destino=CENAS, estatico=''):
+def salvar(nome, quadros, escala, destino=CENAS, estatico='', animado=None):
     """Paleta única entre os quadros: sem cintilação de cor e com arquivo menor."""
     folha = Image.new('RGB', (quadros[0].width * len(quadros), quadros[0].height))
     for i, q in enumerate(quadros): folha.paste(q, (i * q.width, 0))
@@ -581,8 +582,8 @@ def salvar(nome, quadros, escala, destino=CENAS, estatico=''):
     parciais = [grandes[0]]
     for antes, depois in zip(pontos, pontos[1:]):
         parcial = Image.fromarray(np.where(antes == depois, 127, depois).astype('uint8')); parcial.putpalette(paleta); parciais.append(parcial)
-    parciais[0].save(destino / f'{nome}.gif', save_all=True, append_images=parciais[1:], duration=ATRASO, loop=0, optimize=False, disposal=1, transparency=127)
-    print(nome, grandes[0].size, f'{(destino / f"{nome}.gif").stat().st_size // 1024} KB')
+    parciais[0].save((animado or destino) / f'{nome}.gif', save_all=True, append_images=parciais[1:], duration=ATRASO, loop=0, optimize=False, disposal=1, transparency=127)
+    print(nome, grandes[0].size, f'{((animado or destino) / f"{nome}.gif").stat().st_size // 1024} KB')
 
 
 # --- Ícones 32 x 32 -------------------------------------------------------------------------------------------------
@@ -666,7 +667,7 @@ if __name__ == '__main__':
         salvar(nome, [cena(t) for t in range(QUADROS)], 6)
     # A cena de Pesca já era em pixel art e continua a original.
     for nome, cena in (('mineracao', mineracao), ('lenhador', lenhador), ('herbologia', herbologia), ('metalurgia', metalurgia), ('forja', ferreiro), ('culinaria', culinaria)):
-        salvar(nome, [cena(t) for t in range(QUADROS)], 6, OFICIOS, '-estatico')
+        salvar(nome, [cena(t) for t in range(QUADROS)], 6, OFICIOS, '-estatico', GIFS_DOS_OFICIOS)
     salvar('brann', [brann(t) for t in range(QUADROS)], 18)
     for nome, icone in ({'caneca': icone_caneca(), 'barraca': icone_barraca(), 'sacrario': icone_sacrario(), 'reconstrucao': icone_reconstrucao()} | {f'emblema-{e}': icone_emblema(e) for e in range(5)}).items():
         icone.save(ICONES / f'{nome}.png', optimize=True)

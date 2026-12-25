@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CAMINHOS, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, obterCaminho } from '@paralaxe/conteudo'
+import { CAMINHOS, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
 import { criarPartidaLocal, type PartidaLocal } from '@paralaxe/dominio'
 import { obterDesenhoDaCriatura } from './criaturas'
 import { escolherCriatura, listarSaque, obterCaminhoAtual } from './escolhas'
@@ -38,7 +38,7 @@ describe('arte dos caminhos', () => {
 
 describe('escolhas da tela', () => {
   it('começa pelo lobo, depois mostra quem falta vencer e por fim o chefe', () => {
-    const estrada = obterCaminho('estrada')!
+    const estrada = CAMINHOS.find(({ id }) => id === 'estrada')!
     expect(escolherCriatura(partida(), estrada)).toBe('inimigo.estrada-lobo')
     expect(escolherCriatura(partida({}, true), estrada)).toBe('inimigo.galinha')
     const todas = Object.fromEntries(estrada.idsDosInimigos.map(id => [id, 1]))

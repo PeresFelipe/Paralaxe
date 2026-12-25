@@ -233,3 +233,15 @@ A checagem CSS ignora comentários e mantém exceções somente para breakpoints
 ## Seção independente Cartas
 
 A navegação principal inclui o destino cartas, independente de Atividades. A tela é responsável apenas por apresentação, filtros, seleção e comandos tipados. O hook da partida chama o domínio para abrir o pacote e retorna o resultado somente após a persistência; o componente não calcula recompensas. Consulte docs/CARDS_OPENING.md para fluxo, atlas de arte e limitações atuais.
+
+## Limite de profundidade na validação de saves
+
+A validação recursiva do agregado de partida aplica limite explícito de 256 níveis a todos os campos, inclusive extensões opcionais. Isso protege importação/restauração contra objetos excessivamente aninhados que poderiam esgotar a pilha JavaScript; a validação continua sem mutar o objeto e rejeita o save com erro de caminho. O limite não altera o esquema persistido nem a migração de saves legítimos, cuja estrutura é rasa.
+
+## Uma aba por vez
+
+`abas/disputaDoJogo.ts` usa a trava do navegador (`navigator.locks`) para que só uma aba tenha a partida aberta. Sem isso, duas abas gravariam o mesmo personagem e a última apagaria o progresso da outra. Quem chega depois vê a tela de `UmaAbaPorVez` e pode tomar a vez; a aba anterior se desmonta e volta a esperar. Navegadores sem a trava jogam sem essa proteção.
+
+## Relógio do trabalho
+
+O progresso conta segundos inteiros. `obterInstanteProcessado` guarda até onde o relógio foi contado, e a fração que sobra entra na atualização seguinte: o jogo aberto rende o mesmo que o fechado.
