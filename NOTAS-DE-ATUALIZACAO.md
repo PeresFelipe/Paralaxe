@@ -16,6 +16,16 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.17.2 - 25/12/2026
+
+### Novidades
+
+- A conta Google ficou mais protegida.
+
+### Correções
+
+- A tela de entrada registrava um erro no navegador de quem joga sem conta. Não registra mais.
+
 ## 0.17.1 - 25/12/2026
 
 ### Novidades

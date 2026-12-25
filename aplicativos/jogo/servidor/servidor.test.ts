@@ -113,6 +113,10 @@ describe('sessão', () => {
     expect((await chamar('/api/sessao', 'GET', { cookie })).status).toBe(401)
     vi.useRealTimers()
   })
+  it('quem nunca entrou recebe uma resposta normal ao perguntar pela sessão', async () => {
+    const resposta = await chamar('/api/sessao')
+    expect([resposta.status, await resposta.json()]).toEqual([200, { semSessao: true }])
+  })
   it('sair encerra só a sessão deste aparelho', async () => {
     const [um, dois] = [await entrar(), await entrar()]
     expect((await chamar('/api/sessao', 'DELETE', { cookie: um.cookie })).status).toBe(200)
@@ -165,10 +169,13 @@ describe('personagens na conta', () => {
     expect(await ids(ana.cookie)).toEqual(['p2'])
     expect(await ids(beto.cookie)).toEqual(['p1', 'p2'])
   })
-  it('apagar a conta remove personagens e sessões', async () => {
-    const { cookie } = await entrar()
+  it('apagar a conta remove personagens e sessões, mas o login já usado segue sem valer', async () => {
+    const comprovante = await assinar()
+    const abrir = () => chamar('/api/sessao', 'POST', { corpo: { comprovante, nonce: 'n1' } })
+    const cookie = (await abrir()).headers.get('Set-Cookie')!.split(';')[0]!
     await guardar(cookie, 0, 'a')
     expect((await chamar('/api/conta', 'DELETE', { cookie })).status).toBe(200)
-    expect([...bancos.values()].every(banco => banco.size === 0)).toBe(true)
+    expect([...bancos.values()].map(banco => [...banco.keys()])).toEqual([['comprovantes']])
+    expect((await abrir()).status).toBe(401)
   })
 })

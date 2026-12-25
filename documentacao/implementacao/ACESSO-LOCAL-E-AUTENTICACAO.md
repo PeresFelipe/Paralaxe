@@ -56,7 +56,7 @@ O servidor é um Cloudflare Worker (`servidor/`) com um Durable Object por conta
 | Pedido | Efeito |
 | --- | --- |
 | `POST /api/sessao` | Confere o comprovante do Google e abre a sessão |
-| `GET` / `DELETE /api/sessao` | Verifica / encerra a sessão |
+| `GET` / `DELETE /api/sessao` | Verifica / encerra a sessão. Sem cookie, o `GET` responde 200 com `semSessao`, para não gerar erro no console de quem joga sem conta |
 | `GET /api/partidas` | Personagens da conta |
 | `PUT /api/partidas/:id` | Guarda um personagem; 409 se outro aparelho avançou |
 | `DELETE /api/partidas/:id` | Apaga um personagem; a sessão continua |
@@ -68,7 +68,7 @@ Desde a versão 0.8.1:
 
 - O corpo do pedido é lido até um limite (10 KB no login, 2 MB no save), mesmo que o tamanho não venha declarado.
 - Formato, destinatário, validade e nonce são conferidos antes de consultar o Google; as chaves dele ficam guardadas por 10 minutos.
-- Cada comprovante do Google abre uma sessão só. Fica guardado apenas o resumo dele, até vencer.
+- Cada comprovante do Google abre uma sessão só. Fica guardado apenas o resumo dele; os vencidos saem na entrada seguinte. Apagar a conta preserva esses resumos, para um login copiado não valer de novo.
 
 ## Modo de testes (debug)
 

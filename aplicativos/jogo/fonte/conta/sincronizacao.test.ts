@@ -203,6 +203,10 @@ describe('conversa com o servidor', () => {
   it.each([[401, 'sem-sessao'], [409, 'conflito'], [422, 'recusado'], [500, 'indisponivel']] as const)('traduz %i em %s', async (status, motivo) => {
     await expect(responder('{"erro":"x"}', status).listar()).rejects.toMatchObject({ motivo })
   })
+  it('verificar sem login pede para entrar, mesmo com resposta normal', async () => {
+    await expect(responder('{"semSessao":true}', 200).verificar()).rejects.toMatchObject({ motivo: 'sem-sessao' })
+    expect(await responder('{"testes":true}', 200).verificar()).toEqual({ testes: true })
+  })
   it('reconhece site sem servidor e falta de internet', async () => {
     await expect(responder('<!doctype html>', 200, 'text/html').verificar()).rejects.toMatchObject({ motivo: 'indisponivel' })
     await expect(criarServidorDaConta(async () => { throw new TypeError() }).verificar()).rejects.toMatchObject({ motivo: 'sem-conexao' })

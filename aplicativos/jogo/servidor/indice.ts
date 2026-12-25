@@ -101,6 +101,8 @@ async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
   if (pathname === '/api/sessao' && pedido.method === 'POST') return abrirSessao(pedido, ambiente)
 
   const sessao = lerCookie(pedido)
+  // Perguntar se há sessão é comum em quem joga sem conta; a resposta normal evita um erro no console a cada visita.
+  if (!sessao && pathname === '/api/sessao' && pedido.method === 'GET') return responder({ semSessao: true })
   if (!sessao) return responder({ erro: 'Entre com o Google.' }, 401)
   let corpo: Record<string, unknown> | undefined
   if (partida && pedido.method === 'PUT') {

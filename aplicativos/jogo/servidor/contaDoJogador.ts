@@ -55,7 +55,10 @@ export class ContaDoJogador {
       return responder({ testes: sessao.testes })
     }
     if (pathname === '/conta' && pedido.method === 'DELETE') {
+      const usados = await this.dados.get<ComprovanteUsado[]>('comprovantes')
       await this.dados.deleteAll()
+      // Um login copiado antes de apagar a conta não pode abrir outra sessão depois. São só resumos, sem dado do jogador.
+      if (usados) await this.dados.put('comprovantes', usados)
       return responder({ apagada: true })
     }
     const guardadas = await this.dados.list<PartidaGuardada>({ prefix: PREFIXO })
