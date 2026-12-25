@@ -9,6 +9,7 @@ import {
   aceitarContratoDeDunLiath,
   criarPartidaLocal,
   iniciarMasmorra,
+  MODOS_DOS_PEDIDOS,
   type DefinicaoDeClasseDoPersonagem,
   type DefinicaoDeMasmorra,
   type DefinicaoDePresente,
@@ -197,6 +198,20 @@ describe("repositório de partidas em IndexedDB", () => {
     expect(await repo.obter(base.idDaPartida)).toEqual(nova)
     await expect(repo.salvar({ ...nova, cartas: { ...nova.cartas, copiasPorCarta: { 'carta.x': 1 } } })).rejects.toThrow('não descoberta')
     await expect(repo.salvar({ ...nova, cartas: { ...nova.cartas, sobrasPorEspaco: { mineracao: { xp: 100, itens: 0, material: 0 } } } })).rejects.toThrow('sobrasPorEspaco')
+  })
+
+  it('guarda o quadro de pedidos e os pacotes escolhidos sem alterar nada', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'com-quadro', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const partida: PartidaLocal = { ...base, cartas: { ...base.cartas, pacotesDisponiveis: 3, pacotesEscolhidos: { oficio: 1, luta: 1 } },
+      pedidos: { quadrosFechados: 2, trocaUsada: true, pedidos: MODOS_DOS_PEDIDOS.slice(0, 5).map((modo, i) => ({ modo, alvo: ['item.comida.assado-scadan', 'inimigo.galinha', 'item.dun-liath.viga', 'carta', 'obra'][i]!, quantidade: 5, base: i, moedas: 15, concluido: i === 0 })) } }
+    await repo.salvar(partida)
+    expect(await repo.obter(base.idDaPartida)).toEqual(partida)
+    const pedidos = partida.pedidos!.pedidos
+    for (const errado of [[{ ...pedidos[0]!, quantidade: 0 }], [pedidos[0]!, pedidos[0]!], [{ ...pedidos[0]!, modo: 'outro' as 'luta' }]]) {
+      await expect(repo.salvar({ ...partida, pedidos: { ...partida.pedidos!, pedidos: errado } })).rejects.toThrow('Partida inválida: pedidos')
+    }
+    await expect(repo.salvar({ ...partida, cartas: { ...partida.cartas, pacotesDisponiveis: 1 } })).rejects.toThrow('pacotesEscolhidos')
   })
 
   it('migra v12 para o Legado preservando os níveis, ouro e Brasas não gastas', async () => {

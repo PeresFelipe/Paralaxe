@@ -12,6 +12,7 @@ export type TelaDaCidade =
   | "mercado"
   | "banco"
   | "codice"
-  | "reconstrucao";
+  | "reconstrucao"
+  | "pedidos";
 export type PainelRapidoAtivo = "jornada" | "inventario" | "trabalhos" | null;
 

@@ -20,6 +20,9 @@ import {
 
 import type { TelaDaCidade } from "@/features/navegacao/tiposDeNavegacao";
 import { IconeDoJogo } from "@/components/jogo";
+import type { DestinoDoPasso } from "@/guia/proximoPasso";
+import QuadroDePedidos, { AtalhoDoQuadro } from "@/pedidos/QuadroDePedidos";
+import type { PersistirAlteracaoDaPartida } from "@/services/alteracoesDaPartida";
 import CenaEmPixel from "@/vida/CenaEmPixel";
 import MapaVivo from "@/vida/mapa/MapaVivo";
 import estilos from "../../apresentacao/TelaDaCidade.module.css";
@@ -31,6 +34,8 @@ export default function ComponenteDaTelaDaCidade({
   aoAbrirAventura,
   aoAbrirProfissao,
   aoConcluirProjeto,
+  aoPersistir,
+  aoIr,
   aoComprarOfertaDoMercado,
   aoVenderPilha,
   aoAmpliar,
@@ -47,6 +52,8 @@ export default function ComponenteDaTelaDaCidade({
   aoAbrirAventura: () => void;
   aoAbrirProfissao: (profissao: IdDaProfissao) => void;
   aoConcluirProjeto: AcoesDoLegado['aoConcluirProjeto'];
+  aoPersistir: PersistirAlteracaoDaPartida;
+  aoIr: (destino: DestinoDoPasso) => void;
   aoComprarOfertaDoMercado: (idDaOferta: string) => Promise<void>;
   aoVenderPilha: (idDaDefinicao: string, quantidade: number) => Promise<void>;
   aoAmpliar: (lugar: LugarAmpliavel) => Promise<void>;
@@ -63,6 +70,9 @@ export default function ComponenteDaTelaDaCidade({
   if (telaDoJogo === 'reconstrucao') {
     return <PainelDeProjetos partida={partida}
       aoConcluirProjeto={aoConcluirProjeto} />;
+  }
+  if (telaDoJogo === 'pedidos') {
+    return <QuadroDePedidos partida={partida} aoPersistir={aoPersistir} aoIr={aoIr} />;
   }
   if (telaDoJogo === "codice") {
     return <PainelDoCodice partida={partida} />;
@@ -149,6 +159,7 @@ export default function ComponenteDaTelaDaCidade({
         else aoAbrirAventura();
       }} />
       <div className={estilos.lateral}>
+        <AtalhoDoQuadro partida={partida} aoAbrir={() => aoTelaDoJogo('pedidos')} />
         <ResumoDaCidade partida={partida}
           aoAbrirProjetos={() => aoTelaDoJogo('reconstrucao')} />
         <Button variant="location" className={estilos.local} icon={<IconeDoJogo icone="livro-abrir" tamanho={44} />} onClick={() => aoTelaDoJogo("codice")}>

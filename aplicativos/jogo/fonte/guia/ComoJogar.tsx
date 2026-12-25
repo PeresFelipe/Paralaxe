@@ -1,4 +1,4 @@
-/** @file O jogo em cinco cenas: abre sozinho na primeira partida e pode ser revisto em Configurações. */
+/** @file O jogo em seis cenas: abre sozinho na primeira partida e pode ser revisto em Configurações. */
 import { useId, useState } from 'react'
 import { Button, Modal } from '@/components/ui'
 import CenaDoGuia, { type AssuntoDoGuia } from './CenaDoGuia'
@@ -9,7 +9,8 @@ const LICOES: readonly { cena: AssuntoDoGuia; titulo: string; texto: string }[] 
   { cena: 'lapidar', titulo: 'Produza', texto: 'Transforme os materiais em equipamentos e comida.' },
   { cena: 'cartas', titulo: 'Equipe cartas', texto: 'Abra pacotes e use uma carta em cada ofício e uma na luta. Repetida sobe de nível.' },
   { cena: 'lutar', titulo: 'Lute', texto: 'Em Aventura, comece pela Estrada Baixa. O trabalho espera a luta acabar.' },
-  { cena: 'taverna', titulo: 'Reconstrua', texto: 'Na Cidade, entregue materiais e moedas para restaurar a vila.' },
+  { cena: 'obras', titulo: 'Reconstrua', texto: 'Na Cidade, entregue materiais e moedas para restaurar a vila.' },
+  { cena: 'taverna', titulo: 'Ajude', texto: 'O Quadro de Pedidos abre na Cidade depois da primeira luta. Três pedidos valem um pacote de cartas.' },
 ]
 
 export default function ComoJogar({ aoFechar, aoComecar }: {

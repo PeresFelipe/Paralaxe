@@ -16,6 +16,17 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.19.0 - 25/12/2026
+
+### Novidades
+
+- Chegou o Quadro de Pedidos, na Cidade. Cinco moradores pedem coisas diferentes: comida, lutas, material de Dún Liath, uma carta melhor ou uma obra. Ele abre depois da primeira vitória sobre o Lobo de Estrada.
+- Faça três pedidos e escolha um pacote de cartas: de ofício ou de luta. Os outros dois são opcionais, e cada pedido também paga moedas.
+- O quadro não tem prazo. O próximo só abre quando você fecha o atual, e você pode trocar um pedido por quadro, de graça.
+- Nas entregas, vale o que você já tem na bolsa e no banco.
+- O guia agora mostra o pedido mais perto de terminar e leva você ao lugar certo.
+- Como jogar ganhou uma cena sobre os pedidos.
+
 ## 0.18.0 - 25/12/2026
 
 ### Novidades

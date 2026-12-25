@@ -5,7 +5,7 @@ import {
   simularCombate, sortearSaque, type AtributosDoPersonagem, type IdDaClasseDoPersonagem, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  CAMINHOS, CLASSES_DE_PERSONAGEM, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, INIMIGOS_DOS_CAMINHOS, PRESENTES_INICIAIS, SAQUES, obterCaminho, obterConjuntoDeHabilidadesAntesDaMasmorra,
+  atualizarQuadroDePedidos, CAMINHOS, CLASSES_DE_PERSONAGEM, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, INIMIGOS_DOS_CAMINHOS, PRESENTES_INICIAIS, SAQUES, obterCaminho, obterConjuntoDeHabilidadesAntesDaMasmorra,
   obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem, obterSaque,
 } from './indice'
 
@@ -138,6 +138,24 @@ describe('dificuldade medida em 2026-12-24', () => {
       for (const id of caminho.idsDosInimigos) if (id !== caminho.idDoChefe) expect(taxa(partida, id), `${classe.id} ${id}`).toBeGreaterThan(0.6)
       const doChefe = montar(classe, obterDefinicaoDeInimigo(caminho.idDoChefe)!.nivelDeCombate)
       expect(taxa(doChefe, caminho.idDoChefe), `${classe.id} ${caminho.idDoChefe}`).toBeGreaterThan(0.4)
+    }
+  })
+  it('o pedido de luta do quadro leva de 2 a 7 minutos no nível sugerido', () => {
+    const PAUSA = 2.2
+    for (const caminho of CAMINHOS) {
+      const comum = caminho.idsDosInimigos.filter(id => id !== caminho.idDoChefe)
+      const anterior = CAMINHOS.slice(0, CAMINHOS.indexOf(caminho)).map(({ idDoChefe }) => [idDoChefe, 1])
+      comum.forEach((id, quadrosFechados) => {
+        const base = nova()
+        const partida = atualizarQuadroDePedidos({ ...base, personagem: { ...base.personagem, nivel: caminho.nivelSugerido },
+          combate: { ...base.combate, loboDerrotado: true, vitoriasPorInimigo: Object.fromEntries(anterior) }, pedidos: { quadrosFechados, trocaUsada: false, pedidos: [] } })
+        const pedido = partida.pedidos!.pedidos.find(({ modo }) => modo === 'luta')!
+        expect(pedido.alvo).toBe(id)
+        const lutas = CLASSES_DE_PERSONAGEM.flatMap(classe => Array.from({ length: 5 }, (_, i) => simularCombate(montar(classe, caminho.nivelSugerido), catalogo, id, i * 77 + 1).duracaoEmSegundos))
+        const segundos = pedido.quantidade * (lutas.reduce((soma, valor) => soma + valor, 0) / lutas.length + PAUSA)
+        expect(segundos, id).toBeGreaterThan(120)
+        expect(segundos, id).toBeLessThan(420)
+      })
     }
   })
   it('um personagem novo não passa do Castelo na força', () => {

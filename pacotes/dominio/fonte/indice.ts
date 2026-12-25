@@ -39,4 +39,5 @@ export * from './legadoDaCidade'
 
 export * from './cartas'
 export * from './marcosDePacote'
+export * from './quadroDePedidos'
 export * from './sobrasDasCartas'

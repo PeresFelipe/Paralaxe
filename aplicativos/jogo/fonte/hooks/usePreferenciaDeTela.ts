@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react'
 
+/** Guarda a escolha antes de abrir a tela que a lê. */
+export function lembrarPreferenciaDeTela(chave: string, valor: string) {
+  try { window.localStorage.setItem(`paralaxe.ui.${chave}`, valor) }
+  catch { /* Sem armazenamento, a tela abre na escolha padrão. */ }
+}
+
 /** Preferência de apresentação isolada do save. Armazenamento indisponível não bloqueia o jogo. */
 export function usePreferenciaDeTela<T extends string>(chave: string, inicial: T, opcoes: readonly T[], restaurar = true) {
   const [valor, definirValor] = useState<T>(() => {

@@ -18,6 +18,7 @@ const TRILHA: readonly { icone: NomeDoIconeDoJogo; rotulo: string }[] = [
 function obterCena({ destino }: ProximoPasso): AssuntoDoGuia {
   if (destino.tipo === 'oficio') return destino.profissao
   if (destino.tipo === 'reconstrucao' || destino.tipo === 'equipamento') return 'obras'
+  if (destino.tipo === 'pedidos') return 'taverna'
   return destino.tipo === 'servico' ? 'lutar' : destino.tipo
 }
 

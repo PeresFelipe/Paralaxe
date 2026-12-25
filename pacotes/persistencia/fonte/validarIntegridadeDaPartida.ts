@@ -1,5 +1,5 @@
 /** Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
-import { ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH } from '@paralaxe/dominio'
+import { ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH, MODOS_DOS_PEDIDOS, PEDIDOS_POR_QUADRO } from '@paralaxe/dominio'
 
 function falhar(caminho: string): never { throw new Error(`Partida inválida: ${caminho}.`) }
 function registro(valor: unknown, caminho: string): Record<string, unknown> {
@@ -124,6 +124,26 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   const cartas = registro(partida.cartas, 'cartas')
   natural(cartas.pacotesDisponiveis, 'cartas.pacotesDisponiveis')
   natural(cartas.fragmentos, 'cartas.fragmentos')
+  if (cartas.pacotesEscolhidos !== undefined) {
+    const escolhidos = registro(cartas.pacotesEscolhidos, 'cartas.pacotesEscolhidos')
+    natural(escolhidos.oficio, 'cartas.pacotesEscolhidos.oficio'); natural(escolhidos.luta, 'cartas.pacotesEscolhidos.luta')
+    if (Number(escolhidos.oficio) + Number(escolhidos.luta) > Number(cartas.pacotesDisponiveis)) falhar('cartas.pacotesEscolhidos: acima dos disponíveis')
+  }
+  if (partida.pedidos !== undefined) {
+    const quadro = registro(partida.pedidos, 'pedidos')
+    natural(quadro.quadrosFechados, 'pedidos.quadrosFechados')
+    booleano(quadro.trocaUsada, 'pedidos.trocaUsada')
+    const pedidos = lista(quadro.pedidos, 'pedidos.pedidos').map(pedido => registro(pedido, 'pedidos.pedido'))
+    if (pedidos.length > PEDIDOS_POR_QUADRO || new Set(pedidos.map(({ modo }) => modo)).size !== pedidos.length) falhar('pedidos.pedidos')
+    for (const pedido of pedidos) {
+      opcao(pedido.modo, MODOS_DOS_PEDIDOS, 'pedidos.pedido.modo')
+      identificador(pedido.alvo, 'pedidos.pedido.alvo')
+      natural(pedido.quantidade, 'pedidos.pedido.quantidade', 1)
+      natural(pedido.base, 'pedidos.pedido.base')
+      natural(pedido.moedas, 'pedidos.pedido.moedas')
+      booleano(pedido.concluido, 'pedidos.pedido.concluido')
+    }
+  }
   ids(cartas.idsDasCartasObtidas, 'cartas.idsDasCartasObtidas')
   ids(cartas.marcosDePacoteConcedidos, 'cartas.marcosDePacoteConcedidos')
   const profissoes = registro(partida.profissoes, 'profissoes')

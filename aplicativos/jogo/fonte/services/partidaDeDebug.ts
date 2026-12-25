@@ -91,6 +91,7 @@ export function criarPartidaDeDebug(origem: PartidaLocal, id: string, agora: str
   partida.jornada = { meta: null, idsDasReceitasFabricadas: RECEITAS_INICIAIS_DE_FABRICACAO.map(r => r.id) }
   partida.codice = { idsDescobertos: [...new Set(ENTRADAS_DO_CODICE.map(e => e.id))] }
   partida.desafios = { idsConcluidos: DESAFIOS.map(d => d.id) }
+  delete partida.pedidos
   partida.legado = {
     distritos: Object.fromEntries(IDS_DOS_DISTRITOS.map(id => [id, 4])) as PartidaLocal['legado']['distritos'],
     creditosDeTransicao: 0,

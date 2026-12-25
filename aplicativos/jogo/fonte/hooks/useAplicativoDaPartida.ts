@@ -35,6 +35,7 @@ import {
 } from "../services/partida";
 import { obterDetalhesDoRetorno } from "../services/resumoDoRetorno";
 import { obterAvisoDePacote, obterOficioEmCurso } from "@/cartas/pacotes";
+import { obterAvisoDoQuadro } from "@/pedidos/pedidos";
 import { guardarAvisoRecente, type AvisoRecente } from "@/avisos/historicoDeAvisos";
 import { obterDuracaoDoAviso } from "@/preferencias/preferenciasDeLeitura";
 import type { ResumoDoPeriodoAusente } from "../retorno/TelaDeRetorno";
@@ -129,7 +130,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     return filaDeAlteracoes.aplicar(
       atual => concederPacotesPorMarcos(atualizarProgressoDerivado(atualizar(atual))),
       (antes, proxima) => {
-        const marco = obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima);
+        const marco = [obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima), obterAvisoDoQuadro(antes, proxima)].filter(Boolean).join(" ") || null;
         const informacao = typeof textoExibido === "function" ? textoExibido() : textoExibido;
         if (marco) definirAviso({ textoExibido: marco, tipo: "conquista", passageiro: true });
         else if (informacao) definirAviso({ textoExibido: informacao, tipo: "informacao", passageiro: true });
@@ -310,7 +311,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           duracao: formatarAusencia(ausencia),
           resultado: resultado.textoExibido,
           meta: obterResumoDeRetornoDaJornada(armazenado, partidaProcessada),
-          marco: [obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada), obterAvisoDePacote(armazenado, partidaProcessada)].filter(Boolean).join(' ') || null,
+          marco: [obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada), obterAvisoDePacote(armazenado, partidaProcessada), obterAvisoDoQuadro(armazenado, partidaProcessada)].filter(Boolean).join(' ') || null,
           detalhes: obterDetalhesDoRetorno(armazenado, partidaProcessada, ausencia, resultado.textoExibido),
         });
       } else if (resultado.textoExibido) {

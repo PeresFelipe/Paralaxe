@@ -51,7 +51,7 @@ export function obterOfertaDoMercadoDePnj(ofertaId: string): OfertaDoMercadoDePn
  * Preço de venda pelo tempo de trabalho: 40 segundos valem 1 moeda, cerca de 90 moedas por hora
  * em qualquer nível. Assim o Mercado paga as obras sem que um item isolado vire atalho.
  */
-const SEGUNDOS_POR_MOEDA = 40
+export const SEGUNDOS_POR_MOEDA = 40
 
 /** Espólios de Dún Liath e dos caminhos. Documentos, chaves, relíquias e o fragmento do chefe não são vendidos. */
 const PRECO_DOS_ESPOLIOS: Readonly<Record<string, number>> = {
