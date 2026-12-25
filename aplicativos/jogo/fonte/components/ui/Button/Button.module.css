@@ -681,7 +681,7 @@
 
 @media (max-width: 30rem) {
   .creation[data-with-art='true'] > .label {
-    grid-template-columns: var(--ui-dimension-64px) minmax(0, 1fr);
+    grid-template-columns: var(--ui-dimension-96px) minmax(0, 1fr);
     gap: var(--ui-space-3);
   }
 }

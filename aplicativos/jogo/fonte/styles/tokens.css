@@ -536,7 +536,6 @@
   --ui-transition-screen-entry: 360ms cubic-bezier(.2,.8,.2,1);
   --ui-transition-character-idle: 720ms steps(6, end);
   /* Retratos em GIF da criação: compensa a margem transparente da arte original. */
-  --ui-scale-retrato-gif: 1.75;
   --ui-transition-stagger-short: 80ms;
   --ui-transition-stagger-medium: 140ms;
   --ui-transition-stagger-long: 200ms;

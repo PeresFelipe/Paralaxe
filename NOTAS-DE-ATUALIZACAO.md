@@ -16,6 +16,12 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.23.1 - 25/12/2026
+
+### Correções
+
+- Na escolha da classe, os heróis apareciam pequenos e borrados. Agora estão maiores, nítidos e com os pés na mesma linha.
+
 ## 0.23.0 - 25/12/2026
 
 ### Novidades
