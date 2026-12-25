@@ -1,0 +1,227 @@
+/**
+ * @file Um lugar da Aventura: criaturas soltas na cena, a escolhida em destaque e o duelo no mesmo palco.
+ * O domínio calcula a luta; a cena e as barras só mostram o registro. Erguer a guarda é opcional.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CARTAS, obterDefinicaoDeInimigo, obterSaque } from '@paralaxe/conteudo'
+import { XP_DO_LOBO_REPETIDO, contarVitorias, obterBonusNosCaminhos, type DefinicaoDoCaminho, type EspacoDaCarta, type ItemObtido } from '@paralaxe/dominio'
+import CartaEmUso from '@/cartas/CartaEmUso'
+import { catalogoDeCombate } from '@/services/combateDaEstrada'
+import { IconeDoJogo } from '@/components/jogo'
+import { Button, Card, Checkbox } from '@/components/ui'
+import { obterTecnicaEmUso } from '@/estrada/acontecimentos'
+import type { ControleDoDuelo } from '@/estrada/motorDoDuelo'
+import PalcoDoDuelo from '@/estrada/PalcoDoDuelo'
+import estilosDaLuta from '@/estrada/estrada.module.css'
+import { BotaoDoGlossario } from '@/glossario/Glossario'
+import { descreverCusto, obterIconeDaTecnica } from '@/personagem/tecnicas'
+import PreparoDeSuprimentos from '@/suprimentos/PreparoDeSuprimentos'
+import { contarNaBolsa } from '@/suprimentos/suprimentos'
+import { obterTomDoDesfecho, obterTomDoRegistro } from '@/tons/tons'
+import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/vida/masmorra/PainelDaLuta'
+import { lerMomentoDaLuta } from '@/vida/masmorra/reproducaoDaLuta'
+import CenaDoLugar from './CenaDoLugar'
+import { descreverItem, escolherCriatura, listarSaque, obterCaminhoAbertoPor } from './escolhas'
+import { obterCenario } from './lugares'
+import MiniaturaDaCriatura from './MiniaturaDaCriatura'
+import { useLutaNoCaminho, type PropriedadesDaLutaNoCaminho } from './useLutaNoCaminho'
+import estilos from './caminhos.module.css'
+
+const titulos = { vitoria: 'Vitória', derrota: 'Derrota', tempoEsgotado: 'Ninguém venceu' } as const
+/** Tempo para ver o prêmio antes da próxima luta da sequência. */
+const PAUSA_NA_SEQUENCIA = 2200
+
+function ListaDeItens({ itens, rotulo }: { itens: readonly ItemObtido[]; rotulo: string }) {
+  if (itens.length === 0) return null
+  return <ul className={estilos.itens} aria-label={rotulo}>
+    {itens.map(({ idDaDefinicao, quantidade, equipamento }) => {
+      const { nome, icone } = descreverItem(idDaDefinicao, equipamento)
+      return <li key={idDaDefinicao} data-raro={equipamento}><IconeDoJogo icone={icone} tamanho={32} /><span><strong data-tom="ganho">{quantidade}×</strong> {nome}</span></li>
+    })}
+  </ul>
+}
+
+export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ...props }: PropriedadesDaLutaNoCaminho & {
+  caminho: DefinicaoDoCaminho; aoAbrirCaminho: (id: string) => void; aoVerCartas: (espaco: EspacoDaCarta) => void
+}) {
+  const { partida } = props
+  const palco = useRef<ControleDoDuelo | null>(null)
+  const cena = useRef<HTMLDivElement>(null)
+  const ouvinte = useMemo(() => ({
+    acontecer: (...argumentos: Parameters<ControleDoDuelo['acontecer']>) => palco.current?.acontecer(...argumentos),
+    encerrar: (...argumentos: Parameters<ControleDoDuelo['encerrar']>) => palco.current?.encerrar(...argumentos),
+  }), [])
+  const {
+    luta, fim, recursos, mensagem, preparando, assistindo, falhaAoRetomar, espera, semParar, sessao,
+    iniciarLuta, assistirDeNovo, retomarTrabalho, voltarAoLugar, pararSequencia, ligarSequencia,
+  } = useLutaNoCaminho({ ...props, ouvinte })
+  const [idDoInimigo, definirIdDoInimigo] = useState(() => escolherCriatura(partida, caminho))
+  const [querSequencia, definirQuerSequencia] = useState(false)
+  const [golpesAbertos, definirGolpesAbertos] = useState(false)
+  const temTrabalho = Boolean(partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva)
+
+  const inimigo = obterDefinicaoDeInimigo(idDoInimigo)
+  const criaturas = useMemo(() => caminho.idsDosInimigos.map(id => ({ id, nome: obterDefinicaoDeInimigo(id)?.nome ?? '', chefe: id === caminho.idDoChefe })), [caminho])
+  const vitorias = contarVitorias(partida, idDoInimigo)
+  const premio = obterSaque(idDoInimigo).primeiraVitoria
+  const emDuelo = luta.ativa || fim !== null
+  const tecnicas = partida.personagem.espacosDeHabilidadesAtivas.map(id => (id && catalogoDeCombate.obterDefinicaoDeHabilidade(id)) || null)
+  const vazios = tecnicas.filter(tecnica => tecnica === null).length
+  const resultado = luta.resultado ?? fim?.resultado ?? null
+  const instante = luta.resultado ? luta.instante : resultado?.duracaoEmSegundos ?? 0
+  const iniciais = fim && !luta.resultado ? fim.recursos : recursos
+  const momento = resultado ? lerMomentoDaLuta(resultado, instante, iniciais) : null
+  const emUso = luta.resultado ? obterTecnicaEmUso(luta.resultado, instante, tecnicas.filter(tecnica => tecnica !== null)) : null
+  const pocoes = partida.combate.preferencias.espacosDeConsumiveis.flatMap(({ idDaDefinicao }, espaco): PocaoDaLuta[] => {
+    const nome = idDaDefinicao ? catalogoDeCombate.obterDefinicaoDeConsumivel(idDaDefinicao)?.nome : null
+    if (!idDaDefinicao || !nome) return []
+    const usadas = luta.resultado?.registro.filter(entrada => entrada.tipo === 'consumivel'
+      && entrada.instanteEmSegundos <= luta.instante && entrada.mensagem.startsWith(`${nome}:`)).length ?? 0
+    return [{ espaco: espaco as 0 | 1, idDaDefinicao, nome, quantidade: contarNaBolsa(partida, idDaDefinicao) - usadas }]
+  })
+  const aberto = fim?.primeiraVitoria ? obterCaminhoAbertoPor(fim.idDoInimigo) : null
+
+  function lutar(nova = true) {
+    void iniciarLuta(idDoInimigo, nova).then(comecou => {
+      if (!comecou) return
+      definirGolpesAbertos(false)
+      palco.current?.preparar()
+      cena.current?.scrollIntoView({ block: 'start' })
+    })
+  }
+  // O cartão do guia volta depois da luta e empurra a tela: a cena e o prêmio continuam à vista.
+  const terminou = fim !== null && !luta.ativa
+  useEffect(() => { if (terminou) cena.current?.scrollIntoView({ block: 'start' }) }, [terminou])
+
+  const proximaLuta = useRef(() => lutar(false))
+  useEffect(() => { proximaLuta.current = () => lutar(false) })
+  const segueSozinho = semParar && terminou && espera === 0
+  useEffect(() => {
+    if (!segueSozinho) return
+    const relogio = window.setTimeout(() => proximaLuta.current(), PAUSA_NA_SEQUENCIA)
+    return () => window.clearTimeout(relogio)
+  }, [segueSozinho])
+
+  const rotuloDeLutar = espera > 0 ? `Recuperando o fôlego: ${espera}s` : null
+  const ganhos = semParar || sessao.vitorias > 1 ? sessao : fim
+
+  return (
+    <section className={`funcionalidade-telaDoJogo ${estilosDaLuta.raiz}`} aria-labelledby="caminho-titulo">
+      <div className="telaDoJogo-tituloDaSecao">
+        <h2 id="caminho-titulo" className="destaque-titulo">{caminho.nome}</h2>
+      </div>
+      {falhaAoRetomar ? <div role="alert" className="informacao-alerta">
+        <p>{mensagem}</p>
+        <Button variant="primary" onClick={() => void retomarTrabalho()}>Voltar ao trabalho</Button>
+      </div> : null}
+
+      <div ref={cena} className={estilosDaLuta.cena}>
+        {emDuelo
+          ? <PalcoDoDuelo classe={partida.personagem.idDaClasse} idDoInimigo={idDoInimigo} fundo={obterCenario(caminho.id).fundo} controle={palco} />
+          : <CenaDoLugar classe={partida.personagem.idDaClasse} idDoCaminho={caminho.id} criaturas={criaturas} selecionada={idDoInimigo} aoEscolher={definirIdDoInimigo} />}
+        {emDuelo && inimigo && momento ? <BarrasDaLuta nome={partida.personagem.nome} recursos={iniciais} momento={momento} inimigo={inimigo} /> : null}
+        {luta.ativa && momento ? <>
+          <ul className={estilosDaLuta.tecnicas} aria-label="Suas técnicas">
+            {tecnicas.map((tecnica, indice) => (
+              <li key={tecnica?.id ?? indice} data-em-uso={tecnica !== null && tecnica.id === emUso}>
+                {tecnica ? <IconeDoJogo icone={obterIconeDaTecnica(tecnica)} tamanho={24} /> : null}
+                {tecnica?.nome ?? 'Vazio'}
+              </li>
+            ))}
+          </ul>
+          <ComandosDaLuta luta={luta} momento={momento} pocoes={pocoes} assistindo={assistindo} />
+          {semParar ? <div className={estilos.sequencia}>
+            <span>{sessao.vitorias === 0 ? 'Lutando sem parar' : `${sessao.vitorias} ${sessao.vitorias === 1 ? 'vitória seguida' : 'vitórias seguidas'}`}</span>
+            <Button variant="secondary" size="sm" onClick={pararSequencia}>Parar depois desta</Button>
+          </div> : null}
+        </> : null}
+      </div>
+
+      {!emDuelo && !falhaAoRetomar && inimigo ? <>
+        <ul className={estilos.bichos} aria-label="Criaturas deste lugar">
+          {criaturas.map(({ id, nome, chefe }) => (
+            <li key={id}>
+              <Button variant="filter" aria-pressed={id === idDoInimigo} onClick={() => definirIdDoInimigo(id)}>
+                <MiniaturaDaCriatura idDoInimigo={id} />
+                <span>{nome}</span>
+                <small>{chefe ? 'Chefe' : `Nível ${obterDefinicaoDeInimigo(id)?.nivelDeCombate}`}</small>
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <Card as="section" className={estilosDaLuta.cartao} data-alvo="luta" aria-labelledby="criatura-titulo">
+          <div className={estilosDaLuta.linha}>
+            <h3 id="criatura-titulo">{inimigo.nome}</h3>
+            <span className="atenuado">{vitorias === 0 ? 'Nenhuma vitória ainda' : vitorias === 1 ? '1 vitória' : `${vitorias} vitórias`}</span>
+          </div>
+          <dl className={estilos.ficha}>
+            <div><dt>Nível</dt><dd data-tom={inimigo.nivelDeCombate > partida.personagem.nivel + 4 ? 'perigo' : undefined}>{inimigo.nivelDeCombate}</dd></div>
+            <div><dt>Vida</dt><dd>{inimigo.vidaMaxima}</dd></div>
+            <div><dt>XP geral</dt><dd>{idDoInimigo === 'inimigo.estrada-lobo' && vitorias > 0 ? XP_DO_LOBO_REPETIDO : inimigo.recompensaDeXp}</dd></div>
+          </dl>
+          {vitorias === 0 ? <p>Na primeira vitória: <span data-tom="ganho">+{premio.moedas} moedas e +{premio.xp} XP geral</span>.</p> : null}
+          {inimigo.nivelDeCombate > partida.personagem.nivel + 4 ? <p data-tom="atencao">Criatura bem acima do seu nível ({partida.personagem.nivel}). Perder a luta custa moedas.</p> : null}
+          {mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}
+          <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={() => { if (querSequencia) ligarSequencia(); lutar() }}>{rotuloDeLutar ?? 'Lutar'}</Button>
+          <Checkbox label="Lutar sem parar, até perder ou eu mandar" checked={querSequencia} onChange={evento => definirQuerSequencia(evento.currentTarget.checked)} />
+          {temTrabalho ? <p className="atenuado">Seu trabalho espera a luta e volta depois.</p> : null}
+          <h4>Saque e chance por vitória</h4>
+          <ul className={estilos.saque}>
+            {listarSaque(idDoInimigo, obterBonusNosCaminhos(partida, CARTAS).saquePercentual).map(({ id, nome, icone, chance, raro }) => (
+              <li key={id} data-raro={raro}><IconeDoJogo icone={icone} tamanho={32} /><span>{nome}</span><strong>{chance}</strong></li>
+            ))}
+          </ul>
+        </Card>
+        <PreparoDeSuprimentos partida={partida} aoAlterarPartida={props.aoAlterarPartida} />
+        <Card as="section" className={estilosDaLuta.cartao} aria-label="Sua carta de luta"><CartaEmUso partida={partida} espaco="combate" aoVerCartas={aoVerCartas} /></Card>
+        <Card as="section" className={estilosDaLuta.cartao} aria-labelledby="tecnicas-da-luta">
+          <div className={estilosDaLuta.linha}>
+            <h3 id="tecnicas-da-luta">Suas técnicas</h3>
+            <BotaoDoGlossario ids={['aviso', 'interromper', 'guarda', 'folego', 'mana', 'defesa']} />
+          </div>
+          <ol className={estilosDaLuta.lista}>
+            {tecnicas.map(tecnica => tecnica ? (
+              <li key={tecnica.id}>
+                <IconeDoJogo icone={obterIconeDaTecnica(tecnica)} tamanho={32} />
+                <div><strong>{tecnica.nome}</strong><small>{descreverCusto(tecnica)}</small></div>
+              </li>
+            ) : null)}
+            {vazios > 0 ? <li className="atenuado">{vazios === 1 ? '1 espaço vazio' : `${vazios} espaços vazios`}</li> : null}
+          </ol>
+        </Card>
+      </> : null}
+
+      {terminou && ganhos ? <Card as="section" className={estilosDaLuta.cartao} aria-labelledby="fim-da-luta">
+        <h3 id="fim-da-luta" role="status" data-tom={obterTomDoDesfecho(fim.resultado.desfecho)}>
+          {titulos[fim.resultado.desfecho]}{sessao.vitorias > 1 ? fim.resultado.desfecho === 'vitoria' ? `, ${sessao.vitorias} seguidas` : ` depois de ${sessao.vitorias} vitórias` : fim.primeiraVitoria ? ' pela primeira vez' : ''}
+        </h3>
+        {ganhos.xp > 0 || ganhos.moedas !== 0 ? <dl className={estilosDaLuta.ganhos}>
+          {ganhos.xp > 0 ? <div><dt>XP geral</dt><dd data-tom="ganho">+{ganhos.xp}</dd></div> : null}
+          {ganhos.moedas !== 0 ? <div><dt>{Math.abs(ganhos.moedas) === 1 ? 'moeda' : 'moedas'}</dt><dd data-tom={ganhos.moedas > 0 ? 'ganho' : 'perigo'}>{ganhos.moedas > 0 ? '+' : '−'}{Math.abs(ganhos.moedas)}</dd></div> : null}
+        </dl> : null}
+        <ListaDeItens itens={ganhos.itens} rotulo="Itens ganhos" />
+        {ganhos.deixados.length > 0 ? <p data-tom="atencao">Bolsa cheia. Ficou para trás: {ganhos.deixados.map(item => `${item.quantidade}× ${descreverItem(item.idDaDefinicao, item.equipamento).nome}`).join(', ')}.</p> : null}
+        {aberto ? <p>Um novo caminho se abriu: <strong>{aberto.nome}</strong>.</p> : null}
+        {semParar ? <Button variant="secondary" fullWidth onClick={pararSequencia}>Parar de lutar</Button> : <>
+          {temTrabalho ? <p className="atenuado">Seu trabalho voltou.</p> : null}
+          <div className={estilosDaLuta.acoes}>
+            {aberto
+              ? <Button variant="primary" fullWidth onClick={() => aoAbrirCaminho(aberto.id)}>Ir para {aberto.nome}</Button>
+              : <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={() => { if (querSequencia) ligarSequencia(); lutar() }}>{rotuloDeLutar ?? 'Lutar de novo'}</Button>}
+            <Button variant="secondary" fullWidth onClick={voltarAoLugar}>Ver criaturas</Button>
+            <Button variant="secondary" fullWidth onClick={() => { if (assistirDeNovo()) { definirGolpesAbertos(false); palco.current?.preparar(); cena.current?.scrollIntoView({ block: 'start' }) } }}>Rever luta</Button>
+          </div>
+          <Button variant="ghost" fullWidth aria-expanded={golpesAbertos} onClick={() => definirGolpesAbertos(atual => !atual)}>{golpesAbertos ? 'Esconder golpes' : 'Ver golpes'}</Button>
+          {golpesAbertos ? <ol className={estilosDaLuta.registro}>
+            {fim.resultado.registro.map((entrada, indice) => (
+              <li key={`${entrada.instanteEmSegundos}-${indice}`}>
+                <time>{entrada.instanteEmSegundos.toFixed(1).replace('.', ',')} s</time>
+                <span data-tom={obterTomDoRegistro(entrada)}>{entrada.mensagem}</span>
+              </li>
+            ))}
+          </ol> : null}
+        </>}
+      </Card> : null}
+    </section>
+  )
+}

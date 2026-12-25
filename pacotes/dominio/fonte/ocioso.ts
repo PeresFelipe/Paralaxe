@@ -9,6 +9,7 @@ import { obterEspacoParaPilhaNoInventario } from './armazenamento'
 import type { DefinicaoDeEquipamento, EspacoDeFerramenta } from './equipamento'
 import { segundosPorAcaoComPrioridade, type PrioridadeDeOficio } from './prioridadesDeOficio'
 import { obterBonusXpDoMinigame } from './minigamesDeOficio'
+import { acumularPercentual, guardarSobrasDaCarta, obterSobrasDaCarta } from './sobrasDasCartas'
 
 export const IDS_DAS_PROFISSOES = [
   "mineracao",
@@ -42,6 +43,8 @@ export interface DefinicaoDeAtividadeOciosa {
   prestigioExigido?: number
   segundosPorAcao: number
   xpDeProfissaoPorAcao: number
+  /** Preenchido por aplicarCartaNaAtividade; nunca vem do catálogo. */
+  bonusDaCarta?: { xpPercentual: number; itensPercentual: number }
 }
 
 /** Referência persistida do trabalho. segundosRestantes guarda o tempo já acumulado de uma ação incompleta. */
@@ -227,7 +230,7 @@ export function processarProgressoDaAtividadeTerciaria(
   } } }
 }
 
-const LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS = 4 * 60 * 60
+const LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS = 8 * 60 * 60
 const BONUS_DE_AUSENCIA_POR_DEZ_NIVEIS_EM_SEGUNDOS = 2 * 60 * 60
 
 /** Retorna o custo do próximo nível; null indica que a tabela não possui outra transição. */
@@ -243,7 +246,7 @@ export function criarProgressoInicialDasProfissoes(): ProgressoDeProfissaoPorId 
   ) as ProgressoDeProfissaoPorId
 }
 
-/** Limite de quatro horas, acrescido de duas horas a cada dez níveis gerais completos. */
+/** Limite de oito horas, uma noite de sono, acrescido de duas horas a cada dez níveis gerais completos. */
 export function obterLimiteDeAusenciaEmSegundos(personagemNivel: number) {
   const obtidoBonusAdicionais = Math.floor(Math.max(0, personagemNivel) / 10)
   return LIMITE_BASE_DE_AUSENCIA_EM_SEGUNDOS + obtidoBonusAdicionais * BONUS_DE_AUSENCIA_POR_DEZ_NIVEIS_EM_SEGUNDOS
@@ -418,15 +421,20 @@ export function processarProgressoOcioso(
   const tempoAcoes = Math.floor(totalSegundos / atividade.segundosPorAcao)
   const inventarioSala = obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido)
   const acoesConcluidas = Math.min(tempoAcoes, inventarioSala)
+  // A carta acrescenta itens inteiros; os que não cabem se perdem com a bolsa cheia.
+  const sobras = obterSobrasDaCarta(partida, atividade.idDaProfissao)
+  const itensDaCarta = acumularPercentual(acoesConcluidas, atividade.bonusDaCarta?.itensPercentual ?? 0, sobras.itens)
+  const itensConcedidos = Math.min(inventarioSala, acoesConcluidas + itensDaCarta.ganho)
   // Ao atingir o limite da pilha ou dos espaços, encerra o trabalho em vez de acumular ganhos impossíveis.
   const interrompidoPorCapacidade =
     (inventarioSala === 0 && tempoAcoes > 0) ||
-    (inventarioSala > 0 && acoesConcluidas === inventarioSala)
+    (inventarioSala > 0 && itensConcedidos === inventarioSala)
   const segundosRestantes = interrompidoPorCapacidade ? 0 : totalSegundos % atividade.segundosPorAcao
 
   const bonusFerramenta = obterBonusDaFerramentaDeColeta(partida, atividade, resolverEquipamento)
   const bonusInterativo = obterBonusXpDoMinigame(partida, atividade.idDaProfissao, ativo.processadoPorUltimoEm, agora)
-  const profissaoXp = acoesConcluidas * (atividade.xpDeProfissaoPorAcao + bonusFerramenta + bonusInterativo)
+  const xpDaCarta = acumularPercentual(acoesConcluidas * atividade.xpDeProfissaoPorAcao, atividade.bonusDaCarta?.xpPercentual ?? 0, sobras.xp)
+  const profissaoXp = acoesConcluidas * (atividade.xpDeProfissaoPorAcao + bonusFerramenta + bonusInterativo) + xpDaCarta.ganho
   const atualProfissao = partida.profissoes[atividade.idDaProfissao]
   const profissaoResultado = aplicarXpDeProfissao(atualProfissao, profissaoXp)
   // Aqui só o total de XP é somado, sem recalcular o nível geral; atualizarNivelGeral faz isso antes de salvar.
@@ -440,13 +448,14 @@ export function processarProgressoOcioso(
       xp: partida.personagem.xp + geralXp,
       inventario:
         acoesConcluidas > 0
-          ? adicionarInventarioItem(partida.personagem.inventario, atividade.idDaDefinicaoDoItemProduzido, acoesConcluidas)
+          ? adicionarInventarioItem(partida.personagem.inventario, atividade.idDaDefinicaoDoItemProduzido, itensConcedidos)
           : partida.personagem.inventario,
     },
     profissoes: {
       ...partida.profissoes,
       [atividade.idDaProfissao]: profissaoResultado.progresso,
     },
+    cartas: guardarSobrasDaCarta(partida.cartas, atividade.idDaProfissao, { xp: xpDaCarta.sobra, itens: itensDaCarta.sobra }),
     ocioso: {
       ...partida.ocioso,
       atividadeSecundaria: partida.ocioso.atividadeSecundaria ?? null,
@@ -463,7 +472,7 @@ export function processarProgressoOcioso(
   return {
     partida: proximoPartida,
     acoesConcluidas,
-    itensConcedidos: acoesConcluidas,
+    itensConcedidos,
     xpDeProfissaoConcedido: profissaoXp,
     xpGeralConcedido: geralXp,
     niveisDeProfissaoGanhos: profissaoResultado.niveisGanhos,

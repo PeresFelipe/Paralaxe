@@ -1874,7 +1874,7 @@ Esses refinamentos podem alterar a aparência concreta sem reabrir os princípio
 
 ## Cartas — descoberta, revelação e coleção
 
-A experiência de cartas é uma área própria na navegação principal, não uma atividade. O catálogo usa o pacote real do domínio, revela as três cartas uma a uma e apresenta as recompensas depois que a alteração persistente foi confirmada. O jogador pode acelerar a sequência sem alterar o resultado. A coleção permite consultar cartas descobertas, raridades existentes, profissões, efeitos e equipamento. IDs de cartas, fragmentos, pacotes e cartas equipadas continuam no save canônico.
+A experiência de cartas é uma área própria na navegação principal, não uma atividade. O catálogo usa o pacote real do domínio, revela as três cartas uma a uma e apresenta as recompensas depois que a alteração persistente foi confirmada. O jogador pode acelerar a sequência sem alterar o resultado. A coleção é separada por ofício e luta e mostra em cada carta o efeito, o nível e as cópias que faltam. Cartas repetidas sobem de nível. IDs de cartas, cópias, pacotes e cartas equipadas continuam no save canônico.
 
 
 ## Navegação ilustrada de Atividades — revisão de 22/12/2026
@@ -1894,6 +1894,6 @@ A linguagem de mundo vivo deve variar conforme a responsabilidade de cada área.
 
 Na Cidade, a cena de evolução é a fonte visual central: `ResumoDaCidade` seleciona o estágio real do legado e oferece panorama responsivo (incluindo as variantes verticais). Estabelecimentos usam os ícones ilustrados originais de Taverna, Mercado, Ferreiro, Banco, Relicário e Códice. Serviços em desenvolvimento continuam identificados como indisponíveis; o visual não sugere mecânicas que ainda não existem.
 
-Na Aventura, Estrada Baixa, Dún Liath, Grupo e Desafios são destinos distintos, com hierarquia visual própria e estado derivado da partida. O painel de Combate reaproveita a paisagem já existente de Aventura para situar o encontro, sem inventar inimigos, recompensas ou cenas de combate não existentes. Desafios usam a progressão real do catálogo e identificam conclusão e andamento.
+Na Aventura, os quatro caminhos aparecem em sequência, cada um com a sua cena; abaixo vêm Dún Liath, Grupo e Desafios. O estado é derivado da partida. Lugar fechado mostra só silhuetas e diz qual chefe vencer. Na Estrada Baixa, herói e lobo se enfrentam em cena, no mesmo lugar antes, durante e depois da luta; os números vêm sempre do registro do domínio, sem inventar inimigos ou recompensas. Desafios usam a progressão real do catálogo e identificam conclusão e andamento.
 
 A coleção de cartas permanece integrada à tela de Atividades por profissão, que é onde os comandos de pacote, equipar e especialização já existem. Não há uma rota independente de Cartas no roteador desta versão. Também não há uma tela independente de Missões: o destino funcional existente é Desafios. A direção visual não deve inventar destinos, catálogos ou conteúdos ausentes do domínio.

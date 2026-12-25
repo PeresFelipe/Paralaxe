@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
 import type { ResultadoDeCombate } from './combate'
-import { aplicarResultadoDoCombateNaEstrada } from './introducao'
+import { ajustarRecompensaDaEstrada, aplicarResultadoDoCombateNaEstrada } from './introducao'
 
 const classeDoPersonagem: DefinicaoDeClasseDoPersonagem = {
   id: "errante", nome: 'Errante', resumo: 'Teste',
@@ -36,7 +36,18 @@ describe("Serviço — Estrada Baixa", () => {
     expect(primeiro.combate.loboDerrotado).toBe(true)
 
     const repetir = aplicarResultadoDoCombateNaEstrada(primeiro, vitoria, '2026-09-10T12:02:00.000Z')
-    expect(repetir.personagem.xp).toBe(95)
+    expect(repetir.personagem.xp).toBe(65)
     expect(repetir.personagem.ouro).toBe(40)
+  })
+
+  it("mostra na luta repetida o mesmo valor que será gravado", () => {
+    const resultado = { ...vitoria, registro: [{ instanteEmSegundos: 10, agente: 'system' as const, tipo: 'resultado' as const, mensagem: 'Vitória. +35 XP geral.' }] }
+    const inicial = criarPartida()
+    expect(ajustarRecompensaDaEstrada(inicial, resultado)).toBe(resultado)
+    const repetido = { ...inicial, combate: { ...inicial.combate, loboDerrotado: true } }
+    const ajustado = ajustarRecompensaDaEstrada(repetido, resultado)
+    expect(ajustado.xpConcedido).toBe(5)
+    expect(ajustado.registro[0]?.mensagem).toBe('Vitória. +5 XP geral.')
+    expect(ajustarRecompensaDaEstrada(repetido, ajustado)).toBe(ajustado)
   })
 })

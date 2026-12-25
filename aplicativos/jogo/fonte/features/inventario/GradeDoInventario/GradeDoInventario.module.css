@@ -225,9 +225,10 @@
 .filters > :global(button) > :global([data-ui-slot='label']) { white-space: nowrap; }
 
 /* Bolsa completa: só os desenhos, como numa mochila; o nome e as ações ficam no detalhe, sempre à vista. */
-.todosOsEspacos { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ui-dimension-60px), 1fr)); gap: var(--ui-space-1-5); }
+.todosOsEspacos { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ui-casa-da-bolsa), 1fr)); gap: var(--ui-space-1-5); }
 .todosOsEspacos > button { min-height: 0; }
-.busca { margin-block-end: var(--ui-space-3); }
+.busca, .ordem { margin-block-end: var(--ui-space-3); }
+.ordem { justify-self: start; inline-size: min(100%, var(--ui-dimension-180px)); }
 .completa > .hint { margin-block-end: 0; }
 .completa > .inspection { position: sticky; z-index: var(--personagem-camada-fixa); inset-block-end: var(--personagem-rodape-fixo); box-shadow: var(--ui-shadow-md); }
 .completa > .inspection > strong { display: flex; align-items: center; gap: var(--ui-space-2); }

@@ -27,7 +27,7 @@ Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funci
 - OpenID Connect por redirecionamento, sem script do Google na página: a CSP continua aceitando só código do próprio jogo.
 - `state` e `nonce` sorteados, de uso único e válidos por dez minutos. Resposta sem pedido é recusada.
 - O comprovante sai do endereço assim que a página abre. O jogo confere assinatura, emissor, destinatário, validade e nonce, e depois o descarta.
-- Fica no navegador apenas o perfil: identificador, nome, e-mail e foto. Desconectar apaga.
+- Fica no navegador apenas o perfil: identificador, nome, e-mail e foto. Desconectar apaga. Sem internet, a saída fica anotada (`fonte/conta/saidaDaConta.ts`) e a sessão do servidor termina quando a conexão volta.
 
 **Limite de confiança**: o servidor protege o acesso aos dados de cada conta, mas não valida o progresso. O jogo roda no navegador, então quem altera o próprio save engana só a si mesmo. Ranking ou comércio entre jogadores exigiriam regras calculadas no servidor.
 
@@ -48,6 +48,7 @@ O navegador continua sendo o save principal e o jogo funciona sem internet. Com 
 - personagem criado com a conta aberta é guardado nela; os que já existiam só vão com autorização do jogador;
 - o envio acontece no máximo a cada 60 segundos, ao sair da aba, ao desconectar e quando o jogador toca em **Salvar agora** (Configurações, grupo Conta);
 - o servidor só aceita gravar sobre a versão que o aparelho conhecia. Se os dois lados avançaram, o jogador escolhe na próxima entrada;
+- excluir um personagem (versão 0.13) tira primeiro do navegador e depois da conta. Sem conexão, a exclusão fica anotada e termina no próximo envio ou entrada. Se ele avançou em outro aparelho nesse meio-tempo, ele volta em vez de ser apagado. Como convidado, a cópia da conta não é tocada, e a tela avisa;
 - partidas de teste nunca são enviadas, e cada personagem fica ligado a uma única conta.
 
 O servidor é um Cloudflare Worker (`servidor/`) com um Durable Object por conta. `wrangler.jsonc`, na raiz, declara tudo: a primeira publicação cria o armazenamento sozinha, sem passo no painel e sem mudar o comando de publicação.
@@ -55,12 +56,19 @@ O servidor é um Cloudflare Worker (`servidor/`) com um Durable Object por conta
 | Pedido | Efeito |
 | --- | --- |
 | `POST /api/sessao` | Confere o comprovante do Google e abre a sessão |
-| `GET` / `DELETE /api/sessao` | Verifica / encerra a sessão |
+| `GET` / `DELETE /api/sessao` | Verifica / encerra a sessão. Sem cookie, o `GET` responde 200 com `semSessao`, para não gerar erro no console de quem joga sem conta |
 | `GET /api/partidas` | Personagens da conta |
 | `PUT /api/partidas/:id` | Guarda um personagem; 409 se outro aparelho avançou |
+| `DELETE /api/partidas/:id` | Apaga um personagem; a sessão continua |
 | `DELETE /api/conta` | Apaga personagens e sessões |
 
 Proteções: cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, com validade de 90 dias; só o resumo SHA-256 do segredo fica guardado; origem conferida em toda alteração; limites de 1 MB por personagem e 30 por conta. Nome, e-mail e foto não são gravados no servidor.
+
+Desde a versão 0.8.1:
+
+- O corpo do pedido é lido até um limite (10 KB no login, 2 MB no save), mesmo que o tamanho não venha declarado.
+- Formato, destinatário, validade e nonce são conferidos antes de consultar o Google; as chaves dele ficam guardadas por 10 minutos.
+- Cada comprovante do Google abre uma sessão só. Fica guardado apenas o resumo dele; os vencidos saem na entrada seguinte. Apagar a conta preserva esses resumos, para um login copiado não valer de novo.
 
 ## Modo de testes (debug)
 

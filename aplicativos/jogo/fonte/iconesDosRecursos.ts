@@ -2,7 +2,7 @@
  * @file Mapeamento entre identificadores do jogo e os ícones dos pacotes de arte.
  * Os nomes descrevem arquivos visuais; trocar uma associação não muda atributos ou recompensas.
  */
-import { ATIVIDADES_OCIOSAS_INICIAIS, CONSUMIVEIS_DE_COMBATE, EQUIPAMENTOS_DE_PRESTIGIO, RECEITAS_INICIAIS_DE_FABRICACAO } from "@paralaxe/conteudo";
+import { ATIVIDADES_OCIOSAS_INICIAIS, CONSUMIVEIS_DE_COMBATE, EQUIPAMENTOS_DE_ESPOLIOS, EQUIPAMENTOS_DE_PRESTIGIO, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, RECEITAS_INICIAIS_DE_FABRICACAO } from "@paralaxe/conteudo";
 import type { IdDaProfissao } from "@paralaxe/dominio";
 
 /** Nomes aceitos para os PNGs publicados em publico/arte/icones/shikashi. */
@@ -124,6 +124,7 @@ export const iconeDeItemPorId: Record<string, NomeDoIconeDoJogo> = {
     ...CONSUMIVEIS_DE_COMBATE.map(consumivel => consumivel.id),
     ...outrosItensDesenhados,
   ]),
+  ...desenhar("psy88620", ESPOLIOS_DOS_CAMINHOS.map(item => item.id)),
   ...desenhar("crawl", ["item.dun-liath.registro-arquivo", "item.guarnicao-suprimento-registroDeDados"]),
   "item.consumivel.carmesim-frasco": "frasco-vermelho",
   "item.chave.enferrujada": "chave",
@@ -140,10 +141,12 @@ export const iconeDeEquipamentoPorId: Record<string, NomeDoIconeDoJogo> = {
     "arma.vigia-lanca", "arma.bastiao-maca", "arma.viga-do-vigia", "escudo.da-passagem", "reliquia.selo-de-dun-liath", "armadura.fundicao-pesada-peitoral", "armadura.acolito-vestes", "armadura.stan-bracadeiras-rebitadas",
   ]),
   ...desenhar("psy88620", [
+    ...EQUIPAMENTOS_DOS_CAMINHOS.map(equipamento => equipamento.id),
     "ferramenta.mineracao.picareta", "ferramenta.lenhador.machado-corte", "ferramenta.pesca.equipamento-pesca", "armadura.iarann-couraca",
     "armadura.guarnicao-luvas", "armadura.guarnicao-botas", "item.equipamento.airgead-anel", "escudo.vigia-escudo",
   ]),
   ...desenhar("itens", [
+    ...EQUIPAMENTOS_DE_ESPOLIOS.map(equipamento => equipamento.id),
     "arma.beith-arco", "arma.saileach-arco", "arma.fuinseog-arco", "arma.iur-arco-grianchloch", "arma.patrulha-arco", "arma.grianchloch-cajado",
     "catalisador.simples", "armadura.dair-peitoral-hibrido", "armadura.giuis-bracadeiras", "armadura.guarnicao-perneiras",
   ]),

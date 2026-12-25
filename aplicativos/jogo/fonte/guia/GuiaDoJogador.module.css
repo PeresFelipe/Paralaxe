@@ -21,5 +21,6 @@
   .raiz .corpo > button { grid-column: 1 / -1; width: 100%; margin: 0; }
   .texto h2 { font-size: var(--ui-font-size-lg); }
   .texto p { font-size: var(--ui-font-size-sm); }
-  .trilha > li { flex-direction: column; gap: var(--ui-space-0-5); padding: var(--ui-space-1); font-size: var(--ui-font-size-xs); }
+  .trilha > li { flex-direction: column; gap: var(--ui-space-0-5); padding: var(--ui-space-1); font-size: var(--ui-font-size-aba); }
 }
+.topo > button > [data-ui-slot='label'] { white-space: nowrap; }

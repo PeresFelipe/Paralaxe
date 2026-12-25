@@ -1,4 +1,4 @@
-"""Monta as 21 ilustrações animadas das cartas em pixel art.
+"""Monta as 27 ilustrações animadas das cartas em pixel art.
 
 Uso: python3 ferramentas/montarIlustracoesDasCartas.py
 Usa os ícones de Shikashi (CC BY 4.0) que já acompanham o jogo; cenário, luz e movimento são do Paralaxe.
@@ -131,16 +131,32 @@ def cozinha(t):
     return c
 
 
-def hibrida(fundo, nome):
-    """Ritmo e Maestria: a ferramenta do ofício dentro de um mostrador que completa a volta."""
+def fantasma(c, nome, x, y, forca):
+    """Item que ainda está surgindo: o mesmo desenho, mais claro e translúcido."""
+    p = icone(nome).copy(); p.putalpha(p.getchannel('A').point(lambda a: a * forca // 255))
+    camada = Image.new('RGBA', (L, A)); camada.paste(p, (round(x), round(y))); c.i.alpha_composite(camada)
+
+
+def dobro(fundo, nome):
+    """Um item coletado vira dois: a cópia sai de trás do primeiro."""
     def quadro(t):
-        c = fundo(t); c.luz(50, 31, 30, OURO, 22 + (6 if t < 4 else 0))
-        for n in range(16):
-            a = n * math.pi / 8 - math.pi / 2; aceso = (t * 2 - n) % 16 < 5
-            x, y, b = round(50 + math.cos(a) * 25), round(31 + math.sin(a) * 25), 3 if n % 4 == 0 else 2
-            c.caixa(x - b // 2 - 1, y - b // 2 - 1, b + 2, b + 2, CONTORNO); c.caixa(x - b // 2, y - b // 2, b, b, CREME if aceso else (176, 112, 50))
-        c.por(nome, 34, 15 - (1 if t < 4 else 0)); c.estrela(64, 20, 2); c.estrela(37, 42, 6)
+        c = fundo(t); c.luz(50, 34, 28, OURO, 24); passo = min(t, 4)
+        c.sombra(38, 56, 26); c.por(nome, 22, 24)
+        fantasma(c, nome, 26 + passo * 6, 24 - (4, 9, 9, 5, 0, 0, 0, 0)[t], (90, 130, 170, 215, 255, 255, 255, 255)[t])
+        if t >= 4: c.sombra(66, 56, 26); c.por(nome, 50, 24); c.estrela(76, 24, 4); c.estrela(56, 46, 3)
         return c
+    return quadro
+
+
+def economia(fundo, nome):
+    """Três materiais: o último é gasto, some e volta inteiro."""
+    def quadro(t):
+        c = fundo(t); c.luz(72, 38, 24, OURO, 22)
+        for x in (2, 27): c.sombra(x + 16, 57, 24); c.por(nome, x, 26)
+        c.sombra(70, 57, 24); fantasma(c, nome, 54, 26 - (0, 2, 5, 8, 8, 5, 2, 0)[t], (255, 170, 100, 60, 90, 150, 220, 255)[t])
+        for n in range(3):
+            a = t * math.pi / 4 + n * math.pi * 2 / 3; c.caixa(round(70 + math.cos(a) * 20), round(38 + math.sin(a) * 15), 2, 2, (OURO, CREME, LARANJA)[n])
+        c.estrela(86, 22, 1); return c
     return quadro
 
 
@@ -263,17 +279,73 @@ def agil(t):
     return c
 
 
+def estrada(t, ceu=((44, 40, 76), (92, 68, 104), (196, 112, 96))):
+    c = Cena(t, ceu); c.d.polygon(((0, 50), (22, 26), (40, 44), (62, 22), (84, 42), (L, 32), (L, 60), (0, 60)), fill=(54, 46, 74))
+    c.caixa(0, 48, L, 16, (70, 88, 66)); c.caixa(0, 48, L, 1, (110, 130, 84)); c.d.polygon(((38, 48), (60, 48), (78, A), (18, A)), fill=(140, 110, 84))
+    for n in range(5): c.caixa((n * 23 - t * 2) % L, 51 + n * 5 % 12, 4, 1, (104, 82, 68) if n % 2 else (92, 114, 76))
+    return c
+
+
+def golpe_firme(t):
+    c = estrada(t); c.luz(52, 34, 28, CREME, 20); c.sombra(30, 57, 26); c.por('escudo-madeira', 14, 24)
+    c.por('espada-longa', 42, 6, GOLPE[t], (26, 28), True)
+    if t in (4, 5):
+        for r in range(3): c.d.arc((36 + r, 2 + r, 100 - r, 66 - r), 190, 270, fill=(CREME, OURO, LARANJA)[r])
+    c.lascas(40, 34, (CREME, OURO, LARANJA)); return c
+
+
+def pele(t):
+    c = floresta(t); c.luz(50, 34, 28, (120, 220, 110), 24); c.caixa(33, 6, 34, 50, CONTORNO); c.caixa(35, 6, 30, 48, MADEIRA)
+    for x in (39, 46, 54, 60): c.caixa(x, 6, 1, 48, MADEIRA_CLARA if x % 2 else CONTORNO)
+    pulso = (0, 1, 2, 1, 0, 1, 2, 1)[t]; c.por('armadura-ferro', 34, 18 - pulso // 2)
+    for n in range(3): c.caixa(38 + n * 11, 50 - (t * 4 + n * 11) % 40, 2, 3, (150, 230, 120))
+    return c
+
+
+def licao(t):
+    c = estrada(t); c.luz(50, 34, 28, OURO, 24); c.sombra(50, 58, 28); c.por('livro-abrir', 34, 24 - (1 if t < 4 else 0))
+    for n in range(4): c.caixa(38 + n * 8, 28 - (t * 3 + n * 7) % 24, 3, 3, (OURO, CREME)[n % 2])
+    c.estrela(28, 22, 2); c.estrela(74, 18, 6); return c
+
+
+def pe_firme(t):
+    c = estrada(t); recuo = (0, 0, 0, 0, 3, 2, 1, 0)[t]; c.luz(40, 36, 26, (120, 170, 230), 22)
+    c.sombra(40 - recuo, 58, 30); c.por('escudo-quadriculado', 24 - recuo, 24)
+    x = (70, 62, 54, 48, 44, 54, 66, 78)[t]; c.por('clava', x, 12 if t < 5 else 8, 20 if t < 5 else -20, (16, 16), True)
+    if t in (4, 5): c.lascas(54, 36, (CREME, (150, 200, 240), OURO), 4)
+    return c
+
+
+def olho(t):
+    c = estrada(t, ((56, 74, 120), (120, 130, 170), (220, 170, 130))); c.por('arco', 2, 18)
+    x, y = 74, 30
+    for r, cor in ((17, CONTORNO), (16, CREME), (11, VERMELHO), (6, OURO)): c.d.ellipse((x - r, y - r, x + r, y + r), fill=cor)
+    ponta = (30, 38, 50, 64, 74, 74, 74, 74)[t]; c.caixa(ponta - 20, 30, 20, 2, CONTORNO); c.caixa(ponta - 20, 30, 18, 1, MADEIRA_CLARA); c.caixa(ponta - 3, 29, 4, 4, (192, 203, 220)); c.caixa(ponta - 22, 28, 4, 6, VERMELHO)
+    c.lascas(74, 28, (CREME, OURO, VERMELHO)); return c
+
+
+def faro(t):
+    c = floresta(t); c.luz(60, 40, 26, OURO, 24)
+    for n in range(4):
+        aceso = t // 2 >= n; cor = OURO if aceso else (40, 70, 52); px, py = 8 + n * 11, 56 - n % 2 * 5
+        c.caixa(px, py, 5, 4, cor); c.caixa(px - 1, py - 3, 2, 2, cor); c.caixa(px + 2, py - 4, 2, 2, cor); c.caixa(px + 5, py - 3, 2, 2, cor)
+    c.sombra(72, 57, 40); c.por('cristal-bruto', 48, 25); c.por('coroa-moeda', 68, 26)
+    c.estrela(82, 24, 2); c.estrela(60, 26, 5); return c
+
+
 CARTAS = {
-    'mineracao.veio-persistente': veio, 'mineracao.golpe-preciso': golpe, 'mineracao.ritmo-e-maestria': hibrida(caverna, 'picareta'),
-    'lenhador.fio-afiado': fio, 'lenhador.corte-cadenciado': corte, 'lenhador.ritmo-e-maestria': hibrida(floresta, 'madeira'),
-    'pesca.leitura-das-correntes': correntes, 'pesca.mao-calma': calma, 'pesca.ritmo-e-maestria': hibrida(mar, 'peixe'),
-    'herbologia.olho-botanico': botanico, 'herbologia.colheita-cuidadosa': colheita, 'herbologia.ritmo-e-maestria': hibrida(prado, 'almofariz'),
-    'metalurgia.calor-controlado': calor, 'metalurgia.fluxo-do-crisol': crisol, 'metalurgia.ritmo-e-maestria': hibrida(oficina, 'ouro-lingote'),
-    'forja.martelo-preciso': preciso, 'forja.cadencia-da-bigorna': cadencia, 'forja.ritmo-e-maestria': hibrida(oficina, 'espada-longa'),
-    'culinaria.tempero-equilibrado': tempero, 'culinaria.preparo-agil': agil, 'culinaria.ritmo-e-maestria': hibrida(cozinha, 'caldeirao-fogo'),
+    'mineracao.veio-persistente': veio, 'mineracao.golpe-preciso': golpe, 'mineracao.ritmo-e-maestria': dobro(caverna, 'cristal-bruto'),
+    'lenhador.fio-afiado': fio, 'lenhador.corte-cadenciado': corte, 'lenhador.ritmo-e-maestria': dobro(floresta, 'madeira'),
+    'pesca.leitura-das-correntes': correntes, 'pesca.mao-calma': calma, 'pesca.ritmo-e-maestria': dobro(mar, 'peixe'),
+    'herbologia.olho-botanico': botanico, 'herbologia.colheita-cuidadosa': colheita, 'herbologia.ritmo-e-maestria': dobro(prado, 'erva'),
+    'metalurgia.calor-controlado': calor, 'metalurgia.fluxo-do-crisol': crisol, 'metalurgia.ritmo-e-maestria': economia(oficina, 'ouro-lingote'),
+    'forja.martelo-preciso': preciso, 'forja.cadencia-da-bigorna': cadencia, 'forja.ritmo-e-maestria': economia(oficina, 'viga-madeira'),
+    'culinaria.tempero-equilibrado': tempero, 'culinaria.preparo-agil': agil, 'culinaria.ritmo-e-maestria': economia(cozinha, 'truta'),
+    'combate.golpe-firme': golpe_firme, 'combate.pele-de-carvalho': pele, 'combate.licao-da-estrada': licao,
+    'combate.pe-firme': pe_firme, 'combate.olho-do-falcao': olho, 'combate.faro-de-cacador': faro,
 }
 # Quadro mostrado quando o jogador prefere menos movimento.
-PARADO = {golpe: 4, corte: 4, preciso: 4}
+PARADO = {golpe: 4, corte: 4, preciso: 4, golpe_firme: 4, pe_firme: 4, olho: 4}
 
 
 def principal():

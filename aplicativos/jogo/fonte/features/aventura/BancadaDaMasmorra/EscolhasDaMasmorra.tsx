@@ -40,7 +40,7 @@ export default function EscolhasDaMasmorra({ titulo, escolhas, ocupado, selecion
 
   return <section className={estilos.caminhos} aria-labelledby={rotulo}>
     <h3 id={rotulo}>{titulo}</h3>
-    <div className={`${estilos.opcoes} ${escolhas.length > 1 ? estilos.caminhosRamo : ''}`}>
+    <div data-alvo="rota" className={`${estilos.opcoes} ${escolhas.length > 1 ? estilos.caminhosRamo : ''}`}>
       {escolhas.map(item => <Button
         key={item.id}
         variant="route"
@@ -56,7 +56,7 @@ export default function EscolhasDaMasmorra({ titulo, escolhas, ocupado, selecion
     <p className="atenuado" role="status">
       {ocupado ? 'Salvando escolha…' : escolha ? `Selecionado: ${escolha.titulo}` : 'Selecione uma opção para continuar.'}
     </p>
-    <div className="botao-linhaDeDados">
+    <div className="botao-linhaDeDados" data-alvo="confirmar-rota">
       <Button
         variant="primary"
         disabled={!escolha || ocupado}

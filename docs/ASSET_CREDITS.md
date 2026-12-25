@@ -305,7 +305,7 @@ GitHub Connector usado para leitura e commits. Web search usado para pesquisa p�
 
 | Recurso | Autor/origem | Licença/origem | Caminho | Observações |
 |---|---|---|---|---|
-| 21 ilustrações animadas em pixel art | Ícones de Matt Firth (shikashipx), desenhos-base de game-icons.net; cenário, luz e animação do Paralaxe | CC BY 4.0 (desenhos-base CC BY 3.0) | aplicativos/jogo/publico/arte/cartas/ilustracoes/ | GIF e PNG por carta, gerados por ferramentas/montarIlustracoesDasCartas.py. |
+| 27 ilustrações animadas em pixel art | Ícones de Matt Firth (shikashipx), desenhos-base de game-icons.net; cenário, luz e animação do Paralaxe | CC BY 4.0 (desenhos-base CC BY 3.0) | aplicativos/jogo/publico/arte/cartas/ilustracoes/ | GIF e PNG por carta, gerados por ferramentas/montarIlustracoesDasCartas.py. |
 | Pacote de Ofícios | Arte vetorial original do projeto | SVG original do projeto | aplicativos/jogo/publico/arte/cartas/pacote-oficios.svg | Invólucro ilustrado do tipo de pacote atual. |
 | Verso de carta | Arte vetorial original do projeto | SVG original do projeto | aplicativos/jogo/publico/arte/cartas/verso-carta.svg | Emblema radial dourado e ameixa. |
 

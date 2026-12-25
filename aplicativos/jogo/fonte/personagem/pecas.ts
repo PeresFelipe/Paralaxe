@@ -88,3 +88,11 @@ export function obterPecasMelhores(partida: PartidaLocal): InstanciaDeEquipament
     return melhor ? [melhor] : []
   })
 }
+
+/** As que valem para a luta; ferramentas de ofício ficam de fora. */
+export function obterPecasDeCombateMelhores(partida: PartidaLocal) {
+  return obterPecasMelhores(partida).filter(peca => {
+    const espaco = obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.espaco
+    return espaco !== undefined && !ferramentas.has(espaco)
+  })
+}

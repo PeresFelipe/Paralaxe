@@ -4,6 +4,7 @@
  * A simulação usa um relógio próprio e uma semente, sem esperar tempo real nem salvar dados.
  * O chamador decide quando aplicar e persistir o resultado retornado.
  */
+import { obterCartaEquipada, type DefinicaoDeCarta } from './cartas'
 import { obterBonusDaCidade } from './legadoDaCidade'
 import type { AtributosDoPersonagem, PilhaDoInventario, PartidaLocal } from './personagem'
 import {
@@ -113,6 +114,8 @@ export interface DefinicaoDeConsumivelDeCombate {
 
 export interface CatalogoDeEquipamentosDeCombate {
   obterDefinicaoDeEquipamento(idDaDefinicao: string): DefinicaoDeEquipamento | null
+  /** Sem ela, a carta de luta não entra na conta. */
+  obterDefinicaoDeCarta?(idDaCarta: string): DefinicaoDeCarta | null
 }
 
 /** Contrato mínimo para consultar conteúdo; o domínio não importa os dados concretos do pacote de conteúdo. */
@@ -210,6 +213,8 @@ export interface EstadoDeCombate {
   preferencias: PreferenciasDeCombate
   ultimaExpedicao: ResumoDeCombate | null
   loboDerrotado: boolean
+  /** Vitórias por criatura; ausente nas partidas anteriores aos caminhos. */
+  vitoriasPorInimigo?: Record<string, number>
 }
 
 /** Converte os graus de escalonamento da arma ou magia em pesos aplicados aos atributos. */
@@ -240,6 +245,9 @@ interface EstatisticasDerivadasDeCombateDoJogador {
   tipoDeDanoBasico: TipoDeDano
   intervaloDeAcaoEmSegundos: number
   escalonamentoDaArma: Partial<Record<keyof AtributosDoPersonagem, GrauDeEscalonamento>>
+  /** Da carta de luta; 1 quando não há nenhuma. */
+  multiplicadorDeDano: number
+  multiplicadorDeDanoRecebido: number
 }
 
 interface EstadoDoAvisoDeAtaque {
@@ -347,6 +355,23 @@ export function configurarEspacoDeConsumivelDeCombate(
     ...partida,
     atualizadoEm: agora,
     combate: { ...partida.combate, preferencias: { ...partida.combate.preferencias, espacosDeConsumiveis: espacos } },
+  }
+}
+
+/** Define o que o herói tenta primeiro e com quanta Vida ele passa a usar as técnicas defensivas. */
+export function configurarEstiloDeCombate(
+  partida: PartidaLocal,
+  estilo: EstiloDeCombate,
+  porcentagemDoLimiarDeVidaDefensiva: number,
+  agora: string,
+): PartidaLocal {
+  if (!Number.isFinite(porcentagemDoLimiarDeVidaDefensiva) || porcentagemDoLimiarDeVidaDefensiva < 1 || porcentagemDoLimiarDeVidaDefensiva > 100) {
+    throw new Error('O limite de Vida precisa estar entre 1% e 100%.')
+  }
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    combate: { ...partida.combate, preferencias: { ...partida.combate.preferencias, estilo, porcentagemDoLimiarDeVidaDefensiva } },
   }
 }
 
@@ -467,10 +492,12 @@ export function derivarEstatisticasDeCombateDoJogador(
       ? obterValorPrincipalDoEquipamento(maoPrincipal.definicao, maoPrincipal.instancia.nivelDeReforco) ?? 0
       : 0
   const velocidadeBonus = Math.min(0.25, atributos.destreza * 0.004)
+  const carta = obterCartaEquipada(partida, 'combate', id => catalogo.obterDefinicaoDeCarta?.(id))
+  const fracaoDaCarta = (tipo: DefinicaoDeCarta['efeito']['tipo']) => carta?.carta.efeito.tipo === tipo ? carta.valor / 100 : 0
 
   return {
     atributos,
-    vidaMaxima: 100 + atributos.vitalidade * 12 + maximoVidaBonus,
+    vidaMaxima: Math.round((100 + atributos.vitalidade * 12 + maximoVidaBonus) * (1 + fracaoDaCarta('vida'))),
     manaMaxima: 30 + atributos.mente * 10 + maximoManaBonus,
     folegoMaximo: 60 + atributos.vigor * 8 + maximoFolegoBonus,
     regeneracaoDeManaPorSegundo: 1.5 + atributos.mente * 0.35 + (prestigios.has('prestigio.arcano.fluxo-arcano') ? 1.5 : 0) + (prestigios.has('prestigio.arcano.arcano-reserva') ? 1 : 0),
@@ -478,11 +505,13 @@ export function derivarEstatisticasDeCombateDoJogador(
     defesa,
     evasao: 100,
     precisao: 100 + atributos.destreza * 2 + simplesPrecisaoBonus + (prestigios.has('prestigio.tecnica.firme-mao') ? 8 : 0),
-    chanceDeCritico: 0.05 + atributos.destreza * 0.0025 + (prestigios.has('prestigio.tecnica.preciso-golpe') ? 0.03 : 0) + (prestigios.has('prestigio.tecnica.oportunismo') ? 0.02 : 0),
+    chanceDeCritico: 0.05 + atributos.destreza * 0.0025 + (prestigios.has('prestigio.tecnica.preciso-golpe') ? 0.03 : 0) + (prestigios.has('prestigio.tecnica.oportunismo') ? 0.02 : 0) + fracaoDaCarta('critico'),
     poderDoAtaqueBasico: armaPoder,
     tipoDeDanoBasico: maoPrincipal.definicao.combateDaArma.tipoDeDano,
     intervaloDeAcaoEmSegundos: maoPrincipal.definicao.combateDaArma.intervaloDeAcaoEmSegundos / (1 + velocidadeBonus),
     escalonamentoDaArma: maoPrincipal.definicao.combateDaArma.escalonamento,
+    multiplicadorDeDano: 1 + fracaoDaCarta('dano'),
+    multiplicadorDeDanoRecebido: 1 - fracaoDaCarta('protecao'),
   }
 }
 
@@ -770,7 +799,7 @@ export function simularCombate(
 
   /** Aplica proteção temporária ao dano direto e, se configurado, consome-a no primeiro acerto. */
   function recebidoAgoraDiretoDano(brutoDano: number) {
-    let finalDano = brutoDano
+    let finalDano = brutoDano * estatisticas.multiplicadorDeDanoRecebido
     if (danoReducao && danoReducao.expiraEm > agora + EPSILON) {
       finalDano *= danoReducao.multiplicador
       if (danoReducao.consumirAoAcertarDiretamente) danoReducao = null
@@ -796,7 +825,7 @@ export function simularCombate(
       (total, efeito) => (efeito.expiraEm > agora + EPSILON ? total * efeito.multiplicador : total),
       1,
     )
-    return base * temporizado
+    return base * temporizado * estatisticas.multiplicadorDeDano
   }
 
   /** Integra dano contínuo no intervalo decorrido, decai acúmulos e elimina multiplicadores expirados. */

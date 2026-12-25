@@ -10,6 +10,7 @@ import { IconeDoJogo } from "@/components/jogo";
 import { Button, Card, TextField } from '@/components/ui';
 import { obterIconeDoEquipamento, obterIconeDoItem } from "@/iconesDosRecursos";
 import { rotulosDasRaridades, rotulosDosItens } from '@/rotulosDoJogo';
+import EscolhaDeQuantidade from '@/inventario/EscolhaDeQuantidade';
 import { normalizarParaBusca } from '@/textoDeBusca';
 import { obterDefinicaoDeEquipamento } from "@paralaxe/conteudo";
 import {
@@ -46,6 +47,7 @@ export default function PainelDoBanco({
 }: PropriedadesDePainelDoBanco) {
   const { executar, pendente, mensagem, erro } = useAcaoAssincrona();
   const [busca, definirBusca] = useState('');
+  const [escolha, definirEscolha] = useState<{ verbo: string; nome: string; maximo: number; mover: (quantidade: number) => Promise<void> } | null>(null);
   const { personagem } = partida;
   const equipados = new Set(Object.values(personagem.equipamento));
   const lados = [
@@ -79,7 +81,7 @@ export default function PainelDoBanco({
               id: idDaDefinicao, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, detalhe: `×${quantidade}`,
               icone: obterIconeDoItem(idDaDefinicao),
               acoes: quantidade > 1
-                ? [{ rotulo: `${verbo} 1`, mover: () => moverPilha(idDaDefinicao, 1) }, { rotulo: 'Tudo', mover: () => moverPilha(idDaDefinicao, quantidade) }]
+                ? [{ rotulo: `${verbo}…`, escolher: () => definirEscolha({ verbo, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, maximo: quantidade, mover: valor => moverPilha(idDaDefinicao, valor) }) }, { rotulo: 'Tudo', mover: () => moverPilha(idDaDefinicao, quantidade) }]
                 : [{ rotulo: verbo, mover: () => moverPilha(idDaDefinicao, 1) }],
             })),
             ...equipamentos.map(({ idDaDefinicao, idDaInstancia, nivelDeReforco, raridade }) => ({
@@ -114,7 +116,7 @@ export default function PainelDoBanco({
                     {linha.acoes.map((acao) => (
                       <Button key={acao.rotulo} variant="secondary" size="sm" disabled={pendente}
                         aria-label={`${acao.rotulo}: ${linha.nome} ${linha.detalhe}`}
-                        onClick={() => void executar(acao.mover)}>{acao.rotulo}</Button>
+                        {...('escolher' in acao ? { 'aria-haspopup': 'dialog' as const, onClick: acao.escolher } : { onClick: () => void executar(acao.mover) })}>{acao.rotulo}</Button>
                     ))}
                   </div>
                 </div>
@@ -124,6 +126,7 @@ export default function PainelDoBanco({
           );
         })}
       </div>
+      {escolha ? <EscolhaDeQuantidade verbo={escolha.verbo} nome={escolha.nome} maximo={escolha.maximo} aoConfirmar={escolha.mover} aoFechar={() => definirEscolha(null)} /> : null}
     </section>
   );
 }

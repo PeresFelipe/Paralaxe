@@ -1,0 +1,6 @@
+.lista { display: grid; margin: 0; padding: 0 var(--ui-space-4); list-style: none; }
+.lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--ui-space-3); padding-block: var(--ui-space-3); }
+.lista li + li { border-top: var(--ui-size-border) solid var(--ui-color-border); }
+.lista p { margin: 0; overflow-wrap: anywhere; line-height: var(--ui-line-height-normal); }
+.lista time { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); font-variant-numeric: tabular-nums; }
+.vazio { margin: 0; padding: var(--ui-space-4); color: var(--ui-color-text-muted); }

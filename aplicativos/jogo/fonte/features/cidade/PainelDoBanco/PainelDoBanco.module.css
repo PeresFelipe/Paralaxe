@@ -7,7 +7,8 @@
 .titulo > span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); font-variant-numeric: tabular-nums; }
 .ampliacao { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); padding-block-end: var(--ui-space-2); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
 .ampliacao > span { min-width: 0; }
-.ampliacao > button { flex-shrink: 0; white-space: nowrap; }
+.ampliacao > button { flex-shrink: 0; }
+.ampliacao > button > [data-ui-slot='label'] { white-space: nowrap; }
 .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); padding-block: var(--ui-space-1-5); border-block-start: var(--ui-size-border) solid var(--ui-color-border); }
 .nome { display: grid; min-width: 0; overflow-wrap: anywhere; font-size: var(--ui-font-size-sm); }
 .nome small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); font-variant-numeric: tabular-nums; }
@@ -15,3 +16,11 @@
 .acoes > button { padding-inline: var(--ui-space-2-5); white-space: nowrap; }
 @media (max-width: 62rem) { .columns { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 23rem) { .row { gap: var(--ui-space-2); } .acoes > button { padding-inline: var(--ui-space-2); } }
+/* Tela apertada (celular estreito ou letra grande): nome, quantidade e botões, um sob o outro. */
+@media (max-width: 45rem) {
+  :global(html[data-tela-apertada]) .row { grid-template-columns: auto minmax(0, 1fr); gap: var(--ui-space-1) var(--ui-space-3); }
+  :global(html[data-tela-apertada]) .row > :first-child { grid-row: 1 / span 3; }
+  :global(html[data-tela-apertada]) .row > .nome { display: grid; grid-column: 2; grid-row: auto; }
+  :global(html[data-tela-apertada]) .row > .acoes { grid-column: 2; flex-wrap: wrap; }
+}
+:global(html[data-tela-apertada]) .ampliacao { flex-wrap: wrap; }

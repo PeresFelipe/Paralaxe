@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ATIVIDADES_OCIOSAS_INICIAIS } from './atividadesOciosas'
 import { atualizarCodiceEDesafios } from './codiceEDesafios'
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem'
 import { obterPrecoDeVendaDoItem } from './mercado'
@@ -6,7 +7,7 @@ import { PROJETOS_DA_CIDADE, obterProjetoDaCidade } from './projetosDaCidade'
 import { IDS_DOS_DISTRITOS, criarLegadoInicial, concluirProjeto, consultarProjeto, criarPartidaLocal, estagioDoLegado, venderPilhaNoMercado, type PartidaLocal } from '@paralaxe/dominio'
 
 function partidaConquistadora(): PartidaLocal {
-  const ids = ['material.cloch', 'material.giuis', 'material.scadan', 'material.neantog']
+  const ids = [...new Set(PROJETOS_DA_CIDADE.flatMap(({ materiais }) => materiais.map(({ idDaDefinicao }) => idDaDefinicao)))]
   const receitas = ['receita.metalurgia.tratada-cloch', 'receita.forja.giuis-bracadeiras', 'receita.culinaria.assado-scadan']
   return {
     legado: criarLegadoInicial(),
@@ -48,13 +49,39 @@ describe('Catálogo da Cidade Viva', () => {
     expect(new Set(PROJETOS_DA_CIDADE.map(projeto => projeto.id)).size).toBe(32)
     for (const id of IDS_DOS_DISTRITOS) expect(PROJETOS_DA_CIDADE.filter(p => p.distrito === id).map(p => p.nivel)).toEqual([1,2,3,4])
   })
-  it('usa apenas os materiais básicos disponíveis no conteúdo inicial', () => {
-    const materiais = new Set(['material.cloch', 'material.giuis', 'material.scadan', 'material.neantog'])
+  it('a 1ª obra usa só o começo do jogo; as seguintes juntam ofício e caminhos, e a 4ª também Dún Liath', () => {
+    const inicio = new Set(['material.cloch', 'material.giuis', 'material.scadan', 'material.neantog'])
     for (const projeto of PROJETOS_DA_CIDADE) {
-      expect(projeto.materiais.every(m => materiais.has(m.idDaDefinicao) && m.quantidade > 0)).toBe(true)
+      const ids = projeto.materiais.map(({ idDaDefinicao }) => idDaDefinicao)
+      expect(projeto.materiais.every(({ quantidade }) => quantidade > 0) && new Set(ids).size === ids.length, projeto.id).toBe(true)
       expect(obterProjetoDaCidade(projeto.id)).toBe(projeto)
       expect(projeto.ouro).toBeGreaterThanOrEqual(0)
+      if (projeto.nivel === 1) expect(ids.every(id => inicio.has(id)), projeto.id).toBe(true)
+      else expect(ids.some(id => id.startsWith('material.')) && ids.some(id => id.startsWith('item.espolio.')), projeto.id).toBe(true)
+      expect(ids.some(id => id.startsWith('item.dun-liath.')), projeto.id).toBe(projeto.nivel === 4)
+      for (const id of ids) {
+        const nivel = Math.min(...ATIVIDADES_OCIOSAS_INICIAIS.filter(item => item.idDaDefinicaoDoItemProduzido === id).map(item => item.nivelExigidoDaProfissao))
+        if (Number.isFinite(nivel)) expect(nivel, `${projeto.id} ${id}`).toBeLessThanOrEqual([1, 10, 20, 30][projeto.nivel - 1]!)
+      }
     }
+  })
+  it('os materiais das 32 obras somam de 30 a 50 horas, sem uma fonte tomar tudo', () => {
+    // Segundos por unidade. Lutas medidas em 2026-12-25 com um herói cinco níveis acima do lugar, contando assistir e a pausa.
+    const lutas: Record<string, number> = { pena: 12, couro: 20, goma: 35, osso: 70, trapo: 45, rubi: 320 }
+    // Viga: Incursão equilibrada. Sucata: estimativa de duas por expedição de dez minutos, buscando nas salas.
+    const fortaleza: Record<string, number> = { viga: 900, sucata: 300 }
+    const horas = { oficios: 0, caminhos: 0, dunLiath: 0 }
+    for (const { materiais } of PROJETOS_DA_CIDADE) for (const { idDaDefinicao: id, quantidade } of materiais) {
+      const nome = id.split('.').at(-1)!
+      if (id.startsWith('item.espolio.')) horas.caminhos += quantidade * lutas[nome]! / 3600
+      else if (id.startsWith('item.dun-liath.')) horas.dunLiath += quantidade * fortaleza[nome]! / 3600
+      else horas.oficios += quantidade * Math.min(...ATIVIDADES_OCIOSAS_INICIAIS.filter(item => item.idDaDefinicaoDoItemProduzido === id).map(item => item.segundosPorAcao)) / 3600
+    }
+    const total = horas.oficios + horas.caminhos + horas.dunLiath
+    expect(total, JSON.stringify(horas)).toBeGreaterThan(30)
+    expect(total, JSON.stringify(horas)).toBeLessThan(50)
+    expect(horas.caminhos / total, JSON.stringify(horas)).toBeGreaterThan(0.12)
+    expect(horas.dunLiath / total, JSON.stringify(horas)).toBeGreaterThan(0.12)
   })
   it('permite completar todos os 32 projetos sem dependências circulares', () => {
     let partida = partidaConquistadora()

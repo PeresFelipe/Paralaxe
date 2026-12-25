@@ -1,5 +1,7 @@
 # Abertura visual e coleção de cartas
 
+> Registro histórico. As regras em vigor estão em [Sistema de cartas](../documentacao/implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md).
+
 ## Escopo implementado
 
 - A navegação principal inclui Cartas, separada de Atividades, no desktop e no dock móvel.

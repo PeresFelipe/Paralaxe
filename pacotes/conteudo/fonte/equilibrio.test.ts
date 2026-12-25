@@ -1,12 +1,12 @@
 /** Protege o equilíbrio medido em 2026-12-23: prêmios das obras, preços de venda, incursão e classes iniciais. */
 import { describe, expect, it } from 'vitest'
 import {
-  IDS_DOS_DISTRITOS, aplicarCartaNaAtividade, aplicarCartaNaReceita, calcularValorDeVenda, configurarEspacoDeConsumivelDeCombate, criarPartidaLocal,
+  IDS_DOS_DISTRITOS, aplicarCartaNaAtividade, aplicarCartaNaReceita, calcularValorDeVenda, configurarEstiloDeCombate, simularCombate, configurarEspacoDeConsumivelDeCombate, criarPartidaLocal,
   derivarEstatisticasDeCombateDoJogador, ensinarEEquiparHabilidadesDeCombate, escolherCaminhoNaMasmorra, iniciarMasmorra, decidirDestinoDoProtetor, gerarDunLiathProcedural, podeEntrarNaSala,
   obterLimiteDeAusenciaDaPartida, obterLimiteDeEspacosDoBanco, planejarIncursaoAutomatica, resolverSalaDaMasmorra, type DefinicaoDeMasmorra, type IdDoDistrito, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO,
+  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO, SAQUES,
   obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo, obterDefinicaoDeMasmorra, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem,
 } from './indice'
@@ -55,6 +55,21 @@ describe('prêmio das obras', () => {
     expect(corpo(comObras('muralhas', 4)).defesa - corpo(base).defesa).toBe(8)
     expect(PREMIO_DA_OBRA.banco(4)).toBe('+20 espaços no banco')
     for (const id of IDS_DOS_DISTRITOS) expect(PREMIO_DA_OBRA[id](1)).toMatch(/\d/)
+  })
+})
+
+describe('estilo de luta', () => {
+  const lutar = (estilo: 'misto' | 'defensivo' | 'agressivo', limite: number, semente: number) => {
+    const classe = CLASSES_DE_PERSONAGEM.find(item => item.id === 'acolito')!
+    const pronta = ensinarEEquiparHabilidadesDeCombate(nova(classe), obterConjuntoDeHabilidadesAntesDaMasmorra('acolito'), agora)
+    return simularCombate(configurarEstiloDeCombate(pronta, estilo, limite, agora), catalogo, 'inimigo.estrada-lobo', semente).registro
+  }
+  it('as duas escolhas da tela mudam a luta, e misto age igual a defensivo', () => {
+    const sementes = [1, 2, 3, 4, 5, 6]
+    const lutas = (...escolha: ['misto' | 'defensivo' | 'agressivo', number]) => sementes.map(semente => lutar(...escolha, semente))
+    expect(lutas('misto', 60)).toEqual(lutas('defensivo', 60))
+    expect(lutas('misto', 90)).not.toEqual(lutas('agressivo', 90))
+    expect(lutas('misto', 90)).not.toEqual(lutas('misto', 20))
   })
 })
 
@@ -137,12 +152,13 @@ describe('dificuldades altas', () => {
 })
 
 describe('equipamentos', () => {
-  it('toda peça do catálogo tem de onde vir: classe, presente, loja, forja ou Dún Liath', () => {
+  it('toda peça do catálogo tem de onde vir: classe, presente, loja, forja, caminhos ou Dún Liath', () => {
     const fontes = new Set<string>([
       ...CLASSES_DE_PERSONAGEM.flatMap(classe => Object.values(classe.equipamentosIniciais)),
       ...PRESENTES_INICIAIS.flatMap(presente => presente.concessoes.flatMap(item => item.tipo === 'equipamento' ? [item.idDaDefinicao] : [])),
       ...OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ.map(oferta => oferta.produto.idDaDefinicao),
       ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap(receita => receita.saida.tipo === 'equipamento' ? [receita.saida.idDaDefinicao] : []),
+      ...Object.values(SAQUES).flatMap(saque => saque.itens.flatMap(item => item.equipamento ? [item.idDaDefinicao] : [])),
       'escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath', // primeira vitória na Difícil e Arquivo Selado
     ])
     const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))

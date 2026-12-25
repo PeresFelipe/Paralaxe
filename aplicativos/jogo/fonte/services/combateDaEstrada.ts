@@ -1,39 +1,34 @@
-/** Casos de uso da luta na estrada; relógio e gravação são fornecidos pela aplicação. */
+/** Casos de uso da luta nos caminhos; relógio e gravação são fornecidos pela aplicação. */
 import {
-  obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
-  obterDefinicaoDeInimigo, obterDefinicaoDeConsumivelDeCombate,
+  CARTAS, obterDefinicaoDeCarta, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
+  obterDefinicaoDeInimigo, obterDefinicaoDeConsumivelDeCombate, obterSaque,
 } from '@paralaxe/conteudo'
-import { aplicarResultadoDoCombateNaEstrada, retomarTrabalhoAposRisco, type PartidaLocal, type ResultadoDeCombate } from '@paralaxe/dominio'
+import { concluirLutaNoCaminho, obterBonusNosCaminhos, retomarTrabalhoAposRisco, type FimDaLutaNoCaminho, type ResultadoDeCombate } from '@paralaxe/dominio'
+import type { PersistirAlteracaoDaPartida } from './alteracoesDaPartida'
 
 export const catalogoDeCombate = {
   obterDefinicaoDeEquipamento,
+  obterDefinicaoDeCarta,
   obterDefinicaoDeHabilidade: obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo,
   obterDefinicaoDeConsumivel: obterDefinicaoDeConsumivelDeCombate,
 }
 
-export function concluirCombateDaEstrada(atual: PartidaLocal, resultado: ResultadoDeCombate, agora: string) {
-  const proxima = retomarTrabalhoAposRisco(aplicarResultadoDoCombateNaEstrada(atual, resultado, agora), agora)
-  const xp = proxima.personagem.xp - atual.personagem.xp
-  const ouro = proxima.personagem.ouro - atual.personagem.ouro
-  const mensagem = resultado.desfecho === 'vitoria'
-    ? `Vitória! +${xp} XP geral${ouro > 0 ? ` e +${ouro} moedas` : ''}. Seu trabalho voltou.`
-    : `Você perdeu a luta${ouro < 0 ? ` e ${-ouro} moedas` : ''}. Seu trabalho voltou.`
-  return { partida: proxima, mensagem }
-}
-
 /** Uma reprodução confirma uma única vez; falhas de transação podem ser tentadas novamente. */
-export function criarConfirmacaoDoCombate(resultado: ResultadoDeCombate) {
-  let pendente: Promise<{ partida: PartidaLocal; mensagem: string }> | undefined
+export function criarConfirmacaoDoCombate(idDoInimigo: string, resultado: ResultadoDeCombate) {
+  let pendente: Promise<FimDaLutaNoCaminho> | undefined
   return {
-    confirmar(persistir: import('./alteracoesDaPartida').PersistirAlteracaoDaPartida, agora: string) {
+    confirmar(persistir: PersistirAlteracaoDaPartida, agora: string) {
       if (pendente) return pendente
-      let mensagem = ''
+      let fim: FimDaLutaNoCaminho | undefined
+      // Sem aviso flutuante: a tela da luta já mostra o prêmio, e o aviso o cobriria.
       const tarefa = persistir(atual => {
-        const concluido = concluirCombateDaEstrada(atual, resultado, agora)
-        mensagem = concluido.mensagem
-        return concluido.partida
-      }, () => mensagem).then(partida => ({ partida, mensagem }))
+        fim = concluirLutaNoCaminho(atual, idDoInimigo, obterSaque(idDoInimigo), resultado, agora, obterBonusNosCaminhos(atual, CARTAS))
+        return retomarTrabalhoAposRisco(fim.partida, agora)
+      }).then(partida => {
+        if (!fim) throw new Error('A luta não foi registrada.')
+        return { ...fim, partida }
+      })
       pendente = tarefa
       void tarefa.catch(() => { if (pendente === tarefa) pendente = undefined })
       return tarefa

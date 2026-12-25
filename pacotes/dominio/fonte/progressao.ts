@@ -2,7 +2,7 @@
  * @file Progressão geral e distribuição confirmada de atributos.
  * A experiência geral é acumulada ao longo da partida; cada nível ganho concede um ponto.
  */
-import { CHAVES_DOS_ATRIBUTOS, type ChaveDeAtributo, type PartidaLocal } from './personagem'
+import { CHAVES_DOS_ATRIBUTOS, type AtributosDoPersonagem, type ChaveDeAtributo, type PartidaLocal } from './personagem'
 
 /** Custos por transição, não acumulados. Os nove primeiros preservam o balanceamento histórico. */
 export const XP_GERAL_PARA_PROXIMO_NIVEL = [
@@ -124,6 +124,36 @@ export function distribuirPontosDeAtributo(
       ...partida.personagem,
       atributos,
       pontosDeAtributoDisponiveis: partida.personagem.pontosDeAtributoDisponiveis - gastoPontos,
+    },
+  }
+}
+
+/** Moedas por ponto devolvido ao refazer os atributos. */
+export const PRECO_POR_PONTO_REFEITO = 10
+
+/** Pontos que a pessoa colocou além dos atributos iniciais da classe, e o preço para tê-los de volta. */
+export function obterCustoParaRefazerAtributos(partida: PartidaLocal, daClasse: AtributosDoPersonagem) {
+  const pontos = CHAVES_DOS_ATRIBUTOS.reduce(
+    (total, chave) => total + Math.max(0, partida.personagem.atributos[chave] - daClasse[chave]), 0)
+  return { pontos, preco: pontos * PRECO_POR_PONTO_REFEITO }
+}
+
+/** Devolve todos os pontos distribuídos. Bônus de peças e Prestígio são somados à parte e não mudam. */
+export function refazerAtributos(partida: PartidaLocal, daClasse: AtributosDoPersonagem, agora: string): PartidaLocal {
+  if (partida.masmorra.expedicaoAtiva) throw new Error('Termine a expedição antes de refazer os atributos.')
+  const { pontos, preco } = obterCustoParaRefazerAtributos(partida, daClasse)
+  if (pontos === 0) throw new Error('Você ainda não distribuiu nenhum ponto.')
+  if (partida.personagem.ouro < preco) throw new Error('Moedas insuficientes para refazer os atributos.')
+  const atributos = { ...partida.personagem.atributos }
+  for (const chave of CHAVES_DOS_ATRIBUTOS) atributos[chave] = Math.min(atributos[chave], daClasse[chave])
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    personagem: {
+      ...partida.personagem,
+      atributos,
+      ouro: partida.personagem.ouro - preco,
+      pontosDeAtributoDisponiveis: partida.personagem.pontosDeAtributoDisponiveis + pontos,
     },
   }
 }

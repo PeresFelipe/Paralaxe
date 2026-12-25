@@ -9,6 +9,7 @@ import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventari
 import { registrarFabricacaoDaJornada } from './jornada'
 import { segundosPorAcaoComPrioridade, type PrioridadeDeOficio } from './prioridadesDeOficio'
 import { obterBonusXpDoMinigame } from './minigamesDeOficio'
+import { acumularPercentual, guardarSobrasDaCarta, obterSobrasDaCarta } from './sobrasDasCartas'
 
 export interface IngredienteDaReceita {
   idDaDefinicao: string
@@ -47,6 +48,8 @@ export interface DefinicaoDeReceitaDeFabricacao {
   xpDeProfissaoPorAcao: number
   ingredientes: readonly IngredienteDaReceita[]
   saida: ResultadoDaReceita
+  /** Preenchido por aplicarCartaNaReceita; nunca vem do catálogo. */
+  bonusDaCarta?: { xpPercentual: number; materialPercentual: number }
 }
 
 /** Mantém o relógio da produção e, no reforço, o ID exato do equipamento escolhido. */
@@ -391,6 +394,16 @@ export function processarProgressoDeFabricacao(
   let interrompidoPorMateriais = false
   let interrompidoPorCapacidade = false
 
+  const sobras = obterSobrasDaCarta(partida, receita.idDaProfissao)
+  // Reforço é uma escolha única e peças de chefe são raras: a economia da carta vale só para o material comum.
+  const percentualDeEconomia = receita.saida.tipo === 'equipamento-reforco' ? 0 : receita.bonusDaCarta?.materialPercentual ?? 0
+  let sobraDeMaterial = sobras.material
+  /** O que o próximo ciclo gasta e quanto sobra guardado; ter o material continua sendo exigido. */
+  const planejarConsumo = () => {
+    const { ganho, sobra } = acumularPercentual(1, percentualDeEconomia, sobraDeMaterial)
+    return { sobra, ingredientes: ganho > 0 ? receita.ingredientes.filter(({ idDaDefinicao }) => !idDaDefinicao.startsWith('material.')) : receita.ingredientes }
+  }
+
   const previstoPartida = (
     proximoInventario: PartidaLocal["personagem"]["inventario"],
     proximoEquipamento: PartidaLocal["personagem"]["itensDeEquipamento"],
@@ -419,7 +432,8 @@ export function processarProgressoDeFabricacao(
       break
     }
 
-    const consumidoInventario = consumirIngredientes(inventario, receita.ingredientes, 1)
+    const consumo = planejarConsumo()
+    const consumidoInventario = consumirIngredientes(inventario, consumo.ingredientes, 1)
     if (!podeAjusteSaidaAposConsumo(consumidoInventario)) {
       interrompidoPorCapacidade = true
       break
@@ -427,6 +441,7 @@ export function processarProgressoDeFabricacao(
 
     // Só confirma o consumo depois de validar a saída; uma produção bloqueada não destrói ingredientes.
     inventario = consumidoInventario
+    sobraDeMaterial = consumo.sobra
     acoesConcluidas += 1
 
     if (receita.saida.tipo === 'item') {
@@ -465,7 +480,7 @@ export function processarProgressoDeFabricacao(
       interrompidoPorMateriais = true
       naoPodeRepetir = true
     } else {
-      const proximoConsumido = consumirIngredientes(inventario, receita.ingredientes, 1)
+      const proximoConsumido = consumirIngredientes(inventario, planejarConsumo().ingredientes, 1)
       if (!podeAjusteSaidaAposConsumo(proximoConsumido)) {
         interrompidoPorCapacidade = true
         naoPodeRepetir = true
@@ -475,7 +490,8 @@ export function processarProgressoDeFabricacao(
   if (interrompidoPorCapacidade || interrompidoPorMateriais) naoPodeRepetir = true
 
   const bonusInterativo = obterBonusXpDoMinigame(partida, receita.idDaProfissao, ativo.processadoPorUltimoEm, agora)
-  const profissaoXp = acoesConcluidas * (receita.xpDeProfissaoPorAcao + bonusInterativo)
+  const xpDaCarta = acumularPercentual(acoesConcluidas * receita.xpDeProfissaoPorAcao, receita.bonusDaCarta?.xpPercentual ?? 0, sobras.xp)
+  const profissaoXp = acoesConcluidas * (receita.xpDeProfissaoPorAcao + bonusInterativo) + xpDaCarta.ganho
   const profissaoResultado = aplicarXpDeProfissao(partida.profissoes[receita.idDaProfissao], profissaoXp)
   const geralXp = converterXpDeProfissaoEmXpGeral(partida.profissoes[receita.idDaProfissao], profissaoXp)
   // O resto do tempo acompanha apenas uma receita que pode continuar; uma receita encerrada perde o saldo.
@@ -496,6 +512,7 @@ export function processarProgressoDeFabricacao(
       ...partida.profissoes,
       [receita.idDaProfissao]: profissaoResultado.progresso,
     },
+    cartas: guardarSobrasDaCarta(partida.cartas, receita.idDaProfissao, { xp: xpDaCarta.sobra, material: sobraDeMaterial }),
     fabricacao: {
       ...partida.fabricacao,
       receitaAtiva: naoPodeRepetir

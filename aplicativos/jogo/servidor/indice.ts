@@ -3,7 +3,7 @@
  * Quem prova a identidade é o Google: o comprovante é conferido de novo neste lado e trocado por uma
  * sessão em cookie que o código da página não consegue ler.
  */
-import { confirmarContaGoogle } from '../fonte/conta/contaGoogle'
+import { confirmarContaGoogle, lerFimDoComprovante } from '../fonte/conta/contaGoogle'
 import { ID_PUBLICO_DO_CLIENTE } from '../fonte/conta/idDoCliente'
 import { DURACAO_DA_SESSAO_EM_SEGUNDOS, LIMITE_DA_PARTIDA, responder } from './contaDoJogador'
 import type { Ambiente } from './contratos'
@@ -12,6 +12,8 @@ export { ContaDoJogador } from './contaDoJogador'
 
 const COOKIE = '__Host-paralaxe'
 const LIMITE_DO_CORPO = LIMITE_DA_PARTIDA * 2
+const LIMITE_DO_LOGIN = 10_000
+const VALIDADE_DAS_CHAVES_EM_MS = 10 * 60 * 1000
 const PARTIDA = /^\/api\/partidas\/([\w-]{1,80})$/
 const ROTAS: Record<string, readonly string[]> = {
   '/api/sessao': ['GET', 'POST', 'DELETE'], '/api/partidas': ['GET'], '/api/conta': ['DELETE'],
@@ -32,13 +34,39 @@ export function podeUsarTestes(email: string, lista: string | undefined) {
   return email !== '' && permitidos.includes(email.toLowerCase())
 }
 
-async function lerCorpo(pedido: Request): Promise<Record<string, unknown> | null> {
+/** Para de ler assim que passa do limite; o tamanho declarado pode faltar ou ser falso. */
+async function lerAte(limite: number, pedido: Request): Promise<string | null> {
+  const leitor = pedido.body?.getReader()
+  if (!leitor) return null
+  const texto = new TextDecoder()
+  let lido = ''
+  for (let total = 0; ;) {
+    const { done, value } = await leitor.read()
+    if (done) return lido + texto.decode()
+    total += value.byteLength
+    if (total > limite) { await leitor.cancel(); return null }
+    lido += texto.decode(value, { stream: true })
+  }
+}
+
+async function lerCorpo(pedido: Request, limite: number): Promise<Record<string, unknown> | null> {
   if (!pedido.headers.get('Content-Type')?.startsWith('application/json')) return null
-  if (Number(pedido.headers.get('Content-Length') ?? 0) > LIMITE_DO_CORPO) return null
+  if (Number(pedido.headers.get('Content-Length') ?? 0) > limite) return null
   try {
-    const corpo: unknown = await pedido.json()
+    const corpo: unknown = JSON.parse(await lerAte(limite, pedido) ?? 'null')
     return corpo && typeof corpo === 'object' ? { ...corpo } : null
   } catch { return null }
+}
+
+/** As chaves do Google são públicas e iguais para todos: podem ficar guardadas entre pedidos. */
+let chavesDoGoogle: { texto: string; ate: number } | null = null
+const buscarChaves: typeof fetch = async (...pedido) => {
+  if (!chavesDoGoogle || chavesDoGoogle.ate < Date.now()) {
+    const resposta = await fetch(...pedido)
+    if (!resposta.ok) return resposta
+    chavesDoGoogle = { texto: await resposta.text(), ate: Date.now() + VALIDADE_DAS_CHAVES_EM_MS }
+  }
+  return new Response(chavesDoGoogle.texto)
 }
 
 const chamarConta = (ambiente: Ambiente, conta: string, segredo: string, caminho: string, metodo: string, corpo?: unknown) =>
@@ -47,22 +75,25 @@ const chamarConta = (ambiente: Ambiente, conta: string, segredo: string, caminho
   }))
 
 async function abrirSessao(pedido: Request, ambiente: Ambiente) {
-  const corpo = await lerCorpo(pedido)
+  const corpo = await lerCorpo(pedido, LIMITE_DO_LOGIN)
   if (typeof corpo?.comprovante !== 'string' || typeof corpo.nonce !== 'string') return responder({ erro: 'Pedido inválido.' }, 400)
   let conta
-  try { conta = await confirmarContaGoogle(corpo.comprovante, corpo.nonce, ID_PUBLICO_DO_CLIENTE) }
+  try { conta = await confirmarContaGoogle(corpo.comprovante, corpo.nonce, ID_PUBLICO_DO_CLIENTE, buscarChaves) }
   catch { return responder({ erro: 'Não foi possível confirmar sua conta Google.' }, 401) }
   const id = ambiente.CONTAS.idFromName(`google:${conta.id}`).toString()
   const segredo = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('')
   const testes = podeUsarTestes(conta.email, ambiente.EMAILS_DO_MODO_DE_TESTES)
-  await chamarConta(ambiente, id, segredo, '/abrir', 'POST', { testes })
+  // Só a parte assinada identifica o comprovante: a assinatura aceita mais de uma escrita.
+  const comprovante = { assinado: corpo.comprovante.split('.').slice(0, 2).join('.'), ate: lerFimDoComprovante(corpo.comprovante) }
+  const abertura = await chamarConta(ambiente, id, segredo, '/abrir', 'POST', { testes, comprovante })
+  if (!abertura.ok) return responder(await abertura.json(), abertura.status)
   return responder({ testes }, 200, { 'Set-Cookie': criarCookie(`${id}.${segredo}`, DURACAO_DA_SESSAO_EM_SEGUNDOS) })
 }
 
 async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
   const { pathname, origin } = new URL(pedido.url)
   const partida = PARTIDA.exec(pathname)?.[1]
-  const metodos = partida ? ['PUT'] : ROTAS[pathname]
+  const metodos = partida ? ['PUT', 'DELETE'] : ROTAS[pathname]
   if (!metodos) return responder({ erro: 'Endereço não encontrado.' }, 404)
   if (!metodos.includes(pedido.method)) return responder({ erro: 'Método não aceito.' }, 405, { Allow: metodos.join(', ') })
   // Além do SameSite: nenhuma outra página pode mudar algo em nome de quem está conectado.
@@ -70,10 +101,12 @@ async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
   if (pathname === '/api/sessao' && pedido.method === 'POST') return abrirSessao(pedido, ambiente)
 
   const sessao = lerCookie(pedido)
+  // Perguntar se há sessão é comum em quem joga sem conta; a resposta normal evita um erro no console a cada visita.
+  if (!sessao && pathname === '/api/sessao' && pedido.method === 'GET') return responder({ semSessao: true })
   if (!sessao) return responder({ erro: 'Entre com o Google.' }, 401)
   let corpo: Record<string, unknown> | undefined
-  if (partida) {
-    const lido = await lerCorpo(pedido)
+  if (partida && pedido.method === 'PUT') {
+    const lido = await lerCorpo(pedido, LIMITE_DO_CORPO)
     if (!lido || !Number.isSafeInteger(lido.versaoBase) || Number(lido.versaoBase) < 0 || typeof lido.conteudo !== 'string') return responder({ erro: 'Pedido inválido.' }, 400)
     if (lido.conteudo.length > LIMITE_DA_PARTIDA) return responder({ erro: 'Este personagem é grande demais para a conta.' }, 413)
     corpo = { versaoBase: lido.versaoBase, conteudo: lido.conteudo }
@@ -85,7 +118,8 @@ async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
     if (falha instanceof TypeError) return responder({ erro: 'Entre com o Google.' }, 401, { 'Set-Cookie': criarCookie('', 0) })
     throw falha
   }
-  const encerrou = pedido.method === 'DELETE' || resposta.status === 401
+  // Excluir um personagem mantém a sessão; sair e apagar a conta, não.
+  const encerrou = (pedido.method === 'DELETE' && !partida) || resposta.status === 401
   return responder(await resposta.json(), resposta.status, encerrou ? { 'Set-Cookie': criarCookie('', 0) } : {})
 }
 

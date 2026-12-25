@@ -5,6 +5,7 @@
  */
 import { obterTomDaOcupacao } from '@/tons/tons'
 import { rotulosDosEspacos } from "@/rotulosDoJogo";
+import { OFERTA_DE_CURA } from '@/guia/proximoPasso'
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import { useState } from 'react'
 import { OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ } from '@paralaxe/conteudo'
@@ -13,6 +14,7 @@ import { Button, Card } from '@/components/ui'
 import IconeDoJogo from '@/components/jogo/IconeDoJogo'
 import { obterIconeDoProduto } from '@/iconesDosRecursos'
 import estilos from './BancadaDoMercado.module.css'
+import { descreverEfeito } from '@/itens/informacoesDosItens'
 import VendaNoMercado from '@/mercado/VendaNoMercado'
 
 type PropriedadesDaTelaDeMercado = {
@@ -68,8 +70,9 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPil
           const possuido = oferta.produto.tipo === 'equipamento'
             ? partida.personagem.itensDeEquipamento.filter(i => i.idDaDefinicao === oferta.produto.idDaDefinicao).length
             : partida.personagem.inventario.find(i => i.idDaDefinicao === oferta.produto.idDaDefinicao)?.quantidade ?? 0
+          const efeito = descreverEfeito(oferta.produto.idDaDefinicao)
           return (
-            <Card appearance="soft" className="item-cartao" key={oferta.id}>
+            <Card appearance="soft" className="item-cartao" key={oferta.id} data-alvo={oferta.id === OFERTA_DE_CURA ? 'cura' : undefined}>
               <div className="item-miniatura" aria-hidden="true">
                 <IconeDoJogo icone={obterIconeDoProduto(oferta.produto)} alternativa={oferta.nome.slice(0, 1)} />
               </div>
@@ -79,6 +82,7 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPil
                   {oferta.produto.tipo === 'equipamento' ? rotulosDosEspacos[oferta.produto.espaco] : `${oferta.produto.quantidade} un.`}
                   {possuido ? ` · você tem ${possuido}` : ''}
                 </p>
+                {efeito ? <p data-tom="ganho">{efeito}</p> : null}
                 {podePagar ? null : <p data-tom="perigo">Faltam {oferta.preco - partida.personagem.ouro} moedas</p>}
               </div>
               <Button

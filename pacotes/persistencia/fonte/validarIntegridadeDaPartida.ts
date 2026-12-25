@@ -1,5 +1,5 @@
 /** Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
-import { RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH } from '@paralaxe/dominio'
+import { ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH } from '@paralaxe/dominio'
 
 function falhar(caminho: string): never { throw new Error(`Partida inválida: ${caminho}.`) }
 function registro(valor: unknown, caminho: string): Record<string, unknown> {
@@ -134,9 +134,21 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   const equipadas = registro(cartas.cartasEquipadasPorProfissao, 'cartas.cartasEquipadasPorProfissao')
   const idsDeCartasObtidas = lista(cartas.idsDasCartasObtidas, 'cartas.idsDasCartasObtidas')
   for (const [profissao, idDaCarta] of Object.entries(equipadas)) {
-    if (!['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria'].includes(profissao)) falhar(`cartas.${profissao}`)
+    if (!(ESPACOS_DAS_CARTAS as readonly string[]).includes(profissao)) falhar(`cartas.${profissao}`)
     identificador(idDaCarta, `cartas.${profissao}`)
     if (!idsDeCartasObtidas.includes(idDaCarta)) falhar(`cartas.${profissao}: carta não descoberta`)
+  }
+  if (cartas.copiasPorCarta !== undefined) for (const [id, copias] of Object.entries(registro(cartas.copiasPorCarta, 'cartas.copiasPorCarta'))) {
+    natural(copias, `cartas.copiasPorCarta.${id}`, 1)
+    if (!idsDeCartasObtidas.includes(id)) falhar(`cartas.copiasPorCarta.${id}: carta não descoberta`)
+  }
+  if (cartas.sobrasPorEspaco !== undefined) for (const [espaco, valor] of Object.entries(registro(cartas.sobrasPorEspaco, 'cartas.sobrasPorEspaco'))) {
+    if (!(ESPACOS_DAS_CARTAS as readonly string[]).includes(espaco)) falhar(`cartas.sobrasPorEspaco.${espaco}`)
+    const sobras = registro(valor, `cartas.sobrasPorEspaco.${espaco}`)
+    for (const campo of ['xp', 'itens', 'material']) {
+      natural(sobras[campo], `cartas.sobrasPorEspaco.${espaco}.${campo}`)
+      if (Number(sobras[campo]) > 99) falhar(`cartas.sobrasPorEspaco.${espaco}.${campo}`)
+    }
   }
   for (const [campo, slots, definicao] of [
     ['ocioso', ['atividadeAtiva', 'atividadeSecundaria', 'atividadeTerciaria'], 'idDaDefinicaoDaAtividade'],
@@ -165,6 +177,9 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   }
   if (consumiveis.length !== 2) falhar('consumiveis')
   if (typeof combate.loboDerrotado !== 'boolean') falhar('combate.loboDerrotado')
+  if (combate.vitoriasPorInimigo !== undefined) for (const [id, vitorias] of Object.entries(registro(combate.vitoriasPorInimigo, 'combate.vitoriasPorInimigo'))) {
+    identificador(id, 'combate.vitoriasPorInimigo.id'); natural(vitorias, `combate.vitoriasPorInimigo.${id}`)
+  }
   const masmorra = registro(partida.masmorra, 'masmorra')
   for (const chave of ['dunLiathFacilConquistado', 'contratoAceito', 'contratoConcluido', 'guardaInstintivaDesbloqueada']) if (typeof masmorra[chave] !== 'boolean') falhar(`masmorra.${chave}`)
   if (masmorra.expedicaoAtiva !== null) {

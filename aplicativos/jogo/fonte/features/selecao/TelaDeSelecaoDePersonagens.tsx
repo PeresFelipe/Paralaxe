@@ -3,6 +3,7 @@ import LogoDoParalaxe from '@/vida/LogoDoParalaxe'
 import type { ReactNode } from 'react'
 import type { IdDaClasseDoPersonagem, IdDoPresente, PartidaLocal } from '@paralaxe/dominio'
 import { Button, TextField } from '@/components/ui'
+import OpcoesDoPersonagem from '@/personagem/OpcoesDoPersonagem'
 import estilos from './TelaDeSelecaoDePersonagens.module.css'
 
 interface Propriedades {
@@ -12,6 +13,10 @@ interface Propriedades {
   aoExportarBackup: () => void
   aoImportarBackup: (arquivo: File) => Promise<void>
   aoCarregar: (id: PartidaLocal['idDaPartida']) => void
+  aoRenomear: (id: string, nome: string) => Promise<void>
+  aoExcluir: (id: string, nome: string) => Promise<void>
+  /** O que acontece com a cópia da conta; nulo quando o personagem só existe aqui. */
+  obterAvisoDaExclusao: (id: string) => string | null
   aoSair?: () => void
   saidaIndisponivel: boolean
   obterNomeDaClasse: (id: IdDaClasseDoPersonagem) => string
@@ -22,7 +27,7 @@ interface Propriedades {
 
 export default function TelaDeSelecaoDePersonagens({
   partidas, mensagem, aoCriar, aoCarregar, aoSair, saidaIndisponivel, aoExportarBackup, aoImportarBackup,
-  obterNomeDaClasse, obterNomeDoPresente, avisoDoAplicativo, avisoDaConta,
+  aoRenomear, aoExcluir, obterAvisoDaExclusao, obterNomeDaClasse, obterNomeDoPresente, avisoDoAplicativo, avisoDaConta,
 }: Propriedades) {
   return (
     <main className={"entrada-estrutura " + estilos.tela}>
@@ -51,11 +56,11 @@ export default function TelaDeSelecaoDePersonagens({
             const emExpedicao = partida.masmorra.expedicaoAtiva
             const classe = obterNomeDaClasse(partida.personagem.idDaClasse)
             return (
+              <div className={estilos.personagem} key={partida.idDaPartida}>
               <Button
                 variant="saveCard"
                 className={estilos.cartao}
                 data-expedicao={emExpedicao ? 'true' : 'false'}
-                key={partida.idDaPartida}
                 aria-label={partida.personagem.nome + ', ' + classe + ' nível ' + partida.personagem.nivel +
                   (emExpedicao ? '. Retomar expedição em Dún Liath' : '. Continuar jornada')}
                 onClick={() => aoCarregar(partida.idDaPartida)}
@@ -71,6 +76,9 @@ export default function TelaDeSelecaoDePersonagens({
                   <span aria-hidden="true">↗</span>
                 </span>
               </Button>
+              <OpcoesDoPersonagem nome={partida.personagem.nome} nivel={partida.personagem.nivel} avisoDaConta={obterAvisoDaExclusao(partida.idDaPartida)}
+                aoRenomear={nome => aoRenomear(partida.idDaPartida, nome)} aoExcluir={() => aoExcluir(partida.idDaPartida, partida.personagem.nome)} />
+              </div>
             )
           })}
         </section>

@@ -1,26 +1,37 @@
-import type { DefinicaoDeCartaDaProfissao } from '@paralaxe/dominio'
+/** @file Catálogo de cartas: três por ofício, com efeitos que não se sobrepõem, e seis para a luta. */
+import type { DefinicaoDeCarta } from '@paralaxe/dominio'
 
-/** Catálogo inicial: duas especializações e uma carta híbrida para cada profissão. */
-export const CARTAS_DA_PROFISSAO: readonly DefinicaoDeCartaDaProfissao[] = [
-  { id: 'carta.mineracao.veio-persistente', idDaProfissao: 'mineracao', nome: 'Veio Persistente', raridade: 'comum', descricao: 'A experiência da Mineração aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
-  { id: 'carta.mineracao.golpe-preciso', idDaProfissao: 'mineracao', nome: 'Golpe Preciso', raridade: 'incomum', descricao: 'O ciclo de Mineração leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
-  { id: 'carta.lenhador.fio-afiado', idDaProfissao: 'lenhador', nome: 'Fio Afiado', raridade: 'comum', descricao: 'A experiência do Lenhador aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
-  { id: 'carta.lenhador.corte-cadenciado', idDaProfissao: 'lenhador', nome: 'Corte Cadenciado', raridade: 'incomum', descricao: 'O ciclo do Lenhador leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
-  { id: 'carta.pesca.leitura-das-correntes', idDaProfissao: 'pesca', nome: 'Leitura das Correntes', raridade: 'comum', descricao: 'A experiência da Pesca aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
-  { id: 'carta.pesca.mao-calma', idDaProfissao: 'pesca', nome: 'Mão Calma', raridade: 'incomum', descricao: 'O ciclo de Pesca leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
-  { id: 'carta.herbologia.olho-botanico', idDaProfissao: 'herbologia', nome: 'Olho Botânico', raridade: 'comum', descricao: 'A experiência da Herbologia aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
-  { id: 'carta.herbologia.colheita-cuidadosa', idDaProfissao: 'herbologia', nome: 'Colheita Cuidadosa', raridade: 'incomum', descricao: 'O ciclo de Herbologia leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
-  { id: 'carta.metalurgia.calor-controlado', idDaProfissao: 'metalurgia', nome: 'Calor Controlado', raridade: 'comum', descricao: 'A experiência da Metalurgia aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
-  { id: 'carta.metalurgia.fluxo-do-crisol', idDaProfissao: 'metalurgia', nome: 'Fluxo do Crisol', raridade: 'incomum', descricao: 'O ciclo da Metalurgia leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
-  { id: 'carta.forja.martelo-preciso', idDaProfissao: 'forja', nome: 'Martelo Preciso', raridade: 'comum', descricao: 'A experiência da Forja aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
-  { id: 'carta.forja.cadencia-da-bigorna', idDaProfissao: 'forja', nome: 'Cadência da Bigorna', raridade: 'incomum', descricao: 'O ciclo da Forja leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
-  { id: 'carta.culinaria.tempero-equilibrado', idDaProfissao: 'culinaria', nome: 'Tempero Equilibrado', raridade: 'comum', descricao: 'A experiência da Culinária aumenta em 12%.', efeito: { bonusXpPercentual: 12, reducaoDeTempoPercentual: 0 } },
-  { id: 'carta.culinaria.preparo-agil', idDaProfissao: 'culinaria', nome: 'Preparo Ágil', raridade: 'incomum', descricao: 'O ciclo da Culinária leva 8% menos tempo.', efeito: { bonusXpPercentual: 0, reducaoDeTempoPercentual: 8 } },
-  { id: 'carta.mineracao.ritmo-e-maestria', idDaProfissao: 'mineracao', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Mineração recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
-  { id: 'carta.lenhador.ritmo-e-maestria', idDaProfissao: 'lenhador', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'O Lenhador recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
-  { id: 'carta.pesca.ritmo-e-maestria', idDaProfissao: 'pesca', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Pesca recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
-  { id: 'carta.herbologia.ritmo-e-maestria', idDaProfissao: 'herbologia', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Herbologia recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
-  { id: 'carta.metalurgia.ritmo-e-maestria', idDaProfissao: 'metalurgia', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Metalurgia recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
-  { id: 'carta.forja.ritmo-e-maestria', idDaProfissao: 'forja', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Forja recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
-  { id: 'carta.culinaria.ritmo-e-maestria', idDaProfissao: 'culinaria', nome: 'Ritmo e Maestria', raridade: 'incomum', descricao: 'A Culinária recebe 5% mais XP e seus ciclos levam 3% menos tempo.', efeito: { bonusXpPercentual: 5, reducaoDeTempoPercentual: 3 } },
-] as const
+/** Os IDs terminados em `ritmo-e-maestria` são de cartas antigas que ganharam nome e efeito próprios; mudá-los apagaria a carta de quem já a tem. */
+export const CARTAS: readonly DefinicaoDeCarta[] = [
+  { id: 'carta.mineracao.veio-persistente', espaco: 'mineracao', nome: 'Veio Persistente', raridade: 'comum', descricao: 'Você aprende mais a cada minério.', efeito: { tipo: 'xp', valores: [12, 16, 20, 25] } },
+  { id: 'carta.mineracao.golpe-preciso', espaco: 'mineracao', nome: 'Golpe Preciso', raridade: 'incomum', descricao: 'Cada minério sai mais rápido.', efeito: { tipo: 'tempo', valores: [8, 10, 12, 15] } },
+  { id: 'carta.mineracao.ritmo-e-maestria', espaco: 'mineracao', nome: 'Veio Farto', raridade: 'incomum', descricao: 'De tempos em tempos, um minério vem em dobro.', efeito: { tipo: 'itens', valores: [12, 16, 20, 25] } },
+  { id: 'carta.lenhador.fio-afiado', espaco: 'lenhador', nome: 'Fio Afiado', raridade: 'comum', descricao: 'Você aprende mais a cada corte.', efeito: { tipo: 'xp', valores: [12, 16, 20, 25] } },
+  { id: 'carta.lenhador.corte-cadenciado', espaco: 'lenhador', nome: 'Corte Cadenciado', raridade: 'incomum', descricao: 'Cada tora sai mais rápido.', efeito: { tipo: 'tempo', valores: [8, 10, 12, 15] } },
+  { id: 'carta.lenhador.ritmo-e-maestria', espaco: 'lenhador', nome: 'Lenha em Dobro', raridade: 'incomum', descricao: 'De tempos em tempos, uma tora vem em dobro.', efeito: { tipo: 'itens', valores: [12, 16, 20, 25] } },
+  { id: 'carta.pesca.leitura-das-correntes', espaco: 'pesca', nome: 'Leitura das Correntes', raridade: 'comum', descricao: 'Você aprende mais a cada peixe.', efeito: { tipo: 'xp', valores: [12, 16, 20, 25] } },
+  { id: 'carta.pesca.mao-calma', espaco: 'pesca', nome: 'Mão Calma', raridade: 'incomum', descricao: 'Cada peixe morde mais rápido.', efeito: { tipo: 'tempo', valores: [8, 10, 12, 15] } },
+  { id: 'carta.pesca.ritmo-e-maestria', espaco: 'pesca', nome: 'Rede Cheia', raridade: 'incomum', descricao: 'De tempos em tempos, um peixe vem em dobro.', efeito: { tipo: 'itens', valores: [12, 16, 20, 25] } },
+  { id: 'carta.herbologia.olho-botanico', espaco: 'herbologia', nome: 'Olho Botânico', raridade: 'comum', descricao: 'Você aprende mais a cada erva.', efeito: { tipo: 'xp', valores: [12, 16, 20, 25] } },
+  { id: 'carta.herbologia.colheita-cuidadosa', espaco: 'herbologia', nome: 'Colheita Cuidadosa', raridade: 'incomum', descricao: 'Cada erva é colhida mais rápido.', efeito: { tipo: 'tempo', valores: [8, 10, 12, 15] } },
+  { id: 'carta.herbologia.ritmo-e-maestria', espaco: 'herbologia', nome: 'Canteiro Generoso', raridade: 'incomum', descricao: 'De tempos em tempos, uma erva vem em dobro.', efeito: { tipo: 'itens', valores: [12, 16, 20, 25] } },
+  { id: 'carta.metalurgia.calor-controlado', espaco: 'metalurgia', nome: 'Calor Controlado', raridade: 'comum', descricao: 'Você aprende mais a cada peça.', efeito: { tipo: 'xp', valores: [12, 16, 20, 25] } },
+  { id: 'carta.metalurgia.fluxo-do-crisol', espaco: 'metalurgia', nome: 'Fluxo do Crisol', raridade: 'incomum', descricao: 'Cada peça fica pronta mais rápido.', efeito: { tipo: 'tempo', valores: [8, 10, 12, 15] } },
+  { id: 'carta.metalurgia.ritmo-e-maestria', espaco: 'metalurgia', nome: 'Cadinho Econômico', raridade: 'incomum', descricao: 'De tempos em tempos, uma peça não gasta material.', efeito: { tipo: 'material', valores: [10, 13, 16, 20] } },
+  { id: 'carta.forja.martelo-preciso', espaco: 'forja', nome: 'Martelo Preciso', raridade: 'comum', descricao: 'Você aprende mais a cada peça.', efeito: { tipo: 'xp', valores: [12, 16, 20, 25] } },
+  { id: 'carta.forja.cadencia-da-bigorna', espaco: 'forja', nome: 'Cadência da Bigorna', raridade: 'incomum', descricao: 'Cada peça fica pronta mais rápido.', efeito: { tipo: 'tempo', valores: [8, 10, 12, 15] } },
+  { id: 'carta.forja.ritmo-e-maestria', espaco: 'forja', nome: 'Sobra de Forja', raridade: 'incomum', descricao: 'De tempos em tempos, uma peça não gasta material.', efeito: { tipo: 'material', valores: [10, 13, 16, 20] } },
+  { id: 'carta.culinaria.tempero-equilibrado', espaco: 'culinaria', nome: 'Tempero Equilibrado', raridade: 'comum', descricao: 'Você aprende mais a cada preparo.', efeito: { tipo: 'xp', valores: [12, 16, 20, 25] } },
+  { id: 'carta.culinaria.preparo-agil', espaco: 'culinaria', nome: 'Preparo Ágil', raridade: 'incomum', descricao: 'Cada preparo fica pronto mais rápido.', efeito: { tipo: 'tempo', valores: [8, 10, 12, 15] } },
+  { id: 'carta.culinaria.ritmo-e-maestria', espaco: 'culinaria', nome: 'Panela Cheia', raridade: 'incomum', descricao: 'De tempos em tempos, um preparo não gasta ingrediente.', efeito: { tipo: 'material', valores: [10, 13, 16, 20] } },
+  { id: 'carta.combate.golpe-firme', espaco: 'combate', nome: 'Golpe Firme', raridade: 'comum', descricao: 'Seus golpes e técnicas ferem mais.', efeito: { tipo: 'dano', valores: [4, 6, 8, 10] } },
+  { id: 'carta.combate.pele-de-carvalho', espaco: 'combate', nome: 'Pele de Carvalho', raridade: 'comum', descricao: 'Você entra na luta com mais vida.', efeito: { tipo: 'vida', valores: [5, 7, 9, 12] } },
+  { id: 'carta.combate.licao-da-estrada', espaco: 'combate', nome: 'Lição da Estrada', raridade: 'comum', descricao: 'Vencer nos caminhos da Aventura ensina mais.', efeito: { tipo: 'licao', valores: [10, 15, 20, 25] } },
+  { id: 'carta.combate.pe-firme', espaco: 'combate', nome: 'Pé Firme', raridade: 'incomum', descricao: 'Os golpes do inimigo ferem menos.', efeito: { tipo: 'protecao', valores: [3, 4, 5, 7] } },
+  { id: 'carta.combate.olho-do-falcao', espaco: 'combate', nome: 'Olho do Falcão', raridade: 'incomum', descricao: 'Você acerta mais golpes críticos.', efeito: { tipo: 'critico', valores: [4, 6, 8, 10] } },
+  { id: 'carta.combate.faro-de-cacador', espaco: 'combate', nome: 'Faro de Caçador', raridade: 'incomum', descricao: 'Os itens dos caminhos da Aventura aparecem mais.', efeito: { tipo: 'saque', valores: [10, 15, 20, 25] } },
+]
+
+export function obterDefinicaoDeCarta(idDaCarta: string): DefinicaoDeCarta | null {
+  return CARTAS.find(({ id }) => id === idDaCarta) ?? null
+}

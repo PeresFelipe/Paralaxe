@@ -43,7 +43,7 @@
 .rotuloMarca {
   color: var(--ui-cor-hex-aebfbe);
   font-family: var(--ui-font-family-body);
-  font-size: var(--ui-medida-rem-0-6875);
+  font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-bold);
 }
 
@@ -85,6 +85,12 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(var(--ui-oficios-medida-39), 1.4vw, var(--ui-font-size-display-medium));
 }
+
+/* Cartão e opções formam uma peça só; as opções ficam fora do botão que abre o jogo. */
+/* A tela é escura nos dois temas; a cor não pode vir do tema. */
+.personagem button:global([data-variant='ghost']) { color: var(--ui-cor-hex-adbebc); }
+.personagem button:global([data-variant='ghost']):hover:not(:disabled) { color: var(--ui-cor-hex-f0d5aa); background: transparent; }
+.personagem { display: grid; min-width: 0; grid-template-rows: 1fr auto; gap: var(--ui-space-1); }
 
 .tela .cartao:global([data-variant='saveCard']) {
   position: relative;
@@ -148,7 +154,7 @@
   border-radius: var(--ui-oficios-medida-31);
   color: var(--ui-cor-hex-afd2d4);
   font-family: var(--ui-font-family-body);
-  font-size: var(--ui-medida-rem-0-6875);
+  font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-selecao-650);
   white-space: nowrap;
 }

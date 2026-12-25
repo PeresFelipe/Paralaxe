@@ -80,7 +80,7 @@ describe('confirmação de combate e comandos de tela', () => {
     p.trocar({ ...forte, personagem: { ...forte.personagem, atributos: { ...forte.personagem.atributos, forca: 999, vitalidade: 999 } } })
     const resultado = simularCombate(p.obter(), catalogoDeCombate, 'inimigo.estrada-lobo', 42, 180)
     expect(resultado.desfecho).toBe('vitoria')
-    const confirmacao = criarConfirmacaoDoCombate(resultado)
+    const confirmacao = criarConfirmacaoDoCombate('inimigo.estrada-lobo', resultado)
     p.salvar.mockRejectedValueOnce(new Error('quota'))
     await expect(confirmacao.confirmar(p.persistir, agora)).rejects.toThrow('quota')
     expect(p.obter().combate.loboDerrotado).toBe(false)

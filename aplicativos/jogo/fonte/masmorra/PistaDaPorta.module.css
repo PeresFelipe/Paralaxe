@@ -1,0 +1,2 @@
+.pista { display: grid; gap: var(--ui-space-1); margin-block-start: var(--ui-space-2); }
+.pista p { margin: 0; }

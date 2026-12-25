@@ -3,6 +3,7 @@ export interface Armazenamento {
   get<T>(chave: string): Promise<T | undefined>
   put(chave: string, valor: unknown): Promise<void>
   list<T>(opcoes: { prefix: string }): Promise<Map<string, T>>
+  delete(chave: string): Promise<boolean>
   deleteAll(): Promise<void>
 }
 export interface EstadoDoObjeto { storage: Armazenamento }

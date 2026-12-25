@@ -19,6 +19,11 @@
   gap: var(--ui-space-3-5);
 }
 
+.execucaoGrade[data-treino] { grid-template-columns: minmax(0, 1fr); }
+.formaDeJogar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); padding-block-start: var(--ui-space-2); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.formaDeJogar > span { margin-inline-end: auto; }
+.formaDeJogar strong { color: var(--ui-color-text); }
+
 .lateral {
   display: grid;
   align-content: start;

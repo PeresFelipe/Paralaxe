@@ -1,13 +1,19 @@
 import { obterTomDaChance, obterTomDaRaridade, obterTomDoDesfecho } from '@/tons/tons'
 import { rotulosDasRaridades, rotulosDosEstilos } from "@/rotulosDoJogo";
+import PremiosDaDificuldade from '@/masmorra/PremiosDaDificuldade';
+import PreparoDeSuprimentos from '@/suprimentos/PreparoDeSuprimentos'
+import { contarCurasProntas, CURAS_RECOMENDADAS } from '@/suprimentos/suprimentos'
 import CenaEmPixel from '@/vida/CenaEmPixel'
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { NOMES_DAS_FORMAS, type FormaDeJogar } from '@/masmorra/formaDeJogar';
+import type { AlvoDoTreino, MomentoDoTreino } from '@/masmorra/treino';
+import PistaDaPorta from '@/masmorra/PistaDaPorta';
 import EscolhasDaMasmorra from './EscolhasDaMasmorra';
 import CenaDaMasmorra from "../CenaDaMasmorra/CenaDaMasmorra";
 import { nomesDasDificuldades, useMasmorra, type PropriedadesDaMasmorra } from "@/hooks/useMasmorra";
 import { ativoTrabalhoRotulo, catalogoDaMasmorra, resolverSala } from "@/services/acoesDaMasmorra";
 import { nomearItem } from '@/vida/masmorra/achados';
-import { PONTOS_DE_BUSCA } from '@/vida/masmorra/disposicaoDaSala';
+import { disporSala, obterPontoDeToque, PONTOS_DE_BUSCA } from '@/vida/masmorra/disposicaoDaSala';
 import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/vida/masmorra/PainelDaLuta';
 import type { AlvoDoPalco, ControleDoPalco } from '@/vida/masmorra/palcoVivo';
 import { lerMomentoDaLuta } from '@/vida/masmorra/reproducaoDaLuta';
@@ -71,8 +77,14 @@ const salaTexto: Record<string, string> = {
 };
 
 /** Escolhe a apresentação conforme preparação, viagem ativa e sala atual; não mantém uma segunda cópia da expedição. */
-export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
-  const { partida } = props;
+export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
+  forma: FormaDeJogar
+  aoTrocarForma?: () => void
+  aoReverTreino?: () => void
+  /** Só no treino: a instrução do momento e o alvo que ela aponta. */
+  orientar?: (momento: MomentoDoTreino) => { faixa: ReactNode; alvo: AlvoDoTreino }
+}) {
+  const { partida, forma, aoTrocarForma, aoReverTreino, orientar } = props;
   const { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
     preparando, definirPreparando, presetDeIncursao, definirPresetDeIncursao, execucao, incursaoAtiva, resultadoDaIncursao,
     progressoDaIncursao, relogioIncursao, nomesDosPresets, dificuldadesDisponiveis, mapaDaExpedicao, atualSala, salaResolvido,
@@ -90,6 +102,10 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
   const palco = useRef<ControleDoPalco | null>(null);
   const cenaRef = useRef<HTMLDivElement>(null);
   const escolhasDoEvento = useRef<HTMLDivElement>(null);
+  // Sem a cena não há onde tocar: os botões voltam sozinhos.
+  const [semCena, definirSemCena] = useState(false);
+  const formaEmUso: FormaDeJogar = semCena ? 'botoes' : forma;
+  const comBotoes = formaEmUso === 'botoes';
   const [selecao, definirSelecao] = useState<{ sala: string; rota: string } | null>(null);
   const rotaSelecionada = selecao && selecao.sala === idDaSala ? selecao.rota : null;
   const selecionarRota = (rota: string | null) => definirSelecao(rota && idDaSala ? { sala: idDaSala, rota } : null);
@@ -126,9 +142,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
       (espaco) => !espaco,
     ).length;
     const haTrabalho = Boolean(partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva);
-    const vazioConsumiveis = partida.combate.preferencias.espacosDeConsumiveis.filter(
-      (espaco) => !espaco.idDaDefinicao,
-    ).length;
+    const curasProntas = contarCurasProntas(partida);
 
     return (
       <section
@@ -171,11 +185,13 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               <strong>{4 - vazioTecnicas} de 4</strong>
             </div>
             <div className="informacao-linhaDeDados">
-              <span>Comidas e poções</span>
-              <strong data-tom={vazioConsumiveis === 2 ? 'atencao' : undefined}>{2 - vazioConsumiveis} de 2</strong>
+              <span>Curas prontas</span>
+              <strong data-tom={curasProntas < CURAS_RECOMENDADAS ? 'atencao' : undefined}>{curasProntas || 'Nenhuma'}</strong>
             </div>
           </Card>
         </div>
+
+        <PreparoDeSuprimentos partida={partida} bloqueado={ocupado} aoAlterarPartida={props.aoAlterarPartida} />
 
         <Card className="confirmar-painel secao-espacamento">
           <div>
@@ -274,10 +290,13 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                       onClick={() => definirDificuldadeSelecionada(d)}>{nomesDasDificuldades[d]}</Button>
                   ))}
                 </div>
+                <PremiosDaDificuldade partida={partida} dificuldade={dificuldadeSelecionada} />
                 {dificuldadesDisponiveis.length < 4 ? <p className="atenuado pequeno-texto">Vencer uma dificuldade abre a próxima.</p> : null}
-                <Button variant="primary" fullWidth disabled={ocupado} onClick={() => definirPreparando(true)}>
-                  Preparar expedição
-                </Button>
+                <div data-alvo="suprimentos">
+                  <Button variant="primary" fullWidth disabled={ocupado} onClick={() => definirPreparando(true)}>
+                    Preparar expedição
+                  </Button>
+                </div>
               </>
             ) : (
               <>
@@ -371,15 +390,18 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
     if (alvo.tipo === 'porta') {
       if (!salaResolvido) {
         if (!aguardaDecisao && (atualSala.tipo === 'evento' || atualSala.tipo === 'entrada')) resolver();
-      } else if (!portasTrancadas.includes(alvo.id)) {
+      } else if (portasTrancadas.includes(alvo.id)) {
+        // Selecionar mostra o que falta para abrir; a porta continua fechada.
+        selecionarRota(alvo.id);
+      } else {
         if (rotaSelecionada === alvo.id || (!ramoEscolha && !emChefePortao)) void tratarCaminho(alvo.id, false);
         else selecionarRota(alvo.id);
       }
     } else if (!salaResolvido) {
       if (alvo.tipo === 'busca') resolver({ pontoVasculhado: alvo.ponto });
       else if (atualSala.idDaDefinicaoDoInimigo) lutar();
-      else if (evento) escolhasDoEvento.current?.scrollIntoView({ block: 'center' });
-      else if (!aguardaDecisao) resolver();
+      else if (evento || aguardaDecisao) escolhasDoEvento.current?.scrollIntoView({ block: 'center' });
+      else resolver();
     }
   }
   const ramoEscolha = salaResolvido && atualSala.idsDasProximasSalas.length > 1;
@@ -400,13 +422,18 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
     }];
   });
 
+  const orientacao = orientar?.({ idDaSala: atualSala.id, resolvida: salaResolvido, lutando: luta.ativa, rotaSelecionada, forma: formaEmUso });
+  const indicacao = !orientacao || comBotoes || luta.ativa || ocupado ? null
+    : obterPontoDeToque(disporSala(atualSala), orientacao.alvo === 'vasculhar' ? 'busca' : orientacao.alvo === 'lutar' ? 'foco' : 'porta', rotaSelecionada);
+  const portaTocada = rotas.find(rota => rota.id === rotaSelecionada) ?? (rotas.length === 1 ? rotas[0] : undefined);
+
   return (
     <section
       className="funcionalidade-telaDoJogo"
-      aria-labelledby="masmorra-execucao-titulo"
+      {...(orientacao ? { 'aria-label': 'Treino da masmorra', 'data-treino-alvo': orientacao.alvo } : { 'aria-labelledby': 'masmorra-execucao-titulo' })}
       aria-busy={ocupado}
     >
-      <div className={estilos.execucaoCabecalho}>
+      {orientacao ? orientacao.faixa : <div className={estilos.execucaoCabecalho}>
         <div>
           <p className="secao-chamada">Dún Liath · {nomesDasDificuldades[execucao.dificuldade]}</p>
           <h2 ref={tituloDaSala} tabIndex={-1} id="masmorra-execucao-titulo" className="destaque-titulo">
@@ -421,24 +448,33 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
           ) + execucao.equipamentosDaExpedicao.length}{" "}
           em risco
         </div>
-      </div>
+      </div>}
 
-      {mensagem ? (
+      {mensagem && (!orientacao || mensagemDeErro) ? (
         <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>
           {mensagem}
         </p>
       ) : null}
 
-      <div className={estilos.execucaoGrade}>
+      <div className={estilos.execucaoGrade} data-treino={Boolean(orientacao) || undefined}>
         <div>
           <div ref={cenaRef}>
             <CenaDaMasmorra mapa={mapaDaExpedicao} expedicao={execucao} sala={atualSala} classe={partida.personagem.idDaClasse}
               portasTrancadas={portasTrancadas} portaSelecionada={rotaSelecionada} ultimaResposta={ultimaResposta} controle={palco} aoTocar={tocarNaSala}
+              tocavel={!comBotoes} indicacao={indicacao} aoFalhar={definirSemCena} semMapa={Boolean(orientacao)}
               barras={momento && inimigo ? <BarrasDaLuta nome={partida.personagem.nome} recursos={execucao.recursos} momento={momento} inimigo={inimigo} /> : null}
               comandos={momento ? <ComandosDaLuta luta={luta} momento={momento} pocoes={pocoes} /> : null} />
           </div>
-          <Card className={estilos.salaPainel}>
-            <p className="atenuado">{atualSala.descricao ?? salaTexto[atualSala.id] ?? 'A fortificação muda, mas as marcas da guerra e da ocupação permanecem.'}</p>
+          {orientacao ? null : (
+            <div className={estilos.formaDeJogar}>
+              <span>Jogando: <strong>{NOMES_DAS_FORMAS[formaEmUso].toLowerCase()}</strong></span>
+              <Button variant="ghost" size="sm" disabled={bloqueado} onClick={aoTrocarForma} aria-label="Trocar a forma de jogar">Trocar</Button>
+              <Button variant="ghost" size="sm" disabled={bloqueado} onClick={aoReverTreino}>Rever treino</Button>
+            </div>
+          )}
+          {!comBotoes && salaResolvido && rotas.length > 0 && !emChefePortao ? <PistaDaPorta porta={portaTocada} ramo={ramoEscolha} /> : null}
+          {orientacao && (!comBotoes || salaResolvido || luta.ativa) ? null : <Card className={estilos.salaPainel}>
+            {orientacao ? null : <><p className="atenuado">{atualSala.descricao ?? salaTexto[atualSala.id] ?? 'A fortificação muda, mas as marcas da guerra e da ocupação permanecem.'}</p>
 
             <div className={estilos.recursoGrade}>
               <div>
@@ -459,10 +495,10 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                   {Math.round(execucao.recursos.folego)}/{execucao.recursos.folegoMaximo}
                 </strong>
               </div>
-            </div>
+            </div></>}
 
             {atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor ? (
-              <div className={estilos.escolhaNarrativa}>
+              <div ref={escolhasDoEvento} className={estilos.escolhaNarrativa}>
                 <p>
                   Uma criatura ferida protege outra menor.
                 </p>
@@ -493,7 +529,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               </div>
             ) : null}
 
-            {!salaResolvido && !luta.ativa && inimigo && inimigoDoCartaz ? (
+            {!orientacao && !salaResolvido && !luta.ativa && inimigo && inimigoDoCartaz ? (
               <div className={estilosDaLuta.encontro}>
                 <div className={estilosDaLuta.cartaz}><CenaEmPixel cena={`encontro-${inimigoDoCartaz}`} /></div>
                 <div>
@@ -513,8 +549,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 ocupado={bloqueado}
                 aoAtravessar={(travessia) => resolver({ travessia })}
               />
-            ) : !salaResolvido && !luta.ativa && !evento ? (
-              <div className={estilosDaLuta.acoes}>
+            ) : comBotoes && !salaResolvido && !luta.ativa && !evento ? (
+              <div className={estilosDaLuta.acoes} data-alvo={temBusca ? 'vasculhar' : 'lutar'}>
                 {temBusca ? PONTOS_DE_BUSCA.map(({ nome }, ponto) => (
                   <Button key={nome} variant="secondary" size="sm" disabled={bloqueado}
                     onClick={() => resolver({ pontoVasculhado: ponto as 0 | 1 | 2 })}>
@@ -537,10 +573,10 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
                 </Button>
               </div>
             ) : null}
-            {!salaResolvido && temBusca ? <p className="atenuado pequeno-texto">Só há tempo para vasculhar um lugar antes de seguir.</p> : null}
-          </Card>
+            {!salaResolvido && temBusca ? <p className="atenuado pequeno-texto">Só há tempo para vasculhar um lugar antes de seguir.{comBotoes ? '' : ' Para seguir sem vasculhar, toque na porta.'}</p> : null}
+          </Card>}
 
-          {resultadoDeCombate ? (
+          {resultadoDeCombate && !orientacao ? (
             <Card className={`${estilos.resultadoEncontro} ${resultadoDeCombate.desfecho === "derrota" ? estilos.derrota : ""}`}>
               <p className="secao-chamada">Último encontro</p>
               <h3 data-tom={obterTomDoDesfecho(resultadoDeCombate.desfecho)}>
@@ -557,7 +593,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
             </Card>
           ) : null}
 
-          {salaResolvido && rotas.length > 0 && !emChefePortao && (
+          {comBotoes && salaResolvido && rotas.length > 0 && !emChefePortao && (
             <EscolhasDaMasmorra
               key={atualSala.id}
               titulo={ramoEscolha ? "Escolha a próxima rota" : "Próxima rota"}
@@ -609,7 +645,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
         </div>
 
         {/* A bolsa mostra saque provisório; o caminho percorrido fica no mapa sob a cena. */}
-        <aside className={estilos.lateral}>
+        {orientacao ? null : <aside className={estilos.lateral}>
           <Card appearance="framed" className="expedicao-bolsa">
             <p className="secao-chamada">Bolsa da expedição</p>
             <h3 data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>Em risco</h3>
@@ -646,7 +682,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra) {
               Retirar em segurança
             </Button>
           ) : null}
-        </aside>
+        </aside>}
       </div>
     </section>
   );

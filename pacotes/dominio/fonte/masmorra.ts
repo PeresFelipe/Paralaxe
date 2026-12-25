@@ -146,6 +146,9 @@ const AFIXOS_DA_RARIDADE: Record<RaridadeDoEquipamento, { quantidade: number; at
   reliquia: { quantidade: 0, atributo: 0, precisao: 0, defesa: 0 },
 }
 
+/** Paga uma vez, ao sair com o Registro de Suprimentos depois de vencer o chefe. */
+export const RECOMPENSA_DO_CONTRATO = { moedas: 150, xp: 150 } as const
+
 /** Fatia do sorteio reservada às peças melhores. O Fácil mantém só as chances de cada sala. */
 export const CHANCES_POR_DIFICULDADE: Record<DificuldadeDaMasmorra, { raro: number; epico: number; lendario: number }> = {
   facil: { raro: 0, epico: 0, lendario: 0 },
@@ -897,8 +900,8 @@ export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string)
       inventario,
       itensDeEquipamento: [...partida.personagem.itensDeEquipamento, ...equipamento.criado],
       proximaSequenciaDeEquipamento: equipamento.proximaSequencia,
-      ouro: partida.personagem.ouro + (contratoRecompensa ? 150 : 0),
-      xp: partida.personagem.xp + (contratoRecompensa ? 150 : 0),
+      ouro: partida.personagem.ouro + (contratoRecompensa ? RECOMPENSA_DO_CONTRATO.moedas : 0),
+      xp: partida.personagem.xp + (contratoRecompensa ? RECOMPENSA_DO_CONTRATO.xp : 0),
       idsDasHabilidadesConhecidas:
         primeiroConcluir && !partida.personagem.idsDasHabilidadesConhecidas.includes("habilidade.instintiva-guarda")
           ? [...partida.personagem.idsDasHabilidadesConhecidas, "habilidade.instintiva-guarda"]

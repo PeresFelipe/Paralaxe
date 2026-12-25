@@ -16,6 +16,15 @@ describe('integridade do agregado migrado', () => {
     expect(() => validarIntegridadeDaPartida(atual)).not.toThrow()
     expect(atual).toEqual(copia)
   })
+  it('guarda e lê de volta as vitórias nos caminhos e recusa contagem inválida', () => {
+    const atual = partida()
+    atual.combate.vitoriasPorInimigo = { 'inimigo.estrada-lobo': 3, 'inimigo.rei-gosma': 1 }
+    const lida = lerFormatoLegado(gravarFormatoLegado(atual)) as PartidaLocal
+    expect(() => validarIntegridadeDaPartida(lida)).not.toThrow()
+    expect(lida.combate.vitoriasPorInimigo).toEqual(atual.combate.vitoriasPorInimigo)
+    lida.combate.vitoriasPorInimigo = { 'inimigo.rei-gosma': -1 }
+    expect(() => validarIntegridadeDaPartida(lida)).toThrow('vitoriasPorInimigo')
+  })
   it('guarda e lê de volta as ampliações, os desafios pagos, as travas e as raridades novas', () => {
     const atual = partida()
     atual.personagem.ampliacoes = { bolsa: 2, banco: 5 }

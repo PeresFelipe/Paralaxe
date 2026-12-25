@@ -9,6 +9,7 @@ import EntradaDoJogo from './features/acesso/EntradaDoJogo'
 import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
 import { receberRetornoDoGoogle } from './conta/contaGoogle'
 import { recuperarTelasSubstituidas } from './atualizacao/atualizacaoDoJogo'
+import { marcarTelaApertada } from './preferencias/preferenciasDeLeitura'
 import CamadaDeVida from './vida/CamadaDeVida'
 import { KitDeInterface } from './features/ui-kit/KitDeInterface'
 import './styles/tokens.css'
@@ -23,6 +24,8 @@ if (!raizElemento) throw new Error('Elemento #raiz não encontrado.')
 
 const retornoDoGoogle = receberRetornoDoGoogle()
 recuperarTelasSubstituidas()
+marcarTelaApertada()
+window.addEventListener('resize', marcarTelaApertada)
 
 createRoot(raizElemento).render(
   <StrictMode>

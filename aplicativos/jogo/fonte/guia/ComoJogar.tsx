@@ -7,7 +7,7 @@ import estilos from './ComoJogar.module.css'
 const LICOES: readonly { cena: AssuntoDoGuia; titulo: string; texto: string }[] = [
   { cena: 'minerar', titulo: 'Trabalhe', texto: 'Escolha um ofício em Atividades. Ele rende sozinho, mesmo com o jogo fechado.' },
   { cena: 'lapidar', titulo: 'Produza', texto: 'Transforme os materiais em equipamentos e comida.' },
-  { cena: 'cartas', titulo: 'Equipe cartas', texto: 'Abra pacotes e ponha uma carta em cada ofício. Ela deixa o trabalho melhor.' },
+  { cena: 'cartas', titulo: 'Equipe cartas', texto: 'Abra pacotes e use uma carta em cada ofício e uma na luta. Repetida sobe de nível.' },
   { cena: 'lutar', titulo: 'Lute', texto: 'Em Aventura, comece pela Estrada Baixa. O trabalho espera a luta acabar.' },
   { cena: 'taverna', titulo: 'Reconstrua', texto: 'Na Cidade, entregue materiais e moedas para restaurar a vila.' },
 ]

@@ -22,11 +22,12 @@ export interface MomentoDaLuta {
 }
 
 export function lerMomentoDaLuta(resultado: ResultadoDeCombate, instante: number, iniciais: RecursosDeCombate): MomentoDaLuta {
-  const vistas = resultado.registro.filter(e => e.instanteEmSegundos <= instante)
+  // A duração é arredondada e pode ficar milésimos antes do último golpe: no fim, tudo já foi visto.
+  const vistas = instante >= resultado.duracaoEmSegundos ? resultado.registro : resultado.registro.filter(e => e.instanteEmSegundos <= instante)
   const estado = vistas.findLast(e => e.estado)?.estado
   const transicao = resultado.registro.findIndex((e, i) => e.tipo === 'resultado' && i < resultado.registro.length - 1)
   const segundaFase = transicao >= 0 && transicao < vistas.length
-  const proximo = resultado.registro.find(e => e.instanteEmSegundos > instante && ehGolpeDoInimigo(e))
+  const proximo = resultado.registro.slice(vistas.length).find(ehGolpeDoInimigo)
   const anterior = vistas.findLast(ehGolpeDoInimigo)?.instanteEmSegundos ?? 0
   const ultimoAviso = vistas.findLastIndex(e => e.tipo === 'avisoDeAtaque')
   const avisoValido = ultimoAviso >= 0 && !vistas.slice(ultimoAviso + 1).some(e => ehGolpeDoInimigo(e) || e.tipo === 'interromper' || e.tipo === 'resultado')

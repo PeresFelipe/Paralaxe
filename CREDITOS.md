@@ -138,6 +138,8 @@ A entrada do jogo reutiliza o ornamento dourado do **Dark Ages UI**, de [Hypnobi
 
 ## Código da dungeon 2D
 
+- Game Assets — psy88620, CC0 1.0: criaturas, objetos e fundos dos caminhos da Aventura. O autor informa que os personagens foram gerados com IA e depois ajustados à grade de pixels. Procedência em `aplicativos/jogo/publico/creditos/caminhos-psy88620.txt`.
+- Pixel Wolf — alizard, CC0 1.0: lobo do duelo na Estrada Baixa. Procedência em `aplicativos/jogo/publico/creditos/lobo-da-estrada.txt`.
 - Dungeon Crawler Now — John VonDrashek, MIT: gerador de salas e estados extraídos do RoomManager. Aviso integral em `aplicativos/jogo/publico/creditos/dungeon-crawler-now.txt`.
 - Hexa Battle — Giacomo Tagliabue, MIT: fórmulas de projeção isométrica e seleção de alvos adaptada para as escolhas da masmorra. Aviso integral em `aplicativos/jogo/publico/creditos/hexa-battle.txt`.
 

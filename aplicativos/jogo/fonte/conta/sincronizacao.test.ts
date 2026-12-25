@@ -22,10 +22,10 @@ function criarNavegador(...partidas: PartidaLocal[]) {
   const saves = new Map(partidas.map(partida => [partida.idDaPartida, partida]))
   const itens = new Map<string, string>()
   const repositorio: RepositorioDePartidasLocais = {
-    listar: async () => [...saves.values()], obter: async id => saves.get(id) ?? null, salvar: async partida => { saves.set(partida.idDaPartida, structuredClone(partida)) },
+    listar: async () => [...saves.values()], obter: async id => saves.get(id) ?? null, salvar: async partida => { saves.set(partida.idDaPartida, structuredClone(partida)) }, excluir: async id => { saves.delete(id) },
   }
   const armazenamento: Armazenamento = { getItem: chave => itens.get(chave) ?? null, setItem: (chave, valor) => { itens.set(chave, valor) }, removeItem: chave => { itens.delete(chave) } }
-  return { saves, abrir: (servidor: ServidorDaConta, conta = 'ana') => criarSincronizador({ conta, repositorio, servidor, armazenamento: () => armazenamento,
+  return { saves, itens, abrir: (servidor: ServidorDaConta, conta = 'ana') => criarSincronizador({ conta, repositorio, servidor, armazenamento: () => armazenamento,
     serializarBackup, lerBackup, intervalo: 1000 }) }
 }
 function criarServidor() {
@@ -39,6 +39,7 @@ function criarServidor() {
       if ((guardadas.get(id)?.versao ?? 0) !== base) throw new FalhaDaConta('conflito', 'outro aparelho')
       guardadas.set(id, { versao: base + 1, conteudo }); return base + 1
     },
+    excluir: async (id: string) => { verificar(); guardadas.delete(id) },
     verificar: async () => { verificar(); return { testes: false } },
   } as ServidorDaConta
   return { servidor, guardadas, estado, ouro: (id: string) => lerBackup(guardadas.get(id)!.conteudo)[0]!.personagem.ouro }
@@ -144,6 +145,52 @@ describe('sincronização com a conta', () => {
     await conta.repositorio.salvar(criarPartida('p1', 2)); await conta.enviarAgora()
     expect([nuvem.ouro('p1'), navegador.saves.get('p1')!.personagem.ouro]).toEqual([1, 2])
   })
+  it('excluir tira o personagem do navegador e da conta, e ele não volta', async () => {
+    const navegador = criarNavegador(criarPartida('fica'), criarPartida('sai'))
+    const { repositorio, levarParaConta } = navegador.abrir(nuvem.servidor)
+    await levarParaConta([...navegador.saves.values()])
+    await repositorio.excluir('sai')
+    expect([[...navegador.saves.keys()], [...nuvem.guardadas.keys()]]).toEqual([['fica'], ['fica']])
+    expect(await navegador.abrir(nuvem.servidor).preparar()).toEqual({ conflitos: [], semConta: [] })
+    expect([...navegador.saves.keys()]).toEqual(['fica'])
+  })
+  it('sem internet, a exclusão termina na conta quando a conexão volta', async () => {
+    const navegador = criarNavegador(criarPartida('p1'))
+    const primeira = navegador.abrir(nuvem.servidor)
+    await primeira.levarParaConta([...navegador.saves.values()])
+    nuvem.estado.falha = new FalhaDaConta('sem-conexao', 'fora')
+    await primeira.repositorio.excluir('p1')
+    expect([navegador.saves.size, nuvem.guardadas.size, primeira.obterSituacao()]).toEqual([0, 1, 'sem-conexao'])
+    nuvem.estado.falha = null
+    await navegador.abrir(nuvem.servidor).preparar()
+    expect([navegador.saves.size, nuvem.guardadas.size, navegador.itens.get('paralaxe.partidas-na-conta')]).toEqual([0, 0, '{}'])
+  })
+  it('exclusão atrasada não apaga o que avançou em outro aparelho nem a cópia restaurada', async () => {
+    const [um, outro] = [criarNavegador(criarPartida('p1'), criarPartida('p2')), criarNavegador()]
+    const aqui = um.abrir(nuvem.servidor)
+    await aqui.levarParaConta([...um.saves.values()])
+    const la = outro.abrir(nuvem.servidor)
+    await la.preparar()
+    nuvem.estado.falha = new FalhaDaConta('sem-conexao', 'fora')
+    await aqui.repositorio.excluir('p1')
+    await aqui.repositorio.excluir('p2')
+    await aqui.repositorio.salvar(criarPartida('p2', 7))
+    nuvem.estado.falha = null
+    await la.repositorio.salvar(criarPartida('p1', 50))
+    await la.enviarAgora()
+    const depois = um.abrir(nuvem.servidor)
+    await depois.preparar()
+    await depois.enviarAgora()
+    expect([um.saves.get('p1')?.personagem.ouro, nuvem.ouro('p1'), nuvem.ouro('p2')]).toEqual([50, 50, 7])
+  })
+  it('se o navegador não conseguir apagar, nada sai da conta', async () => {
+    const navegador = criarNavegador(criarPartida('p1'))
+    const { repositorio, levarParaConta } = navegador.abrir(nuvem.servidor)
+    await levarParaConta([...navegador.saves.values()])
+    navegador.saves.delete = () => { throw new Error('disco') }
+    await expect(repositorio.excluir('p1')).rejects.toThrow('disco')
+    expect([nuvem.guardadas.size, navegador.itens.get('paralaxe.partidas-na-conta')?.includes('excluida')]).toEqual([1, false])
+  })
   it('a marca ignora a ordem dos campos e percebe mudanças', () => {
     const partida = criarPartida('p1')
     expect(marcar(Object.fromEntries(Object.entries(partida).reverse()) as unknown as PartidaLocal)).toBe(marcar(partida))
@@ -155,6 +202,10 @@ describe('conversa com o servidor', () => {
   const responder = (corpo: string, status: number, tipo = 'application/json') => criarServidorDaConta(async () => new Response(corpo, { status, headers: { 'Content-Type': tipo } }))
   it.each([[401, 'sem-sessao'], [409, 'conflito'], [422, 'recusado'], [500, 'indisponivel']] as const)('traduz %i em %s', async (status, motivo) => {
     await expect(responder('{"erro":"x"}', status).listar()).rejects.toMatchObject({ motivo })
+  })
+  it('verificar sem login pede para entrar, mesmo com resposta normal', async () => {
+    await expect(responder('{"semSessao":true}', 200).verificar()).rejects.toMatchObject({ motivo: 'sem-sessao' })
+    expect(await responder('{"testes":true}', 200).verificar()).toEqual({ testes: true })
   })
   it('reconhece site sem servidor e falta de internet', async () => {
     await expect(responder('<!doctype html>', 200, 'text/html').verificar()).rejects.toMatchObject({ motivo: 'indisponivel' })

@@ -17,3 +17,11 @@
   .nome > strong { grid-column: 2 / -1; }
   .nome > small { grid-column: 2; }
 }
+/* Tela apertada (celular estreito ou letra grande): nome, quantidade e botões, um sob o outro. */
+@media (max-width: 45rem) {
+  :global(html[data-tela-apertada]) .linha { grid-template-columns: auto minmax(0, 1fr); gap: var(--ui-space-1) var(--ui-space-3); }
+  :global(html[data-tela-apertada]) .linha > :first-child { grid-row: 1 / span 3; }
+  :global(html[data-tela-apertada]) .linha > .nome { display: grid; grid-column: 2; grid-row: auto; }
+  :global(html[data-tela-apertada]) .linha > .nome > * { grid-column: auto; }
+  :global(html[data-tela-apertada]) .linha > .acoes { grid-column: 2; flex-wrap: wrap; }
+}

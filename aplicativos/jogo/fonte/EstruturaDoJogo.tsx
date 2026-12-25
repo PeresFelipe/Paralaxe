@@ -12,8 +12,9 @@ import {
   RECEITAS_INICIAIS_DE_FABRICACAO
 } from "@paralaxe/conteudo";
 import {
-  configurarHabilidadesAtivas,
+  configurarEstiloDeCombate, configurarHabilidadesAtivas,
   type DistribuicaoDeAtributos,
+  type EspacoDaCarta,
   type IdDaProfissao,
   type LugarAmpliavel,
   type PartidaLocal,
@@ -42,6 +43,7 @@ import GuiaDoJogador from "./guia/GuiaDoJogador";
 import { obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "./guia/proximoPasso";
 import MetaDaJornada, { ResumoDaMetaDaJornada } from "./features/jornada/MetaDaJornada";
 import PainelRapido from "./features/navegacao/PainelRapido";
+import type { AvisoRecente } from "./avisos/historicoDeAvisos";
 import type { TemaDaInterface } from "./hooks/useTemaDaInterface";
 import { iconeDeAtalhoPorId, iconeDeProfissaoPorId, iconeDoPainelPorId } from "./iconesDosRecursos";
 import { rotulosDasProfissoes } from "./rotulosDoJogo";
@@ -67,10 +69,9 @@ type PropriedadesDeEstruturaDoJogo = {
   aoSairDoAcesso?: () => Promise<void>;
   acesso: AcessoDoJogador;
   aoAbrirDebug: () => Promise<void>;
-  aoAbrirPacoteDeCartas: (idDoPacote: string) => Promise<ResultadoDaAberturaDePacote>;
-  aoConverterFragmentosEmPacote: () => Promise<void>;
+  aoAbrirPacoteDeCartas: () => Promise<ResultadoDaAberturaDePacote>;
   aoTrocarPacotesPorMoedas: () => Promise<void>;
-  aoEquiparCarta: (profissao: IdDaProfissao, idDaCarta: string | null) => Promise<void>;
+  aoEquiparCarta: (espaco: EspacoDaCarta, idDaCarta: string | null) => Promise<void>;
   debugPendente: boolean;
   temaDaInterface: TemaDaInterface;
   aoAlternarTema: () => void;
@@ -102,6 +103,8 @@ type PropriedadesDeEstruturaDoJogo = {
   aoPrestigiarProfissao: (idDaProfissao: IdDaProfissao) => Promise<void>;
   aoEquipar: (idDaInstancia: string) => Promise<void>;
   aoDistribuirAtributos: (distribuicao: DistribuicaoDeAtributos) => Promise<void>;
+  aoRefazerAtributos: () => Promise<void>;
+  avisosRecentes: readonly AvisoRecente[];
   aoRealizarPrestigioDoPersonagem: () => Promise<void>;
   aoDesbloquearNoDePrestigio: (noId: string) => Promise<void>;
   aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
@@ -158,7 +161,6 @@ export default function EstruturaDoJogo({
   acesso,
   aoAbrirDebug,
   aoAbrirPacoteDeCartas,
-  aoConverterFragmentosEmPacote,
   aoTrocarPacotesPorMoedas,
   aoEquiparCarta,
   debugPendente,
@@ -189,6 +191,8 @@ export default function EstruturaDoJogo({
   aoPrestigiarProfissao,
   aoEquipar,
   aoDistribuirAtributos,
+  aoRefazerAtributos,
+  avisosRecentes,
   aoRealizarPrestigioDoPersonagem,
   aoDesbloquearNoDePrestigio,
   aoDepositarPilhaNoBanco,
@@ -224,6 +228,8 @@ export default function EstruturaDoJogo({
   const [abertura, definirAbertura] = usePreferenciaDeTela<"nova" | "vista">(`${chaveDaTela}.abertura`, "nova", ["nova", "vista"]);
   const [rapidoPainel, definirRapidoPainel] = useState<PainelRapidoAtivo>(null);
   const [preparacaoAtivo, definirPreparacaoAtivo] = useState(false);
+  const [espacoDasCartas, definirEspacoDasCartas] = useState<EspacoDaCarta | null>(null);
+  const pacotes = partida.cartas.pacotesDisponiveis;
 
   const nomeDaClasse = CLASSES_DE_PERSONAGEM.find(
     (item) => item.id === partida.personagem.idDaClasse,
@@ -253,11 +259,13 @@ export default function EstruturaDoJogo({
   const focadoRisco = riscoAtivo || masmorraAtivo;
   // Uma orientação por vez: em Atividades a meta de fabricação só aparece depois do tutorial.
   const proximoPasso = guia === "visivel" && !focadoRisco && destino !== "configuracoes" ? obterProximoPasso(partida) : null;
-  const passoVisivel = proximoPasso && (proximoPasso.numero !== null || destino !== "atividades") ? proximoPasso : null;
+  const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
+  const mostrarPasso = proximoPasso && (proximoPasso.longa ? telaAtual === "aventura/visaoGeral" || telaAtual === "cidade/visaoGeral"
+    : proximoPasso.numero !== null || destino !== "atividades");
+  const passoVisivel = mostrarPasso ? proximoPasso : null;
   const noLugarDoPasso = passoVisivel !== null && estaNoLugar(passoVisivel.destino);
   const destinoSugerido = passoVisivel && !noLugarDoPasso ? obterDestinoPrincipalDoPasso(passoVisivel) : null;
   const conteudoRef = useRef<HTMLElement>(null);
-  const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
   const ultimaTela = useRef(telaAtual);
 
   useEffect(() => {
@@ -270,6 +278,7 @@ export default function EstruturaDoJogo({
   /** Muda o destino principal em contexto seguro e fecha consultas rápidas para evitar painéis fora de contexto. */
   function ir(proximo: DestinoPrincipal) {
     if (focadoRisco) return;
+    definirEspacoDasCartas(null);
     definirDestino(proximo);
     definirRapidoPainel(null);
 
@@ -297,6 +306,13 @@ export default function EstruturaDoJogo({
     ir("atividades");
   }
 
+  /** Leva direto às cartas de um ofício ou da luta. */
+  function abrirCartas(espaco: EspacoDaCarta) {
+    if (focadoRisco) return;
+    ir("cartas");
+    definirEspacoDasCartas(espaco);
+  }
+
   /** Atalho seguro da jornada para inspecionar ou equipar o resultado de uma fabricação. */
   function abrirEquipamento() {
     if (focadoRisco) return;
@@ -314,6 +330,8 @@ export default function EstruturaDoJogo({
   function estaNoLugar(lugar: DestinoDoPasso) {
     if (lugar.tipo === "oficio") return destino === "atividades" && oficioAberto && profissaoSelecionada === lugar.profissao;
     if (lugar.tipo === "taverna") return destino === "cidade" && cidadeTelaDoJogo === "taverna";
+    if (lugar.tipo === "mercado" || lugar.tipo === "reconstrucao") return destino === "cidade" && cidadeTelaDoJogo === lugar.tipo;
+    if (lugar.tipo === "equipamento") return destino === "personagem" && personagemAba === "visaoGeral";
     if (lugar.tipo === "cartas") return destino === "cartas";
     return destino === "aventura" && aventuraTelaDoJogo === lugar.tipo;
   }
@@ -321,9 +339,15 @@ export default function EstruturaDoJogo({
   function irParaOPasso(lugar: DestinoDoPasso) {
     if (lugar.tipo === "oficio") abrirProfissao(lugar.profissao);
     else if (lugar.tipo === "taverna") abrirTaverna();
+    else if (lugar.tipo === "mercado" || lugar.tipo === "reconstrucao") { ir("cidade"); definirCidadeTelaDoJogo(lugar.tipo); }
+    else if (lugar.tipo === "equipamento") abrirEquipamento();
     else if (lugar.tipo === "cartas") ir("cartas");
     else abrirAventura(lugar.tipo);
   }
+
+  // A expedição mostra a própria mensagem; o aviso flutuante repetiria o texto por cima da cena que se toca.
+  const naExpedicao = Boolean(partida.masmorra.expedicaoAtiva) && telaAtual === "aventura/masmorra";
+  const avisoVisivel = !naExpedicao || tipoDaMensagem !== "informacao";
 
   // Conquistas ganham um estouro sobre o próprio aviso, sem alterar a mensagem anunciada.
   const avisoRef = useRef<HTMLDivElement>(null);
@@ -375,7 +399,7 @@ export default function EstruturaDoJogo({
               title="Ver trabalhos em andamento"
               onClick={() => definirRapidoPainel("trabalhos")}
             >
-              {numeroDeTrabalhosAtivos} em curso
+              {numeroDeTrabalhosAtivos}<span className="trabalho-acesso-texto"> em curso</span>
             </Button>
           ) : null}
           {/* No celular o trilho vira o dock de quatro abas; este botão é a entrada das Configurações ali. No desktop ele fica oculto. */}
@@ -422,12 +446,13 @@ export default function EstruturaDoJogo({
               aria-current={destino === id ? "page" : undefined}
               aria-label={id === "atividades" && numeroDeTrabalhosAtivos > 0
                 ? `Atividades, ${numeroDeTrabalhosAtivos} ${numeroDeTrabalhosAtivos === 1 ? "trabalho" : "trabalhos"} em andamento`
-                : rotulo}
+                : id === "cartas" && pacotes > 0 ? `Cartas, ${pacotes} ${pacotes === 1 ? "pacote" : "pacotes"} para abrir` : rotulo}
               onClick={() => ir(id)}
             >
               <span>
                 {rotulo}
                 {id === "atividades" ? <SeloDeNavegacao quantidade={numeroDeTrabalhosAtivos} /> : null}
+                {id === "cartas" ? <SeloDeNavegacao quantidade={pacotes} /> : null}
               </span>
             </Button>
           ))}
@@ -517,8 +542,12 @@ export default function EstruturaDoJogo({
               aoAbrirProfissao={abrirProfissao}
               aoIniciarReceita={aoIniciarReceita}
               aoDistribuirAtributos={aoDistribuirAtributos}
+              aoRefazerAtributos={aoRefazerAtributos}
               aoConfigurarTecnicas={async (espacos) => {
                 await aoPersistir((atual) => configurarHabilidadesAtivas(atual, espacos, new Date().toISOString()));
+              }}
+              aoConfigurarEstilo={async (estilo, limite) => {
+                await aoPersistir((atual) => configurarEstiloDeCombate(atual, estilo, limite, new Date().toISOString()));
               }}
               aoRealizarPrestigioDoPersonagem={aoRealizarPrestigioDoPersonagem}
               aoDesbloquearNoDePrestigio={aoDesbloquearNoDePrestigio}
@@ -549,6 +578,7 @@ export default function EstruturaDoJogo({
               aoResponderMinigame={aoResponderMinigame}
               aoPararTrabalho={aoPararTrabalho}
               aoPrestigiarProfissao={aoPrestigiarProfissao}
+              aoVerCartas={abrirCartas}
               aoTrilhaReceita={async (idDaReceita) => {
                 if (partida.jornada.meta?.idDaDefinicaoDaReceita !== idDaReceita)
                   await aoEscolherMetaDaJornada(idDaReceita);
@@ -561,7 +591,8 @@ export default function EstruturaDoJogo({
             <TelaDeCartas
               partida={partida}
               aoAbrirPacoteDeCartas={aoAbrirPacoteDeCartas}
-              aoConverterFragmentosEmPacote={aoConverterFragmentosEmPacote}
+              espaco={espacoDasCartas}
+              aoFiltrar={definirEspacoDasCartas}
               aoTrocarPacotesPorMoedas={aoTrocarPacotesPorMoedas}
               aoEquiparCarta={aoEquiparCarta}
             />
@@ -573,6 +604,7 @@ export default function EstruturaDoJogo({
               telaDoJogo={aventuraTelaDoJogo}
               aoTelaDoJogo={definirAventuraTelaDoJogo}
               prepararRisco={prepararRisco}
+              aoVerCartas={abrirCartas}
               aoPersistir={aoPersistir}
               aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
               aoAlterarEstadoDePreparacao={definirPreparacaoAtivo}
@@ -609,6 +641,7 @@ export default function EstruturaDoJogo({
               resumoDoPersonagem={`${nomeDaClasse ?? "Aventureiro"} · Nível ${partida.personagem.nivel}`}
               partidaDeTeste={Boolean(partida.depuracao)}
               bloqueado={focadoRisco}
+              avisosRecentes={avisosRecentes}
               guiaVisivel={guia === "visivel"}
               aoAlternarGuia={() => definirGuia(guia === "visivel" ? "oculto" : "visivel")}
               debugPendente={debugPendente}
@@ -632,7 +665,7 @@ export default function EstruturaDoJogo({
         ) : null}
       </div>
 
-      {mensagem ? (
+      {mensagem && avisoVisivel ? (
         <div
           ref={avisoRef}
           key={mensagem}

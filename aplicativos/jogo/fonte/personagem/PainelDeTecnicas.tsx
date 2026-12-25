@@ -5,7 +5,6 @@ import type { DefinicaoDeHabilidadeDeCombate, PartidaLocal } from '@paralaxe/dom
 import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card } from '@/components/ui'
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
-import { rotulosDosEstilos } from '@/rotulosDoJogo'
 import { celebrar } from '@/vida/eventosDeVida'
 import { descreverCusto, descreverTecnica, obterIconeDaTecnica } from './tecnicas'
 import estilos from './PainelDeTecnicas.module.css'
@@ -47,7 +46,6 @@ export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: P
     <Card as="section" className={estilos.painel} aria-labelledby="tecnicas-titulo">
       <div className={estilos.titulo}>
         <h2 id="tecnicas-titulo">Em uso</h2>
-        <span className={estilos.nota}>Estilo {rotulosDosEstilos[partida.combate.preferencias.estilo].toLowerCase()}</span>
       </div>
       <p className={estilos.nota}>O herói tenta de cima para baixo e pula a que não estiver pronta.</p>
       {mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}

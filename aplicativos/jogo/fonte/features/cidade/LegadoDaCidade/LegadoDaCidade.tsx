@@ -6,6 +6,7 @@ import { Button, Card, ProgressBar } from '@/components/ui'
 import { DISTRITOS_DA_CIDADE, ESTAGIOS_DA_CIDADE, PREMIO_DA_OBRA, PROJETOS_DA_CIDADE } from '@paralaxe/conteudo'
 import { consultarProjeto, estagioDoLegado, totalDeMelhoriasDaCidade, LIMIARES_DOS_ESTAGIOS, type IdDoDistrito, type PartidaLocal, type SituacaoDoProjeto } from '@paralaxe/dominio'
 import CenarioDoMapa from '@/vida/mapa/CenarioDoMapa'
+import { obterOrigemCurta } from '@/itens/informacoesDosItens'
 import estilos from './LegadoDaCidade.module.css'
 
 export interface AcoesDoLegado { aoConcluirProjeto: (idDoProjeto: string) => Promise<void> }
@@ -129,7 +130,7 @@ export function PainelDeProjetos({ partida, aoConcluirProjeto }: { partida: Part
             </ul> : null}
             <div className={estilos.materiais} aria-label="Materiais e recursos necessários">
               {consulta.materiais.map(mat => <div key={mat.idDaDefinicao}>
-                <span className={estilos.nomeMaterial}><IconeDoJogo icone={obterIconeDoItem(mat.idDaDefinicao)} tamanho={20} />{mat.nome}</span><strong data-tom={mat.possuido >= mat.quantidade ? undefined : 'perigo'}>{Math.min(mat.possuido, mat.quantidade)}/{mat.quantidade}</strong>
+                <span className={estilos.nomeMaterial}><IconeDoJogo icone={obterIconeDoItem(mat.idDaDefinicao)} tamanho={20} /><span>{mat.nome}{mat.possuido < mat.quantidade && !mat.idDaDefinicao.startsWith('item.dun-liath.') ? <small> {obterOrigemCurta(mat.idDaDefinicao)}</small> : null}</span></span><strong data-tom={mat.possuido >= mat.quantidade ? undefined : 'perigo'}>{Math.min(mat.possuido, mat.quantidade)}/{mat.quantidade}</strong>
               </div>)}
               {consulta.ouroNecessario > 0 ? <div className={estilos.linhaOuro}><span className={estilos.nomeMaterial}><IconeDoJogo icone="coroa-moeda" tamanho={20} />Moedas</span><strong data-tom={consulta.ouroDisponivel >= consulta.ouroNecessario ? undefined : 'perigo'}>{Math.min(consulta.ouroDisponivel, consulta.ouroNecessario)}/{consulta.ouroNecessario}</strong></div> : null}
               {consulta.descontoEmOuro > 0 ? <small>Desconto de {consulta.descontoEmOuro} moedas por {consulta.creditosAplicaveis} créditos históricos.</small> : null}

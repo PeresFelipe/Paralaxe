@@ -7,6 +7,7 @@ import { useRef, useState } from 'react'
 import { CLASSES_DE_PERSONAGEM, compararEstatisticas } from '@paralaxe/conteudo'
 import {
   CHAVES_DOS_ATRIBUTOS,
+  PRECO_POR_PONTO_REFEITO,
   type DistribuicaoDeAtributos,
   type ChaveDeAtributo,
   type PartidaLocal,
@@ -103,6 +104,7 @@ export default function PainelDeAtributos({ partida, aoDistribuirAtributos }: Pr
       {pendentePontos > 0 ? (
         <div className={estilos.confirmacao}>
           <MudancasDaPeca linhas={semPoder(compararEstatisticas(partida, somar(partida, rascunho)))} />
+          <p className={estilos.nota}>Mudar depois custa {PRECO_POR_PONTO_REFEITO} moedas por ponto.</p>
           <div className="botao-linhaDeDados">
             <Button variant="secondary" disabled={ehSalvando} onClick={limparRascunho}>Desfazer</Button>
             <Button variant="primary" disabled={ehSalvando} loading={ehSalvando} onClick={() => void confirmar().then(salvou => { if (salvou) celebrar(listaRef.current, 'conquista') })}>

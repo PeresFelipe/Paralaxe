@@ -6,6 +6,7 @@ import type { AcessoDoJogador } from '@/conta/acessoDoJogador'
 import { ID_DO_CLIENTE_GOOGLE } from '@/conta/configuracaoDoGoogle'
 import { confirmarContaGoogle, criarMemoriaDaConta, obterDisponibilidadeDoGoogle, prepararEntradaComGoogle, type ContaGoogle, type RetornoDoGoogle } from '@/conta/contaGoogle'
 import PreparoDaConta, { type Decisoes } from '@/conta/PreparoDaConta'
+import { criarSaidaDaConta } from '@/conta/saidaDaConta'
 import { criarServidorDaConta } from '@/conta/servidorDaConta'
 import { useConexao } from '@/conta/useConexao'
 import { criarSincronizador, type Conflito, type SituacaoDaConta, type Sincronizador } from '@/conta/sincronizacao'
@@ -28,6 +29,7 @@ const ocultarTestes = (repositorio: RepositorioDePartidasLocais): RepositorioDeP
 export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup, lerBackup, retornoDoGoogle }: PropriedadesDaEntrada) {
   const memoria = useMemo(() => criarMemoriaDaConta(() => window.localStorage), [])
   const servidor = useMemo(() => criarServidorDaConta(), [])
+  const saida = useMemo(() => criarSaidaDaConta(servidor, () => window.localStorage), [servidor])
   const [conta, definirConta] = useState(() => memoria.ler())
   const [sessao, definirSessao] = useState<Sessao | null>(null)
   const [preparo, definirPreparo] = useState<{ sessao: Sessao; decisoes: Decisoes | null } | null>(null)
@@ -49,7 +51,8 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
     confirmarContaGoogle(comprovante, nonce, ID_DO_CLIENTE_GOOGLE).then(async confirmada => {
       if (!atual) return
       // Sem servidor, o login ainda vale no navegador e a situação da conta explica o que falta.
-      const testes = await servidor.abrir(comprovante, nonce).then(resposta => resposta.testes, () => false)
+      await saida.concluir()
+      const testes = await servidor.abrir(comprovante, nonce).then(resposta => { saida.esquecer(); return resposta.testes }, () => false)
       if (!atual) return
       memoria.guardar(confirmada)
       definirConta(confirmada)
@@ -57,7 +60,15 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
     }, (falha: unknown) => { if (atual) definirErro(falha instanceof Error ? falha.message : 'Tente de novo.') })
       .finally(() => { if (atual) definirConectando(false) })
     return () => { atual = false }
-  }, [retornoDoGoogle, memoria, servidor])
+  }, [retornoDoGoogle, memoria, servidor, saida])
+
+  // Quem saiu sem internet: a sessão ainda aberta no servidor termina assim que der.
+  useEffect(() => {
+    const concluir = () => { void saida.concluir() }
+    concluir()
+    window.addEventListener('online', concluir)
+    return () => window.removeEventListener('online', concluir)
+  }, [saida])
 
   useEffect(() => {
     if (sessao) return
@@ -88,10 +99,11 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
     if (decisoes.conflitos.length || decisoes.semConta.length) definirPreparo({ sessao: nova, decisoes })
     else abrirJogo(nova)
   }
+  const contarSoDoNavegador = ({ sincronizador }: Sessao) => { void sincronizador?.listarSoDoNavegador().then(definirSoDoNavegador, () => definirSoDoNavegador([])) }
   function abrirJogo(nova: Sessao) {
     definirPreparo(null)
     definirSessao(nova)
-    void nova.sincronizador?.listarSoDoNavegador().then(definirSoDoNavegador, () => definirSoDoNavegador([]))
+    contarSoDoNavegador(nova)
   }
   function seguir(atual: Sessao, decisoes: Decisoes) {
     if (decisoes.conflitos.length || decisoes.semConta.length) definirPreparo({ sessao: atual, decisoes })
@@ -151,10 +163,11 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
     const { sincronizador } = sessao
     const acesso: AcessoDoJogador = {
       conta: sessao.conta, disponibilidade, conectando, testes: sessao.testes, aoConectar: conectar,
-      aoDesconectar: () => { void encerrarConta(() => servidor.sair().catch(() => { /* Sem conexão, a sessão vence sozinha. */ })) },
+      aoDesconectar: () => { void encerrarConta(() => saida.sair()) },
       saveNaConta: sincronizador && {
         situacao, soDoNavegador: soDoNavegador.length,
         aoLevar: () => { const levadas = soDoNavegador; definirSoDoNavegador([]); void sincronizador.levarParaConta(levadas) },
+        aoMudarPersonagens: () => contarSoDoNavegador(sessao),
         aoSalvar: () => sincronizador.sincronizarAgora(),
         aoApagar: async () => { await encerrarConta(() => servidor.apagarConta()) },
       },

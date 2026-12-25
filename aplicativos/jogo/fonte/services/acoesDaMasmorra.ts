@@ -13,6 +13,8 @@ import {
 } from '@paralaxe/dominio'
 import { obterVerboDaReceita } from '@/rotulosDoJogo'
 import { catalogoDeCombate } from './combateDaEstrada'
+import { obterPecasDeCombateMelhores } from '@/personagem/pecas'
+import { contarCurasProntas, CURAS_RECOMENDADAS, prepararCuras } from '@/suprimentos/suprimentos'
 import { descreverAchado, FRASES_DO_COMPARTIMENTO, nomearItem } from '@/vida/masmorra/achados'
 export const catalogoDaMasmorra = { ...catalogoDeCombate, obterDefinicaoDeMasmorra }
 export interface ResultadoDaAcaoDaMasmorra { partida: PartidaLocal; mensagem: string; combate?: ResultadoDeCombate
@@ -36,7 +38,7 @@ export function ativoTrabalhoRotulo(partida: PartidaLocal) {
 export const aceitarContrato: AcaoDaMasmorra = (atual, agora) => {
   if (!atual.combate.loboDerrotado) throw new Error('Conclua primeiro o Serviço — Estrada Baixa.')
   const equipada = ensinarEEquiparHabilidadesDeCombate(atual, obterConjuntoDeHabilidadesAntesDaMasmorra(atual.personagem.idDaClasse), agora)
-  return { partida: aceitarContratoDeDunLiath(equipada, agora), mensagem: 'Contrato aceito. Técnicas básicas preparadas e 2× Preparado de Campo entregues uma única vez.' }
+  return { partida: prepararCuras(aceitarContratoDeDunLiath(equipada, agora), agora), mensagem: 'Contrato aceito. Você ganhou 2 Preparados de Campo, já prontos para a luta, e as técnicas da sua classe.' }
 }
 export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: number): AcaoDaMasmorra {
   return (atual, agora) => {
@@ -51,9 +53,8 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
       mana: estatisticas.manaMaxima, manaMaxima: estatisticas.manaMaxima,
       folego: estatisticas.folegoMaximo, folegoMaximo: estatisticas.folegoMaximo }
     return { partida: iniciarMasmorraComContinuidade(atual, definicao, semente, agora, recursos),
-      mensagem: atual.ocioso.atividadeAtiva || atual.fabricacao.receitaAtiva
-        ? `Você entrou em Dún Liath. Trabalho parado até você voltar: ${ativoTrabalhoRotulo(atual)}.`
-        : 'Você entrou em Dún Liath.' }
+      // A faixa de risco já diz onde a pessoa está e que o trabalho parou; um aviso cobriria os primeiros comandos.
+      mensagem: '' }
   }
 }
 /** Nomes do que entrou na Bolsa nesta sala, na ordem em que foi guardado. */
@@ -67,6 +68,13 @@ function listarSaqueNovo(antes: PartidaLocal, depois: PartidaLocal) {
   return [...pilhas, ...d.equipamentosDaExpedicao.slice(a.equipamentosDaExpedicao.length)
     .map(item => obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao)]
 }
+/** Um conselho por derrota, começando pelo que mais aumenta a chance de vencer. */
+export function obterDicaAposDerrota(partida: PartidaLocal) {
+  if (contarCurasProntas(partida) < CURAS_RECOMENDADAS) return `Dica: entre com pelo menos ${CURAS_RECOMENDADAS} curas prontas.`
+  if (obterPecasDeCombateMelhores(partida).length > 0) return 'Dica: há peça melhor na sua bolsa. Equipe antes de voltar.'
+  if (partida.personagem.pontosDeAtributoDisponiveis > 0) return 'Dica: você tem pontos de atributo para distribuir.'
+  return 'Dica: toque em Erguer guarda pouco antes do golpe do inimigo.'
+}
 export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra => (atual, agora) => {
   const mapa = mapaDaMasmorra(atual)
   const sala = mapa.salas.find(s => s.id === atual.masmorra.expedicaoAtiva?.idDaSalaAtual)
@@ -78,7 +86,7 @@ export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra =
   const vidaPerdida = Math.round((atual.masmorra.expedicaoAtiva?.recursos.vida ?? 0) - (resolvida.partida.masmorra.expedicaoAtiva?.recursos.vida ?? 0))
   const naBolsa = saque.length ? ` Na bolsa: ${saque.join(', ')}.` : ''
   const mensagem = !resolvida.partida.masmorra.expedicaoAtiva
-    ? 'A expedição terminou em derrota. Você perdeu o que achou nela. Seu trabalho voltou.'
+    ? `Você perdeu a luta e o que achou na expedição. Seu trabalho voltou. ${obterDicaAposDerrota(resolvida.partida)}`
     : sala.id === 'sala.fairtheoir' && resolvida.resultadoDeCombate?.desfecho === 'vitoria'
       ? 'Fairtheoir caiu. Retorne em segurança para assegurar a conclusão e os saques.'
       : resolvida.resultadoDeCombate ? `${sala.nome} resolvida · ${resolvida.resultadoDeCombate.xpConcedido} XP.${naBolsa || ' Saques encontrados permanecem em risco.'}`

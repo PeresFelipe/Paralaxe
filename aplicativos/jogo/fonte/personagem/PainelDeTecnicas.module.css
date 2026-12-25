@@ -9,7 +9,7 @@
 .lista > li > :not(.resumo) { flex: 0 0 auto; }
 .lista > .vazio { border-style: dashed; background: none; color: var(--ui-color-text-muted); }
 .resumo { display: grid; min-width: 0; flex: 1 1 0; gap: var(--ui-space-0-5); font-size: var(--ui-font-size-sm); }
-.resumo strong { font-size: var(--ui-font-size-md); }
+.resumo strong { hyphens: auto; font-size: var(--ui-font-size-md); }
 .resumo small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
 .acoes { display: flex; gap: var(--ui-space-1); }
 .acoes > button { min-width: var(--ui-dimension-44px); min-height: var(--ui-dimension-44px); }
@@ -18,3 +18,4 @@
 @media (prefers-reduced-motion: reduce) { .lista > li { animation: none; } }
 :global(html[data-preferencia-movimento='reduzido']) .lista > li { animation: none; }
 @media (max-width: 23rem) { ol.lista > li { flex-wrap: wrap; } ol.lista > li > .acoes { flex-basis: 100%; justify-content: flex-end; } }
+@media (max-width: 45rem) { :global(html[data-tela-apertada]) ol.lista > li { flex-wrap: wrap; } :global(html[data-tela-apertada]) ol.lista > li > .resumo { flex-basis: var(--ui-dimension-180px); } :global(html[data-tela-apertada]) ol.lista > li > .acoes { flex-basis: 100%; justify-content: flex-end; } }

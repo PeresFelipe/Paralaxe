@@ -4,7 +4,7 @@
  * Não concede itens, experiência nem grava partidas: essa responsabilidade continua no domínio e em Aplicativo.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PartidaLocal } from "@paralaxe/dominio";
+import { obterLimiteDeAusenciaDaPartida, type PartidaLocal } from "@paralaxe/dominio";
 import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from '@/services/visualizacaoDoTrabalho';
 import { rotulosDasProfissoes } from '@/rotulosDoJogo';
 import { formatarDuracao } from '@/services/formatarDuracao';
@@ -176,6 +176,10 @@ export default function IndicadorDeProgressoOcioso({
           <span>
             <small>Próximo nível (estimativa)</small>
             <strong>{pausado ? 'Retoma ao sair do risco' : trabalho.segundosEstimadosParaProximoNivel === null ? 'Nível máximo' : `~${formatarDuracao(trabalho.segundosEstimadosParaProximoNivel)}`}</strong>
+          </span>
+          <span>
+            <small>Com o jogo fechado</small>
+            <strong>Rende por até {formatarDuracao(obterLimiteDeAusenciaDaPartida(partida))}</strong>
           </span>
         </div>
         <details className={estilos.explicacao}>

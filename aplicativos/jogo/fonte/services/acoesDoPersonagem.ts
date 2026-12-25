@@ -1,6 +1,6 @@
 /** Comandos do personagem; pré-condições são avaliadas dentro da mesma fila que salva a alteração. */
 import { CLASSES_DE_PERSONAGEM, obterDefinicaoDeEquipamento, obterDefinicaoDeReceitaDeFabricacao } from '@paralaxe/conteudo'
-import { desbloquearNoDePrestigioDoPersonagem, distribuirPontosDeAtributo, equiparItem,
+import { desbloquearNoDePrestigioDoPersonagem, distribuirPontosDeAtributo, equiparItem, refazerAtributos,
   escolherMetaDaJornada, realizarPrestigioDoPersonagem, type DistribuicaoDeAtributos } from '@paralaxe/dominio'
 import type { PortasDasAcoes } from './portasDasAcoes'
 import { processarTrabalhoAtual } from './partida'
@@ -19,6 +19,14 @@ export function criarAcoesDoPersonagem({ persistir, agora, estaEmRisco }: Portas
     },
     tratarDistribuirAtributos: async (distribuicao: DistribuicaoDeAtributos) => {
       await persistir(atual => distribuirPontosDeAtributo(atual, distribuicao, agora()))
+    },
+    tratarRefazerAtributos: async () => {
+      await persistir(atual => {
+        if (estaEmRisco()) throw new Error('Termine a luta antes de refazer os atributos.')
+        const classe = CLASSES_DE_PERSONAGEM.find(classe => classe.id === atual.personagem.idDaClasse)
+        if (!classe) throw new Error('Classe não encontrada no catálogo atual.')
+        return refazerAtributos(atual, classe.atributos, agora())
+      }, 'Seus pontos de atributo voltaram. Distribua de novo.')
     },
     tratarDesbloquearPrestigioNo: async (id: string) => {
       await persistir(atual => desbloquearNoDePrestigioDoPersonagem(atual, id, agora()))

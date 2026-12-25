@@ -1,5 +1,7 @@
 # ADR-0001 — Composição contextual e apresentação das cartas do Paralaxe
 
+> Registro histórico. As regras em vigor estão em [Sistema de cartas](../implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md).
+
 - Status: Aceito
 - Data: 20/12/2026
 - Contexto: redesign arquitetural de UI/UX a partir do snapshot `ce921952edd3ae19cb5acc638e611562ecde953d`.

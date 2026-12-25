@@ -7,3 +7,6 @@ packages:
   - aplicativos/*
   - '!aplicativos/paralaxe-android'
   - pacotes/*
+# O Workbox ainda pede uma versão antiga do glob, com alertas de segurança. Só é usada ao compilar; remover quando ele atualizar.
+overrides:
+  workbox-build>glob: ^14.0.0

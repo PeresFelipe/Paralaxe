@@ -11,6 +11,7 @@ const LIMITE_DE_SESSOES = 10
 const PREFIXO = 'partida:'
 
 interface Sessao { resumo: string; expiraEm: number; testes: boolean }
+interface ComprovanteUsado { resumo: string; ate: number }
 export interface PartidaGuardada { versao: number; conteudo: string }
 
 export const responder = (dados: unknown, status = 200, cabecalhos: Record<string, string> = {}) => Response.json(dados, {
@@ -35,7 +36,12 @@ export class ContaDoJogador {
     const sessoes = (await this.dados.get<Sessao[]>('sessoes') ?? []).filter(sessao => sessao.expiraEm > Date.now())
 
     if (pathname === '/abrir') {
-      const { testes } = corpo as { testes: boolean }
+      const { testes, comprovante } = corpo as { testes: boolean; comprovante: { assinado: string; ate: number } }
+      const usado = { resumo: await resumir(comprovante.assinado), ate: comprovante.ate }
+      // Cada comprovante do Google abre uma sessão só; copiado, não serve de novo.
+      const usados = (await this.dados.get<ComprovanteUsado[]>('comprovantes') ?? []).filter(item => item.ate > Date.now())
+      if (usados.some(item => item.resumo === usado.resumo)) return responder({ erro: 'Entre de novo com o Google.' }, 401)
+      await this.dados.put('comprovantes', [...usados, usado])
       const nova = { resumo, testes, expiraEm: Date.now() + DURACAO_DA_SESSAO_EM_SEGUNDOS * 1000 }
       await this.dados.put('sessoes', [...sessoes, nova].slice(-LIMITE_DE_SESSOES))
       return responder({ testes })
@@ -49,12 +55,19 @@ export class ContaDoJogador {
       return responder({ testes: sessao.testes })
     }
     if (pathname === '/conta' && pedido.method === 'DELETE') {
+      const usados = await this.dados.get<ComprovanteUsado[]>('comprovantes')
       await this.dados.deleteAll()
+      // Um login copiado antes de apagar a conta não pode abrir outra sessão depois. São só resumos, sem dado do jogador.
+      if (usados) await this.dados.put('comprovantes', usados)
       return responder({ apagada: true })
     }
     const guardadas = await this.dados.list<PartidaGuardada>({ prefix: PREFIXO })
     if (pathname === '/partidas') {
       return responder({ partidas: Array.from(guardadas, ([chave, partida]) => ({ id: chave.slice(PREFIXO.length), ...partida })) })
+    }
+    if (pedido.method === 'DELETE') {
+      await this.dados.delete(PREFIXO + pathname.slice('/partidas/'.length))
+      return responder({ apagada: true })
     }
     return this.guardar(PREFIXO + pathname.slice('/partidas/'.length), corpo as { versaoBase: number; conteudo: string }, guardadas)
   }

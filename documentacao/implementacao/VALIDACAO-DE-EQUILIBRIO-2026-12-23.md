@@ -27,7 +27,7 @@ As outras classes ficam entre 80% e 98% no mesmo cenário (nível 2, luvas, bota
 | Ponto | Antes | Agora |
 | --- | --- | --- |
 | Nível geral 99 | Mais de 4 mil expedições | Cada 4 XP de ofício dão 1 XP geral: nível 71 depois de uma volta nos sete ofícios (375 h) e 99 com cerca de 670 h de trabalho |
-| Pacotes de cartas depois da coleção completa | Sem uso | 25 moedas cada; 3 fragmentos contam como um pacote |
+| Pacotes de cartas depois da coleção completa | Sem uso | 25 moedas cada (desde a 0.17.0, só com todas as cartas no nível máximo) |
 | Desafios | Sem prêmio | De 10 a 200 moedas, 380 no total. Quem já tinha concluído recebe ao abrir o jogo |
 | Armas de prestígio | Só Força e Destreza | Mais 2 cajados (Inteligência) e 2 maças (Fé) por Prestígio, na Forja 30 e 90 |
 | Mago sem arma entre o cajado inicial e a Forja 90 | Cajado de Campanha e Arco de Patrulha não caíam em lugar nenhum | Caem no Salão Partido; o cajado passou de 11 para 16 de ataque |
@@ -90,3 +90,44 @@ Vitórias na Impossível em 30 tentativas, sem guarda ativa, com peças avançad
 - **Pedra Sem Nome** ainda não tem uso no jogo.
 
 Referência de tempo: um ofício chega ao nível 99 em 52 a 56 horas de trabalho.
+
+## Ajustes de 24/12/2026
+
+- **Trabalho com o jogo fechado:** o limite inicial passou de 4 h para 8 h. Continua somando 2 h a cada dez níveis e 30 min por obra da Taverna.
+- **Lobo de Estrada repetido:** dá 5 XP em vez de 35. A primeira vitória não mudou.
+- **Contrato de Dún Liath:** os 2 Preparados de Campo já chegam prontos para uso. Soltos na bolsa, eles não entravam na luta.
+- **Níveis sugeridos pelo guia:** Normal 10, Difícil 25 e Impossível 45. São referências de simulação, não exigências.
+
+## Estilo de luta (versão 0.13)
+
+A tela oferece "Defende primeiro" (valor `misto`, o padrão) e "Ataca primeiro" (`agressivo`). O valor `defensivo` escolhe sempre a mesma técnica que `misto`, por isso não aparece.
+
+Vitórias em Dún Liath Fácil em 60 tentativas, nível 2, luvas, botas e 6 Preparados de Neantóg, sem guarda ativa e com limite de Vida em 60%:
+
+| Estilo | Guerreiro | Mago | Caçador | Acólito | Ladino | Errante |
+| --- | --- | --- | --- | --- | --- | --- |
+| Defende primeiro | 82% | 28% | 65% | 82% | 95% | 38% |
+| Ataca primeiro | 100% | 68% | 98% | 32% | 98% | 87% |
+
+O padrão não mudou. As dificuldades maiores não foram comparadas.
+
+## Caminhos da Aventura (versão 0.16)
+
+Medido com 80 lutas simuladas por classe e criatura: técnicas iniciais, equipamento comum da fase, sem poções, sem guarda ativa e sem Prestígio.
+
+| Lugar | Nível sugerido | Criaturas comuns, no nível sugerido | Chefe, no nível dele |
+| --- | --- | --- | --- |
+| Estrada Baixa | 1 | 100% em todas as classes | 100% em todas |
+| Bosque Antigo | 5 | 100% em todas | Nível 9: 100% em todas |
+| Castelo Vazio | 15 | 99% a 100% | Nível 20: Mago 91%, demais 100% |
+| Gruta Funda | 30 | 81% a 100% | Nível 40: Mago 54%, Acólito 59%, Errante 80%, demais 100% |
+
+- **Mago, Acólito e Errante** têm menos folga contra o Dragão. Poções, guarda e mais níveis contam mais para eles.
+- **Ganho por hora**, assistindo em velocidade 1 e vendendo todo o saque: de 40 a 450 moedas e de 1.100 a 6.900 XP geral, conforme a criatura. O trabalho comum rende cerca de 90 moedas e 2.200 XP por hora, mas continua com o jogo fechado.
+- **Limites protegidos por `caminhos.test.ts`:** comuns acima de 60% no nível sugerido e chefe acima de 40% no nível dele, em cada classe.
+- **Ritmo:** cada luta ocupa ao menos metade da sua duração, mesmo pulada. Sem isso, pular renderia muito mais que jogar.
+- **Trabalho parado:** durante a luta o ofício espera. É uma troca, não uma soma.
+
+## Obras e espólios (0.18.0)
+
+As obras deixaram de usar só os quatro materiais de nível 1: o conjunto passou de 1,3 para cerca de 37,6 horas de material. Peças feitas com espólios são vendidas pelo valor dos materiais mais o trabalho, então fabricar para vender segue nas 90 moedas por hora. Contas e fontes em [CICLO-DE-JOGO.md](../CICLO-DE-JOGO.md).

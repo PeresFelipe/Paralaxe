@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { ENTRADAS_DO_CODICE, obterDefinicaoDeEquipamento, type CategoriaDoCodice } from '@paralaxe/conteudo'
 import type { PartidaLocal } from '@paralaxe/dominio'
 import { Card, ProgressBar } from '@/components/ui'
+import InformacoesDoItem from '@/itens/InformacoesDoItem'
 import { rotulosDosEspacos, rotulosDosItens } from '@/rotulosDoJogo'
 import estilos from '@/apresentacao/PainelDoCodice.module.css'
 
 const rotulos: Record<CategoriaDoCodice, string> = { classe: 'Classes', oficio: 'Ofícios', atividade: 'Trabalhos', receita: 'Receitas', material: 'Materiais', equipamento: 'Equipamentos', tecnica: 'Técnicas', inimigo: 'Inimigos', masmorra: 'Masmorras', sala: 'Salas' }
 /** Materiais guardam no catálogo só o identificador; o nome de exibição vem dos rótulos do jogo. */
-const nomear = ({ id, categoria, nome }: (typeof ENTRADAS_DO_CODICE)[number]) => categoria === 'material' ? rotulosDosItens[id.replace(/^material\./, '')] ?? nome : nome
+const obterIdDoMaterial = (id: string) => id.replace(/^material\./, '')
+const nomear = ({ id, categoria, nome }: (typeof ENTRADAS_DO_CODICE)[number]) => categoria === 'material' ? rotulosDosItens[obterIdDoMaterial(id)] ?? nome : nome
 const descrever = ({ id, descricao }: (typeof ENTRADAS_DO_CODICE)[number]) => {
   const peca = id.startsWith('equipamento.') ? obterDefinicaoDeEquipamento(id.slice('equipamento.'.length)) : null
   return peca ? `${rotulosDosEspacos[peca.espaco]}.` : descricao
@@ -32,7 +34,7 @@ export default function PainelDoCodice({ partida }: { partida: PartidaLocal }) {
         if (!conhecidas.length) return <p key={categoria} className={estilos.vazia}>{rotulos[categoria]}{contagem}</p>
         return <details key={categoria} open={aberta === categoria}>
           <summary onClick={(evento) => { evento.preventDefault(); definirAberta(aberta === categoria ? null : categoria) }}>{rotulos[categoria]}{contagem}</summary>
-          {aberta === categoria ? <ul>{conhecidas.map((entrada) => <li key={entrada.id}><strong>{nomear(entrada)}</strong>{categoria === 'material' ? null : <span>{descrever(entrada)}</span>}</li>)}</ul> : null}
+          {aberta === categoria ? <ul>{conhecidas.map((entrada) => <li key={entrada.id}><strong>{nomear(entrada)}</strong>{categoria === 'material' ? <InformacoesDoItem id={obterIdDoMaterial(entrada.id)} partida={partida} /> : <span>{descrever(entrada)}</span>}</li>)}</ul> : null}
         </details>
       })}
     </div>

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-O workflow **Capturas visuais das jornadas** renderiza a aplicação compilada e registra evidências das telas reais do jogo. Ele complementa a ferramenta antiga de captura do `/ui-kit`; não substitui testes de interação completos nem inspeção em aparelhos físicos.
+O workflow **Jogar no navegador** (`capturas-visuais.yml`) renderiza a aplicação compilada e registra evidências das telas reais do jogo. Ele complementa a ferramenta antiga de captura do `/ui-kit`; não substitui testes de interação completos nem inspeção em aparelhos físicos.
 
 ## O que é capturado
 
@@ -24,9 +24,11 @@ Cada viewport abre um novo `BrowserContext` do Playwright. Cookies, `localStorag
 
 ## Executar no GitHub
 
-O workflow roda automaticamente em pull requests destinados a `main` ou `develop`, em pushes nessas branches e também pode ser iniciado manualmente em **Actions → Capturas visuais das jornadas → Run workflow**.
+O workflow roda em pull requests para `main`, `develop` e `features/automacaoIA` que mexam no jogo, em pushes para `main` e `develop`, e pode ser iniciado em **Actions → Jogar no navegador → Run workflow**.
 
-Ao final, baixe o artefato `paralaxe-capturas-visuais-...`. Ele contém:
+São duas jornadas em paralelo: as telas em sete tamanhos e uma partida completa em Dún Liath. As duas falham se houver exceção, erro ou aviso no console, ou resposta 400 ou maior (`ferramentas/observarConsole.mjs`). As evidências são guardadas mesmo quando falham.
+
+Ao final, baixe o artefato `paralaxe-evidencias-jornadas` ou `paralaxe-evidencias-masmorra`. Ele contém:
 
 - `index.html`: galeria navegável com as imagens.
 - `manifesto.json`: matriz, dimensões, telas capturadas, diagnóstico de rolagem horizontal e erros de console/página.
@@ -36,12 +38,12 @@ O artefato fica disponível por 14 dias.
 
 ## Executar localmente
 
-Pré-requisitos: Node.js 22, pnpm, dependências do projeto e Playwright com Chromium.
+Pré-requisitos: Node.js 24, pnpm, dependências do projeto e Playwright com Chromium.
 
 Instale o Playwright fora das dependências versionadas do jogo:
 
 ```bash
-npm install --prefix .cache/paralaxe-playwright --no-save --no-package-lock playwright@1.66.0
+npm install --prefix .cache/paralaxe-playwright --no-save --no-package-lock playwright@1.66.1
 .cache/paralaxe-playwright/node_modules/.bin/playwright install chromium
 ```
 

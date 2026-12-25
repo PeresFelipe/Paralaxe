@@ -12,17 +12,17 @@ Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface respons
 
 | Tecnologia | Responsabilidade | Estado nesta branch |
 |---|---|---|
-| React 19.2 | Shell, telas, acessibilidade, navegação e controles | Mantida; a UI continua fora do canvas |
-| TypeScript 6 | Tipos e contratos entre interface, aplicação e domínio | Mantido com verificação estrita |
+| React 19.3 | Shell, telas, acessibilidade, navegação e controles | Mantida; a UI continua fora do canvas |
+| TypeScript 7 | Tipos e contratos entre interface, aplicação e domínio | Verificação estrita; `verificarArquitetura.mjs` lê o código pelo Vite, porque o TypeScript 7 não expõe mais o leitor |
 | Vite 8 | Desenvolvimento, divisão de chunks e build | Mantido |
 | Phaser 4.3.0 | Renderização 2D da masmorra | Atualizado de 3.90.0; importação sob demanda |
 | Node.js 24 | Runtime de desenvolvimento e CI | Versão recomendada; compatível com o intervalo de engines do workspace |
-| pnpm 12.26.0 | Workspace e instalação reproduzível | Fixado pelo `packageManager`; instalado por `pnpm/setup` com cache e sem Corepack |
+| pnpm 12.30.1 | Workspace e instalação reproduzível | Fixado pelo `packageManager`; instalado por `pnpm/setup` com cache e sem Corepack |
 | Vitest 5 | Testes unitários e de contratos | Mantido; teste dedicado para escala e resolução lógica do palco |
-| Playwright 1.66 | Capturas responsivas e jornada jogável em navegador | Executado no workflow visual; instalação temporária, sem dependência de produção |
-| Oxlint 1.x | Análise rápida de TypeScript | Manifesto mantém a faixa `^1.81.0`; lockfile fixa a versão efetivamente instalada |
-| vite-plugin-pwa / Workbox 7 | Instalação e cache offline da aplicação web | Mantidos; sem alterar a política de cache já auditada |
-| Capacitor 8 / Android SDK 36 / Java 21 | Empacotamento Android e WebView | Mantidos; geração e verificação de APK adicionadas à validação do PR |
+| Playwright 1.66 | Capturas responsivas e jornada jogável em navegador | Executado no workflow visual; versão fixada no workflow, sem dependência de produção |
+| Oxlint 1.x | Análise rápida de TypeScript | Manifesto mantém a faixa `^1.99.0`; lockfile fixa a versão efetivamente instalada |
+| vite-plugin-pwa 2 / Workbox 7 | Instalação e cache offline da aplicação web | Mesma política de cache; o `glob` do Workbox é forçado para a versão 14 em `pnpm-workspace.yaml`, por segurança |
+| Capacitor 9 / Android SDK 37 / Java 21 | Empacotamento Android e WebView | Mantidos; geração e verificação de APK adicionadas à validação do PR |
 | IndexedDB | Persistência local das partidas | Mantida; esquema 19 e adaptador existente |
 | CSS Modules + tokens | Estilo encapsulado e sistema visual | Mantidos; novas regras obedecem aos tokens do projeto |
 
@@ -50,14 +50,14 @@ Os workflows do PR executam:
 
 1. convenções de idioma, arquitetura, CSS Modules e lockfile;
 2. TypeScript, testes Vitest, créditos/licenças e build de produção;
-3. capturas Playwright em desktop, tablet e celular e uma jornada jogável de Dún Liath em modo Debug;
+3. capturas Playwright em desktop, tablet e celular e uma jornada jogável de Dún Liath em modo Debug, que falham se o console do navegador tiver erro ou aviso;
 4. compilação do APK Android, verificação de assinatura e publicação do artefato de debug.
 
 A execução de Chromium/Android CI é evidência automatizada; não substitui a homologação em aparelho físico (WebView, rotação, retomada após background, contexto gráfico, bateria e toque).
 
 ## Pipeline CI e runtime
 
-- Os três workflows usam Node.js 24; `pnpm/setup@v3.1.2` é fixado por SHA e lê `packageManager` do manifesto para instalar exatamente pnpm 12.26.0, com cache habilitado.
+- Os três workflows usam Node.js 24; `pnpm/setup@v3.1.2` é fixado por SHA e lê `packageManager` do manifesto para instalar exatamente pnpm 12.30.1, com cache habilitado.
 - A instalação depende de `pnpm install --frozen-lockfile`; mudanças nas dependências exigem atualização explícita e versionada do lockfile.
 - As ações oficiais foram atualizadas para `actions/checkout@v7`, `actions/setup-java@v6` e `actions/upload-artifact@v7`, removendo o runtime Node 20 das ações.
 - A validação de idioma é executada depois da preparação do toolchain, e os testes passam a permitir imports dos nomes públicos do kit de UI sem abrir exceção para variáveis ou tipos próprios em inglês.

@@ -11,5 +11,7 @@ export interface RepositorioDePartidasLocais {
   quantidadeIlegivel?(): number
   obter(idDaPartida: string): Promise<PartidaLocal | null>
   salvar(partida: PartidaLocal): Promise<void>
+  /** Apaga o registro; excluir algo que não existe não é erro. */
+  excluir(idDaPartida: string): Promise<void>
   salvarVarias?(partidas: readonly PartidaLocal[]): Promise<void>
 }

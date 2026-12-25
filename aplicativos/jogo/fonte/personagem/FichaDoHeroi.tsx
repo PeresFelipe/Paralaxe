@@ -1,6 +1,6 @@
 /** @file Ficha do herói: o equipamento em volta do personagem, o nível e os ofícios em uma tela só. */
 import { useRef, useState } from 'react'
-import { obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
+import { obterDefinicaoDeCarta, obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
 import { derivarEstatisticasDeCombateDoJogador, obterDanoBaseDoGolpe, XP_GERAL_PARA_PROXIMO_NIVEL,
   type EspacoDeEquipamento, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/components/jogo'
@@ -9,6 +9,7 @@ import IndicadorDeProgressoOcioso from '@/features/atividades/IndicadorDeProgres
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 import { iconeDeProfissaoPorId, obterIconeDoEquipamento } from '@/iconesDosRecursos'
 import { rotulosDasProfissoes, rotulosDosEspacos } from '@/rotulosDoJogo'
+import { BotaoDoGlossario } from '@/glossario/Glossario'
 import CenaEmPixel from '@/vida/CenaEmPixel'
 import RetratoVivo from '@/vida/RetratoVivo'
 import ValorVivo from '@/vida/ValorVivo'
@@ -36,9 +37,12 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
   const { nivel, xp, pontosDeAtributoDisponiveis: pontos } = partida.personagem
   const xpNoNivel = Math.max(0, xp - XP_GERAL_PARA_PROXIMO_NIVEL.slice(0, nivel - 1).reduce((soma, custo) => soma + custo, 0))
   const xpParaSubir = XP_GERAL_PARA_PROXIMO_NIVEL[nivel - 1]
-  const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, { obterDefinicaoDeEquipamento })
+  const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, { obterDefinicaoDeCarta, obterDefinicaoDeEquipamento })
   const numeros: { rotulo: string; valor: number | string }[] = [
-    { rotulo: 'Dano por ataque', valor: Math.round(obterDanoBaseDoGolpe(estatisticas)) },
+    { rotulo: 'Vida', valor: Math.round(estatisticas.vidaMaxima) },
+    { rotulo: 'Mana', valor: Math.round(estatisticas.manaMaxima) },
+    { rotulo: 'Fôlego', valor: Math.round(estatisticas.folegoMaximo) },
+    { rotulo: 'Dano por ataque', valor: Math.round(obterDanoBaseDoGolpe(estatisticas) * estatisticas.multiplicadorDeDano) },
     { rotulo: 'Defesa', valor: estatisticas.defesa },
     { rotulo: 'Chance crítica', valor: formatarEstatistica('chanceDeCritico', estatisticas.chanceDeCritico) },
     { rotulo: 'Tempo entre ataques', valor: `${formatarEstatistica('intervaloDeAcaoEmSegundos', estatisticas.intervaloDeAcaoEmSegundos)} s` },
@@ -85,7 +89,7 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
       <div className={estilos.pilha}>
         {mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}
         {melhores.length ? (
-          <Card className={estilos.convite}>
+          <Card className={estilos.convite} data-alvo="equipar">
             <p><strong data-tom="ganho">{melhores.length === 1 ? 'Há 1 peça melhor na bolsa' : `Há ${melhores.length} peças melhores na bolsa`}</strong></p>
             <Button variant="primary" size="sm" disabled={pendente} loading={pendente} onClick={() => vestir(melhores.map(peca => peca.idDaInstancia))}>{melhores.length === 1 ? 'Equipar' : 'Equipar todas'}</Button>
           </Card>
@@ -110,6 +114,7 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
               </div>
             ))}
           </dl>
+          <BotaoDoGlossario ids={['vida', 'mana', 'folego', 'dano', 'defesa', 'critico', 'intervalo']} />
         </Card>
         {profissaoDoTrabalho ? (
           <Card as="section" className={estilos.painel}>

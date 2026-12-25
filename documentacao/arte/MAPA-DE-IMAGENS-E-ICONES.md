@@ -196,6 +196,10 @@ As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de 
 
 ## Cenas e retratos
 
+> Caminhos da Aventura (24/12/2026): `arte/caminhos/criaturas/`, `arte/caminhos/objetos.png` e `arte/caminhos/fundos/`, montados por `ferramentas/montarCaminhos.py` e usados em `fonte/caminhos`.
+>
+> Duelo da Estrada Baixa (24/12/2026): `arte/estrada/fundo.png` e `arte/estrada/lobo.png`, montados por `ferramentas/montarDueloDaEstrada.py` e usados em `fonte/estrada`. Os heróis usam as folhas originais de `arte/classes`.
+
 | Nome | Arquivo no repositório / saída gerada | URL no jogo | Uso | Ponto do código |
 | --- | --- | --- | --- | --- |
 | cena-aventura.png | [aplicativos/jogo/publico/arte/cena-aventura.png](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/publico/arte/cena-aventura.png) | `/arte/cena-aventura.png` | Cena individual de Aventura. | [arte-gerada.css:60](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/arte-gerada.css#L60) |

@@ -1,4 +1,5 @@
-name: Build Paralaxe Android APK
+# Gera o APK de teste a cada mudança em main e develop, nos PRs para elas e sob demanda em qualquer branch.
+name: Gerar APK Android
 
 on:
   workflow_dispatch:
@@ -15,7 +16,7 @@ on:
       - 'tsconfig.base.json'
       - '.github/workflows/apk-android.yml'
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - 'aplicativos/jogo/**'
       - 'aplicativos/paralaxe-android/**'
@@ -30,9 +31,14 @@ on:
 permissions:
   contents: read
 
+# Um envio novo no mesmo PR cancela a execução que ficou velha.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-android:
-    name: Build Paralaxe debug APK
+    name: APK de teste
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -54,7 +60,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-          cache-dependency-path: aplicativos/paralaxe-android/package.json
+          cache-dependency-path: aplicativos/paralaxe-android/package-lock.json
 
       - name: Localizar ferramentas do Android SDK
         shell: bash
@@ -72,7 +78,7 @@ jobs:
 
       - name: Instalar dependências do Capacitor
         working-directory: aplicativos/paralaxe-android
-        run: npm install --no-package-lock --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Criar projeto Android e sincronizar interface
         working-directory: aplicativos/paralaxe-android
@@ -86,7 +92,20 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
           set -o pipefail
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
+
+      - name: Usar a versão do jogo no aplicativo
+        shell: bash
+        run: |
+          VERSAO="$(node -p "require('./package.json').version")"
+          CODIGO="$(node -p "const [a, b, c] = '$VERSAO'.split('.').map(Number); a * 10000 + b * 100 + c")"
+          GRADLE=aplicativos/paralaxe-android/android/app/build.gradle
+          sed -i -E "s/versionCode( *=? *)[0-9]+/versionCode\1$CODIGO/; s/versionName( *=? *)\"[^\"]*\"/versionName\1\"$VERSAO\"/" "$GRADLE"
+          grep -E "versionCode.*$CODIGO" "$GRADLE"
+          grep -F "\"$VERSAO\"" "$GRADLE"
+          echo "NOME_DO_APK=paralaxe-$VERSAO-${ORIGEM//\//-}.apk" >> "$GITHUB_ENV"
+        env:
+          ORIGEM: ${{ github.head_ref || github.ref_name }}
 
       - name: Compilar APK debug
         working-directory: aplicativos/paralaxe-android/android
@@ -111,11 +130,12 @@ jobs:
           APK="aplicativos/paralaxe-android/android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          cp "$APK" "$RUNNER_TEMP/$NOME_DO_APK"
 
-      - name: Publicar APK Paralaxe
+      - name: Publicar APK, sem zip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: paralaxe-android-apk-debug
-          path: aplicativos/paralaxe-android/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ runner.temp }}/${{ env.NOME_DO_APK }}
+          archive: false
           if-no-files-found: error
           retention-days: 14

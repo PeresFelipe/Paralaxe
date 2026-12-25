@@ -102,7 +102,7 @@
   margin: 0 0 var(--ui-oficios-medida-68);
   color: var(--acesso-ouro);
   font-family: var(--ui-font-family-body);
-  font-size: var(--ui-oficios-medida-34);
+  font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-acesso-650);
   line-height: var(--ui-line-height-normal);
 }
@@ -255,7 +255,7 @@
   .assinatura { align-items: center; text-align: center; }
   .assinatura::after, .convite { display: none; }
   .marca { font-size: var(--ui-font-size-acesso-clamp-var-ui-medida-rem-2-1-10vw-var-ui-medida-rem-2-65-); }
-  .lema { font-size: var(--ui-medida-rem-0-6875); letter-spacing: var(--ui-medida-em-0-13); }
+  .lema { font-size: var(--ui-font-size-xs); letter-spacing: var(--ui-medida-em-0-13); }
   .painel { padding: var(--ui-space-5); }
   .introducao { margin-bottom: var(--ui-space-5); }
   .rodape { margin-top: var(--ui-space-3); }
@@ -282,7 +282,7 @@
   .introducao { margin-bottom: var(--ui-font-size-display-medium); }
   .rodape { margin-top: var(--ui-oficios-medida-64); }
   .emblema { width: var(--ui-space-11); height: var(--ui-space-11); margin-bottom: var(--ui-oficios-medida-49); }
-  .categoria { margin-bottom: var(--ui-oficios-medida-55); font-size: var(--ui-oficios-medida-49); }
+  .categoria { margin-bottom: var(--ui-oficios-medida-55); font-size: var(--ui-font-size-xs); }
   .chamada { margin-bottom: var(--ui-oficios-medida-31); font-size: var(--ui-font-size-acesso-clamp-var-ui-medida-rem-1-7-2-7vw-var-ui-medida-rem-2-4-); line-height: var(--ui-line-height-caption-relaxed); }
   .descricao { font-size: var(--ui-oficios-medida-39); line-height: var(--ui-line-height-caption-relaxed); }
 }

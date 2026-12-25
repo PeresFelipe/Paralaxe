@@ -24,3 +24,4 @@
   .raiz .grupo .grade .quadrado { transition: none; }
   .raiz .grupo .grade .quadrado:hover:not(:disabled) { transform: none; }
 }
+@media (max-width: 45rem) { :global(html[data-tela-apertada]) .raiz .grade.grade { grid-template-columns: repeat(auto-fill, minmax(var(--ui-dimension-96px), 1fr)); } :global(html[data-tela-apertada]) .nome { font-size: var(--ui-font-size-aba); } }

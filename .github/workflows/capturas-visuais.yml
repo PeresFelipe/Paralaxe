@@ -1,8 +1,17 @@
-name: Capturas visuais e teste jogável de Dún Liath
+# Abre o jogo compilado no Chromium, percorre as telas e falha se algo quebrar ou se o console do navegador reclamar.
+name: Jogar no navegador
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, features/automacaoIA]
+    paths:
+      - 'aplicativos/jogo/**'
+      - 'pacotes/**'
+      - 'ferramentas/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/capturas-visuais.yml'
   push:
     branches: [main, develop]
   workflow_dispatch:
@@ -10,11 +19,26 @@ on:
 permissions:
   contents: read
 
+# Um envio novo no mesmo PR cancela a execução que ficou velha.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VERSAO_DO_PLAYWRIGHT: 1.66.1
+
 jobs:
   capturar:
-    name: Capturas responsivas e playthrough de debug
+    name: ${{ matrix.jornada.nome }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      # Uma jornada que falha não esconde o resultado da outra.
+      fail-fast: false
+      matrix:
+        jornada:
+          - { id: jornadas, nome: 'Telas em celular, tablet e computador', roteiro: capturarJornadasVisuais.mjs }
+          - { id: masmorra, nome: Partida completa em Dún Liath, roteiro: testarMasmorraNoNavegador.mjs }
 
     steps:
       - name: Obter código
@@ -33,17 +57,20 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Compilar a aplicação para inspeção
-        id: compilar
         run: pnpm compilar
 
+      - name: Reaproveitar o Chromium já baixado
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.VERSAO_DO_PLAYWRIGHT }}
+
       - name: Instalar Playwright e Chromium
-        id: playwright
         run: |
-          npm install --prefix "$RUNNER_TEMP/paralaxe-playwright" --no-save --no-package-lock playwright@1.66.0
-          "$RUNNER_TEMP/paralaxe-playwright/node_modules/.bin/playwright" install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/paralaxe-playwright" --no-save --no-package-lock "playwright@$VERSAO_DO_PLAYWRIGHT"
+          "$RUNNER_TEMP/paralaxe-playwright/node_modules/.bin/playwright" install --with-deps --only-shell chromium
 
       - name: Iniciar servidor de preview
-        id: preview
         run: |
           pnpm --filter @paralaxe/jogo run visualizar --port 4173 --strictPort > "$RUNNER_TEMP/paralaxe-preview.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/paralaxe-preview.pid"
@@ -57,31 +84,19 @@ jobs:
           cat "$RUNNER_TEMP/paralaxe-preview.log"
           exit 1
 
-      - name: Capturar jornadas em desktop, tablet e celular
-        id: capturas
+      - name: Percorrer o jogo no navegador
         env:
           PARALAXE_URL: http://127.0.0.1:4173
-          PARALAXE_EVIDENCIAS: artefatos/validacao-visual/jornadas
+          PARALAXE_EVIDENCIAS: artefatos/validacao-visual/${{ matrix.jornada.id }}
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/paralaxe-playwright/node_modules/playwright/index.mjs"
-          pnpm validar:visual:jornadas
-
-      - name: Jogar Dún Liath no modo Debug
-        id: teste-masmorra
-        env:
-          PARALAXE_URL: http://127.0.0.1:4173
-          PARALAXE_EVIDENCIAS: artefatos/validacao-visual/masmorra
-        run: |
-          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/paralaxe-playwright/node_modules/playwright/index.mjs"
-          node ferramentas/testarMasmorraNoNavegador.mjs
+          node ferramentas/${{ matrix.jornada.roteiro }}
 
       - name: Publicar capturas, manifesto e diagnóstico
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: paralaxe-evidencias-visuais-dungeon
-          path: |
-            artefatos/validacao-visual/jornadas/
-            artefatos/validacao-visual/masmorra/
+          name: paralaxe-evidencias-${{ matrix.jornada.id }}
+          path: artefatos/validacao-visual/${{ matrix.jornada.id }}/
           if-no-files-found: warn
           retention-days: 14

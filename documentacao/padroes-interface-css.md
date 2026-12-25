@@ -98,7 +98,7 @@ as telas reais do gameplay, inclusive saves, teclado, zoom e ambos os temas.
 O arquivo `pnpm-lock.yaml` **pode ter dois documentos YAML válidos**:
 um boot/env no início (com a versão resolvida do pnpm) e o lock do
 workspace no final. Isso é esperado para o `packageManager` fixado em
-`pnpm@12.26.0`; não apagar o primeiro documento. O verificador
+`pnpm@12.30.1`; não apagar o primeiro documento. O verificador
 `verificarLockfile.mjs` aceita ambos os formatos e exige que o último
 documento descreva os pacotes do Paralaxe.
 

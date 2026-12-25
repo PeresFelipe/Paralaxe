@@ -1,12 +1,16 @@
 /**
- * @file Regra única do "próximo passo": o tutorial de quatro passos e, depois dele, a história.
+ * @file Regra única do "próximo passo": o tutorial de quatro passos, a preparação para Dún Liath e as metas seguintes.
  * Tudo é deduzido da partida; nada aqui grava progresso, por isso partidas antigas pulam o que já fizeram.
  */
-import { obterDefinicaoDeReceitaDeFabricacao } from '@paralaxe/conteudo'
-import { obterProgressoDaMetaDaJornada, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
+import { obterDefinicaoDeReceitaDeFabricacao, obterOfertaDoMercadoDePnj } from '@paralaxe/conteudo'
+import { NIVEL_MAXIMO_DE_PROFISSAO, obterDificuldadesDesbloqueadasDaMasmorra, obterProgressoDaMetaDaJornada, type DificuldadeDaMasmorra, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
 import type { DestinoPrincipal } from '@/features/navegacao/tiposDeNavegacao'
+import { obterPecasDeCombateMelhores } from '@/personagem/pecas'
+import { rotulosDasProfissoes } from '@/rotulosDoJogo'
+import { contarCurasProntas, CURAS_RECOMENDADAS, podePrepararCuras } from '@/suprimentos/suprimentos'
 
 const MINERAR_CLOCH = 'coletar.mineracao.cloch'
+export const OFERTA_DE_CURA = 'mercado.campo-preparacao'
 const PRIMEIRA_RECEITA = 'receita.metalurgia.tratada-cloch'
 
 /** Para onde o botão do guia leva. */
@@ -16,9 +20,12 @@ export type DestinoDoPasso =
   | { tipo: 'servico' }
   | { tipo: 'masmorra' }
   | { tipo: 'taverna' }
+  | { tipo: 'mercado' }
+  | { tipo: 'reconstrucao' }
+  | { tipo: 'equipamento' }
 
 /** Marca `data-alvo` do elemento que pulsa na tela do passo. */
-export type AlvoDoGuia = 'cloch' | 'tratada' | 'pacote' | 'luta'
+export type AlvoDoGuia = 'cloch' | 'tratada' | 'pacote' | 'equipar-carta' | 'luta' | 'equipar' | 'suprimentos' | 'cura'
 
 export type ProximoPasso = {
   id: string
@@ -32,6 +39,8 @@ export type ProximoPasso = {
   alvo?: AlvoDoGuia
   acao: string
   destino: DestinoDoPasso
+  /** Meta que leva horas: aparece só nas telas de entrada de Aventura e Cidade, para não insistir. */
+  longa?: true
 }
 
 function jaTrabalhou(partida: PartidaLocal) {
@@ -82,9 +91,16 @@ function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
   }
   if (partida.cartas.idsDasCartasObtidas.length === 0 && partida.cartas.pacotesDisponiveis > 0) return {
     id: 'cartas', numero: 2, titulo: 'Abra seu pacote de cartas',
-    texto: 'Você ganhou um pacote. Cada carta melhora um ofício quando equipada.',
+    texto: 'Você ganhou um pacote. Cada carta melhora um ofício ou a luta.',
     textoNoLugar: 'Toque em Abrir pacote e revele as três cartas.', alvo: 'pacote',
     acao: 'Ver meu pacote', destino: { tipo: 'cartas' },
+  }
+  if (partida.jornada.idsDasReceitasFabricadas.length === 0 && partida.cartas.idsDasCartasObtidas.length > 0
+    && Object.keys(partida.cartas.cartasEquipadasPorProfissao).length === 0) return {
+    id: 'equipar-carta', numero: 2, titulo: 'Equipe uma carta',
+    texto: 'A carta só ajuda depois de equipada.',
+    textoNoLugar: 'Escolha uma carta e toque em Equipar.', alvo: 'equipar-carta',
+    acao: 'Ver minhas cartas', destino: { tipo: 'cartas' },
   }
   if (partida.jornada.idsDasReceitasFabricadas.length === 0) return passoDeFabricacao(partida)
   if (!partida.combate.loboDerrotado) return {
@@ -97,8 +113,8 @@ function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
 }
 
 function obterPassoDaHistoria(partida: PartidaLocal): ProximoPasso | null {
-  if (partida.masmorra.contratoConcluido) return null
-  if (partida.masmorra.contratoAceito) return {
+  if (partida.masmorra.contratoConcluido) return obterMetaSeguinte(partida)
+  if (partida.masmorra.contratoAceito) return obterPreparacao(partida) ?? {
     id: 'dun-liath', numero: null, titulo: 'Explore Dún Liath',
     texto: 'Recupere o Registro de Suprimentos para cumprir o contrato.',
     acao: 'Preparar expedição', destino: { tipo: 'masmorra' },
@@ -110,9 +126,85 @@ function obterPassoDaHistoria(partida: PartidaLocal): ProximoPasso | null {
   }
 }
 
+/** O que falta para a primeira expedição não ser uma derrota certa. */
+function obterPreparacao(partida: PartidaLocal): ProximoPasso | null {
+  if (obterPecasDeCombateMelhores(partida).length > 0) return {
+    id: 'equipar', numero: null, titulo: 'Equipe suas peças',
+    texto: 'Há equipamento melhor na sua bolsa. Vista antes da masmorra.',
+    textoNoLugar: 'Toque no botão de equipar ao lado do aviso.', alvo: 'equipar',
+    acao: 'Ver meu personagem', destino: { tipo: 'equipamento' },
+  }
+  const prontas = contarCurasProntas(partida)
+  if (prontas >= CURAS_RECOMENDADAS) return null
+  if (podePrepararCuras(partida)) return {
+    id: 'preparar-curas', numero: null, titulo: 'Prepare suas poções',
+    texto: 'Poção solta na bolsa não é usada na luta. Prepare antes de entrar.',
+    textoNoLugar: 'Toque em Preparar expedição e depois em Preparar para mim.', alvo: 'suprimentos',
+    acao: 'Preparar poções', destino: { tipo: 'masmorra' },
+  }
+  const oferta = obterOfertaDoMercadoDePnj(OFERTA_DE_CURA)
+  if (oferta && partida.personagem.ouro >= oferta.preco) return {
+    id: 'comprar-curas', numero: null, titulo: 'Leve mais poções',
+    texto: `Você tem ${prontas} de ${CURAS_RECOMENDADAS} curas prontas. Compre mais no Mercado.`,
+    textoNoLugar: `Compre Preparado de Campo: ${prontas} de ${CURAS_RECOMENDADAS} curas prontas.`, alvo: 'cura',
+    acao: 'Ir para o Mercado', destino: { tipo: 'mercado' },
+  }
+  return prontas > 0 ? null : {
+    id: 'cozinhar-curas', numero: null, titulo: 'Faça poções',
+    texto: 'Suas curas acabaram. Faça mais na Culinária ou venda materiais para comprar.',
+    acao: 'Ir para a Culinária', destino: { tipo: 'oficio', profissao: 'culinaria' },
+  }
+}
+
+const nomesDasDificuldades: Record<DificuldadeDaMasmorra, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', impossivel: 'Impossível' }
+/** Nível em que a dificuldade fica razoável com equipamento da mesma fase, medido por simulação. */
+export const NIVEL_SUGERIDO: Record<DificuldadeDaMasmorra, number> = { facil: 1, normal: 10, dificil: 25, impossivel: 45 }
+
+/** Depois do contrato: cidade, próxima dificuldade e Prestígio de ofício. */
+function obterMetaSeguinte(partida: PartidaLocal): ProximoPasso | null {
+  if (Object.values(partida.legado.distritos).every(nivel => nivel === 0)) return {
+    id: 'reconstruir', numero: null, titulo: 'Reconstrua a cidade',
+    texto: 'Cada obra dá um prêmio que vale para sempre. Escolha a primeira.',
+    acao: 'Ver obras', destino: { tipo: 'reconstrucao' },
+  }
+  const oficios = Object.entries(partida.profissoes) as [IdDaProfissao, PartidaLocal['profissoes'][IdDaProfissao]][]
+  const semPrestigio = oficios.every(([, { prestigio }]) => prestigio === 0)
+  const [adiantado, progresso] = oficios.reduce((melhor, atual) => atual[1].nivel > melhor[1].nivel ? atual : melhor)
+  const nome = rotulosDasProfissoes[adiantado]
+  const irAoOficio = { acao: `Ir para ${nome}`, destino: { tipo: 'oficio', profissao: adiantado }, longa: true } as const
+  if (semPrestigio && progresso.nivel >= NIVEL_MAXIMO_DE_PROFISSAO) return {
+    id: 'prestigio', numero: null, titulo: 'Faça seu primeiro Prestígio',
+    texto: `${nome} chegou ao nível máximo. O ofício recomeça, e você passa a fazer dois trabalhos dele ao mesmo tempo.`, ...irAoOficio,
+  }
+  const { masmorra, personagem: { nivel } } = partida
+  const concluidas = masmorra.dificuldadesConcluidas ?? []
+  const proxima = obterDificuldadesDesbloqueadasDaMasmorra(masmorra)
+    .find(dificuldade => !concluidas.includes(dificuldade) && !(dificuldade === 'facil' && masmorra.dunLiathFacilConquistado))
+  if (proxima) {
+    const sugerido = NIVEL_SUGERIDO[proxima]
+    if (nivel < sugerido) return {
+      id: `nivel-${proxima}`, numero: null, titulo: `Prepare-se para o ${nomesDasDificuldades[proxima]}`,
+      texto: `Chegue perto do nível ${sugerido} (você está no ${nivel}) e melhore seu equipamento antes de voltar a Dún Liath.`, ...irAoOficio,
+    }
+    return {
+      id: `vencer-${proxima}`, numero: null, titulo: `Vença Dún Liath no ${nomesDasDificuldades[proxima]}`,
+      texto: 'Inimigos mais fortes, peças mais raras.',
+      acao: 'Preparar expedição', destino: { tipo: 'masmorra' }, longa: true,
+    }
+  }
+  return semPrestigio ? {
+    id: 'oficio-maximo', numero: null, titulo: 'Leve um ofício ao nível 99',
+    texto: `Lá você pode fazer dois trabalhos dele ao mesmo tempo. O mais perto é ${nome}, no nível ${progresso.nivel}.`, ...irAoOficio,
+  } : null
+}
+
 /** Botão da navegação que o passo pede; serve para destacá-lo. */
 export function obterDestinoPrincipalDoPasso({ destino }: ProximoPasso): DestinoPrincipal {
-  if (destino.tipo === 'oficio') return 'atividades'
-  if (destino.tipo === 'cartas') return 'cartas'
-  return destino.tipo === 'taverna' ? 'cidade' : 'aventura'
+  switch (destino.tipo) {
+    case 'oficio': return 'atividades'
+    case 'cartas': return 'cartas'
+    case 'equipamento': return 'personagem'
+    case 'taverna': case 'mercado': case 'reconstrucao': return 'cidade'
+    default: return 'aventura'
+  }
 }

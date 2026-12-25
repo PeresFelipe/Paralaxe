@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { CLASSES_DE_PERSONAGEM, HABILIDADES_DE_COMBATE, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
 import { criarPartidaLocal, type InstanciaDeEquipamento, type PartidaLocal } from '@paralaxe/dominio'
 import FichaDoHeroi from './FichaDoHeroi'
+import EstiloDeLuta from './EstiloDeLuta'
+import PremiosDaDificuldade from '@/masmorra/PremiosDaDificuldade'
 import { ehGanho } from './estatisticas'
 import PainelDeTecnicas from './PainelDeTecnicas'
 import { ehMelhorQueAtual, ESPACOS_DE_COMBATE_DA_FICHA, ESPACOS_DE_FERRAMENTA_DA_FICHA, obterPecasMelhores } from './pecas'
@@ -44,6 +46,25 @@ describe('ficha do personagem', () => {
     }
     const sugestao = sugerirDistribuicao(guerreiro.atributos, 98)
     expect(sugestao.forca).toBeGreaterThan(sugestao.inteligencia ?? 0)
+  })
+  it('oferece só as escolhas de estilo que mudam a luta', () => {
+    const html = renderToStaticMarkup(<EstiloDeLuta partida={nova()} aoConfigurar={nada} />)
+    expect(html.match(/primeiro</g)).toHaveLength(2)
+    expect(html).toContain('60% ou menos')
+  })
+  it('mostra os prêmios que as regras de Dún Liath pagam', () => {
+    const premios = (dificuldade: 'facil' | 'normal' | 'dificil' | 'impossivel', partida = nova()) =>
+      renderToStaticMarkup(<PremiosDaDificuldade partida={partida} dificuldade={dificuldade} />).replace(/<[^>]+>/g, '')
+    expect(premios('facil')).toContain('técnica Guarda Instintiva')
+    expect(premios('normal')).toContain('raro 8% · épico 2%')
+    expect(premios('normal')).toContain('Reforço do Vigia')
+    expect(premios('dificil')).toContain('Escudo do Último Vigia')
+    expect(premios('impossivel')).toContain('Lacre do Comandante')
+    expect(premios('impossivel')).not.toContain('undefined')
+    const partida = nova()
+    const vencida = premios('facil', { ...partida, masmorra: { ...partida.masmorra, dunLiathFacilConquistado: true, contratoConcluido: true } })
+    expect(vencida).toContain('já recebido')
+    expect(vencida).not.toContain('Contrato')
   })
   it('explica todas as técnicas e oferece usar a que está guardada', () => {
     for (const tecnica of HABILIDADES_DE_COMBATE) expect(descreverTecnica(tecnica).length).toBeGreaterThan(10)

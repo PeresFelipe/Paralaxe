@@ -150,10 +150,13 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
   }
 
   const alvoEm = (x: number, y: number) => alvosVisiveis().map(item => ({ item, d: Math.hypot(item.x - x, item.y - y) })).filter(({ d }) => d <= 17).sort((a, b) => a.d - b.d)[0]?.item
-  cena.input.on('pointermove', (p: Phaser.Input.Pointer) => cena.input.setDefaultCursor(alvoEm(p.worldX, p.worldY) ? 'pointer' : 'default'))
+  /** Em toque, as coordenadas de mundo do ponteiro só são atualizadas depois; por isso são calculadas aqui. */
+  const pontoNaSala = (p: Phaser.Input.Pointer) => camera.getWorldPoint(p.x, p.y)
+  cena.input.on('pointermove', (p: Phaser.Input.Pointer) => cena.input.setDefaultCursor(alvoEm(pontoNaSala(p).x, pontoNaSala(p).y) ? 'pointer' : 'default'))
   cena.input.on('pointerup', (p: Phaser.Input.Pointer) => {
     if (!sala || emLuta || p.getDistance() > 24) return
-    const alvo = alvoEm(p.worldX, p.worldY)
+    const { x, y } = pontoNaSala(p)
+    const alvo = alvoEm(x, y)
     if (alvo) {
       const id = sala.id
       const tocar = () => { if (sala?.id === id && !emLuta) aoTocar(alvo.alvo) }
@@ -161,7 +164,7 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
       else tocar()
       return
     }
-    const casa = { x: Math.floor(p.worldX / CASA), y: Math.floor(p.worldY / CASA) }
+    const casa = { x: Math.floor(x / CASA), y: Math.floor(y / CASA) }
     if (!passavel(casa.x, casa.y)) return
     const mira = cena.add.sprite(centro(casa).x, centro(casa).y - 8, 'objetos', Q.mira).setAlpha(0.7).setDepth(1)
     animar({ targets: mira, alpha: 0, scale: 0.6, duration: 450, onComplete: () => mira.destroy() })

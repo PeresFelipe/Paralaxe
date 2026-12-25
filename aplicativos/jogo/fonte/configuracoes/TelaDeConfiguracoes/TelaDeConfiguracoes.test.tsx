@@ -18,6 +18,7 @@ function renderizar(ajustes: Partial<PropriedadesDaTelaDeConfiguracoes> = {}) {
       resumoDoPersonagem="Guerreiro · Nível 3"
       partidaDeTeste={false}
       bloqueado={false}
+      avisosRecentes={[]}
       guiaVisivel
       aoAlternarGuia={nada}
       debugPendente={false}
@@ -119,7 +120,7 @@ describe('página de configurações', () => {
   })
 
   it('conta onde o progresso está e o que falta levar', () => {
-    const saveNaConta = { situacao: 'em-dia', soDoNavegador: 2, aoLevar: nada, aoSalvar: async () => {}, aoApagar: async () => {} } as const
+    const saveNaConta = { situacao: 'em-dia', soDoNavegador: 2, aoLevar: nada, aoSalvar: async () => {}, aoMudarPersonagens: nada, aoApagar: async () => {} } as const
     const html = renderizar({ acesso: { ...conectado, saveNaConta } })
     expect(html).toContain('Seu progresso está guardado na conta.')
     expect(botao(html, 'Salvar agora')).not.toMatch(/\sdisabled=""/)

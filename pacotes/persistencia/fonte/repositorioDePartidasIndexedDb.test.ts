@@ -184,6 +184,21 @@ describe("repositório de partidas em IndexedDB", () => {
     expect((await repo.obter('migra-v18-cartas'))?.cartas.pacotesDisponiveis).toBe(2)
   })
 
+  it('leva a coleção antiga aos níveis uma única vez e guarda cópias e sobras', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'cartas-com-nivel', criadoEm: '2026-12-24T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const id = 'carta.mineracao.ritmo-e-maestria'
+    const { copiasPorCarta: _sem, ...cartas } = base.cartas
+    const repo = criarRepositorioDePartidasIndexedDb()
+    await repo.salvar({ ...base, cartas: { ...cartas, pacotesDisponiveis: 0, fragmentos: 2, idsDasCartasObtidas: [id], cartasEquipadasPorProfissao: { mineracao: id } } })
+    const lida = (await repo.obter(base.idDaPartida))!
+    expect(lida.cartas).toMatchObject({ pacotesDisponiveis: 1, fragmentos: 0, copiasPorCarta: { [id]: 1 }, cartasEquipadasPorProfissao: { mineracao: id } })
+    const nova = { ...lida, cartas: { ...lida.cartas, copiasPorCarta: { [id]: 5 }, sobrasPorEspaco: { mineracao: { xp: 8, itens: 99, material: 0 }, combate: { xp: 50, itens: 0, material: 0 } } } }
+    await repo.salvar(nova)
+    expect(await repo.obter(base.idDaPartida)).toEqual(nova)
+    await expect(repo.salvar({ ...nova, cartas: { ...nova.cartas, copiasPorCarta: { 'carta.x': 1 } } })).rejects.toThrow('não descoberta')
+    await expect(repo.salvar({ ...nova, cartas: { ...nova.cartas, sobrasPorEspaco: { mineracao: { xp: 100, itens: 0, material: 0 } } } })).rejects.toThrow('sobrasPorEspaco')
+  })
+
   it('migra v12 para o Legado preservando os níveis, ouro e Brasas não gastas', async () => {
     const atual = criarPartidaLocal({
       idDaPartida: 'migra-v12-legado', criadoEm: '2026-11-03T12:00:00.000Z',
@@ -486,6 +501,16 @@ describe("repositório de partidas em IndexedDB", () => {
     expect(revisitada?.masmorra.incursaoAutomaticaAtiva).toBeNull()
     expect(revisitada?.masmorra.ultimaIncursaoAutomatica).toEqual(encerrada.masmorra.ultimaIncursaoAutomatica)
     expect(() => finalizarIncursaoAutomatica(revisitada!, '2026-11-04T12:27:00Z')).toThrow('Não existe')
+  })
+
+  it('exclui só a partida pedida e aceita um ID que não existe', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    for (const idDaPartida of ['excluir-sai', 'excluir-fica']) await repo.salvar(criarPartidaLocal({ idDaPartida,
+      criadoEm: '2026-12-24T12:00:00.000Z', versaoDoConteudo: 'test', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente }))
+    await repo.excluir('excluir-sai')
+    await repo.excluir('nunca-existiu')
+    expect(await repo.obter('excluir-sai')).toBeNull()
+    expect((await repo.obter('excluir-fica'))?.personagem.nome).toBe('Ailith')
   })
 
   it('migra v17 preservando Incursão Automática, inventário e progresso de Dún Liath', async () => {

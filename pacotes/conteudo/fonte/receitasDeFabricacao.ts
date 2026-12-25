@@ -5,6 +5,7 @@
  */
 import type { DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
 import { RECEITAS_DE_PRESTIGIO } from './conteudoDePrestigios'
+import { RECEITAS_DE_ESPOLIOS } from './receitasDeEspolios'
 
 /** Encadeia coleta e produção: Cloch vira material tratado, que também serve de ingrediente para o reforço. */
 export const RECEITAS_INICIAIS_DE_FABRICACAO = [
@@ -468,6 +469,7 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
     ingredientes: [{ idDaDefinicao: 'material.maros', quantidade: 4 }, { idDaDefinicao: 'material.saiste', quantidade: 2 }],
     saida: { tipo: 'item', idDaDefinicao: 'item.consumivel.elixir-maros', nome: 'Elixir de Marós', quantidade: 1 },
   },
+  ...RECEITAS_DE_ESPOLIOS,
   ...RECEITAS_DE_PRESTIGIO,
 ] as const satisfies readonly DefinicaoDeReceitaDeFabricacao[]
 

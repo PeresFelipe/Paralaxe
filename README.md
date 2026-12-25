@@ -16,7 +16,7 @@ Os saves anteriores são migrados para o novo esquema na leitura; antes de testa
 
 ## Executar
 
-Requisitos recomendados: Node.js 24 e pnpm 12.26.0 (versão fixada no `package.json`).
+Requisitos recomendados: Node.js 24 e pnpm 12.30.1 (versão fixada no `package.json`).
 
 ```bash
 pnpm install
@@ -66,6 +66,12 @@ Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/cont
 - [Estado atual](documentacao/implementacao/ESTADO-ATUAL.md).
 - [Capturas visuais com Playwright](documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md): evidências automatizadas das jornadas reais em celular, tablet e desktop.
 - [Tradução para PT-BR](documentacao/implementacao/TRADUCAO-PTBR.md): caminhos, comandos e compatibilidade.
+
+## Notas de atualização
+
+[NOTAS-DE-ATUALIZACAO.md](NOTAS-DE-ATUALIZACAO.md) registra cada versão, com novidades e correções separadas. O jogo mostra esse mesmo arquivo em **Configurações → Sobre → Notas de atualização**.
+
+É obrigatório: toda proposta que muda o jogo sobe a versão nos dois `package.json` e escreve a nota dela. `pnpm analisar` recusa a proposta sem isso.
 
 ## Partidas existentes
 

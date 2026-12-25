@@ -26,10 +26,15 @@ export function criarServidorDaConta(buscar: typeof fetch = (...pedido) => fetch
   }
   return {
     abrir: (comprovante: string, nonce: string) => pedir<{ testes: boolean }>('sessao', 'POST', { comprovante, nonce }),
-    verificar: () => pedir<{ testes: boolean }>('sessao'),
+    verificar: async () => {
+      const sessao = await pedir<{ testes: boolean } | { semSessao: true }>('sessao')
+      if ('semSessao' in sessao) throw new FalhaDaConta('sem-sessao', 'Entre com o Google.')
+      return sessao
+    },
     sair: () => pedir('sessao', 'DELETE'),
     listar: async () => (await pedir<{ partidas: PartidaDoServidor[] }>('partidas')).partidas,
     guardar: async (id: string, versaoBase: number, conteudo: string) => (await pedir<{ versao: number }>(`partidas/${id}`, 'PUT', { versaoBase, conteudo })).versao,
+    excluir: (id: string) => pedir(`partidas/${id}`, 'DELETE'),
     apagarConta: () => pedir('conta', 'DELETE'),
   }
 }

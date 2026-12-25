@@ -5,14 +5,15 @@
 import type { PartidaLocal } from '@paralaxe/dominio'
 import type { RepositorioDePartidasLocais } from '@paralaxe/interface'
 import type { Armazenamento } from './contaGoogle'
-import { FalhaDaConta, type MotivoDaFalha, type ServidorDaConta } from './servidorDaConta'
+import { FalhaDaConta, type MotivoDaFalha, type PartidaDoServidor, type ServidorDaConta } from './servidorDaConta'
 
 export const CHAVE_DOS_VINCULOS = 'paralaxe.partidas-na-conta'
 const INTERVALO_ENTRE_ENVIOS_EM_MS = 60_000
 /** Vínculo de quem escolheu manter o personagem só neste navegador. */
 const SO_NESTE_NAVEGADOR = ''
 
-interface Vinculo { conta: string; versao: number; marca: string }
+/** `excluida`: saiu deste navegador e ainda precisa sair da conta. */
+interface Vinculo { conta: string; versao: number; marca: string; excluida?: boolean }
 type Vinculos = Record<string, Vinculo>
 export interface PartidaDaConta { versao: number; partida: PartidaLocal }
 export interface Conflito { local: PartidaLocal; remota: PartidaDaConta }
@@ -62,6 +63,17 @@ export function planejar(conta: string, locais: readonly PartidaLocal[], remotas
   return plano
 }
 
+function lerVinculosDe(armazenamento: () => Armazenamento): Vinculos {
+  try {
+    const dados: unknown = JSON.parse(armazenamento().getItem(CHAVE_DOS_VINCULOS) ?? '{}')
+    return dados && typeof dados === 'object' && !Array.isArray(dados) ? dados as Vinculos : {}
+  } catch { return {} }
+}
+/** ID da conta que guarda (ou vai guardar) uma cópia do personagem; vazio quando ele só existe neste navegador. */
+export function obterContaDoPersonagem(id: string, armazenamento: () => Armazenamento) {
+  return lerVinculosDe(armazenamento)[id]?.conta ?? SO_NESTE_NAVEGADOR
+}
+
 export type Sincronizador = ReturnType<typeof criarSincronizador>
 
 export function criarSincronizador({ conta, repositorio, servidor, armazenamento, serializarBackup, lerBackup, intervalo = INTERVALO_ENTRE_ENVIOS_EM_MS }: Conversores & {
@@ -76,14 +88,13 @@ export function criarSincronizador({ conta, repositorio, servidor, armazenamento
   let encerrado = false
   const ouvintes = new Set<() => void>()
 
-  function lerVinculos(): Vinculos {
-    try {
-      const dados: unknown = JSON.parse(armazenamento().getItem(CHAVE_DOS_VINCULOS) ?? '{}')
-      return dados && typeof dados === 'object' && !Array.isArray(dados) ? dados as Vinculos : {}
-    } catch { return {} }
-  }
+  const lerVinculos = () => lerVinculosDe(armazenamento)
   function vincular(id: string, vinculo: Vinculo) {
     try { armazenamento().setItem(CHAVE_DOS_VINCULOS, JSON.stringify({ ...lerVinculos(), [id]: vinculo })) } catch { /* Será comparado de novo na próxima entrada. */ }
+  }
+  function desvincular(id: string) {
+    const { [id]: _, ...restantes } = lerVinculos()
+    armazenamento().setItem(CHAVE_DOS_VINCULOS, JSON.stringify(restantes))
   }
   function mudarSituacao(nova: SituacaoDaConta) {
     if (nova === situacao) return
@@ -102,10 +113,47 @@ export function criarSincronizador({ conta, repositorio, servidor, armazenamento
     const salva = await repositorio.obter(partida.idDaPartida)
     vincular(partida.idDaPartida, { conta, versao, marca: marcar(salva ?? partida) })
   }
+  /**
+   * Termina na conta as exclusões feitas sem conexão. Se o personagem avançou em outro aparelho depois disso,
+   * ou voltou por uma cópia restaurada, ele fica. Devolve os que ainda não saíram, para não serem baixados de novo.
+   */
+  async function concluirExclusoes(guardadas?: readonly PartidaDoServidor[]) {
+    const faltam = new Set<string>()
+    const pedidas = Object.entries(lerVinculos()).filter(([, vinculo]) => vinculo.excluida && vinculo.conta === conta)
+    if (!pedidas.length) return faltam
+    const naConta = guardadas ?? await servidor.listar()
+    for (const [id, { versao }] of pedidas) {
+      if (await repositorio.obter(id)) continue
+      if (naConta.some(item => item.id === id && item.versao === versao)) {
+        faltam.add(id)
+        try { await servidor.excluir(id) } catch { continue }
+      }
+      desvincular(id)
+    }
+    return faltam
+  }
+  /** Sai primeiro do navegador. Sem conexão, a saída da conta fica anotada para depois. */
+  async function excluir(id: string) {
+    const anotado = lerVinculos()[id]
+    const naConta = !encerrado && anotado?.conta === conta
+    if (naConta) vincular(id, { ...anotado, excluida: true })
+    try { await repositorio.excluir(id) }
+    catch (falha) {
+      if (naConta) vincular(id, anotado)
+      throw falha
+    }
+    pendentes.delete(id)
+    emConflito.delete(id)
+    if (!naConta) return
+    try { await servidor.excluir(id); desvincular(id) }
+    catch (falha) { mudarSituacao(falha instanceof FalhaDaConta ? falha.motivo : 'recusado') }
+  }
   async function enviarPendentes() {
     if (relogio) clearTimeout(relogio)
     relogio = null
     if (encerrado) return
+    // Uma exclusão que falhar de novo continua anotada e não segura os envios.
+    try { await concluirExclusoes() } catch { /* Próxima tentativa no próximo envio. */ }
     const ids = [...pendentes].filter(id => !emConflito.has(id))
     if (!ids.length) return
     mudarSituacao('enviando')
@@ -147,7 +195,8 @@ export function criarSincronizador({ conta, repositorio, servidor, armazenamento
         mudarSituacao(falha instanceof FalhaDaConta ? falha.motivo : 'recusado')
         throw falha
       }
-      const remotas = guardadas.flatMap(({ id, versao, conteudo }) => {
+      const excluidas = await concluirExclusoes(guardadas)
+      const remotas = guardadas.filter(({ id }) => !excluidas.has(id)).flatMap(({ id, versao, conteudo }) => {
         try {
           const partida = lerBackup(conteudo).find(item => item.idDaPartida === id)
           if (partida) return [{ versao, partida }]
@@ -183,6 +232,12 @@ export function criarSincronizador({ conta, repositorio, servidor, armazenamento
     repositorio: {
       ...repositorio,
       salvar: partida => acompanhar([partida], () => repositorio.salvar(partida)),
+      // Entra na fila dos envios: um envio em curso não pode devolver à conta o que acabou de sair.
+      excluir: id => {
+        const saida = envio.then(() => excluir(id), () => excluir(id))
+        envio = saida.catch(() => { /* Quem pediu recebe a falha. */ })
+        return saida
+      },
       salvarVarias: partidas => acompanhar(partidas, async () => {
         if (repositorio.salvarVarias) return repositorio.salvarVarias(partidas)
         for (const partida of partidas) await repositorio.salvar(partida)

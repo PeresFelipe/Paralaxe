@@ -18,6 +18,16 @@ armadura.guarnicao-botas.png <- armor/steel_boots.png
 ferramenta.mineracao.picareta.png <- tools/pickaxe.png
 ferramenta.lenhador.machado-corte.png <- tools/axe.png
 ferramenta.pesca.equipamento-pesca.png <- tools/fishing_rod.png
+item.espolio.pena.png <- magic/quill.png
+item.espolio.couro.png <- materials/leather_hide.png
+item.espolio.goma.png <- ../objects/decals/goo.png
+item.espolio.osso.png <- materials/bone.png
+item.espolio.trapo.png <- materials/cloth.png
+item.espolio.rubi.png <- materials/ruby.png
+caminho.colar-de-presas.png <- armor/tooth_necklace.png
+caminho.coroa-viscosa.png <- armor/gold_crown.png
+caminho.manto-do-rei.png <- armor/red_cloak.png
+caminho.anel-de-brasa.png <- armor/ruby_ring.png
 
 Arquivos em /arte/retorno/ e a origem de cada um em packs/:
 ampulheta.png <- ui/hud/hourglass.png

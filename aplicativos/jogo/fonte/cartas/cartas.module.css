@@ -1,0 +1,93 @@
+.tela{display:grid;gap:var(--ui-space-4);width:100%;max-width:var(--ui-size-content-max-width);margin-inline:auto;color:var(--ui-color-text)}
+.contador{margin:0;color:var(--ui-color-text-muted);font-size:var(--ui-font-size-sm);font-variant-numeric:tabular-nums}
+.abas{display:flex;gap:var(--ui-space-2);border-bottom:var(--ui-size-border) solid var(--ui-color-border);padding-bottom:var(--ui-space-2)}
+.abas>button{min-width:var(--ui-size-cards-tab-min-width);min-height:var(--ui-size-button-lg)}
+.acoes{display:flex;flex-wrap:wrap;gap:var(--ui-space-2)}
+
+/* Pacotes */
+.pacote{display:grid;grid-template-columns:minmax(var(--ui-size-cards-package-column-min),.85fr) minmax(0,1.2fr);overflow:hidden;border:var(--ui-size-border) solid var(--ui-color-border-strong);border-radius:var(--ui-radius-xl);background:var(--ui-color-surface)}
+.pacoteArte{display:grid;min-height:var(--ui-size-cards-package-min-height);place-items:center;overflow:hidden;padding:var(--ui-space-4);background:var(--ui-color-surface-sunken)}
+.pacoteArte img{width:min(100%,var(--ui-size-cards-package-art-width));max-height:var(--ui-size-cards-package-art-max-height);object-fit:contain;filter:drop-shadow(var(--ui-shadow-scene));animation:pulsoPacote var(--ui-transition-cards-package-pulse) infinite alternate}
+.pacoteArte img[data-vazio=true]{opacity:.45;filter:grayscale(1);animation:none}
+.pacoteInformacoes{display:grid;align-content:center;gap:var(--ui-space-3);padding:clamp(var(--ui-space-4),4vw,var(--ui-space-8))}
+.pacoteInformacoes h2,.aberturaCabecalho h2{margin:0;font:var(--ui-font-weight-bold) var(--ui-font-size-xl)/var(--ui-line-height-comfortable) var(--ui-font-family-body)}
+.pacoteInformacoes p{margin:0;line-height:var(--ui-line-height-relaxed)}
+
+/* Abertura */
+.abertura{display:grid;gap:var(--ui-space-4);scroll-margin-block:var(--ui-space-4)}
+.aberturaCabecalho{display:flex;align-items:center;justify-content:space-between;gap:var(--ui-space-3)}
+.cartasDaAbertura{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(var(--ui-space-2),2.5vw,var(--ui-space-5));width:min(100%,var(--ui-size-cards-opening-max-width));margin:0 auto;padding:0;list-style:none}
+.cartasDaAbertura>li{display:grid;grid-template-rows:1fr auto;gap:var(--ui-space-2);min-width:0}
+.cartaSelada.cartaSelada{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;overflow:hidden;border:var(--ui-size-border) solid var(--ui-color-border-strong);border-radius:var(--ui-radius-lg);background:var(--ui-color-surface-sunken);box-shadow:var(--ui-shadow-cards-reveal)}
+.cartaSelada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cartaSelada span span{position:absolute;inset:0;display:grid;place-items:center;color:var(--vida-cor-ouro);font:var(--ui-font-weight-bold) var(--ui-font-size-2xl)/var(--ui-line-height-dense) var(--ui-font-family-display);text-shadow:var(--ui-shadow-cards-label)}
+.cartaVirada{overflow:hidden;border:var(--ui-size-border) solid var(--ui-color-warning);border-radius:var(--ui-radius-lg);background:var(--ui-color-surface);box-shadow:var(--ui-shadow-cards-common-rarity);animation:virarCarta var(--ui-transition-cards-flip) both}
+[data-raridade=incomum]>.cartaVirada{border-color:var(--ui-color-resource-mana);box-shadow:var(--ui-shadow-cards-uncommon-rarity)}
+.faceDaCarta{display:grid;gap:var(--ui-space-1);padding:var(--ui-space-2);text-align:center;overflow-wrap:break-word}
+.faceDaCarta strong{font:var(--ui-font-weight-bold) var(--ui-font-size-md)/var(--ui-line-height-compact) var(--ui-font-family-display)}
+.faceDaCarta small,.faceDaCarta em{color:var(--ui-color-text-muted);font-size:var(--ui-font-size-2xs);font-style:normal}
+.faceDaCarta em[data-tom=ganho]{color:var(--ui-color-success);font-weight:var(--ui-font-weight-bold)}
+.instrucao{margin:0;color:var(--ui-color-warning-text);text-align:center;font-weight:var(--ui-font-weight-bold)}
+.abertura>.acoes{justify-content:center}
+
+/* Coleção */
+.colecao{display:grid;gap:var(--ui-space-5);min-width:0}
+.filtros{display:flex;gap:var(--ui-space-1);overflow-x:auto;padding-bottom:var(--ui-space-2);scrollbar-width:thin}
+.filtros>button{flex:0 0 auto;min-height:var(--ui-dimension-44px);white-space:nowrap}
+.grupo{display:grid;gap:var(--ui-space-2)}
+.grupo>header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-1) var(--ui-space-2)}
+.grupo h2{margin:0;font:var(--ui-font-weight-bold) var(--ui-font-size-lg)/var(--ui-line-height-compact) var(--ui-font-family-body)}
+.grupo>header>p{margin:0 0 0 auto;font-size:var(--ui-font-size-sm)}
+.grupo>header>p:not([data-tom]){color:var(--ui-color-text-muted)}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-space-3)}
+.carta.carta{display:block;width:100%;min-width:0;height:100%;padding:0;overflow:hidden;border:var(--ui-size-border) solid var(--ui-color-border);border-radius:var(--ui-radius-md);background:var(--ui-color-surface-sunken);color:var(--ui-color-text);text-align:left}
+.carta>[data-ui-slot=label]{display:grid;grid-template-rows:auto 1fr;width:100%;height:100%}
+.carta:hover{border-color:var(--ui-color-warning)}
+.carta[data-equipada=true]{border-color:var(--ui-color-warning);box-shadow:0 0 0 var(--ui-size-border) var(--ui-color-warning)}
+.arte{position:relative;display:block;overflow:hidden}
+.ilustracao{display:block;width:100%;aspect-ratio:25/16;background:var(--ui-color-surface-raised)}
+.ilustracao img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.misterio{display:grid;aspect-ratio:25/16;place-items:center;background:var(--ui-color-background);color:var(--ui-color-text-muted);font-size:var(--ui-font-size-2xl)}
+.seloEquipada{position:absolute;top:var(--ui-space-1);right:var(--ui-space-1);padding:var(--ui-space-0-5) var(--ui-space-2);border:var(--ui-size-border) solid var(--ui-color-warning);border-radius:var(--ui-radius-sm);background:var(--ui-color-surface-sunken);color:var(--ui-color-warning-text);font-size:var(--ui-font-size-2xs);font-weight:var(--ui-font-weight-bold)}
+.textos{display:grid;align-content:start;gap:var(--ui-space-0-5);padding:var(--ui-space-2);overflow-wrap:break-word;white-space:normal}
+.textos strong{font:var(--ui-font-weight-bold) var(--ui-font-size-sm)/var(--ui-line-height-compact) var(--ui-font-family-display)}
+.textos small{color:var(--ui-color-text-muted);font-size:var(--ui-font-size-2xs)}
+.carta[data-descoberta=false] .textos strong,.carta[data-descoberta=false] .efeito{color:var(--ui-color-text-muted)}
+.efeito{color:var(--ui-color-success);font-size:var(--ui-font-size-sm);font-weight:var(--ui-font-weight-semibold)}
+.raridade.raridade{color:var(--ui-color-warning-text)}
+.raridade.raridade[data-raridade=incomum]{color:var(--ui-color-resource-mana-text)}
+
+/* Janela da carta */
+.detalhe{display:grid;gap:var(--ui-space-3);padding:var(--ui-space-4) var(--ui-space-4) 0}
+.detalhe p{margin:0;line-height:var(--ui-line-height-relaxed)}
+.detalhe .arte{width:min(100%,var(--ui-size-cards-package-art-width));margin-inline:auto;border-radius:var(--ui-radius-md)}
+.niveis{display:grid;gap:var(--ui-space-1);margin:0;padding:0;list-style:none}
+.niveis li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:var(--ui-space-3);padding:var(--ui-space-2) var(--ui-space-3);border:var(--ui-size-border) solid var(--ui-color-border);border-radius:var(--ui-radius-sm);color:var(--ui-color-text-muted)}
+.niveis li[aria-current]{border-color:var(--ui-color-success-border);background:var(--ui-color-success-surface);color:var(--ui-color-text)}
+.niveis li[aria-current] strong{color:var(--ui-color-success)}
+.rodape{position:sticky;bottom:0;padding-block:var(--ui-space-2) var(--ui-space-4);background:var(--ui-color-surface-raised)}
+
+/* Carta em uso, nas telas de ofício e de luta */
+.emUso{display:grid;grid-template-columns:var(--ui-dimension-72px) minmax(0,1fr) auto;align-items:center;gap:var(--ui-space-3);margin-block:var(--ui-space-3)}
+.emUso p{display:grid;gap:var(--ui-space-0-5);margin:0;font-size:var(--ui-font-size-sm)}
+.miniatura{overflow:hidden;border-radius:var(--ui-radius-sm)}
+.miniatura>img{display:block;width:100%;aspect-ratio:25/16;object-fit:cover}
+
+@keyframes pulsoPacote{from{transform:translateY(var(--ui-space-0-75)) rotate(-1deg)}to{transform:translateY(calc(-1 * var(--ui-space-1-5))) rotate(1deg)}}
+@keyframes virarCarta{from{transform:perspective(var(--ui-size-cards-perspective)) rotateY(90deg) scale(.92);opacity:.5}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pacoteArte img,.cartaVirada{animation:none}}
+@media(max-width:640px){
+.abas>button{flex:1 1 0;min-width:0}
+.pacote{grid-template-columns:minmax(0,1fr)}
+.pacoteArte{min-height:0}
+.pacoteArte img{width:var(--ui-dimension-130px)}
+.acoes>button{flex:1 1 100%}
+.cartasDaAbertura{gap:var(--ui-space-1)}
+.faceDaCarta{padding:var(--ui-space-1)}
+.faceDaCarta strong,.faceDaCarta .efeito{font-size:var(--ui-font-size-xs)}
+/* Em linhas, a carta cabe inteira: arte ao lado, nome e efeito sem partir palavra. */
+.grade{grid-template-columns:minmax(0,1fr);gap:var(--ui-space-2)}
+.carta>[data-ui-slot=label]{grid-template:auto/var(--ui-dimension-184px) minmax(0,1fr);align-items:center}
+.carta .seloEquipada{right:auto;left:var(--ui-space-1)}
+}
+@media(max-width:400px){.carta>[data-ui-slot=label]{grid-template-columns:40% minmax(0,1fr)}}

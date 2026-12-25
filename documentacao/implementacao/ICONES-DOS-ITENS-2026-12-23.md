@@ -8,7 +8,7 @@ Antes, dezenas de itens dividiam o mesmo desenho: toda madeira era a mesma tora,
 | --- | --- | --- |
 | `itens/` | 184 desenhos do projeto: madeiras, minérios, lingotes, peixes, ervas, comidas, preparos, arcos e peças sem equivalente livre | do projeto |
 | `crawl/` | Armas de Prestígio, algumas armaduras e livros, de Dungeon Crawl Stone Soup | CC0 1.0 |
-| `psy88620/` | Ferramentas de ofício e peças de aço; o autor informa que foram geradas com IA | CC0 1.0 |
+| `psy88620/` | Ferramentas de ofício, peças de aço, espólios e peças dos caminhos; o autor informa que foram geradas com IA | CC0 1.0 |
 | `shikashi/`, `kenney/` | Peças que já existiam, agora usadas por um item só | CC BY 4.0 e CC0 1.0 |
 
 O arquivo leva o ID da definição do item.
