@@ -177,6 +177,13 @@ Os caminhos abaixo são links para os arquivos reais do repositório. Cada descr
 | [pacotes/dominio/fonte/capacidadeDoInventario.test.ts](../../pacotes/dominio/fonte/capacidadeDoInventario.test.ts) | Testes de capacidade que atravessam coleta, fabricação, mercado e masmorra. |
 | [pacotes/dominio/fonte/combate.test.ts](../../pacotes/dominio/fonte/combate.test.ts) | Testes do simulador com um catálogo pequeno e controlado. |
 | [pacotes/dominio/fonte/combate.ts](../../pacotes/dominio/fonte/combate.ts) | Simulação determinística de combate automático e aplicação de seus resultados. |
+| [pacotes/dominio/fonte/tiposDeCombate.ts](../../pacotes/dominio/fonte/tiposDeCombate.ts) | Contratos do combate. |
+| [pacotes/dominio/fonte/calculosDeCombate.ts](../../pacotes/dominio/fonte/calculosDeCombate.ts) | Contas de dano, defesa e recursos. |
+| [pacotes/dominio/fonte/preferenciasDeCombate.ts](../../pacotes/dominio/fonte/preferenciasDeCombate.ts) | Estilo, técnicas e poções escolhidos. |
+| [pacotes/dominio/fonte/estatisticasDeCombate.ts](../../pacotes/dominio/fonte/estatisticasDeCombate.ts) | Valores do herói na luta, a partir de atributos, peças e cartas. |
+| [pacotes/dominio/fonte/escolhaDeTecnica.ts](../../pacotes/dominio/fonte/escolhaDeTecnica.ts) | Qual técnica usar a cada momento. |
+| [pacotes/dominio/fonte/consumoNoCombate.ts](../../pacotes/dominio/fonte/consumoNoCombate.ts) | Uso de poções durante a luta. |
+| [pacotes/dominio/fonte/sorteio.ts](../../pacotes/dominio/fonte/sorteio.ts) | Gerador de números com semente. |
 | [pacotes/dominio/fonte/continuidade.test.ts](../../pacotes/dominio/fonte/continuidade.test.ts) | Testes da conservação do trabalho selecionado durante situações de risco. |
 | [pacotes/dominio/fonte/continuidade.ts](../../pacotes/dominio/fonte/continuidade.ts) | Coordena a continuidade do trabalho seguro ao entrar e sair de situações de risco. |
 | [pacotes/dominio/fonte/economia.test.ts](../../pacotes/dominio/fonte/economia.test.ts) | Testes da compra de equipamentos no mercado PNJ. |
@@ -191,6 +198,10 @@ Os caminhos abaixo são links para os arquivos reais do repositório. Cada descr
 | [pacotes/dominio/fonte/jornada.ts](../../pacotes/dominio/fonte/jornada.ts) | Metas voluntárias e memória das primeiras fabricações. |
 | [pacotes/dominio/fonte/masmorra.test.ts](../../pacotes/dominio/fonte/masmorra.test.ts) | Testes de transições da expedição usando um mapa mínimo com uma bifurcação. |
 | [pacotes/dominio/fonte/masmorra.ts](../../pacotes/dominio/fonte/masmorra.ts) | Regras da expedição de Dún Liath: rota, salas, decisões, combate e extração. |
+| [pacotes/dominio/fonte/tiposDaMasmorra.ts](../../pacotes/dominio/fonte/tiposDaMasmorra.ts) | Contratos da expedição. |
+| [pacotes/dominio/fonte/saquesDaMasmorra.ts](../../pacotes/dominio/fonte/saquesDaMasmorra.ts) | Sorteio de peças, raridades e baús. |
+| [pacotes/dominio/fonte/encontrosDaMasmorra.ts](../../pacotes/dominio/fonte/encontrosDaMasmorra.ts) | As lutas das salas, com inimigos ajustados à dificuldade. |
+| [pacotes/dominio/fonte/retornoDaMasmorra.ts](../../pacotes/dominio/fonte/retornoDaMasmorra.ts) | Extração, derrota e retorno à cidade. |
 | [pacotes/dominio/fonte/ocioso.test.ts](../../pacotes/dominio/fonte/ocioso.test.ts) | Testes da conversão de tempo em coleta e experiência de profissão. |
 | [pacotes/dominio/fonte/ocioso.ts](../../pacotes/dominio/fonte/ocioso.ts) | Motor de coleta e experiência das profissões. |
 | [pacotes/dominio/fonte/personagem.test.ts](../../pacotes/dominio/fonte/personagem.test.ts) | Testes do estado inicial da partida e das validações de criação. |

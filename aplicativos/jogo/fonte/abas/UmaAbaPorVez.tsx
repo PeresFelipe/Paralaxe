@@ -37,7 +37,7 @@ export function AvisoDeOutraAba({ aoJogar }: { aoJogar: () => void }) {
         <h1 id="outra-aba-titulo">O jogo está aberto em outra aba</h1>
         <p>Jogue em uma aba por vez, para não perder progresso. Se você continuar aqui, a outra aba para.</p>
       </div>
-      <Button variant="primary" onClick={aoJogar}>Jogar aqui</Button>
+      <Button variant="primary" fullWidth onClick={aoJogar}>Jogar aqui</Button>
     </Card>
   </main>
 }

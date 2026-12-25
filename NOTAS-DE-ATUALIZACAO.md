@@ -16,6 +16,18 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.23.0 - 25/12/2026
+
+### Novidades
+
+- Se o Paralaxe já estiver aberto em outra aba, o jogo avisa e você escolhe em qual quer jogar.
+- O jogo ficou mais leve para baixar e abrir.
+
+### Correções
+
+- O trabalho rendia um pouco menos com o jogo aberto do que fechado. Agora rende igual.
+- Jogar em duas abas ao mesmo tempo podia apagar parte do progresso.
+
 ## 0.22.0 - 25/12/2026
 
 ### Novidades

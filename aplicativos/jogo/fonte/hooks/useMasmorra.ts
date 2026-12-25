@@ -98,3 +98,6 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
     tratarAceitarContrato, tratarIniciar, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair,
     tratarIniciarIncursao, tratarFinalizarIncursao, tratarCancelarIncursao }
 }
+
+/** Tudo o que as telas de Dún Liath leem e pedem; cada uma usa a sua parte. */
+export type ControleDaMasmorra = ReturnType<typeof useMasmorra>
