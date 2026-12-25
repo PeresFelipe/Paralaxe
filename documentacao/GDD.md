@@ -289,6 +289,10 @@ Ocupa espaço normal de Anel e aumenta Vida, Mana e Fôlego máximas enquanto eq
 
 Objeto ligado a lore, diálogo, evento, civilização antiga ou conteúdo secreto. Não concede vantagem obrigatória de progressão.
 
+Guarda sete memórias de Dún Liath: uma no Arquivo Partido e uma em cada evento-base (§32), pela escolha **Escutar a pedra**. Precisa estar na bolsa. Ouvir devolve um pouco de Mana e Fôlego naquela expedição e registra a memória no Códice, mesmo após uma derrota. Com as sete, a pedra lembra o próprio nome e conclui o desafio **O nome da pedra** (60 moedas).
+
+Quem escolheu outro presente a encontra na Estante Oculta. As memórias não dizem quem rompeu o tratado (§27).
+
 ### Kit de Sobrevivência
 
 Contém somente consumíveis normais que podem ser obtidos por outros meios.

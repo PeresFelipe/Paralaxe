@@ -24,11 +24,14 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - Botões, painéis e abas agora têm cantos retos e relevo de pixel, no lugar de brilhos e degradês.
 - Na criação do personagem, tudo fica centralizado e cada presente mostra o seu desenho.
 - A tela de entrada e várias telas do jogo têm menos texto repetido.
+- A Pedra Sem Nome agora guarda sete memórias de Dún Liath. Leve a pedra na bolsa e escute o que ela lembra em certos encontros. Quem ouvir todas descobre o nome dela.
+- Quem escolheu outro presente pode achar a Pedra Sem Nome na Estante Oculta, em Dún Liath.
+- Novo desafio: O nome da pedra, com prêmio de 60 moedas.
 
 ### Correções
 
 - Na revisão do personagem, os nomes e as escolhas apareciam grudados.
-- A Pedra Sem Nome prometia diálogos e segredos que ainda não existem. Agora a descrição diz a verdade.
+- A Pedra Sem Nome prometia segredos e não fazia nada.
 
 ## 0.23.1 - 25/12/2026
 

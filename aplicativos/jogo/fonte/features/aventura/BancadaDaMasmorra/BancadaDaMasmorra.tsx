@@ -28,7 +28,7 @@ import estilosDaLuta from '@/vida/masmorra/masmorra.module.css';
  */
 import { Button, Card } from "@/components/ui";
 import {
-  adaptarInimigoParaDificuldade, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
+  adaptarInimigoParaDificuldade, obterEscolhaDaPedra, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
   type AcoesDoJogadorNaSala
 } from "@paralaxe/dominio";
 import estilos from "./BancadaDaMasmorra.module.css";
@@ -116,6 +116,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
   const noChefe = atualSala.id === "sala.fairtheoir";
   const bloqueado = ocupado || luta.ativa;
   const evento = obterEventoDaMasmorra(atualSala.idDoEvento);
+  const escolhaDaPedra = evento ? obterEscolhaDaPedra(partida, evento.id) : null;
   const aguardaDecisao = Boolean(evento && !salaResolvido) || atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor;
   const temBusca = salaPermiteBusca(atualSala);
   const obterInimigo = (id: string) => {
@@ -277,7 +278,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
               <div ref={escolhasDoEvento} className={estilos.escolhaNarrativa}>
                 <EscolhasDaMasmorra
                   titulo="O que você faz?"
-                  escolhas={evento.escolhas.map(({ id, titulo, detalhe }) => ({ id, titulo, detalhe, confirmar: titulo }))}
+                  escolhas={[...evento.escolhas, ...(escolhaDaPedra ? [escolhaDaPedra] : [])].map(({ id, titulo, detalhe }) => ({ id, titulo, detalhe, confirmar: titulo }))}
                   ocupado={ocupado}
                   selecionada={rotaSelecionada}
                   aoSelecionar={selecionarRota}

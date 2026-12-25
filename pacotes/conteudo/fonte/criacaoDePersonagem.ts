@@ -154,7 +154,7 @@ export const PRESENTES_INICIAIS = [
   {
     id: "semNome-pedra",
     nome: 'Pedra Sem Nome',
-    resumo: 'Só uma lembrança. Não ajuda em nada por enquanto.',
+    resumo: 'Guarda memórias de Dún Liath e um nome a descobrir.',
     concessoes: [{ tipo: 'item', idDaDefinicao: "item.missao.semNome-pedra", quantidade: 1 }],
   },
   {

@@ -2,7 +2,7 @@
  * @file Catálogo de conhecimento e desafios da campanha local.
  * Descobertas vêm de fatos do save; cada desafio paga algumas moedas uma única vez.
  */
-import { contarVitorias, type PartidaLocal } from '@paralaxe/dominio'
+import { contarMemoriasOuvidas, contarVitorias, MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, type PartidaLocal } from '@paralaxe/dominio'
 import { CLASSES_DE_PERSONAGEM } from './criacaoDePersonagem'
 import { ATIVIDADES_OCIOSAS_INICIAIS } from './atividadesOciosas'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from './receitasDeFabricacao'
@@ -12,7 +12,7 @@ import { DUN_LIATH_FACIL } from './masmorra'
 import { NOMES_DOS_OFICIOS } from './oficios'
 import { NOMES_DOS_TIPOS_DE_SALA } from './tiposDeSala'
 
-export type CategoriaDoCodice = 'classe' | 'oficio' | 'atividade' | 'receita' | 'material' | 'equipamento' | 'tecnica' | 'inimigo' | 'masmorra' | 'sala'
+export type CategoriaDoCodice = 'classe' | 'oficio' | 'atividade' | 'receita' | 'material' | 'equipamento' | 'tecnica' | 'inimigo' | 'masmorra' | 'sala' | 'memoria'
 export interface EntradaDoCodice { id: string; categoria: CategoriaDoCodice; nome: string; descricao: string }
 
 /** Catálogo ordenado por categoria; IDs são persistidos, nomes/descrições permanecem atualizáveis. */
@@ -30,6 +30,7 @@ export const ENTRADAS_DO_CODICE: readonly EntradaDoCodice[] = [
   ...INIMIGOS.map((item) => ({ id: `inimigo.${item.id}`, categoria: 'inimigo' as const, nome: item.nome, descricao: `Ameaça de nível ${item.nivelDeCombate}.` })),
   { id: `masmorra.${DUN_LIATH_FACIL.id}`, categoria: 'masmorra' as const, nome: DUN_LIATH_FACIL.nome, descricao: `${DUN_LIATH_FACIL.salas.length} salas conhecidas na Fortaleza Cinzenta.` },
   ...DUN_LIATH_FACIL.salas.map((item) => ({ id: `sala.${item.id}`, categoria: 'sala' as const, nome: item.nome, descricao: `${NOMES_DOS_TIPOS_DE_SALA[item.tipo]}.` })),
+  ...[...MEMORIAS_DA_PEDRA, NOME_DA_PEDRA].map(({ id, nome, texto }) => ({ id, categoria: 'memoria' as const, nome, descricao: texto })),
 ]
 
 /** Reúne as descobertas que o estado atual prova, sem inferir ações só pela posse de itens iniciais. */
@@ -59,6 +60,7 @@ export function obterDescobertasComprovadas(partida: PartidaLocal): string[] {
   }
   if (partida.combate.ultimaExpedicao?.desfecho === 'vitoria') ids.add(`inimigo.${partida.combate.ultimaExpedicao.idDaDefinicaoDoInimigo}`)
   for (const { id } of INIMIGOS) if (contarVitorias(partida, id) > 0) ids.add(`inimigo.${id}`)
+  if (contarMemoriasOuvidas(partida.codice.idsDescobertos) === MEMORIAS_DA_PEDRA.length) ids.add(NOME_DA_PEDRA.id)
   const salasVisitadas = partida.masmorra.expedicaoAtiva?.idsDasSalasVisitadas ?? []
   salasVisitadas.forEach((id) => ids.add(`sala.${id}`))
   if (partida.masmorra.expedicaoAtiva || partida.masmorra.dunLiathFacilConquistado) ids.add(`masmorra.${DUN_LIATH_FACIL.id}`)
@@ -75,6 +77,7 @@ export const DESAFIOS: readonly Desafio[] = [
   { id: 'desafio.rei-esquecido', nome: 'O trono vazio', descricao: 'Vença o Rei Esquecido, no Castelo Vazio.', alvo: 1, moedas: 60, progresso: (p) => Math.min(1, contarVitorias(p, 'inimigo.rei-esquecido')) },
   { id: 'desafio.dragao', nome: 'Fim da gruta', descricao: 'Vença o Dragão da Gruta.', alvo: 1, moedas: 150, progresso: (p) => Math.min(1, contarVitorias(p, 'inimigo.dragao')) },
   { id: 'desafio.contrato-dun-liath', nome: 'A Fortaleza Cinzenta', descricao: 'Conclua o contrato de Dún Liath.', alvo: 1, moedas: 40, progresso: (p) => Number(p.masmorra.contratoConcluido) },
+  { id: 'desafio.nome-da-pedra', nome: 'O nome da pedra', descricao: `Ouça as ${MEMORIAS_DA_PEDRA.length} memórias da Pedra Sem Nome, em Dún Liath.`, alvo: MEMORIAS_DA_PEDRA.length, moedas: 60, progresso: (p) => contarMemoriasOuvidas(p.codice.idsDescobertos) },
   { id: 'desafio.primeiro-oficio-prestigio', nome: 'Mestre de ofício', descricao: 'Alcance Prestígio I em um ofício.', alvo: 1, moedas: 100, progresso: (p) => Number(Object.values(p.profissoes).some((oficio) => oficio.prestigio >= 1)) },
   { id: 'desafio.codice-10', nome: 'Olhos atentos', descricao: 'Tenha 10 descobertas no Códice.', alvo: 10, moedas: 15, progresso: (p) => p.codice.idsDescobertos.length },
   { id: 'desafio.primeiro-prestigio', nome: 'Um novo legado', descricao: 'Alcance o Prestígio I do personagem.', alvo: 1, moedas: 200, progresso: (p) => Number(p.personagem.prestigio.nivel > 0) },

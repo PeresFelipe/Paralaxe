@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import {
   alternarTrava, CHANCES_POR_DIFICULDADE, criarPartidaLocal, derivarEstatisticasDeCombateDoJogador, depositarEquipamentoNoBanco, DIFICULDADES_DE_DUN_LIATH,
   ensinarEEquiparHabilidadesDeCombate, estaTravado, EVENTOS_DA_MASMORRA, gerarDunLiathProcedural, iniciarMasmorra, lerAfixo, RARIDADES_DO_EQUIPAMENTO,
-  resolverSalaDaMasmorra, salaPermiteBusca, simularCombate, TREGUA_INSTAVEL, venderEquipamentoNoMercado, venderPilhaNoMercado,
+  MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, ID_DA_PEDRA_SEM_NOME, obterEventosQueAPedraProcura, resolverSalaDaMasmorra, salaPermiteBusca, simularCombate, TREGUA_INSTAVEL, venderEquipamentoNoMercado, venderPilhaNoMercado,
   type DefinicaoDeMasmorra, type DefinicaoDeSalaDaMasmorra, type DificuldadeDaMasmorra, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  CLASSES_DE_PERSONAGEM, MASMORRAS, obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento,
+  atualizarCodiceEDesafios, CLASSES_DE_PERSONAGEM, MASMORRAS, obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento,
   obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterDefinicaoDeMasmorra, obterPrecoDeVendaDoEquipamento, PRESENTES_INICIAIS,
 } from './indice'
 
@@ -109,6 +109,64 @@ describe('eventos com escolha', () => {
       expect(depois.recursos.folego).toBeGreaterThanOrEqual(0)
       expect(feita?.id).toBe(escolha?.id)
       if (!escolha) expect(() => resolverSalaDaMasmorra(cena.partida, cena.mapa, catalogo, agora, { idDaEscolha: 'outra' })).toThrow('não existe')
+    }
+  })
+})
+
+describe('Pedra Sem Nome', () => {
+  const comPedra = (partida: PartidaLocal): PartidaLocal => ({ ...partida, personagem: { ...partida.personagem, inventario: [{ idDaDefinicao: ID_DA_PEDRA_SEM_NOME, quantidade: 1 }] } })
+  const naSala = (partida: PartidaLocal, achar: (sala: DefinicaoDeSalaDaMasmorra) => boolean) => {
+    let cena: ReturnType<typeof entrar> = null
+    for (let semente = 1; !cena; semente++) cena = entrar(partida, 'normal', semente * 104729, achar)
+    return cena
+  }
+
+  it('ouve uma memória em cada evento e no Arquivo Partido, e a última revela o nome e paga uma vez', () => {
+    let partida = comPedra(nova())
+    const ouro = atualizarCodiceEDesafios(partida).personagem.ouro
+    for (const { id, evento } of MEMORIAS_DA_PEDRA) {
+      expect(partida.codice.idsDescobertos).not.toContain(NOME_DA_PEDRA.id)
+      const cena = naSala(partida, sala => evento ? sala.idDoEvento === evento : sala.id === 'sala.tratado')
+      const acoes = evento ? { idDaEscolha: 'pedra' } : {}
+      const resolvida = resolverSalaDaMasmorra(cena.partida, cena.mapa, catalogo, agora, acoes)
+      expect(resolvida.memoria?.id).toBe(id)
+      const conhecida = { ...cena.partida, codice: resolvida.partida.codice }
+      expect(resolverSalaDaMasmorra(conhecida, cena.mapa, catalogo, agora, acoes).memoria).toBeUndefined()
+      partida = atualizarCodiceEDesafios({ ...partida, codice: resolvida.partida.codice })
+    }
+    expect(partida.codice.idsDescobertos).toContain(NOME_DA_PEDRA.id)
+    expect(partida.desafios.idsConcluidos).toContain('desafio.nome-da-pedra')
+    expect(partida.personagem.ouro).toBeGreaterThanOrEqual(ouro + 60)
+    expect(atualizarCodiceEDesafios(partida)).toBe(partida)
+  })
+
+  it('sem a pedra na bolsa não há escolha extra nem memória', () => {
+    const evento = naSala(nova(), sala => Boolean(sala.idDoEvento))
+    expect(() => resolverSalaDaMasmorra(evento.partida, evento.mapa, catalogo, agora, { idDaEscolha: 'pedra' })).toThrow('não existe')
+    const arquivo = naSala(nova(), sala => sala.id === 'sala.tratado')
+    expect(resolverSalaDaMasmorra(arquivo.partida, arquivo.mapa, catalogo, agora).memoria).toBeUndefined()
+  })
+
+  it('aparece na Estante Oculta só para quem não tem uma', () => {
+    const abrir = (partida: PartidaLocal) => {
+      const cena = naSala(partida, sala => sala.id === 'sala.estante-oculta')
+      return resolverSalaDaMasmorra(cena.partida, cena.mapa, catalogo, agora).partida.masmorra.expedicaoAtiva!.bolsaDaExpedicao.some(item => item.idDaDefinicao === ID_DA_PEDRA_SEM_NOME)
+    }
+    expect(abrir(nova())).toBe(true)
+    expect(abrir(comPedra(nova()))).toBe(false)
+    const guardada = nova()
+    expect(abrir({ ...guardada, personagem: { ...guardada.personagem, banco: { ...guardada.personagem.banco, inventario: [{ idDaDefinicao: ID_DA_PEDRA_SEM_NOME, quantidade: 1 }] } } })).toBe(false)
+  })
+
+  it('puxa para o mapa os eventos que ainda não ouviu', () => {
+    const quase = { ...comPedra(nova()), codice: { idsDescobertos: MEMORIAS_DA_PEDRA.filter(item => item.evento !== 'vozes').map(item => item.id) as string[] } }
+    expect(obterEventosQueAPedraProcura(quase)).toEqual(['vozes'])
+    expect(obterEventosQueAPedraProcura(nova())).toEqual([])
+    for (let semente = 1; semente <= 50; semente++) {
+      const { salas } = gerarDunLiathProcedural(base('normal'), semente * 104729, { eventosProcurados: ['vozes'] })
+      const eventos = salas.flatMap(sala => sala.idDoEvento ?? [])
+      expect(eventos).toContain('vozes')
+      expect(new Set(eventos).size).toBe(eventos.length)
     }
   })
 })

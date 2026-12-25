@@ -88,6 +88,8 @@
 .caminhosRamo {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* Uma terceira opção ocupa a linha toda, sem deixar um vão ao lado. */
+.caminhosRamo > :nth-child(3):last-child { grid-column: 1 / -1; }
 
 .painelConclusao {
   display: flex;

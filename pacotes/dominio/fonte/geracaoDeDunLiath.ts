@@ -4,7 +4,7 @@
  * Varia armadilhas, indícios e a passagem opcional; nenhuma condição bloqueia o chefe.
  */
 import type { DefinicaoDeMasmorra, DefinicaoDeSalaDaMasmorra } from './tiposDaMasmorra'
-import { EVENTOS_DA_MASMORRA } from './eventosDaMasmorra'
+import { EVENTOS_DA_MASMORRA, type IdDoEventoDaMasmorra } from './eventosDaMasmorra'
 import { salaPermiteBusca } from './interacoesDaMasmorra'
 
 /** PRNG inteiro fixo: não depende de Math.random, data ou ambiente. */
@@ -65,13 +65,15 @@ export const ID_DO_LACRE_DO_COMANDANTE = 'item.dun-liath.lacre-comandante'
 /**
  * Troca a busca comum de uma ou duas salas por um evento. Não cria salas nem muda rotas, e
  * a sala sorteada pode ficar num ramo que o jogador não escolheu: eventos não aparecem sempre.
+ * Os procurados pela Pedra Sem Nome saem antes, para as memórias não dependerem só de sorte.
  */
-function distribuirEventos(salas: DefinicaoDeSalaDaMasmorra[], aleatorio: () => number) {
+function distribuirEventos(salas: DefinicaoDeSalaDaMasmorra[], aleatorio: () => number, procurados: readonly IdDoEventoDaMasmorra[]) {
   const sortear = <T>(itens: T[]) => itens.splice(Math.floor(aleatorio() * itens.length), 1)[0]
   const livres = salas.filter(salaPermiteBusca).map(sala => sala.id)
-  const eventos = [...EVENTOS_DA_MASMORRA]
+  const eventos = EVENTOS_DA_MASMORRA.filter(evento => !procurados.includes(evento.id))
+  const primeiros = EVENTOS_DA_MASMORRA.filter(evento => procurados.includes(evento.id))
   const quantidade = aleatorio() < 0.5 ? 1 : 2
-  const escolhidos = new Map(Array.from({ length: quantidade }, () => [sortear(livres), sortear(eventos)] as const))
+  const escolhidos = new Map(Array.from({ length: quantidade }, () => [sortear(livres), sortear(primeiros.length ? primeiros : eventos)] as const))
   return salas.map(sala => {
     const evento = escolhidos.get(sala.id)
     return evento ? { ...sala, nome: evento.nome, descricao: evento.descricao, idDoEvento: evento.id } : sala
@@ -88,7 +90,7 @@ function distribuirEventos(salas: DefinicaoDeSalaDaMasmorra[], aleatorio: () => 
 export function gerarDunLiathProcedural(
   base: DefinicaoDeMasmorra,
   semente: number,
-  opcoes: { possuiLacreDoComandante?: boolean } = {},
+  opcoes: { possuiLacreDoComandante?: boolean; eventosProcurados?: readonly IdDoEventoDaMasmorra[] } = {},
 ): DefinicaoDeMasmorra {
   if (!Number.isSafeInteger(semente)) throw new Error('A semente da Masmorra deve ser um inteiro seguro.')
   if (!base.id.startsWith('masmorra.dun-liath.')) throw new Error('A geração requer uma definição de Dún Liath.')
@@ -147,5 +149,5 @@ export function gerarDunLiathProcedural(
     })
   }
   // Preserva o grafo tutorial vigente; só acrescenta as salas procedurais desta execução.
-  return { ...base, procedural: true, salas: [...distribuirEventos(grafo, aleatorio), ...adicionais] }
+  return { ...base, procedural: true, salas: [...distribuirEventos(grafo, aleatorio, opcoes.eventosProcurados ?? []), ...adicionais] }
 }

@@ -15,6 +15,7 @@ import {
   salaPermiteBusca,
   sortearAchadoDaBusca,
 } from './interacoesDaMasmorra'
+import { guardarMemoria, ID_DA_ESCOLHA_DA_PEDRA, ID_DA_PEDRA_SEM_NOME, type MemoriaDaPedra, obterEscolhaDaPedra, possuiPedraSemNome } from './memoriasDaPedra'
 import type { PartidaLocal } from './personagem'
 import { adicionarInventarioPilha } from './retornoDaMasmorra'
 import { abrirCompartimento, adicionarPilha, sortearEquipamento } from './saquesDaMasmorra'
@@ -228,6 +229,7 @@ export function resolverSalaDaMasmorra(
   let achado: AchadoDaBusca | null = null
   let escolha: EscolhaDoEvento | null = null
   let compartimento: DesfechoDoCompartimento | null = null
+  let memoria: MemoriaDaPedra | null = null
 
   if (sala.idDaDefinicaoDoInimigo) {
     const combateResolucao = resolverCombateSala(
@@ -273,8 +275,11 @@ export function resolverSalaDaMasmorra(
 
   // Um evento sem escolha é só atravessado: nenhuma interação bloqueia a rota.
   if (sala.idDoEvento && acoes.idDaEscolha !== undefined) {
-    escolha = obterEventoDaMasmorra(sala.idDoEvento)?.escolhas.find(item => item.id === acoes.idDaEscolha) ?? null
+    const comPedra = acoes.idDaEscolha === ID_DA_ESCOLHA_DA_PEDRA
+    escolha = comPedra ? obterEscolhaDaPedra(partida, sala.idDoEvento)
+      : obterEventoDaMasmorra(sala.idDoEvento)?.escolhas.find(item => item.id === acoes.idDaEscolha) ?? null
     if (!escolha) throw new Error('Essa escolha não existe nesta sala.')
+    if (comPedra) ({ partida: proximoPartida, memoria } = guardarMemoria(proximoPartida, sala.idDoEvento))
     proximoExecucao = { ...proximoExecucao,
       recursos: aplicarRecursosDaEscolha(proximoExecucao.recursos, escolha),
       bolsaDaExpedicao: (escolha.itens ?? []).reduce((bolsa, item) => adicionarPilha(bolsa, item.idDaDefinicao, item.quantidade), proximoExecucao.bolsaDaExpedicao),
@@ -300,9 +305,13 @@ export function resolverSalaDaMasmorra(
   } else if (sala.tipo === "secreta") {
     proximoExecucao = { ...proximoExecucao,
       bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 1) }
+    // Quem não escolheu a pedra no começo também pode encontrá-la: nenhum presente tem conteúdo exclusivo.
+    if (sala.id === 'sala.estante-oculta' && !possuiPedraSemNome(partida)) proximoExecucao = { ...proximoExecucao,
+      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, ID_DA_PEDRA_SEM_NOME, 1) }
   }
 
   if (sala.id === "sala.tratado") {
+    ({ partida: proximoPartida, memoria } = guardarMemoria(proximoPartida, null))
     proximoExecucao = {
       ...proximoExecucao,
       fragmentoDoTratadoRecuperado: true,
@@ -369,6 +378,7 @@ export function resolverSalaDaMasmorra(
     ...(achado ? { achado } : {}),
     ...(escolha ? { escolha } : {}),
     ...(compartimento ? { compartimento } : {}),
+    ...(memoria ? { memoria } : {}),
   }
 }
 

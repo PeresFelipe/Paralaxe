@@ -6,6 +6,7 @@ import type { RaridadeDoEquipamento } from './equipamento'
 import type { EscolhaDoEvento, IdDoEventoDaMasmorra } from './eventosDaMasmorra'
 import type { PlanoDeIncursaoAutomatica, ResumoDaIncursaoAutomatica } from './incursaoAutomatica'
 import type { AchadoDaBusca, DesempenhoNaTravessia, PontoDeBusca } from './interacoesDaMasmorra'
+import type { MemoriaDaPedra } from './memoriasDaPedra'
 import type { PartidaLocal } from './personagem'
 
 export type TipoDeSalaDaMasmorra =
@@ -111,6 +112,8 @@ export interface ResolucaoDaSalaDaMasmorra {
   achado?: AchadoDaBusca
   escolha?: EscolhaDoEvento
   compartimento?: DesfechoDoCompartimento
+  /** Memória da Pedra Sem Nome ouvida pela primeira vez. */
+  memoria?: MemoriaDaPedra
 }
 
 /** O que o compartimento do Arquivo Selado mostrou. */
