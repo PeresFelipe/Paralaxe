@@ -7,21 +7,41 @@ import {
 } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card, ProgressBar } from '@/components/ui'
+import { CenaDoOficio } from '@/features/atividades/CenaDoOficio/CenaDoOficio'
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 import { rotulosDasProfissoes } from '@/rotulosDoJogo'
 import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
+import { iconeDeProfissaoPorId } from '@/iconesDosRecursos'
+import { celebrar } from '@/vida/eventosDeVida'
+import { lerNivelDoDestino, preverNivelDoDestino, sugerirDestino, type NivelDoDestino } from './nivelDoDestino'
 import estilos from './TelaDaVidaReal.module.css'
 
+const formatar = (numero: number) => numero.toLocaleString('pt-BR')
 const nomearDestino = (destino: DestinoDaVidaReal) => destino === 'heroi' ? 'Herói' : rotulosDasProfissoes[destino]
 const descreverGanho = (destino: DestinoDaVidaReal, minutos: number) =>
-  `+${obterXpDaVidaReal(destino, minutos).toLocaleString('pt-BR')} XP ${destino === 'heroi' ? 'para o herói' : `em ${rotulosDasProfissoes[destino]}`}`
+  `+${formatar(obterXpDaVidaReal(destino, minutos))} XP ${destino === 'heroi' ? 'para o herói' : `em ${rotulosDasProfissoes[destino]}`}`
+
+function Nivel({ destino, antes, depois }: { destino: DestinoDaVidaReal; antes: NivelDoDestino; depois: NivelDoDestino }) {
+  const subiu = depois.nivel > antes.nivel
+  return (
+    <div className={estilos.nivel}>
+      <IconeDoJogo icone={destino === 'heroi' ? 'elmo-barbuta' : iconeDeProfissaoPorId[destino]} tamanho={32} />
+      <div>
+        <p><strong data-tom={subiu ? 'ganho' : undefined}>Nível {antes.nivel}{subiu ? ` → ${depois.nivel}` : ''}</strong><span>{depois.xpParaSubir ? `${formatar(depois.xp)} de ${formatar(depois.xpParaSubir)} XP` : 'Nível máximo'}</span></p>
+        <ProgressBar label={`Progresso de ${nomearDestino(destino)} para o próximo nível`} value={depois.xpParaSubir ? depois.xp : 1} max={depois.xpParaSubir ?? 1} />
+      </div>
+    </div>
+  )
+}
+
+interface Recebido { destino: DestinoDaVidaReal; minutos: number; antes: NivelDoDestino; depois: NivelDoDestino }
 
 export function AtalhoDaVidaReal({ partida, aoAbrir }: { partida: PartidaLocal; aoAbrir: () => void }) {
   const restantes = obterMinutosRestantes(partida, obterDiaLocal(new Date()))
   return (
     <Card appearance="soft" className={estilos.atalho}>
       <IconeDoJogo icone="vida-real" tamanho={40} />
-      <div><h2>Vida Real</h2><p>{restantes > 0 ? 'Fez algo hoje? Ganhe XP.' : 'Tudo recebido por hoje.'}</p></div>
+      <div><h2>Vida Real</h2><p>{restantes > 0 ? restantes < MINUTOS_DE_VIDA_REAL_POR_DIA ? `Ainda cabem ${restantes} min hoje.` : 'Fez algo hoje? Ganhe XP.' : 'Tudo recebido por hoje.'}</p></div>
       <Button variant="secondary" onClick={aoAbrir}>Abrir</Button>
     </Card>
   )
@@ -31,6 +51,7 @@ export default function TelaDaVidaReal({ partida, aoPersistir, aoVoltar }: { par
   const { executar, pendente, mensagem: erro, limparMensagem } = useAcaoAssincrona()
   const [atividade, definirAtividade] = useState<AtividadeDaVidaReal | null>(null)
   const [destino, definirDestino] = useState<DestinoDaVidaReal>('heroi')
+  const [recebido, definirRecebido] = useState<Recebido | null>(null)
   const [duracao, definirDuracao] = useState<number>(DURACOES_DA_VIDA_REAL[0])
   const topo = useRef<HTMLElement>(null)
   useEffect(() => { topo.current?.scrollIntoView({ block: 'start' }) }, [])
@@ -38,6 +59,14 @@ export default function TelaDaVidaReal({ partida, aoPersistir, aoVoltar }: { par
   // No celular o cartão nasce abaixo da dobra.
   const cartao = useRef<HTMLDivElement>(null)
   useEffect(() => { if (atividade) cartao.current?.scrollIntoView({ block: 'nearest' }) }, [atividade])
+  // O botão tocado some junto com a escolha: o foco segue para o resultado.
+  const resultado = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!recebido) return
+    resultado.current?.focus({ preventScroll: true })
+    resultado.current?.scrollIntoView({ block: 'nearest' })
+    celebrar(resultado.current, 'conquista')
+  }, [recebido])
 
   const dia = obterDiaLocal(new Date())
   const { minutos: usados, animoRecebido } = obterVidaReal(partida, dia)
@@ -47,14 +76,23 @@ export default function TelaDaVidaReal({ partida, aoPersistir, aoVoltar }: { par
 
   function escolher(proxima: AtividadeDaVidaReal) {
     limparMensagem()
+    definirRecebido(null)
     definirAtividade(proxima)
-    definirDestino(proxima.destinos[0])
+    definirDestino(sugerirDestino(partida, proxima))
   }
   // O dia é lido de novo ao gravar: a tela pode ter passado da meia-noite aberta.
   const receber = () => void executar(async () => {
     const agora = new Date()
-    await aoPersistir(atual => registrarVidaReal(atual, destino, duracao, obterDiaLocal(agora), agora.toISOString()), descreverGanho(destino, aceitos))
-  }).then(ok => { if (ok) definirAtividade(null) })
+    const hoje = obterDiaLocal(agora)
+    let ganho: Recebido | null = null
+    await aoPersistir(atual => {
+      const proxima = registrarVidaReal(atual, destino, duracao, hoje, agora.toISOString())
+      ganho = { destino, minutos: obterVidaReal(proxima, hoje).minutos - obterVidaReal(atual, hoje).minutos, antes: lerNivelDoDestino(atual, destino), depois: lerNivelDoDestino(proxima, destino) }
+      return proxima
+    })
+    definirRecebido(ganho)
+    definirAtividade(null)
+  })
   const receberSono = () => void executar(async () => {
     const agora = new Date()
     await aoPersistir(atual => registrarSono(atual, obterDiaLocal(agora), agora.toISOString()), 'Você acordou com mais Ânimo.')
@@ -70,6 +108,15 @@ export default function TelaDaVidaReal({ partida, aoPersistir, aoVoltar }: { par
         <span>{usados} de {MINUTOS_DE_VIDA_REAL_POR_DIA} min hoje</span>
       </div>
       {erro ? <p className="informacao-alerta" role="alert">{erro}</p> : null}
+      {recebido ? (
+        <div ref={resultado} tabIndex={-1} role="status" className={estilos.cartao}><Card className={estilos.resultado}>
+          {recebido.destino === 'heroi' ? null : <CenaDoOficio profissao={recebido.destino} legenda="" emAtividade />}
+          <div>
+            <h2 data-tom="ganho">{descreverGanho(recebido.destino, recebido.minutos)}</h2>
+            <Nivel destino={recebido.destino} antes={recebido.antes} depois={recebido.depois} />
+          </div>
+        </Card></div>
+      ) : null}
       {restantes > 0 ? <>
         <div className={estilos.grade} role="group" aria-label="O que você fez">
           {ATIVIDADES_DA_VIDA_REAL.map(opcao => (
@@ -96,14 +143,15 @@ export default function TelaDaVidaReal({ partida, aoPersistir, aoVoltar }: { par
                 </div>
               </div>
             ) : null}
-            <p className={estilos.ganho} role="status">
+            <p className={estilos.ganho} aria-live="polite">
               <strong data-tom="ganho">{descreverGanho(destino, aceitos)}</strong>
               {aceitos < duracao ? <span className="atenuado">Contam os {aceitos} min que faltam para o limite de hoje.</span> : null}
             </p>
+            <Nivel destino={destino} antes={lerNivelDoDestino(partida, destino)} depois={preverNivelDoDestino(partida, destino, aceitos, dia)} />
             <Button variant="primary" loading={pendente} onClick={receber}>Receber</Button>
           </Card></div>
         ) : null}
-      </> : <Card appearance="soft"><p>Você já recebeu tudo por hoje. Amanhã tem mais.</p></Card>}
+      </> : <Card appearance="soft"><p>Você já recebeu tudo por hoje. O limite renova à meia-noite.</p></Card>}
       <Card appearance="soft" className={estilos.atalho}>
         <IconeDoJogo icone="vida-sono" tamanho={40} />
         <div><h2>Dormiu bem?</h2><p>{animoRecebido ? 'Ânimo de hoje recebido.' : animoCheio ? 'Seu Ânimo está cheio. Use um pouco e volte.' : `+${ANIMO_DE_UMA_NOITE_DE_SONO} de Ânimo, uma vez por dia.`}</p></div>

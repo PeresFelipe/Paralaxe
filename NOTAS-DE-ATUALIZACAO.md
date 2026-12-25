@@ -16,6 +16,15 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.22.0 - 25/12/2026
+
+### Novidades
+
+- Na Vida Real, você vê o nível que vai alcançar antes de receber, e uma cena comemora o ganho.
+- Arrumar a casa também conta e dá XP em Metalurgia ou Herbologia.
+- O ofício em que você está trabalhando já vem escolhido, quando a atividade permite.
+- A lista de palavras do jogo agora explica a Vida Real.
+
 ## 0.21.0 - 25/12/2026
 
 ### Novidades
