@@ -16,6 +16,16 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.18.0 - 25/12/2026
+
+### Novidades
+
+- Pena, couro, goma, osso, trapo e rubi agora viram coisas. São 16 receitas novas: quatro ferramentas melhores, arco, cajado, peças de armadura, amuletos, um anel, um tônico e um caldo.
+- As obras da cidade ficaram maiores. A primeira de cada lugar continua fácil. As seguintes pedem material de ofícios mais altos e espólios dos caminhos, e a última também pede algo de Dún Liath. O que você já construiu não muda e não é cobrado de novo.
+- Cada obra mostra onde conseguir o material que falta.
+- Chefes e masmorra agora dão pacotes de cartas: um na primeira vitória sobre cada chefe dos caminhos e um na primeira vitória em cada dificuldade de Dún Liath. Se você já venceu, os pacotes chegam na próxima vez que jogar.
+- O pacote do nível 90 de cada ofício saiu, para dar lugar aos das lutas. Quem já recebeu continua com ele.
+
 ## 0.17.2 - 25/12/2026
 
 ### Novidades

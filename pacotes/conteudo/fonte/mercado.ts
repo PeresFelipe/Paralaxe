@@ -67,7 +67,8 @@ const PRECO_DOS_ESPOLIOS: Readonly<Record<string, number>> = {
 const EQUIPAMENTOS_SEM_VENDA: ReadonlySet<string> = new Set(['escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath'])
 
 function calcularSegundosDeTrabalho() {
-  const segundos = new Map<string, number>()
+  // O espólio usado numa peça vale nela o mesmo que vale sozinho.
+  const segundos = new Map(Object.entries(PRECO_DOS_ESPOLIOS).map(([id, preco]) => [id, preco * SEGUNDOS_POR_MOEDA]))
   // O último recurso de um prestígio é o primeiro do seguinte; vale o tempo mais curto.
   for (const { idDaDefinicaoDoItemProduzido: id, segundosPorAcao } of ATIVIDADES_OCIOSAS_INICIAIS) {
     segundos.set(id, Math.min(segundos.get(id) ?? Infinity, segundosPorAcao))

@@ -5,6 +5,7 @@
  */
 import { INIMIGOS_DOS_CAMINHOS } from './caminhos'
 import { CONSUMIVEIS_DE_PRESTIGIO } from './conteudoDePrestigios'
+import { CONSUMIVEIS_DE_ESPOLIOS } from './receitasDeEspolios'
 import type {
   IdDaClasseDoPersonagem,
   DefinicaoDeHabilidadeDeCombate,
@@ -212,6 +213,7 @@ export function obterConjuntoDeHabilidadesAntesDaMasmorra(idDaClasse: IdDaClasse
 /** Quantidades de restauração por uso. O motor limita a recuperação aos máximos e debita o item consumido. */
 export const CONSUMIVEIS_DE_COMBATE = [
   ...CONSUMIVEIS_DE_PRESTIGIO,
+  ...CONSUMIVEIS_DE_ESPOLIOS,
   {
     id: "item.consumivel.campo-preparacao",
     nome: 'Preparado de Campo',

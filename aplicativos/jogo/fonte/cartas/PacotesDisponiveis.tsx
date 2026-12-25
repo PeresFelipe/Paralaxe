@@ -23,7 +23,7 @@ export default function PacotesDisponiveis({ partida, ocupado, aoAbrir, aoTrocar
             ? <Button variant="primary" loading={ocupado} onClick={aoTrocar}>Trocar {emPacotes} por {(pacotes * MOEDAS_POR_PACOTE_EXCEDENTE).toLocaleString("pt-BR")} moedas</Button>
             : <Button variant="primary" loading={ocupado} onClick={aoAbrir}>Abrir pacote</Button>}
         </div> : null}
-        <p className="atenuado">Ganhe um pacote a cada 10 níveis de um ofício, até o nível 90.</p>
+        <p className="atenuado">Ganhe um pacote a cada 10 níveis de um ofício, até o 80. A primeira vitória sobre cada chefe dos caminhos e em cada dificuldade de Dún Liath também dá um.</p>
         {noMaximo ? null : <p className="atenuado">Cada carta comum sai 4 vezes mais que cada incomum. Cartas no nível máximo não saem mais.</p>}
       </div>
     </section>

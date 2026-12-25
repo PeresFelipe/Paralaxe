@@ -1,10 +1,10 @@
 # Ciclo de jogo
 
-Proposta de 25/12/2026. Nada daqui está no jogo ainda. Os números novos são ponto de partida e precisam de simulação antes de entrar.
+Proposta de 25/12/2026. **A etapa 1 está no jogo desde a 0.18.0**; as outras ainda não. Os números das próximas etapas são ponto de partida e precisam de simulação antes de entrar.
 
 **Objetivo:** a pessoa ter vontade de jogar um pouco de cada modo e de voltar no dia seguinte. A regra que organiza tudo: **cada modo entrega algo que outro modo precisa.**
 
-## Como está hoje
+## Como estava antes da etapa 1
 
 Medido no catálogo da versão 0.17.2.
 
@@ -71,6 +71,17 @@ Limite desta pesquisa: os textos completos não puderam ser abertos daqui. Os ac
 - Obra já construída não muda nem é cobrada de novo.
 - Nenhum passo da história exige um modo que a pessoa não goste; os pedidos opcionais é que cruzam tudo.
 
+**Entregue na 0.18.0:** 16 receitas em `pacotes/conteudo/fonte/receitasDeEspolios.ts`; obras refeitas; pacotes por chefe e por dificuldade. Material das 32 obras:
+
+| Fonte | Horas |
+| --- | --- |
+| Ofícios (roda com o jogo fechado) | 25,4 |
+| Caminhos | 6,0 |
+| Dún Liath | 6,3 |
+| **Total** | **37,6** |
+
+Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco níveis acima do lugar, mais a pausa entre elas; viga pela Incursão equilibrada. O tempo da sucata é estimado, não medido. `projetosDaCidade.test.ts` falha se o total sair de 30 a 50 horas.
+
 ### 2. Quadro de Pedidos
 
 - Cinco pedidos de moradores, de modos diferentes: entregar comida, vencer criaturas, trazer algo da masmorra, melhorar uma carta, fazer uma obra.
@@ -110,7 +121,7 @@ São ferramentas que aumentam acesso no curto prazo e, segundo o estudo de 2022,
 
 | Etapa | Entrega | Por que nesta ordem |
 | --- | --- | --- |
-| 1 | Receitas, obras e cartas que cruzam os modos | Sem isso, qualquer pedido seria só uma lista de tarefas |
+| 1 (feita) | Receitas, obras e cartas que cruzam os modos | Sem isso, qualquer pedido seria só uma lista de tarefas |
 | 2 | Quadro de Pedidos | Mostra o ciclo e dá motivo a cada visita |
 | 3 | Vigor | Equilibra trabalhar e jogar, já com a economia nova medida |
 | 4 | Condições da masmorra e quadros de Prestígio | Mantém quem já viu tudo |

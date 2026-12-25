@@ -17,7 +17,7 @@ import {
   criarEstadoInicialDoGrupo,
   criarEstadoInicialDeCartas,
   atualizarColecaoDeCartas,
-  concederPacotesPorMarcosDeProfissao,
+  concederPacotesPorMarcos,
   validarLegado,
   criarEstadoDosEquipamentosIniciais,
   type EstadoDeCombate,
@@ -474,11 +474,7 @@ function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'v
 /** Concede retroativamente os pacotes dos marcos já alcançados em saves anteriores à coleção. */
 function concederPacotesDosMarcosAnteriores(partida: PartidaLocal, versaoArmazenada: number): PartidaLocal {
   if (versaoArmazenada >= VERSAO_DO_ESQUEMA_DA_PARTIDA) return partida
-  const profissoesAntes = Object.fromEntries(
-    Object.entries(partida.profissoes).map(([id, progresso]) => [id, { ...progresso, nivel: 1 }]),
-  ) as PartidaLocal['profissoes']
-  const referencia = { ...partida, profissoes: profissoesAntes }
-  return concederPacotesPorMarcosDeProfissao(referencia, partida)
+  return concederPacotesPorMarcos(partida)
 }
 
 /** Migra o legado sem reembolsar investimentos, e preserva a Vigília somente como histórico. */

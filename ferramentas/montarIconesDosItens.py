@@ -11,7 +11,7 @@ from PIL import Image
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from iconesDosItens import equipamentos, ervas, fontes, lingotes, madeiras, minerios, peixes, refeicoes  # noqa: E402
+from iconesDosItens import equipamentos, ervas, espolios, fontes, lingotes, madeiras, minerios, peixes, refeicoes  # noqa: E402
 from iconesDosItens.pincel import CONTORNO  # noqa: E402
 
 DESTINO = Path(__file__).resolve().parents[1] / 'aplicativos/jogo/publico/arte/icones'
@@ -40,7 +40,7 @@ def limpar(imagem):
 
 def principal(crawl=None, psy=None):
     (DESTINO / 'itens').mkdir(parents=True, exist_ok=True)
-    for modulo in (madeiras, minerios, lingotes, peixes, ervas, refeicoes, equipamentos):
+    for modulo in (madeiras, minerios, lingotes, peixes, ervas, refeicoes, equipamentos, espolios):
         for nome, icone in modulo.desenhar().items(): icone.contorno().salvar(DESTINO / 'itens', nome)
     for pasta, raiz, base, pecas, tratar in (('crawl', crawl, fontes.CRAWL_PASTA, fontes.CRAWL, limpar), ('psy88620', psy, fontes.PSY_PASTA, fontes.PSY, lambda im: im.convert('RGBA'))):
         if not raiz: continue

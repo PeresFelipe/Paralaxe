@@ -2,6 +2,7 @@
  * @file Objetivos de fabricação apresentados como diário compacto de Jornada.
  * A seleção é transitória; progresso e persistência continuam nas regras de domínio.
  */
+import { obterOrigemCurta } from '@/itens/informacoesDosItens'
 import { useState } from 'react'
 import { RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefinicaoDeReceitaDeFabricacao } from '@paralaxe/conteudo'
 import { obterProgressoDaMetaDaJornada, type PartidaLocal, type IdDaProfissao, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
@@ -164,7 +165,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
                         <strong>{rotulosDosItens[ingrediente.idDaDefinicao] ?? ingrediente.idDaDefinicao}</strong>
                         <span>{ingrediente.possuido} / {ingrediente.quantidade}{' · '}<span data-tom={ingrediente.faltante ? 'perigo' : 'ganho'}>{ingrediente.faltante ? `faltam ${ingrediente.faltante}` : 'reunido'}</span>{ingrediente.faltante && guardadoNoBanco ? ` · ${guardadoNoBanco} no Banco` : ''}</span>
                       </div>
-                      {ingrediente.faltante && oficioOrigem ? <Button variant="ghost" size="sm" onClick={() => aoAbrirProfissao(oficioOrigem)}>Ver {rotulosDasProfissoes[oficioOrigem]} →</Button> : null}
+                      {ingrediente.faltante && oficioOrigem ? <Button variant="ghost" size="sm" onClick={() => aoAbrirProfissao(oficioOrigem)}>Ver {rotulosDasProfissoes[oficioOrigem]} →</Button> : ingrediente.faltante ? <small className="atenuado">{obterOrigemCurta(ingrediente.idDaDefinicao)}</small> : null}
                     </li>
                   )
                 })}

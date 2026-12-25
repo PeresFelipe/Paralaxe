@@ -1,11 +1,11 @@
 /** Protege o catálogo de cartas: escolhas de verdade em cada espaço, pacotes suficientes e efeitos ligados à luta e aos caminhos. */
 import { describe, expect, it } from 'vitest'
 import {
-  ESPACOS_DAS_CARTAS, IDS_DAS_PROFISSOES, abrirPacoteDeCartas, colecaoEstaNoMaximo, concluirLutaNoCaminho, criarPartidaLocal, derivarEstatisticasDeCombateDoJogador, equiparCarta,
+  CHEFES_QUE_DAO_PACOTE, DIFICULDADES_DE_DUN_LIATH, NIVEIS_QUE_DAO_PACOTE, ESPACOS_DAS_CARTAS, IDS_DAS_PROFISSOES, abrirPacoteDeCartas, colecaoEstaNoMaximo, concluirLutaNoCaminho, criarPartidaLocal, derivarEstatisticasDeCombateDoJogador, equiparCarta,
   obterBonusNosCaminhos, obterCopiasDaCarta, simularCombate, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  CARTAS, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, obterDefinicaoDeCarta, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterSaque,
+  CAMINHOS, CARTAS, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, obterDefinicaoDeCarta, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterSaque,
 } from './indice'
 
 const agora = '2026-12-24T12:00:00.000Z'
@@ -36,7 +36,11 @@ describe('catálogo de cartas', () => {
   it('mantém os IDs de quem já tinha as 21 cartas', () => {
     for (const oficio of IDS_DAS_PROFISSOES) expect(obterDefinicaoDeCarta(`carta.${oficio}.ritmo-e-maestria`)?.espaco).toBe(oficio)
   })
-  it('os 64 pacotes do jogo levam todas as cartas ao máximo, sem sobrar quase nada', () => {
+  it('ofícios, chefes e Dún Liath somam 65 pacotes, e os chefes são os dos caminhos', () => {
+    expect([...CHEFES_QUE_DAO_PACOTE]).toEqual(CAMINHOS.map(({ idDoChefe }) => idDoChefe))
+    expect(1 + IDS_DAS_PROFISSOES.length * NIVEIS_QUE_DAO_PACOTE.length + CHEFES_QUE_DAO_PACOTE.length + DIFICULDADES_DE_DUN_LIATH.length).toBe(65)
+  })
+  it('64 pacotes levam todas as cartas ao máximo, sem sobrar quase nada', () => {
     for (let semente = 1; semente <= 20; semente += 1) {
       let partida: PartidaLocal = { ...nova, cartas: { ...nova.cartas, pacotesDisponiveis: 64 } }
       while (!colecaoEstaNoMaximo(partida, CARTAS)) partida = abrirPacoteDeCartas(partida, CARTAS, semente * 1000 + partida.cartas.pacotesDisponiveis, agora).partida

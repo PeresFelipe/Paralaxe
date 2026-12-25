@@ -17,7 +17,7 @@ import {
   type EspacoDaCarta,
   trocarPacotesExcedentesPorMoedas,
   equiparCarta,
-  concederPacotesPorMarcosDeProfissao,
+  concederPacotesPorMarcos,
   pausarTrabalhoAtualDuranteRisco,
   renomearPersonagem,
   type IdDaClasseDoPersonagem,
@@ -127,10 +127,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     textoExibido?: string | (() => string | undefined),
   ): Promise<PartidaLocal> {
     return filaDeAlteracoes.aplicar(
-      atual => {
-        const proxima = atualizarProgressoDerivado(atualizar(atual))
-        return concederPacotesPorMarcosDeProfissao(atual, proxima)
-      },
+      atual => concederPacotesPorMarcos(atualizarProgressoDerivado(atualizar(atual))),
       (antes, proxima) => {
         const marco = obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima);
         const informacao = typeof textoExibido === "function" ? textoExibido() : textoExibido;
@@ -300,7 +297,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       const agora = new Date().toISOString();
       const ausencia = Date.parse(agora) - Date.parse(armazenado.atualizadoEm);
       const resultado = processarTrabalhoAtual(armazenado, agora);
-      const partidaProcessada = concederPacotesPorMarcosDeProfissao(armazenado, atualizarProgressoDerivado(resultado.partida))
+      const partidaProcessada = concederPacotesPorMarcos(atualizarProgressoDerivado(resultado.partida))
       await repositorioDePartidas.salvar(partidaProcessada);
       definirPartidas((atual) => atualizarPartidaNaLista(atual, partidaProcessada));
       selecionarPartidaAtiva(partidaProcessada);

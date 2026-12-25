@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, CONSUMIVEIS_DE_COMBATE, PRESENTES_INICIAIS, PROJETOS_DA_CIDADE, RECEITAS_INICIAIS_DE_FABRICACAO } from '@paralaxe/conteudo'
 import { criarPartidaLocal, EVENTOS_DA_MASMORRA } from '@paralaxe/dominio'
 import { lerQuantidade } from '@/inventario/EscolhaDeQuantidade'
-import { descreverEfeito, obterOrigens, obterUsos } from './informacoesDosItens'
+import { descreverEfeito, obterOrigemCurta, obterOrigens, obterUsos } from './informacoesDosItens'
 
 const partida = criarPartidaLocal({ idDaPartida: 'itens', criadoEm: '2026-12-24T12:00:00.000Z', versaoDoConteudo: 'teste', nomeDoPersonagem: 'Aedan',
   classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
@@ -24,6 +24,10 @@ describe('informações dos itens', () => {
     for (const id of ids) expect(obterOrigens(id), id).not.toEqual([])
     expect(obterOrigens('material.cloch')).toEqual(['Mineração, nível 1'])
     expect(obterOrigens('item.consumivel.campo-preparacao')[0]).toBe('Mercado, por 15 moedas')
+  })
+  it('resume de onde vem tudo o que uma obra pede', () => {
+    for (const { idDaDefinicao: id } of PROJETOS_DA_CIDADE.flatMap(({ materiais }) => materiais)) expect(obterOrigemCurta(id), id).not.toBeNull()
+    expect(['material.copar', 'item.espolio.osso', 'item.dun-liath.viga'].map(obterOrigemCurta)).toEqual(['Mineração 20', 'Castelo Vazio', 'Dún Liath'])
   })
   it('cita até três receitas e só as obras que faltam', () => {
     const usos = obterUsos('material.giuis', partida)

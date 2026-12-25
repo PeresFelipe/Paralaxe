@@ -2,7 +2,7 @@
  * @file Mapeamento entre identificadores do jogo e os ícones dos pacotes de arte.
  * Os nomes descrevem arquivos visuais; trocar uma associação não muda atributos ou recompensas.
  */
-import { ATIVIDADES_OCIOSAS_INICIAIS, CONSUMIVEIS_DE_COMBATE, EQUIPAMENTOS_DE_PRESTIGIO, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, RECEITAS_INICIAIS_DE_FABRICACAO } from "@paralaxe/conteudo";
+import { ATIVIDADES_OCIOSAS_INICIAIS, CONSUMIVEIS_DE_COMBATE, EQUIPAMENTOS_DE_ESPOLIOS, EQUIPAMENTOS_DE_PRESTIGIO, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, RECEITAS_INICIAIS_DE_FABRICACAO } from "@paralaxe/conteudo";
 import type { IdDaProfissao } from "@paralaxe/dominio";
 
 /** Nomes aceitos para os PNGs publicados em publico/arte/icones/shikashi. */
@@ -146,6 +146,7 @@ export const iconeDeEquipamentoPorId: Record<string, NomeDoIconeDoJogo> = {
     "armadura.guarnicao-luvas", "armadura.guarnicao-botas", "item.equipamento.airgead-anel", "escudo.vigia-escudo",
   ]),
   ...desenhar("itens", [
+    ...EQUIPAMENTOS_DE_ESPOLIOS.map(equipamento => equipamento.id),
     "arma.beith-arco", "arma.saileach-arco", "arma.fuinseog-arco", "arma.iur-arco-grianchloch", "arma.patrulha-arco", "arma.grianchloch-cajado",
     "catalisador.simples", "armadura.dair-peitoral-hibrido", "armadura.giuis-bracadeiras", "armadura.guarnicao-perneiras",
   ]),

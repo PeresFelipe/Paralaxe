@@ -12,6 +12,7 @@ import IndicadorDeProgressoOcioso from '../IndicadorDeProgressoOcioso'
 import { IconeDoJogo, ComparacaoDeEquipamento } from '@/components/jogo'
 import { obterIconeDoItem, obterIconeDoProduto, iconeDeProfissaoPorId } from '@/iconesDosRecursos'
 import { obterGerundio, obterVerboDaReceita, rotulosDosItens, rotulosDasProfissoes } from '@/rotulosDoJogo'
+import { obterOrigemCurta } from '@/itens/informacoesDosItens'
 import { nomesDasDificuldades } from '@/hooks/useMasmorra'
 import { Button, Card, Checkbox, ProgressBar, TextField } from '@/components/ui'
 import { SeletorDeOficios } from '../SeletorDeOficios/SeletorDeOficios'
@@ -252,7 +253,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                             {rotulosDosItens[ingrediente.idDaDefinicao] ?? ingrediente.idDaDefinicao}
                             <strong data-tom={faltante ? 'perigo' : undefined}>{quantidade} / {ingrediente.quantidade}</strong>
                           </span>
-                          {faltante && origemProfissao ? <Button variant="secondary" size="sm" onClick={() => escolherProfissao(origemProfissao)}>Ver {rotulosDasProfissoes[origemProfissao]} →</Button> : null}
+                          {faltante && origemProfissao ? <Button variant="secondary" size="sm" onClick={() => escolherProfissao(origemProfissao)}>Ver {rotulosDasProfissoes[origemProfissao]} →</Button> : faltante ? <small className="atenuado">{obterOrigemCurta(ingrediente.idDaDefinicao)}</small> : null}
                         </div>
                       )
                     })}

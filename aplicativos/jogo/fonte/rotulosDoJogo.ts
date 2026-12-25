@@ -3,7 +3,7 @@
  * Os IDs continuam sendo as chaves do domínio; estes textos não definem receitas nem recompensas.
  */
 import type { ChaveDeAtributo, DefinicaoDeReceitaDeFabricacao, EspacoDeEquipamento, EstiloDeCombate, IdDaProfissao, RaridadeDoEquipamento } from "@paralaxe/dominio";
-import { ATIVIDADES_DE_PRESTIGIO, ESPOLIOS_DOS_CAMINHOS, NOMES_DOS_OFICIOS, RECEITAS_DE_PRESTIGIO, VERBOS_DOS_OFICIOS } from "@paralaxe/conteudo";
+import { ATIVIDADES_DE_PRESTIGIO, CONSUMIVEIS_DE_ESPOLIOS, ESPOLIOS_DOS_CAMINHOS, NOMES_DOS_OFICIOS, RECEITAS_DE_PRESTIGIO, VERBOS_DOS_OFICIOS } from "@paralaxe/conteudo";
 
 /** Nomes legíveis com acentuação para todos os ofícios. */
 export const rotulosDasProfissoes = NOMES_DOS_OFICIOS;
@@ -37,6 +37,7 @@ export const producaoProfissoes: IdDaProfissao[] = [
 export const rotulosDosItens: Record<string, string> = {
   ...Object.fromEntries(ATIVIDADES_DE_PRESTIGIO.map(a => [a.idDaDefinicaoDoItemProduzido, a.nomeDoResultado])),
   ...Object.fromEntries(RECEITAS_DE_PRESTIGIO.filter(r => r.saida.tipo === 'item').map(r => [r.saida.tipo === 'item' ? r.saida.idDaDefinicao : '', r.nome])),
+  ...Object.fromEntries(CONSUMIVEIS_DE_ESPOLIOS.map(({ id, nome }) => [id, nome])),
   "material.cloch": "Cloch",
   "material.stan": "Stán",
   "material.beith": "Beith",

@@ -60,6 +60,14 @@ export function obterOrigensNosCaminhos(id: string): string[] {
   })
 }
 
+/** Uma origem em poucas palavras, para listas: "Mineração 20", "Castelo Vazio" ou "Dún Liath". */
+export function obterOrigemCurta(id: string): string | null {
+  const coleta = ATIVIDADES_OCIOSAS_INICIAIS.filter(atividade => atividade.idDaDefinicaoDoItemProduzido === id).toSorted((a, b) => a.nivelExigidoDaProfissao - b.nivelExigidoDaProfissao)[0]
+  if (coleta) return `${rotulosDasProfissoes[coleta.idDaProfissao]} ${coleta.nivelExigidoDaProfissao}`
+  if (EM_DUN_LIATH[id]) return 'Dún Liath'
+  return CAMINHOS.find(({ idsDosInimigos }) => idsDosInimigos.some(inimigo => SAQUES[inimigo]?.itens.some(item => item.idDaDefinicao === id)))?.nome ?? null
+}
+
 const MAXIMO_DE_USOS = 3
 /** Receitas da mais próxima do começo para a mais avançada, e as obras que o jogador ainda não fez. */
 export function obterUsos(id: string, partida: PartidaLocal): string[] {

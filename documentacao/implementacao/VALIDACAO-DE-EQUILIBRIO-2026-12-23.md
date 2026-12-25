@@ -127,3 +127,7 @@ Medido com 80 lutas simuladas por classe e criatura: técnicas iniciais, equipam
 - **Limites protegidos por `caminhos.test.ts`:** comuns acima de 60% no nível sugerido e chefe acima de 40% no nível dele, em cada classe.
 - **Ritmo:** cada luta ocupa ao menos metade da sua duração, mesmo pulada. Sem isso, pular renderia muito mais que jogar.
 - **Trabalho parado:** durante a luta o ofício espera. É uma troca, não uma soma.
+
+## Obras e espólios (0.18.0)
+
+As obras deixaram de usar só os quatro materiais de nível 1: o conjunto passou de 1,3 para cerca de 37,6 horas de material. Peças feitas com espólios são vendidas pelo valor dos materiais mais o trabalho, então fabricar para vender segue nas 90 moedas por hora. Contas e fontes em [CICLO-DE-JOGO.md](../CICLO-DE-JOGO.md).

@@ -305,30 +305,3 @@ export function aplicarCartaNaReceita(
     bonusDaCarta: { xpPercentual, materialPercentual },
   }
 }
-
-/** Concede um pacote uma única vez a cada dez níveis permanentes alcançados em cada profissão. */
-export function concederPacotesPorMarcosDeProfissao(_antes: PartidaLocal, depois: PartidaLocal): PartidaLocal {
-  const marcos = new Set(depois.cartas.marcosDePacoteConcedidos)
-  const novosMarcos: string[] = []
-  // Recompensa marcos ainda não registrados também em saves antigos que já carregam nível alto.
-  // O conjunto persistido impede que a verificação retroativa duplique pacotes.
-  for (const profissao of IDS_DAS_PROFISSOES) {
-    const nivelAtual = depois.profissoes[profissao]?.nivel ?? 1
-    for (let nivel = 10; nivel <= 90; nivel += 10) {
-      const idMarco = profissao + ':' + nivel
-      if (nivelAtual >= nivel && !marcos.has(idMarco)) {
-        marcos.add(idMarco)
-        novosMarcos.push(idMarco)
-      }
-    }
-  }
-  if (novosMarcos.length === 0) return depois
-  return {
-    ...depois,
-    cartas: {
-      ...depois.cartas,
-      pacotesDisponiveis: depois.cartas.pacotesDisponiveis + novosMarcos.length,
-      marcosDePacoteConcedidos: [...marcos].sort(),
-    },
-  }
-}

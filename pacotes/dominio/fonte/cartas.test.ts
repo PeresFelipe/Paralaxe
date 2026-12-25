@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  COPIAS_POR_NIVEL, MOEDAS_POR_PACOTE_EXCEDENTE, abrirPacoteDeCartas, aplicarCartaNaAtividade, aplicarCartaNaReceita, atualizarColecaoDeCartas, concederPacotesPorMarcosDeProfissao,
+  COPIAS_POR_NIVEL, MOEDAS_POR_PACOTE_EXCEDENTE, abrirPacoteDeCartas, aplicarCartaNaAtividade, aplicarCartaNaReceita, atualizarColecaoDeCartas,
   criarEstadoInicialDeCartas, equiparCarta, obterCartaEquipada, obterCopiasParaProximoNivel, obterNivelDaCarta, trocarPacotesExcedentesPorMoedas, type DefinicaoDeCarta, type EstadoDeCartas,
 } from './cartas'
 import { iniciarReceitaDeFabricacao, processarProgressoDeFabricacao, type DefinicaoDeReceitaDeFabricacao } from './fabricacao'
@@ -164,42 +164,5 @@ describe('efeitos', () => {
     const base = usando('forja.xp', 7)
     const inicio = iniciarReceitaDeFabricacao({ ...base, personagem: { ...base.personagem, inventario: [{ idDaDefinicao: 'material.ferro', quantidade: 200 }, { idDaDefinicao: 'item.fairtheoir-fragmento', quantidade: 100 }] } }, espada, agora)
     expect(processarProgressoDeFabricacao(inicio, aplicarCartaNaReceita(inicio, espada, cartas), depoisDe(1000)).xpDeProfissaoConcedido).toBe(875)
-  })
-})
-
-describe('pacotes por marcos', () => {
-  it('concede um pacote nos marcos de nível 10 e nunca repete o mesmo marco', () => {
-    const antes = partidaComCartas({}, 1)
-    const depois = { ...antes, profissoes: { ...antes.profissoes, mineracao: { ...antes.profissoes.mineracao, nivel: 10 } } }
-    const concedida = concederPacotesPorMarcosDeProfissao(antes, depois)
-    expect(concedida.cartas.pacotesDisponiveis).toBe(2)
-    expect(concedida.cartas.marcosDePacoteConcedidos).toEqual(['mineracao:10'])
-    expect(concederPacotesPorMarcosDeProfissao(concedida, concedida).cartas.pacotesDisponiveis).toBe(2)
-  })
-
-  it('concede todos os marcos atravessados em um salto de nível e não duplica os já registrados', () => {
-    const partidaInicial = partidaComCartas({}, 0)
-    const antes = { ...partidaInicial, profissoes: { ...partidaInicial.profissoes,
-      mineracao: { ...partidaInicial.profissoes.mineracao, nivel: 9 },
-    } }
-    const depois = { ...antes, profissoes: { ...antes.profissoes,
-      mineracao: { ...antes.profissoes.mineracao, nivel: 30 },
-    } }
-    const resultado = concederPacotesPorMarcosDeProfissao(antes, depois)
-    expect(resultado.cartas.pacotesDisponiveis).toBe(3)
-    expect(resultado.cartas.marcosDePacoteConcedidos).toEqual(['mineracao:10', 'mineracao:20', 'mineracao:30'])
-    expect(concederPacotesPorMarcosDeProfissao(resultado, depois).cartas.pacotesDisponiveis).toBe(3)
-  })
-
-
-  it('recupera marcos não registrados em save com profissão já acima dos níveis', () => {
-    const partida = partidaComCartas({}, 0)
-    const comNivelAlto = { ...partida, profissoes: { ...partida.profissoes,
-      mineracao: { ...partida.profissoes.mineracao, nivel: 30 },
-    } }
-    const resultado = concederPacotesPorMarcosDeProfissao(comNivelAlto, comNivelAlto)
-    expect(resultado.cartas.pacotesDisponiveis).toBe(3)
-    expect(resultado.cartas.marcosDePacoteConcedidos).toEqual(['mineracao:10', 'mineracao:20', 'mineracao:30'])
-    expect(concederPacotesPorMarcosDeProfissao(resultado, comNivelAlto).cartas.pacotesDisponiveis).toBe(3)
   })
 })
