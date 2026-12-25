@@ -56,10 +56,6 @@ aplicativos/jogo/fonte/
         ComparacaoDeEquipamento.tsx
         ComparacaoDeEquipamento.module.css
         index.ts
-      CreditosDosRecursos/
-        CreditosDosRecursos.tsx
-        CreditosDosRecursos.module.css
-        index.ts
   features/               # composição das áreas/telas do jogo
     aplicativo-web/
       EstadoDoJogoWeb/

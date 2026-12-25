@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { usePreferenciaDeMovimentoReduzido } from './preferenciaMovimentoReduzido';
-import { CreditosDosRecursos } from "@/components/jogo";
+import CreditosDosRecursos from "@/creditos/CreditosDosRecursos";
 import { Button, Card } from "@/components/ui";
 import { MODOS_DE_LARGURA, rotuloDoModoDeLargura, type ModoDeLargura } from "@/features/navegacao/modosDeLargura";
 import type { TemaDaInterface } from "@/hooks/useTemaDaInterface";

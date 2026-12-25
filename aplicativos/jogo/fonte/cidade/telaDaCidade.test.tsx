@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
 import { criarPartidaLocal, type PartidaLocal } from '@paralaxe/dominio'
 import type { TelaDaCidade } from '@/features/navegacao/tiposDeNavegacao'
-import ComponenteDaTelaDaCidade from './TelaDaCidade'
+import ComponenteDaTelaDaCidade from '@/features/cidade/TelaDaCidade'
 
 const partida = criarPartidaLocal({ idDaPartida: 'cidade', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: 'teste', nomeDoPersonagem: 'Teste', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
 const nada = async () => undefined

@@ -146,7 +146,7 @@ Os caminhos abaixo são links para os arquivos reais do repositório. Cada descr
 | [pacotes/dominio/fonte/caminhos.ts](../../pacotes/dominio/fonte/caminhos.ts) | Abertura dos lugares, contagem de vitórias e sorteio do saque; as definições ficam em `pacotes/conteudo/fonte/caminhos.ts`. |
 | [aplicativos/jogo/fonte/features/cidade/BancadaDoMercado](../../aplicativos/jogo/fonte/features/cidade/BancadaDoMercado) | Interface das compras no mercado PNJ. |
 | [aplicativos/jogo/fonte/components/jogo/ComparacaoDeEquipamento](../../aplicativos/jogo/fonte/components/jogo/ComparacaoDeEquipamento) | Apresenta a previsão de uma peça fabricada em relação ao equipamento em uso. |
-| [aplicativos/jogo/fonte/components/jogo/CreditosDosRecursos](../../aplicativos/jogo/fonte/components/jogo/CreditosDosRecursos) | Créditos apresentados a partir do catálogo único de recursos. |
+| [aplicativos/jogo/fonte/creditos](../../aplicativos/jogo/fonte/creditos) | Créditos apresentados a partir do catálogo único de recursos. |
 | [aplicativos/jogo/fonte/features/aplicativo-web/EstadoDoJogoWeb](../../aplicativos/jogo/fonte/features/aplicativo-web/EstadoDoJogoWeb) | Avisos de disponibilidade sem conexão, atualização e instalação do aplicativo web. |
 | [aplicativos/jogo/fonte/EstruturaDoJogo.tsx](../../aplicativos/jogo/fonte/EstruturaDoJogo.tsx) | Estrutura visual da partida e navegação entre Personagem, Atividades, Aventura e Cidade. |
 | [aplicativos/jogo/fonte/features/inventario/GradeDoInventario](../../aplicativos/jogo/fonte/features/inventario/GradeDoInventario) | Grade reutilizada pela bolsa completa e pelos resumos compactos. |

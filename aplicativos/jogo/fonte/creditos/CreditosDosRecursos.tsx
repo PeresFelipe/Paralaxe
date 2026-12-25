@@ -1,8 +1,8 @@
 /** @file Botão dos créditos. A janela e o catálogo só são baixados por quem os abre. */
 import { lazy, Suspense, useState } from 'react'
 import estilos from './BotaoDosCreditos.module.css'
-import { IconeDoJogo } from '..'
-import { Button } from '../../ui'
+import { IconeDoJogo } from '@/components/jogo'
+import { Button } from '@/components/ui'
 
 const JanelaDeCreditos = lazy(() => import('./JanelaDeCreditos'))
 

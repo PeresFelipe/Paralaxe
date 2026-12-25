@@ -5,7 +5,7 @@
 import { useId } from 'react'
 import catalogo from '@/catalogoDeCreditos.json'
 import estilos from './JanelaDeCreditos.module.css'
-import { Button, Modal } from '../../ui'
+import { Button, Modal } from '@/components/ui'
 
 /** Filtra um grupo e apresenta suas contribuições e as atribuições complementares. */
 function ListaDeContribuicoes({ grupo }: { grupo: string }) {

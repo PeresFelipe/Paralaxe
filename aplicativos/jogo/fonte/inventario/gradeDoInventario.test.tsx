@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
 import { criarPartidaLocal, obterLimiteDeEspacosDoInventario, type PartidaLocal } from '@paralaxe/dominio'
-import GradeDoInventario from './GradeDoInventario'
+import GradeDoInventario from '@/features/inventario/GradeDoInventario/GradeDoInventario'
 
 const nova = criarPartidaLocal({ idDaPartida: 'bolsa', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: 'teste', nomeDoPersonagem: 'Teste', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
 const materiais = [...new Set(ATIVIDADES_OCIOSAS_INICIAIS.map(({ idDaDefinicaoDoItemProduzido }) => idDaDefinicaoDoItemProduzido))]

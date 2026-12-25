@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CLASSES_DE_PERSONAGEM, DUN_LIATH_FACIL, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
 import { criarPartidaLocal, iniciarIncursaoAutomatica, iniciarMasmorra, type ExpedicaoNaMasmorra, type PartidaLocal } from '@paralaxe/dominio'
 import type { FormaDeJogar } from '@/masmorra/formaDeJogar'
-import BancadaDaMasmorra from './BancadaDaMasmorra'
+import BancadaDaMasmorra from '@/features/aventura/BancadaDaMasmorra/BancadaDaMasmorra'
 
 const agora = '2026-12-25T12:00:00.000Z'
 const nova = criarPartidaLocal({ idDaPartida: 'bancada', criadoEm: agora, versaoDoConteudo: 'teste', nomeDoPersonagem: 'Teste', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
