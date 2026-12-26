@@ -27,6 +27,14 @@
   transform: translateY(var(--ui-size-menu-ellipsis-offset-y));
 }
 
+/* O ajuste óptico vale só para as reticências de texto; com ícone ele subia o desenho 3px. */
+.disparador > span:has(> img, > svg, > :global(.jogo-icone)) {
+  display: grid;
+  place-items: center;
+  line-height: var(--ui-line-height-dense);
+  transform: none;
+}
+
 .disparador:hover,
 .disparador[aria-expanded="true"] {
   border-color: var(--ui-color-primary);
@@ -118,8 +126,6 @@
   font-family: var(--ui-font-family-body);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-bold);
-  letter-spacing: var(--ui-letter-spacing-narrow);
-  text-transform: uppercase;
 }
 
 .opcao {
@@ -162,7 +168,7 @@
   font-size: var(--ui-font-size-xl);
 }
 
-.icone img {
+.icone :is(img, :global(.jogo-icone)) {
   width: var(--ui-dimension-24px);
   height: var(--ui-dimension-24px);
   object-fit: contain;

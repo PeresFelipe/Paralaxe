@@ -4,7 +4,8 @@
  * Não concede itens, experiência nem grava partidas: essa responsabilidade continua no domínio e em Aplicativo.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PartidaLocal } from "@paralaxe/dominio";
+import { obterLimiteDeAusenciaDaPartida, type PartidaLocal } from "@paralaxe/dominio";
+import { descreverAnimoDoTrabalho } from "@/animo/animo";
 import { obterProgressoDoTrabalho, type EspacoDoTrabalho, type TipoDoTrabalho } from '@/services/visualizacaoDoTrabalho';
 import { rotulosDasProfissoes } from '@/rotulosDoJogo';
 import { formatarDuracao } from '@/services/formatarDuracao';
@@ -105,8 +106,8 @@ export default function IndicadorDeProgressoOcioso({
       >
         <div className={`${estilos.titulo} ocioso-progressoTituloDaSecao`}>
           <span>
-            <small>Atividade atual</small>
-            <strong>Nenhuma atividade</strong>
+            <small>Trabalho atual</small>
+            <strong>Nenhum trabalho</strong>
           </span>
           {!compacto ? <em>Pronto para começar</em> : null}
         </div>
@@ -135,11 +136,11 @@ export default function IndicadorDeProgressoOcioso({
     >
       <div className={`${estilos.titulo} ocioso-progressoTituloDaSecao`}>
         <span>
-          <small>Atividade atual</small>
+          <small>Trabalho atual</small>
           <strong>{trabalho.titulo}</strong>
         </span>
-        <em>
-          {pausado ? "Pausada durante risco" : `${Math.ceil(faltam)} s`}
+        <em data-tom={pausado ? 'atencao' : undefined}>
+          {pausado ? "Parado durante o risco" : `${Math.ceil(faltam)} s`}
         </em>
       </div>
       <div
@@ -159,12 +160,12 @@ export default function IndicadorDeProgressoOcioso({
             <small>Próxima conclusão</small>
             <strong>
               {pausado
-                ? "Retoma ao voltar para um estado seguro"
+                ? "Volta quando você estiver em segurança"
                 : trabalho.proximoResultado}
             </strong>
           </span>
           <span>
-            <small>Habilidade em curso</small>
+            <small>Seu ofício</small>
             <strong>
               {rotulosDasProfissoes[trabalho.idDaProfissao]} Nv. {profissao.nivel} · {profissao.xp} XP
             </strong>
@@ -177,10 +178,18 @@ export default function IndicadorDeProgressoOcioso({
             <small>Próximo nível (estimativa)</small>
             <strong>{pausado ? 'Retoma ao sair do risco' : trabalho.segundosEstimadosParaProximoNivel === null ? 'Nível máximo' : `~${formatarDuracao(trabalho.segundosEstimadosParaProximoNivel)}`}</strong>
           </span>
+          <span>
+            <small>Com o jogo fechado</small>
+            <strong>Rende por até {formatarDuracao(obterLimiteDeAusenciaDaPartida(partida))}</strong>
+          </span>
+          <span>
+            <small>Ânimo para lutar</small>
+            <strong>{descreverAnimoDoTrabalho(partida)}</strong>
+          </span>
         </div>
         <details className={estilos.explicacao}>
           <summary>Por que esta velocidade?</summary>
-          <p>{trabalho.motivoDaPrioridade} As taxas incluem a carta permanente equipada nesta profissão, quando aplicável, mas não incluem bônus temporários, materiais insuficientes ou inventário cheio.</p>
+          <p>{trabalho.motivoDaPrioridade} A conta inclui a carta deste ofício. Não inclui bônus temporários, falta de materiais nem bolsa cheia.</p>
         </details>
         </>
       ) : null}

@@ -20,8 +20,7 @@
 .detalhes small {
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--ui-letter-spacing-wide);
+  
 }
 
 .titulo strong {
@@ -33,7 +32,7 @@
 
 .titulo em {
   flex: 0 0 auto;
-  color: var(--ui-color-border-strong);
+  color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-xs);
   font-style: normal;
   font-variant-numeric: tabular-nums;
@@ -51,7 +50,7 @@
 .preenchimento {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--ui-color-primary-hover), var(--ui-color-warning));
+  background: var(--ui-color-primary);
   width: 100%;
   transform: scaleX(0);
   transform-origin: left;
@@ -129,6 +128,8 @@
   color: var(--ui-color-text-muted);
 }
 .explicacao summary {
+  min-height: var(--ui-size-control-sm);
+  align-content: center;
   cursor: pointer;
   color: var(--ui-color-text);
   font-weight: var(--ui-font-weight-semibold);

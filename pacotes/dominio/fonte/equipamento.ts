@@ -34,7 +34,10 @@ export type IdsDosItensEquipados = Partial<Record<EspacoDeEquipamento, string>>
 
 export type NivelDeReforcoDoEquipamento = 0 | 1 | 2
 export type TipoDeEstatisticaPrincipalDoEquipamento = "ataque" | "defesa"
-export type RaridadeDoEquipamento = "comum" | "incomum" | "raro"
+export const RARIDADES_DO_EQUIPAMENTO = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'reliquia'] as const
+export type RaridadeDoEquipamento = (typeof RARIDADES_DO_EQUIPAMENTO)[number]
+/** Efeito próprio de uma Relíquia, resolvido pelo combate. */
+export type EfeitoUnicoDoEquipamento = 'tregua-instavel'
 export type GrauDeEscalonamento = 'S' | 'A' | 'B' | 'C' | 'D' | 'E'
 export type TipoDeDano = "corte" | "perfuracao" | "impacto" | "fogo" | "gelo" | "arcano" | "sagrado"
 
@@ -63,6 +66,7 @@ export interface DefinicaoDeEquipamento {
     manaMaxima?: number
     folegoMaximo?: number
   }
+  efeitoUnico?: EfeitoUnicoDoEquipamento
 }
 
 /** Cópia possuída pelo jogador. O ID da instância continua o mesmo ao equipar ou guardar no banco. */
@@ -78,6 +82,12 @@ export interface EstadoDosEquipamentosIniciais {
   equipado: IdsDosItensEquipados
   itensDeEquipamento: InstanciaDeEquipamento[]
   proximaSequenciaDeEquipamento: number
+}
+
+/** Um afixo carrega o que melhora e quanto no próprio ID: `afixo.forca-3` soma 3 de Força. */
+export function lerAfixo(id: string): { alvo: ChaveDeAtributo | 'precisao' | 'defesa'; valor: number } | null {
+  const partes = /^afixo\.(vitalidade|mente|vigor|forca|destreza|inteligencia|fe|precisao|defesa)-(\d{1,2})$/.exec(id)
+  return partes ? { alvo: partes[1] as ChaveDeAtributo | 'precisao' | 'defesa', valor: Number(partes[2]) } : null
 }
 
 /** Materializa o conjunto da classe em instâncias eq-N e associa cada uma ao seu espaço. */

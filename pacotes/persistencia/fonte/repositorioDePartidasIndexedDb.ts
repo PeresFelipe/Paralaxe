@@ -16,7 +16,8 @@ import {
   criarLegadoInicial,
   criarEstadoInicialDoGrupo,
   criarEstadoInicialDeCartas,
-  concederPacotesPorMarcosDeProfissao,
+  atualizarColecaoDeCartas,
+  concederPacotesPorMarcos,
   validarLegado,
   criarEstadoDosEquipamentosIniciais,
   type EstadoDeCombate,
@@ -473,11 +474,7 @@ function migrarPartidaAnterior(dadosArmazenados: unknown): Omit<PartidaLocal, 'v
 /** Concede retroativamente os pacotes dos marcos já alcançados em saves anteriores à coleção. */
 function concederPacotesDosMarcosAnteriores(partida: PartidaLocal, versaoArmazenada: number): PartidaLocal {
   if (versaoArmazenada >= VERSAO_DO_ESQUEMA_DA_PARTIDA) return partida
-  const profissoesAntes = Object.fromEntries(
-    Object.entries(partida.profissoes).map(([id, progresso]) => [id, { ...progresso, nivel: 1 }]),
-  ) as PartidaLocal['profissoes']
-  const referencia = { ...partida, profissoes: profissoesAntes }
-  return concederPacotesPorMarcosDeProfissao(referencia, partida)
+  return concederPacotesPorMarcos(partida)
 }
 
 /** Migra o legado sem reembolsar investimentos, e preserva a Vigília somente como histórico. */
@@ -518,7 +515,7 @@ function normalizarPartida(dadosArmazenados: unknown): PartidaLocal {
 function migrarPartida(dadosArmazenados: unknown): PartidaLocal {
   const partida = normalizarPartida(dadosArmazenados)
   validarIntegridadeDaPartida(partida)
-  return partida
+  return { ...partida, cartas: atualizarColecaoDeCartas(partida.cartas) }
 }
 
 /** Abre a base publicada e cria a coleção apenas na atualização inicial da estrutura. */
@@ -554,7 +551,10 @@ function abrirBancoDeDados() {
 
 /** Entrega as operações do contrato, mantendo transações e compatibilidade dentro desta camada. */
 export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLocais {
+  let ilegiveis = 0
   return {
+    quantidadeIlegivel: () => ilegiveis,
+
     // Migra cada registro em memória e ordena os horários ISO para mostrar primeiro a partida mais recente.
     async listar() {
       const bancoDeDados = await abrirBancoDeDados()
@@ -565,9 +565,15 @@ export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLoca
         const requisicao = transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).getAll()
         const [brutoPartidas] = await Promise.all([requisicaoParaPromessa(requisicao), concluida])
 
-        return brutoPartidas
-          .map((partida) => migrarPartida(partida))
-          .toSorted((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))
+        // Um registro corrompido não pode impedir o acesso aos demais; ele fica intacto no banco.
+        const legiveis: PartidaLocal[] = []
+        const falhas: unknown[] = []
+        for (const bruto of brutoPartidas) {
+          try { legiveis.push(migrarPartida(bruto)) } catch (erro) { falhas.push(erro) }
+        }
+        ilegiveis = falhas.length
+        if (falhas.length > 0 && legiveis.length === 0) throw falhas[0]
+        return legiveis.toSorted((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))
       } finally {
         bancoDeDados.close()
       }
@@ -603,6 +609,19 @@ export function criarRepositorioDePartidasIndexedDb(): RepositorioDePartidasLoca
         const transacao = bancoDeDados.transaction(ARMAZENAMENTO_DE_PARTIDAS, 'readwrite')
         const concluida = transacaoParaPromessa(transacao)
         const requisicao = transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).put(gravarFormatoLegado(partida))
+        await Promise.all([requisicaoParaPromessa(requisicao), concluida])
+      } finally {
+        bancoDeDados.close()
+      }
+    },
+
+    // Só este registro sai; os que não puderam ser lidos e os demais personagens ficam como estão.
+    async excluir(idDaPartida) {
+      const bancoDeDados = await abrirBancoDeDados()
+      try {
+        const transacao = bancoDeDados.transaction(ARMAZENAMENTO_DE_PARTIDAS, 'readwrite')
+        const concluida = transacaoParaPromessa(transacao)
+        const requisicao = transacao.objectStore(ARMAZENAMENTO_DE_PARTIDAS).delete(idDaPartida)
         await Promise.all([requisicaoParaPromessa(requisicao), concluida])
       } finally {
         bancoDeDados.close()

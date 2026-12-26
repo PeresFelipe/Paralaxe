@@ -1,0 +1,25 @@
+MAPA DA CIDADE LIVRE — KENNEY, LINHA TINY
+
+Autor: Kenney (www.kenney.nl)
+Licença: Creative Commons Zero (CC0 1.0) — uso pessoal, educacional e comercial permitido.
+http://creativecommons.org/publicdomain/zero/1.0/
+Atribuição opcional, oferecida pelo projeto.
+
+Pacotes: Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle
+Páginas do autor: https://kenney.nl/assets/tiny-town | https://kenney.nl/assets/tiny-farm
+https://kenney.nl/assets/tiny-dungeon | https://kenney.nl/assets/tiny-battle
+Cópia utilizada: https://github.com/shorepine/kenney (pasta 2d)
+Revisão: 3694c6879e487c108f55677be7dd2ca75b07cc3b
+Verificado em: 22/12/2026
+
+No jogo: /arte/mapa-da-cidade/. O terreno combina as peças originais de 16 x 16; as figuras
+foram apenas renomeadas. Todas receberam cores de entardecer. Barco, cristal, vagonete,
+peixe e cais são desenhos do Paralaxe. Montagem: ferramentas/montarMapaDaCidade.py.
+
+Também em /arte/cenas-em-pixel/: Taverna, Mercado, Ferreiro, Relicário e Dún Liath reúnem peças
+de Tiny Town, Tiny Farm e Tiny Dungeon com cenário, luz e animação do Paralaxe.
+Montagem: ferramentas/montarCenasEmPixel.py. O retrato de Brann não usa peças do pacote.
+
+Também em /arte/masmorra/: os corpos dos heróis partem de Tiny Dungeon. Armas, poses, inimigos,
+objetos e salas são desenhos do Paralaxe.
+Montagem: ferramentas/montarSpritesDaMasmorra.py.

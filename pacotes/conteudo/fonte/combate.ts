@@ -3,7 +3,9 @@
  * Poder, custo, recarga e intervalos são parâmetros consumidos pelo simulador; este
  * arquivo não sorteia ataques nem altera partidas. Os IDs também são usados nas partidas salvas.
  */
+import { INIMIGOS_DOS_CAMINHOS } from './caminhos'
 import { CONSUMIVEIS_DE_PRESTIGIO } from './conteudoDePrestigios'
+import { CONSUMIVEIS_DE_ESPOLIOS } from './receitasDeEspolios'
 import type {
   IdDaClasseDoPersonagem,
   DefinicaoDeHabilidadeDeCombate,
@@ -33,10 +35,12 @@ export const HABILIDADES_DE_COMBATE = [
     podeInterromper: true,
     dano: {
       tipo: "base-escalonamento",
-      poderBase: 24,
+      poderBase: 42,
       tipoDeDano: "arcano",
-      escalonamento: { inteligencia: 'A' },
+      escalonamento: { inteligencia: 'S' },
     },
+    // O escudo compensa a pouca Vida e as vestes leves do Mago.
+    melhoriaDeReducaoDeDano: { multiplicador: 0.75, duracaoEmSegundos: 4 },
   },
   {
     id: "habilidade.preciso-disparo",
@@ -81,11 +85,11 @@ export const HABILIDADES_DE_COMBATE = [
     id: "habilidade.abertura",
     nome: 'Abertura',
     perfil: "agressivo",
-    segundosDeRecarga: 7,
+    segundosDeRecarga: 6,
     podeInterromper: true,
     dano: {
       tipo: "arma-multiplicador",
-      multiplicador: 1.35,
+      multiplicador: 1.6,
       tipoDeDano: "perfuracao",
       bonusDePrecisaoEmPontosPercentuais: 10,
     },
@@ -115,9 +119,9 @@ export const HABILIDADES_DE_COMBATE = [
     podeInterromper: true,
     dano: {
       tipo: "base-escalonamento",
-      poderBase: 17,
+      poderBase: 30,
       tipoDeDano: "arcano",
-      escalonamento: { inteligencia: 'B' },
+      escalonamento: { inteligencia: 'A' },
     },
   },
   {
@@ -211,6 +215,7 @@ export function obterConjuntoDeHabilidadesAntesDaMasmorra(idDaClasse: IdDaClasse
 /** Quantidades de restauração por uso. O motor limita a recuperação aos máximos e debita o item consumido. */
 export const CONSUMIVEIS_DE_COMBATE = [
   ...CONSUMIVEIS_DE_PRESTIGIO,
+  ...CONSUMIVEIS_DE_ESPOLIOS,
   {
     id: "item.consumivel.campo-preparacao",
     nome: 'Preparado de Campo',
@@ -257,6 +262,7 @@ export const CONSUMIVEIS_DE_COMBATE = [
 
 /** Cada inimigo define cadência e habilidades ordenadas; avisos de ataque criam uma janela de reação no motor. */
 export const INIMIGOS = [
+  ...INIMIGOS_DOS_CAMINHOS,
   {
     id: "inimigo.estrada-lobo",
     nome: 'Lobo de Estrada',

@@ -14,12 +14,15 @@ function renderizarEstrutura(riscoAtivo = false) {
     versaoDoConteudo: 'teste', nomeDoPersonagem: 'Aedan', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
   const partida = iniciarAtividadeOciosa(base, ATIVIDADES_OCIOSAS_INICIAIS[0]!, base.criadoEm)
   const semEfeito = async () => {}
-  const semAberturaDePacote = async () => ({ cartasReveladas: [], cartasNovas: [], fragmentosRecebidos: 0 })
+  const abrirPacoteDeTeste: ComponentProps<typeof EstruturaDoJogo>['aoAbrirPacoteDeCartas'] = async () => {
+    throw new Error('A abertura não é executada no teste de renderização do shell.')
+  }
   const props: ComponentProps<typeof EstruturaDoJogo> = {
     partida,
+    acesso: { conta: null, disponibilidade: 'pronto', conectando: false, testes: false, saveNaConta: null, aoConectar: semEfeito, aoDesconectar: semEfeito },
     aoAbrirDebug: async () => {},
-    aoAbrirPacoteDeCartas: semAberturaDePacote,
-    aoConverterFragmentosEmPacote: semEfeito,
+    aoAbrirPacoteDeCartas: abrirPacoteDeTeste,
+    aoTrocarPacotesPorMoedas: semEfeito,
     aoEquiparCarta: semEfeito,
     debugPendente: false, mensagem: null, tipoDaMensagem: 'informacao', ultimoResultadoDoTrabalho: null, riscoAtivo,
     aoDispensarMensagem: semEfeito, aoAlterarEstadoDeRisco: semEfeito, aoAlternarPartida: semEfeito,
@@ -27,6 +30,10 @@ function renderizarEstrutura(riscoAtivo = false) {
     aoPersistir: async alterar => alterar(partida),
     aoConcluirProjeto: semEfeito,
     aoComprarOfertaDoMercado: semEfeito,
+    aoVenderPilha: semEfeito,
+    aoAmpliar: semEfeito,
+    aoAlternarTrava: semEfeito,
+    aoVenderEquipamento: semEfeito,
     aoIniciarAtividade: semEfeito,
     aoIniciarAtividadeSecundaria: semEfeito,
     aoPararAtividadeSecundaria: semEfeito,
@@ -44,6 +51,9 @@ function renderizarEstrutura(riscoAtivo = false) {
     aoPrestigiarProfissao: semEfeito,
     aoEquipar: semEfeito,
     aoDistribuirAtributos: semEfeito,
+    aoRefazerAtributos: semEfeito,
+    avisosRecentes: [],
+    conquistas: { noAviso: [], semVer: [], dispensar: semEfeito, marcarComoVistas: semEfeito },
     aoRealizarPrestigioDoPersonagem: semEfeito,
     aoDesbloquearNoDePrestigio: semEfeito,
     aoDepositarPilhaNoBanco: semEfeito,
@@ -56,14 +66,16 @@ function renderizarEstrutura(riscoAtivo = false) {
 
 describe('contratos de layout do Paralaxe', () => {
   it('mantém larguras responsivas e contador de trabalhos acessível', () => {
-    const css = fonte('../../../responsivo-refinamento.css')
+    const css = fonte('../../../mundo-vivo.css')
     const estrutura = renderizarEstrutura()
-    expect(css).toContain('@media (min-width: 900px)')
-    expect(css).toContain("[data-largura='compacta']")
-    expect(css).toContain("[data-largura='ampla']")
+    expect(css).toContain('@media(max-width:760px)')
+    expect(css).toContain('@media(max-width:390px)')
+    expect(css).toMatch(/\.game-shell\{[^}]*grid-template-columns:/)
+    expect(css).toContain('.jogo-disposicao{')
+    expect(css).toContain('max-width:var(--mundo-')
     expect(estrutura).toMatch(/data-largura="(?:compacta|normal|ampla)"/)
     expect(estrutura).toContain('href="#jogo-conteudo"')
-    expect(estrutura).toContain('trabalho(s) em andamento')
+    expect(estrutura).toContain('1 trabalho em andamento')
   })
 
   it('permite reproduzir cenários visuais de temas, menu e notificações', () => {
@@ -83,23 +95,9 @@ describe('contratos de layout do Paralaxe', () => {
     expect(estilos).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/)
   })
 
-  it('mantém a faixa de coleção de cartas legível em larguras médias', () => {
-    const estilos = fonte('../../atividades/TelaDeAtividades/TelaDeAtividades.module.css')
-    expect(estilos).toContain('@media(max-width:900px)')
-    expect(estilos).toContain('.collectionLedger{grid-template-columns:minmax(0,1fr)}')
-    expect(estilos).toContain('.packActions>button{flex:1 1 var(--ui-size-layout-reading-compact);min-width:0;min-height:var(--ui-dimension-48px);white-space:normal}')
-  })
-
   it('não mantém seletores legados sem componentes consumidores', () => {
-    const folhas = [
-      '../../../disposicao-compacta.css',
-      '../../../tema-do-jogo.css',
-      '../../../interface-do-jogo.css',
-    ]
-    for (const folha of folhas) {
-      const css = fonte(folha)
-      expect(css).not.toMatch(/\.(?:atividades-disposicao|atividades-profissao-trilho|movel-profissao-seletor)\b/)
-    }
+    const css = fonte('../../../mundo-vivo.css')
+    expect(css).not.toMatch(/\.(?:atividades-disposicao|atividades-profissao-trilho|movel-profissao-seletor)\b/)
   })
 
   it('usa tokens nomeados e definidos em todas as cores do seletor de ofícios', () => {
@@ -115,8 +113,9 @@ describe('contratos de layout do Paralaxe', () => {
   })
 
   it('não deixa o aviso lateral com três colunas estreitas no desktop', () => {
-    const css = fonte('../../../interface-do-jogo.css')
-    expect(css).toMatch(/\.jogo-aviso-conteudo\s*\{\s*grid-column:\s*1\s*\/\s*-1;\s*grid-row:\s*2;/)
+    const css = fonte('../../../mundo-vivo.css')
+    expect(css).toMatch(/\.jogo-aviso\{[^}]*display:grid;[^}]*grid-template-columns:var\(--mundo-/)
+    expect(css).toMatch(/@media\(max-width:760px\)[\s\S]*?\.jogo-aviso\{/)
   })
 
   it('define os tokens de redução de movimento com duração válida', () => {
@@ -125,28 +124,50 @@ describe('contratos de layout do Paralaxe', () => {
   })
 
   it('oculta os ícones decorativos do HUD em telas pequenas sem perder para a cascata', () => {
-    const base = fonte('../../../estilos.css')
-    const responsivo = fonte('../../../interface-do-jogo.css')
-    expect(base).toContain('.global-recursos > div > dt.recurso-simbolo { grid-area: sig; display: grid; }')
-    expect(responsivo).toMatch(/@media \(max-width: 720px\)[\s\S]*?\.global-recursos > div > dt\.recurso-simbolo \{ display: none; \}/)
+    const css = fonte('../../../mundo-vivo.css')
+    expect(css).toMatch(/\.global-recursos dt\.recurso-simbolo\{[^}]*display:grid;/)
+    expect(css).toContain('.global-recursos dt.recurso-simbolo svg{width:var(')
+    expect(css).toContain('@media(max-width:760px)')
   })
 
-  it('preserva a estrutura semântica do HUD e o botão de opções fora da lista de descrições', () => {
+  it('preserva a estrutura semântica do HUD e o acesso às Configurações fora da lista de descrições', () => {
     const html = renderizarEstrutura()
     const secao = html.match(/<dl class="global-recursos"[\s\S]*?<\/dl>/)?.[0] ?? ''
-    expect(secao).toContain('aria-label="Estado global do personagem"')
-    expect((secao.match(/<dt>/g) ?? []).length).toBe(4)
-    expect((secao.match(/<dt class="recurso-simbolo/g) ?? []).length).toBe(4)
-    expect((secao.match(/<dd>/g) ?? []).length).toBe(4)
+    expect(secao).toContain('aria-label="Suas moedas"')
+    expect((secao.match(/<dt>/g) ?? []).length).toBe(1)
+    expect((secao.match(/<dt class="recurso-simbolo/g) ?? []).length).toBe(1)
+    expect((secao.match(/<dd>/g) ?? []).length).toBe(1)
     expect(secao).not.toContain('<button')
-    expect(html.indexOf('Opções')).toBeGreaterThan(html.indexOf('</dl>'))
+    // O atalho do cabeçalho (celular) vem depois da lista; Configurações fica fora do dock de cinco destinos.
+    const atalho = html.search(/<button(?=[^>]*jogo-configuracoes-acesso)(?=[^>]*aria-label="Configurações")/)
+    expect(atalho).toBeGreaterThan(html.indexOf('</dl>'))
+    const principal = html.match(/<nav class="principal-navegacao" aria-label="Navegação principal">[\s\S]*?<\/nav>/)?.[0] ?? ''
+    expect((principal.match(/<button\b/g) ?? []).length).toBe(5)
+    expect(principal).toContain('Cartas')
+    expect(html).toMatch(/<nav class="principal-navegacao barraLateral-sistema" aria-label="Sistema">[\s\S]*?aria-label="Configurações"/)
+  })
+
+  it('bloqueia as duas entradas de Configurações durante o risco, como os demais destinos', () => {
+    const html = renderizarEstrutura(true)
+    const entradas = html.match(/<button[^>]*aria-label="Configurações"[^>]*>/g) ?? []
+    expect(entradas).toHaveLength(2)
+    for (const entrada of entradas) expect(entrada).toMatch(/\sdisabled=""/)
   })
 
   it('pré-aplica o tema salvo e atualiza a cor da barra do navegador', () => {
     const entrada = fonte('../../../../index.html')
     const hook = fonte('../../../hooks/useTemaDaInterface.ts')
-    expect(entrada).toContain("localStorage.getItem('paralaxe.ui.tema')")
+    const temaInicial = fonte('../../../../publico/tema-inicial.js')
+    expect(entrada).toContain('<script src="/tema-inicial.js"></script>')
+    expect(temaInicial).toContain("localStorage.getItem('paralaxe.ui.tema')")
     expect(hook).toContain('meta[name="theme-color"]')
   })
-})
 
+  it('publica uma CSP que proíbe scripts embutidos e de terceiros', () => {
+    const cabecalhos = fonte('../../../../publico/_headers')
+    expect(cabecalhos).toContain("default-src 'none'; script-src 'self';")
+    expect(cabecalhos).toContain("frame-ancestors 'none'")
+    // Um <script> sem src seria bloqueado em produção e quebraria a página sem aviso.
+    expect(fonte('../../../../index.html')).not.toMatch(/<script(?![^>]*\bsrc=)/)
+  })
+})

@@ -2,13 +2,15 @@
  * @file Envelope versionado de backup local de partidas.
  * A validação completa ocorre antes de qualquer gravação no repositório.
  */
-import { VERSAO_DO_ESQUEMA_DA_PARTIDA, type PartidaLocal } from '@paralaxe/dominio'
+import { VERSAO_DO_ESQUEMA_DA_PARTIDA, validarEstadoDaVigilia, validarLegado, type PartidaLocal } from '@paralaxe/dominio'
 import { validarIntegridadeDaPartida } from './validarIntegridadeDaPartida'
 
 const FORMATO_DO_BACKUP = 'paralaxe-backup'
 const VERSAO_DO_BACKUP = 1
 const LIMITE_DE_CARACTERES = 25 * 1024 * 1024
 const LIMITE_DE_PARTIDAS = 200
+/** Folga ampla sobre o campo de criação; impede um arquivo adulterado de travar a lista com um nome enorme. */
+const LIMITE_DO_NOME = 500
 
 function excedeLimiteDeBytes(conteudo: string) {
   return new TextEncoder().encode(conteudo).byteLength > LIMITE_DE_CARACTERES
@@ -43,6 +45,9 @@ function validarPartidas(partidas: unknown): asserts partidas is PartidaLocal[] 
     }
     ids.add(partida.idDaPartida)
     validarIntegridadeDaPartida(valor)
+    validarEstadoDaVigilia(partida.vigilia)
+    validarLegado(partida.legado)
+    if ((valor as PartidaLocal).personagem.nome.length > LIMITE_DO_NOME) throw new Error('O backup contém um nome de personagem grande demais.')
   }
 }
 

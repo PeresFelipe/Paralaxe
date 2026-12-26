@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { prepararAnimacoesDeOficios, inspecionarGif, suavizarGif } from './prepararAnimacoesDeOficios.mjs'
 
+const originais = fileURLToPath(new URL('../documentacao/arte/oficios-originais/', import.meta.url))
 const pasta = fileURLToPath(new URL('../aplicativos/jogo/publico/arte/atividades/', import.meta.url))
 const nomes = ['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria']
 
@@ -11,7 +12,7 @@ test('reconhece os sete GIFs, gera derivados reproduzíveis e conserva dimensõe
   const relatorio = prepararAnimacoesDeOficios()
   assert.equal(relatorio.length, 7)
   for (const nome of nomes) {
-    const original = readFileSync(`${pasta}${nome}.gif`)
+    const original = readFileSync(`${originais}${nome}.gif`)
     const convertido = suavizarGif(original)
     const info = inspecionarGif(convertido.alterado)
     assert.equal(info.largura, convertido.antes.largura)

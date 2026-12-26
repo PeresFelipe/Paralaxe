@@ -1,3 +1,5 @@
+import CartaoDoPresente from './criacao/CartaoDoPresente'
+import PerguntasDoViajante from './criacao/PerguntasDoViajante'
 import CartaoDaClasse from './features/criacao/CartaoDaClasse'
 import TelaDeSelecaoDePersonagens from './features/selecao/TelaDeSelecaoDePersonagens'
 /**
@@ -10,17 +12,21 @@ import {
   PRESENTES_INICIAIS,
 } from "@paralaxe/conteudo";
 import {
-  MODO_DA_PARTIDA,
+  LIMITE_DO_NOME_DO_PERSONAGEM,
   type IdDaClasseDoPersonagem,
   type IdDoPresente,
   type PartidaLocal,
 } from "@paralaxe/dominio";
+import { useEffect, useState } from "react";
+import { TEXTO_DA_SITUACAO, type AcessoDoJogador } from "./conta/acessoDoJogador";
+import AvisoDaConta from "./conta/AvisoDaConta";
+import { obterContaDoPersonagem } from "./conta/sincronizacao";
+import LogoDoParalaxe from "./vida/LogoDoParalaxe";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
-import CreditosDosRecursos from "./components/jogo/CreditosDosRecursos";
-import { IconeDoJogo } from "./components/jogo";
 import EstruturaDoJogo from "./EstruturaDoJogo";
+import TelaDeRetorno from "./retorno/TelaDeRetorno";
 import EstadoDoJogoWeb from "./features/aplicativo-web/EstadoDoJogoWeb";
-import { Button, Card, TextField } from './components/ui'
+import { Button, TextField } from './components/ui'
 import { useAplicativoDaPartida } from "./hooks/useAplicativoDaPartida";
 import { useTemaDaInterface } from "./hooks/useTemaDaInterface";
 import { rotulosDaInterface } from './rotulosDaInterface'
@@ -41,28 +47,37 @@ function obterNomeDoPresente(idDoPresente: IdDoPresente) {
 interface AplicativoProps {
   repositorioDePartidas: RepositorioDePartidasLocais;
   aoSairDoAcesso?: () => void;
+  acesso: AcessoDoJogador;
   serializarBackup: (partidas: readonly PartidaLocal[], geradoEm: string) => string;
   lerBackup: (conteudo: string) => PartidaLocal[];
 }
 
 /** Compõe as telas e conecta eventos à camada de aplicação da partida. */
-function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, lerBackup }: AplicativoProps) {
+function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarBackup, lerBackup }: AplicativoProps) {
   const [temaDaInterface, definirTemaDaInterface] = useTemaDaInterface();
   const {
     tela, definirTela, partidas, definirPartidas, partidaAtiva, nomeDoPersonagem, definirPersonagemNome,
     idDaClasseSelecionada, definirIdDaClasseSelecionada, selecionadoPresenteId,
     definirSelecionadoPresenteId, criacaoPasso, definirCriacaoPasso, aviso, mensagem,
     definirMensagem, ultimoResultadoDoTrabalho,
-    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarConverterFragmentosEmPacote, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
-    tratarCriarPartida, tratarCarregarPartida, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
+    ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarTrocarPacotesPorMoedas, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
+    tratarCriarPartida, tratarCarregarPartida, tratarRenomear, tratarExcluir, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria, tratarIniciarAtividadeTerciaria, tratarPararAtividadeTerciaria, tratarIniciarReceita, tratarIniciarReceitaSecundaria, tratarPararReceitaSecundaria, tratarIniciarReceitaTerciaria, tratarPararReceitaTerciaria, tratarAlterarPrioridadeDeOficio, tratarResponderMinigame,
-    tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
+    tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos, tratarRefazerAtributos, avisosRecentes, conquistas,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio, tratarDepositarBancoPilha,
     tratarRetirarBancoPilha, tratarDepositarBancoEquipamento, tratarRetirarBancoEquipamento,
-    tratarConcluirProjeto, tratarComprarOfertaDoMercado,
+    tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento,
     persistirPartidaAtiva, prepararRisco,
     iniciarNovoPartida, alternarPartida, encerrarAcessoLocal,
   } = useAplicativoDaPartida(repositorioDePartidas);
+
+  const [modoDaClasse, definirModoDaClasse] = useState<'inicio' | 'perguntas' | 'classes'>('inicio')
+
+  async function excluirPersonagem(id: string, nome: string) {
+    await tratarExcluir(id)
+    acesso.saveNaConta?.aoMudarPersonagens()
+    definirMensagem(`${nome} saiu da sua lista.${acesso.conta && obterContaDoPersonagem(id, () => window.localStorage) === acesso.conta.id ? ' A cópia da conta será apagada quando você se conectar de novo.' : ''}`)
+  }
 
   function exportarBackup() {
     try {
@@ -82,6 +97,10 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
     }
   }
 
+  // Outro aparelho avançou o mesmo personagem: o jogador precisa saber na hora, não só nas Configurações.
+  const situacaoDaConta = acesso.saveNaConta?.situacao;
+  useEffect(() => { if (situacaoDaConta === "conflito" && tela === "jogo") definirMensagem(TEXTO_DA_SITUACAO.conflito); }, [situacaoDaConta, tela]);
+
   async function importarBackup(arquivo: File) {
     try {
       if (arquivo.size > 25 * 1024 * 1024) throw new Error('O arquivo excede o limite de 25 MB.')
@@ -96,7 +115,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
       const atualizadas = await repositorioDePartidas.listar()
       definirPartidas(atualizadas)
       const ignoradas = partidasDoBackup.length - novas.length
-      definirMensagem(`Importação concluída: ${novas.length} personagem(ns) restaurado(s); ${ignoradas} ID(s) já existente(s) foram preservados sem sobrescrita.`)
+      definirMensagem(`Importação concluída: ${novas.length} ${novas.length === 1 ? 'personagem restaurado' : 'personagens restaurados'}${ignoradas ? `; ${ignoradas} já existiam aqui e não foram trocados` : ''}.`)
     } catch (erro) {
       definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível importar o backup.')
     }
@@ -115,7 +134,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
   if (tela === "erro") {
     return (
       <main className="entrada-estrutura entrada-centralizado">
-        <p className="secao-chamada">Paralaxe</p>
         <h1 className="destaque-titulo">
           Não foi possível abrir o armazenamento local.
         </h1>
@@ -127,47 +145,17 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
   if (tela === "jogo" && partidaAtiva) {
     if (ausenteResumo) {
       return (
-        <main className="ausente-retorno-tela">
-          <Card as="section" className="ausente-retorno-cartao">
-            <p className="secao-chamada">Bem-vindo de volta</p>
-            <h1 className="destaque-titulo">{partidaAtiva.personagem.nome}</h1>
-            <p className="ausente-duracao">
-              Ausente por <strong>{ausenteResumo.duracao}</strong>
-            </p>
-            <div className="ausente-resultado">
-              <span>Durante sua ausência</span>
-              <strong>{ausenteResumo.resultado}</strong>
-            </div>
-            {ausenteResumo.detalhes.length > 0 ? (
-              <section className="ausente-detalhes" aria-label="Detalhes do progresso durante a ausência">
-                <h2>O que mudou</h2>
-                <ul>{ausenteResumo.detalhes.map((detalhe) => <li key={detalhe}>{detalhe}</li>)}</ul>
-              </section>
-            ) : null}
-            {ausenteResumo.meta ? (
-              <div className="ausente-meta-resultado">
-                <IconeDoJogo icone="livro-abrir" tamanho={32} />
-                <p>{ausenteResumo.meta}</p>
-              </div>
-            ) : null}
-            {ausenteResumo.marco ? (
-              <p className="ausente-marco">{ausenteResumo.marco}</p>
-            ) : null}
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => definirAusenteResumo(null)}
-            >
-              Continuar
-            </Button>
-          </Card>
-        </main>
+        <TelaDeRetorno
+          nome={partidaAtiva.personagem.nome}
+          resumo={ausenteResumo}
+          aoContinuar={() => definirAusenteResumo(null)}
+        />
       );
     }
 
     return (
       <>
-        <EstadoDoJogoWeb podeAtualizar={false} />
+        <EstadoDoJogoWeb emJogo podeAtualizar={!ehSalvando && !riscoAtivo && !partidaAtiva.masmorra.expedicaoAtiva} />
         <EstruturaDoJogo
           key={partidaAtiva.idDaPartida}
           partida={partidaAtiva}
@@ -179,9 +167,11 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           aoAlterarEstadoDeRisco={definirRiscoAtivo}
           aoAlternarPartida={alternarPartida}
           {...(aoSairDoAcesso ? { aoSairDoAcesso: () => encerrarAcessoLocal(aoSairDoAcesso) } : {})}
+          // Conectar sai da página: antes, a partida precisa terminar de salvar.
+          acesso={{ ...acesso, aoConectar: () => { void encerrarAcessoLocal(acesso.aoConectar) } }}
           aoAbrirDebug={tratarAbrirDebug}
           aoAbrirPacoteDeCartas={tratarAbrirPacoteDeCartas}
-          aoConverterFragmentosEmPacote={tratarConverterFragmentosEmPacote}
+          aoTrocarPacotesPorMoedas={tratarTrocarPacotesPorMoedas}
           aoEquiparCarta={tratarEquiparCarta}
           debugPendente={ehPreparandoDebug}
           temaDaInterface={temaDaInterface}
@@ -205,8 +195,15 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           aoPrestigiarProfissao={tratarPrestigiarProfissao}
           aoConcluirProjeto={tratarConcluirProjeto}
           aoComprarOfertaDoMercado={tratarComprarOfertaDoMercado}
+          aoAmpliar={tratarAmpliar}
+          aoAlternarTrava={tratarAlternarTrava}
+          aoVenderPilha={tratarVenderPilha}
+          aoVenderEquipamento={tratarVenderEquipamento}
           aoEquipar={tratarEquipar}
           aoDistribuirAtributos={tratarDistribuirAtributos}
+          aoRefazerAtributos={tratarRefazerAtributos}
+          avisosRecentes={avisosRecentes}
+          conquistas={conquistas}
           aoRealizarPrestigioDoPersonagem={tratarRealizarPersonagemPrestigio}
           aoDesbloquearNoDePrestigio={tratarDesbloquearPrestigioNo}
           aoDepositarPilhaNoBanco={tratarDepositarBancoPilha}
@@ -224,10 +221,20 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
         partidas={partidas}
         mensagem={mensagem}
         avisoDoAplicativo={<EstadoDoJogoWeb podeAtualizar />}
+        avisoDaConta={<AvisoDaConta acesso={{ ...acesso, aoConectar: () => { void encerrarAcessoLocal(acesso.aoConectar) } }} temPersonagens={partidas.length > 0} />}
         aoCriar={iniciarNovoPartida}
         aoExportarBackup={exportarBackup}
         aoImportarBackup={importarBackup}
         aoCarregar={id => { void tratarCarregarPartida(id) }}
+        aoRenomear={tratarRenomear}
+        aoExcluir={excluirPersonagem}
+        obterAvisoDaExclusao={id => {
+          const guardadoEm = obterContaDoPersonagem(id, () => window.localStorage)
+          if (!guardadoEm) return null
+          return acesso.saveNaConta && acesso.conta?.id === guardadoEm
+            ? 'Ele também será apagado da sua conta Google. Em outro aparelho onde você já jogou com ele, uma cópia pode continuar.'
+            : 'A cópia guardada na conta Google continua lá. Para apagar também a da conta, entre com ela antes.'
+        }}
         saidaIndisponivel={ehSalvando || ehPreparandoDebug}
         obterNomeDaClasse={obterNomeDaClasse}
         obterNomeDoPresente={obterNomeDoPresente}
@@ -240,10 +247,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
     <main className="entrada-estrutura">
       <EstadoDoJogoWeb podeAtualizar={criacaoPasso === 0 && !ehSalvando} />
       <header className="entrada-cabecalho">
-        <div>
-          <p className="secao-chamada">Novo jogo</p>
-          <strong className="entrada-marca">Paralaxe</strong>
-        </div>
+        <strong className="entrada-marca"><LogoDoParalaxe /></strong>
         {partidas.length > 0 ? (
           <Button
             variant="secondary"
@@ -254,29 +258,28 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
         ) : null}
       </header>
       <section className="criacao-etapa">
-        <div
-          className="criacao-progresso"
-          aria-label={`Etapa ${criacaoPasso + 1} de 5`}
-        >
-          {[0, 1, 2, 3, 4].map((passo) => (
-            <span key={passo} className={passo <= criacaoPasso ? "ativo" : ""}>
-              {passo + 1}
-            </span>
+        <ol className="criacao-progresso" aria-label="Etapas da criação do personagem">
+          {["Progresso", "Nome", "Classe inicial", "Presente", "Confirmação"].map((etapa, passo) => (
+            <li
+              key={etapa}
+              aria-label={etapa}
+              aria-current={passo === criacaoPasso ? "step" : undefined}
+              className={passo <= criacaoPasso ? "ativo" : ""}
+            />
           ))}
-        </div>
+        </ol>
 
-        {/* Assistente de cinco etapas: modo, nome, classe, presente e confirmação. As escolhas ainda não criam a partida. */}
+        {/* Assistente de cinco etapas: progresso, nome, classe, presente e confirmação. As escolhas ainda não criam a partida. */}
         {criacaoPasso === 0 ? (
           <div className="criacao-foco">
-            <p className="secao-chamada">Modo</p>
-            <h1 className="destaque-titulo">Sem conexão</h1>
+            <h1 className="destaque-titulo">{acesso.conta ? "Salvo na sua conta" : "Salvo neste navegador"}</h1>
             <p className="atenuado">
-              Este personagem usa partida local persistente. Nenhum sistema Conectado
-              é necessário para jogar.
+              {acesso.conta
+                ? "Este personagem fica na sua conta Google. Entre com ela em outro aparelho para continuar."
+                : "Você joga como convidado. Conecte o Google quando quiser, em Configurações, para guardar o personagem na conta."}
             </p>
             <Button
               variant="primary"
-              size="sm"
               onClick={() => definirCriacaoPasso(1)}
             >
               Continuar
@@ -286,13 +289,13 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
 
         {criacaoPasso === 1 ? (
           <div className="criacao-foco">
-            <p className="secao-chamada">Nome</p>
             <h1 className="destaque-titulo">Quem desperta em Paralaxe?</h1>
             <TextField
               className="campo-pilha"
               label="Nome do personagem"
               autoFocus
               autoComplete="off"
+              maxLength={LIMITE_DO_NOME_DO_PERSONAGEM}
               value={nomeDoPersonagem}
               onChange={(evento) => definirPersonagemNome(evento.target.value)}
               placeholder="Nome"
@@ -306,9 +309,8 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
               </Button>
               <Button
                 variant="primary"
-                size="sm"
                 disabled={!nomeDoPersonagem.trim()}
-                onClick={() => definirCriacaoPasso(2)}
+                onClick={() => { definirModoDaClasse(idDaClasseSelecionada ? 'classes' : 'inicio'); definirCriacaoPasso(2) }}
               >
                 Continuar
               </Button>
@@ -317,9 +319,31 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
         ) : null}
 
         {/* A arte é decorativa; a escolha e sua identificação acessível continuam no botão da classe. */}
-        {criacaoPasso === 2 ? (
+        {criacaoPasso === 2 && modoDaClasse === 'inicio' ? (
+          <div className="criacao-foco">
+            <h1 className="destaque-titulo">Como você quer escolher?</h1>
+            <p className="atenuado">Responda quatro perguntas e receba uma sugestão, ou vá direto para as seis classes.</p>
+            <div className="botao-linhaDeDados">
+              <Button variant="primary" onClick={() => definirModoDaClasse('perguntas')}>Me ajude a escolher</Button>
+              <Button variant="secondary" onClick={() => definirModoDaClasse('classes')}>Já sei o que quero</Button>
+              <Button variant="ghost" onClick={() => definirCriacaoPasso(1)}>{rotulosDaInterface.voltar}</Button>
+            </div>
+          </div>
+        ) : null}
+        {criacaoPasso === 2 && modoDaClasse === 'perguntas' ? (
+          <PerguntasDoViajante
+            aoVoltar={() => definirModoDaClasse('inicio')}
+            aoVerClasses={classe => { definirIdDaClasseSelecionada(classe); definirModoDaClasse('classes') }}
+            aoEscolher={(classe, presente) => {
+              definirIdDaClasseSelecionada(classe)
+              if (presente) definirSelecionadoPresenteId(presente)
+              definirModoDaClasse('classes')
+              definirCriacaoPasso(3)
+            }}
+          />
+        ) : null}
+        {criacaoPasso === 2 && modoDaClasse === 'classes' ? (
           <div className="criacao-foco amplo">
-            <p className="secao-chamada">Classe inicial</p>
             <h1 className="destaque-titulo">Escolha como começar</h1>
             <p className="atenuado">
               A classe define seu início, não seu destino.
@@ -330,10 +354,10 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
                 aoSelecionar={definirIdDaClasseSelecionada} />)}
             </div>
             <div className="botao-linhaDeDados">
-              <Button variant="secondary" onClick={() => definirCriacaoPasso(1)}>
+              <Button variant="secondary" onClick={() => definirModoDaClasse('inicio')}>
                 {rotulosDaInterface.voltar}
               </Button>
-              <Button variant="primary" size="sm" disabled={!idDaClasseSelecionada} onClick={() => definirCriacaoPasso(3)}>
+              <Button variant="primary" disabled={!idDaClasseSelecionada} onClick={() => definirCriacaoPasso(3)}>
                 Continuar
               </Button>
             </div>
@@ -342,20 +366,10 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
 
         {criacaoPasso === 3 ? (
           <div className="criacao-foco amplo">
-            <p className="secao-chamada">Presente</p>
             <h1 className="destaque-titulo">Escolha o que levar</h1>
             <div className="criacao-escolha-gradeVisual">
-              {PRESENTES_INICIAIS.map((definicao) => (
-                <Button
-                  variant="creation"
-                  key={definicao.id}
-                  aria-pressed={selecionadoPresenteId === definicao.id}
-                  onClick={() => definirSelecionadoPresenteId(definicao.id)}
-                >
-                  <strong>{definicao.nome}</strong>
-                  <span>{definicao.resumo}</span>
-                </Button>
-              ))}
+              {PRESENTES_INICIAIS.map(definicao => <CartaoDoPresente key={definicao.id} definicao={definicao}
+                selecionado={selecionadoPresenteId === definicao.id} aoSelecionar={definirSelecionadoPresenteId} />)}
             </div>
             <div className="botao-linhaDeDados">
               <Button
@@ -366,7 +380,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
               </Button>
               <Button
                 variant="primary"
-                size="sm"
                 disabled={!selecionadoPresenteId}
                 onClick={() => definirCriacaoPasso(4)}
               >
@@ -379,12 +392,11 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
         {/* Somente esta confirmação chama o domínio e grava o personagem; ehSalvando bloqueia novos envios durante a operação. */}
         {criacaoPasso === 4 ? (
           <div className="criacao-foco">
-            <p className="secao-chamada">{rotulosDaInterface.confirmar}</p>
             <h1 className="destaque-titulo">{nomeDoPersonagem}</h1>
             <div className="criacao-resumo-emExecucao">
               <div>
-                <span>Modo</span>
-                <strong>{MODO_DA_PARTIDA}</strong>
+                <span>Progresso</span>
+                <strong>{acesso.conta ? "Na sua conta" : "Neste navegador"}</strong>
               </div>
               <div>
                 <span>Classe</span>
@@ -409,7 +421,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
               </Button>
               <Button
                 variant="primary"
-                size="sm"
                 disabled={ehSalvando}
                 loading={ehSalvando}
                 onClick={() => void tratarCriarPartida()}
@@ -420,8 +431,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, serializarBackup, l
           </div>
         ) : null}
       </section>
-      {aoSairDoAcesso ? <Button variant="ghost" disabled={ehSalvando || ehPreparandoDebug} onClick={() => void encerrarAcessoLocal(aoSairDoAcesso)}>Sair do acesso local</Button> : null}
-        <CreditosDosRecursos />
+      {aoSairDoAcesso ? <Button variant="ghost" disabled={ehSalvando || ehPreparandoDebug} onClick={() => void encerrarAcessoLocal(aoSairDoAcesso)}>Voltar à tela de entrada</Button> : null}
     </main>
   );
 }

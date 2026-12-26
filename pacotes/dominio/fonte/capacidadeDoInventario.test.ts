@@ -8,7 +8,9 @@ import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDe
 import { processarProgressoOcioso, iniciarAtividadeOciosa, type DefinicaoDeAtividadeOciosa } from './ocioso'
 import { processarProgressoDeFabricacao, iniciarReceitaDeFabricacao, type DefinicaoDeReceitaDeFabricacao } from './fabricacao'
 import { comprarOfertaDoMercadoDePnj } from './economia'
-import { aceitarContratoDeDunLiath, criarExpedicaoNaMasmorra, extrairExpedicaoDaMasmorra, type DefinicaoDeMasmorra } from './masmorra'
+import { aceitarContratoDeDunLiath, criarExpedicaoNaMasmorra } from './masmorra'
+import { extrairExpedicaoDaMasmorra } from './retornoDaMasmorra'
+import type { DefinicaoDeMasmorra } from './tiposDaMasmorra'
 import { LIMITE_DE_PILHA_DE_CONSUMIVEIS_V01, LIMITE_DE_ESPACOS_DO_INVENTARIO_V01 } from './armazenamento'
 
 const classeDoPersonagem: DefinicaoDeClasseDoPersonagem = {
@@ -91,18 +93,18 @@ describe("capacidade do inventário nos fluxos de aquisição da versão 0.1", (
     expect(() => comprarOfertaDoMercadoDePnj(limitado, {
       id: "mercado.campo-preparacao", nome: 'Preparado', preco: 15,
       produto: { tipo: 'item', idDaDefinicao: "item.consumivel.campo-preparacao", quantidade: 1 },
-    }, '2026-09-10T12:01:00.000Z')).toThrow('capacidade')
+    }, '2026-09-10T12:01:00.000Z')).toThrow('espaço na bolsa')
 
     const completo = { ...comCompletoDistintoInventario(base), personagem: { ...comCompletoDistintoInventario(base).personagem, ouro: 100 } }
     expect(() => comprarOfertaDoMercadoDePnj(completo, {
       id: "mercado.luvas", nome: 'Luvas', preco: 20,
       produto: { tipo: "equipamento", idDaDefinicao: "armadura.simples-luvas", espaco: "luvas" },
-    }, '2026-09-10T12:01:00.000Z')).toThrow("espaços livres")
+    }, '2026-09-10T12:01:00.000Z')).toThrow("espaço na bolsa")
   })
 
   it("exige espaço para os suprimentos do contrato e para todos os saques antes da extração", () => {
     const completo = comCompletoDistintoInventario(criarPartida(), { idDaDefinicao: 'material.cloch', quantidade: 1 })
-    expect(() => aceitarContratoDeDunLiath(completo, '2026-09-10T12:01:00.000Z')).toThrow('capacidade')
+    expect(() => aceitarContratoDeDunLiath(completo, '2026-09-10T12:01:00.000Z')).toThrow('espaço na bolsa')
 
     const execucao = {
       ...criarExpedicaoNaMasmorra(completo, masmorra, 7, '2026-09-10T12:02:00.000Z'),
@@ -110,7 +112,7 @@ describe("capacidade do inventário nos fluxos de aquisição da versão 0.1", (
       bolsaDaExpedicao: [{ idDaDefinicao: "item.dun-liath.viga", quantidade: 1 }],
     }
     const ativo = { ...completo, masmorra: { ...completo.masmorra, expedicaoAtiva: execucao } }
-    expect(() => extrairExpedicaoDaMasmorra(ativo, '2026-09-10T12:03:00.000Z')).toThrow('capacidade')
+    expect(() => extrairExpedicaoDaMasmorra(ativo, '2026-09-10T12:03:00.000Z')).toThrow('espaço na bolsa')
     expect(ativo.masmorra.expedicaoAtiva).not.toBeNull()
   })
 })

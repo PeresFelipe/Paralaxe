@@ -15,6 +15,9 @@ const propriedades = {
   aoExportarBackup: () => {},
   aoImportarBackup: async () => {},
   aoCarregar: () => {},
+  aoRenomear: async () => {},
+  aoExcluir: async () => {},
+  obterAvisoDaExclusao: () => null,
   saidaIndisponivel: false,
   obterNomeDaClasse: () => 'Guerreiro',
   obterNomeDoPresente: () => 'Bolsa de Moedas',
@@ -27,22 +30,22 @@ describe('seleção de personagens', () => {
         partidas={[criarPartida('Felipe'), criarPartida('Exploradora', true)]} />,
     )
     expect(html).toContain('Escolha um personagem')
-    expect(html).toContain('2 personagens')
     expect(html).toContain('Felipe')
     expect(html).toContain('Exploradora')
     expect(html).toContain('Nv. 9')
     expect(html).toContain('Retomar Dún Liath')
     expect(html).toContain('Continuar jornada')
     expect(html).not.toContain('OFFLINE · LOCAL')
+    expect(html).toContain('aria-label="Renomear Felipe"')
+    expect(html).toContain('aria-label="Excluir Exploradora"')
     expect(html).toContain('Novo personagem')
-    expect(html).toContain('Créditos e licenças')
+    expect(html).not.toContain('Créditos e licenças')
   })
 
   it('mostra estado vazio sem ocultar a ação de criar', () => {
     const html = renderToStaticMarkup(<TelaDeSelecaoDePersonagens {...propriedades} partidas={[]} />)
     expect(html).toContain('Você ainda não tem personagens.')
     expect(html).toContain('Novo personagem')
-    expect(html).toContain('0 personagens')
   })
 
   it('não confunde HTML inserido no nome com elementos reais', () => {

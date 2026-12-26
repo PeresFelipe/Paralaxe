@@ -9,6 +9,7 @@ import {
   aceitarContratoDeDunLiath,
   criarPartidaLocal,
   iniciarMasmorra,
+  MODOS_DOS_PEDIDOS,
   type DefinicaoDeClasseDoPersonagem,
   type DefinicaoDeMasmorra,
   type DefinicaoDePresente,
@@ -129,6 +130,44 @@ describe("repositório de partidas em IndexedDB", () => {
     expect(await repo.obter(terceiro.idDaPartida)).toBeNull()
   })
 
+  it('isola um registro danificado sem bloquear nem apagar os outros personagens', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const boa = criarPartidaLocal({ idDaPartida: 'boa', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    await repo.salvar(boa)
+    const banco = await new Promise<IDBDatabase>((resolver) => {
+      const pedido = indexedDB.open('greywake', 1)
+      pedido.onsuccess = () => resolver(pedido.result)
+    })
+    const gravarBruto = (valor: unknown) => new Promise<void>((resolver) => {
+      const transacao = banco.transaction('saves', 'readwrite')
+      transacao.objectStore('saves').put(valor)
+      transacao.oncomplete = () => resolver()
+    })
+    await gravarBruto({ saveId: 'danificada', schemaVersion: 999 })
+    expect((await repo.listar()).map(partida => partida.idDaPartida)).toEqual(['boa'])
+    expect(repo.quantidadeIlegivel?.()).toBe(1)
+    await expect(repo.obter('danificada')).rejects.toThrow()
+
+    await new Promise<void>((resolver) => {
+      const transacao = banco.transaction('saves', 'readwrite')
+      transacao.objectStore('saves').delete('boa')
+      transacao.oncomplete = () => resolver()
+    })
+    await expect(repo.listar()).rejects.toThrow()
+    banco.close()
+  })
+
+  it.each(['constructor', 'toString', '__proto__'])('recusa o identificador reservado %s sem gravar', async (idDaDefinicao) => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const base = criarPartidaLocal({ idDaPartida: 'prototipo', criadoEm: '2026-12-20T12:00:00.000Z',
+      versaoDoConteudo: 'teste', nomeDoPersonagem: 'constructor', classeDoPersonagem, presente })
+    await expect(repo.salvar({ ...base, personagem: { ...base.personagem,
+      inventario: [{ idDaDefinicao, quantidade: 1 }] } })).rejects.toThrow('reservado')
+    await repo.salvar(base)
+    expect(await repo.obter('prototipo')).toEqual(base)
+  })
+
   it('migra save v18 para v19, concedendo o primeiro pacote sem alterar o progresso', async () => {
     const base = criarPartidaLocal({
       idDaPartida: 'migra-v18-cartas', criadoEm: '2026-12-19T12:00:00.000Z',
@@ -144,6 +183,80 @@ describe("repositório de partidas em IndexedDB", () => {
     })
     expect(migrado?.personagem.ouro).toBe(base.personagem.ouro)
     expect((await repo.obter('migra-v18-cartas'))?.cartas.pacotesDisponiveis).toBe(2)
+  })
+
+  it('leva a coleção antiga aos níveis uma única vez e guarda cópias e sobras', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'cartas-com-nivel', criadoEm: '2026-12-24T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const id = 'carta.mineracao.ritmo-e-maestria'
+    const { copiasPorCarta: _sem, ...cartas } = base.cartas
+    const repo = criarRepositorioDePartidasIndexedDb()
+    await repo.salvar({ ...base, cartas: { ...cartas, pacotesDisponiveis: 0, fragmentos: 2, idsDasCartasObtidas: [id], cartasEquipadasPorProfissao: { mineracao: id } } })
+    const lida = (await repo.obter(base.idDaPartida))!
+    expect(lida.cartas).toMatchObject({ pacotesDisponiveis: 1, fragmentos: 0, copiasPorCarta: { [id]: 1 }, cartasEquipadasPorProfissao: { mineracao: id } })
+    const nova = { ...lida, cartas: { ...lida.cartas, copiasPorCarta: { [id]: 5 }, sobrasPorEspaco: { mineracao: { xp: 8, itens: 99, material: 0 }, combate: { xp: 50, itens: 0, material: 0 } } } }
+    await repo.salvar(nova)
+    expect(await repo.obter(base.idDaPartida)).toEqual(nova)
+    await expect(repo.salvar({ ...nova, cartas: { ...nova.cartas, copiasPorCarta: { 'carta.x': 1 } } })).rejects.toThrow('não descoberta')
+    await expect(repo.salvar({ ...nova, cartas: { ...nova.cartas, sobrasPorEspaco: { mineracao: { xp: 100, itens: 0, material: 0 } } } })).rejects.toThrow('sobrasPorEspaco')
+  })
+
+  it('guarda o Ânimo sem alterar nada e recusa valores impossíveis', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'com-animo', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const partida: PartidaLocal = { ...base, animo: { pontos: 5, segundos: 900 } }
+    await repo.salvar(partida)
+    expect(await repo.obter(base.idDaPartida)).toEqual(partida)
+    for (const animo of [{ pontos: 9, segundos: 0 }, { pontos: -1, segundos: 0 }, { pontos: 1, segundos: 1800 }]) {
+      await expect(repo.salvar({ ...partida, animo })).rejects.toThrow('Partida inválida: animo')
+    }
+  })
+
+  it('guarda o uso da Vida Real sem alterar nada e recusa valores impossíveis', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'com-vida-real', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const vidaReal = { dia: '2026-12-25', minutos: 30, animoRecebido: true }
+    await repo.salvar({ ...base, vidaReal })
+    expect(await repo.obter(base.idDaPartida)).toEqual({ ...base, vidaReal })
+    for (const errado of [{ ...vidaReal, minutos: 41 }, { ...vidaReal, dia: 'hoje' }]) {
+      await expect(repo.salvar({ ...base, vidaReal: errado })).rejects.toThrow('Partida inválida: vidaReal')
+    }
+  })
+
+  it('guarda o quadro de pedidos e os pacotes escolhidos sem alterar nada', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'com-quadro', criadoEm: '2026-12-25T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const partida: PartidaLocal = { ...base, cartas: { ...base.cartas, pacotesDisponiveis: 3, pacotesEscolhidos: { oficio: 1, luta: 1 } },
+      pedidos: { quadrosFechados: 2, trocaUsada: true, pedidos: MODOS_DOS_PEDIDOS.slice(0, 5).map((modo, i) => ({ modo, alvo: ['item.comida.assado-scadan', 'inimigo.galinha', 'item.dun-liath.viga', 'carta', 'obra'][i]!, quantidade: 5, base: i, moedas: 15, concluido: i === 0 })) } }
+    await repo.salvar(partida)
+    expect(await repo.obter(base.idDaPartida)).toEqual(partida)
+    const pedidos = partida.pedidos!.pedidos
+    for (const errado of [[{ ...pedidos[0]!, quantidade: 0 }], [pedidos[0]!, pedidos[0]!], [{ ...pedidos[0]!, modo: 'outro' as 'luta' }]]) {
+      await expect(repo.salvar({ ...partida, pedidos: { ...partida.pedidos!, pedidos: errado } })).rejects.toThrow('Partida inválida: pedidos')
+    }
+    await expect(repo.salvar({ ...partida, cartas: { ...partida.cartas, pacotesDisponiveis: 1 } })).rejects.toThrow('pacotesEscolhidos')
+  })
+
+  it('guarda as amizades e recusa morador, nível ou contagem impossíveis', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const base = criarPartidaLocal({ idDaPartida: 'com-amizades', criadoEm: '2026-12-26T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const partida: PartidaLocal = { ...base, amizades: { comida: { pedidos: 5, nivel: 2 }, luta: { pedidos: 0, nivel: 0 } } }
+    await repo.salvar(partida)
+    expect((await repo.listar()).find(({ idDaPartida }) => idDaPartida === 'com-amizades')?.amizades).toEqual(partida.amizades)
+    for (const amizades of [{ comida: { pedidos: 5, nivel: 6 } }, { comida: { pedidos: -1, nivel: 0 } }, { padaria: { pedidos: 1, nivel: 0 } }]) {
+      await expect(repo.salvar({ ...partida, amizades })).rejects.toThrow('Partida inválida: amizades')
+    }
+  })
+
+  it('guarda as histórias dos moradores sem alterar nada e recusa andamento impossível', async () => {
+    const base = criarPartidaLocal({ idDaPartida: 'com-missoes', criadoEm: '2026-12-26T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const maeve = { concluidos: 1, respostas: ['servir', 'seguir'], base: 7 }
+    const partida: PartidaLocal = { ...base, missoes: { 'missao.maeve': maeve, 'missao.orla': { concluidos: 3, respostas: ['duvidar', 'colher', 'praca'], base: 0 } } }
+    await repo.salvar(partida)
+    expect(await repo.obter(base.idDaPartida)).toEqual(partida)
+    for (const errado of [{ ...maeve, concluidos: 3 }, { ...maeve, concluidos: 0 }, { ...maeve, base: -1 }]) {
+      await expect(repo.salvar({ ...partida, missoes: { 'missao.maeve': errado } })).rejects.toThrow('Partida inválida: missoes')
+    }
   })
 
   it('migra v12 para o Legado preservando os níveis, ouro e Brasas não gastas', async () => {
@@ -448,6 +561,16 @@ describe("repositório de partidas em IndexedDB", () => {
     expect(revisitada?.masmorra.incursaoAutomaticaAtiva).toBeNull()
     expect(revisitada?.masmorra.ultimaIncursaoAutomatica).toEqual(encerrada.masmorra.ultimaIncursaoAutomatica)
     expect(() => finalizarIncursaoAutomatica(revisitada!, '2026-11-04T12:27:00Z')).toThrow('Não existe')
+  })
+
+  it('exclui só a partida pedida e aceita um ID que não existe', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    for (const idDaPartida of ['excluir-sai', 'excluir-fica']) await repo.salvar(criarPartidaLocal({ idDaPartida,
+      criadoEm: '2026-12-24T12:00:00.000Z', versaoDoConteudo: 'test', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente }))
+    await repo.excluir('excluir-sai')
+    await repo.excluir('nunca-existiu')
+    expect(await repo.obter('excluir-sai')).toBeNull()
+    expect((await repo.obter('excluir-fica'))?.personagem.nome).toBe('Ailith')
   })
 
   it('migra v17 preservando Incursão Automática, inventário e progresso de Dún Liath', async () => {

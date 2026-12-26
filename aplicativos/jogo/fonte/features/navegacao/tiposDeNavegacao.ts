@@ -1,20 +1,19 @@
-export type DestinoPrincipal = "personagem" | "atividades" | "aventura" | "cidade";
+export type DestinoPrincipal = "personagem" | "atividades" | "cartas" | "aventura" | "cidade" | "configuracoes";
 export type AbaDoPersonagem =
   | "visaoGeral"
   | "atributos"
-  | "equipamento"
   | "tecnicas"
   | "inventario"
-  | "prestigio";
-export type TelaDeAventura = "visaoGeral" | "servico" | "masmorra" | "desafios" | "grupo";
+  | "prestigio"
+  | "conquistas";
+export type TelaDeAventura = "visaoGeral" | "servico" | "masmorra" | "grupo";
 export type TelaDaCidade =
   | "visaoGeral"
   | "taverna"
   | "mercado"
-  | "ferreiro"
   | "banco"
-  | "relicario"
   | "codice"
-  | "reconstrucao";
+  | "reconstrucao"
+  | "pedidos";
 export type PainelRapidoAtivo = "jornada" | "inventario" | "trabalhos" | null;
 

@@ -20,7 +20,7 @@ import { obterDefinicaoDeAtividadeOciosa } from './atividadesOciosas'
 import { obterDefinicaoDeReceitaDeFabricacao } from './receitasDeFabricacao'
 import { obterDefinicaoDeConsumivelDeCombate } from './combate'
 import { obterDefinicaoDeEquipamento } from './equipamento'
-import { ENTRADAS_DO_CODICE } from './codiceEDesafios'
+import { ENTRADAS_DO_CODICE } from './codiceEConquistas'
 
 const inicio = Date.parse('2026-11-04T12:00:00.000Z')
 const tempo = (segundos: number) => new Date(inicio + segundos * 1000).toISOString()

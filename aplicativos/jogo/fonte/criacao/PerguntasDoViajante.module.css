@@ -1,0 +1,20 @@
+.cena { position: relative; width: 100%; aspect-ratio: 21 / 9; max-height: var(--criacao-altura-da-cena); margin-block: var(--ui-space-4); overflow: hidden; border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-oficios-cor-89); }
+/* No computador a cena é mais baixa que a arte: cada uma mostra o que a pergunta conta. */
+.cena[data-cena='estrada'] img { object-position: center 75%; }
+.cena[data-cena='dun-liath'] img { object-position: center 68%; }
+.cena[data-cena='relicario'] img { object-position: center 38%; }
+.cena[data-cena='mercado'] img { object-position: center 42%; }
+.cena[data-resultado] { max-height: none; height: var(--criacao-altura-do-resultado); aspect-ratio: auto; --vida-retrato-base: var(--ui-space-4); }
+.respostas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); margin-bottom: var(--ui-space-3); }
+.respostas > button { justify-content: flex-start; min-height: var(--ui-dimension-56px); text-align: left; white-space: normal; }
+.respostas > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.motivo { margin-bottom: var(--ui-space-4); }
+.motivo p { margin: 0; }
+.motivo p:first-child { margin-bottom: var(--ui-space-1); color: var(--ui-color-text); font-size: var(--ui-font-size-lg); line-height: var(--ui-line-height-normal); text-wrap: balance; }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); margin-bottom: var(--ui-space-3); }
+.acoes > button { min-height: var(--ui-dimension-44px); }
+@media (max-width: 30rem) {
+  .respostas { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-2); }
+  .acoes { display: grid; }
+  .acoes.acoes > button { width: 100%; }
+}

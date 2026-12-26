@@ -1,11 +1,13 @@
+/* A cena é escura nos dois temas: os tons do texto acompanham o fundo, não o tema. */
+.cena { --tom-perigo: var(--tom-escuro-perigo); --tom-atencao: var(--tom-escuro-atencao); --tom-ganho: var(--tom-escuro-ganho); --tom-raro: var(--tom-escuro-raro); --tom-epico: var(--tom-escuro-epico); --tom-lendario: var(--tom-escuro-lendario); }
 .cena { border-radius: var(--ui-radius-md); background: var(--ui-dungeon-fundo); color: var(--ui-dungeon-texto); overflow: hidden; }
 .legenda { display: flex; align-items: center; font-size: var(--ui-font-size-sm); flex-wrap: wrap; justify-content: space-between; gap: var(--ui-space-2); padding: var(--ui-space-3); }
 .palcoOriginal {
+  position: relative;
   display: grid;
   place-items: center;
   min-width: 0;
-  aspect-ratio: 16 / 9;
-  max-height: var(--ui-dungeon-altura);
+  aspect-ratio: 5 / 3;
   overflow: hidden;
 }
 .canvas {
@@ -19,6 +21,9 @@
   min-height: 0;
   overflow: hidden;
   visibility: hidden;
+}
+.canvas[data-tocavel="false"] {
+  pointer-events: none;
 }
 .canvas[data-estado="pronta"] {
   visibility: visible;
@@ -34,6 +39,8 @@
   max-width: 100%;
   max-height: 100%;
   image-rendering: pixelated;
+  /* O motor desliga a rolagem por toque; a página precisa continuar rolando sobre a sala. */
+  touch-action: manipulation !important;
 }
 .mapa { padding: var(--ui-space-3); }
 .mapa summary {
@@ -50,3 +57,7 @@
 .mapa line { stroke: var(--ui-dungeon-juntas); stroke-width: 1; }
 .visitada { fill: var(--ui-dungeon-heroi); }
 .desconhecida { fill: var(--ui-dungeon-fundo); stroke: var(--ui-dungeon-texto); }
+
+.tentarNovamente { min-height: var(--ui-dimension-44px); max-width: 100%; padding: var(--ui-space-2) var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-raised); color: var(--ui-color-text); font: inherit; font-weight: var(--ui-font-weight-semibold); cursor: pointer; touch-action: manipulation; }
+.tentarNovamente:hover { border-color: var(--ui-color-primary); }
+.tentarNovamente:focus-visible { outline: var(--ui-dimension-2px) solid var(--ui-color-focus); outline-offset: var(--ui-space-1); }

@@ -8,10 +8,7 @@ import { MenuDeOpcoes } from './MenuDeOpcoes'
 /** Evita que os rótulos dos indicadores de recursos afetem outras grades do cabeçalho. */
 describe('isolamento visual do menu de opções', () => {
   const estilos = [
-    '../../../estilos.css',
-    '../../../disposicao-compacta.css',
-    '../../../tema-do-jogo.css',
-    '../../../interface-do-jogo.css',
+    '../../../mundo-vivo.css',
   ]
 
   it.each(estilos)('limita as regras de recursos aos seus cartões em %s', (arquivo) => {

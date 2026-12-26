@@ -53,12 +53,12 @@ function iniciar(p: PartidaLocal = partida()) {
 
 describe('GDD §9: produção paralela do Prestígio I', () => {
   it('exige P1, primeiro trabalho, ofício igual e receita diferente', () => {
-    expect(() => iniciarReceitaSecundaria(partida(), principal, secundaria, inicio)).toThrow('principal')
+    expect(() => iniciarReceitaSecundaria(partida(), principal, secundaria, inicio)).toThrow('primeiro trabalho')
     expect(() => iniciar(partida(0))).toThrow('Prestígio I')
     const pronto = iniciarReceitaDeFabricacao(partida(), principal, inicio)
     expect(() => iniciarReceitaSecundaria(pronto, principal, principal, inicio)).toThrow('outra receita')
     const outra = { ...secundaria, idDaProfissao: 'culinaria' as const }
-    expect(() => iniciarReceitaSecundaria(pronto, principal, outra, inicio)).toThrow('mesmo Ofício')
+    expect(() => iniciarReceitaSecundaria(pronto, principal, outra, inicio)).toThrow('mesmo ofício')
     const reforco = { ...secundaria, saida: { tipo: 'equipamento-reforco' as const, nome: 'Reforço' } }
     expect(() => iniciarReceitaSecundaria(pronto, principal, reforco, inicio)).toThrow('Reforços')
   })

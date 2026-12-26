@@ -1,0 +1,6 @@
+/* Os pés ficam na base e o corpo no meio; a margem transparente do quadro pode passar da caixa. */
+.arte { position: relative; display: block; justify-self: center; inline-size: var(--ui-dimension-96px); block-size: var(--ui-dimension-120px); }
+.quadro { position: absolute; display: block; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; animation: respirar infinite; }
+@keyframes respirar { to { background-position-x: var(--fim-da-folha); } }
+@media (prefers-reduced-motion: reduce) { .quadro { animation: none; } }
+:global(html[data-preferencia-movimento='reduzido']) .quadro { animation: none; }

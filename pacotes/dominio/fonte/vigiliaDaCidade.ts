@@ -78,11 +78,6 @@ export function calcularBrasasDaVigilia(duracaoMinutos: number): number {
   return Math.floor(duracaoMinutos / 5)
 }
 
-export function segundosRestantesDaVigilia(sessao: SessaoDeVigilia, agoraMs: number): number {
-  if (!Number.isFinite(agoraMs)) throw new Error('Horário de consulta inválido.')
-  return Math.max(0, Math.ceil((instanteValido(sessao.terminoPrevistoEm) - agoraMs) / 1000))
-}
-
 /** O tempo é medido por horários, sem dependência de intervalos do navegador. */
 export function iniciarVigilia(
   partida: PartidaLocal,

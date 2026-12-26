@@ -1,5 +1,5 @@
 import {
-  CARTAS_DA_PROFISSAO,
+  CARTAS,
   obterDefinicaoDeAtividadeOciosa,
   obterDefinicaoDeReceitaDeFabricacao,
   obterDefinicaoDeEquipamento,
@@ -7,6 +7,8 @@ import {
 import {
   aplicarCartaNaAtividade,
   aplicarCartaNaReceita,
+  contarSegundosDeTrabalho,
+  juntarAnimo,
   processarProgressoDeFabricacao,
   processarProgressoDaReceitaSecundaria,
   ajustarReceitaPrincipalPorPrioridade,
@@ -15,6 +17,7 @@ import {
   processarProgressoDaAtividadeSecundaria,
   processarProgressoDaAtividadeTerciaria,
   processarProgressoDaReceitaTerciaria,
+  type DefinicaoDeAtividadeOciosa,
   type PartidaLocal,
 } from '@paralaxe/dominio'
 
@@ -42,10 +45,14 @@ export function formatarAusencia(milissegundos: number): string {
   const segundos = Math.max(0, Math.floor(milissegundos / 1000))
   const horas = Math.floor(segundos / 3600)
   const minutos = Math.floor((segundos % 3600) / 60)
-  if (horas > 0) return `${horas}h ${minutos}min`
+  if (horas > 0) return minutos > 0 ? `${horas}h ${minutos}min` : `${horas}h`
   if (minutos > 0) return `${minutos}min`
   return `${segundos}s`
 }
+
+/** O trabalho com tudo o que muda o seu rendimento: carta, obras da cidade e clima. */
+const prepararColeta = (partida: PartidaLocal, atividade: DefinicaoDeAtividadeOciosa): DefinicaoDeAtividadeOciosa =>
+  ({ ...aplicarCartaNaAtividade(partida, atividade, CARTAS), seguirClima: true })
 
 /** Aplica o progresso pendente do trabalho e prepara a mensagem apresentada pela aplicação. */
 export function processarTrabalhoAtual(
@@ -59,18 +66,20 @@ export function processarTrabalhoAtual(
   if (ativoOciosoId) {
     const definicaoAtividade = obterDefinicaoDeAtividadeOciosa(ativoOciosoId)
     if (definicaoAtividade) {
-      const atividade = aplicarCartaNaAtividade(partida, definicaoAtividade, CARTAS_DA_PROFISSAO)
+      const atividade = prepararColeta(partida, definicaoAtividade)
       const secundariaId = partida.ocioso.atividadeSecundaria?.idDaDefinicaoDaAtividade
       const secundariaBase = secundariaId ? obterDefinicaoDeAtividadeOciosa(secundariaId) : null
-      const secundaria = secundariaBase ? aplicarCartaNaAtividade(partida, secundariaBase, CARTAS_DA_PROFISSAO) : null
+      const secundaria = secundariaBase ? prepararColeta(partida, secundariaBase) : null
       const primeira = partida.ocioso.prioridade === 'secundaria' && secundaria
         ? processarProgressoDaAtividadeSecundaria(partida, secundaria, agora, obterDefinicaoDeEquipamento)
         : null
+      // Trabalhos ao mesmo tempo contam o mesmo relógio: só o principal junta Ânimo.
+      const principal = ajustarAtividadePrincipalPorPrioridade(atividade, partida.ocioso.prioridade)
       const resultado = processarProgressoOcioso(
         primeira?.partida ?? partida,
-        ajustarAtividadePrincipalPorPrioridade(atividade, partida.ocioso.prioridade),
-        agora, obterDefinicaoDeEquipamento,
+        principal, agora, obterDefinicaoDeEquipamento,
       )
+      const animado = (final: PartidaLocal) => juntarAnimo(final, contarSegundosDeTrabalho(resultado, principal.segundosPorAcao, Boolean(final.ocioso.atividadeAtiva)))
       const adicional = primeira ?? (secundaria
         ? processarProgressoDaAtividadeSecundaria(resultado.partida, secundaria, agora, obterDefinicaoDeEquipamento)
         : null)
@@ -78,38 +87,38 @@ export function processarTrabalhoAtual(
       const terceiraId = processada.ocioso.atividadeTerciaria?.idDaDefinicaoDaAtividade
       const terceiraDefinicao = terceiraId ? obterDefinicaoDeAtividadeOciosa(terceiraId) : null
       const terceira = terceiraDefinicao
-        ? processarProgressoDaAtividadeTerciaria(processada, aplicarCartaNaAtividade(processada, terceiraDefinicao, CARTAS_DA_PROFISSAO), agora, obterDefinicaoDeEquipamento)
+        ? processarProgressoDaAtividadeTerciaria(processada, prepararColeta(processada, terceiraDefinicao), agora, obterDefinicaoDeEquipamento)
         : null
       const consolidada = terceira?.partida ?? processada
       const relatoTerceiro = terceira && terceira.acoesConcluidas > 0
-        ? ` · Terciária +${terceira.itensConcedidos} ${terceiraDefinicao?.nomeDoResultado} (+${terceira.xpDeProfissaoConcedido} XP)`
-        : terceira?.interrompidoPorCapacidade ? ' · terceira coleta interrompida: capacidade' : ''
+        ? ` · 3º trabalho: +${terceira.itensConcedidos} ${terceiraDefinicao?.nomeDoResultado} (+${terceira.xpDeProfissaoConcedido} XP)`
+        : terceira?.interrompidoPorCapacidade ? ' · 3º trabalho parou: bolsa cheia' : ''
       // Quando a principal para por capacidade, credita primeiro o tempo secundário;
       // em seguida encerra o segundo espaço para não deixar atividade órfã.
       const proxima = !consolidada.ocioso.atividadeAtiva
         ? { ...consolidada, ocioso: { ...consolidada.ocioso, atividadeSecundaria: null, atividadeTerciaria: null } }
         : consolidada
       const relatoSecundario = adicional && adicional.acoesConcluidas > 0
-        ? ` · Secundária +${adicional.itensConcedidos} ${secundaria?.nomeDoResultado} (+${adicional.xpDeProfissaoConcedido} XP)`
+        ? ` · 2º trabalho: +${adicional.itensConcedidos} ${secundaria?.nomeDoResultado} (+${adicional.xpDeProfissaoConcedido} XP)`
         : adicional?.interrompidoPorCapacidade
-          ? ' · Coleta secundária interrompida por capacidade'
+          ? ' · 2º trabalho parou: bolsa cheia'
           : ''
       const nivelTextoExibido =
         resultado.niveisDeProfissaoGanhos > 0
-          ? ` · +${resultado.niveisDeProfissaoGanhos} nível(is) de Profissão`
+          ? ` · ${resultado.niveisDeProfissaoGanhos === 1 ? 'subiu 1 nível' : `subiu ${resultado.niveisDeProfissaoGanhos} níveis`}`
           : ''
       const limitadoTextoExibido =
         resultado.segundosLimitados > 0 ? ' · limite sem conexão atingido' : ''
       const capacidadeTextoExibido = resultado.interrompidoPorCapacidade
-        ? ' · Inventário sem capacidade; coleta interrompida'
+        ? ' · o trabalho parou: bolsa cheia'
         : ''
       return {
-        partida: proxima,
+        partida: animado(proxima),
         textoExibido:
           resultado.acoesConcluidas > 0
-            ? `+${resultado.acoesConcluidas} ${atividade.nomeDoResultado} · +${resultado.xpDeProfissaoConcedido} XP de Profissão${nivelTextoExibido}${limitadoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
+            ? `+${resultado.itensConcedidos} ${atividade.nomeDoResultado} · +${resultado.xpDeProfissaoConcedido} XP${nivelTextoExibido}${limitadoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
             : resultado.interrompidoPorCapacidade
-              ? `${atividade.nome} foi interrompida: Inventário sem capacidade.`
+              ? `${atividade.nome}: o trabalho parou, bolsa cheia.`
               : relatoSecundario || relatoTerceiro || null,
       }
     }
@@ -119,59 +128,60 @@ export function processarTrabalhoAtual(
   if (ativoReceitaId) {
     const definicaoReceita = obterDefinicaoDeReceitaDeFabricacao(ativoReceitaId)
     if (definicaoReceita) {
-      const receita = aplicarCartaNaReceita(partida, definicaoReceita, CARTAS_DA_PROFISSAO)
+      const receita = aplicarCartaNaReceita(partida, definicaoReceita, CARTAS)
       const secundariaId = partida.fabricacao.receitaSecundaria?.idDaDefinicaoDaReceita
       const secundariaBase = secundariaId ? obterDefinicaoDeReceitaDeFabricacao(secundariaId) : null
-      const secundaria = secundariaBase ? aplicarCartaNaReceita(partida, secundariaBase, CARTAS_DA_PROFISSAO) : null
+      const secundaria = secundariaBase ? aplicarCartaNaReceita(partida, secundariaBase, CARTAS) : null
       const primeira = partida.fabricacao.prioridade === 'secundaria' && secundaria
         ? processarProgressoDaReceitaSecundaria(partida, secundaria, agora)
         : null
+      const principal = ajustarReceitaPrincipalPorPrioridade(receita, partida.fabricacao.prioridade)
       const resultado = processarProgressoDeFabricacao(
         primeira?.partida ?? partida,
-        ajustarReceitaPrincipalPorPrioridade(receita, partida.fabricacao.prioridade),
-        agora,
+        principal, agora,
       )
+      const animado = (final: PartidaLocal) => juntarAnimo(final, contarSegundosDeTrabalho(resultado, principal.segundosPorAcao, Boolean(final.fabricacao.receitaAtiva)))
       const adicional = primeira ?? (secundaria
         ? processarProgressoDaReceitaSecundaria(resultado.partida, secundaria, agora)
         : null)
       const processada = primeira ? resultado.partida : adicional?.partida ?? resultado.partida
       const terceiraId = processada.fabricacao.receitaTerciaria?.idDaDefinicaoDaReceita
       const terceiraDefinicao = terceiraId ? obterDefinicaoDeReceitaDeFabricacao(terceiraId) : null
-      const terceira = terceiraDefinicao ? processarProgressoDaReceitaTerciaria(processada, aplicarCartaNaReceita(processada, terceiraDefinicao, CARTAS_DA_PROFISSAO), agora) : null
+      const terceira = terceiraDefinicao ? processarProgressoDaReceitaTerciaria(processada, aplicarCartaNaReceita(processada, terceiraDefinicao, CARTAS), agora) : null
       const consolidada = terceira?.partida ?? processada
       const proxima = !consolidada.fabricacao.receitaAtiva
         ? { ...consolidada, fabricacao: { ...consolidada.fabricacao, receitaSecundaria: null, receitaTerciaria: null } }
         : consolidada
       const relatoTerceiro = terceira && terceira.acoesConcluidas > 0
-        ? ` · Terciária: ${terceiraDefinicao?.nome} ×${terceira.acoesConcluidas} (+${terceira.xpDeProfissaoConcedido} XP)`
-        : terceira?.interrompidoPorMateriais ? ' · terceira produção interrompida: materiais'
-          : terceira?.interrompidoPorCapacidade ? ' · terceira produção interrompida: capacidade' : ''
+        ? ` · 3º trabalho: ${terceiraDefinicao?.nome} ×${terceira.acoesConcluidas} (+${terceira.xpDeProfissaoConcedido} XP)`
+        : terceira?.interrompidoPorMateriais ? ' · 3º trabalho parou: faltam materiais'
+          : terceira?.interrompidoPorCapacidade ? ' · 3º trabalho parou: bolsa cheia' : ''
       const relatoSecundario = adicional && adicional.acoesConcluidas > 0
-        ? ` · Secundária: ${secundaria?.nome} ×${adicional.acoesConcluidas} (+${adicional.xpDeProfissaoConcedido} XP)`
+        ? ` · 2º trabalho: ${secundaria?.nome} ×${adicional.acoesConcluidas} (+${adicional.xpDeProfissaoConcedido} XP)`
         : adicional?.interrompidoPorMateriais
-          ? ' · produção secundária interrompida: materiais insuficientes'
+          ? ' · 2º trabalho parou: faltam materiais'
           : adicional?.interrompidoPorCapacidade
-            ? ' · produção secundária interrompida: sem capacidade'
+            ? ' · 2º trabalho parou: bolsa cheia'
             : ''
       const totalSaida =
         resultado.itensProduzidos +
         resultado.equipamentosProduzidos +
         resultado.equipamentosReforcados
       const interrompidoTextoExibido = resultado.interrompidoPorMateriais
-        ? ' · produção interrompida por materiais insuficientes'
+        ? ' · o trabalho parou: faltam materiais'
         : ''
       const capacidadeTextoExibido = resultado.interrompidoPorCapacidade
-        ? ' · produção interrompida por Inventário sem capacidade'
+        ? ' · o trabalho parou: bolsa cheia'
         : ''
       return {
-        partida: proxima,
+        partida: animado(proxima),
         textoExibido:
           resultado.acoesConcluidas > 0
-            ? `${receita.nome}: ${totalSaida || resultado.acoesConcluidas} concluído(s) · +${resultado.xpDeProfissaoConcedido} XP de Profissão${interrompidoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
+            ? `${receita.nome}: +${totalSaida || resultado.acoesConcluidas} · +${resultado.xpDeProfissaoConcedido} XP${interrompidoTextoExibido}${capacidadeTextoExibido}${relatoSecundario}${relatoTerceiro}`
             : resultado.interrompidoPorMateriais
-              ? `${receita.nome} foi interrompida por materiais insuficientes.`
+              ? `${receita.nome}: o trabalho parou, faltam materiais.`
               : resultado.interrompidoPorCapacidade
-                ? `${receita.nome} foi interrompida: Inventário sem capacidade.`
+                ? `${receita.nome}: o trabalho parou, bolsa cheia.`
                 : relatoSecundario || relatoTerceiro || null,
       }
     }

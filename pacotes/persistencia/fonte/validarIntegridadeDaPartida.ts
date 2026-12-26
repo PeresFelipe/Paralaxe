@@ -1,5 +1,5 @@
 /** Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
-import { CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH } from '@paralaxe/dominio'
+import { NIVEL_MAXIMO_DA_AMIZADE, MINUTOS_DE_VIDA_REAL_POR_DIA, ANIMO_MAXIMO, ANIMO_MAXIMO_POR_EXPEDICAO, SEGUNDOS_DE_TRABALHO_POR_ANIMO, ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH, MODOS_DOS_PEDIDOS, PEDIDOS_POR_QUADRO } from '@paralaxe/dominio'
 
 function falhar(caminho: string): never { throw new Error(`Partida inválida: ${caminho}.`) }
 function registro(valor: unknown, caminho: string): Record<string, unknown> {
@@ -12,6 +12,11 @@ function lista(valor: unknown, caminho: string): unknown[] {
 }
 function texto(valor: unknown, caminho: string) {
   if (typeof valor !== 'string' || !valor.trim()) falhar(caminho)
+}
+/** Os catálogos são consultados por ID; nomes herdados de Object ("toString") devolveriam funções em vez de "não existe". */
+function identificador(valor: unknown, caminho: string) {
+  texto(valor, caminho)
+  if ((valor as string) in Object.prototype) falhar(`${caminho}: identificador reservado`)
 }
 function natural(valor: unknown, caminho: string, minimo = 0) {
   if (typeof valor !== 'number' || !Number.isSafeInteger(valor) || valor < minimo) falhar(caminho)
@@ -31,14 +36,14 @@ function semente(valor: unknown, caminho: string) {
 }
 function ids(valor: unknown, caminho: string) {
   const valores = lista(valor, caminho)
-  valores.forEach(id => texto(id, caminho))
+  valores.forEach(id => identificador(id, caminho))
   if (new Set(valores).size !== valores.length) falhar(`${caminho}: IDs repetidos`)
 }
 function pilhas(valor: unknown, caminho: string) {
   const vistos = new Set<unknown>()
   for (const item of lista(valor, caminho)) {
     const pilha = registro(item, caminho)
-    texto(pilha.idDaDefinicao, caminho)
+    identificador(pilha.idDaDefinicao, caminho)
     natural(pilha.quantidade, caminho, 1)
     if (vistos.has(pilha.idDaDefinicao)) falhar(`${caminho}: pilha repetida`)
     vistos.add(pilha.idDaDefinicao)
@@ -47,32 +52,35 @@ function pilhas(valor: unknown, caminho: string) {
 function equipamentos(valor: unknown, caminho: string, vistos: Set<unknown>) {
   for (const item of lista(valor, caminho)) {
     const equipamento = registro(item, caminho)
-    texto(equipamento.idDaInstancia, caminho)
-    texto(equipamento.idDaDefinicao, caminho)
+    identificador(equipamento.idDaInstancia, caminho)
+    identificador(equipamento.idDaDefinicao, caminho)
     natural(equipamento.nivelDeReforco, caminho)
     if ((equipamento.nivelDeReforco as number) > 2) falhar(`${caminho}.nivelDeReforco`)
-    if (equipamento.raridade !== undefined) opcao(equipamento.raridade, ['comum', 'incomum', 'raro'], `${caminho}.raridade`)
+    if (equipamento.raridade !== undefined) opcao(equipamento.raridade, RARIDADES_DO_EQUIPAMENTO, `${caminho}.raridade`)
     if (vistos.has(equipamento.idDaInstancia)) falhar(`${caminho}: instância repetida`)
     vistos.add(equipamento.idDaInstancia)
     if (equipamento.idsDosAfixos !== undefined) ids(equipamento.idsDosAfixos, caminho)
   }
 }
 /** Recusa números não persistíveis e referências cíclicas, inclusive em campos opcionais. */
-function numerosFinitos(valor: unknown, caminho: string, ancestrais = new Set<object>()) {
+const PROFUNDIDADE_MAXIMA_DA_PARTIDA = 256
+/** Impede saves/JSON hostis ou acidentalmente aninhados de esgotar a pilha durante a validação. */
+function numerosFinitos(valor: unknown, caminho: string, ancestrais = new Set<object>(), profundidade = 0) {
+  if (profundidade > PROFUNDIDADE_MAXIMA_DA_PARTIDA) falhar(`${caminho}: profundidade máxima excedida`)
   if (typeof valor === 'number' && !Number.isFinite(valor)) falhar(caminho)
   if (!valor || typeof valor !== 'object') return
   if (ancestrais.has(valor)) falhar(`${caminho}: referência circular`)
   ancestrais.add(valor)
-  for (const [chave, filho] of Object.entries(valor)) numerosFinitos(filho, `${caminho}.${chave}`, ancestrais)
+  for (const [chave, filho] of Object.entries(valor)) numerosFinitos(filho, `${caminho}.${chave}`, ancestrais, profundidade + 1)
   ancestrais.delete(valor)
 }
 export function validarIntegridadeDaPartida(valor: unknown): void {
   const partida = registro(valor, 'raiz')
   numerosFinitos(partida, 'raiz')
-  texto(partida.idDaPartida, 'idDaPartida')
+  identificador(partida.idDaPartida, 'idDaPartida')
   if (partida.depuracao !== undefined) {
     const depuracao = registro(partida.depuracao, 'depuracao')
-    texto(depuracao.idDaPartidaOriginal, 'depuracao.idDaPartidaOriginal')
+    identificador(depuracao.idDaPartidaOriginal, 'depuracao.idDaPartidaOriginal')
     if (depuracao.idDaPartidaOriginal === partida.idDaPartida) falhar('depuracao: cópia deve ter ID próprio')
   }
   texto(partida.versaoDoConteudo, 'versaoDoConteudo')
@@ -86,7 +94,7 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   for (const campo of ['xp', 'ouro', 'pontosDeAtributoDisponiveis']) natural(personagem[campo], `personagem.${campo}`)
   natural(personagem.nivel, 'personagem.nivel', 1)
   natural(personagem.proximaSequenciaDeEquipamento, 'personagem.proximaSequenciaDeEquipamento', 1)
-  texto(personagem.idDaLocalizacaoAtual, 'personagem.idDaLocalizacaoAtual')
+  identificador(personagem.idDaLocalizacaoAtual, 'personagem.idDaLocalizacaoAtual')
   const atributos = registro(personagem.atributos, 'personagem.atributos')
   for (const chave of CHAVES_DOS_ATRIBUTOS) natural(atributos[chave], `atributos.${chave}`)
   pilhas(personagem.inventario, 'inventario')
@@ -102,12 +110,68 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   ids(personagem.idsDasHabilidadesConhecidas, 'habilidades')
   const espacos = lista(personagem.espacosDeHabilidadesAtivas, 'espacosDeHabilidadesAtivas')
   if (espacos.length !== 4 || espacos.some(id => id !== null && !lista(personagem.idsDasHabilidadesConhecidas, 'habilidades').includes(id))) falhar('espacosDeHabilidadesAtivas')
+  if (personagem.idsTravados !== undefined) ids(personagem.idsTravados, 'personagem.idsTravados')
+  if (personagem.ampliacoes !== undefined) {
+    const ampliacoes = registro(personagem.ampliacoes, 'personagem.ampliacoes')
+    for (const lugar of ['bolsa', 'banco'] as const) {
+      natural(ampliacoes[lugar], `personagem.ampliacoes.${lugar}`)
+      if (Number(ampliacoes[lugar]) > AMPLIACOES_DE_ESPACO[lugar].maximo) falhar(`personagem.ampliacoes.${lugar}: acima do máximo`)
+    }
+  }
   const prestigio = registro(personagem.prestigio, 'prestigio')
   natural(prestigio.nivel, 'prestigio.nivel'); natural(prestigio.pontos, 'prestigio.pontos')
   ids(prestigio.idsDosNosDesbloqueados, 'prestigio.idsDosNosDesbloqueados')
   const cartas = registro(partida.cartas, 'cartas')
   natural(cartas.pacotesDisponiveis, 'cartas.pacotesDisponiveis')
   natural(cartas.fragmentos, 'cartas.fragmentos')
+  if (cartas.pacotesEscolhidos !== undefined) {
+    const escolhidos = registro(cartas.pacotesEscolhidos, 'cartas.pacotesEscolhidos')
+    natural(escolhidos.oficio, 'cartas.pacotesEscolhidos.oficio'); natural(escolhidos.luta, 'cartas.pacotesEscolhidos.luta')
+    if (Number(escolhidos.oficio) + Number(escolhidos.luta) > Number(cartas.pacotesDisponiveis)) falhar('cartas.pacotesEscolhidos: acima dos disponíveis')
+  }
+  if (partida.animo !== undefined) {
+    const animo = registro(partida.animo, 'animo')
+    natural(animo.pontos, 'animo.pontos'); natural(animo.segundos, 'animo.segundos')
+    if ((animo.pontos as number) > ANIMO_MAXIMO || (animo.segundos as number) >= SEGUNDOS_DE_TRABALHO_POR_ANIMO) falhar('animo')
+  }
+  if (partida.vidaReal !== undefined) {
+    const vidaReal = registro(partida.vidaReal, 'vidaReal')
+    natural(vidaReal.minutos, 'vidaReal.minutos')
+    if (typeof vidaReal.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(vidaReal.dia) || typeof vidaReal.animoRecebido !== 'boolean' || (vidaReal.minutos as number) > MINUTOS_DE_VIDA_REAL_POR_DIA) falhar('vidaReal')
+  }
+  if (partida.pedidos !== undefined) {
+    const quadro = registro(partida.pedidos, 'pedidos')
+    natural(quadro.quadrosFechados, 'pedidos.quadrosFechados')
+    booleano(quadro.trocaUsada, 'pedidos.trocaUsada')
+    const pedidos = lista(quadro.pedidos, 'pedidos.pedidos').map(pedido => registro(pedido, 'pedidos.pedido'))
+    if (pedidos.length > PEDIDOS_POR_QUADRO || new Set(pedidos.map(({ modo }) => modo)).size !== pedidos.length) falhar('pedidos.pedidos')
+    for (const pedido of pedidos) {
+      opcao(pedido.modo, MODOS_DOS_PEDIDOS, 'pedidos.pedido.modo')
+      identificador(pedido.alvo, 'pedidos.pedido.alvo')
+      natural(pedido.quantidade, 'pedidos.pedido.quantidade', 1)
+      natural(pedido.base, 'pedidos.pedido.base')
+      natural(pedido.moedas, 'pedidos.pedido.moedas')
+      booleano(pedido.concluido, 'pedidos.pedido.concluido')
+    }
+  }
+  if (partida.amizades !== undefined) {
+    for (const [modo, valor] of Object.entries(registro(partida.amizades, 'amizades'))) {
+      opcao(modo, MODOS_DOS_PEDIDOS, 'amizades.modo')
+      const amizade = registro(valor, 'amizades.amizade')
+      natural(amizade.pedidos, 'amizades.amizade.pedidos'); natural(amizade.nivel, 'amizades.amizade.nivel')
+      if ((amizade.nivel as number) > NIVEL_MAXIMO_DA_AMIZADE) falhar('amizades.amizade.nivel')
+    }
+  }
+  if (partida.missoes !== undefined) {
+    for (const [id, valor] of Object.entries(registro(partida.missoes, 'missoes'))) {
+      identificador(id, 'missoes.id')
+      const missao = registro(valor, 'missoes.missao')
+      natural(missao.concluidos, 'missoes.missao.concluidos'); natural(missao.base, 'missoes.missao.base')
+      const respostas = lista(missao.respostas, 'missoes.missao.respostas')
+      respostas.forEach(resposta => identificador(resposta, 'missoes.missao.respostas'))
+      if (respostas.length - (missao.concluidos as number) !== 0 && respostas.length - (missao.concluidos as number) !== 1) falhar('missoes.missao.respostas')
+    }
+  }
   ids(cartas.idsDasCartasObtidas, 'cartas.idsDasCartasObtidas')
   ids(cartas.marcosDePacoteConcedidos, 'cartas.marcosDePacoteConcedidos')
   const profissoes = registro(partida.profissoes, 'profissoes')
@@ -118,9 +182,21 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   const equipadas = registro(cartas.cartasEquipadasPorProfissao, 'cartas.cartasEquipadasPorProfissao')
   const idsDeCartasObtidas = lista(cartas.idsDasCartasObtidas, 'cartas.idsDasCartasObtidas')
   for (const [profissao, idDaCarta] of Object.entries(equipadas)) {
-    if (!['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria'].includes(profissao)) falhar(`cartas.${profissao}`)
-    texto(idDaCarta, `cartas.${profissao}`)
+    if (!(ESPACOS_DAS_CARTAS as readonly string[]).includes(profissao)) falhar(`cartas.${profissao}`)
+    identificador(idDaCarta, `cartas.${profissao}`)
     if (!idsDeCartasObtidas.includes(idDaCarta)) falhar(`cartas.${profissao}: carta não descoberta`)
+  }
+  if (cartas.copiasPorCarta !== undefined) for (const [id, copias] of Object.entries(registro(cartas.copiasPorCarta, 'cartas.copiasPorCarta'))) {
+    natural(copias, `cartas.copiasPorCarta.${id}`, 1)
+    if (!idsDeCartasObtidas.includes(id)) falhar(`cartas.copiasPorCarta.${id}: carta não descoberta`)
+  }
+  if (cartas.sobrasPorEspaco !== undefined) for (const [espaco, valor] of Object.entries(registro(cartas.sobrasPorEspaco, 'cartas.sobrasPorEspaco'))) {
+    if (!(ESPACOS_DAS_CARTAS as readonly string[]).includes(espaco)) falhar(`cartas.sobrasPorEspaco.${espaco}`)
+    const sobras = registro(valor, `cartas.sobrasPorEspaco.${espaco}`)
+    for (const campo of ['xp', 'itens', 'material']) {
+      natural(sobras[campo], `cartas.sobrasPorEspaco.${espaco}.${campo}`)
+      if (Number(sobras[campo]) > 99) falhar(`cartas.sobrasPorEspaco.${espaco}.${campo}`)
+    }
   }
   for (const [campo, slots, definicao] of [
     ['ocioso', ['atividadeAtiva', 'atividadeSecundaria', 'atividadeTerciaria'], 'idDaDefinicaoDaAtividade'],
@@ -131,7 +207,7 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
     if (!(slots[0] in trabalho)) falhar(`${campo}.${slots[0]}`)
     for (const slot of slots) if (trabalho[slot] != null) {
       const ativo = registro(trabalho[slot], `${campo}.${slot}`)
-      texto(ativo[definicao], `${campo}.${slot}.${definicao}`)
+      identificador(ativo[definicao], `${campo}.${slot}.${definicao}`)
       data(ativo.iniciadoEm, `${campo}.${slot}.iniciadoEm`)
       data(ativo.processadoPorUltimoEm, `${campo}.${slot}.processadoPorUltimoEm`)
       if (typeof ativo.segundosRestantes !== 'number' || ativo.segundosRestantes < 0) falhar(`${campo}.${slot}.segundosRestantes`)
@@ -142,19 +218,23 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   const consumiveis = lista(preferencias.espacosDeConsumiveis, 'consumiveis')
   for (const slot of consumiveis) {
     const espaco = registro(slot, 'consumivel')
-    if (espaco.idDaDefinicao !== null) texto(espaco.idDaDefinicao, 'consumivel.idDaDefinicao')
+    if (espaco.idDaDefinicao !== null) identificador(espaco.idDaDefinicao, 'consumivel.idDaDefinicao')
     if (espaco.recursoDeUsoAutomatico !== null && !['vida', 'mana', 'folego'].includes(String(espaco.recursoDeUsoAutomatico))) falhar('consumivel.recurso')
     const limiar = espaco.porcentagemDoLimiarDeUsoAutomatico
     if (limiar !== null && (typeof limiar !== 'number' || limiar < 0 || limiar > 100)) falhar('consumivel.limiar')
   }
   if (consumiveis.length !== 2) falhar('consumiveis')
   if (typeof combate.loboDerrotado !== 'boolean') falhar('combate.loboDerrotado')
+  if (combate.vitoriasPorInimigo !== undefined) for (const [id, vitorias] of Object.entries(registro(combate.vitoriasPorInimigo, 'combate.vitoriasPorInimigo'))) {
+    identificador(id, 'combate.vitoriasPorInimigo.id'); natural(vitorias, `combate.vitoriasPorInimigo.${id}`)
+  }
   const masmorra = registro(partida.masmorra, 'masmorra')
   for (const chave of ['dunLiathFacilConquistado', 'contratoAceito', 'contratoConcluido', 'guardaInstintivaDesbloqueada']) if (typeof masmorra[chave] !== 'boolean') falhar(`masmorra.${chave}`)
   if (masmorra.expedicaoAtiva !== null) {
     const expedicao = registro(masmorra.expedicaoAtiva, 'expedicao')
-    texto(expedicao.idDaDefinicaoDaMasmorra, 'expedicao.idDaDefinicaoDaMasmorra')
-    texto(expedicao.idDaSalaAtual, 'expedicao.idDaSalaAtual')
+    if (expedicao.animoUsado !== undefined) { natural(expedicao.animoUsado, 'expedicao.animoUsado'); if ((expedicao.animoUsado as number) > ANIMO_MAXIMO_POR_EXPEDICAO) falhar('expedicao.animoUsado') }
+    identificador(expedicao.idDaDefinicaoDaMasmorra, 'expedicao.idDaDefinicaoDaMasmorra')
+    identificador(expedicao.idDaSalaAtual, 'expedicao.idDaSalaAtual')
     opcao(expedicao.dificuldade, DIFICULDADES_DE_DUN_LIATH, 'expedicao.dificuldade')
     semente(expedicao.semente, 'expedicao.semente')
     for (const campo of ['registroDeSuprimentosRecuperado', 'fragmentoDoTratadoRecuperado', 'extracaoSeguraDisponivel', 'concluido']) booleano(expedicao[campo], `expedicao.${campo}`)
@@ -164,11 +244,11 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
     pilhas(expedicao.bolsaDaExpedicao, 'expedicao.bolsaDaExpedicao')
     for (const item of lista(expedicao.equipamentosDaExpedicao, 'expedicao.equipamentosDaExpedicao')) {
       const equipamento = registro(item, 'expedicao.equipamento')
-      texto(equipamento.idDaDefinicao, 'expedicao.equipamento.idDaDefinicao')
-      opcao(equipamento.raridade, ['comum', 'incomum', 'raro'], 'expedicao.equipamento.raridade')
+      identificador(equipamento.idDaDefinicao, 'expedicao.equipamento.idDaDefinicao')
+      opcao(equipamento.raridade, RARIDADES_DO_EQUIPAMENTO, 'expedicao.equipamento.raridade')
       ids(equipamento.idsDosAfixos, 'expedicao.equipamento.idsDosAfixos')
     }
-    for (const destino of Object.values(registro(expedicao.ramificacoesEscolhidas, 'expedicao.ramificacoesEscolhidas'))) texto(destino, 'expedicao.ramificacoesEscolhidas')
+    for (const destino of Object.values(registro(expedicao.ramificacoesEscolhidas, 'expedicao.ramificacoesEscolhidas'))) identificador(destino, 'expedicao.ramificacoesEscolhidas')
     const recursos = registro(expedicao.recursos, 'expedicao.recursos')
     for (const chave of ['vida', 'vidaMaxima', 'mana', 'manaMaxima', 'folego', 'folegoMaximo']) if (typeof recursos[chave] !== 'number' || recursos[chave] < 0) falhar(`expedicao.recursos.${chave}`)
     data(expedicao.iniciadoEm, 'expedicao.iniciadoEm'); data(expedicao.atualizadoEm, 'expedicao.atualizadoEm')
@@ -187,7 +267,7 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   opcao(grupo.marcoDeMira, MARCOS_DE_MIRA, 'grupo.marcoDeMira')
   const parceiros = registro(grupo.parceiros, 'grupo.parceiros')
   for (const [id, valor] of Object.entries(parceiros)) {
-    texto(id, 'grupo.parceiro.id')
+    identificador(id, 'grupo.parceiro.id')
     const parceiro = registro(valor, `grupo.parceiros.${id}`)
     opcao(parceiro.vinculo, VINCULOS, `grupo.parceiros.${id}.vinculo`)
     booleano(parceiro.recrutado, `grupo.parceiros.${id}.recrutado`)
@@ -197,10 +277,12 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   ids(jornada.idsDasReceitasFabricadas, 'jornada.idsDasReceitasFabricadas')
   if (jornada.meta !== null) {
     const meta = registro(jornada.meta, 'jornada.meta')
-    texto(meta.idDaDefinicaoDaReceita, 'jornada.meta.idDaDefinicaoDaReceita')
+    identificador(meta.idDaDefinicaoDaReceita, 'jornada.meta.idDaDefinicaoDaReceita')
     data(meta.selecionadoEm, 'jornada.meta.selecionadoEm')
     if (meta.concluidoEm !== null) data(meta.concluidoEm, 'jornada.meta.concluidoEm')
   }
   ids(registro(partida.codice, 'codice').idsDescobertos, 'codice.idsDescobertos')
-  ids(registro(partida.desafios, 'desafios').idsConcluidos, 'desafios.idsConcluidos')
+  const desafios = registro(partida.desafios, 'desafios')
+  ids(desafios.idsConcluidos, 'desafios.idsConcluidos')
+  if (desafios.idsPremiados !== undefined) ids(desafios.idsPremiados, 'desafios.idsPremiados')
 }

@@ -1,12 +1,12 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const raiz = fileURLToPath(new URL('../', import.meta.url));
 const app = join(raiz, 'aplicativos', 'jogo');
-const require = createRequire(import.meta.url);
-const ts = require(join(app, 'node_modules', 'typescript'));
+// O TypeScript 7 não expõe mais o leitor de código; o do Vite já vem com o projeto.
+const { parseSync } = await import(pathToFileURL(createRequire(join(app, 'package.json')).resolve('vite')).href);
 const erros = [];
 
 async function arquivosEm(diretorio, extensoes) {
@@ -24,7 +24,6 @@ const tsArquivos = [
   ...await arquivosEm(join(raiz, 'pacotes'), ['.ts', '.tsx']),
 ];
 const raizUi = resolve(app, 'fonte', 'components', 'ui');
-const parserTs = ts.ScriptTarget.Latest;
 const controlesProibidos = new Set(['button', 'input', 'select', 'textarea', 'progress']);
 const apisDeNavegadorProibidasNoNucleo = new Set([
   'window', 'document', 'localStorage', 'sessionStorage', 'indexedDB',
@@ -32,6 +31,29 @@ const apisDeNavegadorProibidasNoNucleo = new Set([
   'navigator', 'location', 'requestAnimationFrame', 'cancelAnimationFrame',
   'setTimeout', 'setInterval', 'fetch',
 ]);
+const declaracoesDeModulo = new Set(['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration']);
+
+function lerPrograma(arquivo, conteudo) {
+  const { program, errors } = parseSync(arquivo, conteudo);
+  if (errors.length > 0) erros.push(`${arquivo}: código que não pôde ser lido: ${errors[0].message}`);
+  return program;
+}
+
+/** Chama a função em cada nó da árvore, de cima para baixo. */
+function percorrer(no, visitar) {
+  if (Array.isArray(no)) {
+    for (const item of no) percorrer(item, visitar);
+  } else if (no && typeof no === 'object' && !(no instanceof RegExp)) {
+    if (typeof no.type === 'string') visitar(no);
+    for (const valor of Object.values(no)) if (valor && typeof valor === 'object') percorrer(valor, visitar);
+  }
+}
+
+function ehSomenteTipos(no) {
+  if ((no.importKind ?? no.exportKind) === 'type') return true;
+  return Boolean(no.specifiers?.length) && no.specifiers.every((item) => (item.importKind ?? item.exportKind) === 'type');
+}
+
 const dependenciasPermitidasPorCamada = {
   dominio: new Set(),
   conteudo: new Set(['dominio']),
@@ -47,38 +69,29 @@ function camadaDoArquivo(arquivo) {
 }
 
 for (const arquivo of tsArquivos) {
-  const conteudo = await readFile(arquivo, 'utf8');
-  const fonte = ts.createSourceFile(arquivo, conteudo, parserTs, true, arquivo.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const programa = lerPrograma(arquivo, await readFile(arquivo, 'utf8'));
   const dentroDeUi = resolve(arquivo).startsWith(raizUi + sep);
-  function visitar(no) {
-    const elementoJsx = ts.isJsxOpeningElement(no) || ts.isJsxSelfClosingElement(no);
-    const camada = camadaDoArquivo(arquivo);
-    const nucleo = ['dominio', 'conteudo', 'interface'].includes(camada);
-    if (no.kind === ts.SyntaxKind.AnyKeyword) erros.push(arquivo + ': tipo any proibido pelo TypeScript estrito');
-    if (!dentroDeUi && elementoJsx && ts.isIdentifier(no.tagName) && controlesProibidos.has(no.tagName.text)) {
-      erros.push(arquivo + ': elemento <' + no.tagName.text + '> fora de components/ui');
+  const camada = camadaDoArquivo(arquivo);
+  const nucleo = ['dominio', 'conteudo', 'interface'].includes(camada);
+  percorrer(programa, (no) => {
+    if (no.type === 'TSAnyKeyword') erros.push(arquivo + ': tipo any proibido pelo TypeScript estrito');
+    if (!dentroDeUi && no.type === 'JSXOpeningElement' && no.name.type === 'JSXIdentifier' && controlesProibidos.has(no.name.name)) {
+      erros.push(arquivo + ': elemento <' + no.name.name + '> fora de components/ui');
     }
-    if (nucleo && ts.isIdentifier(no) && apisDeNavegadorProibidasNoNucleo.has(no.text)) {
-      erros.push(arquivo + ': API de navegador ' + no.text + ' proibida na camada ' + camada);
+    if (nucleo && (no.type === 'Identifier' || no.type === 'JSXIdentifier') && apisDeNavegadorProibidasNoNucleo.has(no.name)) {
+      erros.push(arquivo + ': API de navegador ' + no.name + ' proibida na camada ' + camada);
     }
-    if (ts.isImportDeclaration(no) || ts.isExportDeclaration(no)) {
-      const modulo = no.moduleSpecifier;
-      if (modulo && ts.isStringLiteral(modulo)) {
-        const dependenciaInterna = modulo.text.match(/^@paralaxe\/(dominio|conteudo|interface|persistencia)(?:\/|$)/);
-        if (dependenciaInterna && !dependenciasPermitidasPorCamada[camada].has(dependenciaInterna[1])) {
-          erros.push(arquivo + ': camada ' + camada + ' não pode depender de @paralaxe/' + dependenciaInterna[1]);
-        }
-        if (modulo.text.startsWith('@paralaxe/persistencia/') || modulo.text === '@paralaxe/persistencia') {
-          if (arquivo !== join(app, 'fonte', 'principal.tsx')) erros.push(arquivo + ': persistência deve ser conectada apenas no ponto de composição principal.tsx');
-        }
-        if (nucleo && /^(?:react(?:\/|$)|react-dom(?:\/|$))/.test(modulo.text)) {
-          erros.push(arquivo + ': a camada ' + camada + ' não pode importar React');
-        }
-      }
+    if (!declaracoesDeModulo.has(no.type) || !no.source) return;
+    const modulo = no.source.value;
+    const dependenciaInterna = modulo.match(/^@paralaxe\/(dominio|conteudo|interface|persistencia)(?:\/|$)/);
+    if (dependenciaInterna && !dependenciasPermitidasPorCamada[camada].has(dependenciaInterna[1])) {
+      erros.push(arquivo + ': camada ' + camada + ' não pode depender de @paralaxe/' + dependenciaInterna[1]);
     }
-    ts.forEachChild(no, visitar);
-  }
-  visitar(fonte);
+    if ((modulo.startsWith('@paralaxe/persistencia/') || modulo === '@paralaxe/persistencia') && arquivo !== join(app, 'fonte', 'principal.tsx')) {
+      erros.push(arquivo + ': persistência deve ser conectada apenas no ponto de composição principal.tsx');
+    }
+    if (nucleo && /^(?:react(?:\/|$)|react-dom(?:\/|$))/.test(modulo)) erros.push(arquivo + ': a camada ' + camada + ' não pode importar React');
+  });
 }
 
 const arquivosTsConhecidos = new Set(tsArquivos.map((arquivo) => resolve(arquivo)));
@@ -94,21 +107,11 @@ function resolverModuloLocal(importador, modulo) {
   return candidatos.map((candidato) => resolve(candidato)).find((candidato) => arquivosTsConhecidos.has(candidato)) ?? null;
 }
 for (const arquivo of tsArquivos) {
-  const fonte = ts.createSourceFile(arquivo, await readFile(arquivo, 'utf8'), parserTs, true, arquivo.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-  function coletarImport(no) {
-    if (ts.isImportDeclaration(no) || ts.isExportDeclaration(no)) {
-      const modulo = no.moduleSpecifier;
-      const somenteTipos = ts.isImportDeclaration(no)
-        ? Boolean(no.importClause?.isTypeOnly || (!no.importClause?.name && no.importClause?.namedBindings && ts.isNamedImports(no.importClause.namedBindings) && no.importClause.namedBindings.elements.every((elemento) => elemento.isTypeOnly)))
-        : Boolean(no.isTypeOnly || (no.exportClause && ts.isNamedExports(no.exportClause) && no.exportClause.elements.every((elemento) => elemento.isTypeOnly)));
-      if (!somenteTipos && modulo && ts.isStringLiteral(modulo)) {
-        const destino = resolverModuloLocal(arquivo, modulo.text);
-        if (destino) grafoModulos.get(resolve(arquivo)).push(destino);
-      }
-    }
-    ts.forEachChild(no, coletarImport);
-  }
-  coletarImport(fonte);
+  percorrer(lerPrograma(arquivo, await readFile(arquivo, 'utf8')), (no) => {
+    if (!declaracoesDeModulo.has(no.type) || !no.source || ehSomenteTipos(no)) return;
+    const destino = resolverModuloLocal(arquivo, no.source.value);
+    if (destino) grafoModulos.get(resolve(arquivo)).push(destino);
+  });
 }
 const caminhoModulos = [];
 const ativosModulos = new Set();

@@ -1,0 +1,61 @@
+Game Assets — criaturas, objetos e fundos, de psy88620
+Origem: https://github.com/psy88620/game-assets
+Revisão: 4741995032e62412ed0aff41a9f7d6949e6c77cf
+Licença: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Verificado em: 24/12/2026
+
+A licença permite uso comercial, adaptação e redistribuição. Atribuição opcional, oferecida pelo projeto.
+O autor informa que os personagens foram gerados com IA e depois ajustados à grade de pixels.
+Alterações: quadros unidos em folhas; fundos recortados, com o chão refeito; gestos de luta da galinha e do porco compostos a partir da caminhada.
+Licença original: /arte/caminhos/LICENSE.txt.
+Montagem: ferramentas/montarCaminhos.py.
+
+Arquivos em /arte/caminhos/criaturas/ e a origem de cada um em packs/characters/ ou packs/bosses/:
+rato.png <- rat_combat/
+cogumelo.png <- mushroom_monster_combat/
+gosma.png <- slime_combat/
+aranha.png <- spider_combat/
+tronco.png <- treant_combat/
+rei-gosma.png <- slime_king_combat/
+morcego.png <- bat_combat/
+esqueleto.png <- skeleton_combat/
+fantasma.png <- ghost_combat/
+bau.png <- mimic_combat/
+cavaleiro.png <- dark_knight_combat/
+rei-esquecido.png <- lich_combat/
+duende.png <- goblin_combat/
+ogro.png <- orc_combat/
+chama.png <- fire_spirit_combat/
+golem.png <- golem_combat/
+dragao-jovem.png <- baby_dragon_combat/
+dragao.png <- dragon_combat/
+galinha.png <- chicken_walk4/
+porco.png <- pig_walk4/
+
+/arte/caminhos/objetos.png, uma linha por objeto, de packs/objects/:
+break_barrel
+break_crate
+break_pot
+break_crystal
+chest_wood
+chest_gold
+lever
+torch_flame
+campfire
+banner
+oak_tree
+pine_tree
+bush
+flower_bush
+stump
+rocks
+boulder
+haystack
+signpost
+
+/arte/caminhos/fundos/, de packs/backgrounds/:
+bosque.png <- forest/
+castelo.png <- castle/castle_night.png
+gruta.png <- cave/
+
+Este é um registro de proveniência preparado pelo Paralaxe.

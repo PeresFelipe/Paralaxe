@@ -16,7 +16,7 @@ Os saves anteriores são migrados para o novo esquema na leitura; antes de testa
 
 ## Executar
 
-Requisitos recomendados: Node.js 24 e pnpm 12.3.4 (versão fixada no `package.json`).
+Requisitos recomendados: Node.js 24 e pnpm 12.30.1 (versão fixada no `package.json`).
 
 ```bash
 pnpm install
@@ -40,7 +40,7 @@ A tela inicial oferece **Entrar localmente**, com usuário ou e-mail apenas como
 
 ## Debug para testes
 
-No menu de opções, junto ao tema, use **Debug: tudo no máximo** para abrir uma cópia de teste do personagem. O original é preservado. Dentro do debug, **Repor tudo no máximo** restaura o preset. Consulte [Debug local](documentacao/implementacao/DEBUG-LOCAL.md).
+Na página **Configurações** (trilho lateral; no celular, a engrenagem do cabeçalho), no grupo Testes, use **Debug: tudo no máximo** para abrir uma cópia de teste do personagem. O original é preservado. Dentro do debug, **Repor tudo no máximo** restaura o preset. Consulte [Debug local](documentacao/implementacao/DEBUG-LOCAL.md).
 
 ## Organização
 
@@ -67,6 +67,12 @@ Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/cont
 - [Capturas visuais com Playwright](documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md): evidências automatizadas das jornadas reais em celular, tablet e desktop.
 - [Tradução para PT-BR](documentacao/implementacao/TRADUCAO-PTBR.md): caminhos, comandos e compatibilidade.
 
+## Notas de atualização
+
+[NOTAS-DE-ATUALIZACAO.md](NOTAS-DE-ATUALIZACAO.md) registra cada versão, com novidades e correções separadas. O jogo mostra esse mesmo arquivo em **Configurações → Sobre → Notas de atualização**.
+
+É obrigatório: toda proposta que muda o jogo sobe a versão nos dois `package.json` e escreve a nota dela. `pnpm analisar` recusa a proposta sem isso.
+
 ## Partidas existentes
 
 As partidas anteriores continuam no mesmo banco IndexedDB histórico `greywake` e são migradas do esquema anterior para o esquema 19 na leitura. O adaptador de persistência converte nomes de campos e identificadores entre o formato antigo e o domínio em português. Nomes escolhidos pelo jogador e identificadores de instâncias são preservados.
@@ -82,6 +88,7 @@ Consulte [CREDITOS.md](CREDITOS.md) para ver as atribuições completas, os avis
 Para acrescentar recursos, edite `aplicativos/jogo/fonte/catalogoDeCreditos.json`. Execute `pnpm verificar:creditos` para conferir a cobertura das imagens e fontes e a existência dos avisos. Essa verificação também faz parte de `pnpm verificar` e da automação do GitHub.
 
 
-## Redesign UI/UX — 20/12/2026
+A revisão visual das áreas de Atividades e suas decisões estão registradas em [Redesenho de áreas ilustradas](documentacao/implementacao/REFATORACAO-AREAS-ILUSTRADAS-2026-12-22.md) e na [pesquisa de referências e tecnologias](documentacao/pesquisa/REFERENCIAS-AREAS-ILUSTRADAS-2026-12-22.md).
 
-A camada de acabamento visual responsivo do redesign está em `aplicativos/jogo/fonte/redesign-visual-2026.css`, importada após as folhas atuais. Mantém shell, telas, mecânicas e IndexedDB; acrescenta refinamento de superfícies, foco, hierarquia, navegação, microfeedback e respeito a movimento reduzido. O registro da auditoria, direção visual e limitações está em [REDESIGN-UI-UX-2026-12-20.md](documentacao/implementacao/REDESIGN-UI-UX-2026-12-20.md). A procedência e situação das licenças de assets/código externos está em [THIRD_PARTY_ASSETS.md](docs/THIRD_PARTY_ASSETS.md). Build e testes precisam ser executados em checkout local; esta alteração remota não declara validação de runtime.
+
+A refatoração visual em andamento está registrada em [Redesenho de áreas ilustradas](documentacao/implementacao/REFATORACAO-AREAS-ILUSTRADAS-2026-12-22.md), com decisões de implementação e pendências de validação. A pesquisa técnica e de assets está em [Referências para áreas ilustradas](documentacao/pesquisa/REFERENCIAS-AREAS-ILUSTRADAS-2026-12-22.md).

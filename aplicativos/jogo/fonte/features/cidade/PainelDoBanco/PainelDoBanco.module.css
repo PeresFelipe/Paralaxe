@@ -1,107 +1,26 @@
-.capacities {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ui-space-2-5);
+/* Banco: duas listas iguais lado a lado; no celular, uma sob a outra. */
+.raiz { display: grid; gap: var(--ui-space-3); min-width: 0; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--ui-space-3); }
+.listCard { min-width: 0; box-shadow: none; }
+.titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); margin-block-end: var(--ui-space-2); }
+.titulo h2 { margin: 0; font-size: var(--ui-font-size-lg); }
+.titulo > span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); font-variant-numeric: tabular-nums; }
+.ampliacao { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); padding-block-end: var(--ui-space-2); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.ampliacao > span { min-width: 0; }
+.ampliacao > button { flex-shrink: 0; }
+.ampliacao > button > [data-ui-slot='label'] { white-space: nowrap; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); padding-block: var(--ui-space-1-5); border-block-start: var(--ui-size-border) solid var(--ui-color-border); }
+.nome { display: grid; min-width: 0; overflow-wrap: anywhere; font-size: var(--ui-font-size-sm); }
+.nome small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); font-variant-numeric: tabular-nums; }
+.acoes { display: flex; gap: var(--ui-space-1); }
+.acoes > button { padding-inline: var(--ui-space-2-5); white-space: nowrap; }
+@media (max-width: 62rem) { .columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 23rem) { .row { gap: var(--ui-space-2); } .acoes > button { padding-inline: var(--ui-space-2); } }
+/* Tela apertada (celular estreito ou letra grande): nome, quantidade e botões, um sob o outro. */
+@media (max-width: 45rem) {
+  :global(html[data-tela-apertada]) .row { grid-template-columns: auto minmax(0, 1fr); gap: var(--ui-space-1) var(--ui-space-3); }
+  :global(html[data-tela-apertada]) .row > :first-child { grid-row: 1 / span 3; }
+  :global(html[data-tela-apertada]) .row > .nome { display: grid; grid-column: 2; grid-row: auto; }
+  :global(html[data-tela-apertada]) .row > .acoes { grid-column: 2; flex-wrap: wrap; }
 }
-
-.capacity {
-  display: grid;
-  gap: var(--ui-space-1);
-}
-
-.capacities strong {
-  font-size: var(--ui-font-size-display-small);
-}
-
-.columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--ui-space-3);
-}
-
-.listCard {
-  min-width: 0;
-}
-
-.list {
-  margin: var(--ui-space-3-5) 0 var(--ui-space-5-5);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-3-5);
-  padding: var(--ui-space-2-75) 0;
-  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
-}
-
-.row:last-child {
-  border-bottom: 0;
-}
-
-.row > div:first-child {
-  display: grid;
-  min-width: 0;
-}
-
-.row small {
-  color: var(--ui-color-text-muted);
-  font-size: var(--ui-font-size-caption-readable);
-}
-
-.itemLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ui-space-2);
-  min-width: 0;
-  overflow: hidden;
-}
-
-.itemLabel strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.row :global(.botao-linhaDeDados) {
-  justify-content: flex-end;
-}
-
-@media (max-width: 760px) {
-  .capacities,
-  .columns {
-    grid-template-columns: 1fr;
-  }
-
-  .row {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-/* GW-UI-RESPONSIVA-V1: INÍCIO DO REFINAMENTO */
-.columns, .capacities, .listCard { min-inline-size: 0; }
-.row { min-inline-size: 0; flex-wrap: wrap; }
-.itemLabel { flex: 1 1 var(--ui-dimension-160px); min-inline-size: 0; max-inline-size: 100%; }
-.row :global(.botao-linhaDeDados) { min-inline-size: 0; flex-wrap: wrap; }
-@media (max-width: 47.5rem) {
-  .columns, .capacities { grid-template-columns: minmax(0, 1fr); }
-  .row { align-items: stretch; }
-}
-/* GW-UI-RESPONSIVA-V1: FIM DO REFINAMENTO */
-
-/* Banco: a lista usa uma única superfície e divisórias delicadas. */
-.listCard { box-shadow: none; }
-.row { padding-block: var(--ui-space-2-5); }
-
-/* Nomes longos não devem terminar em reticências nas listas empilhadas do celular. */
-@media (max-width: 760px) {
-  .itemLabel strong {
-    overflow: visible;
-    overflow-wrap: anywhere;
-    text-overflow: clip;
-    white-space: normal;
-  }
-}
+:global(html[data-tela-apertada]) .ampliacao { flex-wrap: wrap; }

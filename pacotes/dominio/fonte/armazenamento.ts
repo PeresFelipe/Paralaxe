@@ -4,18 +4,56 @@
  * As operações validam o destino antes de retirar itens da origem e não cobram moedas.
  */
 import type { PartidaLocal } from './personagem'
+import { obterBonusDaCidade } from './legadoDaCidade'
 
 export const LIMITE_DE_ESPACOS_DO_INVENTARIO_V01 = 24
 export const LIMITE_DE_ESPACOS_DO_BANCO_V01 = 80
 export const LIMITE_DE_PILHA_DE_MATERIAIS_V01 = 9_999
 export const LIMITE_DE_PILHA_DE_CONSUMIVEIS_V01 = 99
 
+/** Cada compra custa mais que a anterior: preço da primeira vezes o número da compra. */
+export const AMPLIACOES_DE_ESPACO = {
+  bolsa: { espacos: 4, maximo: 5, precoInicial: 120 },
+  banco: { espacos: 10, maximo: 5, precoInicial: 80 },
+} as const
+export type LugarAmpliavel = keyof typeof AMPLIACOES_DE_ESPACO
+
+function obterAmpliacoesCompradas(partida: PartidaLocal, lugar: LugarAmpliavel) {
+  return partida.personagem.ampliacoes?.[lugar] ?? 0
+}
+
+/** Próxima ampliação à venda, ou null quando o lugar já chegou ao tamanho máximo. */
+export function obterProximaAmpliacao(partida: PartidaLocal, lugar: LugarAmpliavel) {
+  const { espacos, maximo, precoInicial } = AMPLIACOES_DE_ESPACO[lugar]
+  const compradas = obterAmpliacoesCompradas(partida, lugar)
+  return compradas >= maximo ? null : { espacos, preco: precoInicial * (compradas + 1) }
+}
+
+/** Compra espaço permanente para a bolsa ou para o banco. */
+export function comprarAmpliacaoDeEspaco(partida: PartidaLocal, lugar: LugarAmpliavel, agora: string): PartidaLocal {
+  const proxima = obterProximaAmpliacao(partida, lugar)
+  if (!proxima) throw new Error('Esse lugar já está no tamanho máximo.')
+  if (partida.personagem.ouro < proxima.preco) throw new Error('Moedas insuficientes para ampliar.')
+  const atuais = { bolsa: obterAmpliacoesCompradas(partida, 'bolsa'), banco: obterAmpliacoesCompradas(partida, 'banco') }
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    personagem: {
+      ...partida.personagem,
+      ouro: partida.personagem.ouro - proxima.preco,
+      ampliacoes: { ...atuais, [lugar]: atuais[lugar] + 1 },
+    },
+  }
+}
+
 /** Espaço ampliado somente na cópia de debug, para comportar o catálogo de testes. */
 export function obterLimiteDeEspacosDoInventario(partida: PartidaLocal) {
-  return partida.depuracao ? 1000 : LIMITE_DE_ESPACOS_DO_INVENTARIO_V01
+  return partida.depuracao ? 1000
+    : LIMITE_DE_ESPACOS_DO_INVENTARIO_V01 + obterAmpliacoesCompradas(partida, 'bolsa') * AMPLIACOES_DE_ESPACO.bolsa.espacos
 }
 export function obterLimiteDeEspacosDoBanco(partida: PartidaLocal) {
-  return partida.depuracao ? 1000 : LIMITE_DE_ESPACOS_DO_BANCO_V01
+  return partida.depuracao ? 1000 : LIMITE_DE_ESPACOS_DO_BANCO_V01 + obterBonusDaCidade(partida).espacosNoBanco
+    + obterAmpliacoesCompradas(partida, 'banco') * AMPLIACOES_DE_ESPACO.banco.espacos
 }
 
 function validarQuantidade(quantidade: number) {
@@ -58,7 +96,7 @@ export function obterEspacoParaPilhaNoInventario(partida: PartidaLocal, idDaDefi
   return Math.max(0, obterPilhaLimite(idDaDefinicao, partida) - (existente?.quantidade ?? 0))
 }
 
-/** Calcula a quantidade admissível, levando em conta tanto uma pilha existente quanto os 80 espaços. */
+/** Calcula a quantidade admissível, levando em conta tanto uma pilha existente quanto os espaços livres. */
 export function obterEspacoParaPilhaNoBanco(partida: PartidaLocal, idDaDefinicao: string) {
   const existente = partida.personagem.banco.inventario.find((pilha) => pilha.idDaDefinicao === idDaDefinicao)
   if (!existente && obterUsoDeEspacosDoBanco(partida) >= obterLimiteDeEspacosDoBanco(partida)) return 0
@@ -78,7 +116,7 @@ export function verificarCapacidadeParaPilhaNoInventario(
 ) {
   validarQuantidade(quantidade)
   if (obterEspacoParaPilhaNoInventario(partida, idDaDefinicao) < quantidade) {
-    throw new Error('O Inventário não possui capacidade para esse item.')
+    throw new Error('Não há espaço na bolsa para esse item.')
   }
 }
 
@@ -86,7 +124,7 @@ export function verificarCapacidadeParaPilhaNoInventario(
 export function verificarCapacidadeParaEquipamentoNoInventario(partida: PartidaLocal, quantidade = 1) {
   validarQuantidade(quantidade)
   if (obterEspacoParaEquipamentoNoInventario(partida) < quantidade) {
-    throw new Error("O Inventário está sem espaços livres para equipamento.")
+    throw new Error("Não há espaço na bolsa para equipamento.")
   }
 }
 
@@ -100,10 +138,10 @@ export function depositarPilhaDoInventarioNoBanco(
   validarQuantidade(quantidade)
   const origem = partida.personagem.inventario.find((pilha) => pilha.idDaDefinicao === idDaDefinicao)
   if (!origem || origem.quantidade < quantidade) {
-    throw new Error('Quantidade insuficiente no Inventário.')
+    throw new Error('Você não tem essa quantidade na bolsa.')
   }
   if (obterEspacoParaPilhaNoBanco(partida, idDaDefinicao) < quantidade) {
-    throw new Error('O Banco não possui capacidade para esse item.')
+    throw new Error('Não há espaço no Banco para esse item.')
   }
 
   const inventario = partida.personagem.inventario
@@ -177,7 +215,7 @@ export function depositarEquipamentoNoBanco(
   agora: string,
 ): PartidaLocal {
   const instancia = partida.personagem.itensDeEquipamento.find((item) => item.idDaInstancia === idDaInstancia)
-  if (!instancia) throw new Error('Equipamento não encontrado no Inventário.')
+  if (!instancia) throw new Error('Equipamento não encontrado na bolsa.')
   if (equipadoInstanciaIds(partida).has(idDaInstancia)) {
     throw new Error('Desequipe o item antes de depositá-lo no Banco.')
   }
@@ -209,7 +247,7 @@ export function retirarEquipamentoDoBanco(
   if (!instancia) throw new Error('Equipamento não encontrado no Banco.')
   verificarCapacidadeParaEquipamentoNoInventario(partida)
   if (partida.personagem.itensDeEquipamento.some((item) => item.idDaInstancia === idDaInstancia)) {
-    throw new Error('A instância de equipamento já existe no Inventário.')
+    throw new Error('Esse equipamento já está na bolsa.')
   }
 
   return {

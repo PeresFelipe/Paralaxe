@@ -54,4 +54,13 @@ describe('backup local de partidas', () => {
     expect(() => serializarBackupDePartidas([], 'ontem')).toThrow(/data/)
     expect(() => lerBackupDePartidas('x'.repeat(25 * 1024 * 1024 + 1))).toThrow(/25 MB/)
   })
+
+  it.each<[string, (partida: ReturnType<typeof criarPartida>) => unknown, RegExp]>([
+    ['Vigília ausente', partida => ({ ...partida, vigilia: null }), /Vigília/],
+    ['Legado adulterado', partida => ({ ...partida, legado: { distritos: null } }), /Legado/],
+    ['nome enorme', partida => ({ ...partida, personagem: { ...partida.personagem, nome: 'x'.repeat(501) } }), /nome/],
+  ])('recusa backup adulterado: %s', (_, alterar, erro) => {
+    const json = JSON.stringify({ formato: 'paralaxe-backup', versao: 1, geradoEm: '2026-12-20T12:00:00.000Z', partidas: [alterar(criarPartida())] })
+    expect(() => lerBackupDePartidas(json)).toThrow(erro)
+  })
 })

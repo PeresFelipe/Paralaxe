@@ -1,0 +1,7 @@
+.faixa { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--ui-space-3); padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface); }
+.faixa[data-dentro='true'] { border: 0; background: var(--ui-color-surface-sunken); }
+.faixa p { margin: 0; }
+.linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1) var(--ui-space-3); }
+.pontos { display: flex; gap: var(--ui-space-1); }
+.pontos i { inline-size: var(--ui-space-2); block-size: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-sm); }
+.pontos i[data-cheio='true'] { border-color: var(--ui-color-primary); background: var(--ui-color-primary); }

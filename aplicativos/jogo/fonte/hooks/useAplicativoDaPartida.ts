@@ -4,8 +4,7 @@ import { criarAcoesDeOficios } from '@/services/acoesDeOficios';
 import { criarAcoesDoBanco } from "@/services/acoesDoBanco";
 import { criarAcoesDoPersonagem } from '@/services/acoesDoPersonagem';
 import {
-  atualizarCodiceEDesafios,
-  CARTAS_DA_PROFISSAO,
+  CARTAS,
   CLASSES_DE_PERSONAGEM,
   obterAvisoDeFabricacaoDaJornada,
   obterResumoDeRetornoDaJornada,
@@ -15,18 +14,19 @@ import {
 import {
   criarPartidaLocal,
   abrirPacoteDeCartas,
-  converterFragmentosEmPacote,
-  equiparCartaDaProfissao,
-  concederPacotesPorMarcosDeProfissao,
+  type EspacoDaCarta,
+  trocarPacotesExcedentesPorMoedas,
+  equiparCarta,
+  concederPacotesPorMarcos,
   pausarTrabalhoAtualDuranteRisco,
+  renomearPersonagem,
   type IdDaClasseDoPersonagem,
   type IdDoPresente,
-  type PartidaLocal,
-  type ResultadoDaAberturaDePacote
+  type PartidaLocal
 } from "@paralaxe/dominio";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { criarFilaDeAlteracoesDaPartida,type AlteracaoDaPartida,type MensagemDaAlteracao } from "../services/alteracoesDaPartida";
+import { atualizarProgressoDerivado,criarFilaDeAlteracoesDaPartida,type AlteracaoDaPartida,type MensagemDaAlteracao } from "../services/alteracoesDaPartida";
 import {
   atualizarPartidaNaLista,
   criarIdDaPartida,
@@ -34,15 +34,26 @@ import {
   processarTrabalhoAtual,
 } from "../services/partida";
 import { obterDetalhesDoRetorno } from "../services/resumoDoRetorno";
+import { obterAvisoDePacote, obterOficioEmCurso } from "@/cartas/pacotes";
+import { obterAvisoDasAmizades } from "@/amizades/amizades";
+import { obterAvisoDasMissoes } from "@/missoes/missoes";
+import { obterAvisoDoQuadro } from "@/pedidos/pedidos";
+import { descreverLiberadas, obterConquistasLiberadas } from "@/conquistas/conquistasLiberadas";
+import { useConquistas } from "@/conquistas/useConquistas";
+import { guardarAvisoRecente, type AvisoRecente } from "@/avisos/historicoDeAvisos";
+import { obterDuracaoDoAviso } from "@/preferencias/preferenciasDeLeitura";
+import type { ResumoDoPeriodoAusente } from "../retorno/TelaDeRetorno";
 
 type Tela = "carregando" | "partida-listar" | "criar" | "jogo" | "erro";
-type ResumoDoPeriodoAusente = {
-  duracao: string;
-  resultado: string;
-  meta: string | null;
-  marco: string | null;
-  detalhes: readonly string[];
-};
+
+interface Aviso {
+  textoExibido: string;
+  tipo: TipoDoAviso;
+  /** Confirmações de rotina somem sozinhas; erros e orientações esperam a pessoa fechar. */
+  passageiro?: boolean;
+}
+
+export type TipoDoAviso = "informacao" | "conquista" | "erro";
 
 export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDePartidasLocais) {
   const [tela, definirTela] = useState<Tela>("carregando");
@@ -53,10 +64,28 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     useState<IdDaClasseDoPersonagem | null>(null);
   const [selecionadoPresenteId, definirSelecionadoPresenteId] = useState<IdDoPresente | null>(null);
   const [criacaoPasso, definirCriacaoPasso] = useState(0);
-  const [aviso, definirAviso] = useState<{
-    textoExibido: string;
-    tipo: "informacao" | "conquista";
-  } | null>(null);
+  const [aviso, definirAvisoNaTela] = useState<Aviso | null>(null);
+  const [avisosRecentes, definirAvisosRecentes] = useState<AvisoRecente[]>([]);
+  function definirAviso(novo: Aviso | null) {
+    definirAvisoNaTela(novo);
+    if (novo) definirAvisosRecentes(lista => guardarAvisoRecente(lista, novo.textoExibido, novo.tipo, Date.now()));
+  }
+  useEffect(() => {
+    if (!aviso?.passageiro) return;
+    const duracao = obterDuracaoDoAviso();
+    if (duracao === null) return;
+    const espera = window.setTimeout(() => definirAvisoNaTela(atual => atual === aviso ? null : atual), duracao);
+    return () => window.clearTimeout(espera);
+  }, [aviso]);
+  const { conquistas, registrar: registrarConquistas, recomecar: recomecarConquistas } = useConquistas();
+  /** Chamado depois de gravar: o aviso nunca promete moedas que o save não tem. */
+  function anunciarConquistas(antes: PartidaLocal, depois: PartidaLocal) {
+    const ids = obterConquistasLiberadas(antes, depois);
+    const texto = descreverLiberadas(ids);
+    if (!texto) return;
+    registrarConquistas(ids);
+    definirAvisosRecentes(lista => guardarAvisoRecente(lista, texto, "conquista", Date.now()));
+  }
   const mensagem = aviso?.textoExibido ?? null;
   const [ultimoResultadoDoTrabalho, definirUltimoTrabalhoResultado] = useState<string | null>(null);
   const [ausenteResumo, definirAusenteResumo] = useState<ResumoDoPeriodoAusente | null>(
@@ -85,12 +114,18 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   });
   const filaDeAlteracoes = filaRef.current;
 
+  function definirErro(erro: unknown, padrao: string) {
+    definirAviso({ textoExibido: erro instanceof Error ? erro.message : padrao, tipo: "erro" });
+  }
+
   function definirMensagem(textoExibido: string | null) {
     definirAviso(textoExibido ? { textoExibido, tipo: "informacao" } : null);
   }
 
   /** Atualiza a referência síncrona e o estado de renderização juntos para ações assíncronas enxergarem a mesma partida. */
   function selecionarPartidaAtiva(partida: PartidaLocal | null) {
+    // Os avisos são de quem está jogando: outro personagem começa com a lista vazia.
+    if (partida?.idDaPartida !== referenciaDaPartidaAtiva.current?.idDaPartida) { definirAvisosRecentes([]); recomecarConquistas(); }
     referenciaDaPartidaAtiva.current = partida;
     definirAtivoPartida(partida);
   }
@@ -106,15 +141,13 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     textoExibido?: string | (() => string | undefined),
   ): Promise<PartidaLocal> {
     return filaDeAlteracoes.aplicar(
-      atual => {
-        const proxima = atualizarCodiceEDesafios(atualizar(atual))
-        return concederPacotesPorMarcosDeProfissao(atual, proxima)
-      },
+      atual => concederPacotesPorMarcos(atualizarProgressoDerivado(atualizar(atual))),
       (antes, proxima) => {
-        const marco = obterAvisoDeFabricacaoDaJornada(antes, proxima);
+        anunciarConquistas(antes, proxima);
+        const marco = [obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima), obterAvisoDoQuadro(antes, proxima), obterAvisoDasMissoes(antes, proxima), obterAvisoDasAmizades(antes, proxima)].filter(Boolean).join(" ") || null;
         const informacao = typeof textoExibido === "function" ? textoExibido() : textoExibido;
-        if (marco) definirAviso({ textoExibido: marco, tipo: "conquista" });
-        else if (informacao) definirMensagem(informacao);
+        if (marco) definirAviso({ textoExibido: marco, tipo: "conquista", passageiro: true });
+        else if (informacao) definirAviso({ textoExibido: informacao, tipo: "informacao", passageiro: true });
       },
     );
   }
@@ -128,15 +161,13 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       .then((armazenadoPartidas) => {
         if (cancelado) return;
         definirPartidas(armazenadoPartidas);
+        const ilegiveis = repositorioDePartidas.quantidadeIlegivel?.() ?? 0;
+        if (ilegiveis > 0) definirMensagem(`${ilegiveis} personagem(ns) com dados danificados não apareceram na lista. Os outros estão normais.`);
         definirTela(armazenadoPartidas.length > 0 ? "partida-listar" : "criar");
       })
       .catch((erro: unknown) => {
         if (cancelado) return;
-        definirMensagem(
-          erro instanceof Error
-            ? erro.message
-            : "Não foi possível carregar os partidas locais.",
-        );
+        definirErro(erro, "Não foi possível carregar seus personagens.");
         definirTela("erro");
       });
 
@@ -172,11 +203,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           if (resultado?.textoExibido) definirUltimoTrabalhoResultado(resultado.textoExibido);
         })
         .catch((erro: unknown) => {
-          definirMensagem(
-            erro instanceof Error
-              ? erro.message
-              : "Não foi possível salvar o progresso da atividade.",
-          );
+          definirErro(erro, "Não foi possível salvar o progresso do trabalho.");
         });
     }, 5000);
 
@@ -187,7 +214,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   async function persistirPartidaAtiva(alterar: AlteracaoDaPartida, textoExibido?: MensagemDaAlteracao) {
     try { return await aplicarAlteracaoNaPartidaAtiva(alterar, textoExibido); }
     catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : "Não foi possível salvar a alteração.");
+      definirErro(erro, "Não foi possível salvar a alteração.");
       throw erro;
     }
   }
@@ -229,7 +256,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
 
     try {
       const agora = new Date().toISOString();
-      const partida = atualizarCodiceEDesafios(criarPartidaLocal({
+      const partida = atualizarProgressoDerivado(criarPartidaLocal({
         idDaPartida: criarIdDaPartida(),
         criadoEm: agora,
         versaoDoConteudo: VERSAO_DO_CONTEUDO,
@@ -244,11 +271,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       definirAusenteResumo(null);
       definirTela("jogo");
     } catch (erro) {
-      definirMensagem(
-        erro instanceof Error
-          ? erro.message
-          : "Não foi possível criar o partida.",
-      );
+      definirErro(erro, "Não foi possível criar o personagem.");
     } finally {
       definirEhSalvando(false);
     }
@@ -266,15 +289,16 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       await filaDeAlteracoes.aguardar();
       const partidaLida = await repositorioDePartidas.obter(idDaPartida);
       if (!partidaLida) {
-        definirMensagem("Esse partida não foi encontrado no armazenamento local.");
+        definirMensagem("Este personagem não está mais neste navegador.");
         return;
       }
 
-      const armazenado = atualizarCodiceEDesafios(partidaLida)
+      const armazenado = atualizarProgressoDerivado(partidaLida)
 
       if (armazenado.masmorra.expedicaoAtiva || armazenado.masmorra.incursaoAutomaticaAtiva) {
         if (armazenado !== partidaLida) await repositorioDePartidas.salvar(armazenado)
         selecionarPartidaAtiva(armazenado);
+        anunciarConquistas(partidaLida, armazenado);
         definirPartidas((atual) => atualizarPartidaNaLista(atual, armazenado));
         definirRiscoAtivo(true);
         definirMensagem(
@@ -289,10 +313,11 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       const agora = new Date().toISOString();
       const ausencia = Date.parse(agora) - Date.parse(armazenado.atualizadoEm);
       const resultado = processarTrabalhoAtual(armazenado, agora);
-      const partidaProcessada = atualizarCodiceEDesafios(resultado.partida)
+      const partidaProcessada = concederPacotesPorMarcos(atualizarProgressoDerivado(resultado.partida))
       await repositorioDePartidas.salvar(partidaProcessada);
       definirPartidas((atual) => atualizarPartidaNaLista(atual, partidaProcessada));
       selecionarPartidaAtiva(partidaProcessada);
+      anunciarConquistas(partidaLida, partidaProcessada);
       definirRiscoAtivo(false);
       definirTela("jogo");
 
@@ -302,23 +327,35 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           duracao: formatarAusencia(ausencia),
           resultado: resultado.textoExibido,
           meta: obterResumoDeRetornoDaJornada(armazenado, partidaProcessada),
-          marco: obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada),
+          marco: [obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada), obterAvisoDePacote(armazenado, partidaProcessada), obterAvisoDoQuadro(armazenado, partidaProcessada), obterAvisoDasMissoes(armazenado, partidaProcessada), obterAvisoDasAmizades(armazenado, partidaProcessada)].filter(Boolean).join(' ') || null,
           detalhes: obterDetalhesDoRetorno(armazenado, partidaProcessada, ausencia, resultado.textoExibido),
         });
       } else if (resultado.textoExibido) {
-        const marco = obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada);
+        const marco = obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada) ?? obterAvisoDePacote(armazenado, partidaProcessada);
         definirAviso({
           textoExibido: marco ?? resultado.textoExibido,
           tipo: marco ? "conquista" : "informacao",
         });
       }
     } catch (erro) {
-      definirMensagem(
-        erro instanceof Error
-          ? erro.message
-          : "Não foi possível carregar o partida.",
-      );
+      definirErro(erro, "Não foi possível abrir o personagem.");
     }
+  }
+
+  /** Na lista nenhum personagem está aberto; mesmo assim, espera gravações que tenham ficado na fila. */
+  async function tratarRenomear(idDaPartida: string, nome: string) {
+    await filaDeAlteracoes.aguardar();
+    const lida = await repositorioDePartidas.obter(idDaPartida);
+    if (!lida) throw new Error("Este personagem não está mais neste navegador.");
+    const renomeada = renomearPersonagem(lida, nome);
+    await repositorioDePartidas.salvar(renomeada);
+    definirPartidas((atuais) => atuais.map((item) => item.idDaPartida === idDaPartida ? renomeada : item));
+  }
+
+  async function tratarExcluir(idDaPartida: string) {
+    await filaDeAlteracoes.aguardar();
+    await repositorioDePartidas.excluir(idDaPartida);
+    definirPartidas((atuais) => atuais.filter((item) => item.idDaPartida !== idDaPartida));
   }
 
   /** Salva uma cópia de testes antes de selecioná-la; o personagem de origem permanece intacto. */
@@ -354,39 +391,32 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       definirMensagem("Debug pronto: nível 99, Prestígio III, recursos e conteúdo liberados. Para voltar ao personagem original, use Escolher personagem.");
       definirTela("jogo");
     } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : "Não foi possível preparar a partida de debug.");
+      definirErro(erro, "Não foi possível preparar a partida de debug.");
     } finally {
       debugPendente.current = false;
       definirEhPreparandoDebug(false);
     }
   }
 
-  /** Retorna as cartas reveladas somente depois da persistência local do pacote. */
-  async function tratarAbrirPacoteDeCartas(): Promise<Pick<ResultadoDaAberturaDePacote, 'cartasReveladas' | 'cartasNovas' | 'fragmentosRecebidos'>> {
-    const semente = new Uint32Array(1)
-    if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(semente)
-    else semente[0] = Date.now() >>> 0
-    let resultadoDaAbertura: ResultadoDaAberturaDePacote | undefined
+  /** Abre um pacote no save, em uma gravação atômica. Não avisa o resultado: a tela revela as cartas uma a uma. */
+  async function tratarAbrirPacoteDeCartas() {
+    const [semente] = globalThis.crypto.getRandomValues(new Uint32Array(1))
+    const abertura: { resultado: ReturnType<typeof abrirPacoteDeCartas> | null } = { resultado: null }
     await persistirPartidaAtiva(atual => {
-      resultadoDaAbertura = abrirPacoteDeCartas(atual, CARTAS_DA_PROFISSAO, semente[0] ?? 0, new Date().toISOString())
-      return resultadoDaAbertura.partida
-    }, () => {
-      const resultado = resultadoDaAbertura
-      if (!resultado) return undefined
-      const repetidas = resultado.fragmentosRecebidos ? ` ${resultado.fragmentosRecebidos} duplicata(s) convertida(s) em fragmentos.` : ''
-      return `Pacote aberto: ${resultado.cartasNovas.length ? resultado.cartasNovas.map(carta => carta.nome).join(', ') : 'nenhuma carta nova'}.${repetidas} Reveladas: ${resultado.cartasReveladas.map(carta => carta.nome).join(', ')}.`
+      abertura.resultado = abrirPacoteDeCartas(atual, CARTAS, semente!, new Date().toISOString(), obterOficioEmCurso(atual))
+      return abertura.resultado.partida
     })
-    if (!resultadoDaAbertura) throw new Error('O pacote foi salvo, mas a revelação não pôde ser preparada.')
-    return { cartasReveladas: resultadoDaAbertura.cartasReveladas, cartasNovas: resultadoDaAbertura.cartasNovas, fragmentosRecebidos: resultadoDaAbertura.fragmentosRecebidos }
+    if (!abertura.resultado) throw new Error('A abertura não retornou um resultado confirmado.')
+    return abertura.resultado
   }
 
-  async function tratarConverterFragmentosEmPacote() {
-    await persistirPartidaAtiva(atual => converterFragmentosEmPacote(atual, new Date().toISOString()), 'Três fragmentos foram convertidos em um pacote.')
+  async function tratarTrocarPacotesPorMoedas() {
+    await persistirPartidaAtiva(atual => trocarPacotesExcedentesPorMoedas(atual, CARTAS, new Date().toISOString()), 'Pacotes trocados por moedas.')
   }
 
-  async function tratarEquiparCarta(profissao: import('@paralaxe/dominio').IdDaProfissao, idDaCarta: string | null) {
-    await persistirPartidaAtiva(atual => equiparCartaDaProfissao(atual, profissao, idDaCarta, CARTAS_DA_PROFISSAO, new Date().toISOString()),
-      idDaCarta ? 'Carta equipada na profissão.' : 'Carta removida da profissão.')
+  /** Sem aviso: a própria carta mostra a troca. */
+  async function tratarEquiparCarta(espaco: EspacoDaCarta, idDaCarta: string | null) {
+    await persistirPartidaAtiva(atual => equiparCarta(atual, espaco, idDaCarta, CARTAS, new Date().toISOString()))
   }
 
   const portasDasAcoes = {
@@ -402,9 +432,9 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarResponderMinigame, tratarAlterarPrioridadeDeOficio,
     tratarIniciarReceita, tratarPararTrabalho, tratarPrestigiarProfissao,
   } = criarAcoesDeOficios(portasDasAcoes);
-  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado } = criarAcoesDaCidade(portasDasAcoes);
+  const { tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento } = criarAcoesDaCidade(portasDasAcoes);
   const {
-    tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos,
+    tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos, tratarRefazerAtributos,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio,
   } = criarAcoesDoPersonagem(portasDasAcoes);
 
@@ -441,7 +471,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       if (referenciaDeRisco.current || referenciaDaPartidaAtiva.current?.masmorra.expedicaoAtiva || referenciaDaPartidaAtiva.current?.masmorra.incursaoAutomaticaAtiva) throw new Error("Retorne a um lugar seguro antes de sair.");
       alternarPartida();
       aoSair();
-    } catch (erro) { definirMensagem(erro instanceof Error ? erro.message : "Não foi possível encerrar o acesso local."); }
+    } catch (erro) { definirErro(erro, "Não foi possível sair agora."); }
   }
 
 
@@ -471,12 +501,14 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     ehPreparandoDebug,
     tratarAbrirDebug,
     tratarAbrirPacoteDeCartas,
-    tratarConverterFragmentosEmPacote,
+    tratarTrocarPacotesPorMoedas,
     tratarEquiparCarta,
     riscoAtivo,
     definirRiscoAtivo,
     tratarCriarPartida,
     tratarCarregarPartida,
+    tratarRenomear,
+    tratarExcluir,
     tratarIniciarAtividade,
     tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria,
@@ -492,10 +524,13 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarPararTrabalho,
     tratarPrestigiarProfissao,
     tratarConcluirProjeto,
-    tratarComprarOfertaDoMercado,
+    tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento,
     tratarEscolherJornadaMeta,
     tratarEquipar,
     tratarDistribuirAtributos,
+    tratarRefazerAtributos,
+    avisosRecentes,
+    conquistas,
     tratarDesbloquearPrestigioNo,
     tratarRealizarPersonagemPrestigio,
     tratarDepositarBancoPilha,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ATIVIDADES_OCIOSAS_INICIAIS, CARTAS_DA_PROFISSAO, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, VERSAO_DO_CONTEUDO, obterDefinicaoDeReceitaDeFabricacao } from '@paralaxe/conteudo'
-import { criarPartidaLocal, iniciarAtividadeOciosa, iniciarAtividadeSecundaria, iniciarAtividadeTerciaria, iniciarReceitaDeFabricacao, iniciarReceitaSecundaria, configurarPrioridadeDaColeta, equiparCartaDaProfissao } from '@paralaxe/dominio'
+import { ATIVIDADES_OCIOSAS_INICIAIS, CARTAS, CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, VERSAO_DO_CONTEUDO, obterDefinicaoDeReceitaDeFabricacao } from '@paralaxe/conteudo'
+import { criarPartidaLocal, iniciarAtividadeOciosa, iniciarAtividadeSecundaria, iniciarAtividadeTerciaria, iniciarReceitaDeFabricacao, iniciarReceitaSecundaria, configurarPrioridadeDaColeta, equiparCarta } from '@paralaxe/dominio'
 import { obterProgressoDoTrabalho } from './visualizacaoDoTrabalho'
 
 function criarPartida(idDaPartida: string) {
@@ -64,22 +64,22 @@ describe('prazo exibido dos trabalhos', () => {
   it('reflete os bônus das cartas no XP e no tempo mostrados para coleta e fabricação', () => {
     const base = criarPartida('cartas-na-estimativa')
     const mineracao = ATIVIDADES_OCIOSAS_INICIAIS.find(a => a.id === 'coletar.mineracao.cloch')!
-    const cartaXp = CARTAS_DA_PROFISSAO.find(c => c.id === 'carta.mineracao.veio-persistente')!
+    const cartaXp = CARTAS.find(c => c.id === 'carta.mineracao.veio-persistente')!
     const baseComXp = { ...base, cartas: { ...base.cartas, idsDasCartasObtidas: [cartaXp.id] } }
-    const comXp = equiparCartaDaProfissao(baseComXp, 'mineracao', cartaXp.id, CARTAS_DA_PROFISSAO, agora)
+    const comXp = equiparCarta(baseComXp, 'mineracao', cartaXp.id, CARTAS, agora)
     const coleta = iniciarAtividadeOciosa(comXp, mineracao, agora)
     const progressoColeta = obterProgressoDoTrabalho(coleta)!
-    expect(progressoColeta.xpBasePorHora).toBeCloseTo(Math.ceil(mineracao.xpDeProfissaoPorAcao * 1.12) * 3600 / mineracao.segundosPorAcao)
+    expect(progressoColeta.xpBasePorHora).toBeCloseTo(mineracao.xpDeProfissaoPorAcao * 1.12 * 3600 / mineracao.segundosPorAcao)
     expect(progressoColeta.proximoResultado).toContain('XP')
 
     const metalurgia = obterDefinicaoDeReceitaDeFabricacao('receita.metalurgia.tratada-cloch')!
-    const cartaRitmo = CARTAS_DA_PROFISSAO.find(c => c.id === 'carta.metalurgia.fluxo-do-crisol')!
-    const comRitmo = equiparCartaDaProfissao({
+    const cartaRitmo = CARTAS.find(c => c.id === 'carta.metalurgia.fluxo-do-crisol')!
+    const comRitmo = equiparCarta({
       ...base,
       cartas: { ...base.cartas, idsDasCartasObtidas: [cartaRitmo.id] },
       profissoes: { ...base.profissoes, metalurgia: { nivel: 10, xp: 0, prestigio: 1 } },
       personagem: { ...base.personagem, inventario: [{ idDaDefinicao: 'material.cloch', quantidade: 30 }] },
-    }, 'metalurgia', cartaRitmo.id, CARTAS_DA_PROFISSAO, agora)
+    }, 'metalurgia', cartaRitmo.id, CARTAS, agora)
     const fabricacao = iniciarReceitaDeFabricacao(comRitmo, metalurgia, agora)
     const progressoFabricacao = obterProgressoDoTrabalho(fabricacao, 'principal', 'fabricacao')!
     expect(progressoFabricacao.segundosPorAcao).toBeCloseTo(metalurgia.segundosPorAcao * 0.92)

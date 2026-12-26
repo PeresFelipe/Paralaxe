@@ -5,6 +5,7 @@
  */
 import type { DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
 import { RECEITAS_DE_PRESTIGIO } from './conteudoDePrestigios'
+import { RECEITAS_DE_ESPOLIOS } from './receitasDeEspolios'
 
 /** Encadeia coleta e produção: Cloch vira material tratado, que também serve de ingrediente para o reforço. */
 export const RECEITAS_INICIAIS_DE_FABRICACAO = [
@@ -168,6 +169,21 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
     ],
     saida: { tipo: 'equipamento-reforco', nome: 'Reforço do Vigia +2', nivelDeReforcoAlvo: 2 },
   },
+  // GDD §29: arma pesada feita da viga que o Vigia usava. Dá uso às vigas trazidas da fortaleza.
+  {
+    id: 'receita.forja.viga-do-vigia',
+    idDaProfissao: 'forja',
+    nome: 'Viga do Vigia',
+    nivelExigidoDaProfissao: 45,
+    segundosPorAcao: 60,
+    xpDeProfissaoPorAcao: 130,
+    ingredientes: [
+      { idDaDefinicao: 'item.dun-liath.viga', quantidade: 3 },
+      { idDaDefinicao: 'material.cruach', quantidade: 2 },
+      { idDaDefinicao: 'item.fairtheoir-fragmento', quantidade: 1 },
+    ],
+    saida: { tipo: 'equipamento', idDaDefinicao: 'arma.viga-do-vigia', nome: 'Viga do Vigia' },
+  },
   // GDD §§12–14: integração do nível 20–30. Valores numéricos e peças são conteúdo provisório.
   {
     id: 'receita.metalurgia.lingote-copar',
@@ -274,7 +290,7 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
   {
     id: 'receita.metalurgia.fundicao-pesada',
     idDaProfissao: 'metalurgia',
-    nome: 'Fundição Pesada',
+    nome: 'Placa de Fundição Pesada',
     nivelExigidoDaProfissao: 45,
     segundosPorAcao: 28,
     xpDeProfissaoPorAcao: 56,
@@ -424,6 +440,26 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
     saida: { tipo: 'equipamento', idDaDefinicao: 'arma.grianchloch-cajado', nome: 'Cajado de Grianchloch' },
   },
   {
+    id: 'receita.forja.maca-grianchloch',
+    idDaProfissao: 'forja',
+    nome: 'Maça de Grianchloch',
+    nivelExigidoDaProfissao: 90,
+    segundosPorAcao: 64,
+    xpDeProfissaoPorAcao: 148,
+    ingredientes: [{ idDaDefinicao: 'material.iur', quantidade: 2 }, { idDaDefinicao: 'material.grianchloch-refinado', quantidade: 3 }, { idDaDefinicao: 'material.cruach', quantidade: 2 }],
+    saida: { tipo: 'equipamento', idDaDefinicao: 'arma.grianchloch-maca', nome: 'Maça de Grianchloch' },
+  },
+  {
+    id: 'receita.forja.espada-grianchloch',
+    idDaProfissao: 'forja',
+    nome: 'Espada de Grianchloch',
+    nivelExigidoDaProfissao: 90,
+    segundosPorAcao: 64,
+    xpDeProfissaoPorAcao: 148,
+    ingredientes: [{ idDaDefinicao: 'material.iur', quantidade: 1 }, { idDaDefinicao: 'material.grianchloch-refinado', quantidade: 3 }, { idDaDefinicao: 'material.cruach', quantidade: 3 }],
+    saida: { tipo: 'equipamento', idDaDefinicao: 'arma.grianchloch-espada', nome: 'Espada de Grianchloch' },
+  },
+  {
     id: 'receita.culinaria.refeicao-tuinnin-saiste',
     idDaProfissao: 'culinaria',
     nome: 'Refeição de Tuinnín e Sáiste',
@@ -453,6 +489,7 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
     ingredientes: [{ idDaDefinicao: 'material.maros', quantidade: 4 }, { idDaDefinicao: 'material.saiste', quantidade: 2 }],
     saida: { tipo: 'item', idDaDefinicao: 'item.consumivel.elixir-maros', nome: 'Elixir de Marós', quantidade: 1 },
   },
+  ...RECEITAS_DE_ESPOLIOS,
   ...RECEITAS_DE_PRESTIGIO,
 ] as const satisfies readonly DefinicaoDeReceitaDeFabricacao[]
 

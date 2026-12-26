@@ -1,0 +1,3 @@
+.linhas { display: grid; margin: 0; gap: var(--ui-space-1-5); font-size: var(--ui-font-size-sm); }
+.linhas dt { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.linhas dd { margin: 0; overflow-wrap: anywhere; }
