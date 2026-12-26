@@ -16,6 +16,16 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.26.0 - 26/12/2026
+
+### Novidades
+
+- Agora são 100 conquistas, cada uma com o seu desenho: ofícios, lutas, Dún Liath, equipamentos, cartas, Cidade e herói.
+- Os 10 desafios de antes viraram conquistas. O que você já tinha feito continua feito.
+- Quando você libera uma conquista, um aviso aparece no alto da tela com o desenho, o nome e as moedas ganhas. Durante uma luta, ele espera a luta acabar.
+- A nova aba Conquistas, em Personagem, mostra todas, quanto falta para cada uma e as que estão mais perto de você.
+- O que você já fez conta: ao abrir um personagem antigo, as conquistas merecidas são liberadas e pagas de uma vez.
+
 ## 0.25.0 - 26/12/2026
 
 ### Novidades

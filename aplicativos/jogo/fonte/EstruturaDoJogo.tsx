@@ -1,3 +1,5 @@
+import AvisoDeConquista from "@/conquistas/AvisoDeConquista";
+import type { ConquistasDaVisita } from "@/conquistas/useConquistas";
 import type { AcessoDoJogador } from "@/conta/CartaoDaConta";
 import LimiteDeErroDaTela from './components/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
 import type { PersistirAlteracaoDaPartida } from "./services/alteracoesDaPartida";
@@ -100,6 +102,7 @@ type PropriedadesDeEstruturaDoJogo = {
   aoDistribuirAtributos: (distribuicao: DistribuicaoDeAtributos) => Promise<void>;
   aoRefazerAtributos: () => Promise<void>;
   avisosRecentes: readonly AvisoRecente[];
+  conquistas: ConquistasDaVisita;
   aoRealizarPrestigioDoPersonagem: () => Promise<void>;
   aoDesbloquearNoDePrestigio: (noId: string) => Promise<void>;
   aoDepositarPilhaNoBanco: (idDaDefinicao: string, quantidade: number) => Promise<void>;
@@ -157,6 +160,7 @@ export default function EstruturaDoJogo({
   aoDistribuirAtributos,
   aoRefazerAtributos,
   avisosRecentes,
+  conquistas,
   aoRealizarPrestigioDoPersonagem,
   aoDesbloquearNoDePrestigio,
   aoDepositarPilhaNoBanco,
@@ -172,7 +176,7 @@ export default function EstruturaDoJogo({
     `${chaveDaTela}.destino`, restaurarTela ? "personagem" : "aventura", ["personagem", "atividades", "cartas", "aventura", "cidade"], restaurarTela,
   );
   const [personagemAba, definirPersonagemAba] = usePreferenciaDeTela<AbaDoPersonagem>(
-    `${chaveDaTela}.personagem`, "visaoGeral", ["visaoGeral", "atributos", "tecnicas", "inventario", "prestigio"],
+    `${chaveDaTela}.personagem`, "visaoGeral", ["visaoGeral", "atributos", "tecnicas", "inventario", "prestigio", "conquistas"],
   );
   const [profissaoSelecionada, definirSelecionadoProfissao] = usePreferenciaDeTela<IdDaProfissao>(
     `${chaveDaTela}.oficio`, obterTrabalhoPrincipal(partida)?.idDaProfissao ?? "mineracao", ["mineracao", "lenhador", "pesca", "herbologia", "metalurgia", "forja", "culinaria"],
@@ -180,7 +184,7 @@ export default function EstruturaDoJogo({
   // A tela de Atividades abre só com os quadrados; atalhos para um ofício já o trazem expandido.
   const [oficioAberto, definirOficioAberto] = useState(false);
   const [aventuraTelaDoJogo, definirAventuraTelaDoJogo] = usePreferenciaDeTela<TelaDeAventura>(
-    `${chaveDaTela}.aventura`, restaurarTela ? "visaoGeral" : "masmorra", ["visaoGeral", "servico", "masmorra", "desafios", "grupo"], restaurarTela,
+    `${chaveDaTela}.aventura`, restaurarTela ? "visaoGeral" : "masmorra", ["visaoGeral", "servico", "masmorra", "grupo"], restaurarTela,
   );
   const [cidadeTelaDoJogo, definirCidadeTelaDoJogo] = usePreferenciaDeTela<TelaDaCidade>(
     `${chaveDaTela}.cidade`, "visaoGeral", ["visaoGeral", "taverna", "mercado", "banco", "codice", "reconstrucao", "pedidos"],
@@ -265,6 +269,13 @@ export default function EstruturaDoJogo({
   function abrirEquipamento() {
     if (focadoRisco) return;
     definirPersonagemAba("visaoGeral");
+    ir("personagem");
+  }
+
+  function abrirConquistas() {
+    conquistas.dispensar();
+    if (focadoRisco) return;
+    definirPersonagemAba("conquistas");
     ir("personagem");
   }
 
@@ -383,6 +394,7 @@ export default function EstruturaDoJogo({
               partida={partida}
               aba={personagemAba}
               aoAba={definirPersonagemAba}
+              conquistas={conquistas}
               aoEquipar={aoEquipar}
               aoAlternarTrava={aoAlternarTrava}
               profissaoDoTrabalho={trabalho?.idDaProfissao}
@@ -453,6 +465,7 @@ export default function EstruturaDoJogo({
               aoTelaDoJogo={definirAventuraTelaDoJogo}
               prepararRisco={prepararRisco}
               aoVerCartas={abrirCartas}
+              aoVerConquistas={abrirConquistas}
               aoPersistir={aoPersistir}
               aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
               aoAlterarEstadoDePreparacao={definirPreparacaoAtivo}
@@ -516,6 +529,9 @@ export default function EstruturaDoJogo({
       </div>
 
       {mensagem && avisoVisivel ? <AvisoDoJogo key={mensagem} ref={avisoRef} mensagem={mensagem} tipo={tipoDaMensagem} aoDispensar={aoDispensarMensagem} /> : null}
+
+      {/* Durante uma luta ou expedição o aviso espera, para não cobrir a cena. */}
+      {conquistas.noAviso.length && !focadoRisco ? <AvisoDeConquista ids={conquistas.noAviso} aoVer={abrirConquistas} aoDispensar={conquistas.dispensar} /> : null}
 
       {/* Consultas rápidas são diálogos de contexto seguro e não criam outra cópia da partida. */}
       {rapidoPainel && !focadoRisco ? (

@@ -15,7 +15,7 @@ Medido no catálogo da versão 0.17.2.
 | Ofícios | 116 atividades; quase todo material acima do nível 1 serve a 1 a 4 receitas do próprio ofício ou da Forja | Cada ofício é uma linha paralela |
 | Incursão | A Viga serve a uma única receita; o resto é venda | Repetir só faz sentido por moedas |
 | Cartas | Pacotes vêm só do pacote inicial e de níveis de ofício | Quem luta ou explora não avança a coleção |
-| Metas | 9 desafios, pagos uma vez, e uma meta de fabricação escolhida pela pessoa | Falta um motivo novo a cada visita |
+| Metas | 100 conquistas, pagas uma vez, e uma meta de fabricação escolhida pela pessoa | Falta um motivo novo a cada visita |
 
 Já funciona e fica como está: trabalho com o jogo fechado, resumo da volta, três prestígios, comida e poções dos ofícios usadas na luta, prêmio permanente por obra.
 

@@ -1,6 +1,6 @@
 /** Conteúdo da Cidade Viva: 32 projetos que juntam ofícios, caminhos e Dún Liath. */
 import type { DefinicaoDeProjetoDaCidade, IdDoDistrito, MarcoDaCidade, MaterialDoProjeto } from '@paralaxe/dominio'
-import { DESAFIOS } from './codiceEDesafios'
+import { CONQUISTAS } from './conquistas'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from './receitasDeFabricacao'
 
 type Oficio = 'mineracao' | 'lenhador' | 'pesca' | 'herbologia' | 'metalurgia' | 'forja' | 'culinaria'
@@ -29,7 +29,7 @@ const MARCOS = {
   oficio: (id: Oficio, nivel: number): MarcoDaCidade => ({ tipo: 'profissao', id, nome: NOMES_DOS_OFICIOS[id], nivel }),
   oficioPrestigio: (id: Oficio, nivel: number): MarcoDaCidade => ({ tipo: 'prestigio-profissao', id, nome: NOMES_DOS_OFICIOS[id], nivel }),
   codice: (quantidade: number): MarcoDaCidade => ({ tipo: 'codice', quantidade }),
-  desafio: (id: string): MarcoDaCidade => ({ tipo: 'desafio', id, nome: nomeDe(DESAFIOS, id) }),
+  desafio: (id: string): MarcoDaCidade => ({ tipo: 'desafio', id, nome: nomeDe(CONQUISTAS, id) }),
   receita: (id: string): MarcoDaCidade => ({ tipo: 'receita', id, nome: nomeDe(RECEITAS_INICIAIS_DE_FABRICACAO, id) }),
   material: (id: keyof typeof ITENS): MarcoDaCidade => ({ tipo: 'material-descoberto', id: ITENS[id][0], nome: ITENS[id][1] }),
   vitoria: { tipo: 'combate-vitoria' } as const,

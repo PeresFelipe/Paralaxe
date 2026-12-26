@@ -53,6 +53,7 @@ function renderizarEstrutura(riscoAtivo = false) {
     aoDistribuirAtributos: semEfeito,
     aoRefazerAtributos: semEfeito,
     avisosRecentes: [],
+    conquistas: { noAviso: [], semVer: [], dispensar: semEfeito, marcarComoVistas: semEfeito },
     aoRealizarPrestigioDoPersonagem: semEfeito,
     aoDesbloquearNoDePrestigio: semEfeito,
     aoDepositarPilhaNoBanco: semEfeito,

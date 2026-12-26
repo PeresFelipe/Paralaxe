@@ -7,7 +7,7 @@ import {
   type DefinicaoDeMasmorra, type DefinicaoDeSalaDaMasmorra, type DificuldadeDaMasmorra, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  atualizarCodiceEDesafios, CLASSES_DE_PERSONAGEM, MASMORRAS, obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento,
+  atualizarCodiceEConquistas, CLASSES_DE_PERSONAGEM, MASMORRAS, obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento,
   obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterDefinicaoDeMasmorra, obterPrecoDeVendaDoEquipamento, PRESENTES_INICIAIS,
 } from './indice'
 
@@ -123,7 +123,7 @@ describe('Pedra Sem Nome', () => {
 
   it('ouve uma memória em cada evento e no Arquivo Partido, e a última revela o nome e paga uma vez', () => {
     let partida = comPedra(nova())
-    const ouro = atualizarCodiceEDesafios(partida).personagem.ouro
+    const ouro = atualizarCodiceEConquistas(partida).personagem.ouro
     for (const { id, evento } of MEMORIAS_DA_PEDRA) {
       expect(partida.codice.idsDescobertos).not.toContain(NOME_DA_PEDRA.id)
       const cena = naSala(partida, sala => evento ? sala.idDoEvento === evento : sala.id === 'sala.tratado')
@@ -132,12 +132,12 @@ describe('Pedra Sem Nome', () => {
       expect(resolvida.memoria?.id).toBe(id)
       const conhecida = { ...cena.partida, codice: resolvida.partida.codice }
       expect(resolverSalaDaMasmorra(conhecida, cena.mapa, catalogo, agora, acoes).memoria).toBeUndefined()
-      partida = atualizarCodiceEDesafios({ ...partida, codice: resolvida.partida.codice })
+      partida = atualizarCodiceEConquistas({ ...partida, codice: resolvida.partida.codice })
     }
     expect(partida.codice.idsDescobertos).toContain(NOME_DA_PEDRA.id)
     expect(partida.desafios.idsConcluidos).toContain('desafio.nome-da-pedra')
     expect(partida.personagem.ouro).toBeGreaterThanOrEqual(ouro + 60)
-    expect(atualizarCodiceEDesafios(partida)).toBe(partida)
+    expect(atualizarCodiceEConquistas(partida)).toBe(partida)
   })
 
   it('sem a pedra na bolsa não há escolha extra nem memória', () => {

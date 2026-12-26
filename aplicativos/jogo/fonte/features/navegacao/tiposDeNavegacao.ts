@@ -4,8 +4,9 @@ export type AbaDoPersonagem =
   | "atributos"
   | "tecnicas"
   | "inventario"
-  | "prestigio";
-export type TelaDeAventura = "visaoGeral" | "servico" | "masmorra" | "desafios" | "grupo";
+  | "prestigio"
+  | "conquistas";
+export type TelaDeAventura = "visaoGeral" | "servico" | "masmorra" | "grupo";
 export type TelaDaCidade =
   | "visaoGeral"
   | "taverna"

@@ -1,4 +1,4 @@
-/** @file Abas do personagem: ficha com equipamento, atributos, técnicas, bolsa e prestígio. */
+/** @file Abas do personagem: ficha com equipamento, atributos, técnicas, bolsa, prestígio e conquistas. */
 import { IconeDoJogo } from "@/components/jogo";
 import { Button, Card } from "@/components/ui";
 import GradeDoInventario from "@/features/inventario/GradeDoInventario";
@@ -8,6 +8,8 @@ import PainelDePrestigio from "@/features/personagem/PainelDePrestigio";
 import type { NomeDoIconeDoJogo } from "@/iconesDosRecursos";
 import FichaDoHeroi from "@/personagem/FichaDoHeroi";
 import RefazerAtributos from "@/personagem/RefazerAtributos";
+import PainelDeConquistas from "@/conquistas/PainelDeConquistas";
+import type { ConquistasDaVisita } from "@/conquistas/useConquistas";
 import EstiloDeLuta from "@/personagem/EstiloDeLuta";
 import PainelDeTecnicas, { type EspacosDeTecnicas } from "@/personagem/PainelDeTecnicas";
 import { obterPecasMelhores } from "@/personagem/pecas";
@@ -27,6 +29,7 @@ const ABAS: readonly { id: AbaDoPersonagem; rotulo: string; icone: NomeDoIconeDo
   { id: "tecnicas", rotulo: "Técnicas", icone: "pedraRunica" },
   { id: "inventario", rotulo: "Bolsa", icone: "mochila" },
   { id: "prestigio", rotulo: "Prestígio", icone: "anel" },
+  { id: "conquistas", rotulo: "Conquistas", icone: "coroa-moeda" },
 ];
 
 /** Mostra em cada aba quantas decisões esperam o jogador, para ele não precisar procurar. */
@@ -42,6 +45,7 @@ function contarPendencias(partida: PartidaLocal): Partial<Record<AbaDoPersonagem
 export default function TelaDoPersonagem({
   partida,
   aba,
+  conquistas,
   aoAba,
   aoEquipar,
   aoAlternarTrava,
@@ -57,6 +61,7 @@ export default function TelaDoPersonagem({
 }: {
   partida: PartidaLocal;
   aba: AbaDoPersonagem;
+  conquistas: ConquistasDaVisita;
   aoAba: (aba: AbaDoPersonagem) => void;
   aoEquipar: (idDaInstancia: string) => Promise<void>;
   aoAlternarTrava: (id: string) => Promise<void>;
@@ -73,7 +78,7 @@ export default function TelaDoPersonagem({
   aoRealizarPrestigioDoPersonagem: () => Promise<void>;
   aoDesbloquearNoDePrestigio: (noId: string) => Promise<void>;
 }) {
-  const pendencias = contarPendencias(partida);
+  const pendencias = { ...contarPendencias(partida), conquistas: conquistas.semVer.length };
   return (
     <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
       <div className="telaDoJogo-tituloDaSecao"><h1 className="destaque-titulo">Personagem</h1></div>
@@ -81,7 +86,7 @@ export default function TelaDoPersonagem({
         {ABAS.map(({ id, rotulo, icone }) => (
           <Button variant="tab" key={id} aria-pressed={aba === id} icon={<IconeDoJogo icone={icone} tamanho={24} />} onClick={() => aoAba(id)}>
             {rotulo}
-            {pendencias[id] ? <span className={estilos.pendencia}>{pendencias[id]}<span className={estilos.somenteLeitor}> para resolver</span></span> : null}
+            {pendencias[id] ? <span className={estilos.pendencia}>{pendencias[id]}<span className={estilos.somenteLeitor}>{id === "conquistas" ? " novas" : " para resolver"}</span></span> : null}
           </Button>
         ))}
       </div>
@@ -106,6 +111,7 @@ export default function TelaDoPersonagem({
           aoDesbloquearNo={aoDesbloquearNoDePrestigio}
         />
       ) : null}
+      {aba === "conquistas" ? <PainelDeConquistas partida={partida} semVer={conquistas.semVer} aoVer={conquistas.marcarComoVistas} /> : null}
     </section>
   );
 }

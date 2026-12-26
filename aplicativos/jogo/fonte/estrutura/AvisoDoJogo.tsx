@@ -26,7 +26,7 @@ export default function AvisoDoJogo({ ref, mensagem, tipo, aoDispensar }: {
       </span>
       <div className="jogo-aviso-conteudo">
         <span className="jogo-aviso-rotulo">
-          {tipo === "erro" ? "Não deu certo" : tipo === "conquista" ? "Conquista" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "Trabalho" : "Registro da jornada"}
+          {tipo === "erro" ? "Não deu certo" : tipo === "conquista" ? "Novidade" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "Trabalho" : "Registro da jornada"}
         </span>
         <p className="jogo-aviso-mensagem">{mensagem}</p>
       </div>
