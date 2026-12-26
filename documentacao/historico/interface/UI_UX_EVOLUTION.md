@@ -5,14 +5,14 @@
 ### Estado inicial
 - Branch auditada: `AQUI2` (sem troca de branch).
 - Commit inicial: `1f3a62fce8c9c8216e6db200e70768d3dd7ba040` — `ui: ampliar hit area dos controles de ícone no HUD`.
-- Código consultado na fonte remota atual do GitHub: `mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `documentacao/arte/ASSET_CREDITS.md`, `documentacao/implementacao/UI_REDESIGN.md`, `documentacao/design-system/DESIGN_SYSTEM.md` e workflow de validação.
+- Código consultado na fonte remota atual do GitHub: `mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `documentacao/historico/arte/ASSET_CREDITS.md`, `documentacao/historico/interface/UI_REDESIGN.md`, `documentacao/design-system/DESIGN_SYSTEM.md` e workflow de validação.
 - A UI Mundo Vivo tem shell adaptativo com navegação lateral em desktop e dock fixo com quatro opções em mobile. A regra de CSS mobile define altura do dock por token; há risco de um token abaixo do alvo de toque recomendado em dispositivos compactos.
 
 ### Pesquisa
 - [W3C WCAG 2.2 — Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): referência de alvos de 44 × 44 CSS px para facilitar acionamento touch.
 - [Kenney Game Assets All-in-1](https://kenney.itch.io/kenney-game-assets): pacote CC0 1.0 com grande coleção e uso comercial declarado; reservado para seleção de assets específicos em ciclos futuros, sem importar bundle indiscriminadamente.
 - [Lucide / lucide-react](https://github.com/lucide-icons/lucide): ícones SVG/React sob licença ISC; pesquisado, mas não adicionado porque a UI já tem catálogo e não foi encontrada necessidade que justificasse uma dependência.
-- Sem código ou assets de terceiros incorporados nesta execução. Fontes e decisões registradas em `documentacao/arte/ASSET_CREDITS.md`.
+- Sem código ou assets de terceiros incorporados nesta execução. Fontes e decisões registradas em `documentacao/historico/arte/ASSET_CREDITS.md`.
 
 ### Implementação
 - `aplicativos/jogo/fonte/compartilhado/estilos/mundo-vivo.css`: no breakpoint mobile, dock de navegação agora usa `min-height: max(48px, token)` para cada botão, garantindo altura de toque mínima mesmo se o token do design system vier menor. Mantém token como valor preferido quando este é maior.
@@ -229,7 +229,7 @@
 ### Base e auditoria
 - Branch central solicitada: `features/automacaoIA`; branch de trabalho criada com base na ref remota pelo GitHub Connector.
 - Commit de UI previamente documentado e inspecionado: `1f3a62fce8c9c8216e6db200e70768d3dd7ba040` (hit area do HUD, diff confirmado pelo fetch_commit). A API de branches retornou o nome da branch central, mas não forneceu SHA de HEAD; este SHA é evidência de commit existente, não declaração independente de HEAD.
-- Consultados `mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `documentacao/arte/ASSET_CREDITS.md`, `documentacao/design-system/DESIGN_SYSTEM.md` e workflow `.github/workflows/validar.yml`.
+- Consultados `mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `documentacao/historico/arte/ASSET_CREDITS.md`, `documentacao/design-system/DESIGN_SYSTEM.md` e workflow `.github/workflows/validar.yml`.
 - Aplicação React 19 + TypeScript, Phaser 4, persistência local; telas incluem seleção/criação de personagem e shell Mundo Vivo. CSS existente já adapta layouts abaixo de 760 e 390 px.
 - Fluxos de equipamento, preparação e escolhas de criação usam classes existentes; a melhoria fica em CSS e não intercepta eventos nem muda dados.
 
@@ -263,7 +263,7 @@
 
 ### Base lida antes do trabalho
 - Branch central: `features/automacaoIA`, HEAD `81c50f73215df0f0a09fc45002d9c2edfa66277b` (commit inicial de registro evolutivo). A branch foi confirmada ao vivo no GitHub; commits recentes e diretório de código/documentação consultados.
-- CSS central `aplicativos/jogo/fonte/compartilhado/estilos/mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `documentacao/design-system/DESIGN_SYSTEM.md`, `documentacao/implementacao/UI_REDESIGN.md`, `documentacao/arte/ASSET_CREDITS.md` revisados. Já existiam foco visível e um bloco parcial `forced-colors`; a melhoria amplia sua cobertura sem duplicar os estilos anteriores.
+- CSS central `aplicativos/jogo/fonte/compartilhado/estilos/mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `documentacao/design-system/DESIGN_SYSTEM.md`, `documentacao/historico/interface/UI_REDESIGN.md`, `documentacao/historico/arte/ASSET_CREDITS.md` revisados. Já existiam foco visível e um bloco parcial `forced-colors`; a melhoria amplia sua cobertura sem duplicar os estilos anteriores.
 - PR #11 `features/hud-mobile-legibilidade` e PR #12 `features/mobile-dock-safe-area` foram vistos como trabalho paralelo aberto; não foram alterados nem integrados.
 
 ### Pesquisa e decisão
@@ -296,7 +296,7 @@
 - O conector confirmou a branch e commits recentes do repo, mas a ferramenta de busca de commits não expôs diretamente o SHA tip do ref central; o SHA exato do HEAD inicial fica não confirmado nesta execução.
 
 ### Pesquisa e decisões
-- Pesquisa atual sobre mobile thumb-first, acessibilidade, feedback de jogo e UI diegética; links e decisões/descartes estão em `documentacao/arte/ASSET_CREDITS.md`.
+- Pesquisa atual sobre mobile thumb-first, acessibilidade, feedback de jogo e UI diegética; links e decisões/descartes estão em `documentacao/historico/arte/ASSET_CREDITS.md`.
 - Não foram adicionados componentes genéricos, bibliotecas de animação ou arte: a correção é estrutural e aproveita o shell já existente.
 
 ### Implementação
@@ -362,7 +362,7 @@
 
 ### Base e auditoria
 - Branch central consultada: `features/automacaoIA`; branch isolada criada a partir do ref central atual via GitHub Connector. README descreve React em `aplicativos/jogo/fonte`, domínio/persistência separados e validação por pnpm.
-- Arquivos lidos: `mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `docs/UX-GDD.md`, `documentacao/arte/ASSET_CREDITS.md`, `documentacao/design-system/DESIGN_SYSTEM.md`, `documentacao/implementacao/UI_REDESIGN.md` e guia de capturas Playwright.
+- Arquivos lidos: `mundo-vivo.css`, `Aplicativo.tsx`, `package.json`, `docs/UX-GDD.md`, `documentacao/historico/arte/ASSET_CREDITS.md`, `documentacao/design-system/DESIGN_SYSTEM.md`, `documentacao/historico/interface/UI_REDESIGN.md` e guia de capturas Playwright.
 - O shell usa rail desktop e dock inferior mobile de quatro destinos. A regra mobile já tinha min-height de 48px; o HUD reduz dados auxiliares em telas estreitas e a navegação fixa precisava respeitar safe-area e foco durante rolagem.
 
 ### Pesquisa e decisões
@@ -391,7 +391,7 @@
 ### Base e auditoria
 - Branch central features/automacaoIA; SHA-base usado para criar a branch de trabalho: 190678e235d13d8b0978fbe40d086d1db8345940, confirmado como base_sha no PR aberto #37.
 - Branch de trabalho: features/reduced-motion-game-ui, criada explicitamente a partir desse SHA.
-- Inspecionados ao vivo via GitHub Connector: README.md, package.json, ARCHITECTURE.md, documentacao/UX-GDD.md, documentacao/implementacao/ESTADO-ATUAL.md, documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md, Aplicativo.tsx, mundo-vivo.css, GradeDoInventario.tsx, CSS do inventário, documentacao/implementacao/UI_UX_EVOLUTION.md e documentacao/arte/ASSET_CREDITS.md.
+- Inspecionados ao vivo via GitHub Connector: README.md, package.json, ARCHITECTURE.md, documentacao/UX-GDD.md, documentacao/implementacao/ESTADO-ATUAL.md, documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md, Aplicativo.tsx, mundo-vivo.css, GradeDoInventario.tsx, CSS do inventário, documentacao/historico/interface/UI_UX_EVOLUTION.md e documentacao/historico/arte/ASSET_CREDITS.md.
 - Fluxos confirmados: acesso/seleção, personagem, atividades ociosas, aventura/masmorra, cidade, inventário, banco, mercado, cartas e configurações; React concentra navegação/HUD, Phaser apresenta masmorra, IndexedDB e domínio mantêm estado canônico.
 - CSS existente tinha regra de movimento reduzido restrita a botões e links; esta melhoria amplia cobertura sem tocar regras ou dados.
 
@@ -399,7 +399,7 @@
 - [Apple HIG — Designing for games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games/) (consultado em 21/12/2026): legibilidade, controles acessíveis e layouts adaptáveis.
 - [Google Playables — Design best practices](https://developers.google.com/youtube/gaming/playables/certification/best_practices_design) (consultado em 21/12/2026): alvos touch de 48 dp e estados de controles.
 - [Motion for React](https://motion.dev/docs/react) (consultado em 21/12/2026): biblioteca open source de animação; não adicionada, pois CSS resolve o caso sem novo runtime.
-- [Kenney Game Assets All-in-1](https://kenney.itch.io/kenney-game-assets) (consultado em 21/12/2026): autor Kenney declara CC0 1.0 e uso comercial sem atribuição; não importado porque arte não agrega ao escopo. Registro em documentacao/arte/ASSET_CREDITS.md.
+- [Kenney Game Assets All-in-1](https://kenney.itch.io/kenney-game-assets) (consultado em 21/12/2026): autor Kenney declara CC0 1.0 e uso comercial sem atribuição; não importado porque arte não agrega ao escopo. Registro em documentacao/historico/arte/ASSET_CREDITS.md.
 - [Kenney Fantasy Town Kit](https://kenney.nl/assets/fantasy-town-kit) e [catálogo CC0](https://github.com/TMHSDigital/Free-Game-Dev-Assets/blob/main/catalog/3d/kenney-fantasy-town-kit.md): kit medieval 3D pesquisado, não baixado nem incorporado por não ser recurso de acessibilidade de movimento.
 - Sem código/asset externo copiado; nenhum pacote novo.
 
@@ -489,7 +489,7 @@
 
 ### Base real consultada
 - Branch central obrigatória `features/automacaoIA` encontrada via GitHub Connector. Commit-base referenciado pelo PR aberto #39: `190678e235d13d8b0978fbe40d086d1db8345940` (`fix: fechar suite de testes da masmorra`). Comparação remota confirmou `features/automacaoIA` 6 commits à frente e 0 atrás desse SHA; por isso a branch de trabalho foi criada diretamente de `features/automacaoIA` (HEAD atual no momento da criação), não do commit histórico citado.
-- Arquivos atuais lidos: `Aplicativo.tsx`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `TelaDeConfiguracoes.tsx/.module.css/.test.tsx`, `documentacao/design-system/DESIGN_SYSTEM.md`, `documentacao/implementacao/UI_REDESIGN.md`, `documentacao/UX-GDD.md`, `documentacao/arte/ASSET_CREDITS.md` e `package.json`.
+- Arquivos atuais lidos: `Aplicativo.tsx`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `TelaDeConfiguracoes.tsx/.module.css/.test.tsx`, `documentacao/design-system/DESIGN_SYSTEM.md`, `documentacao/historico/interface/UI_REDESIGN.md`, `documentacao/UX-GDD.md`, `documentacao/historico/arte/ASSET_CREDITS.md` e `package.json`.
 - A configuração já expunha tema e largura, mas não tinha preferência explícita de movimento; a regra `prefers-reduced-motion` só respeitava a configuração do sistema. A tela é React real e já oferece um grupo apropriado de acessibilidade.
 
 ### Pesquisa externa e decisão
@@ -520,7 +520,7 @@
 
 ### Estado-base confirmado antes da alteração
 - Branch central `features/automacaoIA`, HEAD `502190cf161daca19d4c7fbe2dd06cecda6579ce`, commit `acessibilidade: adicionar preferência persistente de movimento reduzido` (API GitHub Branches/Commits).
-- Lidos via GitHub Connector: `README.md`, `package.json`, `aplicativos/jogo/package.json`, `TelaDeConfiguracoes.tsx`, `TelaDeConfiguracoes.test.tsx`, `PalcoDaMasmorra.tsx`, `CenaDaMasmorra.tsx`, CSS da cena, `mundo-vivo.css`, `documentacao/implementacao/UI_UX_EVOLUTION.md` e `documentacao/arte/ASSET_CREDITS.md`; árvore React/TS, componentes, inventário, aventura e configurações consultada.
+- Lidos via GitHub Connector: `README.md`, `package.json`, `aplicativos/jogo/package.json`, `TelaDeConfiguracoes.tsx`, `TelaDeConfiguracoes.test.tsx`, `PalcoDaMasmorra.tsx`, `CenaDaMasmorra.tsx`, CSS da cena, `mundo-vivo.css`, `documentacao/historico/interface/UI_UX_EVOLUTION.md` e `documentacao/historico/arte/ASSET_CREDITS.md`; árvore React/TS, componentes, inventário, aventura e configurações consultada.
 - O controle local de movimento reduzido já persistia em localStorage e definia `document.documentElement.dataset.preferenciaMovimento`, mas a cena Phaser não recebia mudanças feitas durante sua vida. O palco cria o jogo dinamicamente por import assíncrono e já tem cleanup via destroy.
 - PRs abertos observados #55 (foco/Escape), #54 (ramo de exploração), #53, #52 e #51. Não alterados, fechados ou integrados.
 
@@ -553,7 +553,7 @@
 
 ### Base e auditoria remota
 - Branch central encontrada: `features/automacaoIA`; a busca de branches pelo GitHub Connector retornou essa ref. O workflow do PR #53 fez checkout do merge `3c73dd5d521ad73712d6ae0fa5babaf8dd34c3a9`, juntando head `995a4c5ed70f81a1a78bb53f9e603414552edb80` à base `502190cf161daca19d4c7fbe2dd06cecda6579ce`.
-- Arquivos lidos na central: `package.json`, `.github/workflows/validar.yml`, `ferramentas/navegador/capturarJornadasVisuais.mjs`, este histórico e `documentacao/arte/ASSET_CREDITS.md`.
+- Arquivos lidos na central: `package.json`, `.github/workflows/validar.yml`, `ferramentas/navegador/capturarJornadasVisuais.mjs`, este histórico e `documentacao/historico/arte/ASSET_CREDITS.md`.
 - A jornada captura login, criação fictícia, navegação, painel Jornada e Inventário em cinco viewports. A validação já fecha o diálogo pelo botão, mas faltava verificar Escape e foco restaurado em runtime.
 
 ### Falha CI comprovada e decisão
@@ -582,7 +582,7 @@
 
 ### Base e auditoria
 - Branch central obrigatória: `features/automacaoIA`; branch isolada criada por referência direta: `features/jornada-dialogo-teclado`.
-- Inspecionados via GitHub Connector: `EstruturaDoJogo.tsx`, `package.json`, `ferramentas/navegador/capturarJornadasVisuais.mjs`, `documentacao/implementacao/UI_UX_EVOLUTION.md` e `documentacao/arte/ASSET_CREDITS.md`.
+- Inspecionados via GitHub Connector: `EstruturaDoJogo.tsx`, `package.json`, `ferramentas/navegador/capturarJornadasVisuais.mjs`, `documentacao/historico/interface/UI_UX_EVOLUTION.md` e `documentacao/historico/arte/ASSET_CREDITS.md`.
 - A jornada de captura já abre o painel rápido Jornada, exige heading acessível e fecha por botão. O fluxo ainda não cobria Escape nem retorno de foco ao acionador.
 - A estrutura do jogo mantém consultas rápidas em estado transitório, sem criar cópia da partida; a melhoria fica no roteiro Playwright, não toca gameplay nem persistência.
 
@@ -735,7 +735,7 @@
 - [Apple HIG Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility): reduzir animação automática/repetitiva, zoom e escala; consulta atual.
 - [Moveset — Accessible animation in React/Expo](https://moveset.dev/blog/reduced-motion-accessibility/), publicado recentemente: substituições calmas preservam feedback de estado; referência, não código reutilizado.
 - [Pixelore](https://github.com/dudusotero/pixelore): design system React para jogos, inventário/HUD e reduced motion; pesquisado, sem integração por linguagem pixel incompatível e sem necessidade de nova dependência.
-- Assets Kenney CC0 medieval/fantasy consultados; nenhum selecionado porque a feature é acessibilidade e recuperação de CI, não arte. Decisão registrada em `documentacao/arte/ASSET_CREDITS.md`.
+- Assets Kenney CC0 medieval/fantasy consultados; nenhum selecionado porque a feature é acessibilidade e recuperação de CI, não arte. Decisão registrada em `documentacao/historico/arte/ASSET_CREDITS.md`.
 
 ### Validação e limitações
 - Confirmado: branch central presente; arquivos e diff remoto lidos; workflow/job e log de falha consultados; branch de recuperação criada a partir do SHA-base com implementação/teste/docs reaplicados. Não executado localmente: pnpm, TypeScript, testes, build, Playwright, inspeção visual, Android/APK. CI posterior é necessário.
@@ -800,7 +800,7 @@
 
 ### Base viva e auditoria
 - Branch central confirmada pelo GitHub Connector: `features/automacaoIA`; comparação de refs retornou `identical` com `502190cf161daca19d4c7fbe2dd06cecda6579ce` (0 ahead/behind). Branch criada diretamente desse SHA: `features/jornadas-compactas-mobile`.
-- Arquivos lidos na central: `README.md`, `package.json`, `documentacao/implementacao/UI_UX_EVOLUTION.md`, `documentacao/implementacao/UI_REDESIGN.md`, `documentacao/design-system/DESIGN_SYSTEM.md`, `documentacao/arte/ASSET_CREDITS.md`, `documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md`, `ferramentas/navegador/capturarJornadasVisuais.mjs`. O README descreve React/Vite, pacotes domínio/conteúdo/persistência/interface, IndexedDB e scripts `pnpm verificar`, `pnpm compilar`, `pnpm validar:visual:jornadas`.
+- Arquivos lidos na central: `README.md`, `package.json`, `documentacao/historico/interface/UI_UX_EVOLUTION.md`, `documentacao/historico/interface/UI_REDESIGN.md`, `documentacao/design-system/DESIGN_SYSTEM.md`, `documentacao/historico/arte/ASSET_CREDITS.md`, `documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md`, `ferramentas/navegador/capturarJornadasVisuais.mjs`. O README descreve React/Vite, pacotes domínio/conteúdo/persistência/interface, IndexedDB e scripts `pnpm verificar`, `pnpm compilar`, `pnpm validar:visual:jornadas`.
 - A captura existente cobria 390×844, 430×932, dois tablets e 1440×900; em 7 jornadas totalizava 35 imagens. A jornada usa navegador real, contexto isolado por viewport, criação de personagem fictício e asserts de navegação/dock/rolagem horizontal. Os dispositivos de 320×568 e 360×640 estavam ausentes.
 - Inventário antigo consultado em caminhos esperados foi 404 nesta branch; não usei nomes antigos de componentes como base de implementação.
 
@@ -814,7 +814,7 @@
 ### Implementação
 - `ferramentas/navegador/capturarJornadasVisuais.mjs`: adiciona viewports reais de 320×568 e 360×640, ambos mobile/touch. A execução passa de 5 para 7 viewports e de 35 para 49 capturas esperadas (7 estados × 7 tamanhos).
 - `documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md`: atualiza matriz, total de evidências e motivo de inclusão dos tamanhos compactos.
-- `documentacao/arte/ASSET_CREDITS.md`: registra pesquisa, licenças/candidatos descartados e ausência de incorporação.
+- `documentacao/historico/arte/ASSET_CREDITS.md`: registra pesquisa, licenças/candidatos descartados e ausência de incorporação.
 - Escopo de ferramenta e documentação; nenhuma mecânica, regra, economia, combate, save ou código da UI runtime foi alterado.
 
 ### Validação e limites
@@ -835,7 +835,7 @@
 ### Base real consultada antes do trabalho
 - Branch central encontrada pelo conector GitHub: `features/automacaoIA`.
 - Último commit retornado na busca do repositório: `018e1733332126cbe702d2d580ca733479902247` — `teste: corrigir seletor de rotas do playthrough da masmorra` (20/12/2026). A busca de commits é por repositório, não prova por si só que esse SHA é o HEAD da branch.
-- Arquivos lidos na ref central: `README.md`, `documentacao/implementacao/UI_UX_EVOLUTION.md`, `documentacao/arte/ASSET_CREDITS.md`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `package.json`, `aplicativos/jogo/package.json`, `.github/workflows/validar.yml`, `ferramentas/navegador/capturarJornadasVisuais.mjs` e `features/navegacao/modosDeLargura.ts`.
+- Arquivos lidos na ref central: `README.md`, `documentacao/historico/interface/UI_UX_EVOLUTION.md`, `documentacao/historico/arte/ASSET_CREDITS.md`, `EstruturaDoJogo.tsx`, `mundo-vivo.css`, `package.json`, `aplicativos/jogo/package.json`, `.github/workflows/validar.yml`, `ferramentas/navegador/capturarJornadasVisuais.mjs` e `features/navegacao/modosDeLargura.ts`.
 - O pipeline existente já captura 35 estados (7 jornadas × 5 viewports), usa contexto de navegador isolado, reduz movimento, registra erros de console/runtime e detecta overflow horizontal; não tinha diagnóstico explícito de nomes acessíveis ou dimensões de hit target por controle.
 - Branch de trabalho criada via conector: `features/jornadas-ux-a11y-diagnostics`, a partir da ref central.
 

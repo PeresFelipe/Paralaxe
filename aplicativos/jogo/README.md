@@ -1,6 +1,6 @@
 # Aplicativo do jogo
 
-Aplicação React/Vite da versão 0.1. Apresenta o estado, recebe as ações do jogador e chama as operações do domínio.
+Aplicação React/Vite. Apresenta o estado, recebe as ações do jogador e chama as operações do domínio.
 
 - Fontes da aplicação: `fonte/`.
 - Recursos estáticos: `publico/`.

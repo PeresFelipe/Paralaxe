@@ -90,7 +90,7 @@ Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco
 - Só entram modos já abertos, com quantidade para o nível da pessoa.
 - Substitui a caça por "o que faço agora?": o guia aponta para o pedido mais perto de terminar.
 
-**Entregue na 0.19.0:** regras em `pacotes/dominio/fonte/cidade/quadroDePedidos.ts`; moradores, alvos e quantidades em `pacotes/conteudo/fonte/cidade/quadroDePedidos.ts`; tela em `aplicativos/jogo/fonte/pedidos`.
+**Entregue na 0.19.0:** regras em `pacotes/dominio/fonte/cidade/quadroDePedidos.ts`; moradores, alvos e quantidades em `pacotes/conteudo/fonte/cidade/quadroDePedidos.ts`; tela em `aplicativos/jogo/fonte/funcionalidades/cidade/pedidos`.
 
 - Abre depois do Lobo de Estrada. Modo fechado ou esgotado dá lugar a uma entrega de coleta ou de metalurgia, então sempre há três pedidos possíveis sem depender de carta ou obra.
 - Entregas pedem de 3 a 23 minutos de trabalho e pagam o preço do Mercado. Luta, carta e obra pagam 15 moedas, porque já rendem por si. Os alvos giram a cada quadro, sem sorteio.
@@ -106,7 +106,7 @@ Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco
 
 #### Amizade com os moradores (0.27.0)
 
-Cada pedido entregue vale 1 ponto com quem pediu, e cada capítulo de história vale 2. A amizade só sobe: não cai com o tempo nem com ausência. Regras em `pacotes/dominio/fonte/cidade/amizades.ts`, falas em `pacotes/conteudo/fonte/cidade/amizades.ts`, tela em `aplicativos/jogo/fonte/amizades`.
+Cada pedido entregue vale 1 ponto com quem pediu, e cada capítulo de história vale 2. A amizade só sobe: não cai com o tempo nem com ausência. Regras em `pacotes/dominio/fonte/cidade/amizades.ts`, falas em `pacotes/conteudo/fonte/cidade/amizades.ts`, tela em `aplicativos/jogo/fonte/funcionalidades/cidade/amizades`.
 
 | Nível | Pontos | O que dá |
 | --- | --- | --- |

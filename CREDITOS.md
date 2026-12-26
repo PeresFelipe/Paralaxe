@@ -6,7 +6,7 @@ Revisão: 07/11/2026. Os créditos aparecem no jogo em **Créditos e licenças**
 
 ### Auditoria da seleção de personagens — 07/11/2026
 
-Correção da auditoria: o catálogo possui seis classes. Guerreiro, Mago e Caçador já tinham arte; Acólito, Ladino e Errante estavam sem sprites na seleção. Foram integradas três animações Idle gratuitas com permissão comercial: Cleric (Tattuattor), FREE Rogue Character (SpriteForge e Tiago Patrício) e Animated Pixel Adventurer (rvros). [Relatório corrigido e proveniência](documentacao/arte/auditoria-assets-personagens-2026-11-07.md).
+Correção da auditoria: o catálogo possui seis classes. Guerreiro, Mago e Caçador já tinham arte; Acólito, Ladino e Errante estavam sem sprites na seleção. Foram integradas três animações Idle gratuitas com permissão comercial: Cleric (Tattuattor), FREE Rogue Character (SpriteForge e Tiago Patrício) e Animated Pixel Adventurer (rvros). [Relatório corrigido e proveniência](documentacao/historico/arte/auditoria-assets-personagens-2026-11-07.md).
 
 | Contribuição | Recurso e autoria | Licença / registro | Adaptação |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ As células do Shikashi são indicadas como coluna e linha com índice inicial z
 
 ### Reformulação das superfícies de interface
 
-A moldura escura de Dark Ages UI passou a compor os painéis Agora, Formação e Bolsa de Expedição com o mesmo recorte que já acompanha o jogo. A [auditoria de UI](documentacao/pesquisa/UI-2026-11-04.md) registra separadamente TravelBook Lite e as duas coleções ToffeeCraft, que ficaram fora da distribuição.
+A moldura escura de Dark Ages UI passou a compor os painéis Agora, Formação e Bolsa de Expedição com o mesmo recorte que já acompanha o jogo. A [auditoria de UI](documentacao/historico/pesquisa/UI-2026-11-04.md) registra separadamente TravelBook Lite e as duas coleções ToffeeCraft, que ficaram fora da distribuição.
 
 ## Software distribuído
 

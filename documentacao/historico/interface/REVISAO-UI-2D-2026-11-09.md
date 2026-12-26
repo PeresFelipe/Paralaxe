@@ -12,7 +12,7 @@ Foram identificados sete achados por inspeção de código e um atrito de fluxo.
 
 ## Base e método
 
-- Referência de produto: [UX-GDD](../UX-GDD.md), especialmente seções 7, 11, 24, 25, 28 e 30.
+- Referência de produto: [UX-GDD](../../UX-GDD.md), especialmente seções 7, 11, 24, 25, 28 e 30.
 - Leitura da entrada ativa `principal.tsx`, ordem das folhas CSS, shell, componentes compartilhados e telas relacionadas.
 - 89 arquivos obtidos para inspeção local: componentes TSX sem testes, CSS, README, UX-GDD e package.json. Leitura complementar do coordenador da partida e de Prestígio.
 - Diretrizes aplicadas: Game Studio / Game UI Frontend e Frontend Design Premium.

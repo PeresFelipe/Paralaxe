@@ -1,6 +1,6 @@
 # Abertura visual e coleção de cartas
 
-> Registro histórico. As regras em vigor estão em [Sistema de cartas](SISTEMA-DE-CARTAS-PROFISSOES.md).
+> Registro histórico. As regras em vigor estão em [Sistema de cartas](../../implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md).
 
 ## Escopo implementado
 

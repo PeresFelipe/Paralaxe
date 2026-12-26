@@ -36,7 +36,7 @@ Não houve alteração de conteúdo, balanceamento, regras de risco/retorno, cap
 | [Shikashi's Fantasy Icons Pack — Matt Firth](https://shikashipx.itch.io/shikashis-fantasy-icons-pack) | CC BY 4.0; atribuição obrigatória, com proveniência de designs derivados de game-icons.net | Recortes 32×32 já presentes no repositório, agora também no menu, estabelecimentos, espaços e equipamento |
 | [Antiquity Print — SciGho](https://ninjikin.itch.io/font-antiquity-script) | CC BY 4.0; atribuição obrigatória | Fonte já integrada, preservada sem alterar o arquivo |
 
-“Gratuito para baixar” não foi tratado como licença. Dark Ages UI proíbe revender/redistribuir o pacote de recursos visuais, incluí-lo em outros pacotes para download, NFTs, blockchain e datasets de treinamento de IA. O autor permite jogos/projetos que implementam os recursos visuais sob licença própria. Os recortes estão integrados ao jogo; o pacote original não é um entregável. [Licença e coordenadas dos recortes](../../aplicativos/jogo/publico/arte/interface/dark-ages/README.md).
+“Gratuito para baixar” não foi tratado como licença. Dark Ages UI proíbe revender/redistribuir o pacote de recursos visuais, incluí-lo em outros pacotes para download, NFTs, blockchain e datasets de treinamento de IA. O autor permite jogos/projetos que implementam os recursos visuais sob licença própria. Os recortes estão integrados ao jogo; o pacote original não é um entregável. [Licença e coordenadas dos recortes](../../../aplicativos/jogo/publico/arte/interface/dark-ages/README.md).
 
 Créditos acessíveis no jogo e no README. A licença original Dark Ages UI entra no cache de produção. As cenas e retratos anteriores são preservados e não são apresentados como novos recursos visuais do itch.io.
 

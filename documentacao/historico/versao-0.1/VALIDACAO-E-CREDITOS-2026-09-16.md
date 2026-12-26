@@ -32,12 +32,12 @@ O verificador também foi exercitado em uma cópia temporária: recusou um recur
 - Registros locais para personagens, interface e produção visual do projeto; avisos das bibliotecas distribuídas ao navegador.
 - Aviso original do pacote Shikashi v2 preservado byte a byte. Licenças originais do Guerreiro e Dark Ages UI e aviso da fonte mantidos.
 - Avisos incluídos no cache de produção, inclusive a licença do Guerreiro que antes não era coberta pelos padrões de arquivos de texto.
-- Documentação de atribuições em [CREDITOS.md](../../CREDITOS.md) e instruções para acrescentar recursos.
+- Documentação de atribuições em [CREDITOS.md](../../../CREDITOS.md) e instruções para acrescentar recursos.
 
 ## Limites e pendências
 
 O navegador deste ambiente bloqueou a prévia local com `ERR_BLOCKED_BY_CLIENT`. Não foi possível validar aparência, medidas, navegação nativa com Tab, leitor de tela ou funcionamento real do cache sem conexão. A presença dos avisos no manifesto de cache foi conferida; isso não substitui o teste de instalação e uso sem conexão em navegador.
 
-O pacote Shikashi cita desenhos-base de game-icons.net, mas não fornece o vínculo entre os recortes usados e os autores individuais. Essa atribuição permanece pendente conforme [CREDITOS.md](../../CREDITOS.md#desenhos-base-do-game-iconsnet). Os nomes não foram presumidos. A verificação automatizada comprova cobertura e consistência do catálogo, sem certificar autoria ou licença.
+O pacote Shikashi cita desenhos-base de game-icons.net, mas não fornece o vínculo entre os recortes usados e os autores individuais. Essa atribuição permanece pendente conforme [CREDITOS.md](../../../CREDITOS.md#desenhos-base-do-game-iconsnet). Os nomes não foram presumidos. A verificação automatizada comprova cobertura e consistência do catálogo, sem certificar autoria ou licença.
 
 Os resultados acima não garantem ausência de todos os defeitos; delimitam os componentes, fluxos e artefatos verificados nesta revisão.

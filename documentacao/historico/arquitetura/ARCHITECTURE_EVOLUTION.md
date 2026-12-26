@@ -7,7 +7,7 @@
 - **Problema:** `.github/workflows/validar.yml` executava em push e pull_request somente para `main` e `develop`. PRs dirigidos à branch central de agentes não recebiam o pipeline de validação definido no repositório, deixando a fila de integração sem build/typecheck/testes automatizados pelo workflow.
 - **Solução:** incluir `features/automacaoIA` nos filtros de push e pull_request do workflow existente, sem duplicar jobs ou reduzir os checks.
 - **Justificativa:** reutilizar o pipeline já estabelecido é menor e mais consistente que criar um segundo workflow divergente. A branch central passa a receber as verificações já declaradas no YAML.
-- **Arquivos:** `.github/workflows/validar.yml`, `documentacao/arquitetura/TESTING_AND_SECURITY.md`, `documentacao/arquitetura/ARCHITECTURE_EVOLUTION.md`.
+- **Arquivos:** `.github/workflows/validar.yml`, `documentacao/arquitetura/TESTING_AND_SECURITY.md`, `documentacao/historico/arquitetura/ARCHITECTURE_EVOLUTION.md`.
 - **Impacto:** validação contínua da branch central e de PRs com esse destino; não altera runtime, gameplay, save ou dependências.
 - **Testes:** inspeção remota do workflow original e scripts no `package.json`; nenhuma execução local nesta sessão.
 - **Resultado:** commit/PR submetido para revisão; execução de Actions ainda depende de evento remoto e não é antecipadamente declarada verde.

@@ -83,7 +83,7 @@ JSON não aceita comentários. Os arquivos abaixo continuam com sua sintaxe e se
 | `pacotes/interface/package.json` | Define a entrada do pacote reservado à interface compartilhada. Por enquanto oferece somente análise e tipos, sem comando de testes. |
 | `pacotes/interface/tsconfig.json` | Inclui `fonte` e tipos DOM sobre a configuração base, preparando o pacote para contratos de interface. |
 | `aplicativos/jogo/fonte/funcionalidades/creditos/catalogoDeCreditos.json` | Fonte única dos registros exibidos na janela de créditos e conferidos por `verificarCreditos.mjs`. Os campos são explicados na tabela seguinte. |
-| `documentacao/pesquisa/shikashi-paralaxe-candidatos.json` | Inventário de pesquisa dos ícones: proveniência, hashes, coordenadas e avaliação dos candidatos. Não é carregado pelo jogo como catálogo de execução. |
+| `documentacao/historico/pesquisa/shikashi-paralaxe-candidatos.json` | Inventário de pesquisa dos ícones: proveniência, hashes, coordenadas e avaliação dos candidatos. Não é carregado pelo jogo como catálogo de execução. |
 
 Em todos os `package.json`, `name`, `scripts`, `dependencies`, `devDependencies`, `exports` e `types` são chaves reconhecidas pelas ferramentas e mantêm seus nomes padronizados. Os comandos próprios do projeto estão em português. `workspace:*` liga os pacotes locais identificados por seus nomes `@paralaxe/...`.
 

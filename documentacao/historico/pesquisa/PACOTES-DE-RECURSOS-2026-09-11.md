@@ -38,7 +38,7 @@ O ZIP confirma a restrição em `NO AI, NO EXCEPTIONS.txt`. Como Paralaxe já us
 
 ## Onde o Shikashi pode entrar
 
-O GDD enviado define uma interface minimalista com atmosfera Fantasia Sombria. O [UX-GDD](../UX-GDD.md) reserva imagens 1:1 para itens, recursos, equipamentos e Técnicas; os ícones complementam rótulos, e telas operacionais priorizam informação. Isso favorece a aplicação do Shikashi nas listas e espaços existentes.
+O GDD enviado define uma interface minimalista com atmosfera Fantasia Sombria. O [UX-GDD](../../UX-GDD.md) reserva imagens 1:1 para itens, recursos, equipamentos e Técnicas; os ícones complementam rótulos, e telas operacionais priorizam informação. Isso favorece a aplicação do Shikashi nas listas e espaços existentes.
 
 | Área do Paralaxe | Ícones encontrados | Aplicação recomendada |
 | --- | --- | --- |

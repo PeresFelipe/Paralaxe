@@ -115,7 +115,7 @@ Commit inicial da alteração de testes: `fc49d63f7321cd0b7ec73dae742a9fec14b306
 
 ### Base auditada
 - Branch central: `features/automacaoIA`; a branch de trabalho foi criada diretamente dessa referência.
-- Arquivos consultados: `pacotes/dominio/fonte/cartas/cartas.ts`, `cartas.test.ts`, `ocioso.ts`, `fabricacao.ts`, `jornada.ts`, `personagem.ts`, `pacotes/conteudo/fonte/cartas/cartas.ts`, `pacotes/conteudo/fonte/cartas/cartas.test.ts`, `pacotes/conteudo/package.json`, `pacotes/dominio/package.json`, `pacotes/dominio/fonte/indice.ts`, `documentacao/GDD.md`, `documentacao/implementacao/GAMIFICACAO-0.2.md`, `M6-VALIDACAO.md`, `ESTADO-ATUAL.md` e `pnpm-workspace.yaml`.
+- Arquivos consultados: `pacotes/dominio/fonte/cartas/cartas.ts`, `cartas.test.ts`, `ocioso.ts`, `fabricacao.ts`, `jornada.ts`, `personagem.ts`, `pacotes/conteudo/fonte/cartas/cartas.ts`, `pacotes/conteudo/fonte/cartas/cartas.test.ts`, `pacotes/conteudo/package.json`, `pacotes/dominio/package.json`, `pacotes/dominio/fonte/indice.ts`, `documentacao/GDD.md`, `documentacao/historico/jogo/GAMIFICACAO-0.2.md`, `M6-VALIDACAO.md`, `ESTADO-ATUAL.md` e `pnpm-workspace.yaml`.
 - O estado persistente já guarda IDs obtidos, uma carta equipada por profissão, fragmentos e pacotes. A aplicação dos efeitos é determinística e compartilhada entre coleta e fabricação; não exige migração do save.
 - O catálogo anterior tinha duas escolhas por profissão: +12% XP ou -8% duração.
 
@@ -197,7 +197,7 @@ Esses exemplos sustentam clareza de estado, saída recuperável e risco explíci
 - Branch central consultada: `features/automacaoIA`; HEAD confirmado pelo fetch do commit `81c50f73215df0f0a09fc45002d9c2edfa66277b` (`docs: iniciar registro evolutivo UI UX`, 21/12/2026 01:12 UTC). Commits recentes consultados incluem `018e173` (correção do seletor de rota no playthrough) e `e38ac13` (integração de navegação responsiva/Android, 20/12).
 - Código: `pacotes/dominio/fonte/masmorra/incursaoAutomatica.ts`, `incursaoAutomatica.test.ts`, `armazenamento.ts`, `personagem.ts`, `continuidade.test.ts`, `package.json`.
 - SHAs na base: incursão `481a70a0fcb3fd967fc02884e38b4fea11ab6cd2`; teste `81c0e2969cd9bb83abf78dd8cbe094ddca50386e`; armazenamento `e0449fe9aa8183b85c1e8ce951f5f05816293468`; package `4569d71813f56bc14cbb87cc1747980a0576da30`.
-- `documentacao/implementacao/GAMEPLAY_EVOLUTION.md` não existia na base consultada (fetch remoto retornou 404), por isso este arquivo é criado.
+- `documentacao/historico/jogo/GAMEPLAY_EVOLUTION.md` não existia na base consultada (fetch remoto retornou 404), por isso este arquivo é criado.
 
 #### Mudança
 Teste integrado de domínio para `finalizarIncursaoAutomatica`: mochila com 24 espaços ocupados, seed determinística 0 e incursão cautelosa pronta. A tentativa sem espaço deve falhar sem alterar o inventário nem consumir o plano; depois de liberar um espaço, o resgate deve entregar a viga e consumir o plano; um segundo resgate deve falhar por não haver incursão ativa.
@@ -304,7 +304,7 @@ A validação geral de plano persistido e campos numéricos continua coberta pel
 - Branch central: `features/automacaoIA`
 - SHA-base: `81c50f73215df0f0a09fc45002d9c2edfa66277b` (confirmado pelo PR #33 como base da central)
 - Arquivos lidos pelo GitHub Connector: `incursaoAutomatica.ts`, `incursaoAutomatica.test.ts`, `continuidade.ts`, `continuidade.test.ts`, `masmorra.ts`, `armazenamento.ts`, `package.json` e `documentacao/implementacao/ESTADO-ATUAL.md`.
-- A central não contém `documentacao/implementacao/GAMEPLAY_EVOLUTION.md` nesta base (consulta de conteúdo retornou 404); este documento é criado na branch de trabalho.
+- A central não contém `documentacao/historico/jogo/GAMEPLAY_EVOLUTION.md` nesta base (consulta de conteúdo retornou 404); este documento é criado na branch de trabalho.
 - Últimos commits observados na pesquisa do repositório incluem correção do seletor de rotas do playthrough e ajustes de navegação mobile. A listagem de commits é do repositório e não prova por si só que todos pertencem à central.
 
 #### Problema / hipótese testada
@@ -387,7 +387,7 @@ Raridade já era um atributo apresentado no catálogo, mas não influenciava a a
 
 ### Auditoria e integração
 - Branch central consultada: `features/automacaoIA`; branch de trabalho criada a partir da referência central atual: `features/rota-arquivo-oculto-dun-liath`.
-- Arquivos auditados via GitHub Connector: `pacotes/conteudo/fonte/masmorra/masmorra.ts`, `pacotes/dominio/fonte/masmorra/masmorra.ts`, `pacotes/dominio/fonte/masmorra/masmorra.test.ts`, `documentacao/implementacao/GAMEPLAY_EVOLUTION.md`, `documentacao/GDD.md` e `package.json`.
+- Arquivos auditados via GitHub Connector: `pacotes/conteudo/fonte/masmorra/masmorra.ts`, `pacotes/dominio/fonte/masmorra/masmorra.ts`, `pacotes/dominio/fonte/masmorra/masmorra.test.ts`, `documentacao/historico/jogo/GAMEPLAY_EVOLUTION.md`, `documentacao/GDD.md` e `package.json`.
 - O domínio já despacha salas pelo tipo; `secreta` entrega uma pilha de sucata provisória na bolsa, descartada em derrota e transferida somente na extração. A sala Arsenal já era tesouro de equipamento; sua saída única não oferecia escolha local.
 - Alteração: o Arsenal agora oferece rota direta à Intendência ou desvio pela Estante Oculta, que retorna à Intendência. O tipo `secreta` reutiliza a recompensa de sucata e a proteção de saque existente; não cria novo recurso, campo de save, regra de combate ou migração.
 - Compatibilidade: IDs novos só aparecem no grafo canônico de conteúdo; saves de expedições ativas mantêm o snapshot de grafo persistido. Caminho direto permanece e a rota converge antes da progressão ao chefe.
@@ -409,7 +409,7 @@ Raridade já era um atributo apresentado no catálogo, mas não influenciava a a
 
 ### Base e auditoria
 - Branch central consultada: `features/automacaoIA`, base/HEAD confirmado no PR `502190cf161daca19d4c7fbe2dd06cecda6579ce`. Commit recente consultado no histórico: `018e1733332126cbe702d2d580ca733479902247` (correção do seletor do playthrough de Dún Liath; 20/12/2026).
-- Arquivos revisados via GitHub Connector: `pacotes/dominio/fonte/masmorra/masmorra.ts`, `pacotes/dominio/fonte/masmorra/masmorra.test.ts`, `pacotes/conteudo/fonte/masmorra/masmorra.ts`, `pacotes/dominio/fonte/combate/combate.ts`, `pacotes/dominio/fonte/cartas/cartas.ts`, `pacotes/dominio/fonte/masmorra/incursaoAutomatica.ts`, `pacotes/dominio/fonte/oficios/ocioso.ts`, `documentacao/GDD.md`, `package.json`, `documentacao/arte/ASSET_CREDITS.md`.
+- Arquivos revisados via GitHub Connector: `pacotes/dominio/fonte/masmorra/masmorra.ts`, `pacotes/dominio/fonte/masmorra/masmorra.test.ts`, `pacotes/conteudo/fonte/masmorra/masmorra.ts`, `pacotes/dominio/fonte/combate/combate.ts`, `pacotes/dominio/fonte/cartas/cartas.ts`, `pacotes/dominio/fonte/masmorra/incursaoAutomatica.ts`, `pacotes/dominio/fonte/oficios/ocioso.ts`, `documentacao/GDD.md`, `package.json`, `documentacao/historico/arte/ASSET_CREDITS.md`.
 - O domínio já resolve salas com `idDaDefinicaoDoInimigo` via simulador, persiste recursos entre encontros e aplica XP/saque normais; seleção de rota já deriva de `idsDasProximasSalas` e impede revisita. Não foi criado sistema paralelo.
 - PR #48 (desvio de armadilha no Arsenal) permanece aberto Draft, não foi alterado nem integrado. Esta feature é distinta, mas ambos podem tocar o mapa declarativo; possível conflito deve ser resolvido pelo agente integrador.
 
@@ -462,7 +462,7 @@ Uma rota opcional com risco legível dá ao jogador controle sobre a exposição
 - Machinations, “How to design idle games”, consultado 22/12/2026: progressão offline precisa coexistir com escolhas e participação ativa que alterem a estratégia: https://machinations.io/articles/idle-games-and-how-to-design-them
 - Codex Game Dev Library, playbook idle/incremental, revisão 29/08/2026: escolhas devem ser significativas e progressão/recompensa testadas contra persistência e economia: https://github.com/cloverwoodstudio/codex-game-dev-library/blob/main/guides/genres/idle-incremental.md
 - Assets de dungeon pesquisados: Kenney Scribble Dungeons (CC0 1.0, 256+ sprites e fonte vetorial) https://kenney-assets.itch.io/scribble-dungeons; Kenney Isometric Dungeon Tiles (CC0 1.0, tiles, personagem e amostras) https://kenney-assets.itch.io/isometric-dungeon-tiles; Cole Foster Voxel Dungeon Sprites & Tiles (CC0, atualização 16/12/2026, sprites, criaturas, loot e VFX) https://colefoster.itch.io/voxel-dungeon-pack.
-- Nenhum asset foi baixado ou integrado: esta alteração é uma escolha e regra de domínio no mapa 2D/interface existente; os packs pesquisados têm direção pixel/voxel/isométrica distinta e não são necessários para feedback de rota já suportado pelo mapa. Sem crédito novo em `documentacao/arte/ASSET_CREDITS.md`.
+- Nenhum asset foi baixado ou integrado: esta alteração é uma escolha e regra de domínio no mapa 2D/interface existente; os packs pesquisados têm direção pixel/voxel/isométrica distinta e não são necessários para feedback de rota já suportado pelo mapa. Sem crédito novo em `documentacao/historico/arte/ASSET_CREDITS.md`.
 
 ### Ferramentas e validação
 - GitHub Connector usado para branch, fetch remoto, leitura, commits de arquivos e futura confirmação do PR.

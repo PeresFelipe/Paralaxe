@@ -2,7 +2,7 @@
 
 Status: direção aprovada para implementação na branch `evolucao/stack-profissional-2026`.  
 Base de produto: fantasy idle RPG de progressão, ofícios, exploração, personagem e coleção.  
-Referência de implementação: [auditoria UI/UX de 20/12/2026](../pesquisa/AUDITORIA-UI-UX-2026-12-20.md).
+Referência de implementação: [auditoria UI/UX de 20/12/2026](../historico/pesquisa/AUDITORIA-UI-UX-2026-12-20.md).
 
 ## 1. Identidade
 

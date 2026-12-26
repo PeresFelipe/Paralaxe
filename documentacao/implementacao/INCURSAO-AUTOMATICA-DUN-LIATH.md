@@ -1,6 +1,6 @@
 # Incursão Automática de Dún Liath — integração local
 
-Referência: GDD §23. Implementação na branch `develop`.
+Referência: GDD §23.
 
 - Liberada após concluir a Dún Liath Fácil. Não é uma quinta dificuldade.
 - Presets de balanceamento provisório: Cautelosa (15min, 82%, 1 Viga), Equilibrada (30min, 67%, 3 Vigas), Ousada (60min, 52%, 8 Vigas). O Mercado compra cada Viga por 30 moedas.

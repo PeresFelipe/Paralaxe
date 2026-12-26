@@ -1,8 +1,6 @@
 # Stack tecnológico do Paralaxe — auditoria e decisões (2026)
 
-Data: 20/12/2026  
-Branch de evolução: `evolucao/stack-profissional-2026`  
-Base: `main` em `018e1733332126cbe702d2d580ca733479902247`
+Decisões de 20/12/2026, com a tabela atualizada em 26/12/2026.
 
 ## Objetivo
 
@@ -10,7 +8,7 @@ Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface respons
 
 ## Stack adotada
 
-| Tecnologia | Responsabilidade | Estado nesta branch |
+| Tecnologia | Responsabilidade | Situação |
 |---|---|---|
 | React 19.3 | Shell, telas, acessibilidade, navegação e controles | Mantida; a UI continua fora do canvas |
 | TypeScript 7 | Tipos e contratos entre interface, aplicação e domínio | Verificação estrita; `verificarArquitetura.mjs` lê o código pelo Vite, porque o TypeScript 7 não expõe mais o leitor |
@@ -18,7 +16,7 @@ Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface respons
 | Phaser 4.3.0 | Renderização 2D da masmorra | Atualizado de 3.90.0; importação sob demanda |
 | Node.js 24 | Runtime de desenvolvimento e CI | Versão recomendada; compatível com o intervalo de engines do workspace |
 | pnpm 12.30.1 | Workspace e instalação reproduzível | Fixado pelo `packageManager`; instalado por `pnpm/setup` com cache e sem Corepack |
-| Vitest 5 | Testes unitários e de contratos | Mantido; teste dedicado para escala e resolução lógica do palco |
+| Vitest 5 | Testes e medição de cobertura | `happy-dom` só no pacote do jogo, para os testes que abrem a partida e a conta |
 | Playwright 1.66 | Capturas responsivas e jornada jogável em navegador | Executado no workflow visual; versão fixada no workflow, sem dependência de produção |
 | Oxlint 1.x | Análise rápida de TypeScript | Manifesto mantém a faixa `^1.99.0`; lockfile fixa a versão efetivamente instalada |
 | vite-plugin-pwa 2 / Workbox 7 | Instalação e cache offline da aplicação web | Mesma política de cache; o `glob` do Workbox é forçado para a versão 14 em `pnpm-workspace.yaml`, por segurança |

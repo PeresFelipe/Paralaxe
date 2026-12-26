@@ -1393,7 +1393,7 @@ A interface deve parecer um jogo, não um painel SaaS genérico, sem transformar
 
 O passe solicitado de Interface de jogo usa superfícies de ferro/musgo, molduras pontuais, animações em quadros de itens e uma bolsa em espaços com capacidade real. A profissão consultada é distinguida da tarefa em execução: consultar outra profissão preserva a tarefa atual, e a animação acompanha apenas a profissão ativa, respeitando redução de movimento. A barra de continuidade permanece identificável durante risco, com estado pausado e atalhos indisponíveis, preservando o fluxo focado.
 
-Essa proposta mantém os quatro destinos e as regras de continuidade desta especificação. A revisão visual em navegador real ainda está pendente. Pesquisa, licenças e detalhes concretos permanecem em [INTERFACE-DE-JOGO-2026-09-15.md](pesquisa/INTERFACE-DE-JOGO-2026-09-15.md), fora das regras canônicas de jogabilidade.
+Essa proposta mantém os quatro destinos e as regras de continuidade desta especificação. A revisão visual em navegador real ainda está pendente. Pesquisa, licenças e detalhes concretos permanecem em [INTERFACE-DE-JOGO-2026-09-15.md](historico/pesquisa/INTERFACE-DE-JOGO-2026-09-15.md), fora das regras canônicas de jogabilidade.
 
 ## Intensidade visual por função
 

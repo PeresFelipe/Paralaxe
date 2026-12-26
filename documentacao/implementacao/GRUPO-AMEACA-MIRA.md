@@ -1,6 +1,6 @@
 # Grupo, Ameaça e Mira — etapa de fundação
 
-**Referência canônica:** GDD §§18, 21–23. **Branch:** `develop`. **Save:** v18.
+**Referência canônica:** GDD §§18, 21–23. Ainda não aparece no jogo: depende da segunda masmorra. Ver [GDD comparado com o jogo](../GDD-E-O-JOGO.md#o-que-falta).
 
 ## Entregue
 
