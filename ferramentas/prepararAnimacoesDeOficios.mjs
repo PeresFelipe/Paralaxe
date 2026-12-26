@@ -1,5 +1,6 @@
 /**
  * @file Gera versões de cadência confortável sem substituir os GIFs originais.
+ * Os originais ficam na documentação: só as versões geradas vão para quem joga.
  * Executado pelo Vite no desenvolvimento e na compilação.
  * Inspeciona os tempos reais de todos os quadros, sem alterar paleta ou imagens.
  */
@@ -7,6 +8,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 
+const originais = fileURLToPath(new URL('../documentacao/arte/oficios-originais/', import.meta.url))
 const pasta = fileURLToPath(new URL('../aplicativos/jogo/publico/arte/atividades/', import.meta.url))
 const nomes = ['mineracao', 'lenhador', 'pesca', 'herbologia', 'metalurgia', 'forja', 'culinaria']
 const alvoEmCentissegundos = 320
@@ -104,7 +106,7 @@ export function prepararAnimacoesDeOficios() {
   mkdirSync(pasta, { recursive: true })
   const relatorio = []
   for (const nome of nomes) {
-    const origem = join(pasta, `${nome}.gif`)
+    const origem = join(originais, `${nome}.gif`)
     const destino = join(pasta, `${nome}-suave.gif`)
     if (!existsSync(origem)) throw new Error(`GIF original não encontrado: ${origem}`)
     const resultado = suavizarGif(readFileSync(origem))

@@ -6,6 +6,11 @@
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
 import {
+  AMPLIACOES_DE_ESPACO,
+  comprarAmpliacaoDeEspaco,
+  obterLimiteDeEspacosDoBanco,
+  obterLimiteDeEspacosDoInventario,
+  obterProximaAmpliacao,
   LIMITE_DE_ESPACOS_DO_BANCO_V01,
   LIMITE_DE_ESPACOS_DO_INVENTARIO_V01,
   depositarEquipamentoNoBanco,
@@ -49,6 +54,27 @@ function criarPartida() {
     presente,
   })
 }
+
+describe('ampliações compradas', () => {
+  const agora = '2026-12-23T12:00:00.000Z'
+  it('cobra mais a cada compra, para no máximo e só muda o lugar escolhido', () => {
+    const base = criarPartida()
+    let partida = { ...base, personagem: { ...base.personagem, ouro: 1800 } }
+    for (let compra = 1; compra <= AMPLIACOES_DE_ESPACO.bolsa.maximo; compra++) {
+      expect(obterProximaAmpliacao(partida, 'bolsa')?.preco).toBe(120 * compra)
+      partida = comprarAmpliacaoDeEspaco(partida, 'bolsa', agora)
+      expect(obterLimiteDeEspacosDoInventario(partida)).toBe(24 + 4 * compra)
+    }
+    expect(partida.personagem.ouro).toBe(0)
+    expect(obterProximaAmpliacao(partida, 'bolsa')).toBeNull()
+    expect(() => comprarAmpliacaoDeEspaco(partida, 'bolsa', agora)).toThrow('tamanho máximo')
+    expect(obterLimiteDeEspacosDoBanco(partida)).toBe(80)
+  })
+
+  it('recusa sem moedas suficientes', () => {
+    expect(() => comprarAmpliacaoDeEspaco(criarPartida(), 'banco', agora)).toThrow('Moedas insuficientes')
+  })
+})
 
 describe("banco da versão 0.1", () => {
   it("inicia vazio e usa os limites aprovados de 24 e 80 espaços", () => {

@@ -2,23 +2,28 @@ import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida
 /** @file Navegação e composição das telas de Aventura. */
 import { IconeDoJogo } from "@/components/jogo";
 import { Button, Card } from "@/components/ui";
-import BancadaDaMasmorra from "@/features/aventura/BancadaDaMasmorra";
-import BancadaDeCombate from "@/features/aventura/BancadaDeCombate";
-import PainelDeDesafios from "@/features/aventura/PainelDeDesafios";
+import ExpedicaoComTreino from "@/masmorra/ExpedicaoComTreino";
+import FaixaDoAnimo from "@/animo/FaixaDoAnimo";
+import MapaDosCaminhos from "@/caminhos/MapaDosCaminhos";
+import TelaDoCaminho from "@/caminhos/TelaDoCaminho";
+import { usePreferenciaDeTela } from "@/hooks/usePreferenciaDeTela";
 import PainelDeGrupo from "@/features/aventura/PainelDeGrupo";
 import { iconeDeAtalhoPorId } from "@/iconesDosRecursos";
-import {
-  type PartidaLocal
-} from "@paralaxe/dominio";
+import { CAMINHOS, CONQUISTAS } from "@paralaxe/conteudo";
+import { caminhoEstaAberto, type EspacoDaCarta, type PartidaLocal } from "@paralaxe/dominio";
 
 
 import type { TelaDeAventura } from "@/features/navegacao/tiposDeNavegacao";
+import estilosDoMapa from "@/caminhos/caminhos.module.css";
+import estilos from "../../apresentacao/TelaDeAventura.module.css";
 /** Alterna a visão geral e as bancadas de serviço ou masmorra; cada bancada controla sua preparação e resolução. */
 export default function ComponenteDaTelaDeAventura({
   partida,
   telaDoJogo,
   aoTelaDoJogo,
   prepararRisco,
+  aoVerCartas,
+  aoVerConquistas,
   aoPersistir,
   aoAlterarEstadoDeRisco,
   aoAlterarEstadoDePreparacao,
@@ -27,30 +32,38 @@ export default function ComponenteDaTelaDeAventura({
   telaDoJogo: TelaDeAventura;
   aoTelaDoJogo: (telaDoJogo: TelaDeAventura) => void;
   prepararRisco: () => Promise<PartidaLocal>;
+  aoVerCartas: (espaco: EspacoDaCarta) => void;
+  aoVerConquistas: () => void;
   aoPersistir: PersistirAlteracaoDaPartida;
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlterarEstadoDePreparacao: (ativo: boolean) => void;
 }) {
-  if (telaDoJogo === "grupo") {
-    return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} aoVoltar={() => aoTelaDoJogo("visaoGeral")} />;
-  }
-  if (telaDoJogo === "desafios") {
-    return <PainelDeDesafios partida={partida} aoVoltar={() => aoTelaDoJogo("visaoGeral")} />;
+  // Mira, a única parceira, só aparece depois de uma masmorra que ainda não existe. Até lá o grupo não ocupa a tela.
+  const temGrupo = partida.grupo.marcoDeMira !== "desconhecida";
+  const [idDoCaminho, definirIdDoCaminho] = usePreferenciaDeTela<string>(`${partida.idDaPartida}.caminho`, CAMINHOS[0]!.id, CAMINHOS.map(({ id }) => id));
+  if (telaDoJogo === "grupo" && temGrupo) {
+    return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} />;
   }
   if (telaDoJogo === "servico") {
+    const caminho = CAMINHOS.find(({ id }) => id === idDoCaminho);
+    // Uma partida importada pode ter progresso menor que o lugar lembrado neste navegador.
+    const aberto = caminho && caminhoEstaAberto(partida, caminho) ? caminho : CAMINHOS[0]!;
     return (
-      <BancadaDeCombate
+      <TelaDoCaminho
+        key={aberto.id}
+        caminho={aberto}
         partida={partida}
         prepararRisco={prepararRisco}
+        aoVerCartas={aoVerCartas}
         aoAlterarPartida={aoPersistir}
         aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
-        aoRetorno={() => aoTelaDoJogo("visaoGeral")}
+        aoAbrirCaminho={definirIdDoCaminho}
       />
     );
   }
   if (telaDoJogo === "masmorra") {
     return (
-      <BancadaDaMasmorra
+      <ExpedicaoComTreino
         partida={partida}
         prepararRisco={prepararRisco}
         aoAlterarPartida={aoPersistir}
@@ -62,89 +75,38 @@ export default function ComponenteDaTelaDeAventura({
   }
 
   return (
-    <section className="funcionalidade-telaDoJogo">
+    <section className={`funcionalidade-telaDoJogo ${estilos.raiz}`}>
       <div className="telaDoJogo-tituloDaSecao">
         <div>
-          <p className="secao-chamada">Aventura</p>
-          <h1 className="destaque-titulo">Além da segurança</h1>
-          <p className="atenuado">
-            Serviços são encontros menores; Masmorras são expedições prolongadas
-            com risco acumulado.
-          </p>
+          <h1 className="destaque-titulo">Aventura</h1>
         </div>
       </div>
-      <div className="aventura-visaoGeral-disposicao secao-espacamento">
-        <div className="contexto-arte contexto-arte--aventura" aria-hidden="true">
-          <span>ARTE 16:9 · AVENTURA</span>
-        </div>
-        <div className="aventura-gradeVisual">
-          <Card className="aventura-cartao">
-            <p className="secao-chamada">Serviço</p>
-            <h2>Estrada Baixa</h2>
-            <p className="atenuado">
-              Presença hostil confirmada. Encontro de curta duração.
-            </p>
-            <div className="informacao-linhaDeDados">
-              <span>Estado</span>
-              <strong>
-                {partida.combate.loboDerrotado
-                  ? "Concluído anteriormente"
-                  : "Disponível"}
-              </strong>
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => aoTelaDoJogo("servico")}
-            >
-              Preparar serviço
-            </Button>
-          </Card>
-          <Card className="aventura-cartao risco-painel">
-            <p className="secao-chamada">Masmorra</p>
+      <FaixaDoAnimo partida={partida} />
+      <MapaDosCaminhos partida={partida} aoAbrir={id => { definirIdDoCaminho(id); aoTelaDoJogo("servico"); }} />
+      <div className={estilosDoMapa.outros}>
+          <Card className={`aventura-cartao risco-painel ${estilos.destino}`}>
             <h2>Dún Liath</h2>
-            <p className="atenuado">
-              Fortaleza Cinzenta · expedição prolongada · Bolsa de Expedição.
-            </p>
-            <div className="informacao-linhaDeDados">
-              <span>Contrato</span>
-              <strong>
-                {partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido
-                  ? "Conhecido"
-                  : "Ainda não aceito"}
-              </strong>
-            </div>
+            <p className="atenuado">Expedição longa e perigosa, com mais recompensas.</p>
             <Button
-              variant="primary"
-              size="sm"
+              variant={partida.combate.loboDerrotado ? "primary" : "secondary"}
+              fullWidth
               onClick={() => aoTelaDoJogo("masmorra")}
             >
-              {(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "Retomar atividade" : "Ver Dún Liath"}
+              {(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "Voltar à expedição" : "Ver Dún Liath"}
             </Button>
           </Card>
-          <Card className="aventura-cartao">
-            <p className="secao-chamada">Grupo · Ameaça</p>
-            <h2>Parceiros e formação</h2>
-            <p className="atenuado">
-              Prepare até três parceiros, conheça as regras de foco dos inimigos
-              e acompanhe a jornada de Mira após Dún Liath.
-            </p>
-            <div className="informacao-linhaDeDados">
-              <span>Parceiros ativos</span>
-              <strong>{partida.grupo.idsDosParceirosAtivos.length}/3</strong>
-            </div>
-            <Button variant="secondary" size="sm" icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
-              Consultar Grupo
+          {temGrupo ? <Card className={`aventura-cartao ${estilos.destino}`}>
+            <h2>Parceiros</h2>
+            <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.length} de 3 ao seu lado.</p>
+            <Button variant="secondary" fullWidth icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
+              Ver grupo
             </Button>
+          </Card> : null}
+          <Card className={`aventura-cartao ${estilos.destino}`}>
+            <h2>Conquistas</h2>
+            <p className="atenuado">{partida.desafios.idsConcluidos.length} de {CONQUISTAS.length} feitas.</p>
+            <Button variant="secondary" fullWidth onClick={aoVerConquistas}>Ver conquistas</Button>
           </Card>
-          <Card className="aventura-cartao">
-            <p className="secao-chamada">Desafios</p>
-            <h2>Marcos da jornada</h2>
-            <p className="atenuado">Acompanhe contratos, descobertas e seu progresso.</p>
-            <div className="informacao-linhaDeDados"><span>Concluídos</span><strong>{partida.desafios.idsConcluidos.length}</strong></div>
-            <Button variant="secondary" size="sm" onClick={() => aoTelaDoJogo("desafios")}>Consultar desafios</Button>
-          </Card>
-        </div>
       </div>
     </section>
   );

@@ -1,0 +1,9 @@
+Crawl Tiles (Dungeon Crawl Stone Soup) — release Nov-2015
+Source: https://github.com/crawl/tiles
+License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+
+The source repository states its terms in README.md rather than in a separate license file:
+
+"Many of those artist making these changes have signed off their copyright, returning these tiles to a license similar to "public domain", CC Zero (http://creativecommons.org/publicdomain/zero/1.0/)."
+
+Artists who gave approval: https://github.com/crawl/tiles/blob/master/ARTISTS.md

@@ -1,6 +1,6 @@
 # Versão 0.2 — Códice, Desafios e Prestígio
 
-Pacote local de continuidade de campanha. Os sistemas usam o save existente, não introduzem moeda/recompensa adicional e funcionam sem serviço remoto.
+Pacote local de continuidade de campanha. Os sistemas usam o save existente, usam a mesma moeda do jogo e funcionam sem serviço remoto.
 
 ## Códice
 
@@ -12,7 +12,7 @@ Pacote local de continuidade de campanha. Os sistemas usam o save existente, nã
 
 - Disponível em Aventura → Desafios, com progresso e conclusão guardada no personagem.
 - Marcos acompanham primeira fabricação, vitória de Serviço, contrato de Dún Liath, Prestígio de ofício, 10 entradas descobertas e primeiro Prestígio do personagem.
-- Não concedem ouro, XP ou itens. São registros de progresso e apresentação.
+- Desde a versão 0.5.4 cada desafio paga de 10 a 200 moedas, uma única vez. Não dão XP nem itens.
 
 ## Prestígio
 

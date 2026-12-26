@@ -5,17 +5,9 @@
  */
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
-import {
-  aceitarContratoDeDunLiath,
-  escolherCaminhoNaMasmorra,
-  decidirDestinoDoProtetor,
-  extrairExpedicaoDaMasmorra,
-  encerrarExpedicaoComDerrota,
-  resolverSalaDaMasmorra,
-  iniciarMasmorra,
-  type CatalogoDeConteudoDaMasmorra,
-  type DefinicaoDeMasmorra,
-} from './masmorra'
+import { aceitarContratoDeDunLiath, escolherCaminhoNaMasmorra, decidirDestinoDoProtetor, resolverSalaDaMasmorra, iniciarMasmorra } from './masmorra'
+import { extrairExpedicaoDaMasmorra, encerrarExpedicaoComDerrota } from './retornoDaMasmorra'
+import type { CatalogoDeConteudoDaMasmorra, DefinicaoDeMasmorra } from './tiposDaMasmorra'
 
 const classeDefinicao: DefinicaoDeClasseDoPersonagem = {
   id: "errante",
@@ -41,7 +33,9 @@ const masmorra: DefinicaoDeMasmorra = {
   salas: [
     { id: "sala.iniciar", nome: 'Entrada', tipo: "entrada", idsDasProximasSalas: ["sala.esquerdo", "sala.right"] },
     { id: "sala.esquerdo", nome: 'Esquerda', tipo: "evento", idsDasProximasSalas: ["sala.recuperacao"] },
-    { id: "sala.right", nome: 'Direita', tipo: "evento", idsDasProximasSalas: ["sala.recuperacao"] },
+    { id: "sala.right", nome: 'Direita', tipo: "evento", idsDasProximasSalas: ["sala.secreta", "sala.armadilha"] },
+    { id: "sala.secreta", nome: "Câmara Trancada", tipo: "secreta", requisitoDeItemParaEntrar: "item.lacre-teste", idsDasProximasSalas: ["sala.recuperacao"] },
+    { id: "sala.armadilha", nome: "Corredor de Dardos", tipo: "armadilha", fracaoDeDanoDaArmadilha: 0.08, idsDasProximasSalas: ["sala.recuperacao"] },
     { id: "sala.recuperacao", nome: 'Recuperação', tipo: "recuperacao", idsDasProximasSalas: [] },
   ],
 }
@@ -88,6 +82,47 @@ describe("expedição na masmorra", () => {
     expect(esquerdo.masmorra.expedicaoAtiva?.ramificacoesEscolhidas["sala.iniciar"]).toBe("sala.esquerdo")
     expect(esquerdo.masmorra.expedicaoAtiva?.idsDasSalasVisitadas).toEqual(["sala.iniciar", "sala.esquerdo"])
     expect(() => escolherCaminhoNaMasmorra(esquerdo, masmorra, "sala.right", '2026-09-09T12:00:03.000Z')).toThrow()
+  })
+
+  it("bloqueia desvio secreto sem lacre e libera o acesso quando o item está no inventário", () => {
+    let partida = iniciarMasmorra(criarAceitoPartida(), masmorra, 31, '2026-09-09T12:00:00.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:01.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.right", '2026-09-09T12:00:02.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
+    expect(() => escolherCaminhoNaMasmorra(partida, masmorra, "sala.secreta", '2026-09-09T12:00:04.000Z'))
+      .toThrow('A passagem está trancada')
+
+    const comLacre = {
+      ...partida,
+      personagem: {
+        ...partida.personagem,
+        inventario: [...partida.personagem.inventario, { idDaDefinicao: "item.lacre-teste", quantidade: 1 }],
+      },
+    }
+    const acesso = escolherCaminhoNaMasmorra(comLacre, masmorra, "sala.secreta", '2026-09-09T12:00:04.000Z')
+    expect(acesso.masmorra.expedicaoAtiva?.idDaSalaAtual).toBe("sala.secreta")
+    const resolvida = resolverSalaDaMasmorra(acesso, masmorra, catalogo, '2026-09-09T12:00:05.000Z').partida
+    expect(resolvida.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toContainEqual({ idDaDefinicao: "item.dun-liath.sucata", quantidade: 1 })
+  })
+
+  it("aplica dano não letal ao escolher o desvio de armadilha e mantém a rota segura", () => {
+    let partida = iniciarMasmorra(criarAceitoPartida(), masmorra, 29, '2026-09-09T12:00:00.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:01.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.right", '2026-09-09T12:00:02.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
+
+    const vidaAntes = partida.masmorra.expedicaoAtiva?.recursos.vida
+    const vidaMaxima = partida.masmorra.expedicaoAtiva?.recursos.vidaMaxima
+    if (vidaAntes === undefined || vidaMaxima === undefined) throw new Error("recursos da expedição ausentes")
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.armadilha", '2026-09-09T12:00:04.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:05.000Z').partida
+    const vidaDepois = partida.masmorra.expedicaoAtiva?.recursos.vida
+    expect(vidaDepois).toBe(vidaAntes - Math.ceil(vidaMaxima * 0.08))
+    expect(vidaDepois).toBeGreaterThanOrEqual(1)
+    expect(partida.masmorra.expedicaoAtiva?.idsDasSalasResolvidas).toContain("sala.armadilha")
+
+    const caminhoSeguro = escolherCaminhoNaMasmorra(partida, masmorra, "sala.recuperacao", '2026-09-09T12:00:06.000Z')
+    expect(caminhoSeguro.masmorra.expedicaoAtiva?.idDaSalaAtual).toBe("sala.recuperacao")
   })
 
   it("impede resolver a mesma sala duas vezes", () => {
@@ -139,4 +174,91 @@ describe("expedição na masmorra", () => {
     expect(iniciado.masmorra.expedicaoAtiva?.recursos).toEqual(recursos)
   })
 
+
+  it("permite extração segura no ponto de recuperação sem premiar conclusão nem contrato", () => {
+    let partida = iniciarMasmorra(criarAceitoPartida(), masmorra, 21, '2026-09-09T12:00:00.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:01.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.esquerdo", '2026-09-09T12:00:02.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
+    partida = escolherCaminhoNaMasmorra(partida, masmorra, "sala.recuperacao", '2026-09-09T12:00:04.000Z')
+    partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:05.000Z').partida
+    expect(partida.masmorra.expedicaoAtiva?.extracaoSeguraDisponivel).toBe(true)
+    expect(partida.masmorra.expedicaoAtiva?.concluido).toBe(false)
+    const extraido = extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:06.000Z')
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
+    expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.consumivel.campo-preparacao", quantidade: 5 })
+    expect(extraido.personagem.ouro).toBe(partida.personagem.ouro)
+    expect(extraido.personagem.xp).toBe(partida.personagem.xp)
+    expect(extraido.personagem.idsDasHabilidadesConhecidas).toEqual(partida.personagem.idsDasHabilidadesConhecidas)
+    expect(extraido.masmorra.dunLiathFacilConquistado).toBe(false)
+    expect(extraido.masmorra.contratoConcluido).toBe(false)
+  })
+  it("falha a extração de forma atômica quando a bolsa não cabe e preserva a expedição para tentar novamente", () => {
+    const iniciado = iniciarMasmorra(criarAceitoPartida(), masmorra, 17, '2026-09-09T12:00:00.000Z')
+    const execucao = iniciado.masmorra.expedicaoAtiva
+    if (!execucao) throw new Error("expedição ausente")
+    const mochilaCheia = {
+      ...iniciado,
+      personagem: {
+        ...iniciado.personagem,
+        inventario: Array.from({ length: 24 }, (_, indice) => ({ idDaDefinicao: `item.teste.${indice}`, quantidade: 1 })),
+      },
+      masmorra: {
+        ...iniciado.masmorra,
+        expedicaoAtiva: {
+          ...execucao,
+          extracaoSeguraDisponivel: true,
+          bolsaDaExpedicao: [{ idDaDefinicao: "item.saque.novo", quantidade: 1 }],
+        },
+      },
+    }
+    const inventarioOriginal = mochilaCheia.personagem.inventario
+    const expedicaoOriginal = mochilaCheia.masmorra.expedicaoAtiva
+    expect(() => extrairExpedicaoDaMasmorra(mochilaCheia, '2026-09-09T12:00:01.000Z')).toThrow('Não há espaço na bolsa para esse item.')
+    expect(mochilaCheia.personagem.inventario).toBe(inventarioOriginal)
+    expect(mochilaCheia.masmorra.expedicaoAtiva).toBe(expedicaoOriginal)
+    expect(mochilaCheia.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toEqual([{ idDaDefinicao: "item.saque.novo", quantidade: 1 }])
+
+    const comEspaco = {
+      ...mochilaCheia,
+      personagem: { ...mochilaCheia.personagem, inventario: mochilaCheia.personagem.inventario.slice(1) },
+    }
+    const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
+    expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.saque.novo", quantidade: 1 })
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
+  })
+
+  it("não transfere nem consome a sequência de equipamento quando a mochila está cheia; permite retry após liberar espaço", () => {
+    const partidaBase = criarAceitoPartida()
+    let partida = iniciarMasmorra(partidaBase, masmorra, 17, '2026-09-09T12:00:00.000Z')
+    const execucao = partida.masmorra.expedicaoAtiva
+    if (!execucao) throw new Error("expedição ausente")
+    const inventarioCheio = Array.from({ length: 24 }, (_, indice) => ({
+      idDaDefinicao: indice === 0 ? "item.consumivel.campo-preparacao" : `item.teste.${indice}`,
+      quantidade: indice === 0 ? 2 : 1,
+    }))
+    partida = {
+      ...partida,
+      personagem: { ...partida.personagem, inventario: inventarioCheio },
+      masmorra: { ...partida.masmorra, expedicaoAtiva: {
+        ...execucao, extracaoSeguraDisponivel: true, bolsaDaExpedicao: [],
+        equipamentosDaExpedicao: [{ idDaDefinicao: "arma.viagem-lanca", raridade: "comum", idsDosAfixos: [] }],
+      } },
+    }
+    const antes = partida
+    const sequenciaAntesDaTentativa = partida.personagem.proximaSequenciaDeEquipamento
+    expect(() => extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:01.000Z'))
+      .toThrow('espaço na bolsa para equipamento')
+    expect(partida).toEqual(antes)
+    expect(partida.masmorra.expedicaoAtiva?.equipamentosDaExpedicao).toHaveLength(1)
+    expect(partida.personagem.proximaSequenciaDeEquipamento).toBe(sequenciaAntesDaTentativa)
+
+    const comEspaco = { ...partida, personagem: {
+      ...partida.personagem, inventario: partida.personagem.inventario.slice(1),
+    } }
+    const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
+    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
+    expect(extraido.personagem.itensDeEquipamento).toHaveLength(partida.personagem.itensDeEquipamento.length + 1)
+    expect(extraido.personagem.proximaSequenciaDeEquipamento).toBe(partida.personagem.proximaSequenciaDeEquipamento + 1)
+})
 })

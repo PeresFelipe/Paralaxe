@@ -1,0 +1,41 @@
+/** @file O que mostrar primeiro em cada lugar e como descrever o saque. */
+import { CAMINHOS, obterDefinicaoDeEquipamento, obterSaque } from '@paralaxe/conteudo'
+import { aumentarChance, caminhoEstaAberto, contarVitorias, type DefinicaoDoCaminho, type PartidaLocal } from '@paralaxe/dominio'
+import { obterIconeDoEquipamento, obterIconeDoItem, type NomeDoIconeDoJogo } from '@/iconesDosRecursos'
+import { rotulosDosItens } from '@/rotulosDoJogo'
+
+/** Primeira criatura ainda não vencida; o lobo vem antes de todas, porque é o passo do guia. */
+export function escolherCriatura(partida: PartidaLocal, caminho: DefinicaoDoCaminho): string {
+  if (caminho.idDoChefe === 'inimigo.estrada-lobo' && !partida.combate.loboDerrotado) return caminho.idDoChefe
+  return caminho.idsDosInimigos.find(id => contarVitorias(partida, id) === 0) ?? caminho.idDoChefe
+}
+
+/** Último lugar aberto cujo chefe ainda está de pé; nulo quando todos caíram. */
+export function obterCaminhoAtual(partida: PartidaLocal): DefinicaoDoCaminho | null {
+  return CAMINHOS.find(caminho => caminhoEstaAberto(partida, caminho) && contarVitorias(partida, caminho.idDoChefe) === 0) ?? null
+}
+
+export function obterCaminhoAbertoPor(idDoInimigo: string): DefinicaoDoCaminho | null {
+  return CAMINHOS.find(caminho => caminho.idDoInimigoQueAbre === idDoInimigo) ?? null
+}
+
+export function descreverItem(id: string, equipamento: boolean): { nome: string; icone: NomeDoIconeDoJogo | undefined } {
+  return equipamento
+    ? { nome: obterDefinicaoDeEquipamento(id)?.nome ?? 'Equipamento', icone: obterIconeDoEquipamento(id) }
+    : { nome: rotulosDosItens[id] ?? 'Item', icone: obterIconeDoItem(id) }
+}
+
+const faixa = (minimo: number, maximo: number) => minimo === maximo ? `${minimo}` : `${minimo} a ${maximo}`
+export interface LinhaDoSaque { id: string; nome: string; icone: NomeDoIconeDoJogo | undefined; chance: string; raro: boolean }
+/** Saque com a chance de cada item por vitória, do mais comum ao mais raro. */
+export function listarSaque(idDoInimigo: string, saquePercentual = 0): LinhaDoSaque[] {
+  const { moedas, itens } = obterSaque(idDoInimigo)
+  const porcentagem = (chance: number) => `${Math.round(chance * 100)}%`
+  return [
+    ...(moedas ? [{ id: 'moedas', nome: `${faixa(moedas.minimo, moedas.maximo)} ${moedas.maximo === 1 ? 'moeda' : 'moedas'}`, icone: 'coroa-moeda' as const, chance: moedas.chance, raro: false }] : []),
+    ...itens.map(item => {
+      const { nome, icone } = descreverItem(item.idDaDefinicao, Boolean(item.equipamento))
+      return { id: item.idDaDefinicao, nome: item.maximo > 1 ? `${nome}, ${faixa(item.minimo, item.maximo)}` : nome, icone, chance: aumentarChance(item.chance, saquePercentual), raro: Boolean(item.equipamento) }
+    }),
+  ].toSorted((a, b) => b.chance - a.chance).map(linha => ({ ...linha, chance: porcentagem(linha.chance) }))
+}

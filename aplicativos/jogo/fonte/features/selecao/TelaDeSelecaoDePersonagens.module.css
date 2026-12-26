@@ -43,24 +43,22 @@
 .rotuloMarca {
   color: var(--ui-cor-hex-aebfbe);
   font-family: var(--ui-font-family-body);
-  font-size: var(--ui-medida-rem-0-625);
+  font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-bold);
-  letter-spacing: var(--ui-medida-em-0-2);
 }
 
 .novo:global([data-variant='primary']) {
   min-height: var(--ui-space-11);
   padding-inline: var(--ui-space-5);
   border: var(--ui-space-pixel) solid var(--ui-cor-hex-f0d39e);
-  border-radius: var(--ui-oficios-medida-49);
-  background: linear-gradient(110deg, var(--ui-cor-hex-d3af74), var(--ui-cor-hex-e8c991));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-cor-hex-d3af74);
   color: var(--ui-cor-hex-172125);
   font-size: var(--ui-medida-rem-0-8125);
   font-weight: var(--ui-font-weight-bold);
-  box-shadow: 0 var(--ui-oficios-medida-68) var(--ui-medida-rem-1-3) var(--ui-cor-rgb-0-0-0-20pct);
 }
 .novo:global([data-variant='primary']):hover:not(:disabled) {
-  background: linear-gradient(110deg, var(--ui-cor-hex-e5c58d), var(--ui-cor-hex-f8dda9));
+  background: var(--ui-cor-hex-e5c58d);
   border-color: var(--ui-cor-hex-ffedc9);
 }
 
@@ -70,15 +68,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--ui-space-4);
-  padding: clamp(var(--ui-space-8), 4vw, var(--ui-medida-rem-3-5)) 0 var(--ui-space-6);
-}
-.sobretitulo {
-  margin: 0 0 var(--ui-oficios-medida-49);
-  color: var(--ui-cor-hex-d8b67d);
-  font-family: var(--ui-font-family-body);
-  font-size: var(--ui-medida-rem-0-6875);
-  font-weight: var(--ui-font-weight-bold);
-  letter-spacing: var(--ui-medida-em-0-18);
+  padding: var(--ui-space-4) 0;
 }
 .titulo {
   margin: 0;
@@ -89,18 +79,17 @@
   letter-spacing: var(--ui-medida-em-menos--025);
   line-height: var(--ui-line-height-tight);
 }
-.contagem {
-  padding-bottom: var(--ui-oficios-medida-50);
-  color: var(--ui-cor-hex-aabbb9);
-  font-size: var(--ui-medida-rem-0-8125);
-  white-space: nowrap;
-}
-
 .grade {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(var(--ui-oficios-medida-39), 1.4vw, var(--ui-font-size-display-medium));
 }
+
+/* Cartão e opções formam uma peça só; as opções ficam fora do botão que abre o jogo. */
+/* A tela é escura nos dois temas; a cor não pode vir do tema. */
+.personagem button:global([data-variant='ghost']) { color: var(--ui-cor-hex-adbebc); }
+.personagem button:global([data-variant='ghost']):hover:not(:disabled) { color: var(--ui-cor-hex-f0d5aa); background: transparent; }
+.personagem { display: grid; min-width: 0; grid-template-rows: 1fr auto; gap: var(--ui-space-1); }
 
 .tela .cartao:global([data-variant='saveCard']) {
   position: relative;
@@ -110,18 +99,15 @@
   padding: var(--ui-font-size-display-medium);
   align-content: stretch;
   border: var(--ui-space-pixel) solid var(--ui-cor-rgb-145-169-171-28pct);
-  border-radius: var(--ui-oficios-medida-74);
-  background: linear-gradient(150deg, var(--ui-cor-rgb-34-48-54-94pct), var(--ui-cor-rgb-21-32-38-97pct));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-cor-rgb-34-48-54-94pct);
   color: var(--ui-cor-hex-ecece5);
-  box-shadow: inset 0 var(--ui-space-pixel) 0 var(--ui-cor-rgb-255-255-255-5pct), 0 var(--ui-oficios-medida-39) var(--ui-font-size-title-medium) var(--ui-cor-rgb-0-0-0-13pct);
   transition: border-color var(--ui-duracao-s-0-18) ease, background var(--ui-duracao-s-0-18) ease, box-shadow var(--ui-duracao-s-0-18) ease, transform var(--ui-duracao-s-0-18) ease;
 }
 
 .tela .cartao:global([data-variant='saveCard']):hover:not(:disabled) {
-  transform: translateY(var(--ui-medida-rem-menos--2));
   border-color: var(--ui-cor-hex-d9b57b);
-  background: linear-gradient(150deg, var(--ui-cor-rgb-43-57-60-98pct), var(--ui-cor-rgb-29-41-45-98pct));
-  box-shadow: inset 0 var(--ui-space-pixel) 0 var(--ui-cor-rgb-255-255-255-8pct), 0 var(--ui-oficios-medida-74) var(--ui-oficios-medida-57) var(--ui-cor-rgb-0-0-0-28pct);
+  background: var(--ui-cor-rgb-43-57-60-98pct);
 }
 
 .tela .cartao:global([data-variant='saveCard']):focus-visible {
@@ -131,7 +117,7 @@
 
 .tela .cartao[data-expedicao='true'] {
   border-color: var(--ui-cor-rgb-220-174-106-60pct);
-  background: linear-gradient(150deg, var(--ui-cor-rgb-49-49-42-94pct), var(--ui-cor-rgb-27-34-35-97pct));
+  background: var(--ui-cor-rgb-49-49-42-94pct);
 }
 
 .tela .cartao > :global([data-ui-slot='label']) {
@@ -162,10 +148,10 @@
 .tela .cartao .nivel {
   padding: var(--ui-oficios-medida-50) var(--ui-oficios-medida-54);
   border: var(--ui-space-pixel) solid var(--ui-cor-rgb-154-205-208-20pct);
-  border-radius: var(--ui-oficios-medida-31);
+  border-radius: var(--ui-radius-md);
   color: var(--ui-cor-hex-afd2d4);
   font-family: var(--ui-font-family-body);
-  font-size: var(--ui-medida-rem-0-6875);
+  font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-selecao-650);
   white-space: nowrap;
 }
@@ -220,7 +206,7 @@
   gap: var(--ui-oficios-medida-54);
   padding: var(--ui-space-8) var(--ui-space-5);
   border: var(--ui-space-pixel) dashed var(--ui-cor-rgb-145-169-171-34pct);
-  border-radius: var(--ui-space-4);
+  border-radius: var(--ui-radius-md);
   background: var(--ui-cor-rgb-27-39-44-65pct);
   text-align: center;
 }
@@ -237,10 +223,9 @@
   padding-top: var(--ui-oficios-medida-39);
   border-top: var(--ui-space-pixel) solid var(--ui-cor-rgb-199-211-211-13pct);
 }
-.rodape > div { margin: 0; }
 .sair:global([data-variant='ghost']) {
   min-height: var(--ui-space-11);
-  padding-inline: var(--ui-oficios-medida-50);
+  padding-inline: 0;
   color: var(--ui-cor-hex-adbebc);
   font-size: var(--ui-medida-rem-0-8125);
 }
@@ -248,20 +233,6 @@
   color: var(--ui-cor-hex-f0d5aa);
   background: transparent;
 }
-.rodape > div button {
-  min-height: var(--ui-space-11);
-  padding: var(--ui-oficios-medida-55) var(--ui-oficios-medida-39);
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--ui-cor-hex-acbdba);
-  font-size: var(--ui-oficios-medida-39);
-}
-.rodape > div button:hover:not(:disabled) {
-  color: var(--ui-cor-hex-e4c38c);
-  background: transparent;
-}
-.rodape > div button > span:first-child { display: none; }
 
 @media (max-width: 69rem) {
   .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -274,10 +245,50 @@
   .grade { grid-template-columns: minmax(0, 1fr); }
   .cabecalho { align-items: flex-start; gap: var(--ui-oficios-medida-36); }
   .novo:global([data-variant='primary']) { min-height: var(--ui-space-11); }
-  .introducao { padding-top: var(--ui-medida-rem-2-15); }
   .tela .cartao:global([data-variant='saveCard']) { min-height: var(--ui-size-creation-art-column); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tela button { transition: none; }
   .tela .cartao:global([data-variant='saveCard']):hover:not(:disabled) { transform: none; }
 }
+
+.backupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  padding-block: var(--ui-space-3);
+}
+.importBackup {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ui-size-button-md);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-semibold);
+  cursor: pointer;
+}
+.importBackup:hover { border-color: var(--ui-color-primary); background: var(--ui-color-surface-raised); }
+.importBackup:focus-within { outline: var(--ui-size-focus-ring) solid var(--ui-color-focus); outline-offset: var(--ui-space-1); }
+/* Campo de arquivo visualmente oculto: o rótulo inteiro é o alvo de toque. */
+.importBackup input {
+  position: absolute;
+  width: var(--ui-size-border);
+  height: var(--ui-size-border);
+  margin: calc(-1 * var(--ui-size-border));
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Título, cópias de segurança e cartões na mesma margem esquerda. */
+.tela:global(.entrada-estrutura) { justify-items: stretch; align-content: start; }
+.backupActions > *, .importBackup { min-height: var(--ui-size-button-md); font-size: var(--ui-font-size-xs); }
+.backupActions { padding-block: 0; }

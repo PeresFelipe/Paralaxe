@@ -1,0 +1,8 @@
+.raiz { display: grid; min-width: 0; gap: var(--ui-space-3); }
+.raiz :is(h2, p) { margin: 0; }
+.raiz h2 { font-size: var(--ui-font-size-lg); }
+.raiz p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.escolhas { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-space-3); }
+.botoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.botoes > button { flex: 0 0 auto; inline-size: max-content; }
+.botoes > button > [data-ui-slot='label'] { white-space: nowrap; }

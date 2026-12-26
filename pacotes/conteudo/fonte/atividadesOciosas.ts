@@ -11,7 +11,7 @@ export const ATIVIDADES_OCIOSAS_INICIAIS = [
   {
     id: "coletar.mineracao.cloch",
     idDaProfissao: "mineracao",
-    nome: 'Extrair Cloch',
+    nome: 'Minerar Cloch',
     idDaDefinicaoDoItemProduzido: 'material.cloch',
     nomeDoResultado: 'Cloch',
     nivelExigidoDaProfissao: 1,
@@ -22,7 +22,7 @@ export const ATIVIDADES_OCIOSAS_INICIAIS = [
   {
     id: "coletar.mineracao.stan",
     idDaProfissao: "mineracao",
-    nome: 'Extrair Stán',
+    nome: 'Minerar Stán',
     idDaDefinicaoDoItemProduzido: 'material.stan',
     nomeDoResultado: 'Stán',
     nivelExigidoDaProfissao: 10,
@@ -33,7 +33,7 @@ export const ATIVIDADES_OCIOSAS_INICIAIS = [
   {
     id: 'coletar.mineracao.copar',
     idDaProfissao: 'mineracao',
-    nome: 'Extrair Copar',
+    nome: 'Minerar Copar',
     idDaDefinicaoDoItemProduzido: 'material.copar',
     nomeDoResultado: 'Copar',
     nivelExigidoDaProfissao: 20,
@@ -43,7 +43,7 @@ export const ATIVIDADES_OCIOSAS_INICIAIS = [
   {
     id: 'coletar.mineracao.iarann',
     idDaProfissao: 'mineracao',
-    nome: 'Extrair Iarann',
+    nome: 'Minerar Iarann',
     idDaDefinicaoDoItemProduzido: 'material.iarann',
     nomeDoResultado: 'Iarann',
     nivelExigidoDaProfissao: 30,
@@ -54,7 +54,7 @@ export const ATIVIDADES_OCIOSAS_INICIAIS = [
   {
     id: 'coletar.mineracao.luaidhe',
     idDaProfissao: 'mineracao',
-    nome: 'Extrair Luaidhe',
+    nome: 'Minerar Luaidhe',
     idDaDefinicaoDoItemProduzido: 'material.luaidhe',
     nomeDoResultado: 'Luaidhe',
     nivelExigidoDaProfissao: 45,
@@ -64,7 +64,7 @@ export const ATIVIDADES_OCIOSAS_INICIAIS = [
   {
     id: 'coletar.mineracao.airgead',
     idDaProfissao: 'mineracao',
-    nome: 'Extrair Airgead',
+    nome: 'Minerar Airgead',
     idDaDefinicaoDoItemProduzido: 'material.airgead',
     nomeDoResultado: 'Airgead',
     nivelExigidoDaProfissao: 60,
@@ -75,7 +75,7 @@ export const ATIVIDADES_OCIOSAS_INICIAIS = [
   {
     id: 'coletar.mineracao.or',
     idDaProfissao: 'mineracao',
-    nome: 'Extrair Ór',
+    nome: 'Minerar Ór',
     idDaDefinicaoDoItemProduzido: 'material.or',
     nomeDoResultado: 'Ór',
     nivelExigidoDaProfissao: 75,
@@ -85,7 +85,7 @@ export const ATIVIDADES_OCIOSAS_INICIAIS = [
   {
     id: 'coletar.mineracao.grianchloch',
     idDaProfissao: 'mineracao',
-    nome: 'Extrair Grianchloch',
+    nome: 'Minerar Grianchloch',
     idDaDefinicaoDoItemProduzido: 'material.grianchloch',
     nomeDoResultado: 'Grianchloch',
     nivelExigidoDaProfissao: 90,

@@ -15,13 +15,13 @@ function preparar() {
   return escolherMetaDaJornada(comPrestigio, RECEITAS_INICIAIS_DE_FABRICACAO.find(r => r.id === 'receita.metalurgia.tratada-cloch')!, agora)
 }
 describe('sugestão de prioridade', () => {
-  it('mantém a prioridade atual quando o arredondamento elimina o ganho', () => {
+  it('recomenda prioridade principal quando a precisão fracionária reduz o ciclo', () => {
     const p = iniciarAtividadeSecundaria(iniciarAtividadeOciosa(preparar(), cloch, agora), stan, agora)
     const snapshot = JSON.stringify(p)
     const sugestao = obterSugestaoDePrioridadeDaJornada(p)
-    // Com Cloch (4s), arredondar 4/1.25 para 4s não produz ganho;
-    // manter Equilibrado evita recomendar uma troca inútil.
-    expect(sugestao?.prioridade).toBe('equilibrado')
+    // Com Cloch (4s), a prioridade principal reduz o ciclo para 3,20s.
+    // A recomendação considera a precisão fracionária agora preservada pelo domínio.
+    expect(sugestao?.prioridade).toBe('principal')
     expect(sugestao?.opcoes).toHaveLength(3)
     expect(sugestao?.opcoes.every(opcao => opcao.motivo.length > 0)).toBe(true)
     expect(sugestao?.opcoes[0]?.pontuacao).toBeGreaterThanOrEqual(sugestao?.opcoes[1]?.pontuacao ?? 0)

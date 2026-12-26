@@ -48,10 +48,10 @@ describe('GDD §9: coleta secundária do Prestígio I', () => {
     const normal = iniciarAtividadeOciosa(partida(0), cloch, inicio)
     expect(() => iniciarAtividadeSecundaria(normal, stan, inicio)).toThrow('Prestígio I')
     const prestigiado = partida(1)
-    expect(() => iniciarAtividadeSecundaria(prestigiado, stan, inicio)).toThrow('principal')
+    expect(() => iniciarAtividadeSecundaria(prestigiado, stan, inicio)).toThrow('primeiro trabalho')
     const inicial = iniciarAtividadeOciosa(prestigiado, cloch, inicio)
     expect(() => iniciarAtividadeSecundaria(inicial, cloch, inicio)).toThrow('outro recurso')
-    expect(() => iniciarAtividadeSecundaria(inicial, giuis, inicio)).toThrow('mesmo Ofício')
+    expect(() => iniciarAtividadeSecundaria(inicial, giuis, inicio)).toThrow('mesmo ofício')
   })
 
   it('credita 4 ciclos principais e 1 secundário em 16 segundos, sem repetir no mesmo instante', () => {
@@ -94,6 +94,6 @@ describe('GDD §9: coleta secundária do Prestígio I', () => {
       ] },
     }
     const principal = iniciarAtividadeOciosa(cheias, cloch, inicio)
-    expect(() => iniciarAtividadeSecundaria(principal, stan, inicio)).toThrow('capacidade')
+    expect(() => iniciarAtividadeSecundaria(principal, stan, inicio)).toThrow('espaço na bolsa')
   })
 })

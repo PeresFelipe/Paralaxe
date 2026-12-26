@@ -1,0 +1,32 @@
+/* Aventura: destinos com hierarquia espacial própria, sem transformar o mapa em formulário. */
+.raiz {
+  display: grid;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+.destino {
+  position: relative;
+  min-width: 0;
+  align-content: center;
+  padding: var(--ui-space-4);
+  overflow: hidden;
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-color-surface-raised);
+  transition: border-color var(--ui-transition-normal), box-shadow var(--ui-transition-normal), transform var(--ui-transition-normal);
+}
+.destino:hover {
+  border-color: var(--ui-color-primary);
+  box-shadow: var(--ui-shadow-md);
+}
+.destino :global(.informacao-linhaDeDados) {
+  padding-block: var(--ui-space-2);
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
+  font-variant-numeric: tabular-nums;
+}
+.destino :global(button) {
+  justify-self: start;
+  min-height: var(--ui-dimension-44px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .destino { transition: none; }
+}

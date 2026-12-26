@@ -1,5 +1,5 @@
 {
-  "revisadoEm": "2026-11-08",
+  "revisadoEm": "2026-12-23",
   "grupos": [
     {
       "id": "personagens",
@@ -8,6 +8,10 @@
     {
       "id": "interface",
       "titulo": "Interface e tipografia"
+    },
+    {
+      "id": "sons",
+      "titulo": "Sons e músicas"
     },
     {
       "id": "projeto",
@@ -217,7 +221,7 @@
           "url": "https://ninjikin.itch.io/"
         }
       ],
-      "contribuicao": "Tipografia da marca Paralaxe.",
+      "contribuicao": "Tipografia do nome do jogo.",
       "licenca": {
         "nome": "CC BY 4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
@@ -236,6 +240,62 @@
       "creditosComplementares": []
     },
     {
+      "id": "tipografia-dos-titulos",
+      "grupo": "interface",
+      "titulo": "Jersey 15",
+      "autores": [
+        {
+          "nome": "The Soft Type Project Authors",
+          "url": "https://github.com/scfried/soft-type-jersey"
+        }
+      ],
+      "contribuicao": "Letra dos títulos das telas e dos painéis.",
+      "licenca": {
+        "nome": "SIL Open Font License 1.1",
+        "url": "https://openfontlicense.org/"
+      },
+      "origem": "https://github.com/scfried/soft-type-jersey",
+      "modificacoes": "Recorte latino em WOFF2 distribuído pelo Fontsource, sem alterações.",
+      "avisos": [
+        {
+          "rotulo": "Licença da fonte",
+          "url": "/fontes/jersey-15-LICENSE.txt"
+        }
+      ],
+      "arquivos": [
+        "/fontes/jersey-15.woff2"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "letras-do-logo",
+      "grupo": "interface",
+      "titulo": "Metamorphous",
+      "autores": [
+        {
+          "nome": "Sorkin Type Co",
+          "url": "https://fonts.google.com/specimen/Metamorphous"
+        }
+      ],
+      "contribuicao": "Base das letras do logo Paralaxe.",
+      "licenca": {
+        "nome": "SIL Open Font License 1.1",
+        "url": "https://openfontlicense.org/"
+      },
+      "origem": "https://github.com/google/fonts/tree/main/ofl/metamorphous",
+      "modificacoes": "Contornos engrossados e esculpidos; o X, a estrela e o portal são desenhos do projeto. A fonte não é distribuída com o jogo.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/creditos/metamorphous-OFL.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/marca/paralaxe.webp"
+      ],
+      "creditosComplementares": []
+    },
+    {
       "id": "ambientacao",
       "grupo": "projeto",
       "titulo": "Ambientação e identidade visual",
@@ -245,13 +305,13 @@
           "url": null
         }
       ],
-      "contribuicao": "Cenas, retratos, animações das profissões e símbolos do jogo.",
+      "contribuicao": "Cenas, retratos, animações das profissões, símbolos do jogo e panorama vetorial autoral da Cidade Livre.",
       "licenca": {
         "nome": "Produção do projeto",
         "url": null
       },
       "origem": null,
-      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência.",
+      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026. Brasão do Paralaxe (escudo e espada, em SVG e PNG) e ícone da torre da Cidade Livre desenhados para o jogo em 22/12/2026. Ícones de itens em 32 × 32 desenhados por código do projeto em 23/12/2026.",
       "avisos": [
         {
           "rotulo": "Registro de origem",
@@ -261,33 +321,15 @@
       "arquivos": [
         "/arte/cenas-geradas.webp",
         "/arte/retratos-gerados.webp",
-        "/arte/cena-aventura.png",
-        "/arte/retrato-guerreiro.png",
-        "/arte/atividades/culinaria.gif",
-        "/arte/atividades/culinaria-suave.gif",
-        "/arte/atividades/culinaria-estatico.png",
-        "/arte/atividades/forja.gif",
-        "/arte/atividades/forja-suave.gif",
-        "/arte/atividades/forja-estatico.png",
-        "/arte/atividades/herbologia.gif",
-        "/arte/atividades/herbologia-suave.gif",
-        "/arte/atividades/herbologia-estatico.png",
-        "/arte/atividades/lenhador.gif",
-        "/arte/atividades/lenhador-suave.gif",
-        "/arte/atividades/lenhador-estatico.png",
-        "/arte/atividades/metalurgia.gif",
-        "/arte/atividades/metalurgia-suave.gif",
-        "/arte/atividades/metalurgia-estatico.png",
-        "/arte/atividades/mineracao.gif",
-        "/arte/atividades/mineracao-suave.gif",
-        "/arte/atividades/mineracao-estatico.png",
-        "/arte/atividades/pesca.gif",
         "/arte/atividades/pesca-suave.gif",
         "/arte/atividades/pesca-estatico.png",
         "/favicon.svg",
         "/icones/paralaxe-192.png",
         "/icones/paralaxe-512.png",
-        "/arte/cidade/"
+        "/icones/paralaxe-mascara-512.png",
+        "/arte/clima/",
+        "/arte/icones/paralaxe/",
+        "/arte/icones/itens/"
       ],
       "creditosComplementares": []
     },
@@ -634,7 +676,7 @@
           "url": "https://kenney.nl/"
         }
       ],
-      "contribuicao": "Ícone das Lanças de Viagem e do Vigia.",
+      "contribuicao": "Ícone da Lança de Viagem.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -657,6 +699,103 @@
       "creditosComplementares": []
     },
     {
+      "id": "icones-crawl",
+      "grupo": "interface",
+      "titulo": "Crawl Tiles — novembro de 2015",
+      "autores": [
+        {
+          "nome": "Artistas de Dungeon Crawl Stone Soup",
+          "url": "https://github.com/crawl/tiles"
+        }
+      ],
+      "contribuicao": "Armas de Prestígio e algumas armaduras, livros e armas comuns.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://github.com/crawl/tiles",
+      "modificacoes": "Sombra e contorno pretos trocados pelo contorno de 1 pixel do jogo; desenho centralizado e renomeado com o ID do item.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/icones/crawl/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/icones-crawl.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/icones/crawl/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "icones-psy88620",
+      "grupo": "interface",
+      "titulo": "Game Assets — ícones 32 × 32",
+      "autores": [
+        {
+          "nome": "psy88620",
+          "url": "https://github.com/psy88620/game-assets"
+        }
+      ],
+      "contribuicao": "Espólios e peças raras dos caminhos, ferramentas de ofício, Couraça de Iarann, Anel de Airgead, Escudo do Vigia e peças da Guarnição. Ampulheta, estrela, aviso, baú, bandeira e brilho de nível da tela de retorno.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://github.com/psy88620/game-assets",
+      "modificacoes": "Somente renomeados; os quadros das animações da tela de retorno foram unidos em tiras. O autor informa que os ícones foram gerados com IA e depois ajustados à grade de pixels.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/icones/psy88620/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/icones-psy88620.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/icones/psy88620/",
+        "/arte/retorno/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "caminhos-psy88620",
+      "grupo": "personagens",
+      "titulo": "Game Assets — criaturas e cenários",
+      "autores": [
+        {
+          "nome": "psy88620",
+          "url": "https://github.com/psy88620/game-assets"
+        }
+      ],
+      "contribuicao": "Criaturas, objetos e fundos do Bosque Antigo, do Castelo Vazio e da Gruta Funda, e os bichos da Estrada Baixa, menos o lobo.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://github.com/psy88620/game-assets",
+      "modificacoes": "Quadros unidos em folhas, fundos recortados com o chão refeito, e gestos de luta da galinha e do porco compostos a partir da caminhada. O autor informa que os personagens foram gerados com IA e depois ajustados à grade de pixels.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/caminhos/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/caminhos-psy88620.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/caminhos/"
+      ],
+      "creditosComplementares": []
+    },
+    {
       "id": "dungeon-crawler-now",
       "grupo": "tecnologia",
       "titulo": "Dungeon Crawler Now",
@@ -666,17 +805,43 @@
           "url": "https://github.com/JohnVonDrashek/dungeon-crawler-now"
         }
       ],
-      "contribuicao": "Gerador, estados, rotinas de texturas procedurais e renderização de tiles das salas.",
+      "contribuicao": "Gerador e estados das salas usados no mapa explorado de Dún Liath.",
       "licenca": {
         "nome": "MIT",
         "url": "/creditos/dungeon-crawler-now.txt"
       },
       "origem": "https://github.com/JohnVonDrashek/dungeon-crawler-now",
-      "modificacoes": "Texturas copiadas de AssetGenerator. O renderizador de GameSceneInit foi recortado para a sala atual e conectado ao domínio do Paralaxe.",
+      "modificacoes": "Quantidade de salas configurável, dimensões validadas, embaralhamento determinístico e estado derivado da expedição do Paralaxe.",
       "avisos": [
         {
           "rotulo": "Copyright e licença MIT integral",
           "url": "/creditos/dungeon-crawler-now.txt"
+        }
+      ],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "rot-js",
+      "grupo": "tecnologia",
+      "titulo": "ROT.js 2.2.1",
+      "autores": [
+        {
+          "nome": "Ondřej Žára",
+          "url": "https://github.com/ondras/rot.js"
+        }
+      ],
+      "contribuicao": "Busca de caminho A* que leva o personagem até o ponto tocado nas salas de Dún Liath.",
+      "licenca": {
+        "nome": "BSD-3-Clause",
+        "url": "/creditos/rot-js-BSD.txt"
+      },
+      "origem": "https://github.com/ondras/rot.js",
+      "modificacoes": "Classes reunidas em uma função, quatro direções, retorno em lista e TypeScript estrito.",
+      "avisos": [
+        {
+          "rotulo": "Copyright e licença BSD integral",
+          "url": "/creditos/rot-js-BSD.txt"
         }
       ],
       "arquivos": [],
@@ -692,7 +857,7 @@
           "url": "https://github.com/itajaja/hb"
         }
       ],
-      "contribuicao": "Indexação e seleção de alvos para as decisões de Dún Liath; projeção hexagonal da primeira cena.",
+      "contribuicao": "Indexação e seleção de alvos para as decisões de Dún Liath.",
       "licenca": {
         "nome": "MIT",
         "url": "/creditos/hexa-battle.txt"
@@ -758,6 +923,413 @@
         }
       ],
       "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "cartas-ilustracoes-em-pixel",
+      "grupo": "interface",
+      "titulo": "Ilustrações das cartas — Paralaxe",
+      "autores": [
+        {
+          "nome": "Projeto Paralaxe",
+          "url": null
+        },
+        {
+          "nome": "Matt Firth (shikashipx)",
+          "url": "https://shikashipx.itch.io/"
+        }
+      ],
+      "contribuicao": "27 ilustrações animadas em pixel art, uma para cada carta, com versão parada para movimento reduzido.",
+      "licenca": {
+        "nome": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "origem": "https://shikashipx.itch.io/shikashis-fantasy-icons-pack",
+      "modificacoes": "Ícones do Shikashi's Fantasy Icons Pack girados, espelhados e animados sobre cenários, luzes e objetos desenhados pelo Paralaxe.",
+      "avisos": [
+        {
+          "rotulo": "Atribuição local",
+          "url": "/arte/icones/shikashi/LICENSE.txt"
+        },
+        {
+          "rotulo": "Aviso original do pacote",
+          "url": "/creditos/shikashi-aviso-original.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/cartas/ilustracoes/"
+      ],
+      "creditosComplementares": [
+        {
+          "nome": "Desenhos-base: game-icons.net",
+          "url": "https://game-icons.net/",
+          "licenca": "CC BY 3.0",
+          "urlLicenca": "https://creativecommons.org/licenses/by/3.0/",
+          "observacao": "A origem e a licença dos desenhos-base são preservadas conforme o aviso original do pacote."
+        }
+      ]
+    },
+    {
+      "id": "cartas-pacote-oficios-original",
+      "grupo": "projeto",
+      "titulo": "Capa do Pacote de Ofícios — Paralaxe",
+      "autores": [
+        {
+          "nome": "Projeto Paralaxe",
+          "url": null
+        }
+      ],
+      "contribuicao": "Invólucro vetorial original do pacote de cartas de profissões existente no domínio.",
+      "licenca": {
+        "nome": "Produção original do projeto",
+        "url": null
+      },
+      "origem": null,
+      "modificacoes": "SVG desenhado para a área Cartas, com identidade Dark Cozy Fantasy.",
+      "avisos": [],
+      "arquivos": [
+        "/arte/cartas/pacote-oficios.svg"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "cartas-verso-original",
+      "grupo": "projeto",
+      "titulo": "Verso das cartas — Paralaxe",
+      "autores": [
+        {
+          "nome": "Projeto Paralaxe",
+          "url": null
+        }
+      ],
+      "contribuicao": "Verso vetorial comum utilizado durante as revelações individuais dos pacotes.",
+      "licenca": {
+        "nome": "Produção original do projeto",
+        "url": null
+      },
+      "origem": null,
+      "modificacoes": "Emblema radial e moldura desenhados especificamente para o sistema de cartas.",
+      "avisos": [],
+      "arquivos": [
+        "/arte/cartas/verso-carta.svg"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "efeitos-kenney",
+      "grupo": "interface",
+      "titulo": "Particle Pack 1.1",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Faíscas, brasas, golpes, magia e névoa das animações da interface.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney.nl/assets/particle-pack",
+      "modificacoes": "Sete texturas reduzidas e convertidas para WebP; a cor é aplicada pelo jogo durante a exibição.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/efeitos/kenney/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/efeitos-kenney.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/efeitos/kenney/"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "mapa-kenney",
+      "grupo": "interface",
+      "titulo": "Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Mapa da Cidade Livre e cenas em pixel da cidade, da aventura e dos ofícios.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney.nl/assets/tiny-town",
+      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da cidade, de Dún Liath, da Estrada Baixa e dos ofícios (menos a Pesca) reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann e o lobo da estrada são desenhos do projeto.",
+      "avisos": [
+        {
+          "rotulo": "Licença e proveniência",
+          "url": "/creditos/mapa-kenney.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/mapa-da-cidade/",
+        "/arte/cenas-em-pixel/",
+        "/arte/atividades/culinaria-suave.gif",
+        "/arte/atividades/culinaria-estatico.png",
+        "/arte/atividades/forja-suave.gif",
+        "/arte/atividades/forja-estatico.png",
+        "/arte/atividades/herbologia-suave.gif",
+        "/arte/atividades/herbologia-estatico.png",
+        "/arte/atividades/lenhador-suave.gif",
+        "/arte/atividades/lenhador-estatico.png",
+        "/arte/atividades/metalurgia-suave.gif",
+        "/arte/atividades/metalurgia-estatico.png",
+        "/arte/atividades/mineracao-suave.gif",
+        "/arte/atividades/mineracao-estatico.png",
+        "/arte/masmorra/",
+        "/arte/estrada/fundo.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "lobo-da-estrada",
+      "grupo": "personagens",
+      "titulo": "Pixel Wolf",
+      "autores": [
+        {
+          "nome": "alizard",
+          "url": "https://opengameart.org/users/alizard"
+        }
+      ],
+      "contribuicao": "Lobo do duelo na Estrada Baixa.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/pixel-wolf",
+      "modificacoes": "Quadros de corrida e salto reunidos em uma folha, com as cores e o contorno do jogo.",
+      "avisos": [
+        {
+          "rotulo": "Licença e proveniência",
+          "url": "/creditos/lobo-da-estrada.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/estrada/lobo.png"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "marca-google",
+      "grupo": "interface",
+      "titulo": "Google G — botão de login",
+      "autores": [
+        {
+          "nome": "Google",
+          "url": "https://about.google/"
+        },
+        {
+          "nome": "Pablo Hdez (SVGL)",
+          "url": "https://github.com/pheralb/svgl"
+        }
+      ],
+      "contribuicao": "Símbolo do botão Continuar com o Google.",
+      "licenca": {
+        "nome": "Marca registrada do Google LLC; arquivo do SVGL sob MIT",
+        "url": "https://developers.google.com/identity/branding-guidelines"
+      },
+      "origem": "https://github.com/pheralb/svgl",
+      "modificacoes": "Nenhuma. O símbolo é da Google e aparece só para identificar o login com a conta Google.",
+      "avisos": [
+        {
+          "rotulo": "Licença MIT do SVGL",
+          "url": "/creditos/svgl-MIT.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/interface/google.svg"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "sons-rpg-kenney",
+      "grupo": "sons",
+      "titulo": "50 RPG sound effects — golpes, moedas e cartas",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Sons de luta, moedas, cartas e botões principais.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/50-rpg-sound-effects",
+      "modificacoes": "Silêncio cortado, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/confirmar.mp3",
+        "/sons/efeitos/golpe.mp3",
+        "/sons/efeitos/errou.mp3",
+        "/sons/efeitos/sofrido.mp3",
+        "/sons/efeitos/guarda.mp3",
+        "/sons/efeitos/aviso.mp3",
+        "/sons/efeitos/moeda.mp3",
+        "/sons/efeitos/carta.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "sons-melodias-kenney",
+      "grupo": "sons",
+      "titulo": "85 Short music jingles — vitória, nível e avisos",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Melodias curtas de vitória, nível, obra, cura e avisos.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/85-short-music-jingles",
+      "modificacoes": "Silêncio cortado, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/cura.mp3",
+        "/sons/efeitos/vitoria.mp3",
+        "/sons/efeitos/derrota.mp3",
+        "/sons/efeitos/nivel.mp3",
+        "/sons/efeitos/obra.mp3",
+        "/sons/efeitos/conquista.mp3",
+        "/sons/efeitos/erro.mp3",
+        "/sons/efeitos/carta-rara.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "sons-interface-kenney",
+      "grupo": "sons",
+      "titulo": "Interface Sounds — toque",
+      "autores": [
+        {
+          "nome": "Kenney",
+          "url": "https://kenney.nl/"
+        }
+      ],
+      "contribuicao": "Som discreto dos botões.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://kenney.nl/assets/interface-sounds",
+      "modificacoes": "Silêncio cortado, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/toque.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "sons-espada-starninjas",
+      "grupo": "sons",
+      "titulo": "20 Sword Sound Effects — golpe crítico",
+      "autores": [
+        {
+          "nome": "StarNinjas",
+          "url": "https://opengameart.org/users/starninjas"
+        }
+      ],
+      "contribuicao": "Choque de espadas do golpe crítico.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+      "modificacoes": "Silêncio cortado, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/critico.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "musica-vila",
+      "grupo": "sons",
+      "titulo": "Medieval: Exploration",
+      "autores": [
+        {
+          "nome": "RandomMind",
+          "url": "https://opengameart.org/users/randommind"
+        }
+      ],
+      "contribuicao": "Música da vila e do trabalho.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/medieval-exploration",
+      "modificacoes": "Volume igualado, fim silencioso cortado para repetir e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/musicas/vila.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "musica-luta",
+      "grupo": "sons",
+      "titulo": "Medieval: Battle",
+      "autores": [
+        {
+          "nome": "RandomMind",
+          "url": "https://opengameart.org/users/randommind"
+        }
+      ],
+      "contribuicao": "Música das lutas e de Dún Liath.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/medieval-battle",
+      "modificacoes": "Volume igualado, fim silencioso cortado para repetir e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/musicas/luta.mp3"
+      ],
       "creditosComplementares": []
     }
   ]

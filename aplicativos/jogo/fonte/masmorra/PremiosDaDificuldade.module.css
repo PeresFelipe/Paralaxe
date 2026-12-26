@@ -1,0 +1,4 @@
+.premios { display: grid; margin: 0; font-size: var(--ui-font-size-sm); }
+.premios > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-3); padding-block: var(--ui-space-1-5); border-block-start: var(--ui-size-border) solid var(--ui-color-border); }
+.premios dt { flex-shrink: 0; color: var(--ui-color-text-muted); }
+.premios dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }

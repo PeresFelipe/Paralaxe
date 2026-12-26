@@ -10,6 +10,7 @@ import {
 test('aceita mensagens de commit com prefixos em português', () => {
   assert.equal(validarAssuntoDeCommit('correcao: corrigir cálculo de experiência'), true);
   assert.equal(validarAssuntoDeCommit('documentacao: atualizar arquitetura'), true);
+  assert.equal(validarAssuntoDeCommit('docs: registrar auditoria e direcao visual'), true);
 });
 
 test('rejeita prefixos de commit em inglês ou sem convenção', () => {
@@ -17,9 +18,20 @@ test('rejeita prefixos de commit em inglês ou sem convenção', () => {
   assert.equal(validarAssuntoDeCommit('Add new feature'), false);
 });
 
-test('identifica nomes de componentes próprios legados em inglês', () => {
-  assert.deepEqual(encontrarIdentificadoresLegados('import { Button, Card } from "@/components/ui";'), ['Button', 'Card']);
+test('permite imports da API pública do kit e detecta identificadores em outros contextos', () => {
+  assert.deepEqual(encontrarIdentificadoresLegados("import { Button, Card, TextField } from '@/components/ui'"), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('import { Button, TextField } from "@/components/ui"'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados("import { Button } from './components/ui'"), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('import { Button } from "@/components/legado"'), ['Button']);
   assert.deepEqual(encontrarIdentificadoresLegados('const botao = document.createElement("button");'), []);
+});
+
+test('permite nomes públicos do kit apenas como tags JSX', () => {
+  assert.deepEqual(encontrarIdentificadoresLegados('<Button variant="primary">Salvar</Button>'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('<TextField'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('</Card>'), []);
+  assert.deepEqual(encontrarIdentificadoresLegados('const Button = criarBotao();'), ['Button']);
+  assert.deepEqual(encontrarIdentificadoresLegados('type CardProps = PropriedadesDoCartao;'), ['CardProps']);
 });
 
 test('identifica pastas legadas em novos caminhos de fonte', () => {

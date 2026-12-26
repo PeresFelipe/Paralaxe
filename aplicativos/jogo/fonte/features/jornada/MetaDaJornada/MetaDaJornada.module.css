@@ -22,8 +22,6 @@
   margin: 0;
   color: var(--ui-color-warning-text);
   font: var(--ui-font-weight-semibold) var(--ui-font-size-2xs)/var(--ui-line-height-normal) var(--ui-font-family-body);
-  letter-spacing: var(--ui-letter-spacing-caps);
-  text-transform: uppercase;
 }
 
 .muted {
@@ -167,7 +165,8 @@
   display: grid;
   gap: var(--ui-space-2);
   padding: var(--ui-space-3);
-  border-left: var(--ui-size-border-emphasis) solid var(--ui-color-success);
+  border: var(--ui-size-border) solid var(--ui-color-success-border);
+  border-radius: var(--ui-radius-md);
   background: var(--ui-color-success-surface);
   color: var(--ui-color-success);
 }
@@ -184,6 +183,8 @@
   font-size: var(--ui-font-size-xs);
 }
 .records summary {
+  min-height: var(--ui-size-control-sm);
+  align-content: center;
   padding-block: var(--ui-space-2);
   color: var(--ui-color-text);
   cursor: pointer;
@@ -213,3 +214,6 @@
   gap: var(--ui-space-1);
   text-align: left;
 }
+
+/* "center" herdado do botão recuava as opções de texto curto. */
+.options .opcao { justify-content: stretch; }

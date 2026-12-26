@@ -3,18 +3,17 @@
  * Usam sementes e recursos explícitos para verificar repetibilidade, consumo automático,
  * efeitos, equipamento e aplicação das recompensas ou penalidades.
  */
+import { obterEfeitosDePrestigio } from './efeitosDePrestigio'
+import { NOS_DE_PRESTIGIO } from './prestigio'
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente, type PartidaLocal } from './personagem'
-import {
-  aplicarResultadoDeCombate,
-  configurarEspacoDeConsumivelDeCombate,
-  derivarEstatisticasDeCombateDoJogador,
-  simularCombate,
-  type DefinicaoDeHabilidadeDeCombate,
-  type ResultadoDeCombate,
-  type DefinicaoDeInimigo,
-} from './combate'
+import { aplicarResultadoDeCombate, simularCombate } from './combate'
+import { configurarEspacoDeConsumivelDeCombate, configurarHabilidadesAtivas } from './preferenciasDeCombate'
+import { derivarEstatisticasDeCombateDoJogador } from './estatisticasDeCombate'
+import type { DefinicaoDeHabilidadeDeCombate, ResultadoDeCombate, DefinicaoDeInimigo } from './tiposDeCombate'
 import type { DefinicaoDeEquipamento } from './equipamento'
+import { iniciarMasmorraComContinuidade, simularCombateComContinuidade } from './continuidade'
+import type { DefinicaoDeMasmorra } from './tiposDaMasmorra'
 
 const classeDoPersonagem: DefinicaoDeClasseDoPersonagem = {
   id: "errante",
@@ -101,6 +100,14 @@ const catalogo = {
   },
 }
 
+const masmorraDeTeste: DefinicaoDeMasmorra = {
+  id: 'masmorra.teste',
+  nome: 'Masmorra de teste',
+  dificuldade: 'facil',
+  idDaSalaInicial: 'sala.entrada',
+  salas: [{ id: 'sala.entrada', nome: 'Entrada', tipo: 'entrada', idsDasProximasSalas: [] }],
+}
+
 /** Cria um estado novo com identidade e horário fixos, isolando as alterações de cada caso. */
 function criarPartida() {
   return criarPartidaLocal({
@@ -110,6 +117,19 @@ function criarPartida() {
 }
 
 describe("motor de combate", () => {
+  it('um escudo mais fraco não apaga um mais forte que ainda está ativo', () => {
+    const escudo = (id: string, multiplicador: number): DefinicaoDeHabilidadeDeCombate =>
+      ({ id, nome: id, perfil: 'defensivo', segundosDeRecarga: 60, melhoriaDeReducaoDeDano: { multiplicador, duracaoEmSegundos: 60 } })
+    const comEscudos = { ...catalogo, obterDefinicaoDeInimigo: () => ({ ...posturaBoneco, precisao: 200, poder: 40, habilidades: [] }), obterDefinicaoDeHabilidade: (id: string) => id === 'habilidade.forte' ? escudo(id, 0.1) : id === 'habilidade.fraco' ? escudo(id, 0.75) : null }
+    const lutar = (ids: string[]) => {
+      const partida = criarPartida()
+      const pronta = configurarHabilidadesAtivas({ ...partida, personagem: { ...partida.personagem, idsDasHabilidadesConhecidas: ids } }, [ids[0] ?? null, ids[1] ?? null, null, null], '2026-09-10T12:00:00.000Z')
+      return simularCombate(pronta, comEscudos, 'inimigo.postura-boneco', 7, 14).jogador.vida
+    }
+    expect(lutar(['habilidade.forte', 'habilidade.fraco'])).toBeGreaterThanOrEqual(lutar(['habilidade.forte']) - 1)
+    expect(lutar(['habilidade.fraco'])).toBeLessThan(lutar(['habilidade.forte']))
+  })
+
   it("deriva os recursos provisórios da versão 0.1 a partir dos atributos e equipamentos", () => {
     const estatisticas = derivarEstatisticasDeCombateDoJogador(criarPartida(), catalogo)
     expect(estatisticas.vidaMaxima).toBe(160)
@@ -132,6 +152,14 @@ describe("motor de combate", () => {
     expect(bonus.precisao).toBe(base.precisao + 10)
   })
 
+  it('todo nó da árvore muda a ficha ou a luta', () => {
+    const partida = criarPartida()
+    const resumir = (ids: string[]) => JSON.stringify([obterEfeitosDePrestigio(ids), derivarEstatisticasDeCombateDoJogador(
+      { ...partida, personagem: { ...partida.personagem, prestigio: { nivel: 1, pontos: 0, idsDosNosDesbloqueados: ids } } }, catalogo)])
+    const nenhum = resumir([])
+    for (const { id, nome } of NOS_DE_PRESTIGIO) expect(resumir([id]), nome).not.toBe(nenhum)
+  })
+
   it('aciona Segundo Fôlego apenas quando o personagem sobrevive ao estado crítico', () => {
     const partida = criarPartida()
     const comNo = { ...partida, personagem: { ...partida.personagem, prestigio: { nivel: 1, pontos: 0, idsDosNosDesbloqueados: ['prestigio.corpo.segundo-folego'] } } }
@@ -145,6 +173,39 @@ describe("motor de combate", () => {
     const segundo = simularCombate(criarPartida(), catalogo, estradaLobo.id, 123456)
     expect(segundo).toEqual(primeiro)
     expect(primeiro.registro.some((entrada) => entrada.tipo === "avisoDeAtaque" && entrada.mensagem.includes('Bote'))).toBe(true)
+  })
+
+  it("mantém o bloqueio fora da expedição, mas permite combate com trabalho congelado dentro dela", () => {
+    const inicio = '2026-12-20T12:00:00.000Z'
+    const trabalho = {
+      idDaDefinicaoDaAtividade: 'coletar.mineracao.cloch',
+      iniciadoEm: inicio,
+      processadoPorUltimoEm: '2026-12-20T11:59:30.000Z',
+      segundosRestantes: 3,
+    }
+    const base = criarPartida()
+    const partidaComTrabalho = {
+      ...base,
+      ocioso: { ...base.ocioso, atividadeAtiva: trabalho },
+      masmorra: { ...base.masmorra, contratoAceito: true },
+    }
+
+    expect(() => simularCombate(partidaComTrabalho, catalogo, estradaLobo.id, 4))
+      .toThrow('Pare o trabalho atual antes de lutar.')
+
+    // O encontro curto usa uma cópia sem o trabalho: mesma luta, e a partida continua com ele.
+    expect(simularCombateComContinuidade(partidaComTrabalho, catalogo, estradaLobo.id, 4)).toEqual(simularCombate(base, catalogo, estradaLobo.id, 4))
+    expect(partidaComTrabalho.ocioso.atividadeAtiva).toBe(trabalho)
+
+    const emExpedicao = iniciarMasmorraComContinuidade(partidaComTrabalho, masmorraDeTeste, 123, inicio)
+    expect(emExpedicao.ocioso.atividadeAtiva?.processadoPorUltimoEm).toBe(inicio)
+    const resultado = simularCombate(emExpedicao, catalogo, estradaLobo.id, 4)
+    expect(resultado.desfecho).toBe('vitoria')
+    expect(emExpedicao.ocioso.atividadeAtiva).toMatchObject({
+      idDaDefinicaoDaAtividade: trabalho.idDaDefinicaoDaAtividade,
+      processadoPorUltimoEm: inicio,
+      segundosRestantes: trabalho.segundosRestantes,
+    })
   })
 
   it("inicia o combate com os recursos persistidos da expedição sem restaurar a vida", () => {
@@ -255,4 +316,13 @@ describe("motor de combate", () => {
     expect(dentro.personagem.ouro).toBe(95)
   })
 
+  it("reordena e troca apenas técnicas aprendidas, sem repetir", () => {
+    const base = criarPartida()
+    const partida = { ...base, personagem: { ...base.personagem, idsDasHabilidadesConhecidas: ['habilidade.a', 'habilidade.b'] } }
+    const trocada = configurarHabilidadesAtivas(partida, ['habilidade.b', 'habilidade.a', null, null], '2026-09-10T12:02:00.000Z')
+    expect(trocada.personagem.espacosDeHabilidadesAtivas).toEqual(['habilidade.b', 'habilidade.a', null, null])
+    expect(trocada.atualizadoEm).toBe('2026-09-10T12:02:00.000Z')
+    expect(() => configurarHabilidadesAtivas(partida, ['habilidade.a', 'habilidade.a', null, null], '')).toThrow('dois espaços')
+    expect(() => configurarHabilidadesAtivas(partida, ['habilidade.c', null, null, null], '')).toThrow('ainda não foi aprendida')
+  })
 })

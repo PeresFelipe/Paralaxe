@@ -1,0 +1,7 @@
+.opcoes { display: flex; justify-content: flex-end; gap: var(--ui-space-1); }
+.opcoes > button { min-height: var(--ui-dimension-44px); }
+.janela { width: min(100%, var(--ui-dimension-500px)); padding: var(--ui-space-5); }
+.janela[open] { display: grid; gap: var(--ui-space-4); }
+.janela :is(h2, p) { margin: 0; overflow-wrap: anywhere; }
+.nota { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-space-2); }

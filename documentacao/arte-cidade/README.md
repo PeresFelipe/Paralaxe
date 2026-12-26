@@ -1,10 +1,12 @@
 # Paralaxe — Pacote visual da Cidade Livre
 
+> **Desde a versão 0.5.3 o jogo não usa estas pinturas.** Elas ficam guardadas em `pinturas-antigas/`, fora de `publico/`, e não vão para o site. A cidade usa o mapa em pixel. O passo a passo de importação abaixo é histórico: `CENAS_DA_CIDADE` não existe mais.
+
 ## Conteúdo
 
-- `aplicativos/jogo/publico/arte/cidade/cidade-estagio-0.webp` até `cidade-estagio-4.webp`: **cinco imagens completas 1600×900**, otimizadas para o navegador, produzidas a partir das cinco ilustrações de progressão. A composição e as posições das construções são aproximadamente consistentes, mas a geração de imagens não garante correspondência geométrica pixel a pixel.
-- `aplicativos/jogo/publico/arte/cidade/mobile/`: cinco alternativas 960×540.
-- `aplicativos/jogo/publico/arte/cidade/interface/`: ícones individuais em PNG RGBA extraídos da prancha conceitual, com transparência aproximada. **Inspecionar recortes e bordas antes de uso definitivo.**
+- `pinturas-antigas/cidade-estagio-0.webp` até `cidade-estagio-4.webp`: **cinco imagens completas 1600×900**, otimizadas para o navegador, produzidas a partir das cinco ilustrações de progressão. A composição e as posições das construções são aproximadamente consistentes, mas a geração de imagens não garante correspondência geométrica pixel a pixel.
+- `pinturas-antigas/mobile/`: cinco alternativas 960×540.
+- `pinturas-antigas/interface/`: ícones individuais em PNG RGBA extraídos da prancha conceitual, com transparência aproximada. **Inspecionar recortes e bordas antes de uso definitivo.**
 - `referencias-artes/distritos/`: recortes **conceituais** de construções, com fundo escuro; **não são camadas transparentes alinhadas** às cenas e não devem ser ativadas em `CENAS_DA_CIDADE`.
 - `referencias-artes/prancha-conceitual.webp`: prancha de identidade visual para artistas.
 - `comparativo-cidade.jpg`: visão geral dos cinco estágios.

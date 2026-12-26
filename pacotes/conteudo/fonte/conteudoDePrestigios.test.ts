@@ -18,8 +18,9 @@ const criar = () => criarPartidaLocal({ idDaPartida: 'prestigio-catalogos', cria
 describe('GDD: Conteúdo exclusivo dos Prestígios I–III', () => {
   it('possui sete recursos por linha de coleta e por Prestígio e três caminhos de fabricação', () => {
     expect(ATIVIDADES_DE_PRESTIGIO).toHaveLength(4 * 3 * 7)
-    expect(RECEITAS_DE_PRESTIGIO).toHaveLength(3 * 3 * 7)
-    expect(EQUIPAMENTOS_DE_PRESTIGIO).toHaveLength(21)
+    // Além das três linhas, duas armas de Inteligência e duas de Fé por Prestígio.
+    expect(RECEITAS_DE_PRESTIGIO).toHaveLength(3 * 3 * 7 + 12)
+    expect(EQUIPAMENTOS_DE_PRESTIGIO).toHaveLength(21 + 12)
     expect(CONSUMIVEIS_DE_PRESTIGIO).toHaveLength(21)
     expect(new Set(ATIVIDADES_OCIOSAS_INICIAIS.map(a => a.id)).size).toBe(ATIVIDADES_OCIOSAS_INICIAIS.length)
     expect(new Set(RECEITAS_INICIAIS_DE_FABRICACAO.map(r => r.id)).size).toBe(RECEITAS_INICIAIS_DE_FABRICACAO.length)
@@ -34,9 +35,17 @@ describe('GDD: Conteúdo exclusivo dos Prestígios I–III', () => {
     expect(idDoRecursoDePrestigio('herbologia', 1, 0)).toBe('material.maros')
   })
 
-  it('os 21 equipamentos e os 21 consumíveis são utilizáveis nos motores existentes', () => {
+  it('os equipamentos e os 21 consumíveis são utilizáveis nos motores existentes', () => {
     for (const item of EQUIPAMENTOS_DE_PRESTIGIO) expect(obterDefinicaoDeEquipamento(item.id)).not.toBeNull()
     for (const item of CONSUMIVEIS_DE_PRESTIGIO) expect(obterDefinicaoDeConsumivelDeCombate(item.id)).not.toBeNull()
+  })
+
+  it('todo Prestígio tem arma forte de Inteligência e de Fé, com receita própria', () => {
+    for (const prestigio of [1, 2, 3]) for (const atributo of ['inteligencia', 'fe'] as const) {
+      const armas = EQUIPAMENTOS_DE_PRESTIGIO.filter(e => e.id.startsWith(`arma.p${prestigio}.`) && e.combateDaArma?.escalonamento[atributo] === 'A')
+      expect(armas, `${atributo} P${prestigio}`).toHaveLength(2)
+      for (const arma of armas) expect(RECEITAS_DE_PRESTIGIO.some(r => r.saida.tipo === 'equipamento' && r.saida.idDaDefinicao === arma.id)).toBe(true)
+    }
   })
 
   it('nenhum recurso exclusivo fica sem caminho de transformação no catálogo', () => {

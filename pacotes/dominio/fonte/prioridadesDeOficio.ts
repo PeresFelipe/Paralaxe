@@ -10,7 +10,9 @@ export function segundosPorAcaoComPrioridade(
   segundos: number, prioridade: PrioridadeDeOficio | undefined,
   espaco: 'principal' | 'secundaria' | 'terciaria',
 ): number {
-  return Math.max(1, Math.ceil(segundos / EFICIENCIAS_POR_PRIORIDADE[prioridade ?? 'equilibrado'][espaco]))
+  const duracaoAjustada = segundos / EFICIENCIAS_POR_PRIORIDADE[prioridade ?? 'equilibrado'][espaco]
+  // Preserva precisão suficiente para bônus percentuais das cartas não sumirem no arredondamento.
+  return Math.max(1, Math.round((duracaoAjustada + Number.EPSILON) * 100) / 100)
 }
 
 /** Explica a configuração escolhida pelo jogador; não há IA nem decisão oculta. */

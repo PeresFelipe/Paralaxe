@@ -2,19 +2,22 @@
  * @file Rótulos e agrupamentos usados na apresentação de profissões e itens.
  * Os IDs continuam sendo as chaves do domínio; estes textos não definem receitas nem recompensas.
  */
-import type { IdDaProfissao } from "@paralaxe/dominio";
-import { ATIVIDADES_DE_PRESTIGIO, RECEITAS_DE_PRESTIGIO } from "@paralaxe/conteudo";
+import type { ChaveDeAtributo, DefinicaoDeReceitaDeFabricacao, EspacoDeEquipamento, EstiloDeCombate, IdDaProfissao, RaridadeDoEquipamento } from "@paralaxe/dominio";
+import { ATIVIDADES_DE_PRESTIGIO, CONSUMIVEIS_DE_ESPOLIOS, ESPOLIOS_DOS_CAMINHOS, NOMES_DOS_OFICIOS, RECEITAS_DE_PRESTIGIO, VERBOS_DOS_OFICIOS } from "@paralaxe/conteudo";
 
-/** Nomes legíveis com acentuação para todas as profissões. */
-export const rotulosDasProfissoes: Record<IdDaProfissao, string> = {
-  mineracao: "Mineração",
-  lenhador: "Lenhador",
-  pesca: "Pesca",
-  herbologia: "Herbologia",
-  metalurgia: "Metalurgia",
-  forja: "Forja",
-  culinaria: "Culinária",
-};
+/** Nomes legíveis com acentuação para todos os ofícios. */
+export const rotulosDasProfissoes = NOMES_DOS_OFICIOS;
+
+/** Minerar → Minerando, Colher → Colhendo, Fundir → Fundindo. */
+export const obterGerundio = (verbo: string) => verbo.replace(/r$/, "ndo");
+
+/** Verbo de uma receita. Pedra não se funde, bebida não se cozinha e reforço melhora uma peça que já existe. */
+export function obterVerboDaReceita({ id, idDaProfissao, saida }: DefinicaoDeReceitaDeFabricacao): string {
+  if (saida.tipo === "equipamento-reforco") return "Aplicar";
+  if (["receita.metalurgia.tratada-cloch", "receita.metalurgia.grianchloch-refinado"].includes(id)) return "Lapidar";
+  return idDaProfissao === "culinaria" && saida.tipo === "item" && saida.idDaDefinicao.startsWith("item.consumivel.")
+    ? "Preparar" : VERBOS_DOS_OFICIOS[idDaProfissao];
+}
 
 /** Ordem das profissões de obtenção de matéria-prima na navegação. */
 export const coletaProfissoes: IdDaProfissao[] = [
@@ -34,6 +37,7 @@ export const producaoProfissoes: IdDaProfissao[] = [
 export const rotulosDosItens: Record<string, string> = {
   ...Object.fromEntries(ATIVIDADES_DE_PRESTIGIO.map(a => [a.idDaDefinicaoDoItemProduzido, a.nomeDoResultado])),
   ...Object.fromEntries(RECEITAS_DE_PRESTIGIO.filter(r => r.saida.tipo === 'item').map(r => [r.saida.tipo === 'item' ? r.saida.idDaDefinicao : '', r.nome])),
+  ...Object.fromEntries(CONSUMIVEIS_DE_ESPOLIOS.map(({ id, nome }) => [id, nome])),
   "material.cloch": "Cloch",
   "material.stan": "Stán",
   "material.beith": "Beith",
@@ -99,7 +103,46 @@ export const rotulosDosItens: Record<string, string> = {
   "item.guarnicao-suprimento-registroDeDados": "Registro de Suprimentos",
   "item.tratado-fragmento": "Fragmento do Tratado",
 
+  ...Object.fromEntries(ESPOLIOS_DOS_CAMINHOS.map(({ id, nome }) => [id, nome])),
   "item.dun-liath.sucata": "Sucata de Dún Liath",
+  "item.dun-liath.registro-suprimentos": "Registro de Suprimentos",
+  "item.dun-liath.fragmento-tratado": "Fragmento do Tratado",
 
+  "item.dun-liath.viga": "Viga de Dún Liath",
   "item.dun-liath.registro-arquivo": "Registro do Arquivo Selado",  "item.dun-liath.lacre-comandante": "Lacre do Comandante",  "item.fairtheoir-fragmento": "Fragmento de Fairtheoir",
 };
+
+/** Espaços de equipamento como aparecem na tela; a chave é o identificador do domínio. */
+export const rotulosDosAtributos: Record<ChaveDeAtributo, string> = {
+  vitalidade: 'Vitalidade', mente: 'Mente', vigor: 'Vigor', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência', fe: 'Fé',
+};
+
+export const rotulosDasRaridades: Record<RaridadeDoEquipamento, string> = {
+  comum: 'comum', incomum: 'incomum', raro: 'raro', epico: 'épico', lendario: 'lendário', reliquia: 'relíquia',
+};
+
+export const rotulosDosEspacos: Record<EspacoDeEquipamento, string> = {
+  cabeca: "Cabeça",
+  peitoral: "Peitoral",
+  luvas: "Luvas",
+  pernas: "Pernas",
+  botas: "Botas",
+  maoPrincipal: "Mão principal",
+  maoSecundaria: "Mão secundária",
+  amuleto: "Amuleto",
+  anel1: "Anel 1",
+  anel2: "Anel 2",
+  ferramentaMineracao: "Ferramenta de Mineração",
+  ferramentaLenhador: "Ferramenta de Lenhador",
+  ferramentaPesca: "Ferramenta de Pesca",
+  ferramentaHerbologia: "Ferramenta de Herbologia",
+};
+
+export const rotulosDosEstilos: Record<EstiloDeCombate, string> = {
+  agressivo: "Ataca primeiro",
+  defensivo: "Defende primeiro",
+  misto: "Defende primeiro",
+};
+
+/** Recursos gastos pelas Técnicas. */
+export const rotulosDosRecursos: Record<string, string> = { vida: "Vida", mana: "Mana", folego: "Fôlego" };

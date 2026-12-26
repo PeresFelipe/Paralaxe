@@ -1,0 +1,18 @@
+.cena {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ui-z-camada-base);
+  overflow: hidden;
+  background: var(--ui-color-scene-deep);
+}
+.palco { display: block; width: 100%; height: 100%; }
+.sombra {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--ui-cor-rgb-5-12-15-80pct), var(--ui-cor-rgb-5-12-15-55pct) 38%, transparent 70%),
+    linear-gradient(180deg, var(--ui-cor-rgb-5-12-15-34pct), transparent 32%, transparent 55%, var(--ui-cor-rgb-5-12-15-70pct));
+}
+@media (max-aspect-ratio: 1/1) {
+  .sombra { background: linear-gradient(180deg, var(--ui-cor-rgb-5-12-15-55pct), var(--ui-cor-rgb-5-12-15-12pct) 30%, var(--ui-cor-rgb-5-12-15-80pct)); }
+}

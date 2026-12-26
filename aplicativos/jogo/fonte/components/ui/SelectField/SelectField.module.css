@@ -14,9 +14,9 @@
   min-width: 0;
   min-height: var(--ui-size-field-control);
   padding: var(--ui-space-2) var(--ui-space-3);
-  border: var(--ui-size-border) solid var(--ui-color-border);
+  border: var(--ui-size-border) solid var(--ui-color-field-border);
   border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-raised);
+  background: var(--ui-color-field);
   color: var(--ui-color-text);
   font: inherit;
   transition: border-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast);

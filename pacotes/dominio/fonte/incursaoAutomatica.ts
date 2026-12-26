@@ -24,10 +24,11 @@ export interface ResultadoDeIncursaoAutomatica {
   recompensa: ReadonlyArray<{ idDaDefinicao: string; quantidade: number }>
 }
 
+/** Quanto maior o risco, maior o ganho médio por hora: cerca de 3,3, 4,0 e 4,2 vigas. */
 const PRESETS: Record<PresetDeIncursao, { minutos: number; chanceBase: number; vigas: number }> = {
   cautelosa: { minutos: 15, chanceBase: 0.82, vigas: 1 },
-  equilibrada: { minutos: 30, chanceBase: 0.67, vigas: 2 },
-  ousada: { minutos: 60, chanceBase: 0.52, vigas: 3 },
+  equilibrada: { minutos: 30, chanceBase: 0.67, vigas: 3 },
+  ousada: { minutos: 60, chanceBase: 0.52, vigas: 8 },
 }
 
 /** Uma recompensa comum; documentos, Relíquias e espólios exclusivos do Chefe não entram no modo. */
@@ -72,7 +73,28 @@ export function consultarResultadoDaIncursaoAutomatica(
   plano: PlanoDeIncursaoAutomatica,
   agora: string,
 ): ResultadoDeIncursaoAutomatica {
-  if (instanteValido(agora) < instanteValido(plano.terminaEm)) {
+  if (!PRESETS[plano.preset]) throw new Error('Preset de incursão desconhecido.')
+  if (!Number.isSafeInteger(plano.semente) || plano.semente < 0 || plano.semente > 0xffffffff) {
+    throw new Error('Semente de incursão inválida.')
+  }
+  if (!Number.isFinite(plano.chanceDeSucesso) || plano.chanceDeSucesso < 0 || plano.chanceDeSucesso > 1) {
+    throw new Error('Chance de incursão inválida.')
+  }
+  if (!Array.isArray(plano.recompensaPossivel) || plano.recompensaPossivel.some(item =>
+    !item || typeof item.idDaDefinicao !== 'string' || item.idDaDefinicao.trim().length === 0 ||
+    !Number.isSafeInteger(item.quantidade) || item.quantidade <= 0)) {
+    throw new Error('Recompensa de incursão inválida.')
+  }
+  const inicio = instanteValido(plano.iniciadaEm)
+  const termino = instanteValido(plano.terminaEm)
+  if (termino < inicio) throw new Error('A linha temporal da Incursão Automática é inválida.')
+  const duracaoEsperada = PRESETS[plano.preset].minutos * 60_000
+  if (termino - inicio !== duracaoEsperada) {
+    throw new Error('A duração da Incursão Automática não corresponde ao preset.')
+  }
+  const instanteAtual = instanteValido(agora)
+  // Não conclui uma expedição antes de seu instante de início, mesmo com término adulterado.
+  if (instanteAtual < inicio || instanteAtual < termino) {
     return { concluida: false, sucesso: null, recompensa: [] }
   }
   // Multiplicação inteira definida: estável entre sessões e plataformas JS.
@@ -112,8 +134,27 @@ export function finalizarIncursaoAutomatica(partida: PartidaLocal, agora: string
   if (!resultado.concluida || resultado.sucesso === null) {
     throw new Error('A Incursão Automática ainda está em andamento.')
   }
+  // Validar sobre uma projeção cumulativa: cada recompensa aceita ocupa espaço para
+  // as seguintes. Validar todas contra a partida original permitiria overflow quando
+  // duas definições novas disputassem o mesmo último espaço.
+  const partidaProjetada: PartidaLocal = {
+    ...partida,
+    personagem: {
+      ...partida.personagem,
+      inventario: partida.personagem.inventario.map(pilha => ({ ...pilha })),
+    },
+  }
   for (const item of resultado.recompensa) {
-    verificarCapacidadeParaPilhaNoInventario(partida, item.idDaDefinicao, item.quantidade)
+    verificarCapacidadeParaPilhaNoInventario(partidaProjetada, item.idDaDefinicao, item.quantidade)
+    const existente = partidaProjetada.personagem.inventario.find(pilha => pilha.idDaDefinicao === item.idDaDefinicao)
+    const inventarioProjetado = existente
+      ? partidaProjetada.personagem.inventario.map(pilha =>
+          pilha.idDaDefinicao === item.idDaDefinicao
+            ? { ...pilha, quantidade: pilha.quantidade + item.quantidade }
+            : pilha,
+        )
+      : [...partidaProjetada.personagem.inventario, { ...item }]
+    partidaProjetada.personagem.inventario = inventarioProjetado
   }
   const inventario = partida.personagem.inventario.map(pilha => ({ ...pilha }))
   for (const item of resultado.recompensa) {

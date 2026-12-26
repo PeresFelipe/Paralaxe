@@ -1,5 +1,6 @@
 /** Comandos são avaliados na fila sobre o estado corrente, nunca sobre snapshots de telas. */
-import type { PartidaLocal } from '@paralaxe/dominio'
+import { atualizarAmizades, atualizarCodiceEConquistas, atualizarQuadroDePedidos } from '@paralaxe/conteudo'
+import { atualizarNivelGeral, type PartidaLocal } from '@paralaxe/dominio'
 
 export type AlteracaoDaPartida = (atual: PartidaLocal) => PartidaLocal
 export type MensagemDaAlteracao = string | (() => string | undefined)
@@ -7,6 +8,11 @@ export type PersistirAlteracaoDaPartida = (
   alterar: AlteracaoDaPartida,
   mensagem?: MensagemDaAlteracao,
 ) => Promise<PartidaLocal>
+
+/** Tudo o que decorre do estado e precisa estar certo antes de salvar: nível geral, Códice, conquistas, Quadro de Pedidos e amizades. */
+export function atualizarProgressoDerivado(partida: PartidaLocal): PartidaLocal {
+  return atualizarAmizades(atualizarQuadroDePedidos(atualizarCodiceEConquistas(atualizarNivelGeral(partida))))
+}
 
 interface PortasDaFila {
   obterAtual: () => PartidaLocal | null

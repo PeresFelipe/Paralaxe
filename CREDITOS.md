@@ -16,6 +16,7 @@ Correção da auditoria: o catálogo possui seis classes. Guerreiro, Mago e Caç
 | Ícones de profissões, recursos, inventário e equipamentos. | [Shikashi’s Fantasy Icons Pack](https://shikashipx.itch.io/shikashis-fantasy-icons-pack), por [Matt Firth (shikashipx)](https://shikashipx.itch.io/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Recortes de 32 × 32 da folha v2, sem recoloração ou redesenho. |
 | Tipografia da marca Paralaxe. | [Antiquity Print](https://ninjikin.itch.io/font-antiquity-script), por [SciGho](https://ninjikin.itch.io/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | © 2021 SciGho. Arquivo da fonte preservado, sem alterações. |
 | Cenas, retratos, animações das profissões e símbolos do jogo. | Ambientação e identidade visual, por Projeto Paralaxe | Produção do projeto | Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. |
+| Panorama vetorial autoral da Cidade Livre. | Projeto Paralaxe | Produção original do projeto; sem assets de terceiros | SVG próprio em `documentacao/arte-cidade/pinturas-antigas/vale-paralaxe-viva.svg`, criado para o redesign Mundo Vivo. |
 
 ## Proveniência e avisos locais
 
@@ -137,9 +138,28 @@ A entrada do jogo reutiliza o ornamento dourado do **Dark Ages UI**, de [Hypnobi
 
 ## Código da dungeon 2D
 
+- Game Assets — psy88620, CC0 1.0: criaturas, objetos e fundos dos caminhos da Aventura. O autor informa que os personagens foram gerados com IA e depois ajustados à grade de pixels. Procedência em `aplicativos/jogo/publico/creditos/caminhos-psy88620.txt`.
+- Pixel Wolf — alizard, CC0 1.0: lobo do duelo na Estrada Baixa. Procedência em `aplicativos/jogo/publico/creditos/lobo-da-estrada.txt`.
 - Dungeon Crawler Now — John VonDrashek, MIT: gerador de salas e estados extraídos do RoomManager. Aviso integral em `aplicativos/jogo/publico/creditos/dungeon-crawler-now.txt`.
-- Hexa Battle — Giacomo Tagliabue, MIT: fórmulas de projeção isométrica e seleção de alvos adaptada para as escolhas da masmorra. Aviso integral em `aplicativos/jogo/publico/creditos/hexa-battle.txt`.
+- Hexa Battle — Giacomo Tagliabue, MIT: seleção de alvos adaptada para as escolhas da masmorra. Aviso integral em `aplicativos/jogo/publico/creditos/hexa-battle.txt`.
 
 Versões, caminhos e modificações: `documentacao/implementacao/DUNGEON-2D-REUSO.md`.
 
-A revisão da cena de Dún Liath usa as texturas procedurais de `AssetGenerator.ts` e o ramo de renderização de tiles simples de `GameSceneInit.ts`, do Dungeon Crawler Now (MIT). Phaser 3.90.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
+A sala jogável de Dún Liath usa a busca de caminho A* do [ROT.js 2.2.1](https://github.com/ondras/rot.js), de Ondřej Žára, BSD-3-Clause, adaptada em `fonte/terceiros/rotJs`; aviso integral em `aplicativos/jogo/publico/creditos/rot-js-BSD.txt`. Phaser 3.90.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
+
+
+### Áreas ilustradas de Atividades — 22/12/2026
+
+A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já produzidas para o Paralaxe em `aplicativos/jogo/publico/arte/atividades`: uma imagem PNG estática por profissão e a animação GIF correspondente. Os sete GIFs originais ficam em `documentacao/arte/oficios-originais` e não vão para quem joga. Os arquivos animados são carregados somente no bloco selecionado; o recurso `prefers-reduced-motion` mantém a versão estática. Nenhum asset externo foi incorporado nesta refatoração. As versões `*-suave.gif` são saídas derivadas, não versionadas no repositório, geradas por `ferramentas/prepararAnimacoesDeOficios.mjs` a partir dos sete GIFs originais. Elas também são cobertas pelo crédito de ambientação e listadas no catálogo porque a preparação/teste do projeto as gera antes da verificação de créditos e do build.
+
+## Jogo vivo — 22/12/2026
+
+| Recurso | Autor | Licença | Uso |
+| --- | --- | --- | --- |
+| Particle Pack 1.1 | [Kenney](https://kenney.nl/assets/particle-pack) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Sete texturas de luz e névoa, reduzidas e convertidas para WebP. [Licença original](aplicativos/jogo/publico/arte/efeitos/kenney/LICENSE.txt) e [proveniência](aplicativos/jogo/publico/creditos/efeitos-kenney.txt). |
+| Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle | [Kenney](https://kenney.nl/assets/tiny-town) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Terreno, construções, moradores e animais do mapa da Cidade Livre; peças das cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath; corpos dos heróis nas salas da masmorra. [Proveniência](aplicativos/jogo/publico/creditos/mapa-kenney.txt). |
+| Brasão, torre, barco, cristal, vagonete, peixe e cais | Projeto Paralaxe | Produção do projeto | Desenhos feitos para o jogo em SVG, PNG e código. |
+
+## Login com Google
+
+- Google G: marca registrada da Google LLC, usada sem alteração apenas no login com a conta Google. O arquivo vem do SVGL, de Pablo Hdez, sob MIT; aviso em `aplicativos/jogo/publico/creditos/svgl-MIT.txt`.

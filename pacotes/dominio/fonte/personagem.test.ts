@@ -49,7 +49,8 @@ describe("criação de personagem", () => {
     })
 
     expect(partida.modoDaPartida).toBe("LOCAL")
-    expect(partida.versaoDoEsquemaDaPartida).toBe(18)
+    expect(partida.versaoDoEsquemaDaPartida).toBe(19)
+    expect(partida.cartas).toMatchObject({ pacotesDisponiveis: 1, fragmentos: 0, idsDasCartasObtidas: [] })
     expect(partida.ocioso.atividadeSecundaria).toBeNull()
     expect(partida.jornada).toEqual({ meta: null, idsDasReceitasFabricadas: [] })
     expect(partida.personagem.prestigio).toEqual({ nivel: 0, pontos: 0, idsDosNosDesbloqueados: [] })

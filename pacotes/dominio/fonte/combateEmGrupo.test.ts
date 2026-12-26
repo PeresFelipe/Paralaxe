@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from './personagem'
 import { simularCombateEmGrupo, type DefinicaoDeParceiroDeCombate } from './combateEmGrupo'
-import type { CatalogoDeConteudoDeCombate, DefinicaoDeInimigo } from './combate'
+import type { CatalogoDeConteudoDeCombate, DefinicaoDeInimigo } from './tiposDeCombate'
 import type { DefinicaoDeEquipamento } from './equipamento'
 
 const classe: DefinicaoDeClasseDoPersonagem = {

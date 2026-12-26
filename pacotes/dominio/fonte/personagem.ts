@@ -3,10 +3,16 @@
  * Reúne o estado persistível dos sistemas; recebe horário, identificadores e conteúdo
  * do chamador, sem acessar React, relógio global ou armazenamento do navegador.
  */
-import { criarEspacosPadraoDeConsumiveis, type EstadoDeCombate } from './combate'
+import type { EstadoDasAmizades } from './amizades'
+import type { EstadoDoAnimo } from './animo'
+import type { EstadoDaVidaReal } from './vidaReal'
+import type { EstadoDosPedidos } from './quadroDePedidos'
+import type { EstadoDasMissoes } from './missoes'
+import { criarEspacosPadraoDeConsumiveis } from './preferenciasDeCombate'
+import type { EstadoDeCombate } from './tiposDeCombate'
 import { criarEstadoInicialDoGrupo, type EstadoDoGrupo } from './grupo'
 import { type EstadoDeFabricacao } from './fabricacao'
-import { type EstadoDeProgressoDaMasmorra } from './masmorra'
+import type { EstadoDeProgressoDaMasmorra } from './tiposDaMasmorra'
 import {
   criarEstadoDosEquipamentosIniciais,
   type IdsDosItensEquipados,
@@ -19,6 +25,7 @@ import { criarJornadaInicial, type EstadoDaJornada } from './jornada'
 import { criarEstadoInicialDaVigilia, type EstadoDaVigilia } from './vigiliaDaCidade'
 import { criarLegadoInicial, type EstadoDoLegado } from './legadoDaCidade'
 import { criarEstadoInicialDosMinigames, type EstadoDosMinigamesDeOficio } from './minigamesDeOficio'
+import { criarEstadoInicialDeCartas, type EstadoDeCartas } from './cartas'
 
 /** Ordem comum à criação, distribuição de pontos e validação dos sete atributos. */
 export const CHAVES_DOS_ATRIBUTOS = [
@@ -51,7 +58,11 @@ export interface EstadoDePrestigioDoPersonagem {
 
 /** Coleção e marcos concluídos são IDs estáveis; os nomes vêm dos catálogos de conteúdo. */
 export interface EstadoDoCodice { idsDescobertos: string[] }
-export interface EstadoDosDesafios { idsConcluidos: string[] }
+export interface EstadoDosDesafios {
+  idsConcluidos: string[]
+  /** Desafios cujas moedas já foram pagas. Ausente em partidas anteriores ao prêmio. */
+  idsPremiados?: string[]
+}
 
 /** Cria o progresso permanente ainda sem níveis, pontos ou nós comprados. */
 export function criarPrestigioInicialDoPersonagem(): EstadoDePrestigioDoPersonagem {
@@ -123,6 +134,12 @@ export interface EstadoDoBanco {
   itensDeEquipamento: InstanciaDeEquipamento[]
 }
 
+/** Quantas ampliações de cada lugar já foram compradas; o tamanho de cada uma fica em armazenamento.ts. */
+export interface AmpliacoesDeEspaco {
+  bolsa: number
+  banco: number
+}
+
 /** Estado individual: equipamento guarda IDs de instâncias; itensDeEquipamento guarda os objetos correspondentes. */
 export interface EstadoDoPersonagem {
   nome: string
@@ -135,6 +152,10 @@ export interface EstadoDoPersonagem {
   ouro: number
   inventario: PilhaDoInventario[]
   banco: EstadoDoBanco
+  /** Ampliações compradas (GDD §37). Ausente em partidas que nunca compraram. */
+  ampliacoes?: AmpliacoesDeEspaco
+  /** Itens que o Mercado não pode comprar: ID da instância de uma peça ou da definição de uma pilha. */
+  idsTravados?: string[]
   equipamento: IdsDosItensEquipados
   itensDeEquipamento: InstanciaDeEquipamento[]
   proximaSequenciaDeEquipamento: number
@@ -145,7 +166,7 @@ export interface EstadoDoPersonagem {
 }
 
 /** Versão estrutural usada pelas migrações. Traduzir nomes internos não exige mudar o formato persistido. */
-export const VERSAO_DO_ESQUEMA_DA_PARTIDA = 18 as const
+export const VERSAO_DO_ESQUEMA_DA_PARTIDA = 19 as const
 
 /** Agregado salvo como uma unidade: personagem, trabalhos, combate, expedição e metas da jornada. */
 export interface PartidaLocal {
@@ -170,8 +191,19 @@ export interface PartidaLocal {
   jornada: EstadoDaJornada
   codice: EstadoDoCodice
   desafios: EstadoDosDesafios
+  cartas: EstadoDeCartas
   vigilia: EstadoDaVigilia // Arquivo histórico da versão 12; não atua no gameplay atual.
   legado: EstadoDoLegado
+  /** Ausente até o Quadro de Pedidos abrir pela primeira vez. */
+  pedidos?: EstadoDosPedidos
+  /** Ausente até o quadro abrir pela primeira vez depois da versão 0.27. */
+  amizades?: EstadoDasAmizades
+  /** Ausente até a primeira conversa com um morador. */
+  missoes?: EstadoDasMissoes
+  /** Ausente até o primeiro trabalho contado. */
+  animo?: EstadoDoAnimo
+  /** Quanto do limite diário da Vida Real já foi usado. Nunca o que a pessoa fez. */
+  vidaReal?: EstadoDaVidaReal
 }
 
 export interface ParametrosDeCriacaoDaPartidaLocal {
@@ -241,6 +273,16 @@ function versaoPresenteEstado(presente: DefinicaoDePresente) {
   return { ouro, inventario, equipamentosConcedidos }
 }
 
+export const LIMITE_DO_NOME_DO_PERSONAGEM = 40
+
+/** Só o nome muda. `atualizadoEm` marca a última vez que o personagem foi jogado e conta o tempo fora: renomear não mexe nele. */
+export function renomearPersonagem(partida: PartidaLocal, nome: string): PartidaLocal {
+  const novo = nome.trim()
+  if (!novo) throw new Error('O personagem precisa possuir um nome.')
+  if (novo.length > LIMITE_DO_NOME_DO_PERSONAGEM) throw new Error(`O nome pode ter até ${LIMITE_DO_NOME_DO_PERSONAGEM} letras.`)
+  return { ...partida, personagem: { ...partida.personagem, nome: novo } }
+}
+
 /**
  * Valida as escolhas e constrói todos os estados iniciais.
  * Copia os atributos do catálogo e devolve uma partida nova; a gravação é responsabilidade da aplicação.
@@ -248,8 +290,8 @@ function versaoPresenteEstado(presente: DefinicaoDePresente) {
 export function criarPartidaLocal(entradaDeDados: ParametrosDeCriacaoDaPartidaLocal): PartidaLocal {
   const nomeDoPersonagem = entradaDeDados.nomeDoPersonagem.trim()
 
-  if (!entradaDeDados.idDaPartida.trim()) throw new Error("O partida precisa possuir um identificador.")
-  if (!entradaDeDados.versaoDoConteudo.trim()) throw new Error("O partida precisa registrar a versão do conteúdo.")
+  if (!entradaDeDados.idDaPartida.trim()) throw new Error("A partida precisa possuir um identificador.")
+  if (!entradaDeDados.versaoDoConteudo.trim()) throw new Error("A partida precisa registrar a versão do conteúdo.")
   if (!nomeDoPersonagem) throw new Error('O personagem precisa possuir um nome.')
 
   validarPersonagemClasse(entradaDeDados.classeDoPersonagem)
@@ -306,6 +348,7 @@ export function criarPartidaLocal(entradaDeDados: ParametrosDeCriacaoDaPartidaLo
     jornada: criarJornadaInicial(),
     codice: { idsDescobertos: [`classe.${entradaDeDados.classeDoPersonagem.id}`] },
     desafios: { idsConcluidos: [] },
+    cartas: criarEstadoInicialDeCartas(),
     vigilia: criarEstadoInicialDaVigilia(),
     legado: criarLegadoInicial(),
     combate: {

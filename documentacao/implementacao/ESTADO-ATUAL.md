@@ -1,5 +1,17 @@
 # Estado atual da implementação
 
+## Atualização técnica — 20/12/2026
+
+A linha de evolução atualiza a renderização de Dún Liath para Phaser 4.3.0, acrescenta cartas complementares às sete profissões e backup JSON validado para saves locais. O esquema atual da partida é 19, com migração a partir do esquema 18 e concessão retroativa dos marcos de profissão.
+
+A CI foi modernizada para Node.js 24 e pnpm 12.3.4 por meio do `pnpm/setup` oficial, com versões de ações atualizadas e instalação congelada pelo lockfile. O pipeline inclui validação estática, tipos, testes, build, capturas responsivas, playthrough de Dún Liath e APK Android. O resultado dos workflows do commit de atualização deve ser consultado no próprio PR; esta documentação não considera uma execução pendente como aprovada.
+
+Os testes atuais também verificam a precisão fracionária dos bônus de tempo e o combate com trabalhos pausados dentro da expedição. O playthrough registra melhor os controles visíveis em telas sem avanço; o build Gradle possui cache e repetição limitada para respostas HTTP 429.
+
+
+A auditoria das branches e a consolidação da evolução técnica estão registradas em [CONSOLIDACAO-BRANCHES-2026-12-20.md](CONSOLIDACAO-BRANCHES-2026-12-20.md). O PR #8 foi redirecionado para `develop`; a integração aguarda a nova CI antes de ser considerada concluída.
+
+
 ## Projeto
 
 **Paralaxe** — título provisório.
@@ -60,7 +72,7 @@ M6 — Versão 0.1 validável                  ✅
 - seis classes e sete presentes iniciais;
 - persistência IndexedDB com esquema versionado e migração automática;
 - sete Profissões;
-- Antiquity Print, de SciGho, integrada à marca sob CC BY 4.0; no tema de jogo, títulos e navegação operacional em Georgia para consistência de acentos; créditos acessíveis na criação/seleção de personagem e no jogo; TTF original preservado com cache sem conexão;
+- Antiquity Print, de SciGho, integrada à marca sob CC BY 4.0; no tema de jogo, títulos e navegação operacional em Georgia para consistência de acentos; créditos acessíveis na tela de acesso e em Configurações, dentro do jogo; TTF original preservado com cache sem conexão;
 - Ícones Shikashi v2, de Matt Firth (shikashipx), integrados por definitionId/SkillId em Atividades, indicadores globais, Inventário, Banco e Equipamento; créditos CC BY 4.0 e proveniência game-icons.net registrados junto aos recortes;
 - arte individual de Pesca em arte em pixels fantasia sombria: GIF 480 × 270 com quatro quadros, selecionado apenas sem preferência de redução de movimento; alternativa PNG estático via `<picture>`;
 - arte individual de Mineração em arte em pixels fantasia sombria: GIF 480 × 270 com seis quadros (golpe, impacto e retorno), selecionado apenas sem preferência de redução de movimento; alternativa PNG estático via `<picture>`;
@@ -134,3 +146,51 @@ Um teste com jogadores humano independente continua recomendado para avaliar rit
 - Supabase;
 - Tauri obrigatório;
 - expansão de conteúdo sem novo escopo definido.
+
+
+## Abertura visual de cartas — branch de implementação
+
+A implementação em features/abertura-visual-cartas introduz a seção independente Cartas, com Pacotes e Coleção. O domínio atual oferece um pacote de cartas de profissões e 21 cartas (comum/incomum); não foram criados tipos, probabilidades, raridades ou recompensas fictícias. A tela revela o resultado já persistido pelo hook, carta por carta. O estado visual da animação é transitório e não participa do save. As ilustrações originais foram adicionadas em atlas SVG com 21 cenas vetoriais, capa SVG e verso SVG. A execução visual e a captura Playwright ainda precisam ser verificadas no checkout local; esta anotação não as declara concluídas.
+
+
+## Validação técnica da seção Cartas — 22/12/2026
+
+- A análise automática de arquitetura, CSS Modules, dependências e idioma passou no commit b2338bab4da46e210f6eead6f54dda261b009a7a.
+- A verificação de tipos passou nesse commit após a atualização do contrato do callback de abertura e do mock de layout.
+- Os testes automatizados passaram nesse commit: 28 arquivos e 130 testes no aplicativo, incluindo os três testes de mapeamento das 21 ilustrações.
+- A verificação de créditos falhou nesse commit porque os três SVGs novos ainda não tinham registros no catálogo JSON. Foram adicionados registros individuais para atlas, capa e verso; a confirmação do verificador e a compilação dependem de uma execução automática posterior.
+- A matriz Playwright agora inclui as sete etapas de Cartas em sete viewports, mas ainda não foi executada e não há capturas reais anexadas.
+- Não foi produzido APK nem validado Android WebView nesta branch. O empacotamento nativo é gerado durante os workflows Capacitor 8; a base atual do PR não aciona o workflow Android e não foi feito disparo manual.
+
+
+## Resultado da validação automática do PR #57 — 22/12/2026
+
+O workflow #555, associado ao commit 2fa211f9740d2f2f51de4534b18eae7c63b6133e, concluiu com sucesso todas as etapas: idioma, testes dos verificadores, análise de arquitetura/CSS/dependências, tipagem, testes automatizados, créditos/licenças e compilação de produção. Foram aprovados 28 arquivos de teste/130 testes no aplicativo e o catálogo registrou 152 recursos visuais, 29 contribuições e 29 avisos locais. O comando agregado pnpm verificar não foi invocado literalmente; suas quatro etapas constituintes foram executadas pelo workflow e passaram.
+
+A matriz Playwright agora contém as sete etapas de Cartas, porém não foi executada contra o jogo nesta sessão. Não há capturas reais anexadas. Também não foi gerado APK nem testado Android WebView: o workflow de APK não tem a branch-base features/automacaoIA entre seus gatilhos e não foi feito disparo manual.
+
+
+## Refatoração visual de Atividades — branch `features/redesign-areas-ilustradas` (22/12/2026)
+
+Implementado nesta branch: seletor em grade ilustrada para as quatro profissões de Coleta e três de Produção; expansão do bloco consultado; nome, cena, nível, XP, barra proporcional e estado de trabalho; layouts compactos e expansivos para mobile/desktop; catálogo de recursos/receitas com apresentação em blocos; uso dos sete GIFs suavizados `*-suave.gif`, gerados por `prepararAnimacoesDeOficios.mjs` a partir dos GIFs originais durante a preparação; fallback PNG para movimento reduzido. A troca da profissão consultada continua sem acionar callbacks de início/parada.
+
+A implementação preserva os comandos e os dados existentes na tela: trabalho principal/secundário/terciário, prioridade, prestígio, minigame, cartas equipadas, ingredientes, requisitos, busca, filtro de bloqueados, comparação de equipamento e acompanhamento da Jornada. Não houve alteração dos pacotes de domínio, conteúdo ou persistência para introduzir mecânicas.
+
+**Validação automatizada do PR #58:** o workflow [Validar versão 0.1 — execução 51094659028](https://github.com/PeresFelipe/Paralaxe/actions/runs/51094659028) concluiu com sucesso. `pnpm analisar`, `pnpm verificar:tipos`, `pnpm testar` (27 arquivos, 127 testes), `pnpm verificar:creditos` e `pnpm compilar` passaram; junto aos testes de idioma e cadência dos GIFs. O script agregado `pnpm verificar` não foi invocado como wrapper, mas todos os seus comandos constituintes foram executados individualmente e passaram. A execução local não foi possível porque o clone deste ambiente não resolveu `github.com`.
+
+
+## Continuação da refatoração visual — revisão 22/12/2026
+
+Além da grade ilustrada em Atividades, a branch agora inclui estilos específicos para Personagem, Equipamentos, Inventário, Cidade, Aventura, Combate e Desafios. As abas de Personagem possuem faixa horizontal acessível; visão geral, peças equipadas, técnicas e bolsa receberam hierarquia visual própria. A Cidade reutiliza a cena evolutiva existente (desktop e mobile) e os ícones originais dos estabelecimentos. A visão geral da Aventura diferencia serviço, masmorra, grupo e desafios. O combate usa a paisagem existente de Aventura como contexto, e os desafios exibem progresso e estado em blocos.
+
+A grade do Inventário recebeu estados de seleção e inspeção mais claros; os cards de profissão receberam tratamento de coleção. A implementação não alterou dados, regras ou persistência.
+
+**Limites de escopo confirmados no código:** não existe destino independente de Cartas, Missões ou Estatísticas na navegação atual. A coleção de cartas integra Atividades; o sistema de Desafios é o destino relacionado a marcos. Não foi criado conteúdo novo para preencher essas lacunas.
+
+**Validação:** a execução automática [#51094659028](https://github.com/PeresFelipe/Paralaxe/actions/runs/51094659028) passou por idioma, arquitetura/CSS/dependências, tipos, 127 testes automatizados, créditos/licenças e compilação de produção. A conferência estática de classes CSS Modules e tokens também passou. O ambiente local não resolveu `github.com`, portanto não houve execução local de Playwright ou WebView. `pnpm validar:visual` e `pnpm validar:visual:jornadas`, inspeção em navegador real, Android WebView e capturas de desktop/mobile permanecem pendentes.
+
+## Integração do PR #58 — 22/12/2026
+
+O PR [#58 — Redesenha Atividades com áreas ilustradas](https://github.com/PeresFelipe/Paralaxe/pull/58) foi integrado à branch `features/automacaoIA` no commit `7e0e7c807b3b2deca800651e65af2ddc8863050`. A integração preservou o PR #57 (Cartas), combinou os tokens CSS sem duplicação, manteve os registros de créditos e reuniu as atualizações de UX, Android, Design System, redesign e evidências. O commit da refatoração e o commit-base do PR #57 permanecem na ancestralidade do merge.
+
+A execução automática pós-atualização [#51099900272](https://github.com/PeresFelipe/Paralaxe/actions/runs/51099900272) falhou exclusivamente na etapa de verificação do idioma das mensagens de commit: o assunto `mesclagem: integrar redesign de áreas ilustradas com Cartas` não usa um prefixo aceito pelo verificador. Os passos posteriores de análise, tipagem, testes, créditos e compilação foram ignorados nessa execução. Portanto, a validação anterior [#51094659028](https://github.com/PeresFelipe/Paralaxe/actions/runs/51094659028) continua válida para o commit anterior do PR #58, mas não comprova a compilação da árvore final integrada. Playwright visual e Android WebView continuam pendentes.

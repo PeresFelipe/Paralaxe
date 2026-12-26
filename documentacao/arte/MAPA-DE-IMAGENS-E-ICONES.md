@@ -10,8 +10,8 @@ Os links abaixo do inventário continuam apontando para o snapshot documentado. 
 
 | Uso | Ponto atual do código |
 | --- | --- |
-| GIFs e faixas Idle das seis classes | `aplicativos/jogo/fonte/features/criacao/CartaoDaClasse/CartaoDaClasse.tsx` |
-| Animação e dimensão da arte de classe | `aplicativos/jogo/fonte/features/criacao/CartaoDaClasse/CartaoDaClasse.module.css` |
+| Folhas Idle das seis classes na escolha | `aplicativos/jogo/fonte/criacao/ArteDaClasse.tsx` |
+| Animação e dimensão da arte de classe | `aplicativos/jogo/fonte/criacao/ArteDaClasse.module.css` |
 | Ícones das abas do personagem | `aplicativos/jogo/fonte/features/personagem/TelaDoPersonagem.tsx` |
 | Ícones dos atalhos de Aventura | `aplicativos/jogo/fonte/features/aventura/TelaDeAventura.tsx` |
 | Ícones dos locais da Cidade | `aplicativos/jogo/fonte/features/cidade/TelaDaCidade.tsx` |
@@ -67,6 +67,8 @@ As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de 
 | mago.gif | [aplicativos/jogo/publico/arte/classes/mago/LuizMelo/mago.gif](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/publico/arte/classes/mago/LuizMelo/mago.gif) | `/arte/classes/mago/LuizMelo/mago.gif` | Criação de personagem — mago | [Aplicativo.tsx:28](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/Aplicativo.tsx#L28); [Aplicativo.tsx:339](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/Aplicativo.tsx#L339); [Aplicativo.tsx:345](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/Aplicativo.tsx#L345) |
 
 ## Ícones de materiais, equipamentos, navegação e ações
+
+> Atualização de 23/12/2026: cada item e equipamento passou a ter um desenho próprio. A associação descrita abaixo para itens é histórica; veja [Um ícone para cada item](../implementacao/ICONES-DOS-ITENS-2026-12-23.md).
 
 | Nome | Arquivo no repositório / saída gerada | URL no jogo | Uso | Ponto do código |
 | --- | --- | --- | --- | --- |
@@ -155,6 +157,8 @@ As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de 
 
 ## Cidade
 
+> Atualização de 22/12/2026: `cidade-reconstrucao.png`, `emblema-estagio-0..4.png` e `icone-*.png` foram removidos por estarem cortados. Os substitutos ficam em `arte/icones/paralaxe/` (`reconstrucao`, `emblema-0..4`, `caneca`, `barraca`, `sacrario`); Ferreiro, Banco e Códice usam os ícones já existentes `ferreiro`, `bau` e `livro-abrir`. As cenas animadas ficam em `arte/cenas-em-pixel/`.
+
 | Nome | Arquivo no repositório / saída gerada | URL no jogo | Uso | Ponto do código |
 | --- | --- | --- | --- | --- |
 | cidade-estagio-0.webp | [aplicativos/jogo/publico/arte/cidade/cidade-estagio-0.webp](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/publico/arte/cidade/cidade-estagio-0.webp) | `/arte/cidade/cidade-estagio-0.webp` | Cena da Cidade Livre — estágio 0 | [cidadeEvolutiva.ts:47](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/pacotes/conteudo/fonte/cidadeEvolutiva.ts#L47); [LegadoDaCidade.tsx:25](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/features/cidade/LegadoDaCidade/LegadoDaCidade.tsx#L25); [LegadoDaCidade.tsx:35](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/features/cidade/LegadoDaCidade/LegadoDaCidade.tsx#L35) |
@@ -191,6 +195,10 @@ As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de 
 | slot-iron.png | [aplicativos/jogo/publico/arte/interface/dark-ages/slot-iron.png](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/publico/arte/interface/dark-ages/slot-iron.png) | `/arte/interface/dark-ages/slot-iron.png` | Molduras/ornamentos da interface — --ui-frame-inventory | [tokens.css:55](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/styles/tokens.css#L55); [tema-do-jogo.css:244](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/tema-do-jogo.css#L244); [tema-do-jogo.css:559](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/tema-do-jogo.css#L559); [GradeDoInventario.module.css:42](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/features/inventario/GradeDoInventario/GradeDoInventario.module.css#L42); [Button.module.css:574](https://github.com/PeresFelipe/Paralaxe/blob/6d6d1a842b0207a291a9b1a285c736bfa921b4eb/aplicativos/jogo/fonte/components/ui/Button/Button.module.css#L574) |
 
 ## Cenas e retratos
+
+> Caminhos da Aventura (24/12/2026): `arte/caminhos/criaturas/`, `arte/caminhos/objetos.png` e `arte/caminhos/fundos/`, montados por `ferramentas/montarCaminhos.py` e usados em `fonte/caminhos`.
+>
+> Duelo da Estrada Baixa (24/12/2026): `arte/estrada/fundo.png` e `arte/estrada/lobo.png`, montados por `ferramentas/montarDueloDaEstrada.py` e usados em `fonte/estrada`. Os heróis usam as folhas originais de `arte/classes`.
 
 | Nome | Arquivo no repositório / saída gerada | URL no jogo | Uso | Ponto do código |
 | --- | --- | --- | --- | --- |

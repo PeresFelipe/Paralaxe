@@ -1,0 +1,6 @@
+.aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-4); width: 100%; box-sizing: border-box; margin-block-end: var(--ui-space-5); padding: var(--ui-space-4); border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-color-surface); color: var(--ui-color-text); }
+.aviso > :first-child { flex: 1 1 var(--ui-dimension-240px); min-width: 0; }
+.aviso :is(h2, p) { margin: 0; }
+.aviso h2 { font: var(--ui-font-weight-semibold) var(--ui-font-size-lg)/var(--ui-line-height-tight) var(--ui-font-family-display); }
+.aviso h2 + p { margin-block-start: var(--ui-space-1); color: var(--ui-color-text-muted); }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }

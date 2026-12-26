@@ -1,0 +1,9 @@
+.raiz { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-3); }
+.raiz > div { display: grid; flex: 1 1 var(--ui-dimension-180px); min-inline-size: 0; gap: var(--ui-space-1); }
+.raiz :is(h2, p) { margin: 0; }
+.raiz > div > h2 { font-size: var(--ui-font-size-lg); }
+.raiz > div > p { font-size: var(--ui-font-size-sm); }
+.janela { width: min(100%, var(--ui-dimension-500px)); padding: var(--ui-space-5); }
+.janela[open] { display: grid; gap: var(--ui-space-4); }
+.janela :is(h2, p) { margin: 0; overflow-wrap: anywhere; }
+.acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-space-2); }

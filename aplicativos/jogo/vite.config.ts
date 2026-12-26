@@ -7,6 +7,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 /** Prepara arquivos derivados antes de servir ou compilar (inclusive ao abrir pelo .bat). */
 const animacoes = {
@@ -25,6 +26,15 @@ const animacoes = {
   },
 }
 
+/** Usa no preview os mesmos cabeçalhos da publicação, para que os testes no navegador exercitem a CSP real. */
+const cabecalhosDaPublicacao = Object.fromEntries(
+  readFileSync(new URL('./publico/_headers', import.meta.url), 'utf8').split('\n')
+    .flatMap((linha) => {
+      const partes = /^ {2}([\w-]+): (.+)$/.exec(linha)
+      return partes ? [[partes[1], partes[2]]] : []
+    }),
+)
+
 export default defineConfig({
   // Recursos desta pasta são copiados sem transformação: /arte/... aponta para publico/arte/....
   publicDir: 'publico',
@@ -40,11 +50,11 @@ export default defineConfig({
   },
   preview: {
     host: '127.0.0.1',
+    headers: cabecalhosDaPublicacao,
   },
   plugins: [animacoes, react(), VitePWA({
-    // Uma nova versão aguarda a confirmação apresentada por EstadoDoJogoWeb.
+    // O jogo nunca recarrega sozinho no meio da partida: EstadoDoJogoWeb avisa e o jogador escolhe.
     registerType: 'prompt',
-    includeAssets: ['favicon.svg'],
     // Metadados usados pelo navegador ao instalar o jogo e criar seu atalho.
     manifest: {
       id: '/',
@@ -59,28 +69,37 @@ export default defineConfig({
       theme_color: '#171d14',
       icons: [
         { src: '/icones/paralaxe-192.png', sizes: '192x192', type: 'image/png' },
-        { src: '/icones/paralaxe-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        { src: '/icones/paralaxe-512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/icones/paralaxe-mascara-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       ],
     },
     workbox: {
-      // Inclui também os avisos de autoria e fontes no cache disponível sem conexão.
-      globPatterns: ['**/*.{js,css,html,svg,png,webp,gif,ttf}', 'fontes/**/*.txt', 'arte/**/*.txt', 'creditos/**/*.txt'],
-      // Fontes de geração e animações não utilizadas permanecem no repositório,
-      // mas não são necessárias ao jogo offline. Todas as artes ativas e licenças ficam no cache.
-      globIgnores: [
-        'arte/classes/guerreiro/MattzArt/Sprites/**',
-        'arte/classes/mago/LuizMelo/Wizard Pack/*.png',
-        'arte/cidade/interface/vigilia-brasa.png',
-        'arte/cidade/interface/vigilia-cronometro.png',
-        'arte/atividades/{mineracao,lenhador,pesca,herbologia,metalurgia,forja,culinaria}.gif',
-      ],
+      // Só o essencial entra na instalação. Baixar as centenas de artes aqui prendia celulares lentos na versão antiga.
+      globPatterns: ['assets/*.{js,css}', 'index.html', 'tema-inicial.js', 'favicon.svg', 'arte/marca/*.webp', 'fontes/*.ttf'],
       // Limite por arquivo do pré-cache; não é o limite de tamanho das partidas salvas.
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       cleanupOutdatedCaches: true,
       // Permite localizar o mesmo recurso pré-armazenado com parâmetros de versão ou rastreamento.
       ignoreURLParametersMatching: [/^v$/, /^utm_/, /^fbclid$/],
-      // Navegações atendidas pelo aplicativo web retornam a página de entrada.
-      navigateFallback: 'index.html',
+      // A versão nova assume sem esperar todas as abas fecharem; quem abre arquivos antigos é tratado em atualizacaoDoJogo.ts.
+      skipWaiting: true,
+      clientsClaim: true,
+      importScripts: ['atualizacao-do-cache.js'],
+      // A página vem sempre da rede; a cópia guardada só entra sem conexão.
+      navigateFallback: null,
+      directoryIndex: '',
+      runtimeCaching: [
+        {
+          urlPattern: ({ request }) => request.mode === 'navigate',
+          handler: 'NetworkOnly',
+          options: { precacheFallback: { fallbackURL: 'index.html' } },
+        },
+        {
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(arte|icones|creditos|fontes|sons\/efeitos)\//.test(url.pathname),
+          handler: 'StaleWhileRevalidate',
+          options: { cacheName: 'paralaxe-arte', cacheableResponse: { statuses: [200] } },
+        },
+      ],
     },
   })],
 })

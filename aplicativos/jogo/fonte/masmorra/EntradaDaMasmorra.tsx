@@ -1,0 +1,100 @@
+/** @file Entrada de Dún Liath: contrato, dificuldade e incursão automática. */
+import { Button, Card } from "@/components/ui";
+import estilos from "@/features/aventura/BancadaDaMasmorra/BancadaDaMasmorra.module.css";
+import { nomesDasDificuldades, type ControleDaMasmorra } from "@/hooks/useMasmorra";
+import PremiosDaDificuldade from "@/masmorra/PremiosDaDificuldade";
+import { obterTomDaChance } from "@/tons/tons";
+import CenaEmPixel from "@/vida/CenaEmPixel";
+import type { PartidaLocal } from "@paralaxe/dominio";
+
+export default function EntradaDaMasmorra({ partida, masmorra }: { partida: PartidaLocal; masmorra: ControleDaMasmorra }) {
+  const { mensagem, mensagemDeErro, ocupado, dificuldadeSelecionada, definirDificuldadeSelecionada, dificuldadesDisponiveis, definirPreparando,
+    presetDeIncursao, definirPresetDeIncursao, nomesDosPresets, tratarAceitarContrato, tratarIniciarIncursao } = masmorra;
+  const temContrato = partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido;
+  return (
+    <section
+      className="funcionalidade-telaDoJogo"
+      aria-labelledby="masmorra-titulo"
+    >
+      <div className="telaDoJogo-tituloDaSecao">
+        <h2 id="masmorra-titulo" className="destaque-titulo">Dún Liath</h2>
+      </div>
+
+      <div className="contexto-arte contexto-arte--masmorra" aria-hidden="true">
+        <CenaEmPixel cena="dun-liath" />
+      </div>
+      {mensagem ? (
+        <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>
+          {mensagem}
+        </p>
+      ) : null}
+
+      <div className={`${estilos.entradaGrade} secao-espacamento`}>
+        <Card className="risco-painel">
+          <h3>Expedição</h3>
+          <p className="atenuado">Atravesse a fortaleza e recupere o Registro de Suprimentos. O que você achar só é seu depois de sair em segurança.</p>
+          {temContrato ? (
+            <>
+              <div className={estilos.opcoesEmLinha} role="group" aria-label="Escolher dificuldade">
+                {(['facil','normal','dificil','impossivel'] as const).map(d => (
+                  <Button key={d} variant="filter"
+                    size="sm" aria-pressed={dificuldadeSelecionada === d} disabled={ocupado || !dificuldadesDisponiveis.includes(d)}
+                    onClick={() => definirDificuldadeSelecionada(d)}>{nomesDasDificuldades[d]}</Button>
+                ))}
+              </div>
+              <PremiosDaDificuldade partida={partida} dificuldade={dificuldadeSelecionada} />
+              {dificuldadesDisponiveis.length < 4 ? <p className="atenuado pequeno-texto">Vencer uma dificuldade abre a próxima.</p> : null}
+              <div data-alvo="suprimentos">
+                <Button variant="primary" fullWidth disabled={ocupado} onClick={() => definirPreparando(true)}>
+                  Preparar expedição
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              {partida.combate.loboDerrotado ? (
+                <Button variant="primary" fullWidth disabled={ocupado} onClick={() => void tratarAceitarContrato()}>
+                  Aceitar contrato
+                </Button>
+              ) : <p data-tom="atencao">Vença antes a luta da Estrada Baixa.</p>}
+            </>
+          )}
+        </Card>
+        <Card className={estilos.incursaoPainel}>
+          <h3>Incursão automática</h3>
+          {partida.masmorra.dunLiathFacilConquistado ? (
+            <>
+              <p className="atenuado">O herói vai sozinho e seu trabalho para. Rende menos que explorar.</p>
+              <div className={estilos.opcoesEmLinha} role="group" aria-label="Tipo de incursão">
+                {(['cautelosa', 'equilibrada', 'ousada'] as const).map(preset => (
+                  <Button key={preset} size="sm"
+                    variant="filter"
+                    aria-pressed={presetDeIncursao === preset}
+                    disabled={ocupado}
+                    onClick={() => definirPresetDeIncursao(preset)}>
+                    {nomesDosPresets[preset]}
+                  </Button>
+                ))}
+              </div>
+              <p>
+                {presetDeIncursao === 'cautelosa' ? <>15 min · <span data-tom={obterTomDaChance(.82)}>82% de chance</span> · 1 Viga</> :
+                  presetDeIncursao === 'equilibrada' ? <>30 min · <span data-tom={obterTomDaChance(.67)}>67% de chance</span> · 3 Vigas</> :
+                    <>60 min · <span data-tom={obterTomDaChance(.52)}>52% de chance</span> · 8 Vigas</>}
+              </p>
+              <p className="atenuado">A chance aumenta com seu nível. O Mercado compra as Vigas.</p>
+              <Button variant="secondary" fullWidth disabled={ocupado} onClick={() => void tratarIniciarIncursao()}>
+                Iniciar Incursão Automática
+              </Button>
+              {partida.masmorra.ultimaIncursaoAutomatica ? (
+                <p className="atenuado">
+                  Última: <span data-tom={partida.masmorra.ultimaIncursaoAutomatica.sucesso ? 'ganho' : 'perigo'}>{partida.masmorra.ultimaIncursaoAutomatica.sucesso ? 'sucesso' : 'falha'}</span>
+                  {' · '}{nomesDosPresets[partida.masmorra.ultimaIncursaoAutomatica.preset]}
+                </p>
+              ) : null}
+            </>
+          ) : <p className="atenuado">Mande o herói sozinho para a masmorra. Abre quando você vencer Dún Liath no Fácil.</p>}
+        </Card>
+      </div>
+    </section>
+  );
+}
