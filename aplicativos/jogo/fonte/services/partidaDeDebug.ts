@@ -3,7 +3,7 @@ import {
   ATIVIDADES_OCIOSAS_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO,
   DEFINICOES_DE_EQUIPAMENTO, CONSUMIVEIS_DE_COMBATE, HABILIDADES_DE_COMBATE,
   ENTRADAS_DO_CODICE, DESAFIOS, PROJETOS_DA_CIDADE, PARCEIROS,
-  obterConjuntoDeHabilidadesAntesDaMasmorra,
+  atualizarQuadroDePedidos, obterConjuntoDeHabilidadesAntesDaMasmorra,
 } from '@paralaxe/conteudo'
 import {
   ANIMO_MAXIMO,
@@ -92,12 +92,14 @@ export function criarPartidaDeDebug(origem: PartidaLocal, id: string, agora: str
   partida.jornada = { meta: null, idsDasReceitasFabricadas: RECEITAS_INICIAIS_DE_FABRICACAO.map(r => r.id) }
   partida.codice = { idsDescobertos: [...new Set(ENTRADAS_DO_CODICE.map(e => e.id))] }
   partida.desafios = { idsConcluidos: DESAFIOS.map(d => d.id) }
-  delete partida.pedidos
+  // Um quadro já fechado abre as histórias dos moradores do começo.
+  partida.pedidos = { quadrosFechados: 1, trocaUsada: false, pedidos: [] }
+  delete partida.missoes
   partida.animo = { pontos: ANIMO_MAXIMO, segundos: 0 }
   partida.legado = {
     distritos: Object.fromEntries(IDS_DOS_DISTRITOS.map(id => [id, 4])) as PartidaLocal['legado']['distritos'],
     creditosDeTransicao: 0,
     historico: PROJETOS_DA_CIDADE.map(p => ({ idDoProjeto: p.id, idDoDistrito: p.distrito, nivel: p.nivel, concluidoEm: agora })),
   }
-  return partida
+  return atualizarQuadroDePedidos(partida)
 }

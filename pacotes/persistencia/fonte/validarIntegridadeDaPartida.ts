@@ -154,6 +154,16 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
       booleano(pedido.concluido, 'pedidos.pedido.concluido')
     }
   }
+  if (partida.missoes !== undefined) {
+    for (const [id, valor] of Object.entries(registro(partida.missoes, 'missoes'))) {
+      identificador(id, 'missoes.id')
+      const missao = registro(valor, 'missoes.missao')
+      natural(missao.concluidos, 'missoes.missao.concluidos'); natural(missao.base, 'missoes.missao.base')
+      const respostas = lista(missao.respostas, 'missoes.missao.respostas')
+      respostas.forEach(resposta => identificador(resposta, 'missoes.missao.respostas'))
+      if (respostas.length - (missao.concluidos as number) !== 0 && respostas.length - (missao.concluidos as number) !== 1) falhar('missoes.missao.respostas')
+    }
+  }
   ids(cartas.idsDasCartasObtidas, 'cartas.idsDasCartasObtidas')
   ids(cartas.marcosDePacoteConcedidos, 'cartas.marcosDePacoteConcedidos')
   const profissoes = registro(partida.profissoes, 'profissoes')

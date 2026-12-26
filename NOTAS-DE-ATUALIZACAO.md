@@ -16,6 +16,16 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.25.0 - 26/12/2026
+
+### Novidades
+
+- Histórias dos moradores: Maeve, da taverna, e Orla, a maga, têm três capítulos cada, com conversa, tarefa e desfecho.
+- Maeve começa a conversar depois do seu primeiro quadro de pedidos fechado. Orla também espera você vencer Dún Liath.
+- Você escolhe o que responder. Eles lembram do que você decidiu, e a última escolha muda um canto do mapa da cidade.
+- Cada capítulo paga moedas, e o último também dá um pacote de cartas. Não há prazo, e nenhuma resposta paga mais que outra.
+- Em Relembrar, você lê de novo o que já aconteceu.
+
 ## 0.24.0 - 25/12/2026
 
 ### Novidades

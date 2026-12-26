@@ -1,6 +1,6 @@
 /** @file Quadro de Pedidos: cinco pedidos, três fecham o quadro. As regras e os pagamentos ficam no domínio. */
 import { useState } from 'react'
-import { atualizarQuadroDePedidos, CARTAS, descreverPedido, MORADORES_DOS_PEDIDOS, obterSubstitutoDoPedido, pedidoEstaPronto, trocarPedidoDoQuadro } from '@paralaxe/conteudo'
+import { atualizarQuadroDePedidos, CARTAS, descreverPedido, MORADORES_DOS_PEDIDOS, obterFalaDoMorador, obterSubstitutoDoPedido, pedidoEstaPronto, trocarPedidoDoQuadro } from '@paralaxe/conteudo'
 import {
   contarPedidosConcluidos, entregarPedido, fecharQuadro, MOEDAS_DO_QUADRO_SEM_CARTAS, obterProgressoDoPedido, PEDIDOS_PARA_FECHAR, quadroPodeFechar, tipoDePacoteEstaNoMaximo,
   type ModoDoPedido, type PartidaLocal, type PedidoDoQuadro, type TipoDoPacote,
@@ -9,6 +9,8 @@ import MiniaturaDaCriatura from '@/caminhos/MiniaturaDaCriatura'
 import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card, ProgressBar } from '@/components/ui'
 import type { DestinoDoPasso } from '@/guia/proximoPasso'
+import HistoriasDosMoradores from '@/missoes/HistoriasDosMoradores'
+import { obterMissaoQueEspera, obterNomeDoMorador } from '@/missoes/missoes'
 import { obterIconeDoItem } from '@/iconesDosRecursos'
 import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
 import { obterDestinoDoPedido } from './pedidos'
@@ -26,6 +28,7 @@ export function AtalhoDoQuadro({ partida, aoAbrir }: { partida: PartidaLocal; ao
   if (!partida.pedidos?.pedidos.length) return null
   const feitos = contarPedidosConcluidos(partida)
   const prontos = partida.pedidos.pedidos.filter(pedido => pedidoEstaPronto(partida, pedido)).length
+  const historia = obterMissaoQueEspera(partida)
   return (
     <Card appearance="soft" className={estilos.atalho}>
       <IconeDoJogo icone="quadro" tamanho={40} />
@@ -34,6 +37,7 @@ export function AtalhoDoQuadro({ partida, aoAbrir }: { partida: PartidaLocal; ao
         <p data-tom={quadroPodeFechar(partida) || prontos > 0 ? 'ganho' : undefined}>
           {quadroPodeFechar(partida) ? 'Escolha seu pacote de cartas' : prontos > 0 ? `${prontos} para entregar` : `${feitos} de ${PEDIDOS_PARA_FECHAR} feitos`}
         </p>
+        {historia ? <p>{obterNomeDoMorador(historia.missao)} {historia.situacao === 'pronta' ? 'espera por você' : 'quer conversar'}</p> : null}
       </div>
       <Button variant="secondary" onClick={aoAbrir}>Ver pedidos</Button>
     </Card>
@@ -97,7 +101,7 @@ export default function QuadroDePedidos({ partida, aoPersistir, aoIr }: {
       ) : <p className="atenuado">Faça três pedidos e escolha um pacote de cartas. Sem prazo.</p>}
       <ul className={estilos.lista}>
         {estado.pedidos.map(pedido => {
-          const { nome, figura, fala } = MORADORES_DOS_PEDIDOS[pedido.modo]
+          const { nome, figura } = MORADORES_DOS_PEDIDOS[pedido.modo]
           const progresso = obterProgressoDoPedido(partida, pedido)
           const pronto = pedidoEstaPronto(partida, pedido)
           const { acao, destino } = obterDestinoDoPedido(partida, pedido)
@@ -105,7 +109,7 @@ export default function QuadroDePedidos({ partida, aoPersistir, aoIr }: {
             <li key={pedido.modo}><Card appearance="soft" className={estilos.pedido} data-concluido={pedido.concluido || undefined}>
               <div className={estilos.morador}>
                 <img src={`/arte/mapa-da-cidade/${figura}.png`} alt="" />
-                <div><strong>{nome}</strong><span>{fala}</span></div>
+                <div><strong>{nome}</strong><span>{obterFalaDoMorador(partida, pedido.modo)}</span></div>
               </div>
               <div className={estilos.objetivo}>
                 <Assunto pedido={pedido} />
@@ -129,6 +133,7 @@ export default function QuadroDePedidos({ partida, aoPersistir, aoIr }: {
           )
         })}
       </ul>
+      <HistoriasDosMoradores partida={partida} aoPersistir={aoPersistir} aoIr={aoIr} />
       <p className="atenuado">Nas entregas, vale o que está na bolsa e no banco. {estado.trocaUsada ? 'Você já usou a troca deste quadro.' : 'Você pode trocar um pedido por quadro, de graça.'}</p>
     </section>
   )

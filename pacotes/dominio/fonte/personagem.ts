@@ -6,6 +6,7 @@
 import type { EstadoDoAnimo } from './animo'
 import type { EstadoDaVidaReal } from './vidaReal'
 import type { EstadoDosPedidos } from './quadroDePedidos'
+import type { EstadoDasMissoes } from './missoes'
 import { criarEspacosPadraoDeConsumiveis } from './preferenciasDeCombate'
 import type { EstadoDeCombate } from './tiposDeCombate'
 import { criarEstadoInicialDoGrupo, type EstadoDoGrupo } from './grupo'
@@ -194,6 +195,8 @@ export interface PartidaLocal {
   legado: EstadoDoLegado
   /** Ausente até o Quadro de Pedidos abrir pela primeira vez. */
   pedidos?: EstadoDosPedidos
+  /** Ausente até a primeira conversa com um morador. */
+  missoes?: EstadoDasMissoes
   /** Ausente até o primeiro trabalho contado. */
   animo?: EstadoDoAnimo
   /** Quanto do limite diário da Vida Real já foi usado. Nunca o que a pessoa fez. */

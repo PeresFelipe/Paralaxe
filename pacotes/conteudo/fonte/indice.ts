@@ -26,3 +26,4 @@ export * from './quadroDePedidos'
 
 export * from './cartas'
 export * from './vidaReal'
+export * from './missoes'

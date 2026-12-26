@@ -2631,6 +2631,8 @@ Diálogos são curtos e objetivos. Lore profundo é opcional.
 
 PNJs lembram decisões relevantes.
 
+Implementado: Maeve (depois do primeiro quadro fechado) e Orla (também depois de vencer Dún Liath no Fácil), no Quadro de Pedidos. Cada história tem três capítulos de conversa, tarefa e desfecho. O estado guarda só os capítulos concluídos e as respostas. A última resposta decide um detalhe do mapa e a fala do morador, sem mudar o pagamento. Os textos não dizem quem rompeu o tratado (§27).
+
 Requisitos podem usar:
 
 - atributo;
