@@ -10,11 +10,11 @@ Os links abaixo do inventário continuam apontando para o snapshot documentado. 
 
 | Uso | Ponto atual do código |
 | --- | --- |
-| Folhas Idle das seis classes na escolha | `aplicativos/jogo/fonte/criacao/ArteDaClasse.tsx` |
-| Animação e dimensão da arte de classe | `aplicativos/jogo/fonte/criacao/ArteDaClasse.module.css` |
-| Ícones das abas do personagem | `aplicativos/jogo/fonte/features/personagem/TelaDoPersonagem.tsx` |
-| Ícones dos atalhos de Aventura | `aplicativos/jogo/fonte/features/aventura/TelaDeAventura.tsx` |
-| Ícones dos locais da Cidade | `aplicativos/jogo/fonte/features/cidade/TelaDaCidade.tsx` |
+| Folhas Idle das seis classes na escolha | `aplicativos/jogo/fonte/funcionalidades/criacao/ArteDaClasse.tsx` |
+| Animação e dimensão da arte de classe | `aplicativos/jogo/fonte/funcionalidades/criacao/ArteDaClasse.module.css` |
+| Ícones das abas do personagem | `aplicativos/jogo/fonte/funcionalidades/personagem/TelaDoPersonagem.tsx` |
+| Ícones dos atalhos de Aventura | `aplicativos/jogo/fonte/funcionalidades/aventura/TelaDeAventura.tsx` |
+| Ícones dos locais da Cidade | `aplicativos/jogo/fonte/funcionalidades/cidade/TelaDaCidade.tsx` |
 
 As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de origem utilizadas apenas na geração e as animações sem consumidor continuam distribuídas, mas não entram no pré-cache offline. As versões exibidas no jogo e os avisos de licença continuam incluídos.
 
@@ -196,9 +196,9 @@ As URLs, autores e licenças do inventário permanecem os mesmos. As imagens de 
 
 ## Cenas e retratos
 
-> Caminhos da Aventura (24/12/2026): `arte/caminhos/criaturas/`, `arte/caminhos/objetos.png` e `arte/caminhos/fundos/`, montados por `ferramentas/montarCaminhos.py` e usados em `fonte/caminhos`.
+> Caminhos da Aventura (24/12/2026): `arte/caminhos/criaturas/`, `arte/caminhos/objetos.png` e `arte/caminhos/fundos/`, montados por `ferramentas/arte/montarCaminhos.py` e usados em `fonte/caminhos`.
 >
-> Duelo da Estrada Baixa (24/12/2026): `arte/estrada/fundo.png` e `arte/estrada/lobo.png`, montados por `ferramentas/montarDueloDaEstrada.py` e usados em `fonte/estrada`. Os heróis usam as folhas originais de `arte/classes`.
+> Duelo da Estrada Baixa (24/12/2026): `arte/estrada/fundo.png` e `arte/estrada/lobo.png`, montados por `ferramentas/arte/montarDueloDaEstrada.py` e usados em `fonte/estrada`. Os heróis usam as folhas originais de `arte/classes`.
 
 | Nome | Arquivo no repositório / saída gerada | URL no jogo | Uso | Ponto do código |
 | --- | --- | --- | --- | --- |

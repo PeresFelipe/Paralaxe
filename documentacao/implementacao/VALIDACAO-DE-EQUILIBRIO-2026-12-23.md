@@ -1,6 +1,6 @@
 # Validação de equilíbrio — 23/12/2026
 
-Números medidos com as funções reais do jogo, sem guarda ativa do jogador. Vitórias em 200 tentativas por caso. `pacotes/conteudo/fonte/equilibrio.test.ts` protege os principais.
+Números medidos com as funções reais do jogo, sem guarda ativa do jogador. Vitórias em 200 tentativas por caso. `pacotes/conteudo/fonte/combate/equilibrio.test.ts` protege os principais.
 
 ## Corrigido
 

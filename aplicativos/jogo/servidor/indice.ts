@@ -3,8 +3,8 @@
  * Quem prova a identidade é o Google: o comprovante é conferido de novo neste lado e trocado por uma
  * sessão em cookie que o código da página não consegue ler.
  */
-import { confirmarContaGoogle, lerFimDoComprovante } from '../fonte/conta/contaGoogle'
-import { ID_PUBLICO_DO_CLIENTE } from '../fonte/conta/idDoCliente'
+import { confirmarContaGoogle, lerFimDoComprovante } from '../fonte/funcionalidades/conta/contaGoogle'
+import { ID_PUBLICO_DO_CLIENTE } from '../fonte/funcionalidades/conta/idDoCliente'
 import { DURACAO_DA_SESSAO_EM_SEGUNDOS, LIMITE_DA_PARTIDA, responder } from './contaDoJogador'
 import type { Ambiente } from './contratos'
 

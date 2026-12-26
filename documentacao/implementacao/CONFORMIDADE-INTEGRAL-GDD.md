@@ -14,8 +14,8 @@ Referência canônica: `documentacao/GDD.md`, 75 seções. Base de código: bran
 | Seções | Requisito | Situação | Código / testes verificados ou referência | Trabalho pendente |
 | --- | --- | --- | --- | --- |
 | 1–3 | Nome, escopo e filosofia | Parcial | `documentacao/GDD.md`, shell do jogo | Confirmar pontos em aberto da seção 46 |
-| 4 | Nível geral 1–99, pontos de atributo | Parcial | `pacotes/dominio/fonte/progressao.ts`, `progressao.test.ts` | Validar balanceamento definitivo, progressão narrativa e pacing |
-| 5–6 | Classes e presentes | Base implementada | `pacotes/conteudo/fonte/criacaoDePersonagem.ts` | Refinamento de conteúdo/UX |
+| 4 | Nível geral 1–99, pontos de atributo | Parcial | `pacotes/dominio/fonte/personagem/progressao.ts`, `progressao.test.ts` | Validar balanceamento definitivo, progressão narrativa e pacing |
+| 5–6 | Classes e presentes | Base implementada | `pacotes/conteudo/fonte/personagem/criacaoDePersonagem.ts` | Refinamento de conteúdo/UX |
 | 7–9 | Sete Ofícios 1–99, Prestígios, ferramentas e minigames | Parcial | `ocioso.ts`, `fabricacao.ts`, `prioridadesDeOficio.ts`, `minigamesDeOficio.ts`, `prestigiosAvancados.test.ts`, `minigamesDeOficio.test.ts` | Prestígio I–III: dois ou três trabalhos e prioridades implementados; sete desafios opcionais de escolha integrados. Pendem balanceamento, profundidade dos minigames, raridades e mais ferramentas |
 | 10–14 | Convenções, coleta/Metalurgia/Forja/Culinária | Parcial | `atividadesOciosas.ts`, `receitasDeFabricacao.ts`, `conteudoDePrestigios.ts`, `conteudoDePrestigios.test.ts` | Marcos normais até 90 e catálogos exclusivos I–III implantados: 84 coletas, 63 receitas, 21 equipamentos e 21 consumíveis. Faltam profundidade de técnicas, decisões de balanceamento e condições especiais das linhas |
 | 15 | Reforços sem falha +0 → +2 | Implementado na trilha básica | `fabricacao.ts`, `equipamento.ts`, `fabricacao.test.ts`, `receitasDeFabricacao.ts` | +0→+1 e +1→+2 funcionais, sem falha, com fragmento especial de Fairtheoir. Ainda pendem variações de materiais e ajustes finais de balanceamento |
@@ -36,7 +36,7 @@ Referência canônica: `documentacao/GDD.md`, 75 seções. Base de código: bran
 
 ### Entrega A — níveis de 1 a 99
 
-Arquivos: `pacotes/dominio/fonte/ocioso.ts`, `progressao.ts`, três arquivos de testes e `TelaDeAtividades.tsx`.
+Arquivos: `pacotes/dominio/fonte/oficios/ocioso.ts`, `progressao.ts`, três arquivos de testes e `TelaDeAtividades.tsx`.
 
 - O limite efetivo de profissão e personagem foi elevado para 99.
 - Os custos históricos das nove primeiras transições foram preservados.
@@ -46,7 +46,7 @@ Arquivos: `pacotes/dominio/fonte/ocioso.ts`, `progressao.ts`, três arquivos de 
 
 ### Entrega C — ferramentas de coleta
 
-Arquivos: `pacotes/dominio/fonte/equipamento.ts`, `ocioso.ts`, `pacotes/conteudo/fonte/equipamento.ts`, `receitasDeFabricacao.ts`, serviço de processamento e telas de atividades/equipamento.
+Arquivos: `pacotes/dominio/fonte/personagem/equipamento.ts`, `ocioso.ts`, `pacotes/conteudo/fonte/personagem/equipamento.ts`, `receitasDeFabricacao.ts`, serviço de processamento e telas de atividades/equipamento.
 
 - As quatro ferramentas base (Picareta, Machado de Corte, Equipamento de Pesca e Kit de Herbologia) são fabricadas na Forja e equipadas em **slots próprios**, separados de armas e armaduras.
 - A ferramenta equipada concede **XP adicional determinístico** exclusivamente no Ofício correspondente; sem durabilidade ou resultado secundário.
@@ -56,7 +56,7 @@ Arquivos: `pacotes/dominio/fonte/equipamento.ts`, `ocioso.ts`, `pacotes/conteudo
 
 ### Entrega B — coleta e fabricação de nível 10 dos Ofícios restantes
 
-Arquivos: `pacotes/conteudo/fonte/atividadesOciosas.ts`, `receitasDeFabricacao.ts`, `equipamento.ts`, `combate.ts`, ícones/rótulos da aplicação e teste de integração `expansaoOficiosNivel10.test.ts`.
+Arquivos: `pacotes/conteudo/fonte/oficios/atividadesOciosas.ts`, `receitasDeFabricacao.ts`, `equipamento.ts`, `combate.ts`, ícones/rótulos da aplicação e teste de integração `expansaoOficiosNivel10.test.ts`.
 
 - Lenhador: **Beith** → Arco de Beith fabricável na Forja, utilizável em combate.
 - Pesca: **Breac** → Breac Assado, utilizável como consumível de combate.
@@ -82,7 +82,7 @@ Arquivos: `pacotes/conteudo/fonte/atividadesOciosas.ts`, `receitasDeFabricacao.t
 - **GDD §14:** Trosc Defumado, Extrato de Aiteann e Refeição de Bradán e Raithneach.
 - Os catálogos existentes fornecem desbloqueios, ciclos offline, Códice e interfaces. Os IDs de saves anteriores permanecem inalterados e nenhuma migração estrutural é necessária.
 - **Ainda provisório:** custos, cadências, XP, peças novas e efeitos de equipamento/consumíveis. Não foram definidos como cânone pelo GDD.
-- Testes: `pacotes/conteudo/fonte/progressoOficiosNiveis45e60.test.ts` (bloqueios, consumo, saída, Códice e compatibilidade com saves).
+- Testes: `pacotes/conteudo/fonte/oficios/progressoOficiosNiveis45e60.test.ts` (bloqueios, consumo, saída, Códice e compatibilidade com saves).
 
 ### Entrega F — recursos normais 75/90 integrados à produção
 

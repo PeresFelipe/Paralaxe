@@ -10,7 +10,7 @@ Arquivos, pastas, tipos, funções, variáveis, propriedades próprias, classes 
 
 | Antes | Agora |
 | --- | --- |
-| `apps/game/src/App.tsx` | `aplicativos/jogo/fonte/Aplicativo.tsx` |
+| `apps/game/src/App.tsx` | `aplicativos/jogo/fonte/aplicativo/Aplicativo.tsx` |
 | `apps/game/public/art/classes` | `aplicativos/jogo/publico/arte/classes` |
 | `packages/domain` | `pacotes/dominio` |
 | `packages/content` | `pacotes/conteudo` |
@@ -64,12 +64,12 @@ A revisão também restaurou os botões Voltar e Continuar na escolha de classe:
 
 O português brasileiro é o idioma obrigatório para identificadores próprios, caminhos e mensagens de commit. Nomes impostos por bibliotecas, APIs da plataforma, elementos HTML/ARIA/CSS, formatos de configuração e arquivos originais de autoria/licença permanecem nos respectivos contratos.
 
-A automação `ferramentas/verificarIdioma.mjs`, executada em propostas de alteração, valida:
+A automação `ferramentas/verificacoes/verificarIdioma.mjs`, executada em propostas de alteração, valida:
 - Assuntos de commits com prefixos em português (`funcionalidade:`, `correcao:`, `refatoracao:`, `documentacao:`, `teste:`, `infraestrutura:`, `desempenho:`, `estilo:`, `acessibilidade:` ou `integracao:`).
 - Novos caminhos de código, impedindo os nomes legados em inglês já identificados.
 - Linhas novas de TypeScript/TSX/CSS que reintroduzam nomes de componentes próprios em inglês.
 
-Os identificadores e caminhos antigos ainda existentes são tratados como dívida de migração, não como autorização para criar novas ocorrências. Ao modificar uma área, prefira nomes em português e converta os nomes legados gradualmente. O verificador possui testes próprios em `ferramentas/verificarIdioma.test.mjs`.
+Os identificadores e caminhos antigos ainda existentes são tratados como dívida de migração, não como autorização para criar novas ocorrências. Ao modificar uma área, prefira nomes em português e converta os nomes legados gradualmente. O verificador possui testes próprios em `ferramentas/verificacoes/verificarIdioma.test.mjs`.
 
 ## Padrão de mensagens de commit
 

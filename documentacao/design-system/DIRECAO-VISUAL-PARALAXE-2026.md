@@ -29,7 +29,7 @@ A expressão pretendida combina:
 
 ## 3. Paleta semântica herdada e papel
 
-Os valores continuam centralizados em `aplicativos/jogo/fonte/styles/tokens.css`.
+Os valores continuam centralizados em `aplicativos/jogo/fonte/compartilhado/estilos/tokens.css`.
 
 | Token existente | Valor na revisão de base | Papel |
 |---|---|---|

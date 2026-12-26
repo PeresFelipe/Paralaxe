@@ -20,10 +20,10 @@ Para importar o ZIP `paralaxe-cidade-artes-vigilia.zip` (arquivo fornecido separ
 
 ```sh
 git switch codex/vigilia-cidade-evolutiva-2026-11-03
-python3 ferramentas/importarArtesDaCidade.py /caminho/paralaxe-cidade-artes-vigilia.zip
+python3 ferramentas/arte/importarArtesDaCidade.py /caminho/paralaxe-cidade-artes-vigilia.zip
 pnpm verificar
 pnpm compilar
-git add aplicativos/jogo/publico/arte/cidade pacotes/conteudo/fonte/cidadeEvolutiva.ts aplicativos/jogo/fonte/catalogoDeCreditos.json
+git add aplicativos/jogo/publico/arte/cidade pacotes/conteudo/fonte/cidade/cidadeEvolutiva.ts aplicativos/jogo/fonte/funcionalidades/creditos/catalogoDeCreditos.json
 git commit -m "feat(arte): integra cenarios e icones da Cidade Livre"
 git push origin codex/vigilia-cidade-evolutiva-2026-11-03
 ```

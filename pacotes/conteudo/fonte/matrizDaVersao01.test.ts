@@ -16,14 +16,14 @@ import {
   type RecursosDeCombate,
   type PartidaLocal,
 } from '@paralaxe/dominio'
-import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem'
+import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './personagem/criacaoDePersonagem'
 import {
   obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeConsumivelDeCombate,
   obterDefinicaoDeInimigo,
   obterConjuntoDeHabilidadesAntesDaMasmorra,
-} from './combate'
-import { obterDefinicaoDeEquipamento } from './equipamento'
+} from './combate/combate'
+import { obterDefinicaoDeEquipamento } from './personagem/equipamento'
 
 const catalogo = {
   obterDefinicaoDeEquipamento,

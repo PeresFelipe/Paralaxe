@@ -847,8 +847,8 @@
   "integracaoEmExecucao": {
     "estado": "integrado",
     "diretorioDosRecursos": "aplicativos/jogo/publico/arte/icones/shikashi",
-    "componente": "aplicativos/jogo/fonte/components/jogo/IconeDoJogo/IconeDoJogo.tsx",
-    "mapeamento": "aplicativos/jogo/fonte/iconesDosRecursos.ts",
+    "componente": "aplicativos/jogo/fonte/compartilhado/componentes/jogo/IconeDoJogo/IconeDoJogo.tsx",
+    "mapeamento": "aplicativos/jogo/fonte/compartilhado/apresentacao/iconesDosRecursos.ts",
     "quantidadeDeRecortes": 41,
     "idsDeDefinicoesEProfissoesMapeados": 49,
     "idsAusentes": [

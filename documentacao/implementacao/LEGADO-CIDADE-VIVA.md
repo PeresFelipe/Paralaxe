@@ -51,10 +51,10 @@ Mantidos os cinco panoramas 16:9 WebP `cidade-estagio-{0..4}.webp`, versões men
 
 ## Arquitetura
 
-- `pacotes/dominio/fonte/legadoDaCidade.ts`: regras puras de projeto, validação, custos, economia, idempotência e estágio visual.
-- `pacotes/conteudo/fonte/projetosDaCidade.ts`: dados dos 32 projetos e consulta por ID.
-- `aplicativos/jogo/fonte/features/cidade/LegadoDaCidade/`: cena WebP com fallback, resumo, listagem responsiva e feedback de conquistas.
-- `aplicativos/jogo/fonte/hooks/useAplicativoDaPartida.ts`: recebe intenção `idDoProjeto` e executa o comando na fila de gravação existente.
+- `pacotes/dominio/fonte/cidade/legadoDaCidade.ts`: regras puras de projeto, validação, custos, economia, idempotência e estágio visual.
+- `pacotes/conteudo/fonte/cidade/projetosDaCidade.ts`: dados dos 32 projetos e consulta por ID.
+- `aplicativos/jogo/fonte/funcionalidades/cidade/obras/`: cena WebP com fallback, resumo, listagem responsiva e feedback de conquistas.
+- `aplicativos/jogo/fonte/aplicativo/partida/useAplicativoDaPartida.ts`: recebe intenção `idDoProjeto` e executa o comando na fila de gravação existente.
 - `pacotes/persistencia/fonte/repositorioDePartidasIndexedDb.ts`: migração e validação de schema 13.
 
 `vigiliaDaCidade.ts` permanece como implementação histórica para os contratos de compatibilidade anteriores; sua API deixa de ser exposta à aplicação. O diretório de UI `VigiliaDaCidade` é retirado quando aplicado o pacote.

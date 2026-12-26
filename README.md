@@ -46,12 +46,13 @@ Na página **Configurações** (trilho lateral; no celular, a engrenagem do cabe
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `aplicativos/jogo/fonte` | Telas, componentes React e estilos |
+| `aplicativos/jogo/fonte` | Telas, componentes React e estilos, por assunto (veja [onde cada coisa fica](ARCHITECTURE.md#onde-cada-coisa-fica)) |
 | `aplicativos/jogo/publico` | Imagens, animações, fontes e avisos de licença |
 | `pacotes/dominio/fonte` | Regras e estado do jogo |
 | `pacotes/conteudo/fonte` | Catálogos de classes, itens, receitas e masmorras |
 | `pacotes/persistencia/fonte` | IndexedDB, migrações e compatibilidade das partidas |
 | `pacotes/interface/fonte` | Contratos compartilhados de interface |
+| `ferramentas` | Verificações, roteiros de navegador e geração de arte |
 | `documentacao` | GDD, experiência do usuário, pesquisas e validação |
 
 Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/conteudo`, `@paralaxe/persistencia` e `@paralaxe/interface`. As fronteiras e dependências permitidas estão em `ARCHITECTURE.md`; as regras de idioma e commits são verificadas em propostas de alteração.
@@ -85,7 +86,7 @@ Os créditos do jogo estão organizados por personagens, interface, tipografia, 
 
 Consulte [CREDITOS.md](CREDITOS.md) para ver as atribuições completas, os avisos preservados e a pendência de autoria individual dos desenhos-base do game-icons.net. O botão **Créditos e licenças** abre os mesmos registros dentro do jogo.
 
-Para acrescentar recursos, edite `aplicativos/jogo/fonte/catalogoDeCreditos.json`. Execute `pnpm verificar:creditos` para conferir a cobertura das imagens e fontes e a existência dos avisos. Essa verificação também faz parte de `pnpm verificar` e da automação do GitHub.
+Para acrescentar recursos, edite `aplicativos/jogo/fonte/funcionalidades/creditos/catalogoDeCreditos.json`. Execute `pnpm verificar:creditos` para conferir a cobertura das imagens e fontes e a existência dos avisos. Essa verificação também faz parte de `pnpm verificar` e da automação do GitHub.
 
 
 A revisão visual das áreas de Atividades e suas decisões estão registradas em [Redesenho de áreas ilustradas](documentacao/implementacao/REFATORACAO-AREAS-ILUSTRADAS-2026-12-22.md) e na [pesquisa de referências e tecnologias](documentacao/pesquisa/REFERENCIAS-AREAS-ILUSTRADAS-2026-12-22.md).

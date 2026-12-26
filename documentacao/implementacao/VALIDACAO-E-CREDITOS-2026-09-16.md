@@ -15,7 +15,7 @@ Revisão sobre a `main` publicada em `61013b7b86f4ab690ec47b0182d579806a536109`.
 | Distribuição dos avisos | Os 11 avisos existem na saída compilada e constam do manifesto de cache |
 | Documentação | Links locais de README e CREDITOS conferidos |
 
-As verificações locais usaram diretamente os executáveis instalados de TypeScript, Oxlint, Vitest e Vite, equivalentes às etapas dos scripts dos pacotes. O verificador de créditos foi executado com `node ferramentas/verificarCreditos.mjs`. A automação do repositório executa `pnpm verificar` e `pnpm compilar` ao publicar na `main`.
+As verificações locais usaram diretamente os executáveis instalados de TypeScript, Oxlint, Vitest e Vite, equivalentes às etapas dos scripts dos pacotes. O verificador de créditos foi executado com `node ferramentas/verificacoes/verificarCreditos.mjs`. A automação do repositório executa `pnpm verificar` e `pnpm compilar` ao publicar na `main`.
 
 ## Fluxos exercitados na compilação atual
 

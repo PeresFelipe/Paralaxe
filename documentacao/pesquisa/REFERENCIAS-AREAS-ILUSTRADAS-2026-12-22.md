@@ -40,7 +40,7 @@ O projeto já declara Phaser 4.3.0 e sua arquitetura o reserva à apresentação
 
 ## Auditoria de assets e licenças
 
-**Usados:** os 14 arquivos de arte fonte versionados em `aplicativos/jogo/publico/arte/atividades`: sete PNGs estáticos e sete GIFs originais. Os caminhos `*-suave.gif` são derivados de build/teste, criados por `ferramentas/prepararAnimacoesDeOficios.mjs` e cobertos pelo mesmo crédito da produção visual do projeto; não são arquivos fonte versionados.
+**Usados:** os 14 arquivos de arte fonte versionados em `aplicativos/jogo/publico/arte/atividades`: sete PNGs estáticos e sete GIFs originais. Os caminhos `*-suave.gif` são derivados de build/teste, criados por `ferramentas/arte/prepararAnimacoesDeOficios.mjs` e cobertos pelo mesmo crédito da produção visual do projeto; não são arquivos fonte versionados.
 
 **Avaliados, não integrados:**
 

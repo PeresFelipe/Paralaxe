@@ -36,15 +36,15 @@ As melhorias são visuais e narrativas nesta etapa. Não concedem bônus de ouro
 
 ## Estrutura técnica
 
-- `pacotes/dominio/fonte/vigiliaDaCidade.ts`: estado, validações, sessões, recompensas, estágios e compras (funções puras).
-- `pacotes/conteudo/fonte/cidadeEvolutiva.ts`: catálogo de distritos, custos, textos e manifesto de assets.
-- `aplicativos/jogo/fonte/hooks/useAplicativoDaPartida.ts`: aplica intenções na fila da partida, nunca via snapshots enviados pelas telas; a compra no Mercado também passa a usar comandos com o estado mais recente.
+- `pacotes/dominio/fonte/cidade/vigiliaDaCidade.ts`: estado, validações, sessões, recompensas, estágios e compras (funções puras).
+- `pacotes/conteudo/fonte/cidade/cidadeEvolutiva.ts`: catálogo de distritos, custos, textos e manifesto de assets.
+- `aplicativos/jogo/fonte/aplicativo/partida/useAplicativoDaPartida.ts`: aplica intenções na fila da partida, nunca via snapshots enviados pelas telas; a compra no Mercado também passa a usar comandos com o estado mais recente.
 - `aplicativos/jogo/fonte/features/cidade/VigiliaDaCidade/`: cena vetorial, tela de sessão, resumo, melhorias e CSS Module.
 - `pacotes/persistencia/fonte/repositorioDePartidasIndexedDb.ts`: migração do esquema 11 para 12 e estado inicial vazio para versões ainda mais antigas.
 
 ## Manifesto gráfico
 
-O componente mantém uma cena SVG própria e leve até a arte final estar disponível. Os recursos finais serão ativados por `CENAS_DA_CIDADE` em `pacotes/conteudo/fonte/cidadeEvolutiva.ts`.
+O componente mantém uma cena SVG própria e leve até a arte final estar disponível. Os recursos finais serão ativados por `CENAS_DA_CIDADE` em `pacotes/conteudo/fonte/cidade/cidadeEvolutiva.ts`.
 
 - Cenas completas em proporção 16:9: `/arte/cidade/cidade-estagio-0.webp` até `/arte/cidade/cidade-estagio-4.webp`.
 - Camadas com transparência: `/arte/cidade/camadas/<id-do-distrito>.webp`.

@@ -28,7 +28,7 @@ A estrutura também oferece acesso rápido a Jornada, Inventário e Trabalhos em
 
 ### Coleção de cartas — funcionalidade confirmada no código
 
-O domínio (`pacotes/dominio/fonte/cartas.ts`) e catálogo (`pacotes/conteudo/fonte/cartas.ts`) definem:
+O domínio (`pacotes/dominio/fonte/cartas/cartas.ts`) e catálogo (`pacotes/conteudo/fonte/cartas/cartas.ts`) definem:
 
 - 14 cartas no total, duas para cada uma das sete profissões.
 - Raridades existentes: comum e incomum.
@@ -108,4 +108,4 @@ A pós-validação deverá repetir a mesma matriz. Os fluxos de gameplay, os doi
 - [Sistema atual de cartas](../implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md)
 - [Padrões CSS e HTML](../padroes-interface-css.md)
 - [Direção visual do redesign](../design-system/DIRECAO-VISUAL-PARALAXE-2026.md)
-- [Decisão arquitetural UI/UX](../arquitetura/ADR-0001-DIRECAO-UI-UX-E-REVELACAO-DE-CARTAS.md)
+- [Decisão arquitetural UI/UX](../arquitetura/decisoes/ADR-0001-DIRECAO-UI-UX-E-REVELACAO-DE-CARTAS.md)
