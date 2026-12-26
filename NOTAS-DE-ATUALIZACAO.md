@@ -16,6 +16,13 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.28.2 - 26/12/2026
+
+### Novidades
+
+- O Acólito causa mais dano: a Maça Simples agora fica mais forte com a Fé, e a Maça do Bastião aproveita melhor esse atributo.
+- A mudança vale também para quem já joga.
+
 ## 0.28.1 - 26/12/2026
 
 ### Novidades

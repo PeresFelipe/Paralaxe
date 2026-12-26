@@ -127,6 +127,14 @@ describe('primeira masmorra', () => {
   })
 })
 
+describe('armas de Fé', () => {
+  it('toda maça fica mais forte com a Fé, o atributo do Acólito', () => {
+    const macas = DEFINICOES_DE_EQUIPAMENTO.filter(({ id }) => id.startsWith('arma.') && id.includes('maca')).map(({ id }) => obterDefinicaoDeEquipamento(id)!)
+    expect(macas.length).toBeGreaterThanOrEqual(8)
+    for (const { nome, combateDaArma } of macas) expect(combateDaArma?.escalonamento.fe, nome).toBeDefined()
+  })
+})
+
 describe('dificuldades altas', () => {
   it('no nível 25, com a peça da guarnição e poucas poções, toda classe tem chance real no Difícil', () => {
     const POCAO = 'item.consumivel.campo-preparacao'
