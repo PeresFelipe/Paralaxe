@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, Modal, ProgressBar, SelectField, TextField, type ButtonVariant } from '@/compartilhado/componentes/interface'
+import { Button, Card, Modal, ProgressBar, SelectField, TextField } from '@/compartilhado/componentes/interface'
 import styles from './KitDeInterface.module.css'
 import { MenuDeOpcoes, type OpcaoDeMenu } from '@/compartilhado/componentes/interface/MenuDeOpcoes/MenuDeOpcoes'
 import { useTemaDaInterface } from '@/compartilhado/ganchos/useTemaDaInterface'
 
-const variantes: ButtonVariant[] = [
+const variantes = [
   'primary', 'secondary', 'danger', 'ghost', 'profession', 'node', 'journey',
   'recipe', 'route', 'navigation', 'tab', 'hud', 'activity', 'location',
   'filter', 'inventory', 'creation', 'saveCard', 'icon',
-]
+] as const
 
 export function KitDeInterface() {
   const [dialogoAberto, definirDialogoAberto] = useState(false)

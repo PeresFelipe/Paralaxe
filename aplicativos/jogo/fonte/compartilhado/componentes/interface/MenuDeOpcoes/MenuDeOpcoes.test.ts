@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Button } from '@/compartilhado/componentes/interface/Button/Button'
+import { Button } from '@/compartilhado/componentes/interface'
 import { MenuDeOpcoes } from './MenuDeOpcoes'
 
 /** Evita que os rótulos dos indicadores de recursos afetem outras grades do cabeçalho. */
