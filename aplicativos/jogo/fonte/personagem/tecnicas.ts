@@ -25,6 +25,6 @@ export function obterIconeDaTecnica(tecnica: DefinicaoDeHabilidadeDeCombate): No
   if (tecnica.curar) return 'coracao'
   if (tecnica.restaurar) return 'pulmoes'
   if (tecnica.melhoriaDeEvasao) return 'botas-couro'
-  if (tecnica.melhoriaDeReducaoDeDano) return 'escudo-madeira'
+  if (tecnica.melhoriaDeReducaoDeDano && !tecnica.dano) return 'escudo-madeira'
   return tecnica.dano?.tipo === 'base-escalonamento' ? 'orbe-azul' : tecnica.dano?.tipoDeDano === 'perfuracao' ? 'adaga' : 'espada-longa'
 }

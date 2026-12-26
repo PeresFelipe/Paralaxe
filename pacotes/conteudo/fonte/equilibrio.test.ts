@@ -6,7 +6,7 @@ import {
   obterLimiteDeAusenciaDaPartida, obterLimiteDeEspacosDoBanco, planejarIncursaoAutomatica, resolverSalaDaMasmorra, type DefinicaoDeMasmorra, type IdDoDistrito, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO, SAQUES,
+  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_DIFICIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO, SAQUES,
   obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo, obterDefinicaoDeMasmorra, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem,
 } from './indice'
@@ -128,6 +128,30 @@ describe('primeira masmorra', () => {
 })
 
 describe('dificuldades altas', () => {
+  it('no nível 25, com a peça da guarnição e poucas poções, toda classe tem chance real no Difícil', () => {
+    const POCAO = 'item.consumivel.campo-preparacao'
+    const preparo = {
+      guerreiro: ['forca', 'arma.guarnicao-espada'], mago: ['inteligencia', 'arma.campanha-cajado'], cacador: ['destreza', 'arma.patrulha-arco'],
+      acolito: ['fe', 'arma.bastiao-maca'], ladino: ['destreza', null], errante: ['forca', 'arma.vigia-lanca'],
+    } as const
+    for (const classe of CLASSES_DE_PERSONAGEM) {
+      const [atributo, arma] = preparo[classe.id]
+      const inicial = nova(classe)
+      const pecas = ['armadura.guarnicao-elmo', 'armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-perneiras', ...(arma ? [arma] : [])]
+        .map(id => ({ idDaDefinicao: id, idDaInstancia: `teste-${id}`, nivelDeReforco: 1 as const }))
+      const atributos = { ...inicial.personagem.atributos }
+      atributos[atributo] += 14; atributos.vitalidade += 10
+      let partida: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem, nivel: 25, atributos,
+        inventario: [{ idDaDefinicao: POCAO, quantidade: 5 }],
+        itensDeEquipamento: [...inicial.personagem.itensDeEquipamento, ...pecas],
+        equipamento: { ...inicial.personagem.equipamento, ...Object.fromEntries(pecas.map(peca => [obterDefinicaoDeEquipamento(peca.idDaDefinicao)!.espaco, peca.idDaInstancia])) } },
+        masmorra: { ...inicial.masmorra, contratoAceito: true, dunLiathFacilConquistado: true, dificuldadesConcluidas: ['facil', 'normal'] } }
+      partida = ensinarEEquiparHabilidadesDeCombate(partida, obterConjuntoDeHabilidadesAntesDaMasmorra(classe.id), agora)
+      partida = configurarEspacoDeConsumivelDeCombate(partida, 0, POCAO, 'vida', 50, agora)
+      const vitorias = Array.from({ length: 60 }, (_, i) => concluir(partida, DUN_LIATH_DIFICIL, (i + 1) * 104729)).filter(Boolean).length
+      expect(vitorias, `${classe.nome}: ${vitorias} de 60`).toBeGreaterThanOrEqual(24)
+    }
+  })
   it('a Impossível derruba o equipamento da guarnição e cede ao equipamento avançado', () => {
     const lutar = (nivel: number, reforcado: boolean) => {
       const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))

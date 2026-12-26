@@ -16,6 +16,15 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.28.0 - 26/12/2026
+
+### Novidades
+
+- O Mago ficou mais forte: Pulso Arcano e Faísca Arcana causam mais dano e crescem mais com a Inteligência.
+- Pulso Arcano agora também ergue um escudo, que reduz 25% do dano recebido por 4 segundos.
+- O Errante ficou mais forte: Abertura causa mais dano e volta a ficar pronta 1 segundo antes.
+- As mudanças valem para quem já joga, sem precisar fazer nada. As outras classes continuam iguais.
+
 ## 0.27.0 - 26/12/2026
 
 ### Novidades
