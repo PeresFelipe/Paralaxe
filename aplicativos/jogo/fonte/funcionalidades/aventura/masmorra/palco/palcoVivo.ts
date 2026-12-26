@@ -4,6 +4,7 @@
  */
 import type Phaser from 'phaser'
 import type { EntradaDoRegistroDeCombate, IdDaClasseDoPersonagem, PontoDeBusca, ResultadoDeCombate } from '@paralaxe/dominio'
+import { lerNomeDaSituacao } from '@/compartilhado/apresentacao/acontecimentos'
 import { buscarCaminho, type Casa } from '@/terceiros/rot-js/buscaDeCaminho'
 import {
   CASA, casaAoLado, criarPassagem, LINHA_DO_PROTETOR, LINHAS_DE_INIMIGOS, PONTOS_DE_BUSCA, quadrosDosObjetos as Q, TEMAS_DAS_SALAS,
@@ -378,6 +379,9 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
         limparAlerta(); linhaDoInimigo = LINHAS_DE_INIMIGOS['inimigo.fairtheoir-fase2']!
         parar(foco, quadroDoInimigo(0)); escrever(146, 44, 'Desespero', CORES.sofrido, 11); faiscas(146, 72, 0xff5f4c, 18)
         if (!reduzido) { camera.flash(260, 236, 70, 56); tremer(0.014, 420) }
+      } else if (entrada.tipo === 'situacao' && entrada.alvo === 'inimigo') {
+        escrever(146, 40, entrada.dano ? `${entrada.dano}` : lerNomeDaSituacao(entrada.mensagem), entrada.dano ? CORES.dano : CORES.guarda, 8)
+        faiscas(140, 76, 0x9be36b, 8)
       } else if (entrada.tipo === 'situacao' && entrada.dano) escrever(84, 62, `-${entrada.dano}`, CORES.sofrido, 7)
     },
 

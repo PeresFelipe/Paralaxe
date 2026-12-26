@@ -7,7 +7,7 @@ import { type DefinicaoDeCarta, obterCartaEquipada } from '../cartas/cartas'
 import { type GrauDeEscalonamento, type TipoDeDano, lerAfixo, obterValorPrincipalDoEquipamento } from '../personagem/equipamento'
 import { obterBonusDaCidade } from '../cidade/legadoDaCidade'
 import type { AtributosDoPersonagem, PartidaLocal } from '../personagem/personagem'
-import type { CatalogoDeEquipamentosDeCombate, RecursosDeCombate } from './tiposDeCombate'
+import type { CatalogoDeEquipamentosDeCombate, DefinicaoDeAplicacaoDeEfeito, RecursosDeCombate } from './tiposDeCombate'
 
 interface EstatisticasDerivadasDeCombateDoJogador {
   atributos: AtributosDoPersonagem
@@ -22,6 +22,7 @@ interface EstatisticasDerivadasDeCombateDoJogador {
   chanceDeCritico: number
   poderDoAtaqueBasico: number
   tipoDeDanoBasico: TipoDeDano
+  aplicacoesDaArma: readonly DefinicaoDeAplicacaoDeEfeito[]
   intervaloDeAcaoEmSegundos: number
   escalonamentoDaArma: Partial<Record<keyof AtributosDoPersonagem, GrauDeEscalonamento>>
   /** Da carta de luta; 1 quando não há nenhuma. */
@@ -119,7 +120,7 @@ export function derivarEstatisticasDeCombateDoJogador(
     maoPrincipal.definicao.estatisticaPrincipal?.tipo === "ataque"
       ? obterValorPrincipalDoEquipamento(maoPrincipal.definicao, maoPrincipal.instancia.nivelDeReforco) ?? 0
       : 0
-  const velocidadeBonus = Math.min(0.25, atributos.destreza * 0.004) + efeitos.bonusDeRitmo
+  const velocidadeBonus = Math.min(0.25, atributos.destreza * 0.004)
   const carta = obterCartaEquipada(partida, 'combate', id => catalogo.obterDefinicaoDeCarta?.(id))
   const fracaoDaCarta = (tipo: DefinicaoDeCarta['efeito']['tipo']) => carta?.carta.efeito.tipo === tipo ? carta.valor / 100 : 0
 
@@ -136,10 +137,11 @@ export function derivarEstatisticasDeCombateDoJogador(
     chanceDeCritico: 0.05 + atributos.destreza * 0.0025 + (prestigios.has('prestigio.tecnica.preciso-golpe') ? 0.03 : 0) + (prestigios.has('prestigio.tecnica.oportunismo') ? 0.02 : 0) + (prestigios.has('prestigio.hibrido.tecnica-espirito.inquisidor') ? 0.03 : 0) + fracaoDaCarta('critico'),
     poderDoAtaqueBasico: armaPoder,
     tipoDeDanoBasico: maoPrincipal.definicao.combateDaArma.tipoDeDano,
+    aplicacoesDaArma: maoPrincipal.definicao.combateDaArma.aplicacoesDeEfeito ?? [],
     intervaloDeAcaoEmSegundos: maoPrincipal.definicao.combateDaArma.intervaloDeAcaoEmSegundos / (1 + velocidadeBonus),
     escalonamentoDaArma: maoPrincipal.definicao.combateDaArma.escalonamento,
     multiplicadorDeDano: (1 + fracaoDaCarta('dano')) * efeitos.multiplicadorDeDano,
-    multiplicadorDeDanoRecebido: (1 - fracaoDaCarta('protecao')) * efeitos.multiplicadorDeDanoRecebido,
+    multiplicadorDeDanoRecebido: (1 - fracaoDaCarta('protecao')),
   }
 }
 

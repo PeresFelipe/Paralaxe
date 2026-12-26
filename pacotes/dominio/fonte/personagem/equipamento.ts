@@ -4,6 +4,7 @@
  * com reforço, raridade e afixos próprios. As operações devolvem novos estados.
  */
 import type { ChaveDeAtributo, PartidaLocal } from './personagem'
+import type { DefinicaoDeAplicacaoDeEfeito } from '../combate/tiposDeCombate'
 import type { IdDaProfissao } from '../oficios/ocioso'
 
 /** Lista canônica de espaços, também usada para criar os equipamentos em ordem estável. */
@@ -50,6 +51,8 @@ export interface PerfilDeCombateDaArma {
   tipoDeDano: TipoDeDano
   intervaloDeAcaoEmSegundos: number
   escalonamento: Partial<Record<ChaveDeAtributo, GrauDeEscalonamento>>
+  /** O que cada golpe comum da arma acumula no inimigo. */
+  aplicacoesDeEfeito?: readonly DefinicaoDeAplicacaoDeEfeito[]
 }
 
 /** Modelo compartilhado pelo catálogo; não recebe progresso individual do jogador. */
@@ -59,8 +62,8 @@ export interface DefinicaoDeEquipamento {
   espaco: EspacoDeEquipamento
   estatisticaPrincipal?: EstatisticaPrincipalDoEquipamento
   combateDaArma?: PerfilDeCombateDaArma
-  /** Bônus determinístico de XP de coleta no ofício da ferramenta. */
-  bonusDeColeta?: { idDaProfissao: IdDaProfissao; xpAdicionalPorAcao: number }
+  /** XP e itens a mais no ofício da ferramenta. Os itens somam em centésimos, sem sorte: 5% são 5 a cada 100. */
+  bonusDeColeta?: { idDaProfissao: IdDaProfissao; xpAdicionalPorAcao: number; itensPercentual?: number }
   bonusDeRecursos?: {
     vidaMaxima?: number
     manaMaxima?: number

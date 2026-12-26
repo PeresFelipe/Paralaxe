@@ -5,6 +5,7 @@ import { nomesDasDificuldades, type ControleDaMasmorra } from "@/funcionalidades
 import PremiosDaDificuldade from "./PremiosDaDificuldade";
 import { obterTomDaChance } from "@/compartilhado/apresentacao/tons";
 import CenaEmPixel from "@/compartilhado/animacao/CenaEmPixel";
+import { obterConhecimentoDeDunLiath } from "@paralaxe/conteudo";
 import type { PartidaLocal } from "@paralaxe/dominio";
 
 export default function EntradaDaMasmorra({ partida, masmorra }: { partida: PartidaLocal; masmorra: ControleDaMasmorra }) {
@@ -23,6 +24,7 @@ export default function EntradaDaMasmorra({ partida, masmorra }: { partida: Part
       <div className="contexto-arte contexto-arte--masmorra" aria-hidden="true">
         <CenaEmPixel cena="dun-liath" />
       </div>
+      <p className={estilos.conhecimento}>{obterConhecimentoDeDunLiath(partida)}</p>
       {mensagem ? (
         <p className="emLinha-mensagem" role={mensagemDeErro ? "alert" : "status"}>
           {mensagem}

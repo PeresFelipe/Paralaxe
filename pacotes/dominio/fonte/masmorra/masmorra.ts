@@ -152,6 +152,10 @@ export function podeEntrarNaSala(partida: PartidaLocal, sala: DefinicaoDeSalaDaM
     (item.idDaDefinicao === requisito || item.idDaDefinicao === ID_DO_LACRE_DO_COMANDANTE))
 }
 
+const ID_DA_CHAVE_ENFERRUJADA = 'item.chave.enferrujada'
+const possuiChaveEnferrujada = ({ personagem }: PartidaLocal) => [...personagem.inventario, ...personagem.banco.inventario]
+  .some(item => item.idDaDefinicao === ID_DA_CHAVE_ENFERRUJADA && item.quantidade > 0)
+
 /** Só avança por uma saída da sala resolvida e impede revisitar salas, tornando a ramificação irreversível. */
 export function escolherCaminhoNaMasmorra(
   partida: PartidaLocal,
@@ -251,6 +255,10 @@ export function resolverSalaDaMasmorra(
     proximoPartida = combateResolucao.partida
     proximoExecucao = combateResolucao.execucao
   }
+
+  // Outra forma de abrir os Aposentos do Oficial, para quem não escolheu a chave no começo (GDD §6).
+  if (sala.id === 'sala.sinaleiro' && !possuiChaveEnferrujada(partida)) proximoExecucao = { ...proximoExecucao,
+    bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, ID_DA_CHAVE_ENFERRUJADA, 1) }
 
   // Armadilhas novas nunca eliminam o jogador instantaneamente: indícios foram mostrados
   // na rota anterior e a consequência usa apenas recursos da expedição.

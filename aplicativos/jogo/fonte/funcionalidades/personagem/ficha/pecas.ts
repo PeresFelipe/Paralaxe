@@ -5,6 +5,7 @@ import {
   type DefinicaoDeEquipamento, type EspacoDeEquipamento, type InstanciaDeEquipamento, type PartidaLocal,
 } from '@paralaxe/dominio'
 import { rotulosDasProfissoes, rotulosDosAtributos } from '@/compartilhado/apresentacao/rotulosDoJogo'
+import { listarSituacoes, nomearDano } from '@/funcionalidades/personagem/tecnicas/tecnicas'
 import { ehGanho } from '@/compartilhado/apresentacao/estatisticas'
 
 const definicoes: readonly DefinicaoDeEquipamento[] = DEFINICOES_DE_EQUIPAMENTO
@@ -31,15 +32,20 @@ export function obterPecasGuardadas(partida: PartidaLocal, espaco: EspacoDeEquip
     obterDefinicaoDeEquipamento(item.idDaDefinicao)?.espaco === espaco && item.idDaInstancia !== partida.personagem.equipamento[espaco])
 }
 
+/** "Gelo · acumula Congelamento"; vazio quando a peça não é arma. */
+export const descreverArma = ({ combateDaArma: arma }: Pick<DefinicaoDeEquipamento, 'combateDaArma'>) => arma
+  ? `${nomearDano(arma.tipoDeDano)}${arma.aplicacoesDeEfeito ? `\u00a0· acumula ${listarSituacoes(arma.aplicacoesDeEfeito)}` : ''}` : ''
+
 export function descreverPeca(instancia: InstanciaDeEquipamento) {
   const definicao = obterDefinicaoDeEquipamento(instancia.idDaDefinicao)
   if (!definicao) return ''
-  if (definicao.bonusDeColeta) return `+${definicao.bonusDeColeta.xpAdicionalPorAcao} XP de ${rotulosDasProfissoes[definicao.bonusDeColeta.idDaProfissao]} por ciclo`
+  if (definicao.bonusDeColeta) return `+${definicao.bonusDeColeta.xpAdicionalPorAcao} XP de ${rotulosDasProfissoes[definicao.bonusDeColeta.idDaProfissao]} por ciclo${definicao.bonusDeColeta.itensPercentual ? `\u00a0· +${definicao.bonusDeColeta.itensPercentual}% de itens` : ''}`
   const valor = obterValorPrincipalDoEquipamento(definicao, instancia.nivelDeReforco)
   if (definicao.efeitoUnico) return 'Trégua Instável'
   const { vidaMaxima, manaMaxima, folegoMaximo } = definicao.bonusDeRecursos ?? {}
   return [
     valor === null ? null : `${definicao.estatisticaPrincipal?.tipo === 'ataque' ? 'Poder' : 'Defesa'} ${valor}`,
+    descreverArma(definicao),
     vidaMaxima ? `+${vidaMaxima} Vida` : null, manaMaxima ? `+${manaMaxima} Mana` : null, folegoMaximo ? `+${folegoMaximo} Fôlego` : null,
   ].filter(Boolean).join('\u00a0· ') || 'Sem bônus direto'
 }

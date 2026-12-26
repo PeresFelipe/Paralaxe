@@ -53,6 +53,16 @@ export interface DefinicaoDeHabilidadeDeCombate {
     consumirAoAcertarDiretamente?: boolean
   }
   podeInterromper?: boolean
+  /** O que a técnica acumula no inimigo quando acerta. */
+  aplicacoesDeEfeito?: readonly DefinicaoDeAplicacaoDeEfeito[]
+  /** Quando usar uma técnica defensiva, se o jogador não escolheu outra coisa; sem ela, vale o limite de Vida do estilo. */
+  condicaoPadrao?: CondicaoDefensiva
+}
+
+/** "Mana em 40% ou menos". Avaliada na hora da ação (GDD §18). */
+export interface CondicaoDefensiva {
+  recurso: RecursoDoLimiarDeCombate
+  porcentagem: number
 }
 
 export interface DefinicaoDeAplicacaoDeEfeito {
@@ -130,6 +140,8 @@ export interface PreferenciasDeCombate {
   estilo: EstiloDeCombate
   porcentagemDoLimiarDeVidaDefensiva: number
   espacosDeConsumiveis: [EspacoDeConsumivelDeCombate, EspacoDeConsumivelDeCombate]
+  /** Por técnica; ausente nas partidas em que o jogador nunca mudou nenhuma. */
+  condicoesDefensivas?: Record<string, CondicaoDefensiva>
 }
 
 /** Recursos atuais e máximos. Podem atravessar salas de uma expedição sem cura automática. */
@@ -159,6 +171,8 @@ export interface EntradaDoRegistroDeCombate {
   /** Dano aplicado por esta entrada, para a apresentação dos golpes. */
   dano?: number
   critico?: boolean
+  /** Situação que atingiu o inimigo; sem isso, foi o herói quem sofreu. */
+  alvo?: 'inimigo'
   /** Fotografia dos recursos logo após o acontecimento; a tela não recalcula a luta. */
   estado?: { vida: number; mana: number; folego: number; vidaDoInimigo: number }
 }

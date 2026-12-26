@@ -63,6 +63,7 @@ const PRECO_DOS_ESPOLIOS: Readonly<Record<string, number>> = {
   'item.espolio.osso': 3,
   'item.espolio.trapo': 3,
   'item.espolio.rubi': 25,
+  'item.consumivel.carmesim-frasco': 8,
 }
 const EQUIPAMENTOS_SEM_VENDA: ReadonlySet<string> = new Set(['escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath'])
 

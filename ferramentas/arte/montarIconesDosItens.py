@@ -46,6 +46,10 @@ def principal(crawl=None, psy=None):
         if not raiz: continue
         (DESTINO / pasta).mkdir(parents=True, exist_ok=True)
         for nome, origem in pecas.items(): tratar(Image.open(Path(raiz) / base / f'{origem}.png')).save(DESTINO / pasta / f'{nome}.png', optimize=True)
+    if crawl:
+        for nome, origem in fontes.CRAWL_TECNICAS.items():
+            arquivo = next((Path(crawl) / fontes.CRAWL_PASTA_DAS_TECNICAS).rglob(f'{origem}.png'))
+            Image.open(arquivo).convert('RGBA').save(DESTINO / 'crawl' / f'habilidade.{nome}.png', optimize=True)
     if psy:
         pasta = DESTINO.parent / 'retorno'; pasta.mkdir(exist_ok=True)
         for nome, origem in fontes.PSY_RETORNO.items():

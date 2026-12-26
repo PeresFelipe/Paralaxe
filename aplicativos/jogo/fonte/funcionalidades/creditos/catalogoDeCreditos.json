@@ -708,13 +708,13 @@
           "url": "https://github.com/crawl/tiles"
         }
       ],
-      "contribuicao": "Armas de Prestígio e algumas armaduras, livros e armas comuns.",
+      "contribuicao": "Armas de Prestígio, técnicas de luta e algumas armaduras, livros e armas comuns.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "origem": "https://github.com/crawl/tiles",
-      "modificacoes": "Sombra e contorno pretos trocados pelo contorno de 1 pixel do jogo; desenho centralizado e renomeado com o ID do item.",
+      "modificacoes": "Sombra e contorno pretos trocados pelo contorno de 1 pixel do jogo; desenho centralizado e renomeado com o ID do item. As técnicas usam o desenho original.",
       "avisos": [
         {
           "rotulo": "Licença original",

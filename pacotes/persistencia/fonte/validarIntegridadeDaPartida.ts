@@ -224,6 +224,12 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
     if (limiar !== null && (typeof limiar !== 'number' || limiar < 0 || limiar > 100)) falhar('consumivel.limiar')
   }
   if (consumiveis.length !== 2) falhar('consumiveis')
+  if (preferencias.condicoesDefensivas !== undefined) for (const [id, valor] of Object.entries(registro(preferencias.condicoesDefensivas, 'combate.condicoesDefensivas'))) {
+    identificador(id, 'combate.condicoesDefensivas.id')
+    const condicao = registro(valor, `combate.condicoesDefensivas.${id}`)
+    opcao(condicao.recurso, ['vida', 'mana', 'folego'], `combate.condicoesDefensivas.${id}.recurso`)
+    if (typeof condicao.porcentagem !== 'number' || !(condicao.porcentagem >= 1 && condicao.porcentagem <= 100)) falhar(`combate.condicoesDefensivas.${id}.porcentagem`)
+  }
   if (typeof combate.loboDerrotado !== 'boolean') falhar('combate.loboDerrotado')
   if (combate.vitoriasPorInimigo !== undefined) for (const [id, vitorias] of Object.entries(registro(combate.vitoriasPorInimigo, 'combate.vitoriasPorInimigo'))) {
     identificador(id, 'combate.vitoriasPorInimigo.id'); natural(vitorias, `combate.vitoriasPorInimigo.${id}`)

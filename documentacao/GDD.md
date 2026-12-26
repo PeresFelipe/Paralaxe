@@ -871,10 +871,10 @@ Custo por ramo puro:
 
 Um ramo completo custa 10.
 
-**Versão atual (0.27.0):** a tela mostra a árvore como um desenho de pontos ligados por linhas, com os ramos nos cantos e cada combinação entre os dois ramos que une.
+**Versão atual (0.32.0):** a tela mostra a árvore como um desenho de pontos ligados por linhas, com os ramos nos cantos e cada combinação entre os dois ramos que une.
 
 - Cada ramo puro se divide no meio: depois do segundo nó, a pessoa segue por um dos dois lados, e qualquer um deles leva ao nó seguinte. O último nó sai por 8 pontos; os 10 completam o ramo.
-- Os 32 nós têm efeito na luta, escrito no próprio nó. Os que esperavam as mecânicas descritas abaixo (Ritmo, Ressonância, Guarda) usam por enquanto um efeito fixo e simples.
+- Os 32 nós têm efeito na luta, escrito no próprio nó. Ritmo de Combate, Mestre do Ritmo, Sobrecarga e Bastião Sagrado usam contadores que sobem ao alternar técnicas ou acertar golpes físicos. Os demais somam bônus fixos.
 - Refazer a árvore é de graça e devolve todos os pontos, fora de lutas e expedições. Escolher não pode dar medo.
 
 Um especialista completo gasta 10 e mantém 5 para suporte.
@@ -1060,6 +1060,8 @@ Agressivas e Defensivas competem de maneira mais direta conforme ordem dos espa�
 
 ## Condições defensivas
 
+**Versão atual (0.32.0):** cada técnica defensiva em uso aceita Vida, Mana ou Fôlego de 20% a 90%. Sem escolha, vale o limite de Vida do estilo.
+
 Habilidades Defensivas podem utilizar condições simples configuráveis pelo jogador, como:
 
 - Vida ≤ X%;
@@ -1172,6 +1174,8 @@ Cada inimigo pode possuir:
 ---
 
 # 19. Tipos de dano, resistências e situação
+
+**Versão atual (0.32.0):** as cinco situações vêm de criaturas, técnicas e armas, e valem para o herói e para o inimigo. Mortos-vivos, pedra e gosma resistem ou são imunes ao que não faria sentido neles. O dano contínuo pode dar o último golpe no inimigo.
 
 ## Tipos de dano
 

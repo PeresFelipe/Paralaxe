@@ -1,8 +1,9 @@
 /** @file O que mostrar primeiro em cada lugar e como descrever o saque. */
 import { CAMINHOS, obterDefinicaoDeEquipamento, obterSaque } from '@paralaxe/conteudo'
-import { aumentarChance, caminhoEstaAberto, contarVitorias, type DefinicaoDoCaminho, type PartidaLocal } from '@paralaxe/dominio'
+import { aumentarChance, caminhoEstaAberto, contarVitorias, type DefinicaoDeInimigo, type DefinicaoDoCaminho, type PartidaLocal, type TipoDeDano } from '@paralaxe/dominio'
 import { obterIconeDoEquipamento, obterIconeDoItem, type NomeDoIconeDoJogo } from '@/compartilhado/apresentacao/iconesDosRecursos'
 import { rotulosDosItens } from '@/compartilhado/apresentacao/rotulosDoJogo'
+import { nomearDano } from '@/funcionalidades/personagem/tecnicas/tecnicas'
 
 /** Primeira criatura ainda não vencida; o lobo vem antes de todas, porque é o passo do guia. */
 export function escolherCriatura(partida: PartidaLocal, caminho: DefinicaoDoCaminho): string {
@@ -39,3 +40,7 @@ export function listarSaque(idDoInimigo: string, saquePercentual = 0): LinhaDoSa
     }),
   ].toSorted((a, b) => b.chance - a.chance).map(linha => ({ ...linha, chance: porcentagem(linha.chance) }))
 }
+
+/** "Fogo e Impacto"; vazio quando nada fere mais do que o normal. */
+export const listarFraquezas = ({ resistenciasADano }: Pick<DefinicaoDeInimigo, 'resistenciasADano'>) => new Intl.ListFormat('pt-BR').format(
+  Object.entries(resistenciasADano ?? {}).filter(([, resistencia]) => resistencia === 'fraco').map(([tipo]) => nomearDano(tipo as TipoDeDano)))

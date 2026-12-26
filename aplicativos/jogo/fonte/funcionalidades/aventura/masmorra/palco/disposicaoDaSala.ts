@@ -32,6 +32,8 @@ export type FocoDaSala = 'inimigo' | 'protetor' | 'bau' | 'altar' | 'armadilha' 
 const QUADRO_DO_EVENTO: Record<IdDoEventoDaMasmorra, number> = {
   barricada: quadrosDosObjetos.barril, deposito: quadrosDosObjetos.bauFechado, ferido: quadrosDosObjetos.altar,
   vozes: quadrosDosObjetos.estante, soldado: quadrosDosObjetos.ossos, suprimentos: quadrosDosObjetos.bauDeCouro,
+  'partida-calma': quadrosDosObjetos.bauDeCouro, 'saida-as-pressas': quadrosDosObjetos.vasculhado,
+  'porta-sem-insignia': quadrosDosObjetos.portaFechada, 'porta-reconhecida': quadrosDosObjetos.portaTrancada,
 }
 /** Nomes na mesma ordem dos pontos sorteados pelo domínio. */
 export const PONTOS_DE_BUSCA = [
@@ -53,7 +55,7 @@ export function disporSala(sala: DefinicaoDeSalaDaMasmorra): DisposicaoDaSala {
   return {
     tema: obterTemaDaSala(sala.id),
     ...(sala.idDoEvento ? { quadroDoEvento: QUADRO_DO_EVENTO[sala.idDoEvento] } : {}),
-    foco: sala.idDoEvento ? 'evento' : sala.idDaDefinicaoDoInimigo ? 'inimigo' : sala.id === 'sala.protetor' ? 'protetor'
+    foco: sala.idDoEvento ? 'evento' : sala.idDaDefinicaoDoInimigo ? 'inimigo' : sala.id === 'sala.protetor' && !sala.desocupada ? 'protetor'
       : sala.tipo === 'tesouro' || sala.tipo === 'secreta' ? 'bau'
         : sala.tipo === 'recuperacao' ? 'altar' : sala.tipo === 'armadilha' ? 'armadilha' : null,
     portas: sala.idsDasProximasSalas.map((id, indice) => ({ id, x: colunas[indice] ?? 7 })),

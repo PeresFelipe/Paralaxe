@@ -5,6 +5,7 @@ import { EPSILON } from './calculosDeCombate'
 import type { PartidaLocal } from '../personagem/personagem'
 import type {
   CatalogoDeConteudoDeCombate,
+  CondicaoDefensiva,
   DefinicaoDeHabilidadeDeCombate,
   RecursoDoLimiarDeCombate,
   RecursosDeCombate,
@@ -22,10 +23,10 @@ export function escolherHabilidade(
   agora: number,
   avisoDeAtaqueAtivo: boolean,
 ) {
-  const vidaPorcentagem = (recursos.vida / recursos.vidaMaxima) * 100
-  const defensivoCondicao = (habilidade: DefinicaoDeHabilidadeDeCombate) =>
-    vidaPorcentagem <= partida.combate.preferencias.porcentagemDoLimiarDeVidaDefensiva ||
-    (avisoDeAtaqueAtivo && habilidade.acionarAoAvisoDeAtaque === true)
+  const defensivoCondicao = (habilidade: DefinicaoDeHabilidadeDeCombate) => {
+    const { recurso, porcentagem } = obterCondicaoDefensiva(partida, habilidade)
+    return recursoPorcentagem(recursos, recurso) <= porcentagem || (avisoDeAtaqueAtivo && habilidade.acionarAoAvisoDeAtaque === true)
+  }
 
   // A ordem original dos espaços é mantida como critério de desempate após a prioridade da postura.
   const candidatos = partida.personagem.espacosDeHabilidadesAtivas
@@ -65,6 +66,12 @@ export function escolherHabilidade(
     const bPatamar = b.definicao.perfil === preferido ? 0 : 1
     return aPatamar - bPatamar || a.espaco - b.espaco
   })[0]?.definicao ?? null
+}
+
+/** A escolha do jogador para a técnica, a da própria técnica ou o limite de Vida do estilo, nessa ordem. */
+export function obterCondicaoDefensiva(partida: PartidaLocal, tecnica: Pick<DefinicaoDeHabilidadeDeCombate, 'id' | 'condicaoPadrao'>): CondicaoDefensiva {
+  const { condicoesDefensivas, porcentagemDoLimiarDeVidaDefensiva } = partida.combate.preferencias
+  return condicoesDefensivas?.[tecnica.id] ?? tecnica.condicaoPadrao ?? { recurso: 'vida', porcentagem: porcentagemDoLimiarDeVidaDefensiva }
 }
 
 /** Normaliza o recurso selecionado para compará-lo ao limiar percentual do consumível. */

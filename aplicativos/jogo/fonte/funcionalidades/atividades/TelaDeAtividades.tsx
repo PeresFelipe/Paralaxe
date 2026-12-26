@@ -229,7 +229,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                 <div className="item-miniatura" aria-hidden="true"><IconeDoJogo icone={obterIconeDoItem(atividade.idDaDefinicaoDoItemProduzido)} tamanho={40} /></div>
                 <div className={estilos.optionBody}>
                   <div className={estilos.optionTitle}><h2>{atividade.nomeDoResultado}</h2><span>Tem <strong>{possuido(atividade.idDaDefinicaoDoItemProduzido)}</strong></span></div>
-                  <p className={estilos.yield}>{formatarNumero(atividadeComCarta.segundosPorAcao)}s · +{formatarNumero(obterXpComCarta(atividadeComCarta) + bonusFerramenta)} XP{bonusFerramenta ? ` (ferramenta +${bonusFerramenta})` : ''}</p>
+                  <p className={estilos.yield}>{formatarNumero(atividadeComCarta.segundosPorAcao)}s · +{formatarNumero(obterXpComCarta(atividadeComCarta) + bonusFerramenta.xp)} XP{bonusFerramenta.xp ? ` (ferramenta +${bonusFerramenta.xp})` : ''}{bonusFerramenta.itensPercentual ? ` · +${bonusFerramenta.itensPercentual}% de itens` : ''}</p>
                   {!desbloqueado ? <p className="informacao-alerta">Abre no nível {atividade.nivelExigidoDaProfissao}{atividade.prestigioExigido ? ` com Prestígio ${atividade.prestigioExigido}` : ''}.</p> : null}
                   <div className="botao-linhaDeDados">
                   <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={ativo ? `Parar: ${atividade.nome}` : atividade.nome} onClick={() => ativo ? void agir(aoPararTrabalho) : iniciarPrincipal(atividade.nome, () => aoIniciarAtividade(atividade.id))}>{ativo ? 'Em curso · Parar' : verboDoOficio}</Button>

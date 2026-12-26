@@ -131,3 +131,18 @@ Medido com 80 lutas simuladas por classe e criatura: técnicas iniciais, equipam
 ## Obras e espólios (0.18.0)
 
 As obras deixaram de usar só os quatro materiais de nível 1: o conjunto passou de 1,3 para cerca de 37,6 horas de material. Peças feitas com espólios são vendidas pelo valor dos materiais mais o trabalho, então fabricar para vender segue nas 90 moedas por hora. Contas e fontes em [CICLO-DE-JOGO.md](../CICLO-DE-JOGO.md).
+
+## Técnicas, elementos e árvore (0.32.0)
+
+Tempo médio para vencer, em segundos, com nível 30 e a arma comum da fase. Números menores são melhores.
+
+| Comparação | Ogro | Dragão (resiste a Fogo) |
+| --- | --- | --- |
+| Guerreiro com Golpe de Força / Corte Profundo | 21,6 / 21,1 | 36,5 / 33,9 |
+| Ladino com Golpe Oportuno / Golpe Envenenado | 18,0 / 17,8 | 29,2 / 28,0 |
+| Mago com Pulso Arcano / Lança de Fogo / Sopro de Geada | 23,7 / 24,1 / 26,4 | 37,6 / 50,3 / 38,9 |
+| Espada de Grianchloch / Lâmina de Geada (Poder 20) / Espada do Dragão | 20,7 / 22,9 / 18,7 | 34,2 / 29,6 / 53,9 |
+
+- As técnicas novas equivalem às das classes; o ganho vem de casar o elemento com a fraqueza.
+- **Árvore, contra o Golem:** Ritmo de Combate e Sobrecarga ficaram a até 2% do tempo antigo. Mestre do Ritmo ficou até 10% mais rápido no Guerreiro e no Ladino. No Acólito, a recarga menor o fazia gastar turnos com defesas (42,6 s sem o nó, 50,7 s com ele); agora são 37,3 s.
+- As técnicas dadas pelas classes não mudaram, e os limites de `equilibrio.test.ts` e `caminhos.test.ts` continuam valendo.

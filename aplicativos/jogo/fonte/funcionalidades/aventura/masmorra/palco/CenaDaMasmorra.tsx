@@ -20,7 +20,7 @@ export default function CenaDaMasmorra({ mapa, barras, comandos, semMapa = false
   const busca = salaPermiteBusca(sala)
   const situacao = comandos ? 'Em combate'
     : resolvida ? `Sala concluída${sala.idsDasProximasSalas.length ? palco.tocavel ? ' · toque numa porta' : ' · escolha o caminho' : ''}`
-      : sala.idDoEvento || sala.id === 'sala.protetor' ? 'Escolha o que fazer'
+      : sala.idDoEvento || sala.id === 'sala.protetor' && !sala.desocupada ? 'Escolha o que fazer'
         : sala.tipo === 'armadilha' ? 'Atravesse no tempo certo'
           : !palco.tocavel ? combate ? 'Encontro à frente' : 'Escolha uma ação'
             : combate ? 'Encontro à frente · toque no inimigo'

@@ -126,6 +126,8 @@ describe('campos estragados em cópias e na conta', () => {
     ['ocioso.prioridade', 'ocioso/prioridade', 'tudo'],
     ['ocioso.atividadeAtiva.segundosRestantes', 'ocioso/atividadeAtiva', { idDaDefinicaoDaAtividade: 'coleta', iniciadoEm: '2026-11-07T00:00:00.000Z', processadoPorUltimoEm: '2026-11-07T00:00:00.000Z', segundosRestantes: -1 }],
     ['fabricacao.receitaAtiva', 'fabricacao/receitaAtiva', undefined],
+    ['habilidade.recuo.recurso', 'combate/preferencias/condicoesDefensivas', { 'habilidade.recuo': { recurso: 'sorte', porcentagem: 40 } }],
+    ['habilidade.recuo.porcentagem', 'combate/preferencias/condicoesDefensivas', { 'habilidade.recuo': { recurso: 'mana', porcentagem: 0 } }],
     ['consumiveis', 'combate/preferencias/espacosDeConsumiveis', []],
     ['consumivel.recurso', 'combate/preferencias/espacosDeConsumiveis/0/recursoDeUsoAutomatico', 'sorte'],
     ['consumivel.limiar', 'combate/preferencias/espacosDeConsumiveis/0/porcentagemDoLimiarDeUsoAutomatico', 101],

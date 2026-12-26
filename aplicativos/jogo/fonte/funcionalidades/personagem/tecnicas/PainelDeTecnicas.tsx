@@ -1,23 +1,30 @@
 /** @file Técnicas do combate: o que cada uma faz, em que ordem o herói tenta usá-las e quais estão guardadas. */
 import { useRef } from 'react'
 import { obterDefinicaoDeHabilidadeDeCombate } from '@paralaxe/conteudo'
-import type { DefinicaoDeHabilidadeDeCombate, PartidaLocal } from '@paralaxe/dominio'
+import { obterCondicaoDefensiva, type CondicaoDefensiva, type DefinicaoDeHabilidadeDeCombate, type PartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { Button, Card } from '@/compartilhado/componentes/interface'
 import { useAcaoAssincrona } from '@/compartilhado/ganchos/useAcaoAssincrona'
 import { celebrar } from '@/compartilhado/animacao/eventosDeVida'
-import { descreverCusto, descreverTecnica, obterIconeDaTecnica } from './tecnicas'
+import CondicaoDaDefesa from './CondicaoDaDefesa'
+import LicoesDeTecnica from './LicoesDeTecnica'
+import { descreverCondicao, descreverCusto, descreverTecnica, obterIconeDaTecnica } from './tecnicas'
 import estilos from './PainelDeTecnicas.module.css'
 
 export type EspacosDeTecnicas = PartidaLocal['personagem']['espacosDeHabilidadesAtivas']
 
-export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: PartidaLocal; aoConfigurar: (espacos: EspacosDeTecnicas) => Promise<void> }) {
+/** Sem `aoAprender`, como na Capela, as lições não aparecem: elas ficam na cidade. */
+export default function PainelDeTecnicas({ partida, aoConfigurar, aoConfigurarCondicao, aoAprender }: {
+  partida: PartidaLocal
+  aoConfigurar: (espacos: EspacosDeTecnicas) => Promise<void>
+  aoConfigurarCondicao: (idDaTecnica: string, condicao: CondicaoDefensiva | null) => Promise<void>
+  aoAprender?: (idDaTecnica: string) => Promise<void>
+}) {
   const { executar, pendente, mensagem } = useAcaoAssincrona()
   const listaRef = useRef<HTMLOListElement>(null)
   const { espacosDeHabilidadesAtivas: espacos, idsDasHabilidadesConhecidas: conhecidas } = partida.personagem
   const guardadas = conhecidas.filter(id => !espacos.includes(id)).flatMap(id => obterDefinicaoDeHabilidadeDeCombate(id) ?? [])
   const vazio = espacos.indexOf(null)
-  const limiar = partida.combate.preferencias.porcentagemDoLimiarDeVidaDefensiva
 
   /** Aplica a mudança numa cópia; a lista só muda na tela depois de salva. */
   function salvar(alterar: (novos: EspacosDeTecnicas) => void, indice: number) {
@@ -37,7 +44,7 @@ export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: P
       <div className={estilos.resumo}>
         <strong>{tecnica.nome}</strong>
         <span>{descreverTecnica(tecnica)}</span>
-        <small>{descreverCusto(tecnica)}{tecnica.perfil === 'defensivo' ? ` · usada com ${limiar}% de vida ou menos${tecnica.acionarAoAvisoDeAtaque ? ', ou quando o inimigo prepara um golpe' : ''}` : ''}</small>
+        <small>{descreverCusto(tecnica)}{tecnica.perfil === 'defensivo' ? ` · usada com ${descreverCondicao(obterCondicaoDefensiva(partida, tecnica))}${tecnica.acionarAoAvisoDeAtaque ? ', ou quando o inimigo prepara um golpe' : ''}` : ''}</small>
       </div>
     )
   }
@@ -58,6 +65,8 @@ export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: P
               <span className="prioridade-indice">{indice + 1}</span>
               <IconeDoJogo icone={obterIconeDaTecnica(tecnica)} tamanho={40} />
               {resumo(tecnica)}
+              {tecnica.perfil === 'defensivo' ? <CondicaoDaDefesa partida={partida} tecnica={tecnica} pendente={pendente}
+                aoEscolher={condicao => void executar(() => aoConfigurarCondicao(tecnica.id, condicao))} /> : null}
               <div className={estilos.acoes}>
                 {espacos.length - contagemVazia > 1 ? <>
                   <Button variant="secondary" size="sm" disabled={pendente || indice === 0} aria-label={`Subir ${tecnica.nome}`} onClick={() => trocar(indice, indice - 1)}>↑</Button>
@@ -85,7 +94,8 @@ export default function PainelDeTecnicas({ partida, aoConfigurar }: { partida: P
             ))}
           </ul>
         </>
-      ) : <p className={estilos.nota}>Novas técnicas vêm com o contrato de Dún Liath e com a primeira vitória na masmorra.</p>}
+      ) : null}
+      {aoAprender ? <LicoesDeTecnica partida={partida} pendente={pendente} aoAprender={id => void executar(() => aoAprender(id))} /> : null}
     </Card>
   )
 }

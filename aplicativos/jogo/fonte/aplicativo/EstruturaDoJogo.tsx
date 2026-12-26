@@ -9,10 +9,11 @@ import type { PersistirAlteracaoDaPartida } from "@/compartilhado/partida/altera
  * transitório de apresentação. Consultar outra tela não inicia nem cancela um trabalho.
  */
 import {
-  CLASSES_DE_PERSONAGEM
+  CLASSES_DE_PERSONAGEM,
+  obterLicaoDeTecnica,
 } from "@paralaxe/conteudo";
 import {
-  configurarEstiloDeCombate, configurarHabilidadesAtivas, refazerArvoreDePrestigio,
+  aprenderTecnica, configurarCondicaoDefensiva, configurarEstiloDeCombate, configurarHabilidadesAtivas, refazerArvoreDePrestigio,
   type DistribuicaoDeAtributos,
   type EspacoDaCarta,
   type IdDaProfissao,
@@ -404,6 +405,16 @@ export default function EstruturaDoJogo({
               aoRefazerAtributos={aoRefazerAtributos}
               aoConfigurarTecnicas={async (espacos) => {
                 await aoPersistir((atual) => configurarHabilidadesAtivas(atual, espacos, new Date().toISOString()));
+              }}
+              aoConfigurarCondicao={async (id, condicao) => {
+                await aoPersistir((atual) => configurarCondicaoDefensiva(atual, id, condicao, new Date().toISOString()));
+              }}
+              aoAprenderTecnica={async (id) => {
+                await aoPersistir((atual) => {
+                  const licao = obterLicaoDeTecnica(id);
+                  if (!licao) throw new Error("Essa técnica não tem lição.");
+                  return aprenderTecnica(atual, licao, new Date().toISOString());
+                }, "Técnica aprendida.");
               }}
               aoConfigurarEstilo={async (estilo, limite) => {
                 await aoPersistir((atual) => configurarEstiloDeCombate(atual, estilo, limite, new Date().toISOString()));

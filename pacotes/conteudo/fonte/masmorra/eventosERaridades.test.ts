@@ -25,8 +25,9 @@ const comPeca = (partida: PartidaLocal, idDaDefinicao: string, vestir = false): 
 const base = (dificuldade: DificuldadeDaMasmorra): DefinicaoDeMasmorra => MASMORRAS.find(item => item.dificuldade === dificuldade)!
 
 /** Coloca o personagem diretamente numa sala do mapa gerado. */
-function entrar(partida: PartidaLocal, dificuldade: DificuldadeDaMasmorra, semente: number, achar: (sala: DefinicaoDeSalaDaMasmorra) => boolean, fragmento = false) {
-  const mapa = gerarDunLiathProcedural(base(dificuldade), semente, { possuiLacreDoComandante: true })
+function entrar(partida: PartidaLocal, dificuldade: DificuldadeDaMasmorra, semente: number, achar: (sala: DefinicaoDeSalaDaMasmorra) => boolean, fragmento = false,
+  opcoes: Parameters<typeof gerarDunLiathProcedural>[2] = {}) {
+  const mapa = gerarDunLiathProcedural(base(dificuldade), semente, { possuiLacreDoComandante: true, ...opcoes })
   const sala = mapa.salas.find(achar)
   if (!sala) return null
   const iniciada = iniciarMasmorra(partida, mapa, semente, agora)
@@ -83,22 +84,23 @@ describe('Selo de Dún Liath', () => {
 })
 
 describe('eventos com escolha', () => {
-  it('cada mapa gerado troca a busca de uma ou duas salas por eventos diferentes; os seis aparecem', () => {
+  it('cada mapa gerado troca a busca de uma ou duas salas por eventos diferentes, mais a porta rara; todos aparecem', () => {
     const vistos = new Set<string>()
     for (let semente = 1; semente <= 300; semente++) {
       const eventos = gerarDunLiathProcedural(base('normal'), semente * 104729).salas.filter(sala => sala.idDoEvento)
-      expect([1, 2]).toContain(eventos.length)
+      expect([1, 2]).toContain(eventos.filter(sala => sala.idDoEvento !== 'porta-sem-insignia').length)
       expect(new Set(eventos.map(sala => sala.idDoEvento)).size).toBe(eventos.length)
       for (const sala of eventos) { vistos.add(sala.idDoEvento!); expect(salaPermiteBusca(sala)).toBe(false) }
     }
-    expect(vistos.size).toBe(EVENTOS_DA_MASMORRA.length)
+    expect(vistos).toEqual(new Set(EVENTOS_DA_MASMORRA.filter(evento => !evento.destinoDoProtetor && evento.id !== 'porta-reconhecida').map(evento => evento.id)))
     expect(base('facil').salas.some(sala => sala.idDoEvento)).toBe(false)
   })
 
   it('toda escolha muda algo, nenhuma gasta Vida, e atravessar sem escolher não bloqueia', () => {
     for (const evento of EVENTOS_DA_MASMORRA) for (const escolha of [...evento.escolhas, null]) {
       let cena: ReturnType<typeof entrar> = null
-      for (let semente = 1; !cena; semente++) cena = entrar(nova(), 'normal', semente * 104729, sala => sala.idDoEvento === evento.id)
+      for (let semente = 1; !cena; semente++) cena = entrar(nova(), 'normal', semente * 104729, sala => sala.idDoEvento === evento.id, false,
+        { destinoDoProtetor: evento.destinoDoProtetor ?? null, possuiLacreDoComandante: evento.id !== 'porta-sem-insignia' })
       const antes = cena.partida.masmorra.expedicaoAtiva!
       const { partida, escolha: feita } = resolverSalaDaMasmorra(cena.partida, cena.mapa, catalogo, agora, escolha ? { idDaEscolha: escolha.id } : {})
       const depois = partida.masmorra.expedicaoAtiva!

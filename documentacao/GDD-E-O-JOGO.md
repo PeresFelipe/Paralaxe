@@ -1,8 +1,8 @@
 # GDD comparado com o jogo
 
-Conferido no código da versão 0.31.0, em 26/12/2026. O [GDD](GDD.md) continua sendo o projeto; esta página diz quanto dele já existe e serve para escolher os próximos passos. O número entre parênteses é a seção do GDD.
+Conferido no código da versão 0.32.0, em 26/12/2026. O [GDD](GDD.md) continua sendo o projeto; esta página diz quanto dele já existe e serve para escolher os próximos passos. O número entre parênteses é a seção do GDD.
 
-**Resumo:** a base do RPG está pronta. Falta principalmente **conteúdo depois de Dún Liath** e **variedade na luta**. O modo com economia entre jogadores não foi começado.
+**Resumo:** a base do RPG está pronta. Falta principalmente **conteúdo depois de Dún Liath**. O modo com economia entre jogadores não foi começado.
 
 ## O que existe
 
@@ -15,8 +15,10 @@ Conferido no código da versão 0.31.0, em 26/12/2026. O [GDD](GDD.md) continua 
 | Reforço (15) | +0 a +2, sem falha; o +2 pede peça do chefe |
 | Prestígio do personagem (16) | 32 nós, 15 pontos |
 | Trabalho com o jogo fechado (17) | 8 horas, mais 2 a cada 10 níveis |
-| Luta (18) | Automática, 4 técnicas em ordem de prioridade, 3 estilos, consumíveis automáticos, golpes anunciados e fases do chefe |
-| Masmorra (23 a 32) | Salas, bifurcações, armadilhas, segredos, 6 eventos, Bolsa em risco, retirada antes do chefe, Incursão Automática |
+| Luta (18) | Automática, 20 técnicas, 4 em uso por ordem de prioridade, defesas por Vida, Mana ou Fôlego, 3 estilos, consumíveis automáticos, golpes anunciados e fases do chefe |
+| Aprender técnicas (3, 4, 18) | 16 lições abertas a todas as classes, por nível, atributos e moedas |
+| Tipos de dano e situações (19) | 7 tipos com fraquezas e resistências; as 5 situações vêm do herói e dos inimigos |
+| Masmorra (23 a 32) | Salas, bifurcações, armadilhas, segredos, 10 eventos, troca de preparo na Capela, consequência de Matar ou Poupar, Bolsa em risco, retirada antes do chefe, Incursão Automática |
 | Dificuldades (33) | 4, em sequência, com golpes novos em cada uma |
 | Arquivo Selado e Selo de Dún Liath (30, 31) | Completos, com a Trégua Instável |
 | Raridades (34) | Comum a Lendário, de 1 a 5 atributos |
@@ -53,24 +55,14 @@ O texto do GDD foi atualizado com estas diferenças em 26/12/2026.
 
 | Falta | Situação | Tamanho |
 | --- | --- | --- |
-| **Técnicas de outras classes** (3, 4, 18) | O GDD diz que a classe não decide o destino. Hoje cada classe aprende só o próprio conjunto e a Guarda Instintiva; não há como aprender outras | Médio |
-| **Fogo, Gelo e Sagrado** (19) | O motor aceita, mas nenhuma arma, técnica ou criatura usa | Médio |
-| **Veneno, Queimadura e Congelamento** (19) | Prontos no motor, sem nenhuma fonte | Médio |
-| **Efeitos causados pelo jogador** (19) | Só os inimigos causam Sangramento e Atordoamento | Pequeno |
-| **Condições defensivas** (18) | Só por Vida; faltam Mana e Fôlego | Pequeno |
-| **Trocar equipamento e técnicas na sala de recuperação** (23) | A navegação fica fechada durante toda a expedição | Pequeno |
 | **Luta contra mais de um inimigo** (25, 33) | Sempre um contra um; golpes de proteção entre inimigos viraram versões individuais | Grande |
 
 ### Completa o que já existe
 
 | Falta | Situação | Tamanho |
 | --- | --- | --- |
-| **Consequência de Matar ou Poupar** (26) | Lembrada em falas; a fortaleza não muda nas visitas seguintes | Pequeno |
-| **Descrição de Dún Liath que muda** (32) | Texto fixo, mesmo depois do Arquivo Selado | Pequeno |
-| **Porta sem Insígnia** (30) | Só uma frase na entrada do Arquivo; não aparece antes como mistério | Pequeno |
-| **Chave Enferrujada e Frasco Carmesim** (6) | Só vêm do presente inicial; o GDD pede outra forma de conseguir | Pequeno |
-| **Ferramentas** (7) | Dão só XP; faltam velocidade, quantidade e raridade | Médio |
-| **Ritmo, Ressonância e Guarda na árvore** (16) | Trocados por um efeito fixo mais simples | Médio |
+| **Ferramentas** (7) | Dão XP, e as de espólio dão 5% de itens a mais; faltam velocidade e raridade | Pequeno |
+| **Outros nós da árvore** (16) | Ritmo, Sobrecarga e Guarda funcionam; Intercessão, Vínculo, Comunhão e parte dos híbridos ainda são bônus fixos | Médio |
 | **Eventos temporários no mundo** (38) | Só o clima. Evitar prêmio que some, como manda o [Ciclo de jogo](CICLO-DE-JOGO.md#o-que-não-fazer) | Médio |
 | **Slogan** (1) | A definir | Pequeno |
 
@@ -80,10 +72,6 @@ Nada começou: Mercado entre jogadores, registro de donos de Relíquias, masmorr
 
 ## Ordem que eu seguiria
 
-1. **Poupar com consequência, descrição que muda e Porta sem Insígnia.** São pequenos e dão motivo para voltar a Dún Liath.
-2. **Técnicas de outras classes e efeitos do jogador.** Cumpre a primeira promessa do GDD e abre combinações novas.
-3. **Fogo, Gelo, Sagrado e os três efeitos sem uso.** O motor já está pronto, e os quatro caminhos ganham fraquezas a descobrir.
-4. **Segunda masmorra com a Mira.** É o maior trabalho e o que mais aumenta o jogo. Fica melhor com a luta já variada.
-5. **História principal e finais.**
-
-As etapas 2 e 3 mudam o equilíbrio e pedem nova simulação antes de sair.
+1. **Segunda masmorra com a Mira.** É o maior trabalho e o que mais aumenta o jogo. O GDD ainda não diz onde ela fica nem o que guarda.
+2. **História principal e finais.** Dependem do que a segunda masmorra revela.
+3. **Luta contra mais de um inimigo.** Faz mais sentido junto com a Mira.

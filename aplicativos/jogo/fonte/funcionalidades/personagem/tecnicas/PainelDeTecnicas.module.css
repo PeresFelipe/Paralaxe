@@ -11,6 +11,10 @@
 .resumo { display: grid; min-width: 0; flex: 1 1 0; gap: var(--ui-space-0-5); font-size: var(--ui-font-size-sm); }
 .resumo strong { hyphens: auto; font-size: var(--ui-font-size-md); }
 .resumo small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.exigencias { display: flex; flex-wrap: wrap; column-gap: var(--ui-space-3); }
+.condicao { display: grid; min-width: 0; justify-content: start; }
+.lista > li:has(.condicao) { flex-wrap: wrap; }
+.lista > li > .condicao { flex: 1 0 100%; order: 1; }
 .acoes { display: flex; gap: var(--ui-space-1); }
 .acoes > button { min-width: var(--ui-dimension-44px); min-height: var(--ui-dimension-44px); }
 @keyframes tecnicaEntra { from { opacity: 0; transform: translateY(var(--ui-dimension-14px)); } }

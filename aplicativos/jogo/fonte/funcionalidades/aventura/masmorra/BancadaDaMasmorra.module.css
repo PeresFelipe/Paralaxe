@@ -4,6 +4,11 @@
   gap: var(--ui-space-2-5);
 }
 
+.conhecimento {
+  margin-block: var(--ui-space-2-5) 0;
+  color: var(--ui-color-text-muted);
+}
+
 .execucaoCabecalho {
   display: flex;
   align-items: center;

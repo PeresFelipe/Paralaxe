@@ -50,6 +50,7 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
     const definicao = dificuldade === 'facil' && !atual.masmorra.dunLiathFacilConquistado ? DUN_LIATH_FACIL : gerarDunLiathProcedural(base, semente, {
       possuiLacreDoComandante: atual.personagem.inventario.some(item => item.idDaDefinicao === 'item.dun-liath.lacre-comandante' && item.quantidade > 0),
       eventosProcurados: obterEventosQueAPedraProcura(atual),
+      destinoDoProtetor: atual.masmorra.dunLiathProtetor,
     })
     const recursos = { vida: estatisticas.vidaMaxima, vidaMaxima: estatisticas.vidaMaxima,
       mana: estatisticas.manaMaxima, manaMaxima: estatisticas.manaMaxima,

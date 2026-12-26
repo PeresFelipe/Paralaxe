@@ -18,6 +18,7 @@ import { disporSala, obterPontoDeToque, PONTOS_DE_BUSCA } from './palco/disposic
 import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from './luta/PainelDaLuta';
 import type { AlvoDoPalco, ControleDoPalco } from './palco/palcoVivo';
 import { lerMomentoDaLuta } from './luta/reproducaoDaLuta';
+import PreparoNaCapela from './sala/PreparoNaCapela';
 import TravessiaDaArmadilha from './sala/TravessiaDaArmadilha';
 import { useLuta } from './luta/useLuta';
 import estilosDaLuta from './masmorra.module.css';
@@ -361,6 +362,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
               aoConfirmar={tratarCaminho}
             />
           )}
+
+          {salaResolvido && !orientacao && atualSala.tipo === 'recuperacao' ? <PreparoNaCapela partida={partida} aoAlterarPartida={props.aoAlterarPartida} /> : null}
 
           {salaResolvido && emChefePortao && (
             <EscolhasDaMasmorra

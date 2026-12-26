@@ -7,7 +7,7 @@
 import { EPSILON, RESISTENCIA_A_DANO, acertoChance, escalonamentoContribuicao, limitar, mitigacao, sortearDano } from './calculosDeCombate'
 import { consumirEntreSeguroEExpedicao, totalInventarioParaCombate } from './consumoNoCombate'
 import type { TipoDeDano } from '../personagem/equipamento'
-import { obterEfeitosDePrestigio, VIDA_PARA_EXECUCAO, type EfeitosDePrestigio } from '../personagem/efeitosDePrestigio'
+import { GUARDA_SAGRADA, obterEfeitosDePrestigio, RESSONANCIA, RITMO, VIDA_PARA_EXECUCAO, type EfeitosDePrestigio } from '../personagem/efeitosDePrestigio'
 import { escolherHabilidade, recursoPorcentagem } from './escolhaDeTecnica'
 import {
   criarRecursosIniciais,
@@ -33,6 +33,9 @@ import {
 } from './tiposDeCombate'
 
 const LIMIAR_DE_EFEITO = 100
+/** Frações do golpe comum do herói que cada situação causa no inimigo. */
+const DANO_POR_SEGUNDO = { veneno: 0.16, queimadura: 0.14 } as const
+const DANO_DO_SANGRAMENTO = 1.3
 
 interface EstadoDoAvisoDeAtaque {
   habilidade: DefinicaoDeHabilidadeDoInimigo
@@ -118,6 +121,9 @@ export function simularCombate(
   const disponivelInventario = totalInventarioParaCombate(partida)
   const consumido = new Map<string, number>()
   const acumulo = new Map<IdDoEfeitoDeCombate, EstadoDeAcumulo>()
+  const acumuloDoInimigo = new Map<IdDoEfeitoDeCombate, EstadoDeAcumulo>()
+  const situacaoDoInimigoAte = { veneno: 0, queimadura: 0, congelamento: 0 }
+  const golpeBase = obterDanoBaseDoGolpe(estatisticas)
   let temporizadoInimigoMultiplicadores: MultiplicadorTemporizado[] = []
   let venenoAte = 0
   let queimaduraAte = 0
@@ -134,6 +140,12 @@ export function simularCombate(
   let avisoDeAtaque: EstadoDoAvisoDeAtaque | null = null
   const temTregua = obterEquipadoDefinicoes(partida, catalogo).some(({ definicao }) => definicao.efeitoUnico === 'tregua-instavel')
   let ultimaTecnica: { perfil: PerfilDeHabilidade; instante: number } | null = null
+  // Ritmo, Ressonância e Guarda valem só nesta luta.
+  let idDaUltimaTecnica: string | null = null
+  let idDaUltimaMagia: string | null = null
+  let ritmo = 0
+  let ressonancia = 0
+  let guardaSagrada = 0
   let segundoFolegoUsado = false
   let inabalavelUsado = false
   // Intervenções em ordem: acrescentar uma no instante T preserva tudo o que aconteceu antes de T.
@@ -145,7 +157,7 @@ export function simularCombate(
 
   /** Guarda cada entrada com os recursos já atualizados. */
   function registrar(entrada: EntradaDoRegistroDeCombate) {
-    registro.push({ ...entrada, estado: { vida: recursos.vida, mana: recursos.mana, folego: recursos.folego, vidaDoInimigo } })
+    registro.push({ ...entrada, estado: { vida: recursos.vida, mana: recursos.mana, folego: recursos.folego, vidaDoInimigo: Math.ceil(vidaDoInimigo) } })
   }
 
   /** Executa as decisões que vencem no instante atual; pedidos inválidos são ignorados sem custo. */
@@ -199,7 +211,7 @@ export function simularCombate(
 
   /** O congelamento alonga o intervalo das ações enquanto seu efeito estiver ativo. */
   function jogadorIntervalo() {
-    return estatisticas.intervaloDeAcaoEmSegundos * (congelamentoAte > agora + EPSILON ? 1.3 : 1)
+    return estatisticas.intervaloDeAcaoEmSegundos * (congelamentoAte > agora + EPSILON ? 1.3 : 1) / (1 + ritmo * efeitos.velocidadePorRitmo)
   }
 
   /** Aplica proteção temporária ao dano direto e, se configurado, consome-a no primeiro acerto. */
@@ -245,7 +257,13 @@ export function simularCombate(
       recursos.vida - venenoSegundos * recursos.vidaMaxima * 0.02 - queimaduraSegundos * 3,
     )
 
-    for (const estado of acumulo.values()) {
+    // Dano contínuo no inimigo parte da arma do herói, então acompanha o equipamento sem favorecer uma classe.
+    const segundosNoInimigo = (ate: number) => Math.max(0, Math.min(para, ate) - de)
+    const danoNoInimigo = golpeBase * (segundosNoInimigo(situacaoDoInimigoAte.veneno) * DANO_POR_SEGUNDO.veneno
+      + segundosNoInimigo(situacaoDoInimigoAte.queimadura) * DANO_POR_SEGUNDO.queimadura * RESISTENCIA_A_DANO[inimigo.resistenciasADano?.fogo ?? 'normal'])
+    vidaDoInimigo = Math.max(0, vidaDoInimigo - danoNoInimigo)
+
+    for (const estado of [...acumulo.values(), ...acumuloDoInimigo.values()]) {
       const decaimentoIniciar = estado.aplicadoPorUltimoEm + 3
       const decaimentoDe = Math.max(estado.avaliadoPorUltimoEm, decaimentoIniciar)
       if (para > decaimentoDe) estado.valor = Math.max(0, estado.valor - (para - decaimentoDe) * 12)
@@ -306,6 +324,68 @@ export function simularCombate(
     }
     acumulo.set(aplicacao.situacao, estado)
   }
+
+  /** Mesmas regras de `aplicarAcumulo`, com o inimigo como alvo e as resistências dele (GDD §19). */
+  function acumularNoInimigo(aplicacoes: readonly DefinicaoDeAplicacaoDeEfeito[] = []) {
+    if (vidaDoInimigo <= 0) return
+    for (const { situacao, acumulo: valor } of aplicacoes) {
+      const estado = acumuloDoInimigo.get(situacao) ?? { valor: 0, aplicadoPorUltimoEm: agora, avaliadoPorUltimoEm: agora, resistenciaAte: 0 }
+      acumuloDoInimigo.set(situacao, estado)
+      estado.valor += valor * RESISTENCIA_A_DANO[inimigo.resistenciasAEfeitos?.[situacao] ?? 'normal'] * (estado.resistenciaAte > agora + EPSILON ? 0.5 : 1)
+      estado.aplicadoPorUltimoEm = agora
+      estado.avaliadoPorUltimoEm = agora
+      if (estado.valor < LIMIAR_DE_EFEITO) continue
+      estado.valor = 0
+      estado.resistenciaAte = agora + 6
+      const anotar = (mensagem: string, dano?: number) => registrar({ instanteEmSegundos: agora, agente: 'system', tipo: 'situacao', alvo: 'inimigo', mensagem, ...(dano ? { dano } : {}) })
+      if (situacao === 'sangramento') {
+        const dano = Math.max(1, Math.round(golpeBase * DANO_DO_SANGRAMENTO))
+        vidaDoInimigo = Math.max(0, vidaDoInimigo - dano)
+        anotar(`Sangramento causa ${dano} de dano em ${inimigo.nome}.`, dano)
+      } else if (situacao === 'atordoamento') {
+        if (avisoDeAtaque?.habilidade.interrompivel) {
+          registrar({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'interromper', mensagem: `Atordoamento interrompe ${avisoDeAtaque.habilidade.nome}.` })
+          avisoDeAtaque = null
+          inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos
+        }
+        // Um golpe que não pode ser interrompido segue preparado; nos outros casos, a próxima ação atrasa.
+        if (!avisoDeAtaque) inimigoProntoEm = Math.max(inimigoProntoEm, agora) + 1.5
+        anotar(`Atordoamento: ${inimigo.nome} fica 1,5 s sem agir.`)
+      } else if (situacao === 'veneno') {
+        situacaoDoInimigoAte.veneno = agora + 10
+        anotar(`Veneno: ${inimigo.nome} perde Vida por 10 s.`)
+      } else if (situacao === 'queimadura') {
+        situacaoDoInimigoAte.queimadura = agora + 6
+        anotar(`Queimadura: ${inimigo.nome} perde Vida e Defesa por 6 s.`)
+      } else {
+        situacaoDoInimigoAte.congelamento = agora + 5
+        if (avisoDeAtaque) avisoDeAtaque = { ...avisoDeAtaque, resolveEm: agora + Math.max(0, avisoDeAtaque.resolveEm - agora) * 1.2 }
+        else inimigoProntoEm = agora + Math.max(0, inimigoProntoEm - agora) * 1.3
+        anotar(`Congelamento: ${inimigo.nome} age mais devagar por 5 s.`)
+      }
+    }
+  }
+
+  /** Mestre do Ritmo, Sobrecarga e Bastião Sagrado: contador cheio fortalece esta técnica e recomeça. */
+  function gastarReforco({ dano, perfil, recurso }: DefinicaoDeHabilidadeDeCombate) {
+    let multiplicador = 1
+    const motivos: string[] = []
+    if (dano && efeitos.temMestreDoRitmo && ritmo >= RITMO.maximo) { multiplicador *= RITMO.multiplicadorDoMestre; ritmo = 0; motivos.push('no Ritmo') }
+    if (dano && recurso === 'mana' && efeitos.temSobrecarga && ressonancia >= RESSONANCIA.maximo) { multiplicador *= RESSONANCIA.multiplicadorDaSobrecarga; ressonancia = 0; motivos.push('com Sobrecarga') }
+    if (perfil === 'defensivo' && guardaSagrada > 0) {
+      const vida = Math.min(Math.round(recursos.vidaMaxima * GUARDA_SAGRADA.fracaoDeVidaPorPonto * guardaSagrada), Math.ceil(recursos.vidaMaxima - recursos.vida))
+      guardaSagrada = 0
+      recursos.vida = Math.min(recursos.vidaMaxima, recursos.vida + vida)
+      if (vida > 0) registrar({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'habilidade', mensagem: `Bastião Sagrado recupera ${vida} de Vida.` })
+    }
+    return { multiplicador, motivo: motivos.map(motivo => ` ${motivo}`).join('') }
+  }
+  function somarGuarda(tipo: TipoDeDano) {
+    if (efeitos.temGuardaSagrada && (tipo === 'corte' || tipo === 'perfuracao' || tipo === 'impacto')) guardaSagrada = Math.min(GUARDA_SAGRADA.maximo, guardaSagrada + 1)
+  }
+
+  const inimigoIntervalo = () => inimigo.intervaloDeAcaoEmSegundos * (situacaoDoInimigoAte.congelamento > agora + EPSILON ? 1.3 : 1)
+  const inimigoDefesa = () => inimigo.defesa * (situacaoDoInimigoAte.queimadura > agora + EPSILON ? 0.85 : 1)
 
   /** Aplica os efeitos do ataque acertado e abre a vulnerabilidade prevista pela habilidade do inimigo. */
   function aposInimigoAcerto(habilidade: DefinicaoDeHabilidadeDoInimigo) {
@@ -427,7 +507,7 @@ export function simularCombate(
     recursos.mana = Math.min(recursos.manaMaxima, recursos.mana + estatisticas.regeneracaoDeManaPorSegundo * diferenca)
     recursos.folego = Math.min(recursos.folegoMaximo, recursos.folego + estatisticas.regeneracaoDeFolegoPorSegundo * diferenca)
     ultimoTempo = agora
-    if (recursos.vida <= 0) break
+    if (recursos.vida <= 0 || vidaDoInimigo <= 0) break
 
     aplicarIntervencoes()
 
@@ -444,7 +524,7 @@ export function simularCombate(
         registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${habilidade.nome}, mas erra.` })
       }
       avisoDeAtaque = null
-      inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos * (habilidade.multiplicadorDoProximoIntervalo ?? 1)
+      inimigoProntoEm = agora + inimigoIntervalo() * (habilidade.multiplicadorDoProximoIntervalo ?? 1)
       continue
     }
 
@@ -468,10 +548,17 @@ export function simularCombate(
           if (avisoDeAtaque && habilidade.podeInterromper && avisoDeAtaque.habilidade.interrompivel) {
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "interromper", mensagem: `${habilidade.nome} interrompe ${avisoDeAtaque.habilidade.nome}.` })
             avisoDeAtaque = null
-            inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos
+            inimigoProntoEm = agora + inimigoIntervalo()
           }
 
           aplicarJogadorHabilidadeEfeitos(habilidade)
+          const reforco = gastarReforco(habilidade)
+          if (idDaUltimaTecnica !== habilidade.id) ritmo = Math.min(RITMO.maximo, ritmo + 1)
+          idDaUltimaTecnica = habilidade.id
+          if (habilidade.recurso === 'mana') {
+            if (idDaUltimaMagia !== habilidade.id) ressonancia = Math.min(RESSONANCIA.maximo, ressonancia + 1)
+            idDaUltimaMagia = habilidade.id
+          }
 
           const emTregua = temTregua && ultimaTecnica !== null && ultimaTecnica.perfil !== habilidade.perfil
             && agora - ultimaTecnica.instante <= TREGUA_INSTAVEL.janelaEmSegundos + EPSILON
@@ -489,20 +576,22 @@ export function simularCombate(
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} recupera ${recuperado} de Vida.` })
           } else if (habilidade.dano) {
             if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao, habilidade.dano.bonusDePrecisaoEmPontosPercentuais ?? 0)) {
-              const bruto = (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (habilidade.recurso === 'mana' ? efeitos.multiplicadorDeDanoComMana : 1) * (
+              const bruto = reforco.multiplicador * (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (habilidade.recurso === 'mana' ? efeitos.multiplicadorDeDanoComMana : 1) * (
                 habilidade.dano.tipo === "arma-multiplicador"
                   ? obterDanoBaseDoGolpe(estatisticas) * (habilidade.dano.multiplicador ?? 1)
                   : (habilidade.dano.poderBase ?? 0) + escalonamentoContribuicao(estatisticas.atributos, habilidade.dano.escalonamento ?? {}))
               const sorteado = sortearDano(
                 bruto,
-                inimigo.defesa,
+                inimigoDefesa(),
                 partida.personagem.nivel,
                 limitar(estatisticas.chanceDeCritico + (habilidade.dano.bonusDeCriticoEmPontosPercentuais ?? 0) / 100, 0, 1),
                 aleatorio,
                 inimigoDanoMultiplicador(habilidade.dano.tipoDeDano),
               )
               vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
-              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${emTregua ? ' com a Trégua Instável' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
+              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${emTregua ? ' com a Trégua Instável' : ''}${reforco.motivo}.`, dano: sorteado.dano, critico: sorteado.critico })
+              somarGuarda(habilidade.dano.tipoDeDano)
+              acumularNoInimigo(habilidade.aplicacoesDeEfeito)
             } else {
               registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} erra.` })
             }
@@ -510,9 +599,11 @@ export function simularCombate(
         } else {
           if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao)) {
             const bruto = obterDanoBaseDoGolpe(estatisticas)
-            const sorteado = sortearDano(bruto, inimigo.defesa, partida.personagem.nivel, estatisticas.chanceDeCritico, aleatorio, inimigoDanoMultiplicador(estatisticas.tipoDeDanoBasico))
+            const sorteado = sortearDano(bruto, inimigoDefesa(), partida.personagem.nivel, estatisticas.chanceDeCritico, aleatorio, inimigoDanoMultiplicador(estatisticas.tipoDeDanoBasico))
             vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: `Ataque básico causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
+            somarGuarda(estatisticas.tipoDeDanoBasico)
+            acumularNoInimigo(estatisticas.aplicacoesDaArma)
           } else {
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: 'Ataque básico erra.' })
           }
@@ -534,7 +625,7 @@ export function simularCombate(
           const duracao = pronto.duracaoDoEfeitoProprioEmSegundos ?? 0
           temporizadoInimigoMultiplicadores.push({ multiplicador: pronto.multiplicadorDoDanoRecebidoPeloProprio, expiraEm: agora + duracao })
           registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "postura", mensagem: `${inimigo.nome} usa ${pronto.nome} por ${duracao}s.` })
-          inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos
+          inimigoProntoEm = agora + inimigoIntervalo()
         } else if ((pronto.segundosDeAvisoDeAtaque ?? 0) > 0) {
           avisoDeAtaque = { habilidade: pronto, resolveEm: agora + (pronto.segundosDeAvisoDeAtaque ?? 0) }
           // Enquanto prepara o golpe, o inimigo aguarda resolveEm em vez de ganhar outra ação comum.
@@ -550,7 +641,7 @@ export function simularCombate(
           } else {
             registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${pronto.nome}, mas erra.` })
           }
-          inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos * (pronto.multiplicadorDoProximoIntervalo ?? 1)
+          inimigoProntoEm = agora + inimigoIntervalo() * (pronto.multiplicadorDoProximoIntervalo ?? 1)
         }
       } else {
         if (aleatorio() < acertoChance(inimigo.precisao, jogadorEvasao())) {
@@ -561,7 +652,7 @@ export function simularCombate(
         } else {
           registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "basico", mensagem: `${inimigo.nome} erra.` })
         }
-        inimigoProntoEm = agora + inimigo.intervaloDeAcaoEmSegundos
+        inimigoProntoEm = agora + inimigoIntervalo()
       }
     }
 
@@ -587,7 +678,7 @@ export function simularCombate(
       mana: Number(recursos.mana.toFixed(3)),
       folego: Number(recursos.folego.toFixed(3)),
     },
-    vidaDoInimigo,
+    vidaDoInimigo: Math.ceil(vidaDoInimigo),
     xpConcedido,
     itensConsumidos: [...consumido.entries()].map(([idDaDefinicao, quantidade]) => ({ idDaDefinicao, quantidade })),
     registro,

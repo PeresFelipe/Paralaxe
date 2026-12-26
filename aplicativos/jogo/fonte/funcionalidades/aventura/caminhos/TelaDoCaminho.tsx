@@ -24,7 +24,7 @@ import { obterTomDoDesfecho, obterTomDoRegistro } from '@/compartilhado/apresent
 import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/funcionalidades/aventura/masmorra/luta/PainelDaLuta'
 import { lerMomentoDaLuta } from '@/funcionalidades/aventura/masmorra/luta/reproducaoDaLuta'
 import CenaDoLugar from './CenaDoLugar'
-import { descreverItem, escolherCriatura, listarSaque, obterCaminhoAbertoPor } from './escolhas'
+import { descreverItem, escolherCriatura, listarFraquezas, listarSaque, obterCaminhoAbertoPor } from './escolhas'
 import { ficaAoArLivre, obterCenario } from './lugares'
 import MiniaturaDaCriatura from './MiniaturaDaCriatura'
 import { useLutaNoCaminho, type PropriedadesDaLutaNoCaminho } from './useLutaNoCaminho'
@@ -66,6 +66,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
 
   const inimigo = obterDefinicaoDeInimigo(idDoInimigo)
   const criaturas = useMemo(() => caminho.idsDosInimigos.map(id => ({ id, nome: obterDefinicaoDeInimigo(id)?.nome ?? '', chefe: id === caminho.idDoChefe })), [caminho])
+  const fraquezas = inimigo ? listarFraquezas(inimigo) : ''
   const vitorias = contarVitorias(partida, idDoInimigo)
   const premio = obterSaque(idDoInimigo).primeiraVitoria
   const emDuelo = luta.ativa || fim !== null
@@ -166,6 +167,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
             <div><dt>Vida</dt><dd>{inimigo.vidaMaxima}</dd></div>
             <div><dt>XP geral</dt><dd>{idDoInimigo === 'inimigo.estrada-lobo' && vitorias > 0 ? XP_DO_LOBO_REPETIDO : inimigo.recompensaDeXp}</dd></div>
           </dl>
+          {fraquezas ? <p>Fraquezas: <strong>{fraquezas}</strong>.</p> : null}
           {vitorias === 0 ? <p>Na primeira vitória: <span data-tom="ganho">+{premio.moedas} moedas e +{premio.xp} XP geral</span>.</p> : null}
           {inimigo.nivelDeCombate > partida.personagem.nivel + 4 ? <p data-tom="atencao">Criatura bem acima do seu nível ({partida.personagem.nivel}). Perder a luta custa moedas.</p> : null}
           {mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}
@@ -185,7 +187,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
         <Card as="section" className={estilosDaLuta.cartao} aria-labelledby="tecnicas-da-luta">
           <div className={estilosDaLuta.linha}>
             <h3 id="tecnicas-da-luta">Suas técnicas</h3>
-            <BotaoDoGlossario ids={['aviso', 'interromper', 'guarda', 'folego', 'mana', 'defesa', 'animo']} />
+            <BotaoDoGlossario ids={['aviso', 'interromper', 'guarda', 'folego', 'mana', 'defesa', 'elemento', 'sangramento', 'veneno', 'queimadura', 'congelamento', 'atordoamento', 'animo']} />
           </div>
           <ol className={estilosDaLuta.lista}>
             {tecnicas.map(tecnica => tecnica ? (

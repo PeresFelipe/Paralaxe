@@ -4,7 +4,8 @@
  * Varia armadilhas, indícios e a passagem opcional; nenhuma condição bloqueia o chefe.
  */
 import type { DefinicaoDeMasmorra, DefinicaoDeSalaDaMasmorra } from './tiposDaMasmorra'
-import { EVENTOS_DA_MASMORRA, type IdDoEventoDaMasmorra } from './eventosDaMasmorra'
+import { contarDestinoNasSalas } from './destinoDoProtetor'
+import { type DestinoDoProtetor, EVENTOS_DA_MASMORRA, type IdDoEventoDaMasmorra, obterEventoDaMasmorra } from './eventosDaMasmorra'
 import { salaPermiteBusca } from './interacoesDaMasmorra'
 
 /** PRNG inteiro fixo: não depende de Math.random, data ou ambiente. */
@@ -62,22 +63,39 @@ const ID_SEGREDO = 'sala.procedural.segredo'
 export const ID_DO_ARQUIVO_SELADO = 'sala.procedural.arquivo-selado'
 export const ID_DO_LACRE_DO_COMANDANTE = 'item.dun-liath.lacre-comandante'
 
+/** A Porta sem Insígnia aparece em cerca de uma visita a cada cinco. */
+const CHANCE_DA_PORTA_SEM_INSIGNIA = 0.2
+
+const colocarEvento = (sala: DefinicaoDeSalaDaMasmorra, id: IdDoEventoDaMasmorra): DefinicaoDeSalaDaMasmorra => {
+  const evento = obterEventoDaMasmorra(id)
+  return evento ? { ...sala, nome: evento.nome, descricao: evento.descricao, idDoEvento: id } : sala
+}
+
 /**
  * Troca a busca comum de uma ou duas salas por um evento. Não cria salas nem muda rotas, e
  * a sala sorteada pode ficar num ramo que o jogador não escolheu: eventos não aparecem sempre.
  * Os procurados pela Pedra Sem Nome saem antes, para as memórias não dependerem só de sorte.
  */
-function distribuirEventos(salas: DefinicaoDeSalaDaMasmorra[], aleatorio: () => number, procurados: readonly IdDoEventoDaMasmorra[]) {
+function distribuirEventos(salas: DefinicaoDeSalaDaMasmorra[], aleatorio: () => number, procurados: readonly IdDoEventoDaMasmorra[], destino: DestinoDoProtetor | null) {
   const sortear = <T>(itens: T[]) => itens.splice(Math.floor(aleatorio() * itens.length), 1)[0]
   const livres = salas.filter(salaPermiteBusca).map(sala => sala.id)
-  const eventos = EVENTOS_DA_MASMORRA.filter(evento => !procurados.includes(evento.id))
-  const primeiros = EVENTOS_DA_MASMORRA.filter(evento => procurados.includes(evento.id))
+  const possiveis = EVENTOS_DA_MASMORRA.filter(evento => !evento.raro && (!evento.destinoDoProtetor || evento.destinoDoProtetor === destino))
+  const eventos = possiveis.filter(evento => !procurados.includes(evento.id))
+  const primeiros = possiveis.filter(evento => procurados.includes(evento.id))
   const quantidade = aleatorio() < 0.5 ? 1 : 2
   const escolhidos = new Map(Array.from({ length: quantidade }, () => [sortear(livres), sortear(primeiros.length ? primeiros : eventos)] as const))
   return salas.map(sala => {
     const evento = escolhidos.get(sala.id)
-    return evento ? { ...sala, nome: evento.nome, descricao: evento.descricao, idDoEvento: evento.id } : sala
+    return evento ? colocarEvento(sala, evento.id) : sala
   })
+}
+
+/** Quem ainda não tem o Lacre a vê sem poder abrir; depois, a mesma porta é reconhecida (GDD §30). */
+function talvezPorPortaSemInsignia(salas: DefinicaoDeSalaDaMasmorra[], aleatorio: () => number, possuiLacre: boolean) {
+  if (aleatorio() >= CHANCE_DA_PORTA_SEM_INSIGNIA) return salas
+  const livres = salas.filter(salaPermiteBusca)
+  const escolhida = livres[Math.floor(aleatorio() * livres.length)]
+  return salas.map(sala => sala === escolhida ? colocarEvento(sala, possuiLacre ? 'porta-reconhecida' : 'porta-sem-insignia') : sala)
 }
 
 /**
@@ -90,12 +108,15 @@ function distribuirEventos(salas: DefinicaoDeSalaDaMasmorra[], aleatorio: () => 
 export function gerarDunLiathProcedural(
   base: DefinicaoDeMasmorra,
   semente: number,
-  opcoes: { possuiLacreDoComandante?: boolean; eventosProcurados?: readonly IdDoEventoDaMasmorra[] } = {},
+  opcoes: { possuiLacreDoComandante?: boolean; eventosProcurados?: readonly IdDoEventoDaMasmorra[]; destinoDoProtetor?: DestinoDoProtetor | null } = {},
 ): DefinicaoDeMasmorra {
   if (!Number.isSafeInteger(semente)) throw new Error('A semente da Masmorra deve ser um inteiro seguro.')
   if (!base.id.startsWith('masmorra.dun-liath.')) throw new Error('A geração requer uma definição de Dún Liath.')
   const aleatorio = geradorDeSemente(semente)
-  const armadilha = ARMADILHAS[Math.floor(aleatorio() * ARMADILHAS.length)] ?? ARMADILHAS[0]
+  const destino = opcoes.destinoDoProtetor ?? null
+  const armadilhaSorteada = Math.floor(aleatorio() * ARMADILHAS.length)
+  // Depois da morte do Protetor, quem ficou fecha mais corredores: a barricada toma o lugar das pedras soltas.
+  const armadilha = ARMADILHAS[destino === 'morto' && armadilhaSorteada === 0 ? 3 : armadilhaSorteada] ?? ARMADILHAS[0]
   const segredo = SEGREDOS[Math.floor(aleatorio() * SEGREDOS.length)] ?? SEGREDOS[0]
   const posicao: readonly [string, string] = aleatorio() < 0.5
     ? ['sala.depositos', 'sala.crubach']
@@ -149,5 +170,6 @@ export function gerarDunLiathProcedural(
     })
   }
   // Preserva o grafo tutorial vigente; só acrescenta as salas procedurais desta execução.
-  return { ...base, procedural: true, salas: [...distribuirEventos(grafo, aleatorio, opcoes.eventosProcurados ?? []), ...adicionais] }
+  const comEventos = distribuirEventos(contarDestinoNasSalas(grafo, destino), aleatorio, opcoes.eventosProcurados ?? [], destino)
+  return { ...base, procedural: true, salas: [...talvezPorPortaSemInsignia(comEventos, aleatorio, Boolean(opcoes.possuiLacreDoComandante)), ...adicionais] }
 }

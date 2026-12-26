@@ -36,6 +36,8 @@ export interface DefinicaoDeSalaDaMasmorra {
   requisitoDeItemParaEntrar?: string
   /** Encontro narrativo no lugar da busca comum; só existe em mapas gerados. */
   idDoEvento?: IdDoEventoDaMasmorra
+  /** Quem ficava aqui já foi embora: a sala não mostra ninguém. */
+  desocupada?: true
 }
 
 export const DIFICULDADES_DE_DUN_LIATH = ['facil', 'normal', 'dificil', 'impossivel'] as const

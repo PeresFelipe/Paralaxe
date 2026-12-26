@@ -1,10 +1,12 @@
 /**
- * @file Seis encontros sem luta de Dún Liath (GDD §32), cada um com duas escolhas.
+ * @file Encontros sem luta de Dún Liath (GDD §32), cada um com duas escolhas.
+ * Além dos seis de base, há um para cada destino do Protetor (§26) e a Porta sem Insígnia (§30).
  * O detalhe da escolha informa risco e contexto, nunca o resultado exato. Nenhuma é a correta.
  */
 import type { RecursosDeCombate } from '../combate/tiposDeCombate'
 
-export const IDS_DOS_EVENTOS = ['barricada', 'deposito', 'ferido', 'vozes', 'soldado', 'suprimentos'] as const
+export const IDS_DOS_EVENTOS = ['barricada', 'deposito', 'ferido', 'vozes', 'soldado', 'suprimentos',
+  'partida-calma', 'saida-as-pressas', 'porta-sem-insignia', 'porta-reconhecida'] as const
 export type IdDoEventoDaMasmorra = (typeof IDS_DOS_EVENTOS)[number]
 
 export interface EscolhaDoEvento {
@@ -24,7 +26,12 @@ export interface EventoDaMasmorra {
   nome: string
   descricao: string
   escolhas: readonly [EscolhaDoEvento, EscolhaDoEvento]
+  /** Só acontece depois dessa decisão. Os dois lados entregam o mesmo: a escolha muda a história, não o saque. */
+  destinoDoProtetor?: DestinoDoProtetor
+  /** Fora do sorteio comum; a geração decide quando aparece. */
+  raro?: true
 }
+export type DestinoDoProtetor = 'morto' | 'poupado'
 
 const sucata = (quantidade: number) => ({ idDaDefinicao: 'item.dun-liath.sucata', quantidade })
 const preparado = (quantidade: number) => ({ idDaDefinicao: 'item.consumivel.campo-preparacao', quantidade })
@@ -88,6 +95,46 @@ export const EVENTOS_DA_MASMORRA: readonly EventoDaMasmorra[] = [
         relato: 'Você guarda o que cabe na bolsa.', itens: [preparado(4)] },
       { id: 'deixar', titulo: 'Deixar', detalhe: 'Eles contam com isto.',
         relato: 'Ao sair, você nota uma cuia de água limpa deixada no caminho.', recursos: { vida: 0.15, folego: 0.3 } },
+    ],
+  },
+  {
+    id: 'partida-calma', nome: 'Quarto Desocupado', destinoDoProtetor: 'poupado',
+    descricao: 'As camas foram dobradas e o chão, varrido. Quem morava aqui teve tempo de levar o que precisava.',
+    escolhas: [
+      { id: 'recolher', titulo: 'Ver o que ficou', detalhe: 'Alguns potes foram deixados junto à porta.',
+        relato: 'Os potes ainda servem. Alguém marcou a parede com setas que apontam para fora.', itens: [preparado(2)] },
+      { id: 'descansar', titulo: 'Descansar um pouco', detalhe: 'O lugar está seco e quieto.',
+        relato: 'Você se senta. Ao longe, passos leves se afastam sem pressa.', recursos: { vida: 0.15, folego: 0.3 } },
+    ],
+  },
+  {
+    id: 'saida-as-pressas', nome: 'Quarto Revirado', destinoDoProtetor: 'morto',
+    descricao: 'Panelas viradas, uma cama atravessada na porta. Quem morava aqui saiu correndo.',
+    escolhas: [
+      { id: 'recolher', titulo: 'Ver o que ficou', detalhe: 'Há potes caídos entre as cobertas.',
+        relato: 'Os potes ainda servem. Na parede, alguém riscou às pressas a figura de um humano armado.', itens: [preparado(2)] },
+      { id: 'descansar', titulo: 'Descansar um pouco', detalhe: 'A cama atravessada segura a porta.',
+        relato: 'Você se senta. Ao longe, alguém arrasta madeira para fechar outro corredor.', recursos: { vida: 0.15, folego: 0.3 } },
+    ],
+  },
+  {
+    id: 'porta-sem-insignia', nome: 'Porta sem Insígnia', raro: true,
+    descricao: 'Todas as portas daqui trazem o selo da guarnição, menos esta. No lugar da fechadura há um entalhe redondo e vazio.',
+    escolhas: [
+      { id: 'examinar', titulo: 'Examinar o entalhe', detalhe: 'Do tamanho de uma moeda grande, com ranhuras.',
+        relato: 'As ranhuras formam um desenho que você não conhece. A porta não cede. Sobrou metal solto na moldura.', itens: [sucata(1)] },
+      { id: 'escutar', titulo: 'Encostar o ouvido', detalhe: 'Pode haver algo do outro lado.',
+        relato: 'Nenhum som, só ar seco, como o de um arquivo fechado há muito tempo.', recursos: { mana: 0.15, folego: 0.15 } },
+    ],
+  },
+  {
+    id: 'porta-reconhecida', nome: 'Porta sem Insígnia', raro: true,
+    descricao: 'Uma porta sem selo, com um entalhe redondo no lugar da fechadura. Agora você sabe o que encaixa ali.',
+    escolhas: [
+      { id: 'abrir', titulo: 'Encaixar o Lacre', detalhe: 'O Lacre do Comandante tem as mesmas ranhuras.',
+        relato: 'A porta abre para os fundos do Arquivo Selado. Alguém passava por aqui sem deixar registro.', itens: [sucata(1)] },
+      { id: 'escutar', titulo: 'Encostar o ouvido', detalhe: 'Ainda dá para ouvir antes de abrir.',
+        relato: 'Ar seco e um virar de página. Depois, mais nada.', recursos: { mana: 0.15, folego: 0.15 } },
     ],
   },
 ]

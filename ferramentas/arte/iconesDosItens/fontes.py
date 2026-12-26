@@ -17,7 +17,18 @@ CRAWL = {
     'arma.p3.maca-nuada': 'weapon/artefact/urand_undeadhunter', 'arma.p3.maca-dagda': 'weapon/giant_spiked_club3',
     'arma.viga-do-vigia': 'weapon/giant_spiked_club', 'escudo.da-passagem': 'armour/shields/large_shield2', 'reliquia.selo-de-dun-liath': 'amulet/celtic_yellow',
     'arma.vigia-lanca': 'weapon/spear2', 'arma.bastiao-maca': 'weapon/mace_large2', 'arma.grianchloch-maca': 'weapon/artefact/urand_eos', 'arma.grianchloch-espada': 'weapon/triple_sword2', 'armadura.fundicao-pesada-peitoral': 'armour/plate1', 'armadura.acolito-vestes': 'armour/robe2',
+    'caminho.adaga-viscosa': 'weapon/artefact/urand_spriggans_knife', 'caminho.lamina-de-geada': 'weapon/artefact/urand_chilly_death', 'caminho.cetro-do-rei': 'staff/staff01',
+    'caminho.cajado-de-brasa': 'weapon/artefact/urand_firestarter', 'caminho.espada-do-dragao': 'weapon/artefact/urand_morg',
     'armadura.stan-bracadeiras-rebitadas': 'armour/glove4', 'item.dun-liath.registro-arquivo': 'book/metal_blue', 'item.guarnicao-suprimento-registroDeDados': 'book/manual1',
+}
+# Técnicas: a moldura escura da fonte fica, porque separa a técnica de um item.
+CRAWL_PASTA_DAS_TECNICAS = 'releases/Nov-2015/gui/spells'
+CRAWL_TECNICAS = {
+    'forca-golpe': 'berserker_rage', 'arcano-pulso': 'iskenderuns_mystic_blast', 'preciso-disparo': 'portal_projectile', 'restauradora-prece': 'regeneration',
+    'oportuno-golpe': 'sure_blade', 'abertura': 'infusion', 'calculado-ataque': 'stone_arrow', 'arcano-faisca': 'magic_dart', 'fe-barreira': 'condensation_shield',
+    'recuo': 'swiftness', 'folego-de-combate': 'airstrike', 'instintiva-guarda': 'ozocubus_armour', 'corte-profundo': 'sublimation_of_blood',
+    'golpe-envenenado': 'venom_bolt', 'pancada-surda': 'iron_shot', 'lanca-de-fogo': 'bolt_of_fire', 'sopro-de-geada': 'freezing_cloud',
+    'clarao-sagrado': 'lees_rapid_deconstruction', 'lamina-em-chamas': 'spectral_weapon', 'respiro-da-mente': 'ensorcelled_hibernation',
 }
 PSY_URL, PSY_PASTA = 'https://github.com/psy88620/game-assets', 'packs/icons'
 PSY = {

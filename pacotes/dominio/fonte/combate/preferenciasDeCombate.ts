@@ -2,7 +2,7 @@
  * @file O que o jogador decide antes da luta: consumíveis, estilo e técnicas ativas.
  */
 import type { PartidaLocal } from '../personagem/personagem'
-import type { EspacoDeConsumivelDeCombate, EstiloDeCombate, RecursoDoLimiarDeCombate } from './tiposDeCombate'
+import type { CondicaoDefensiva, EspacoDeConsumivelDeCombate, EstiloDeCombate, RecursoDoLimiarDeCombate } from './tiposDeCombate'
 
 /** Cria os dois espaços vazios; o uso automático só passa a existir após configuração explícita. */
 export function criarEspacosPadraoDeConsumiveis(): [EspacoDeConsumivelDeCombate, EspacoDeConsumivelDeCombate] {
@@ -59,6 +59,18 @@ export function configurarEstiloDeCombate(
     ...partida,
     atualizadoEm: agora,
     combate: { ...partida.combate, preferencias: { ...partida.combate.preferencias, estilo, porcentagemDoLimiarDeVidaDefensiva } },
+  }
+}
+
+/** Define quando uma técnica defensiva entra; nulo devolve a decisão ao padrão da técnica ou do estilo. */
+export function configurarCondicaoDefensiva(partida: PartidaLocal, idDaTecnica: string, condicao: CondicaoDefensiva | null, agora: string): PartidaLocal {
+  if (!partida.personagem.idsDasHabilidadesConhecidas.includes(idDaTecnica)) throw new Error('Essa técnica ainda não foi aprendida.')
+  if (condicao && !(condicao.porcentagem >= 1 && condicao.porcentagem <= 100)) throw new Error('O limite precisa estar entre 1% e 100%.')
+  const { [idDaTecnica]: _, ...outras } = partida.combate.preferencias.condicoesDefensivas ?? {}
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    combate: { ...partida.combate, preferencias: { ...partida.combate.preferencias, condicoesDefensivas: condicao ? { ...outras, [idDaTecnica]: { ...condicao } } : outras } },
   }
 }
 

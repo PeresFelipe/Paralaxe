@@ -48,7 +48,7 @@ describe('ferramentas do GDD §7', () => {
       expect(criado.equipamentosProduzidos).toBe(1)
       const item = criado.partida.personagem.itensDeEquipamento.find(i => i.idDaDefinicao === id)
       if (!item) throw new Error('Ferramenta não fabricada.')
-      expect(obterBonusDaFerramentaDeColeta(criado.partida, atividade, obterDefinicaoDeEquipamento)).toBe(0)
+      expect(obterBonusDaFerramentaDeColeta(criado.partida, atividade, obterDefinicaoDeEquipamento).xp).toBe(0)
       const usando = equiparItem(criado.partida, item.idDaInstancia, definicao, tempo(13))
       expect(usando.personagem.equipamento[espaco]).toBe(item.idDaInstancia)
       expect(usando.personagem.equipamento.maoPrincipal).toBe(base.personagem.equipamento.maoPrincipal)
@@ -60,12 +60,26 @@ describe('ferramentas do GDD §7', () => {
       expect(resultado.partida.versaoDoEsquemaDaPartida).toBe(base.versaoDoEsquemaDaPartida)
     })
   }
+  it('a Picareta de Osso rende 5 itens a mais a cada 100, sem perder a conta entre visitas', () => {
+    const base = partida()
+    const item = { idDaInstancia: 'eq-osso', idDaDefinicao: 'espolio.picareta-de-osso', nivelDeReforco: 0 as const }
+    const atividade = obterDefinicaoDeAtividadeOciosa('coletar.mineracao.cloch')!
+    let atual = iniciarAtividadeOciosa(equiparItem({ ...base, personagem: { ...base.personagem, itensDeEquipamento: [...base.personagem.itensDeEquipamento, item] } },
+      item.idDaInstancia, obterDefinicaoDeEquipamento(item.idDaDefinicao)!, tempo(0)), atividade, tempo(0))
+    let itens = 0
+    for (let visita = 1; visita <= 10; visita += 1) {
+      const resultado = processarProgressoOcioso(atual, atividade, tempo(visita * 10 * atividade.segundosPorAcao), obterDefinicaoDeEquipamento)
+      itens += resultado.itensConcedidos
+      atual = resultado.partida
+    }
+    expect(itens).toBe(105)
+  })
   it('não utiliza Picareta para bônus de Lenhador', () => {
     const base = partida()
     const item = { idDaInstancia: 'eq-extra', idDaDefinicao: 'ferramenta.mineracao.picareta', nivelDeReforco: 0 as const }
     const inserido: PartidaLocal = { ...base, personagem: { ...base.personagem, itensDeEquipamento: [...base.personagem.itensDeEquipamento, item] } }
     const usando = equiparItem(inserido, item.idDaInstancia, obterDefinicaoDeEquipamento(item.idDaDefinicao)!, tempo(0))
     const atividade = obterDefinicaoDeAtividadeOciosa('coletar.lenhador.giuis')!
-    expect(obterBonusDaFerramentaDeColeta(usando, atividade, obterDefinicaoDeEquipamento)).toBe(0)
+    expect(obterBonusDaFerramentaDeColeta(usando, atividade, obterDefinicaoDeEquipamento).xp).toBe(0)
   })
 })

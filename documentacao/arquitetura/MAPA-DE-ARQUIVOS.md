@@ -356,8 +356,10 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`EscolhasDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/sala/EscolhasDaMasmorra.tsx) | Botões dos caminhos seguintes, com a mesma escolha feita nas portas da cena. |
 | [`PistaDaPorta.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/sala/PistaDaPorta.tsx) | No modo de toque, o que se sabe da porta tocada. A confirmação é o segundo toque na própria porta. |
+| [`PreparoNaCapela.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/sala/PreparoNaCapela.tsx) | Preparo antes do portão: equipamento, técnicas e suprimentos, com os mesmos painéis da cidade. |
 | [`TravessiaDaArmadilha.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/sala/TravessiaDaArmadilha.tsx) | Travessia da armadilha: pare o marcador na faixa segura ou aceite passar devagar pela metade do dano. |
 | [`achados.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/sala/achados.ts) | Nomes e frases dos itens e achados da expedição. |
+| [`trocaNaCapela.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/sala/trocaNaCapela.ts) | Trocas permitidas na Capela Silenciosa: o ponto seguro da expedição (GDD §22). |
 
 ### funcionalidades/aventura/masmorra/treino
 
@@ -596,7 +598,9 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
+| [`CondicaoDaDefesa.tsx`](../../aplicativos/jogo/fonte/funcionalidades/personagem/tecnicas/CondicaoDaDefesa.tsx) | Quando uma técnica defensiva entra na luta: a barra vigiada e o limite. |
 | [`EstiloDeLuta.tsx`](../../aplicativos/jogo/fonte/funcionalidades/personagem/tecnicas/EstiloDeLuta.tsx) | O que o herói tenta primeiro e quando ele passa a se defender. |
+| [`LicoesDeTecnica.tsx`](../../aplicativos/jogo/fonte/funcionalidades/personagem/tecnicas/LicoesDeTecnica.tsx) | Técnicas que ainda dá para aprender: o que cada uma faz, o que falta e quanto custa. |
 | [`PainelDeTecnicas.tsx`](../../aplicativos/jogo/fonte/funcionalidades/personagem/tecnicas/PainelDeTecnicas.tsx) | Técnicas do combate: o que cada uma faz, em que ordem o herói tenta usá-las e quais estão guardadas. |
 | [`tecnicas.ts`](../../aplicativos/jogo/fonte/funcionalidades/personagem/tecnicas/tecnicas.ts) | Explicação curta das técnicas, montada a partir dos números usados no combate. |
 
@@ -666,6 +670,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`ameaca.ts`](../../pacotes/dominio/fonte/combate/ameaca.ts) | Foco de alvo e geração de Ameaça para combate em Grupo (GDD §21). |
+| [`aprenderTecnica.ts`](../../pacotes/dominio/fonte/combate/aprenderTecnica.ts) | Lições de técnica: nível, atributos e moedas decidem o que se aprende, nunca a classe (GDD §§3, 4 e 18). |
 | [`calculosDeCombate.ts`](../../pacotes/dominio/fonte/combate/calculosDeCombate.ts) | Contas puras do combate: escalonamento, defesa, acerto e dano. |
 | [`caminhos.ts`](../../pacotes/dominio/fonte/combate/caminhos.ts) | Caminhos da Aventura: lugares com criaturas, saque próprio e um chefe que abre o lugar seguinte. |
 | [`combate.ts`](../../pacotes/dominio/fonte/combate/combate.ts) | Simulação determinística de combate automático e aplicação de seus resultados. |
@@ -682,8 +687,9 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`classificacaoDeDecisoes.ts`](../../pacotes/dominio/fonte/masmorra/classificacaoDeDecisoes.ts) | Dá nota a cada decisão possível e as ordena da melhor para a pior. |
+| [`destinoDoProtetor.ts`](../../pacotes/dominio/fonte/masmorra/destinoDoProtetor.ts) | O que a fortaleza mostra nas visitas seguintes a Matar ou Poupar o Protetor (GDD §26). |
 | [`encontrosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/encontrosDaMasmorra.ts) | Lutas dentro da masmorra, incluindo as duas fases de Fairtheoir. |
-| [`eventosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/eventosDaMasmorra.ts) | Seis encontros sem luta de Dún Liath (GDD §32), cada um com duas escolhas. |
+| [`eventosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/eventosDaMasmorra.ts) | Encontros sem luta de Dún Liath (GDD §32), cada um com duas escolhas. |
 | [`geracaoDeDunLiath.ts`](../../pacotes/dominio/fonte/masmorra/geracaoDeDunLiath.ts) | Geração reproduzível da Fortaleza Cinzenta após a primeira conclusão. |
 | [`incursaoAutomatica.ts`](../../pacotes/dominio/fonte/masmorra/incursaoAutomatica.ts) | Núcleo puro da Incursão Automática de Dún Liath (GDD §23). Não executa expedições manuais. |
 | [`interacoesDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/interacoesDaMasmorra.ts) | Decisões ativas do jogador nas salas: travessia de armadilhas e busca em salas de evento. |
@@ -756,12 +762,14 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`caminhos.ts`](../../pacotes/conteudo/fonte/combate/caminhos.ts) | Lugares da Aventura, suas criaturas e o saque de cada uma. Cada lugar usa peças e materiais próximos do nível sugerido. |
 | [`combate.ts`](../../pacotes/conteudo/fonte/combate/combate.ts) | Dados de habilidades, consumíveis, conjuntos de preparação e inimigos. |
+| [`licoesDeTecnica.ts`](../../pacotes/conteudo/fonte/combate/licoesDeTecnica.ts) | Técnicas ensinadas na cidade: oito que nenhuma classe recebe e as lições de todas (GDD §§3, 4, 18 e 19). |
 | [`parceiros.ts`](../../pacotes/conteudo/fonte/combate/parceiros.ts) | Mira, parceira única; parâmetros temporários até o balanceamento do GDD §22. |
 
 ### masmorra
 
 | Arquivo | O que faz |
 | --- | --- |
+| [`conhecimentoDeDunLiath.ts`](../../pacotes/conteudo/fonte/masmorra/conhecimentoDeDunLiath.ts) | O que o herói sabe sobre Dún Liath: a descrição da fortaleza muda com as descobertas (GDD §32). |
 | [`masmorra.ts`](../../pacotes/conteudo/fonte/masmorra/masmorra.ts) | Mapa declarativo de Dún Liath na dificuldade fácil. As saídas por ID formam o grafo de avanço; os efeitos dos eventos, saques e decisões são executados em dominio/masmorra.ts quando a sala é resolvida. |
 | [`tiposDeSala.ts`](../../pacotes/conteudo/fonte/masmorra/tiposDeSala.ts) | Nomes dos tipos de sala como aparecem no jogo. |
 

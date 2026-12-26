@@ -16,6 +16,24 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.32.0 - 26/12/2026
+
+### Novidades
+
+- Aprenda técnicas de qualquer classe. As lições ficam em Personagem → Técnicas depois do contrato de Dún Liath e pedem nível, atributos e moedas.
+- Oito técnicas novas: Corte Profundo, Golpe Envenenado, Pancada Surda, Lança de Fogo, Sopro de Geada, Clarão Sagrado, Lâmina em Chamas e Respiro da Mente.
+- Seus golpes também podem causar Sangramento, Veneno, Queimadura, Congelamento e Atordoamento.
+- Cinco armas novas podem cair nos caminhos da Aventura: Adaga Viscosa, Lâmina de Geada, Cetro do Rei Esquecido, Cajado de Brasa e Espada do Dragão.
+- Algumas criaturas agora envenenam, queimam ou congelam. A tela da luta mostra as fraquezas de cada uma.
+- Escolha quando cada técnica de defesa entra: com pouca Vida, Mana ou Fôlego.
+- Na Capela Silenciosa de Dún Liath dá para trocar equipamento, técnicas, comidas e poções antes do portão.
+- Dún Liath lembra do que você fez com o Protetor: salas, encontros e textos mudam nas visitas seguintes.
+- A descrição de Dún Liath muda conforme você descobre os segredos dela. Há quatro encontros novos, e um deles é uma porta estranha.
+- A Chave Enferrujada e o Frasco Carmesim agora podem ser encontrados por qualquer personagem.
+- Ferramentas feitas com espólios dão 5% de itens a mais.
+- Na árvore de Prestígio, Ritmo de Combate, Mestre do Ritmo, Sobrecarga e Bastião Sagrado agora premiam quem alterna técnicas. Refazer a árvore continua de graça.
+- Cada técnica ganhou o próprio desenho.
+
 ## 0.31.0 - 26/12/2026
 
 ### Novidades

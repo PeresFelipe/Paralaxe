@@ -93,7 +93,7 @@ export const NOS_DE_PRESTIGIO: readonly DefinicaoDeNoDePrestigio[] = [
   puroNo("arcano", "prestigio.arcano.canalizacao", 'Canalização', '+1 Inteligência. Técnicas de Mana causam 10% mais dano.', 2, 3, ["prestigio.arcano.fluxo-arcano"]),
   puroNo("arcano", "prestigio.arcano.ressonancia", 'Ressonância', '+1 Inteligência. Técnicas de Mana custam 15% menos.', 2, 3, ["prestigio.arcano.fluxo-arcano"]),
   puroNo("arcano", "prestigio.arcano.arcano-reserva", 'Reserva Arcana', '+12 Mana máxima e +1 de regeneração de Mana por segundo.', 2, 4, [], ["prestigio.arcano.canalizacao", "prestigio.arcano.ressonancia"]),
-  puroNo("arcano", "prestigio.arcano.sobrecarga", 'Sobrecarga', '+2 Inteligência. Técnicas de Mana causam 15% mais dano.', 2, 5, ["prestigio.arcano.arcano-reserva"]),
+  puroNo("arcano", "prestigio.arcano.sobrecarga", 'Sobrecarga', '+2 Inteligência. Cada técnica de Mana diferente da anterior soma 1 de Ressonância. Com 3, a próxima de dano sai 60% mais forte e gasta a Ressonância.', 2, 5, ["prestigio.arcano.arcano-reserva"]),
 
   puroNo("espirito", "prestigio.espirito.conviccao", 'Convicção', '+2 Fé.', 1, 1, []),
   puroNo("espirito", "prestigio.espirito.restauradora-graca", 'Graça Restauradora', '+1 Fé e curas 10% mais fortes.', 1, 2, ["prestigio.espirito.conviccao"]),
@@ -104,15 +104,15 @@ export const NOS_DE_PRESTIGIO: readonly DefinicaoDeNoDePrestigio[] = [
 
   puroNo("tecnica", "prestigio.tecnica.firme-mao", 'Mão Firme', '+1 Destreza e +8 Precisão.', 1, 1, []),
   puroNo("tecnica", "prestigio.tecnica.preciso-golpe", 'Golpe Preciso', '+1 Destreza e +3 pontos percentuais de chance crítica.', 1, 2, ["prestigio.tecnica.firme-mao"]),
-  puroNo("tecnica", "prestigio.tecnica.combate-ritmo", 'Ritmo de Combate', '+1 Destreza e ações 5% mais rápidas.', 2, 3, ["prestigio.tecnica.preciso-golpe"]),
+  puroNo("tecnica", "prestigio.tecnica.combate-ritmo", 'Ritmo de Combate', '+1 Destreza. Cada técnica diferente da anterior soma 1 de Ritmo, até 4. Cada ponto deixa suas ações 2% mais rápidas.', 2, 3, ["prestigio.tecnica.preciso-golpe"]),
   puroNo("tecnica", "prestigio.tecnica.oportunismo", 'Oportunismo', '+1 Destreza e +2 pontos percentuais de chance crítica.', 2, 3, ["prestigio.tecnica.preciso-golpe"]),
   puroNo("tecnica", "prestigio.tecnica.execucao", 'Execução', '+1 Destreza e 15% mais dano em inimigos com até 30% de Vida.', 2, 4, [], ["prestigio.tecnica.combate-ritmo", "prestigio.tecnica.oportunismo"]),
-  puroNo("tecnica", "prestigio.tecnica.ritmo-mestre", 'Mestre do Ritmo', '+2 Destreza. Técnicas voltam 10% mais rápido.', 2, 5, ["prestigio.tecnica.execucao"]),
+  puroNo("tecnica", "prestigio.tecnica.ritmo-mestre", 'Mestre do Ritmo', '+2 Destreza. Técnicas diferentes em sequência somam Ritmo. Com 4, a próxima técnica de dano sai 50% mais forte e gasta o Ritmo.', 2, 5, ["prestigio.tecnica.execucao"]),
 
   hibridoNo("prestigio.hibrido.corpo-arcano.encantada-arma", "corpo-arcano", 'Arma Encantada', '+1 Força e +1 Inteligência.', 1, 1, [], [{ ramo: "corpo", contagem: 3 }, { ramo: "arcano", contagem: 3 }]),
   hibridoNo("prestigio.hibrido.corpo-arcano.arcano-guerreiro", "corpo-arcano", 'Guerreiro Arcano', '+1 Força, +1 Inteligência e 3% mais dano.', 2, 2, ["prestigio.hibrido.corpo-arcano.encantada-arma"], [{ ramo: "corpo", contagem: 4 }, { ramo: "arcano", contagem: 4 }]),
   hibridoNo("prestigio.hibrido.corpo-espirito.zelo", "corpo-espirito", 'Zelo', '+1 Vitalidade e +1 Fé.', 1, 1, [], [{ ramo: "corpo", contagem: 3 }, { ramo: "espirito", contagem: 3 }]),
-  hibridoNo("prestigio.hibrido.corpo-espirito.sagrado-bastiao", "corpo-espirito", 'Bastião Sagrado', '+1 Vitalidade, +1 Fé e 3% menos dano recebido.', 2, 2, ["prestigio.hibrido.corpo-espirito.zelo"], [{ ramo: "corpo", contagem: 4 }, { ramo: "espirito", contagem: 4 }]),
+  hibridoNo("prestigio.hibrido.corpo-espirito.sagrado-bastiao", "corpo-espirito", 'Bastião Sagrado', '+1 Vitalidade e +1 Fé. Cada golpe físico certeiro soma 1 de Guarda, até 4. A próxima defesa ou cura gasta a Guarda e devolve 1% da Vida por ponto.', 2, 2, ["prestigio.hibrido.corpo-espirito.zelo"], [{ ramo: "corpo", contagem: 4 }, { ramo: "espirito", contagem: 4 }]),
   hibridoNo("prestigio.hibrido.tecnica-arcano.arcano-lamina", "tecnica-arcano", 'Lâmina Arcana', '+1 Destreza e +1 Inteligência.', 1, 1, [], [{ ramo: "tecnica", contagem: 3 }, { ramo: "arcano", contagem: 3 }]),
   hibridoNo("prestigio.hibrido.tecnica-arcano.rapido-conjuracao", "tecnica-arcano", 'Conjuração Rápida', '+1 Destreza e +1 Inteligência. Técnicas voltam 8% mais rápido.', 2, 2, ["prestigio.hibrido.tecnica-arcano.arcano-lamina"], [{ ramo: "tecnica", contagem: 4 }, { ramo: "arcano", contagem: 4 }]),
   hibridoNo("prestigio.hibrido.tecnica-espirito.conviccao-golpe", "tecnica-espirito", 'Golpe de Convicção', '+1 Destreza e +1 Fé.', 1, 1, [], [{ ramo: "tecnica", contagem: 3 }, { ramo: "espirito", contagem: 3 }]),

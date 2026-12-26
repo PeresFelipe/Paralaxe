@@ -17,7 +17,7 @@ import InformacoesDoItem from './InformacoesDoItem'
 import { CHAVE_DA_ORDEM_DA_BOLSA, ORDENS_DA_BOLSA, ordenarBolsa, rotulosDasOrdens } from './ordemDaBolsa'
 import { guardarOpcao, lerOpcao } from '@/compartilhado/preferencias/preferenciasDeLeitura'
 import Cadeado from './Cadeado'
-import { descreverAfixos, descreverEfeitoUnico, obterMudancasAoVestir } from '@/funcionalidades/personagem/ficha/pecas'
+import { descreverAfixos, descreverArma, descreverEfeitoUnico, obterMudancasAoVestir } from '@/funcionalidades/personagem/ficha/pecas'
 import estilos from './GradeDoInventario.module.css'
 import { obterPercentualDeOcupacao } from './obterPercentualDeOcupacao'
 
@@ -138,7 +138,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
       <strong>{compacto ? null : <IconeDoJogo icone={selecionadoItem.icone} tamanho={40} />}{selecionadoItem.nome}</strong>
       {peca && definicao ? (
         <>
-          <p>Raridade <span data-tom={obterTomDaRaridade(peca.raridade)}>{rotulosDasRaridades[peca.raridade ?? 'comum']}</span>{valor === null ? '' : ` · ${atributo} ${valor}`}</p>
+          <p>Raridade <span data-tom={obterTomDaRaridade(peca.raridade)}>{rotulosDasRaridades[peca.raridade ?? 'comum']}</span>{valor === null ? '' : ` · ${atributo} ${valor}`}{definicao.combateDaArma ? ` · ${descreverArma(definicao)}` : ''}</p>
           {descreverAfixos(peca) ? <p>{descreverAfixos(peca)}</p> : null}
           {definicao.efeitoUnico ? <p>{descreverEfeitoUnico(definicao)}</p> : null}
           <p>{definicaoEmUso

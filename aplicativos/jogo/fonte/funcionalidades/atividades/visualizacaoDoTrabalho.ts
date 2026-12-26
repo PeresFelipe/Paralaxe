@@ -2,8 +2,8 @@
  * @file Quanto falta, quanto rende e que XP dá o trabalho em curso, só para mostrar na tela.
  * Modelo somente de apresentação: usa o mesmo relógio por espaço do domínio.
  */
-import { ATIVIDADES_OCIOSAS_INICIAIS, CARTAS, RECEITAS_INICIAIS_DE_FABRICACAO } from '@paralaxe/conteudo'
-import { aplicarCartaNaAtividade, aplicarCartaNaReceita, explicarPrioridadeDeOficio, obterXpDeProfissaoParaProximoNivel, segundosPorAcaoComPrioridade, type DefinicaoDeAtividadeOciosa, type PartidaLocal, type IdDaProfissao } from '@paralaxe/dominio'
+import { ATIVIDADES_OCIOSAS_INICIAIS, CARTAS, obterDefinicaoDeEquipamento, RECEITAS_INICIAIS_DE_FABRICACAO } from '@paralaxe/conteudo'
+import { aplicarCartaNaAtividade, aplicarCartaNaReceita, explicarPrioridadeDeOficio, obterBonusDaFerramentaDeColeta, obterXpDeProfissaoParaProximoNivel, segundosPorAcaoComPrioridade, type DefinicaoDeAtividadeOciosa, type PartidaLocal, type IdDaProfissao } from '@paralaxe/dominio'
 import { rotulosDosItens, rotulosDasProfissoes } from '@/compartilhado/apresentacao/rotulosDoJogo'
 export type EspacoDoTrabalho = 'principal' | 'secundaria' | 'terciaria'
 export type TipoDoTrabalho = 'atividade' | 'fabricacao'
@@ -15,7 +15,7 @@ type ProgressoDoTrabalho = {
   segundosRestantes: number;
   processadoPorUltimoEm: string;
   proximoResultado: string;
-  /** Taxas estimadas com cartas permanentes, sem buffs temporários, minigames, ferramentas ou limites de materiais. */
+  /** Taxas estimadas com cartas e os itens a mais da ferramenta, sem o XP dela, buffs temporários, minigames ou limites de materiais. */
   xpBasePorHora: number;
   producaoBasePorHora: number;
   segundosEstimadosParaProximoNivel: number | null;
@@ -83,7 +83,7 @@ export function obterProgressoDoTrabalho(
       titulo: `${rotulosDasProfissoes[atividade.idDaProfissao]} · ${atividade.nomeDoResultado}`,
       idDaProfissao: atividade.idDaProfissao,
       segundosPorAcao,
-      ...estimativasBase(partida, atividade.idDaProfissao, segundosPorAcao, obterXpComCarta(atividade), 1 + (atividade.bonusDaCarta?.itensPercentual ?? 0) / 100, partida.ocioso.prioridade, espaco),
+      ...estimativasBase(partida, atividade.idDaProfissao, segundosPorAcao, obterXpComCarta(atividade), 1 + ((atividade.bonusDaCarta?.itensPercentual ?? 0) + obterBonusDaFerramentaDeColeta(partida, atividade, obterDefinicaoDeEquipamento).itensPercentual) / 100, partida.ocioso.prioridade, espaco),
       segundosRestantes: ativoOcioso.segundosRestantes,
       processadoPorUltimoEm: ativoOcioso.processadoPorUltimoEm,
       proximoResultado: `+1 ${atividade.nomeDoResultado} · +${formatarNumero(obterXpComCarta(atividade))} XP`,

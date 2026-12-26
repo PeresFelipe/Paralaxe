@@ -17,6 +17,7 @@ const EM_DUN_LIATH: Readonly<Record<string, string>> = {
   'item.guarnicao-suprimento-registroDeDados': 'Dún Liath, na Intendência',
   'item.dun-liath.registro-arquivo': 'Dún Liath, no Arquivo Selado',
   'item.dun-liath.lacre-comandante': 'Dún Liath, na primeira vitória no Impossível',
+  'item.chave.enferrujada': 'Presente do começo da jornada, ou Dún Liath, no Posto do Sinaleiro',
   [ID_DA_PEDRA_SEM_NOME]: 'Presente do começo da jornada, ou Dún Liath, na Estante Oculta',
 }
 const USOS_NA_HISTORIA: Readonly<Record<string, string>> = {

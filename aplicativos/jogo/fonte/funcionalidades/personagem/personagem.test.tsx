@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CLASSES_DE_PERSONAGEM, HABILIDADES_DE_COMBATE, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
@@ -9,7 +10,7 @@ import { ehGanho } from '@/compartilhado/apresentacao/estatisticas'
 import PainelDeTecnicas from './tecnicas/PainelDeTecnicas'
 import { ehMelhorQueAtual, ESPACOS_DE_COMBATE_DA_FICHA, ESPACOS_DE_FERRAMENTA_DA_FICHA, obterPecasMelhores } from './ficha/pecas'
 import { sugerirDistribuicao } from './atributos/sugestaoDeAtributos'
-import { descreverTecnica } from './tecnicas/tecnicas'
+import { descreverTecnica, obterIconeDaTecnica } from './tecnicas/tecnicas'
 
 const guerreiro = CLASSES_DE_PERSONAGEM.find(classe => classe.id === 'guerreiro')!
 const nova = () => criarPartidaLocal({ idDaPartida: 'ficha', criadoEm: '2026-12-23T12:00:00.000Z', versaoDoConteudo: 'teste', nomeDoPersonagem: 'Aedan',
@@ -70,8 +71,24 @@ describe('ficha do personagem', () => {
     for (const tecnica of HABILIDADES_DE_COMBATE) expect(descreverTecnica(tecnica).length).toBeGreaterThan(10)
     const partida = nova()
     partida.personagem.idsDasHabilidadesConhecidas = [...partida.personagem.idsDasHabilidadesConhecidas, 'habilidade.instintiva-guarda']
-    const html = renderToStaticMarkup(<PainelDeTecnicas partida={partida} aoConfigurar={nada} />)
+    const html = renderToStaticMarkup(<PainelDeTecnicas partida={partida} aoConfigurar={nada} aoConfigurarCondicao={nada} />)
     expect(html).toContain('Usar Guarda Instintiva')
     expect(html).toContain('Reduz 50% do dano do próximo golpe')
+    expect(html).not.toContain('Aprender')
+  })
+  it('mostra o que falta para cada lição e deixa escolher quando cada defesa entra', () => {
+    const partida = nova()
+    const painel = (atual: PartidaLocal) => renderToStaticMarkup(<PainelDeTecnicas partida={atual} aoConfigurar={nada} aoConfigurarCondicao={nada} aoAprender={nada} />)
+    expect(painel(partida)).toContain('As lições começam depois do contrato')
+    const pronta: PartidaLocal = { ...partida, masmorra: { ...partida.masmorra, contratoAceito: true }, personagem: { ...partida.personagem, nivel: 8, ouro: 200,
+      atributos: { ...partida.personagem.atributos, mente: 8 }, idsDasHabilidadesConhecidas: ['habilidade.recuo'], espacosDeHabilidadesAtivas: ['habilidade.recuo', null, null, null] } }
+    const html = painel(pronta)
+    expect(html).toMatch(/<button(?![^>]*disabled)[^>]*aria-label="Aprender Respiro da Mente"/)
+    expect(html).toContain('data-tom="atencao"')
+    expect(html).toContain('Recuo: quando usar')
+  })
+  it('dá um desenho próprio a cada técnica', () => {
+    const desenhos = HABILIDADES_DE_COMBATE.map(tecnica => readFileSync(new URL(`../../../publico/arte/icones/${obterIconeDaTecnica(tecnica)}.png`, import.meta.url)).toString('base64'))
+    expect(new Set(desenhos).size).toBe(HABILIDADES_DE_COMBATE.length)
   })
 })

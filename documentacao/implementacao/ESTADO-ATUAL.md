@@ -1,6 +1,6 @@
 # Estado atual
 
-Versão 0.31.0, de 26/12/2026. Descreve o que está no jogo. As mudanças de cada versão estão em [Notas de atualização](../../NOTAS-DE-ATUALIZACAO.md), e a comparação com o projeto, em [GDD e o jogo](../GDD-E-O-JOGO.md).
+Versão 0.32.0, de 26/12/2026. Descreve o que está no jogo. As mudanças de cada versão estão em [Notas de atualização](../../NOTAS-DE-ATUALIZACAO.md), e a comparação com o projeto, em [GDD e o jogo](../GDD-E-O-JOGO.md).
 
 ## Onde roda
 
@@ -23,9 +23,9 @@ Detalhes: [Acesso e autenticação](ACESSO-LOCAL-E-AUTENTICACAO.md) e [Backup](B
 
 | Assunto | O que há |
 | --- | --- |
-| Personagem | 6 classes, 7 presentes, 7 atributos, nível 1 a 99, 12 técnicas, árvore de Prestígio com 32 nós |
+| Personagem | 6 classes, 7 presentes, 7 atributos, nível 1 a 99, 20 técnicas, com lições abertas a todas as classes, árvore de Prestígio com 32 nós |
 | Ofícios | 7, do nível 1 ao 99, com Prestígio I a III, 116 coletas, 138 receitas, minigames e ferramentas |
-| Equipamentos | 100 modelos, reforço até +2, raridades de Comum a Lendário e uma Relíquia |
+| Equipamentos | 105 modelos, reforço até +2, raridades de Comum a Lendário e uma Relíquia |
 | Aventura | 4 caminhos com 20 criaturas; Dún Liath em 4 dificuldades; Incursão Automática |
 | Cidade | 8 distritos com 32 obras, Mercado, Banco, Códice, Quadro de Pedidos, clima, amizade e histórias da Maeve e da Orla |
 | Cartas | 27, de ofício e de luta, com 4 níveis |
@@ -38,7 +38,7 @@ Detalhes: [Acesso e autenticação](ACESSO-LOCAL-E-AUTENTICACAO.md) e [Backup](B
 
 ## O que ainda não existe
 
-Segunda masmorra, finais da história, comércio entre jogadores e parte dos tipos de dano. A lista completa e a ordem sugerida estão em [GDD e o jogo](../GDD-E-O-JOGO.md#o-que-falta).
+Segunda masmorra, finais da história, luta contra vários inimigos e comércio entre jogadores. A lista completa e a ordem sugerida estão em [GDD e o jogo](../GDD-E-O-JOGO.md#o-que-falta).
 
 ## Qualidade
 

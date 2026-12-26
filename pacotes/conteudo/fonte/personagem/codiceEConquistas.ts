@@ -2,7 +2,7 @@
  * @file O que a partida já descobriu e conquistou.
  * Descobertas vêm de fatos do save; cada conquista paga algumas moedas uma única vez.
  */
-import { contarMemoriasOuvidas, contarVitorias, MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, type PartidaLocal } from '@paralaxe/dominio'
+import { contarMemoriasOuvidas, contarVitorias, ID_DO_ARQUIVO_SELADO, MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, type PartidaLocal } from '@paralaxe/dominio'
 import { CLASSES_DE_PERSONAGEM } from './criacaoDePersonagem'
 import { ATIVIDADES_OCIOSAS_INICIAIS } from '../oficios/atividadesOciosas'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from '../oficios/receitasDeFabricacao'
@@ -15,6 +15,9 @@ import { NOMES_DOS_TIPOS_DE_SALA } from '../masmorra/tiposDeSala'
 
 export type CategoriaDoCodice = 'classe' | 'oficio' | 'atividade' | 'receita' | 'material' | 'equipamento' | 'tecnica' | 'inimigo' | 'masmorra' | 'sala' | 'memoria'
 export interface EntradaDoCodice { id: string; categoria: CategoriaDoCodice; nome: string; descricao: string }
+
+/** O registro só existe no Arquivo, então tê-lo guardado também prova a visita em partidas antigas. */
+export const ID_DA_DESCOBERTA_DO_ARQUIVO = `sala.${ID_DO_ARQUIVO_SELADO}`
 
 /** Catálogo ordenado por categoria; IDs são persistidos, nomes/descrições permanecem atualizáveis. */
 export const ENTRADAS_DO_CODICE: readonly EntradaDoCodice[] = [
@@ -31,6 +34,7 @@ export const ENTRADAS_DO_CODICE: readonly EntradaDoCodice[] = [
   ...INIMIGOS.map((item) => ({ id: `inimigo.${item.id}`, categoria: 'inimigo' as const, nome: item.nome, descricao: `Ameaça de nível ${item.nivelDeCombate}.` })),
   { id: `masmorra.${DUN_LIATH_FACIL.id}`, categoria: 'masmorra' as const, nome: DUN_LIATH_FACIL.nome, descricao: `${DUN_LIATH_FACIL.salas.length} salas conhecidas na Fortaleza Cinzenta.` },
   ...DUN_LIATH_FACIL.salas.map((item) => ({ id: `sala.${item.id}`, categoria: 'sala' as const, nome: item.nome, descricao: `${NOMES_DOS_TIPOS_DE_SALA[item.tipo]}.` })),
+  { id: ID_DA_DESCOBERTA_DO_ARQUIVO, categoria: 'sala' as const, nome: 'Arquivo Selado', descricao: `${NOMES_DOS_TIPOS_DE_SALA.secreta}.` },
   ...[...MEMORIAS_DA_PEDRA, NOME_DA_PEDRA].map(({ id, nome, texto }) => ({ id, categoria: 'memoria' as const, nome, descricao: texto })),
 ]
 
@@ -55,6 +59,7 @@ export function obterDescobertasComprovadas(partida: PartidaLocal): string[] {
       return instancia ? [instancia.idDaDefinicao] : []
     }),
   ])
+  if (itens.has('item.dun-liath.registro-arquivo')) ids.add(ID_DA_DESCOBERTA_DO_ARQUIVO)
   for (const id of itens) {
     if (DEFINICOES_DE_EQUIPAMENTO.some((equipamento) => equipamento.id === id)) ids.add(`equipamento.${id}`)
     else ids.add(`material.${id}`)

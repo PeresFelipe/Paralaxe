@@ -94,21 +94,23 @@ const FERRAMENTA_POR_PROFISSAO: Partial<Record<IdDaProfissao, EspacoDeFerramenta
   herbologia: 'ferramentaHerbologia',
 }
 
-/** Consulta o bônus da ferramenta sem acoplar o motor de coleta ao catálogo do jogo. */
+/** Lê a ferramenta em uso sem acoplar o motor de coleta ao catálogo do jogo. Sem ela, os dois bônus são zero. */
 export function obterBonusDaFerramentaDeColeta(
   partida: PartidaLocal,
   atividade: DefinicaoDeAtividadeOciosa,
   resolver?: (idDaDefinicao: string) => DefinicaoDeEquipamento | null,
-): number {
+): { xp: number; itensPercentual: number } {
+  const nenhum = { xp: 0, itensPercentual: 0 }
   const espaco = FERRAMENTA_POR_PROFISSAO[atividade.idDaProfissao]
-  if (!espaco || !resolver) return 0
+  if (!espaco || !resolver) return nenhum
   const id = partida.personagem.equipamento[espaco]
-  if (!id) return 0
+  if (!id) return nenhum
   const instancia = partida.personagem.itensDeEquipamento.find((item) => item.idDaInstancia === id)
-  if (!instancia) return 0
+  if (!instancia) return nenhum
   const definicao = resolver(instancia.idDaDefinicao)
-  if (definicao?.espaco !== espaco || definicao.bonusDeColeta?.idDaProfissao !== atividade.idDaProfissao) return 0
-  return Math.max(0, Math.floor(definicao.bonusDeColeta.xpAdicionalPorAcao))
+  if (definicao?.espaco !== espaco || definicao.bonusDeColeta?.idDaProfissao !== atividade.idDaProfissao) return nenhum
+  const { xpAdicionalPorAcao, itensPercentual = 0 } = definicao.bonusDeColeta
+  return { xp: Math.max(0, Math.floor(xpAdicionalPorAcao)), itensPercentual: Math.max(0, itensPercentual) }
 }
 
 /** A atividade secundária mantém o mesmo produto e XP, mas exige mais tempo por ciclo. */
@@ -430,10 +432,11 @@ export function processarProgressoOcioso(
   const tempoAcoes = Math.floor(totalSegundos / atividade.segundosPorAcao)
   const inventarioSala = obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido)
   const acoesConcluidas = Math.min(tempoAcoes, inventarioSala)
-  // A carta e o clima acrescentam itens inteiros; os que não cabem se perdem com a bolsa cheia.
+  const bonusFerramenta = obterBonusDaFerramentaDeColeta(partida, atividade, resolverEquipamento)
+  // A carta, o clima e a ferramenta acrescentam itens inteiros; os que não cabem se perdem com a bolsa cheia.
   const sobras = obterSobrasDaCarta(partida, atividade.idDaProfissao)
   const acoesComClima = atividade.seguirClima ? contarAcoesComClima(atividade.idDaProfissao, ultimoProcessadoMs, segundosProcessados, acoesConcluidas) : 0
-  const centesimosDeItens = acoesConcluidas * (atividade.bonusDaCarta?.itensPercentual ?? 0) + acoesComClima * ITENS_A_MAIS_COM_O_CLIMA
+  const centesimosDeItens = acoesConcluidas * ((atividade.bonusDaCarta?.itensPercentual ?? 0) + bonusFerramenta.itensPercentual) + acoesComClima * ITENS_A_MAIS_COM_O_CLIMA
   const itensDaCarta = acumularPercentual(1, centesimosDeItens, sobras.itens)
   const itensConcedidos = Math.min(inventarioSala, acoesConcluidas + itensDaCarta.ganho)
   // Ao atingir o limite da pilha ou dos espaços, encerra o trabalho em vez de acumular ganhos impossíveis.
@@ -442,10 +445,9 @@ export function processarProgressoOcioso(
     (inventarioSala > 0 && itensConcedidos === inventarioSala)
   const segundosRestantes = interrompidoPorCapacidade ? 0 : totalSegundos % atividade.segundosPorAcao
 
-  const bonusFerramenta = obterBonusDaFerramentaDeColeta(partida, atividade, resolverEquipamento)
   const bonusInterativo = obterBonusXpDoMinigame(partida, atividade.idDaProfissao, ativo.processadoPorUltimoEm, agora)
   const xpDaCarta = acumularPercentual(acoesConcluidas * atividade.xpDeProfissaoPorAcao, atividade.bonusDaCarta?.xpPercentual ?? 0, sobras.xp)
-  const profissaoXp = acoesConcluidas * (atividade.xpDeProfissaoPorAcao + bonusFerramenta + bonusInterativo) + xpDaCarta.ganho
+  const profissaoXp = acoesConcluidas * (atividade.xpDeProfissaoPorAcao + bonusFerramenta.xp + bonusInterativo) + xpDaCarta.ganho
   const atualProfissao = partida.profissoes[atividade.idDaProfissao]
   const profissaoResultado = aplicarXpDeProfissao(atualProfissao, profissaoXp)
   // Aqui só o total de XP é somado, sem recalcular o nível geral; atualizarNivelGeral faz isso antes de salvar.

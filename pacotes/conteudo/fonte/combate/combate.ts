@@ -4,6 +4,7 @@
  * arquivo não sorteia ataques nem altera partidas. Os IDs também são usados nas partidas salvas.
  */
 import { INIMIGOS_DOS_CAMINHOS } from './caminhos'
+import { TECNICAS_DAS_LICOES } from './licoesDeTecnica'
 import { CONSUMIVEIS_DE_PRESTIGIO } from '../personagem/conteudoDePrestigios'
 import { CONSUMIVEIS_DE_ESPOLIOS } from '../oficios/receitasDeEspolios'
 import type {
@@ -165,6 +166,7 @@ export const HABILIDADES_DE_COMBATE = [
       consumirAoAcertarDiretamente: true,
     },
   },
+  ...TECNICAS_DAS_LICOES,
 ] as const satisfies readonly DefinicaoDeHabilidadeDeCombate[]
 
 /** Pacote de técnicas oferecido na preparação de cada classe; ensiná-lo e equipá-lo exige uma ação do fluxo. */
