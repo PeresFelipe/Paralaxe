@@ -24,21 +24,20 @@ Conferido no código da versão 0.31.0, em 26/12/2026. O [GDD](GDD.md) continua 
 | Conquistas (39) | 100 |
 | Prólogo e tutorial (40) | Taverna, primeiro trabalho, primeira luta e contrato, com ajuda no momento certo |
 
-## O que mudou em relação ao GDD
+## O que mudou em relação ao projeto inicial
 
-São diferenças de propósito ou que funcionam bem. O texto do GDD ainda conta a ideia original.
+O texto do GDD foi atualizado com estas diferenças em 26/12/2026.
 
-| Assunto | GDD | Jogo | Sugestão |
+| Assunto | Ideia inicial | Jogo | No GDD |
 | --- | --- | --- | --- |
-| Cidade (38) | Não evolui | 32 obras em 8 distritos, com prêmios permanentes | Atualizar o GDD |
-| Navegação (41) | 4 destinos | 5, com Cartas | Atualizar o GDD |
-| Cartas | Não existem | 27 cartas, com pacotes e níveis | Criar seção no GDD |
-| Ânimo, clima, Quadro de Pedidos, amizade, Vida Real | Não existem ou só citados | No jogo desde as versões 0.19 a 0.27 | Criar seção; as regras estão no [Ciclo de jogo](CICLO-DE-JOGO.md) |
-| Offline ou online (40) | Escolha antes de criar, para sempre | Convidado ou Google; dá para conectar depois | Atualizar o GDD |
-| Vender e desmontar (15, 37) | Desmontar dá dinheiro | Só venda no Mercado, com o mesmo resultado | Tirar "desmontar" do GDD |
-| Ferreiro (38, 41) | Serviço de um morador | Atalho para a Forja do jogador | Manter |
-| Relicário (35) | Lugar das Relíquias e seus donos | Guarda o Códice; a única Relíquia fica na Bolsa | Rever quando houver mais Relíquias |
-| Nome (1, 46) | Nome aparece como definido e "a definir" | Paralaxe | Corrigir a seção 46 |
+| Cidade | Não evoluía | 32 obras em 8 lugares, com prêmios permanentes | Seção 38 |
+| Navegação | 4 destinos | 5, com Cartas | Seção 41 |
+| Cartas, Ânimo, clima, pedidos, amizade e Vida Real | Não existiam ou só eram citados | No jogo | Seção 76, nova |
+| Offline ou online | Escolha antes de criar, para sempre | Convidado ou Google; dá para conectar depois | Seção 40. O modelo antigo ficou só para a economia entre jogadores |
+| Escolha da classe | Direta | Quatro perguntas podem sugerir uma | Seção 40 |
+| Desmontar | Dava dinheiro | Só venda no Mercado | Seções 15, 35 e 37 |
+| Ferreiro | Serviço de um morador | Atalho para a Forja do jogador | Seção 38 |
+| Relicário | Lugar das Relíquias | Guarda o Códice; a única Relíquia fica na Bolsa | Seção 35 |
 
 ## O que falta
 

@@ -32,7 +32,7 @@ O que está fora de [`historico/`](historico/README.md) vale hoje. O que está d
 
 ## Aparência
 
-- [Design system](design-system/DESIGN_SYSTEM.md) e [direção visual](design-system/DIRECAO-VISUAL-PARALAXE-2026.md).
+- [Design system](design-system/DESIGN_SYSTEM.md).
 - [Regras de CSS](padroes-interface-css.md), [interface com lógica](implementacao/INTERFACE-COM-LOGICA-2026-12-23.md) e [aplicativo Android](../aplicativos/paralaxe-android/README.md).
 - [Cores do texto](implementacao/CORES-DO-TEXTO-2026-12-23.md), [ícones dos itens](implementacao/ICONES-DOS-ITENS-2026-12-23.md) e [movimento](implementacao/JOGO-VIVO-2026-12-22.md).
 - [Logo](identidade/LOGO.md), [pinturas antigas da cidade](arte-cidade/README.md) e [créditos](../CREDITOS.md).

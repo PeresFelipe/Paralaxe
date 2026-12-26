@@ -832,7 +832,7 @@ Regras:
 - +1 pode utilizar materiais normais;
 - +2 exige pelo menos um componente especial de Masmorra, Chefe ou evento.
 
-Desmontar equipamento concede somente dinheiro e não é fonte de materiais.
+Equipamento sem uso é vendido no Mercado por dinheiro. Não há desmontagem nem devolução de materiais.
 
 ---
 
@@ -2444,7 +2444,8 @@ Banco é separado do inventário carregado.
 
 Bolsa de Expedição separa saques de Masmorra em risco.
 
-Relíquias ficam no **Relicário**, com:
+Projeto para quando houver mais Relíquias: elas ficam no **Relicário**, com os dados abaixo. Hoje a única, o Selo de Dún Liath, fica na Bolsa, e o Relicário guarda o Códice.
+
 
 - origem;
 - identificador;
@@ -2454,7 +2455,7 @@ Relíquias ficam no **Relicário**, com:
 
 Para Relíquias certificadas Conectado, esses dados são derivados do registro oficial e não de declarações do partida local.
 
-Filtros, favoritos e bloqueio de itens devem evitar venda/desmontagem acidental.
+Filtros, favoritos e bloqueio de itens devem evitar venda acidental.
 
 Capacidades numéricas e limites de conjunto de tecnologias são dados de economia/UX, não regras estruturais.
 
@@ -2480,6 +2481,8 @@ Algumas podem possuir quantidade global limitada, definida individualmente.
 Uma Relíquia negociável precisa existir como instância oficial no Registro de Relíquias. Um identificador presente somente em partida local não cria propriedade econômica.
 
 ## Mercado
+
+O Mercado que está no jogo é com PNJ: três ofertas para comprar e venda por preço do sistema. O que segue descreve o Mercado entre jogadores, ainda não construído.
 
 O Mercado entre jogadores é exclusivo de partidas Conectado e é um sistema autoritativo de servidor.
 
@@ -2508,8 +2511,6 @@ O Mercado valida existência, propriedade e estado da Relíquia no registro ofic
 Uma única moeda principal.
 
 PNJs compram itens/equipamentos por valores do sistema.
-
-Desmontagem concede somente dinheiro.
 
 Sinks principais:
 
@@ -2573,13 +2574,13 @@ Coexistência não significa amizade.
 
 ## Estruturas iniciais
 
-Somente cinco estruturas principais:
+Cinco estruturas de serviço, mais Praça, Códice e Muralhas como lugares que recebem obras:
 
 1. Taverna;
 2. Banco;
 3. Relicário;
 4. Mercado;
-5. Ferreiro.
+5. Ferreiro, atalho para a Forja do jogador.
 
 Outros papéis de PNJ podem existir dentro dessas estruturas.
 
@@ -2591,7 +2592,12 @@ Os caminhos são opcionais. Não bloqueiam ofícios, a história nem Dún Liath,
 
 Atividades e Masmorras são acessadas diretamente pelos sistemas do jogo respeitando requisitos.
 
-A Cidade Livre não possui nível/evolução própria por enquanto.
+A Cidade Livre não tem nível, mas é reconstruída:
+
+- 32 obras, quatro em cada um de oito lugares: Praça, Taverna, Ferreiro, Mercado, Banco, Relicário, Códice e Muralhas;
+- cada obra pede materiais, moedas e marcos do personagem, e o jogo avisa o prêmio antes de construir;
+- o prêmio é pequeno e permanente: ofícios mais rápidos, mais tempo de trabalho com o jogo fechado, vendas melhores, espaço no Banco, vida, precisão ou defesa;
+- o mapa muda a cada obra, e a cidade passa por cinco estágios.
 
 PNJs e estados da cidade podem mudar por Masmorra, missão, evento, decisão e progressão narrativa.
 
@@ -2671,9 +2677,11 @@ Não conhece profecia nem manifesta poder especial.
 ```text
 Novo Jogo
 ↓
-Escolha do modo de Partida — Sem conexão ou Conectado
+Entrar como convidado ou com o Google
 ↓
 Nome
+↓
+Quatro perguntas que sugerem uma classe (opcional)
 ↓
 Classe
 ↓
@@ -2710,13 +2718,15 @@ Preparação completa
 Dún Liath
 ```
 
-A escolha Offline/Online ocorre **antes** de nome, classe e presente e é imutável para aquele partida.
+Convidado joga só no aparelho. Com o Google, uma cópia da partida vai para a conta. Dá para conectar depois sem perder o personagem.
+
+A escolha definitiva entre Sem conexão e Conectado (§70) só passa a existir se o jogo ganhar economia entre jogadores.
 
 ## Criação
 
 A criação é apresentada como fluxo em etapas dentro de uma mesma experiência, evitando a sensação de formulário burocrático único.
 
-Depois da escolha do modo de Partida, a criação mostra principalmente:
+A criação mostra principalmente:
 
 - identidade;
 - atributos destacados;
@@ -2880,7 +2890,7 @@ A interface deve reduzir fricção acidental como:
 
 ## Modelo mental e arquitetura de informação
 
-No estado seguro, existem quatro destinos principais:
+No estado seguro, existem cinco destinos principais:
 
 ```text
 PARALAXE
@@ -2888,6 +2898,7 @@ PARALAXE
 NAVEGAÇÃO PRINCIPAL
 ├── Personagem
 ├── Atividades
+├── Cartas
 ├── Aventura
 └── Cidade
 
@@ -2895,7 +2906,7 @@ CAMADA GLOBAL DE CONTINUIDADE
 └── Jornada
 ```
 
-Jornada não é um quinto destino equivalente. É uma camada global para recuperar atividade, objetivo/contexto, descobertas e acontecimentos recentes sem destruir a tela atual.
+Jornada não é um destino equivalente. É uma camada global para recuperar atividade, objetivo/contexto, descobertas e acontecimentos recentes sem destruir a tela atual.
 
 Combate não é destino permanente. É um estado contextual iniciado por Serviço, Masmorra ou outro conteúdo apropriado.
 
@@ -2903,14 +2914,15 @@ Combate não é destino permanente. É um estado contextual iniciado por Serviç
 
 ```text
 PERSONAGEM
-├── Visão Geral
+├── Herói
 ├── Atributos
-├── Equipamento
 ├── Técnicas
-└── Inventário
+├── Bolsa
+├── Prestígio
+└── Conquistas
 ```
 
-Visão Geral abre primeiro e resume identidade, recursos, atributos, equipamento e progressão sem substituir as telas detalhadas.
+Herói abre primeiro, mostra o equipamento em volta do personagem e resume identidade, recursos, atributos, equipamento e progressão sem substituir as telas detalhadas.
 
 Inventário pertence conceitualmente a Personagem, mas possui acesso rápido global para consultas e ações comuns. Ambos acessam o mesmo estado de Inventory.
 
@@ -2935,12 +2947,17 @@ As sete Profissões permanecem reconhecíveis e cada uma possui tela dedicada.
 
 Atalhos contextuais podem levar a uma Profissão ou receita relacionada, mas não iniciam automaticamente a atividade.
 
+### Cartas
+
+Pacotes para abrir e a coleção (§76).
+
 ### Aventura
 
 ```text
 AVENTURA
-├── Serviços
-└── Masmorras
+├── Caminhos
+├── Masmorras
+└── Grupo, depois de conhecer Mira
 ```
 
 Aventura é a porta de entrada para conteúdo ativo e de risco.
@@ -3203,7 +3220,7 @@ MODAL
 
 A arquitetura mental é preservada em computador e celular; posicionamento pode mudar por ergonomia.
 
-No celular, os quatro destinos principais podem migrar para navegação inferior. Painéis laterais podem virar sheets/superfícies adaptadas. Combate e mapa de Masmorra devem reorganizar hierarquia em vez de apenas comprimir disposições computador.
+No celular, os cinco destinos principais ficam na navegação inferior. Painéis laterais podem virar sheets/superfícies adaptadas. Combate e mapa de Masmorra devem reorganizar hierarquia em vez de apenas comprimir disposições computador.
 
 Nenhuma ação essencial depende exclusivamente de hover, drag-and-drop, cor, áudio ou movimento.
 
@@ -3535,7 +3552,7 @@ Quando um número continuar sendo apenas referência inicial de balanceamento de
 
 Continuam deliberadamente em aberto quando não houver decisão canônica:
 
-- nome e slogan do jogo;
+- slogan do jogo;
 - público-alvo formal;
 - modelo de monetização;
 - custo de desenvolvimento;
@@ -4637,6 +4654,8 @@ Essas decisões podem ser reabertas quando surgir evidência concreta de problem
 
 # 70. Modos de Partida — Sem conexão e Conectado
 
+> Projeto para uma futura economia entre jogadores; vale também para as seções 36, 62 e 71 a 75. O jogo atual não separa os modos: ver §40.
+
 Existem exatamente dois modos de partida:
 
 1. **Sem conexão**;
@@ -4897,3 +4916,39 @@ Valores secretos, hashes locais, ofuscação e telemetria podem dificultar fraud
 - Risco/Confiança como camada adicional.
 
 O objetivo é garantir que uma alteração local não consiga criar valor negociável, duplicar uma Relíquia, transferir propriedade inexistente ou consumir saldo não certificado.
+
+---
+
+# 76. Sistemas acrescentados depois do projeto inicial
+
+Regras gerais. Números e detalhes ficam nos documentos indicados e no catálogo.
+
+## Cartas
+
+- 27 cartas: três para cada ofício e seis de luta. Cada ofício e a luta usam uma carta por vez.
+- Vêm em pacotes de três, ganhos em níveis de ofício, chefes, dificuldades de Dún Liath e no Quadro de Pedidos. Não são vendidas.
+- Repetidas sobem a carta, até o nível 4.
+
+Detalhes: [Sistema de cartas](implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md).
+
+## Quadro de Pedidos e amizade
+
+- Cinco pedidos de moradores, de modos diferentes. Entregar três fecha o quadro e paga um pacote de cartas à escolha.
+- O quadro não vence. O próximo abre quando o atual fecha.
+- Cada pedido aproxima o jogador do morador. A amizade nunca diminui.
+
+## Ânimo
+
+- Trabalhar junta Ânimo, com o jogo aberto ou fechado. Na luta, ele aumenta os itens e as moedas.
+- Sem Ânimo, tudo rende o normal. Ele nunca impede de jogar.
+
+## Clima
+
+Quatro climas se revezam. Cada um ajuda um ofício de coleta, e nenhum atrapalha.
+
+## Vida Real
+
+- Atividades feitas fora do jogo, como caminhar, ler ou dormir bem, rendem experiência ou Ânimo, com limite por dia.
+- O registro é de confiança. Não há sequência de dias, calorias nem peso, e a partida não guarda o que a pessoa fez.
+
+Detalhes de pedidos, amizade, Ânimo, clima e Vida Real: [Ciclo de jogo](CICLO-DE-JOGO.md).

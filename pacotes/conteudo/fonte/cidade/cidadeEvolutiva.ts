@@ -13,14 +13,14 @@ export const ESTAGIOS_DA_CIDADE = [
 ] as const
 
 export const DISTRITOS_DA_CIDADE: readonly DefinicaoDoDistrito[] = [
-  { id: 'praca', nome: 'Praça Central', descricao: 'Reacenda o ponto de encontro da comunidade.', custosPorNivel: [3, 7, 14, 25] },
-  { id: 'taverna', nome: 'Taverna', descricao: 'Mais luzes, abrigo e histórias ao redor do fogo.', custosPorNivel: [3, 8, 15, 27] },
-  { id: 'ferreiro', nome: 'Ferreiro', descricao: 'A oficina volta a ecoar metal e esperança.', custosPorNivel: [4, 9, 17, 30] },
-  { id: 'mercado', nome: 'Mercado', descricao: 'Os mercadores ocupam novamente os caminhos.', custosPorNivel: [4, 10, 18, 32] },
-  { id: 'banco', nome: 'Banco', descricao: 'O depósito volta a proteger os bens da cidade.', custosPorNivel: [4, 10, 19, 33] },
-  { id: 'relicario', nome: 'Relicário', descricao: 'Os símbolos esquecidos retornam às paredes.', custosPorNivel: [5, 11, 20, 35] },
-  { id: 'codice', nome: 'Códice', descricao: 'Livros e manuscritos reocupam as estantes.', custosPorNivel: [5, 12, 21, 38] },
-  { id: 'muralhas', nome: 'Muralhas e Portão', descricao: 'Pedra a pedra, a proteção é restaurada.', custosPorNivel: [6, 13, 23, 40] },
+  { id: 'praca', nome: 'Praça Central', descricao: 'Reacenda o ponto de encontro da comunidade.' },
+  { id: 'taverna', nome: 'Taverna', descricao: 'Mais luzes, abrigo e histórias ao redor do fogo.' },
+  { id: 'ferreiro', nome: 'Ferreiro', descricao: 'A oficina volta a ecoar metal e esperança.' },
+  { id: 'mercado', nome: 'Mercado', descricao: 'Os mercadores ocupam novamente os caminhos.' },
+  { id: 'banco', nome: 'Banco', descricao: 'O depósito volta a proteger os bens da cidade.' },
+  { id: 'relicario', nome: 'Relicário', descricao: 'Os símbolos esquecidos retornam às paredes.' },
+  { id: 'codice', nome: 'Códice', descricao: 'Livros e manuscritos reocupam as estantes.' },
+  { id: 'muralhas', nome: 'Muralhas e Portão', descricao: 'Pedra a pedra, a proteção é restaurada.' },
 ]
 
 /** Texto do prêmio de uma obra. Os números vêm da regra, para tela e cálculo nunca discordarem. */

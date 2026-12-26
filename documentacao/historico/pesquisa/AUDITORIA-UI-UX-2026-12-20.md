@@ -107,5 +107,5 @@ A pós-validação deverá repetir a mesma matriz. Os fluxos de gameplay, os doi
 - [Estado atual](../../implementacao/ESTADO-ATUAL.md)
 - [Sistema atual de cartas](../../implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md)
 - [Padrões CSS e HTML](../../padroes-interface-css.md)
-- [Direção visual do redesign](../../design-system/DIRECAO-VISUAL-PARALAXE-2026.md)
+- [Direção visual do redesign](../interface/DIRECAO-VISUAL-PARALAXE-2026.md)
 - [Decisão arquitetural UI/UX](../../arquitetura/decisoes/ADR-0001-DIRECAO-UI-UX-E-REVELACAO-DE-CARTAS.md)

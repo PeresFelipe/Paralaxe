@@ -145,7 +145,7 @@ A entrada do jogo reutiliza o ornamento dourado do **Dark Ages UI**, de [Hypnobi
 
 Versões, caminhos e modificações: `documentacao/implementacao/DUNGEON-2D-REUSO.md`.
 
-A sala jogável de Dún Liath usa a busca de caminho A* do [ROT.js 2.2.1](https://github.com/ondras/rot.js), de Ondřej Žára, BSD-3-Clause, adaptada em `fonte/terceiros/rotJs`; aviso integral em `aplicativos/jogo/publico/creditos/rot-js-BSD.txt`. Phaser 3.90.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
+A sala jogável de Dún Liath usa a busca de caminho A* do [ROT.js 2.2.1](https://github.com/ondras/rot.js), de Ondřej Žára, BSD-3-Clause, adaptada em `aplicativos/jogo/fonte/terceiros/rot-js`; aviso integral em `aplicativos/jogo/publico/creditos/rot-js-BSD.txt`. Phaser 4.3.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
 
 
 ### Áreas ilustradas de Atividades — 22/12/2026

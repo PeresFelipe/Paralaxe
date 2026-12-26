@@ -31,6 +31,7 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - A janela de créditos mostrava duas barras de rolagem, uma ao lado da outra.
 - No celular, as receitas, as Configurações e as Amizades ocupam bem menos altura.
 - A quantidade de cada material não quebra mais no meio, e o Prestígio do ofício ficou na mesma linha do nível.
+- Os créditos citavam uma versão antiga do Phaser, usado na cena da masmorra.
 
 ## 0.30.0 - 26/12/2026
 

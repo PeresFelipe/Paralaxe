@@ -1,6 +1,6 @@
 # Ciclo de jogo
 
-Proposta de 25/12/2026. **A etapa 1 está no jogo desde a 0.18.0**; as outras ainda não. Os números das próximas etapas são ponto de partida e precisam de simulação antes de entrar.
+Proposta de 25/12/2026. **As três primeiras etapas estão no jogo:** receitas e cartas que cruzam os modos (0.18.0), Quadro de Pedidos (0.19.0) e Ânimo (0.20.0). Falta a quarta, o fim de jogo que varia. Os números dela são ponto de partida e precisam de simulação antes de entrar.
 
 **Objetivo:** a pessoa ter vontade de jogar um pouco de cada modo e de voltar no dia seguinte. A regra que organiza tudo: **cada modo entrega algo que outro modo precisa.**
 

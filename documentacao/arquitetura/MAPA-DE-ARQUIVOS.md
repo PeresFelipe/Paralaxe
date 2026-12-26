@@ -659,7 +659,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`legadoDaCidade.ts`](../../pacotes/dominio/fonte/cidade/legadoDaCidade.ts) | Regras das obras da cidade: o que cada projeto exige, quando pode ser feito, em que estágio a cidade está e o bônus permanente. |
 | [`missoes.ts`](../../pacotes/dominio/fonte/cidade/missoes.ts) | Missões dos moradores (GDD §39 e §67): capítulos de conversa, tarefa e desfecho. |
 | [`quadroDePedidos.ts`](../../pacotes/dominio/fonte/cidade/quadroDePedidos.ts) | Quadro de Pedidos: cinco pedidos de moradores, dos quais três fecham o quadro e pagam um pacote de cartas. |
-| [`vigiliaDaCidade.ts`](../../pacotes/dominio/fonte/cidade/vigiliaDaCidade.ts) | Regras da antiga Vigília da Cidade. Continua aqui para ler e validar partidas que passaram por ela. |
+| [`vigiliaDaCidade.ts`](../../pacotes/dominio/fonte/cidade/vigiliaDaCidade.ts) | Dados da antiga Vigília da Cidade, que saiu do jogo. As partidas antigas ainda os guardam: aqui ficam só o formato e a validação. |
 
 ### combate
 
@@ -884,7 +884,6 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`mapaDeArquivos.mjs`](../../ferramentas/verificacoes/mapaDeArquivos.mjs) | Monta o mapa de arquivos a partir do cabeçalho `@file` de cada um. |
-| [`testarVigiliaIsolada.mjs`](../../ferramentas/verificacoes/testarVigiliaIsolada.mjs) | Confere, fora do vitest, as regras antigas da Vigília da Cidade. |
 | [`verificarArquitetura.mjs`](../../ferramentas/verificacoes/verificarArquitetura.mjs) | Recusa pasta fora do lugar, dependência na direção errada, ciclos, botão fora do kit e cor ou medida escrita à mão no CSS. |
 | [`verificarCreditos.mjs`](../../ferramentas/verificacoes/verificarCreditos.mjs) | Verificação automatizada da cobertura do catálogo de créditos. |
 | [`verificarCssModules.mjs`](../../ferramentas/verificacoes/verificarCssModules.mjs) | Audita acessos estáticos aos CSS Modules. Uma classe não declarada falha em silêncio no React; impedir isso antes do build. |
