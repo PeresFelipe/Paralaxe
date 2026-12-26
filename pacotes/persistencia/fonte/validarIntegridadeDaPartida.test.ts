@@ -99,3 +99,68 @@ describe('subsistemas retomáveis', () => {
     const corrompida = { ...atual, extensaoFutura: raiz }
     expect(() => validarIntegridadeDaPartida(corrompida)).toThrow('profundidade máxima excedida')
   })
+
+/** Troca um campo pelo caminho, como faria um arquivo editado à mão. `undefined` apaga o campo. */
+function estragar(alvo: object, caminho: string, valor: unknown) {
+  const campos = caminho.split('/'), ultimo = campos.pop()!
+  const dono = campos.reduce<Record<string, unknown>>((atual, campo) => atual[campo] as Record<string, unknown>, alvo as Record<string, unknown>)
+  if (valor === undefined) delete dono[ultimo]
+  else dono[ultimo] = valor
+}
+
+/** Uma cópia importada ou baixada da conta passa por aqui antes de entrar no navegador: cada campo estragado precisa ser notado. */
+describe('campos estragados em cópias e na conta', () => {
+  it.each<[string, string, unknown]>([
+    ['modoDaPartida', 'modoDaPartida', 'NUVEM'],
+    ['segundosDeJogo', 'segundosDeJogo', -5],
+    ['personagem.idDaClasse', 'personagem/idDaClasse', 'bardo'],
+    ['personagem.idDoPresente', 'personagem/idDoPresente', 'coroa'],
+    ['equipamento.cauda', 'personagem/equipamento/cauda', null],
+    ['habilidades', 'personagem/idsDasHabilidadesConhecidas', 'todas'],
+    ['identificador reservado', 'personagem/inventario', [{ idDaDefinicao: 'toString', quantidade: 1 }]],
+    ['cartas.dragao', 'cartas/cartasEquipadasPorProfissao', { dragao: 'carta' }],
+    ['carta não descoberta', 'cartas/cartasEquipadasPorProfissao', { mineracao: 'carta.que-nao-tem' }],
+    ['cartas.copiasPorCarta', 'cartas/copiasPorCarta', { 'carta.que-nao-tem': 2 }],
+    ['cartas.sobrasPorEspaco.dragao', 'cartas/sobrasPorEspaco', { dragao: { xp: 0, itens: 0, material: 0 } }],
+    ['cartas.sobrasPorEspaco.pesca.xp', 'cartas/sobrasPorEspaco', { pesca: { xp: 100, itens: 0, material: 0 } }],
+    ['ocioso.prioridade', 'ocioso/prioridade', 'tudo'],
+    ['ocioso.atividadeAtiva.segundosRestantes', 'ocioso/atividadeAtiva', { idDaDefinicaoDaAtividade: 'coleta', iniciadoEm: '2026-11-07T00:00:00.000Z', processadoPorUltimoEm: '2026-11-07T00:00:00.000Z', segundosRestantes: -1 }],
+    ['fabricacao.receitaAtiva', 'fabricacao/receitaAtiva', undefined],
+    ['consumiveis', 'combate/preferencias/espacosDeConsumiveis', []],
+    ['consumivel.recurso', 'combate/preferencias/espacosDeConsumiveis/0/recursoDeUsoAutomatico', 'sorte'],
+    ['consumivel.limiar', 'combate/preferencias/espacosDeConsumiveis/0/porcentagemDoLimiarDeUsoAutomatico', 101],
+    ['combate.loboDerrotado', 'combate/loboDerrotado', 'sim'],
+    ['masmorra.contratoAceito', 'masmorra/contratoAceito', 1],
+    ['recrutado', 'grupo/parceiros/parceira.mira/recrutado', 'sim'],
+  ])('nota %s', (campo, caminho, valor) => {
+    const atual = partida()
+    estragar(atual, caminho, valor)
+    expect(() => validarIntegridadeDaPartida(atual)).toThrow(campo)
+  })
+
+  const criarExpedicao = () => ({
+    idDaDefinicaoDaMasmorra: 'masmorra.dun-liath.facil', idDaSalaAtual: 'sala.entrada', dificuldade: 'facil', semente: 7,
+    registroDeSuprimentosRecuperado: false, fragmentoDoTratadoRecuperado: false, extracaoSeguraDisponivel: false, concluido: false, decisaoSobreOProtetor: 'poupado',
+    idsDasSalasVisitadas: ['sala.entrada'], idsDasSalasResolvidas: [], bolsaDaExpedicao: [{ idDaDefinicao: 'material.sucata', quantidade: 2 }],
+    equipamentosDaExpedicao: [{ idDaDefinicao: 'escudo.passagem', raridade: 'raro', idsDosAfixos: ['afixo.defesa-2'] }], ramificacoesEscolhidas: { 'sala.entrada': 'sala.patio' },
+    recursos: { vida: 10, vidaMaxima: 90, mana: 5, manaMaxima: 30, folego: 8, folegoMaximo: 40 }, animoUsado: 2,
+    iniciadoEm: '2026-11-07T00:00:00.000Z', atualizadoEm: '2026-11-07T00:10:00.000Z',
+  })
+  it.each<[string, string, unknown]>([
+    ['expedicao.animoUsado', 'animoUsado', 5],
+    ['expedicao.dificuldade', 'dificuldade', 'lendaria'],
+    ['expedicao.semente', 'semente', 2 ** 33],
+    ['expedicao.concluido', 'concluido', null],
+    ['expedicao.decisaoSobreOProtetor', 'decisaoSobreOProtetor', 'fugiu'],
+    ['expedicao.bolsaDaExpedicao', 'bolsaDaExpedicao/0/quantidade', -1],
+    ['expedicao.equipamento.raridade', 'equipamentosDaExpedicao/0/raridade', 'divino'],
+    ['expedicao.ramificacoesEscolhidas', 'ramificacoesEscolhidas/sala.entrada', ''],
+    ['expedicao.recursos.vida', 'recursos/vida', -1],
+  ])('aceita uma expedição em curso e nota %s', (campo, caminho, valor) => {
+    const expedicao = criarExpedicao(), atual = partida()
+    Object.assign(atual.masmorra, { expedicaoAtiva: expedicao })
+    expect(() => validarIntegridadeDaPartida(atual)).not.toThrow()
+    estragar(expedicao, caminho, valor)
+    expect(() => validarIntegridadeDaPartida(atual)).toThrow(campo)
+  })
+})

@@ -191,6 +191,41 @@ describe('sincronização com a conta', () => {
     await expect(repositorio.excluir('p1')).rejects.toThrow('disco')
     expect([nuvem.guardadas.size, navegador.itens.get('paralaxe.partidas-na-conta')?.includes('excluida')]).toEqual([1, false])
   })
+  it('o aparelho parado só recebe: não pergunta nada e não devolve a versão velha', async () => {
+    const um = criarNavegador(), dois = criarNavegador(), contaUm = um.abrir(nuvem.servidor)
+    await contaUm.repositorio.salvar(criarPartida('p1', 1)); await contaUm.enviarAgora()
+    await dois.abrir(nuvem.servidor).preparar()
+    await contaUm.repositorio.salvar(criarPartida('p1', 30)); await contaUm.enviarAgora()
+    const envios = nuvem.estado.envios, parado = dois.abrir(nuvem.servidor)
+    expect(await parado.preparar()).toEqual({ conflitos: [], semConta: [] })
+    await parado.enviarAgora()
+    expect([dois.saves.get('p1')!.personagem.ouro, nuvem.estado.envios]).toEqual([30, envios])
+  })
+  it('personagem criado sem internet chega à conta na próxima entrada, sem perguntar', async () => {
+    const navegador = criarNavegador(), semRede = navegador.abrir(nuvem.servidor)
+    nuvem.estado.falha = new FalhaDaConta('sem-conexao', '')
+    await semRede.repositorio.salvar(criarPartida('novo', 8)); await semRede.enviarAgora()
+    nuvem.estado.falha = null
+    const reaberta = navegador.abrir(nuvem.servidor)
+    expect(await reaberta.preparar()).toEqual({ conflitos: [], semConta: [] })
+    await reaberta.enviarAgora()
+    expect(nuvem.ouro('novo')).toBe(8)
+  })
+  it('anotações estragadas não apagam nada: iguais seguem, diferentes viram pergunta', async () => {
+    const navegador = criarNavegador(), conta = navegador.abrir(nuvem.servidor)
+    await conta.repositorio.salvar(criarPartida('igual', 1)); await conta.repositorio.salvar(criarPartida('outra', 1)); await conta.enviarAgora()
+    navegador.saves.set('outra', criarPartida('outra', 99))
+    navegador.itens.set('paralaxe.partidas-na-conta', '{quebrado')
+    const { conflitos } = await navegador.abrir(nuvem.servidor).preparar()
+    expect(conflitos.map(({ local }) => local.idDaPartida)).toEqual(['outra'])
+    expect([navegador.saves.get('outra')!.personagem.ouro, nuvem.ouro('outra')]).toEqual([99, 1])
+  })
+  it('uma cópia restaurada com vários personagens vai inteira para a conta', async () => {
+    const conta = criarNavegador().abrir(nuvem.servidor)
+    await conta.repositorio.salvarVarias([criarPartida('a', 1), criarPartida('b', 2)])
+    await conta.enviarAgora()
+    expect([nuvem.ouro('a'), nuvem.ouro('b')]).toEqual([1, 2])
+  })
   it('a marca ignora a ordem dos campos e percebe mudanças', () => {
     const partida = criarPartida('p1')
     expect(marcar(Object.fromEntries(Object.entries(partida).reverse()) as unknown as PartidaLocal)).toBe(marcar(partida))
@@ -199,6 +234,22 @@ describe('sincronização com a conta', () => {
 })
 
 describe('conversa com o servidor', () => {
+  it('cada operação usa o próprio endereço e nunca leva a sessão para fora do site', async () => {
+    const pedidos: [string, string | undefined, unknown][] = []
+    const servidor = criarServidorDaConta(async (endereco, opcoes) => {
+      expect(opcoes).toMatchObject({ credentials: 'same-origin', cache: 'no-store' })
+      pedidos.push([String(endereco), opcoes?.method, typeof opcoes?.body === 'string' ? JSON.parse(opcoes.body) : undefined])
+      return new Response('{"versao":4,"partidas":[],"testes":true}', { headers: { 'Content-Type': 'application/json' } })
+    })
+    expect(await servidor.abrir('comprovante', 'nonce')).toMatchObject({ testes: true })
+    expect(await servidor.guardar('p1', 3, 'conteudo')).toBe(4)
+    await servidor.excluir('p1'); await servidor.sair(); await servidor.apagarConta()
+    expect(pedidos).toEqual([
+      ['/api/sessao', 'POST', { comprovante: 'comprovante', nonce: 'nonce' }],
+      ['/api/partidas/p1', 'PUT', { versaoBase: 3, conteudo: 'conteudo' }],
+      ['/api/partidas/p1', 'DELETE', undefined], ['/api/sessao', 'DELETE', undefined], ['/api/conta', 'DELETE', undefined],
+    ])
+  })
   const responder = (corpo: string, status: number, tipo = 'application/json') => criarServidorDaConta(async () => new Response(corpo, { status, headers: { 'Content-Type': tipo } }))
   it.each([[401, 'sem-sessao'], [409, 'conflito'], [422, 'recusado'], [500, 'indisponivel']] as const)('traduz %i em %s', async (status, motivo) => {
     await expect(responder('{"erro":"x"}', status).listar()).rejects.toMatchObject({ motivo })

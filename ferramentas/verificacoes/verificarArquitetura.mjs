@@ -88,7 +88,8 @@ for (const arquivo of tsArquivos) {
     if (dependenciaInterna && !dependenciasPermitidasPorCamada[camada].has(dependenciaInterna[1])) {
       erros.push(arquivo + ': camada ' + camada + ' não pode depender de @paralaxe/' + dependenciaInterna[1]);
     }
-    if ((modulo.startsWith('@paralaxe/persistencia/') || modulo === '@paralaxe/persistencia') && arquivo !== join(app, 'fonte', 'principal.tsx')) {
+    // O jogo recebe a persistência pronta; um teste pode juntar as partes para conferir o caminho inteiro.
+    if (!/\.test\.tsx?$/.test(arquivo) && (modulo.startsWith('@paralaxe/persistencia/') || modulo === '@paralaxe/persistencia') && arquivo !== join(app, 'fonte', 'principal.tsx')) {
       erros.push(arquivo + ': persistência deve ser conectada apenas no ponto de composição principal.tsx');
     }
     if (nucleo && /^(?:react(?:\/|$)|react-dom(?:\/|$))/.test(modulo)) erros.push(arquivo + ': a camada ' + camada + ' não pode importar React');

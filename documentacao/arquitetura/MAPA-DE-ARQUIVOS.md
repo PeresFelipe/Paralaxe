@@ -830,6 +830,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`vite.config.ts`](../../aplicativos/jogo/vite.config.ts) | Configuração de desenvolvimento, compilação e aplicativo web instalável. |
+| [`vitest.cobertura.config.ts`](../../aplicativos/jogo/vitest.cobertura.config.ts) | Mede, de uma vez, o que os testes de todos os pacotes exercitam. |
 
 ## Ferramentas
 
