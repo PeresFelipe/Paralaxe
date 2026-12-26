@@ -19,7 +19,7 @@ import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem
 import { ATIVIDADES_OCIOSAS_INICIAIS } from './atividadesOciosas'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from './receitasDeFabricacao'
 import { obterDefinicaoDeEquipamento } from './equipamento'
-import { ENTRADAS_DO_CODICE } from './codiceEDesafios'
+import { ENTRADAS_DO_CODICE } from './codiceEConquistas'
 
 const inicioEm = Date.parse('2026-11-04T12:00:00.000Z')
 const instante = (segundos: number) => new Date(inicioEm + segundos * 1000).toISOString()

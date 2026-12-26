@@ -51,15 +51,14 @@
   min-height: var(--ui-space-11);
   padding-inline: var(--ui-space-5);
   border: var(--ui-space-pixel) solid var(--ui-cor-hex-f0d39e);
-  border-radius: var(--ui-oficios-medida-49);
-  background: linear-gradient(110deg, var(--ui-cor-hex-d3af74), var(--ui-cor-hex-e8c991));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-cor-hex-d3af74);
   color: var(--ui-cor-hex-172125);
   font-size: var(--ui-medida-rem-0-8125);
   font-weight: var(--ui-font-weight-bold);
-  box-shadow: 0 var(--ui-oficios-medida-68) var(--ui-medida-rem-1-3) var(--ui-cor-rgb-0-0-0-20pct);
 }
 .novo:global([data-variant='primary']):hover:not(:disabled) {
-  background: linear-gradient(110deg, var(--ui-cor-hex-e5c58d), var(--ui-cor-hex-f8dda9));
+  background: var(--ui-cor-hex-e5c58d);
   border-color: var(--ui-cor-hex-ffedc9);
 }
 
@@ -100,17 +99,15 @@
   padding: var(--ui-font-size-display-medium);
   align-content: stretch;
   border: var(--ui-space-pixel) solid var(--ui-cor-rgb-145-169-171-28pct);
-  border-radius: var(--ui-oficios-medida-74);
-  background: linear-gradient(150deg, var(--ui-cor-rgb-34-48-54-94pct), var(--ui-cor-rgb-21-32-38-97pct));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-cor-rgb-34-48-54-94pct);
   color: var(--ui-cor-hex-ecece5);
-  box-shadow: inset 0 var(--ui-space-pixel) 0 var(--ui-cor-rgb-255-255-255-5pct), 0 var(--ui-oficios-medida-39) var(--ui-font-size-title-medium) var(--ui-cor-rgb-0-0-0-13pct);
   transition: border-color var(--ui-duracao-s-0-18) ease, background var(--ui-duracao-s-0-18) ease, box-shadow var(--ui-duracao-s-0-18) ease, transform var(--ui-duracao-s-0-18) ease;
 }
 
 .tela .cartao:global([data-variant='saveCard']):hover:not(:disabled) {
   border-color: var(--ui-cor-hex-d9b57b);
-  background: linear-gradient(150deg, var(--ui-cor-rgb-43-57-60-98pct), var(--ui-cor-rgb-29-41-45-98pct));
-  box-shadow: inset 0 var(--ui-space-pixel) 0 var(--ui-cor-rgb-255-255-255-8pct), 0 var(--ui-oficios-medida-74) var(--ui-oficios-medida-57) var(--ui-cor-rgb-0-0-0-28pct);
+  background: var(--ui-cor-rgb-43-57-60-98pct);
 }
 
 .tela .cartao:global([data-variant='saveCard']):focus-visible {
@@ -120,7 +117,7 @@
 
 .tela .cartao[data-expedicao='true'] {
   border-color: var(--ui-cor-rgb-220-174-106-60pct);
-  background: linear-gradient(150deg, var(--ui-cor-rgb-49-49-42-94pct), var(--ui-cor-rgb-27-34-35-97pct));
+  background: var(--ui-cor-rgb-49-49-42-94pct);
 }
 
 .tela .cartao > :global([data-ui-slot='label']) {
@@ -151,7 +148,7 @@
 .tela .cartao .nivel {
   padding: var(--ui-oficios-medida-50) var(--ui-oficios-medida-54);
   border: var(--ui-space-pixel) solid var(--ui-cor-rgb-154-205-208-20pct);
-  border-radius: var(--ui-oficios-medida-31);
+  border-radius: var(--ui-radius-md);
   color: var(--ui-cor-hex-afd2d4);
   font-family: var(--ui-font-family-body);
   font-size: var(--ui-font-size-xs);
@@ -209,7 +206,7 @@
   gap: var(--ui-oficios-medida-54);
   padding: var(--ui-space-8) var(--ui-space-5);
   border: var(--ui-space-pixel) dashed var(--ui-cor-rgb-145-169-171-34pct);
-  border-radius: var(--ui-space-4);
+  border-radius: var(--ui-radius-md);
   background: var(--ui-cor-rgb-27-39-44-65pct);
   text-align: center;
 }

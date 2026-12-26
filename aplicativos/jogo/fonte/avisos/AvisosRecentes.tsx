@@ -3,7 +3,7 @@ import JanelaDeLeitura from '@/apresentacao/JanelaDeLeitura'
 import type { AvisoRecente } from './historicoDeAvisos'
 import estilos from './AvisosRecentes.module.css'
 
-const ROTULOS = { erro: 'Não deu certo', conquista: 'Conquista', informacao: null } as const
+const ROTULOS = { erro: 'Não deu certo', conquista: 'Novidade', informacao: null } as const
 
 export function ListaDeAvisos({ avisos }: { avisos: readonly AvisoRecente[] }) {
   if (!avisos.length) return <p className={estilos.vazio}>Nenhum aviso desde que você abriu este personagem.</p>

@@ -55,7 +55,7 @@ function LinhaDeAjuste({ id, titulo, descricao, children }: {
   return (
     <div className={estilos.linha}>
       <div className={estilos.texto}>
-        <h3 id={`${id}-titulo`}>{titulo}</h3>
+        <h3 data-rotulo id={`${id}-titulo`}>{titulo}</h3>
         <p id={`${id}-descricao`}>{descricao}</p>
       </div>
       <div className={estilos.controle}>{children}</div>

@@ -1,45 +1,33 @@
 import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
 /**
- * @file Apresentação da árvore de prestígio e confirmação de reinício do personagem.
- * Disponibilidade, custos e pré-requisitos vêm do domínio. O componente agrupa os nós
- * em ramos puros e híbridos e controla apenas confirmações e operações pendentes.
+ * @file Resumo do Prestígio, confirmação do reinício e a árvore.
+ * As regras vêm do domínio; o desenho da árvore fica em fonte/prestigio.
  */
 import { useState } from 'react'
 import {
   NIVEL_MAXIMO_DE_PRESTIGIO_DO_PERSONAGEM,
   PONTOS_DE_PRESTIGIO_POR_NIVEL,
-  ROTULOS_DOS_RAMOS_DE_PRESTIGIO,
-  ROTULOS_DOS_HIBRIDOS_DE_PRESTIGIO,
-  NOS_DE_PRESTIGIO,
-  RAMOS_PUROS_DE_PRESTIGIO,
   obterProntidaoParaPrestigioDoPersonagem,
   obterPreviaDoPrestigioDoPersonagem,
-  obterDisponibilidadeDoNoDePrestigio,
   type PartidaLocal,
-  type DefinicaoDeNoDePrestigio,
-  type RamoPuroDePrestigio,
 } from '@paralaxe/dominio'
 import { Button, Card, ProgressBar } from '@/components/ui'
 import { rotulosDaInterface } from '@/rotulosDaInterface'
-import { celebrar } from '@/vida/eventosDeVida'
+import ArvoreDePrestigio from '@/prestigio/ArvoreDePrestigio'
 import estilos from './PainelDePrestigio.module.css'
 
 type PropriedadesDePainelDePrestigio = {
   partida: PartidaLocal
   aoRealizarPrestigio: () => Promise<void>
   aoDesbloquearNo: (noId: string) => Promise<void>
+  aoRefazerArvore: () => Promise<void>
 }
 
-type CaminhoDaArvore = RamoPuroDePrestigio | 'combinacoes'
-
-const hibridoCaminhos = ["corpo-arcano", "corpo-espirito", "tecnica-arcano", "tecnica-espirito"] as const
 const prestigioNivelRotulos = ['I', 'II', 'III'] as const
 
 /** Mostra a prontidão das profissões, os pontos conquistados/gastos e a próxima etapa de prestígio. */
-export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesbloquearNo }: PropriedadesDePainelDePrestigio) {
-  const { executar, mensagem } = useAcaoAssincrona()
-  const [idDoNoPendente, definirPendenteNoId] = useState<string | null>(null)
-  const [caminhoAberto, definirCaminhoAberto] = useState<CaminhoDaArvore>(RAMOS_PUROS_DE_PRESTIGIO[0])
+export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesbloquearNo, aoRefazerArvore }: PropriedadesDePainelDePrestigio) {
+  const { executar, mensagem, pendente } = useAcaoAssincrona()
   const [confirmandoPrestigio, definirConfirmandoPrestigio] = useState(false)
   const [ehRealizandoPrestigio, definirEhRealizandoPrestigio] = useState(false)
   const prontidao = obterProntidaoParaPrestigioDoPersonagem(partida)
@@ -67,17 +55,6 @@ export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesb
           ? 'Recomeçar do nível 1 dá mais 5 pontos. O que você já desbloqueou continua.'
           : "Seus ofícios estão prontos. Recomeçar do nível 1 dá 5 pontos permanentes."
 
-  /** Mantém um único ID pendente durante a compra para bloquear solicitações concorrentes no painel. */
-  async function desbloquear(noId: string, botao: Element) {
-    if (idDoNoPendente) return
-    definirPendenteNoId(noId)
-    try {
-      if (await executar(() => aoDesbloquearNo(noId))) celebrar(botao, 'conquista')
-    } finally {
-      definirPendenteNoId(null)
-    }
-  }
-
   /** Só envia o reinício quando os requisitos visíveis são satisfeitos e fecha a confirmação após o callback. */
   async function realizarPrestigio() {
     if (!podeRealizarPrestigio || ehRealizandoPrestigio) return
@@ -88,10 +65,6 @@ export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesb
       definirEhRealizandoPrestigio(false)
     }
   }
-
-  const noDaArvore = (no: DefinicaoDeNoDePrestigio) => (
-    <NoDePrestigio key={no.id} no={no} partida={partida} idDoNoPendente={idDoNoPendente} aoDesbloquear={desbloquear} />
-  )
 
   return (
     <section className={estilos.screen} aria-labelledby="prestigio-titulo">
@@ -150,74 +123,8 @@ export default function PainelDePrestigio({ partida, aoRealizarPrestigio, aoDesb
         ) : null}
       </Card>
 
-      <Card>
-        <div className={estilos.caminhos} role="group" aria-label="Caminhos da árvore">
-          {[...RAMOS_PUROS_DE_PRESTIGIO, 'combinacoes' as const].map((id) => {
-            const nos = obterNosDoCaminho(id)
-            const livres = nos.filter((no) => obterDisponibilidadeDoNoDePrestigio(partida, no.id).situacao === 'disponivel').length
-            return (
-              <Button key={id} variant="filter" aria-pressed={caminhoAberto === id} onClick={() => definirCaminhoAberto(id)}>
-                {`${id === 'combinacoes' ? 'Combinações' : ROTULOS_DOS_RAMOS_DE_PRESTIGIO[id]} ${nos.filter((no) => prestigio.idsDosNosDesbloqueados.includes(no.id)).length}/${nos.length}${livres ? ` · ${livres} ${livres === 1 ? 'livre' : 'livres'}` : ''}`}
-              </Button>
-            )
-          })}
-        </div>
-        {caminhoAberto === 'combinacoes' ? (
-          <div className={estilos.combinacoes}>
-            {hibridoCaminhos.map((caminho) => (
-              <div key={caminho}>
-                <h3>{ROTULOS_DOS_HIBRIDOS_DE_PRESTIGIO[caminho]}</h3>
-                <div className={estilos.nos}>{NOS_DE_PRESTIGIO.filter((no) => no.caminhoHibrido === caminho).map(noDaArvore)}</div>
-              </div>
-            ))}
-          </div>
-        ) : <div className={estilos.nos} key={caminhoAberto}>{obterNosDoCaminho(caminhoAberto).map(noDaArvore)}</div>}
-      </Card>
+      <ArvoreDePrestigio partida={partida} ocupado={pendente} destacar={!podeRealizarPrestigio}
+        aoDesbloquear={(id) => executar(() => aoDesbloquearNo(id))} aoRefazer={() => executar(aoRefazerArvore)} />
     </section>
-  )
-}
-
-function obterNosDoCaminho(caminho: CaminhoDaArvore) {
-  return NOS_DE_PRESTIGIO.filter((no) => caminho === 'combinacoes' ? Boolean(no.caminhoHibrido) : no.tipo === 'puro' && no.grupo === caminho)
-}
-
-/** Usa a mesma decisão de disponibilidade do domínio para rótulo, motivo do bloqueio e ação de compra. */
-function NoDePrestigio({
-  no,
-  partida,
-  idDoNoPendente,
-  aoDesbloquear,
-}: {
-  no: DefinicaoDeNoDePrestigio
-  partida: PartidaLocal
-  idDoNoPendente: string | null
-  aoDesbloquear: (noId: string, botao: Element) => Promise<void>
-}) {
-  const disponibilidade = obterDisponibilidadeDoNoDePrestigio(partida, no.id)
-  const pendente = idDoNoPendente === no.id
-  // Com a árvore fechada, o motivo é o mesmo em todos os nós e já está no topo da tela.
-  const arvoreFechada = partida.personagem.prestigio.nivel === 0
-  const situacaoRotulo = disponibilidade.situacao === "desbloqueado"
-    ? 'Desbloqueado'
-    : disponibilidade.situacao === "disponivel"
-      ? `Desbloquear · ${no.custo} pt`
-      : disponibilidade.motivo
-
-  return (
-    <Button
-      variant="node"
-      size="sm"
-      disabled={disponibilidade.situacao !== "disponivel" || Boolean(idDoNoPendente)}
-      aria-pressed={disponibilidade.situacao === "desbloqueado"}
-      aria-label={`${no.nome}: ${no.descricao}. ${situacaoRotulo}`}
-      onClick={(evento) => void aoDesbloquear(no.id, evento.currentTarget)}
-    >
-      <span>{no.camada}</span>
-      <span>
-        <strong>{no.nome}</strong>
-        <small>{no.descricao}</small>
-      </span>
-      {arvoreFechada ? null : <span>{pendente ? 'Salvando…' : situacaoRotulo}</span>}
-    </Button>
   )
 }

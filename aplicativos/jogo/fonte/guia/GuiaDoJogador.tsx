@@ -64,8 +64,8 @@ export default function GuiaDoJogador({ passo, noLugar, destacado, aoIr, aoOcult
           <p>{noLugar ? passo.textoNoLugar : passo.texto}</p>
         </div>
         {noLugar
-          ? alvo ? <Button variant="secondary" onClick={() => mostrarAlvo(alvo)}>Mostrar onde <span aria-hidden="true">↓</span></Button> : null
-          : <Button variant={destacado ? 'primary' : 'secondary'} onClick={() => aoIr(passo.destino)}>{passo.acao} <span aria-hidden="true">→</span></Button>}
+          ? alvo ? <Button variant="secondary" onClick={() => mostrarAlvo(alvo)}>Mostrar onde</Button> : null
+          : <Button variant={destacado ? 'primary' : 'secondary'} onClick={() => aoIr(passo.destino)}>{passo.acao}</Button>}
       </div>
       {numero ? (
         <ol className={estilos.trilha} aria-hidden="true">

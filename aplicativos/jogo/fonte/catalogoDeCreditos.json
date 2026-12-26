@@ -221,7 +221,7 @@
           "url": "https://ninjikin.itch.io/"
         }
       ],
-      "contribuicao": "Tipografia dos títulos do jogo.",
+      "contribuicao": "Tipografia do nome do jogo.",
       "licenca": {
         "nome": "CC BY 4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
@@ -236,6 +236,34 @@
       ],
       "arquivos": [
         "/fontes/antiquity-print.ttf"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "tipografia-dos-titulos",
+      "grupo": "interface",
+      "titulo": "Jersey 15",
+      "autores": [
+        {
+          "nome": "The Soft Type Project Authors",
+          "url": "https://github.com/scfried/soft-type-jersey"
+        }
+      ],
+      "contribuicao": "Letra dos títulos das telas e dos painéis.",
+      "licenca": {
+        "nome": "SIL Open Font License 1.1",
+        "url": "https://openfontlicense.org/"
+      },
+      "origem": "https://github.com/scfried/soft-type-jersey",
+      "modificacoes": "Recorte latino em WOFF2 distribuído pelo Fontsource, sem alterações.",
+      "avisos": [
+        {
+          "rotulo": "Licença da fonte",
+          "url": "/fontes/jersey-15-LICENSE.txt"
+        }
+      ],
+      "arquivos": [
+        "/fontes/jersey-15.woff2"
       ],
       "creditosComplementares": []
     },
@@ -299,6 +327,7 @@
         "/icones/paralaxe-192.png",
         "/icones/paralaxe-512.png",
         "/icones/paralaxe-mascara-512.png",
+        "/arte/clima/",
         "/arte/icones/paralaxe/",
         "/arte/icones/itens/"
       ],

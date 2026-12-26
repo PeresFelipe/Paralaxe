@@ -8,6 +8,7 @@ import {
   derivarEstatisticasDeCombateDoJogador, obterDificuldadesDesbloqueadasDaMasmorra,
   gerarDunLiathProcedural, iniciarMasmorraComContinuidade, resolverSalaDaMasmorra,
   retomarTrabalhoAposRisco, extrairExpedicaoDaMasmorra, escolherCaminhoNaMasmorra,
+  contarMemoriasOuvidas, MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, obterEventosQueAPedraProcura,
   decidirDestinoDoProtetor, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica, cancelarIncursaoAutomatica,
   type AcoesDoJogadorNaSala, type PontoDeBusca, type DefinicaoDeMasmorra, type PartidaLocal, type ResultadoDeCombate, type DificuldadeDaMasmorra, type PresetDeIncursao,
 } from '@paralaxe/dominio'
@@ -48,6 +49,7 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
     const estatisticas = derivarEstatisticasDeCombateDoJogador(atual, catalogoDaMasmorra)
     const definicao = dificuldade === 'facil' && !atual.masmorra.dunLiathFacilConquistado ? DUN_LIATH_FACIL : gerarDunLiathProcedural(base, semente, {
       possuiLacreDoComandante: atual.personagem.inventario.some(item => item.idDaDefinicao === 'item.dun-liath.lacre-comandante' && item.quantidade > 0),
+      eventosProcurados: obterEventosQueAPedraProcura(atual),
     })
     const recursos = { vida: estatisticas.vidaMaxima, vidaMaxima: estatisticas.vidaMaxima,
       mana: estatisticas.manaMaxima, manaMaxima: estatisticas.manaMaxima,
@@ -85,12 +87,17 @@ export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra =
   const achado = resolvida.achado ? descreverAchado(resolvida.achado) : null
   const vidaPerdida = Math.round((atual.masmorra.expedicaoAtiva?.recursos.vida ?? 0) - (resolvida.partida.masmorra.expedicaoAtiva?.recursos.vida ?? 0))
   const naBolsa = saque.length ? ` Na bolsa: ${saque.join(', ')}.` : ''
+  const ouvidas = contarMemoriasOuvidas(resolvida.partida.codice.idsDescobertos)
+  const daPedra = !resolvida.memoria ? ''
+    : ouvidas === MEMORIAS_DA_PEDRA.length ? ` A pedra lembrou o próprio nome: ${NOME_DA_PEDRA.nome}. ${NOME_DA_PEDRA.texto}`
+      : ` Memória ${ouvidas} de ${MEMORIAS_DA_PEDRA.length}, guardada no Códice.`
   const mensagem = !resolvida.partida.masmorra.expedicaoAtiva
     ? `Você perdeu a luta e o que achou na expedição. Seu trabalho voltou. ${obterDicaAposDerrota(resolvida.partida)}`
     : sala.id === 'sala.fairtheoir' && resolvida.resultadoDeCombate?.desfecho === 'vitoria'
       ? 'Fairtheoir caiu. Retorne em segurança para assegurar a conclusão e os saques.'
       : resolvida.resultadoDeCombate ? `${sala.nome} resolvida · ${resolvida.resultadoDeCombate.xpConcedido} XP.${naBolsa || ' Saques encontrados permanecem em risco.'}`
-        : resolvida.escolha ? `${resolvida.escolha.relato}${naBolsa}`
+        : resolvida.escolha ? `${resolvida.escolha.relato}${daPedra}${naBolsa}`
+        : resolvida.memoria ? `A Pedra Sem Nome esquenta. ${resolvida.memoria.texto}${daPedra}${naBolsa}`
         : resolvida.compartimento ? `${FRASES_DO_COMPARTIMENTO[resolvida.compartimento]}${naBolsa}`
         : achado ? `${sala.nome}: ${achado.frase}`
           : sala.tipo === 'armadilha' ? (vidaPerdida > 0 ? `${sala.nome}: a travessia custou ${vidaPerdida} de Vida.` : `${sala.nome}: você passou ileso.`)

@@ -4,6 +4,7 @@
  * O desenho é decorativo: os mesmos lugares são oferecidos como botões acessíveis fora dele.
  */
 import type { CSSProperties, ReactNode } from 'react'
+import { obterMarcasDasMissoes } from '@paralaxe/conteudo'
 import type { IdDaProfissao, PartidaLocal } from '@paralaxe/dominio'
 import { ALTURA_DO_MAPA, BLOCO, LARGURA_DO_MAPA, LUGARES_DO_MAPA, obterProfissoesTrabalhando, type IdDoLugar } from './lugaresDoMapa'
 import estilos from './MapaVivo.module.css'
@@ -23,6 +24,10 @@ function Figura({ nome, x, y, largura = 16, altura = 16, className }: { nome: st
 function Sombra({ x, y }: { x: number; y: number }) {
   return <path d={`M${(x + .2) * BLOCO} ${(y + .86) * BLOCO}h${.6 * BLOCO}v${.14 * BLOCO}h${-.6 * BLOCO}z`} fill="#0b1a14" opacity=".45" />
 }
+
+/** Onde ficam a carroça da Maeve e o cristal da Orla, conforme a decisão tomada na história. */
+const CARROCA_DA_MAEVE = { portoes: [20.9, 20.3], taverna: [24.5, 12] } as const
+const CRISTAL_DA_ORLA = { praca: [21.6, 16.6], relicario: [26.4, 5.2] } as const
 
 type Caminhada = { nome: string; x: number; y: number; dx: number; dy: number; atraso: number }
 const MORADORES: readonly Caminhada[] = [
@@ -70,6 +75,9 @@ export default function CenarioDoMapa({ partida, selecionado, aoEscolher, childr
   partida: PartidaLocal | null; selecionado: IdDoLugar | null; aoEscolher?: (id: IdDoLugar) => void; children?: ReactNode
 }) {
   const trabalhando = partida ? obterProfissoesTrabalhando(partida) : new Set<IdDaProfissao>()
+  const marcas = partida ? obterMarcasDasMissoes(partida) : { carroca: null, cristal: null }
+  const carroca = marcas.carroca && CARROCA_DA_MAEVE[marcas.carroca]
+  const cristal = marcas.cristal && CRISTAL_DA_ORLA[marcas.cristal]
   return <>
     <defs>
       <radialGradient id="mapa-tocha"><stop stopColor="#ffb457" stopOpacity=".6" /><stop offset="1" stopColor="#ff8a3a" stopOpacity="0" /></radialGradient>
@@ -102,6 +110,9 @@ export default function CenarioDoMapa({ partida, selecionado, aoEscolher, childr
       {MORADORES.map(pessoa => <Andante key={`${pessoa.nome}-${pessoa.x}`} {...pessoa} />)}
       <g className={estilos.carroca} style={passo(46, 0)}><Sombra x={-3} y={14.9} /><Figura nome="carroca" x={-3} y={14.9} /><Figura className={estilos.pulo} nome="vaca" x={-2} y={14.9} /></g>
 
+      {carroca ? <g><Sombra x={carroca[0]} y={carroca[1]} /><Figura nome="carroca" x={carroca[0]} y={carroca[1]} /></g> : null}
+      {cristal ? <Figura nome="cristal" x={cristal[0]} y={cristal[1]} largura={8} altura={8} /> : null}
+
       {/* Bandeiras dos portões; estandartes surgem com a restauração real de cada distrito. */}
       <Bandeira nome="bandeira" x={17.5} y={22.2} /><Bandeira nome="bandeira" x={21.5} y={22.2} />
       {LUGARES_DO_MAPA.map(lugar => lugar.distrito && partida?.legado.distritos[lugar.distrito]
@@ -118,13 +129,14 @@ export default function CenarioDoMapa({ partida, selecionado, aoEscolher, childr
 
     {LUZES.map(([x, y], i) => <Luz key={x} x={x} y={y} atraso={i * .4} />)}
     <Luz x={24.5} y={3.2} raio={2} cor="mapa-runa" />
+    {cristal ? <Luz x={cristal[0] + .25} y={cristal[1] + .25} raio={1} cor="mapa-runa" /> : null}
     {LUGARES_DO_MAPA.flatMap(lugar => {
       const nivel = lugar.distrito && partida ? partida.legado.distritos[lugar.distrito] : 0
       return nivel ? (JANELAS[lugar.id] ?? []).map(([x, y]) => <Luz key={`${lugar.id}-${x}`} x={x} y={y} raio={.5 + nivel * .25} />) : []
     })}
 
     {/* Áreas: o contorno claro acompanha a seleção. */}
-    {aoEscolher && LUGARES_DO_MAPA.map(lugar => <rect key={lugar.id} className={estilos.area} data-selecionada={selecionado === lugar.id} x={lugar.area.x} y={lugar.area.y} width={lugar.area.largura} height={lugar.area.altura} rx={PIXEL * 4} onClick={() => aoEscolher(lugar.id)} />)}
+    {aoEscolher && LUGARES_DO_MAPA.map(lugar => <rect key={lugar.id} className={estilos.area} data-selecionada={selecionado === lugar.id} x={lugar.area.x} y={lugar.area.y} width={lugar.area.largura} height={lugar.area.altura} onClick={() => aoEscolher(lugar.id)} />)}
 
     {/* Sombras de nuvens em blocos e pássaros cruzam todo o mapa. */}
     <g pointerEvents="none">

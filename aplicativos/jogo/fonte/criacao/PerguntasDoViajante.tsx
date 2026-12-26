@@ -50,8 +50,7 @@ export default function PerguntasDoViajante({ aoVoltar, aoVerClasses, aoEscolher
   const nomeDoPresente = PRESENTES_INICIAIS.find(item => item.id === presente)?.nome
   return (
     <div className="criacao-foco amplo">
-      <p className="secao-chamada">{verSegunda ? 'Sua segunda opção' : 'Você combina com'}</p>
-      <h1 className="destaque-titulo" ref={tituloRef} tabIndex={-1}>{nome}</h1>
+      <h1 className="destaque-titulo" ref={tituloRef} tabIndex={-1}>{verSegunda ? 'Sua segunda opção' : 'Você combina com'}: {nome}</h1>
       <div className={estilos.cena} data-resultado=""><CenaEmPixel cena="taverna" /><RetratoVivo key={mostrada.classe} idDaClasse={mostrada.classe} /></div>
       <div className={estilos.motivo}>
         <p>Porque você {listar.format(mostrada.motivos)}.</p>

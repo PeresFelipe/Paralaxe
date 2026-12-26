@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ATIVIDADES_OCIOSAS_INICIAIS } from './atividadesOciosas'
-import { atualizarCodiceEDesafios } from './codiceEDesafios'
+import { atualizarCodiceEConquistas } from './codiceEConquistas'
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem'
 import { obterPrecoDeVendaDoItem } from './mercado'
 import { PROJETOS_DA_CIDADE, obterProjetoDaCidade } from './projetosDaCidade'
@@ -25,7 +25,7 @@ describe('Catálogo da Cidade Viva', () => {
     const inicial = criarPartidaLocal({ idDaPartida: 'obras', criadoEm: '2026-12-23T00:00:00.000Z', versaoDoConteudo: 'teste',
       nomeDoPersonagem: 'Teste', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
     const pronta = partidaConquistadora()
-    let partida: PartidaLocal = atualizarCodiceEDesafios({ ...inicial,
+    let partida: PartidaLocal = atualizarCodiceEConquistas({ ...inicial,
       personagem: { ...inicial.personagem, nivel: 4, ouro: 190, inventario: pronta.personagem.inventario },
       combate: { ...inicial.combate, loboDerrotado: true }, masmorra: { ...inicial.masmorra, contratoConcluido: true, dunLiathFacilConquistado: true },
       jornada: { ...inicial.jornada, idsDasReceitasFabricadas: pronta.jornada.idsDasReceitasFabricadas },

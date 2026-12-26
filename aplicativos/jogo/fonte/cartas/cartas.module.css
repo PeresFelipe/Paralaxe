@@ -10,11 +10,13 @@
 .pacoteArte img{width:min(100%,var(--ui-size-cards-package-art-width));max-height:var(--ui-size-cards-package-art-max-height);object-fit:contain;filter:drop-shadow(var(--ui-shadow-scene));animation:pulsoPacote var(--ui-transition-cards-package-pulse) infinite alternate}
 .pacoteArte img[data-vazio=true]{opacity:.45;filter:grayscale(1);animation:none}
 .pacoteInformacoes{display:grid;align-content:center;gap:var(--ui-space-3);padding:clamp(var(--ui-space-4),4vw,var(--ui-space-8))}
-.pacoteInformacoes h2,.aberturaCabecalho h2{margin:0;font:var(--ui-font-weight-bold) var(--ui-font-size-xl)/var(--ui-line-height-comfortable) var(--ui-font-family-body)}
+.pacoteInformacoes h2,.aberturaCabecalho h2{margin:0;font:var(--ui-font-weight-regular) var(--ui-font-size-xl)/var(--ui-line-height-comfortable) var(--ui-font-family-display)}
 .pacoteInformacoes p{margin:0;line-height:var(--ui-line-height-relaxed)}
 
 /* Abertura */
 .abertura{display:grid;gap:var(--ui-space-4);scroll-margin-block:var(--ui-space-4)}
+.aberturaCabecalho>button.revelarTodas{flex:none}
+.aberturaCabecalho>button>[data-ui-slot='label']{white-space:nowrap}
 .aberturaCabecalho{display:flex;align-items:center;justify-content:space-between;gap:var(--ui-space-3)}
 .cartasDaAbertura{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(var(--ui-space-2),2.5vw,var(--ui-space-5));width:min(100%,var(--ui-size-cards-opening-max-width));margin:0 auto;padding:0;list-style:none}
 .cartasDaAbertura>li{display:grid;grid-template-rows:1fr auto;gap:var(--ui-space-2);min-width:0}
@@ -36,7 +38,7 @@
 .filtros>button{flex:0 0 auto;min-height:var(--ui-dimension-44px);white-space:nowrap}
 .grupo{display:grid;gap:var(--ui-space-2)}
 .grupo>header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-1) var(--ui-space-2)}
-.grupo h2{margin:0;font:var(--ui-font-weight-bold) var(--ui-font-size-lg)/var(--ui-line-height-compact) var(--ui-font-family-body)}
+.grupo h2{margin:0;font:var(--ui-font-weight-regular) var(--ui-font-size-lg)/var(--ui-line-height-compact) var(--ui-font-family-display)}
 .grupo>header>p{margin:0 0 0 auto;font-size:var(--ui-font-size-sm)}
 .grupo>header>p:not([data-tom]){color:var(--ui-color-text-muted)}
 .grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-space-3)}

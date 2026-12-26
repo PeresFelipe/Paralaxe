@@ -35,10 +35,12 @@ export const HABILIDADES_DE_COMBATE = [
     podeInterromper: true,
     dano: {
       tipo: "base-escalonamento",
-      poderBase: 34,
+      poderBase: 42,
       tipoDeDano: "arcano",
-      escalonamento: { inteligencia: 'A' },
+      escalonamento: { inteligencia: 'S' },
     },
+    // O escudo compensa a pouca Vida e as vestes leves do Mago.
+    melhoriaDeReducaoDeDano: { multiplicador: 0.75, duracaoEmSegundos: 4 },
   },
   {
     id: "habilidade.preciso-disparo",
@@ -83,11 +85,11 @@ export const HABILIDADES_DE_COMBATE = [
     id: "habilidade.abertura",
     nome: 'Abertura',
     perfil: "agressivo",
-    segundosDeRecarga: 7,
+    segundosDeRecarga: 6,
     podeInterromper: true,
     dano: {
       tipo: "arma-multiplicador",
-      multiplicador: 1.35,
+      multiplicador: 1.6,
       tipoDeDano: "perfuracao",
       bonusDePrecisaoEmPontosPercentuais: 10,
     },
@@ -117,9 +119,9 @@ export const HABILIDADES_DE_COMBATE = [
     podeInterromper: true,
     dano: {
       tipo: "base-escalonamento",
-      poderBase: 24,
+      poderBase: 30,
       tipoDeDano: "arcano",
-      escalonamento: { inteligencia: 'B' },
+      escalonamento: { inteligencia: 'A' },
     },
   },
   {

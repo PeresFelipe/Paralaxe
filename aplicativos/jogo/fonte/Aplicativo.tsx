@@ -1,3 +1,4 @@
+import CartaoDoPresente from './criacao/CartaoDoPresente'
 import PerguntasDoViajante from './criacao/PerguntasDoViajante'
 import CartaoDaClasse from './features/criacao/CartaoDaClasse'
 import TelaDeSelecaoDePersonagens from './features/selecao/TelaDeSelecaoDePersonagens'
@@ -62,7 +63,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
     ausenteResumo, definirAusenteResumo, ehSalvando, ehPreparandoDebug, tratarAbrirDebug, tratarAbrirPacoteDeCartas, tratarTrocarPacotesPorMoedas, tratarEquiparCarta, riscoAtivo, definirRiscoAtivo,
     tratarCriarPartida, tratarCarregarPartida, tratarRenomear, tratarExcluir, tratarIniciarAtividade, tratarIniciarAtividadeSecundaria,
     tratarPararAtividadeSecundaria, tratarIniciarAtividadeTerciaria, tratarPararAtividadeTerciaria, tratarIniciarReceita, tratarIniciarReceitaSecundaria, tratarPararReceitaSecundaria, tratarIniciarReceitaTerciaria, tratarPararReceitaTerciaria, tratarAlterarPrioridadeDeOficio, tratarResponderMinigame,
-    tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos, tratarRefazerAtributos, avisosRecentes,
+    tratarPararTrabalho, tratarPrestigiarProfissao, tratarEscolherJornadaMeta, tratarEquipar, tratarDistribuirAtributos, tratarRefazerAtributos, avisosRecentes, conquistas,
     tratarDesbloquearPrestigioNo, tratarRealizarPersonagemPrestigio, tratarDepositarBancoPilha,
     tratarRetirarBancoPilha, tratarDepositarBancoEquipamento, tratarRetirarBancoEquipamento,
     tratarConcluirProjeto, tratarComprarOfertaDoMercado, tratarAmpliar, tratarAlternarTrava, tratarVenderPilha, tratarVenderEquipamento,
@@ -133,7 +134,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
   if (tela === "erro") {
     return (
       <main className="entrada-estrutura entrada-centralizado">
-        <p className="secao-chamada">Paralaxe</p>
         <h1 className="destaque-titulo">
           Não foi possível abrir o armazenamento local.
         </h1>
@@ -203,6 +203,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
           aoDistribuirAtributos={tratarDistribuirAtributos}
           aoRefazerAtributos={tratarRefazerAtributos}
           avisosRecentes={avisosRecentes}
+          conquistas={conquistas}
           aoRealizarPrestigioDoPersonagem={tratarRealizarPersonagemPrestigio}
           aoDesbloquearNoDePrestigio={tratarDesbloquearPrestigioNo}
           aoDepositarPilhaNoBanco={tratarDepositarBancoPilha}
@@ -246,10 +247,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
     <main className="entrada-estrutura">
       <EstadoDoJogoWeb podeAtualizar={criacaoPasso === 0 && !ehSalvando} />
       <header className="entrada-cabecalho">
-        <div>
-          <p className="secao-chamada">Novo jogo</p>
-          <strong className="entrada-marca"><LogoDoParalaxe /></strong>
-        </div>
+        <strong className="entrada-marca"><LogoDoParalaxe /></strong>
         {partidas.length > 0 ? (
           <Button
             variant="secondary"
@@ -267,16 +265,13 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
               aria-label={etapa}
               aria-current={passo === criacaoPasso ? "step" : undefined}
               className={passo <= criacaoPasso ? "ativo" : ""}
-            >
-              {passo + 1}
-            </li>
+            />
           ))}
         </ol>
 
         {/* Assistente de cinco etapas: progresso, nome, classe, presente e confirmação. As escolhas ainda não criam a partida. */}
         {criacaoPasso === 0 ? (
           <div className="criacao-foco">
-            <p className="secao-chamada">Progresso</p>
             <h1 className="destaque-titulo">{acesso.conta ? "Salvo na sua conta" : "Salvo neste navegador"}</h1>
             <p className="atenuado">
               {acesso.conta
@@ -285,7 +280,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
             </p>
             <Button
               variant="primary"
-              size="sm"
               onClick={() => definirCriacaoPasso(1)}
             >
               Continuar
@@ -295,7 +289,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
 
         {criacaoPasso === 1 ? (
           <div className="criacao-foco">
-            <p className="secao-chamada">Nome</p>
             <h1 className="destaque-titulo">Quem desperta em Paralaxe?</h1>
             <TextField
               className="campo-pilha"
@@ -316,7 +309,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
               </Button>
               <Button
                 variant="primary"
-                size="sm"
                 disabled={!nomeDoPersonagem.trim()}
                 onClick={() => { definirModoDaClasse(idDaClasseSelecionada ? 'classes' : 'inicio'); definirCriacaoPasso(2) }}
               >
@@ -329,7 +321,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
         {/* A arte é decorativa; a escolha e sua identificação acessível continuam no botão da classe. */}
         {criacaoPasso === 2 && modoDaClasse === 'inicio' ? (
           <div className="criacao-foco">
-            <p className="secao-chamada">Classe inicial</p>
             <h1 className="destaque-titulo">Como você quer escolher?</h1>
             <p className="atenuado">Responda quatro perguntas e receba uma sugestão, ou vá direto para as seis classes.</p>
             <div className="botao-linhaDeDados">
@@ -353,7 +344,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
         ) : null}
         {criacaoPasso === 2 && modoDaClasse === 'classes' ? (
           <div className="criacao-foco amplo">
-            <p className="secao-chamada">Classe inicial</p>
             <h1 className="destaque-titulo">Escolha como começar</h1>
             <p className="atenuado">
               A classe define seu início, não seu destino.
@@ -367,7 +357,7 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
               <Button variant="secondary" onClick={() => definirModoDaClasse('inicio')}>
                 {rotulosDaInterface.voltar}
               </Button>
-              <Button variant="primary" size="sm" disabled={!idDaClasseSelecionada} onClick={() => definirCriacaoPasso(3)}>
+              <Button variant="primary" disabled={!idDaClasseSelecionada} onClick={() => definirCriacaoPasso(3)}>
                 Continuar
               </Button>
             </div>
@@ -376,20 +366,10 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
 
         {criacaoPasso === 3 ? (
           <div className="criacao-foco amplo">
-            <p className="secao-chamada">Presente</p>
             <h1 className="destaque-titulo">Escolha o que levar</h1>
             <div className="criacao-escolha-gradeVisual">
-              {PRESENTES_INICIAIS.map((definicao) => (
-                <Button
-                  variant="creation"
-                  key={definicao.id}
-                  aria-pressed={selecionadoPresenteId === definicao.id}
-                  onClick={() => definirSelecionadoPresenteId(definicao.id)}
-                >
-                  <strong>{definicao.nome}</strong>
-                  <span>{definicao.resumo}</span>
-                </Button>
-              ))}
+              {PRESENTES_INICIAIS.map(definicao => <CartaoDoPresente key={definicao.id} definicao={definicao}
+                selecionado={selecionadoPresenteId === definicao.id} aoSelecionar={definirSelecionadoPresenteId} />)}
             </div>
             <div className="botao-linhaDeDados">
               <Button
@@ -400,7 +380,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
               </Button>
               <Button
                 variant="primary"
-                size="sm"
                 disabled={!selecionadoPresenteId}
                 onClick={() => definirCriacaoPasso(4)}
               >
@@ -413,7 +392,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
         {/* Somente esta confirmação chama o domínio e grava o personagem; ehSalvando bloqueia novos envios durante a operação. */}
         {criacaoPasso === 4 ? (
           <div className="criacao-foco">
-            <p className="secao-chamada">{rotulosDaInterface.confirmar}</p>
             <h1 className="destaque-titulo">{nomeDoPersonagem}</h1>
             <div className="criacao-resumo-emExecucao">
               <div>
@@ -443,7 +421,6 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
               </Button>
               <Button
                 variant="primary"
-                size="sm"
                 disabled={ehSalvando}
                 loading={ehSalvando}
                 onClick={() => void tratarCriarPartida()}

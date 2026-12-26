@@ -87,7 +87,7 @@ Vitórias na Impossível em 30 tentativas, sem guarda ativa, com peças avançad
 ## Em aberto
 
 - **Reforço do Vigia +2** dá o mesmo que o Reforço de Dún Liath +2 e exige mais nível de Forja.
-- **Pedra Sem Nome** ainda não tem uso no jogo.
+- **Pedra Sem Nome** ganhou uso na versão 0.24.0: memórias em Dún Liath (GDD, Pedra Sem Nome).
 
 Referência de tempo: um ofício chega ao nível 99 em 52 a 56 horas de trabalho.
 

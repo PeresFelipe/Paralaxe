@@ -289,6 +289,10 @@ Ocupa espaço normal de Anel e aumenta Vida, Mana e Fôlego máximas enquanto eq
 
 Objeto ligado a lore, diálogo, evento, civilização antiga ou conteúdo secreto. Não concede vantagem obrigatória de progressão.
 
+Guarda sete memórias de Dún Liath: uma no Arquivo Partido e uma em cada evento-base (§32), pela escolha **Escutar a pedra**. Precisa estar na bolsa. Ouvir devolve um pouco de Mana e Fôlego naquela expedição e registra a memória no Códice, mesmo após uma derrota. Com as sete, a pedra lembra o próprio nome e libera a conquista **O nome da pedra** (60 moedas).
+
+Quem escolheu outro presente a encontra na Estante Oculta. As memórias não dizem quem rompeu o tratado (§27).
+
 ### Kit de Sobrevivência
 
 Contém somente consumíveis normais que podem ser obtidos por outros meios.
@@ -866,6 +870,12 @@ Custo por ramo puro:
 `1 → 1 → 2 → 2 → 2 → 2`
 
 Um ramo completo custa 10.
+
+**Versão atual (0.27.0):** a tela mostra a árvore como um desenho de pontos ligados por linhas, com os ramos nos cantos e cada combinação entre os dois ramos que une.
+
+- Cada ramo puro se divide no meio: depois do segundo nó, a pessoa segue por um dos dois lados, e qualquer um deles leva ao nó seguinte. O último nó sai por 8 pontos; os 10 completam o ramo.
+- Os 32 nós têm efeito na luta, escrito no próprio nó. Os que esperavam as mecânicas descritas abaixo (Ritmo, Ressonância, Guarda) usam por enquanto um efeito fixo e simples.
+- Refazer a árvore é de graça e devolve todos os pontos, fora de lutas e expedições. Escolher não pode dar medo.
 
 Um especialista completo gasta 10 e mantém 5 para suporte.
 
@@ -2627,6 +2637,8 @@ Diálogos são curtos e objetivos. Lore profundo é opcional.
 
 PNJs lembram decisões relevantes.
 
+Implementado: Maeve (depois do primeiro quadro fechado) e Orla (também depois de vencer Dún Liath no Fácil), no Quadro de Pedidos. Cada história tem três capítulos de conversa, tarefa e desfecho. O estado guarda só os capítulos concluídos e as respostas. A última resposta decide um detalhe do mapa e a fala do morador, sem mudar o pagamento. Os textos não dizem quem rompeu o tratado (§27).
+
 Requisitos podem usar:
 
 - atributo;
@@ -2635,6 +2647,12 @@ Requisitos podem usar:
 - parceiro;
 - missão;
 - estado anterior.
+
+## Conquistas
+
+São 100, em sete assuntos: ofícios, lutas, Dún Liath, equipamentos, cartas, Cidade e herói. Cada uma tem desenho próprio, paga moedas uma vez e é calculada do que a partida já guarda, então também vale para o que foi feito antes de ela existir. Uma conquista feita nunca é perdida.
+
+O aviso de liberada espera a luta ou expedição acabar e junta várias em um só. A lista fica em Personagem → Conquistas. Não há conquista por dias seguidos, por tempo limitado ou que dependa de algo que ainda não está no jogo.
 
 ---
 

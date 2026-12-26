@@ -4,7 +4,10 @@ import type { IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 import { ALTURA_DO_PALCO, LARGURA_DO_PALCO } from '@/estrada/motorDoDuelo'
 import estilosDaEstrada from '@/estrada/estrada.module.css'
 import { useMovimentoReduzido } from '@/vida/useMovimentoReduzido'
-import { obterCenario } from './lugares'
+import CamadaDoClima from '@/clima/CamadaDoClima'
+import estilosDoClima from '@/clima/clima.module.css'
+import { useClima } from '@/clima/useClima'
+import { ficaAoArLivre, obterCenario } from './lugares'
 import { criarCenaDoLugar, type ControleDoLugar, type CriaturaNaCena } from './motorDoLugar'
 
 export default function CenaDoLugar({ classe, idDoCaminho, criaturas, selecionada, aoEscolher }: {
@@ -13,6 +16,7 @@ export default function CenaDoLugar({ classe, idDoCaminho, criaturas, selecionad
   const tela = useRef<HTMLCanvasElement>(null)
   const cena = useRef<ControleDoLugar | null>(null)
   const atual = useRef({ selecionada, aoEscolher })
+  const clima = useClima()
   const reduzido = useMovimentoReduzido()
   useEffect(() => { atual.current = { selecionada, aoEscolher } })
   useEffect(() => {
@@ -24,5 +28,10 @@ export default function CenaDoLugar({ classe, idDoCaminho, criaturas, selecionad
     return () => { controle.destruir(); cena.current = null }
   }, [classe, criaturas, idDoCaminho, reduzido])
   useEffect(() => { cena.current?.selecionar(selecionada) }, [selecionada])
-  return <canvas ref={tela} className={estilosDaEstrada.palco} width={LARGURA_DO_PALCO} height={ALTURA_DO_PALCO} aria-hidden="true" />
+  return (
+    <div className={estilosDoClima.cena}>
+      <canvas ref={tela} className={estilosDaEstrada.palco} width={LARGURA_DO_PALCO} height={ALTURA_DO_PALCO} aria-hidden="true" />
+      {ficaAoArLivre(idDoCaminho) ? <CamadaDoClima clima={clima} /> : null}
+    </div>
+  )
 }

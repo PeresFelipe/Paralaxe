@@ -4,7 +4,6 @@ import { BotaoDoGoogle, RetratoDaConta } from '@/conta/PecasDaConta'
 import CreditosDosRecursos from '@/creditos/CreditosDosRecursos'
 import type { ContaGoogle, DisponibilidadeDoGoogle } from '@/conta/contaGoogle'
 import type { Conexao } from '@/conta/useConexao'
-import BrasaoDoParalaxe from '@/vida/BrasaoDoParalaxe'
 import LogoDoParalaxe from '@/vida/LogoDoParalaxe'
 import CenaDoAcesso from '@/vida/CenaDoAcesso'
 import estilos from './TelaDeAcesso.module.css'
@@ -51,22 +50,17 @@ export default function TelaDeAcesso({ conta, disponibilidade, conectando, conex
         <section className={estilos.historia} aria-label="Bem-vindo a Paralaxe">
             <div className={estilos.assinatura}>
               <p className={estilos.marca}><LogoDoParalaxe /></p>
-              <p className={estilos.lema}>Um refúgio entre as sombras</p>
             </div>
             <div className={estilos.convite}>
-              <span className={estilos.emblema} aria-hidden="true">
-                <BrasaoDoParalaxe tamanho={44} />
-              </span>
-              <p className={estilos.categoria}>Fantasia sombria · RPG idle</p>
-              <p className={estilos.chamada}>Cada escolha<br />deixa um legado.</p>
-              <p className={estilos.descricao}>Domine seus ofícios. Desbrave ruínas.<br />Reerga a Cidade Livre, no seu ritmo.</p>
+              <p className={estilos.chamada}>Trabalhe, lute e<br />reerga a Cidade Livre.</p>
+              <p className={estilos.descricao}>RPG idle em pixel art. Seus ofícios rendem até com o jogo fechado.</p>
             </div>
         </section>
         <section className={estilos.acesso} aria-labelledby="acesso-titulo">
           <div className={estilos.painel}>
           <div className={estilos.conteudo} id="acesso-formulario" tabIndex={-1}>
             <SinalDaConexao conexao={conexao} comConta={conta !== null} />
-            <h1 id="acesso-titulo">{conta ? 'Que bom ver você!' : 'Comece sua jornada'}</h1>
+            <h1 id="acesso-titulo">{conta ? 'Que bom ver você!' : 'Entrar no jogo'}</h1>
             <p className={estilos.introducao}>{conta ? 'Continue de onde parou.' : temPersonagens && disponibilidade === 'pronto' && !semInternet
               ? 'Você já tem personagens aqui. Entre com seu Gmail para guardá-los na sua conta.' : 'Escolha como quer entrar.'}</p>
             {erro ? <p className={estilos.erro} role="alert">{erro}</p> : null}
@@ -75,7 +69,7 @@ export default function TelaDeAcesso({ conta, disponibilidade, conectando, conex
                 <RetratoDaConta conta={conta} />
                 <div><strong>{conta.nome}</strong><span>{conta.email}</span></div>
               </div>
-              <Button className={estilos.entrar} fullWidth size="lg" disabled={conectando} icon={<IconeDoJogo icone="espada-longa" tamanho={24} />} onClick={aoContinuar}>Continuar <span aria-hidden="true">→</span></Button>
+              <Button className={estilos.entrar} fullWidth size="lg" disabled={conectando} icon={<IconeDoJogo icone="espada-longa" tamanho={24} />} onClick={aoContinuar}>Continuar</Button>
               <div className={estilos.outras}>
                 <Button variant="ghost" size="sm" disabled={conectando || semInternet || disponibilidade !== 'pronto'} onClick={aoConectar}>Usar outra conta</Button>
                 <Button variant="ghost" size="sm" disabled={conectando} onClick={aoEntrarComoConvidado}>Entrar como convidado</Button>

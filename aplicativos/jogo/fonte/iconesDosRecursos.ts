@@ -78,10 +78,10 @@ export type NomeDoIconeDoJogo = NomeDoIconeShikashi | NomeDoIconeCrusenho | Nome
 export type NomeDoIconeDeItem = `${"itens" | "crawl" | "psy88620"}/${string}`;
 
 /** Desenhos do projeto no mesmo traço de 32 pixels; a cidade tem um emblema por estágio. */
-type NomeDoIconeParalaxe = "torre" | "caneca" | "barraca" | "sacrario" | "reconstrucao" | "quadro" | "animo" | "vida-real" | `vida-${"caminhada" | "treino" | "corrida" | "cozinha" | "estudo" | "casa" | "sono"}` | `emblema-${0 | 1 | 2 | 3 | 4}`;
+type NomeDoIconeParalaxe = "torre" | "caneca" | "barraca" | "sacrario" | "reconstrucao" | "quadro" | "animo" | "vida-real" | `vida-${"caminhada" | "treino" | "corrida" | "cozinha" | "estudo" | "casa" | "sono"}` | `emblema-${0 | 1 | 2 | 3 | 4}` | `clima-${"sol" | "chuva" | "neblina" | "vento"}`;
 
 const iconesParalaxe: ReadonlySet<NomeDoIconeDoJogo> = new Set<NomeDoIconeParalaxe>([
-  "torre", "caneca", "barraca", "sacrario", "reconstrucao", "quadro", "animo", "vida-real", "vida-caminhada", "vida-treino", "vida-corrida", "vida-cozinha", "vida-estudo", "vida-casa", "vida-sono", "emblema-0", "emblema-1", "emblema-2", "emblema-3", "emblema-4",
+  "torre", "caneca", "barraca", "sacrario", "reconstrucao", "quadro", "animo", "vida-real", "vida-caminhada", "vida-treino", "vida-corrida", "vida-cozinha", "vida-estudo", "vida-casa", "vida-sono", "emblema-0", "emblema-1", "emblema-2", "emblema-3", "emblema-4", "clima-sol", "clima-chuva", "clima-neblina", "clima-vento",
 ]);
 const iconesCrusenho: ReadonlySet<NomeDoIconeDoJogo> = new Set([...Object.values(iconeDeAtalhoPorId), ...Object.values(iconeDeAcaoPorId)]);
 
@@ -138,7 +138,7 @@ export const iconeDeItemPorId: Record<string, NomeDoIconeDoJogo> = {
 export const iconeDeEquipamentoPorId: Record<string, NomeDoIconeDoJogo> = {
   ...desenhar("crawl", [
     ...EQUIPAMENTOS_DE_PRESTIGIO.map(equipamento => equipamento.id),
-    "arma.vigia-lanca", "arma.bastiao-maca", "arma.viga-do-vigia", "escudo.da-passagem", "reliquia.selo-de-dun-liath", "armadura.fundicao-pesada-peitoral", "armadura.acolito-vestes", "armadura.stan-bracadeiras-rebitadas",
+    "arma.vigia-lanca", "arma.bastiao-maca", "arma.grianchloch-maca", "arma.grianchloch-espada", "arma.viga-do-vigia", "escudo.da-passagem", "reliquia.selo-de-dun-liath", "armadura.fundicao-pesada-peitoral", "armadura.acolito-vestes", "armadura.stan-bracadeiras-rebitadas",
   ]),
   ...desenhar("psy88620", [
     ...EQUIPAMENTOS_DOS_CAMINHOS.map(equipamento => equipamento.id),

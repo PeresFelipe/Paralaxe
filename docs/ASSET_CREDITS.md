@@ -13,6 +13,7 @@ Revisão: 20/12/2026 · Branch `AQUI2`
 | Recurso | Autor/origem | Licença registrada | Uso |
 |---|---|---|---|
 | Antiquity Print | SciGho | CC BY 4.0; © 2021 SciGho | Marca; arquivo e aviso preservados. |
+| Jersey 15 | The Soft Type Project Authors | SIL Open Font License 1.1 | Títulos das telas e painéis; recorte latino WOFF2 do Fontsource, sem alterações; licença em `/fontes/jersey-15-LICENSE.txt`. |
 | Shikashi's Fantasy Icons Pack | Matt Firth (shikashipx); aviso v2 também menciona game-icons.net | CC BY 4.0 no pack; CC BY 3.0 citado para desenhos-base no aviso v2 | Ícones existentes; nenhum recorte novo nesta branch. |
 | Dark Ages UI | Hypnobius | Licença própria do autor, preservada no arquivo local | Molduras já distribuídas; nenhum recorte novo nesta branch. |
 | Cenas, retratos e animações de atividades | Projeto Paralaxe | Produção visual do projeto, conforme aviso original | Reutilizados nas telas contextuais existentes. |

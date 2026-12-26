@@ -1,6 +1,5 @@
 /**
- * @file Camada decorativa única do aplicativo: partículas, inclinação dos cartões
- * e profundidade das cenas. Não captura cliques nem foco e se desliga com movimento reduzido.
+ * @file Camada decorativa única do aplicativo: partículas e profundidade das cenas. Não captura cliques nem foco e se desliga com movimento reduzido.
  */
 import { useEffect, useRef } from 'react'
 import { usePreferenciaDeMovimentoReduzido } from '@/configuracoes/TelaDeConfiguracoes/preferenciaMovimentoReduzido'
@@ -8,7 +7,6 @@ import { EVENTO_DE_EFEITO, type PedidoDeEfeito, type TipoDeEfeito } from './even
 import { iniciarMotorDeParticulas } from './motorDeParticulas'
 import { useMovimentoReduzido } from './useMovimentoReduzido'
 
-const ALVOS_INCLINAVEIS = '.item-cartao, .aventura-cartao, button[data-variant="location"], button[data-variant="creation"], [data-vivo="inclinar"]'
 const ALVOS_COM_PROFUNDIDADE = '.mundo-vivo-ilustracao, .vida-profundidade'
 const EFEITO_POR_VARIANTE: Partial<Record<string, TipoDeEfeito>> = { primary: 'faisca', creation: 'magia', location: 'magia' }
 
@@ -22,34 +20,13 @@ export default function CamadaDeVida() {
     if (reduzido || !telaRef.current) return
     const motor = iniciarMotorDeParticulas(telaRef.current)
     if (!motor) return
-    let inclinado: HTMLElement | null = null
     let quadro = 0
     let ultimo: PointerEvent | null = null
-
-    function soltarInclinado() {
-      if (!inclinado) return
-      delete inclinado.dataset.vidaFoco
-      for (const nome of ['--vida-rx', '--vida-ry', '--vida-luz-x', '--vida-luz-y']) inclinado.style.removeProperty(nome)
-      inclinado = null
-    }
 
     function acompanhar() {
       quadro = 0
       if (!ultimo) return
-      const { clientX, clientY, target } = ultimo
-      const alvo = target instanceof Element ? target.closest<HTMLElement>(ALVOS_INCLINAVEIS) : null
-      if (alvo !== inclinado) soltarInclinado()
-      if (alvo) {
-        const caixa = alvo.getBoundingClientRect()
-        const x = (clientX - caixa.left) / caixa.width
-        const y = (clientY - caixa.top) / caixa.height
-        inclinado = alvo
-        alvo.dataset.vidaFoco = 'sim'
-        alvo.style.setProperty('--vida-rx', `${((0.5 - y) * 9).toFixed(2)}deg`)
-        alvo.style.setProperty('--vida-ry', `${((x - 0.5) * 9).toFixed(2)}deg`)
-        alvo.style.setProperty('--vida-luz-x', `${(x * 100).toFixed(1)}%`)
-        alvo.style.setProperty('--vida-luz-y', `${(y * 100).toFixed(1)}%`)
-      }
+      const { clientX, clientY } = ultimo
       const desvioX = clientX / window.innerWidth - 0.5
       const desvioY = clientY / window.innerHeight - 0.5
       for (const cena of document.querySelectorAll<HTMLElement>(ALVOS_COM_PROFUNDIDADE)) {
@@ -66,7 +43,6 @@ export default function CamadaDeVida() {
     }
     function aoSair() {
       ultimo = null
-      soltarInclinado()
     }
     function aoPressionar(evento: PointerEvent) {
       const botao = evento.target instanceof Element ? evento.target.closest<HTMLButtonElement>('button') : null
@@ -83,7 +59,6 @@ export default function CamadaDeVida() {
     document.documentElement.addEventListener('pointerleave', aoSair)
     return () => {
       cancelAnimationFrame(quadro)
-      soltarInclinado()
       for (const cena of document.querySelectorAll<HTMLElement>(ALVOS_COM_PROFUNDIDADE)) cena.style.removeProperty('translate')
       window.removeEventListener('pointermove', aoMover)
       window.removeEventListener('pointerdown', aoPressionar)

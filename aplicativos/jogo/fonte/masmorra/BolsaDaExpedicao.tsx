@@ -12,8 +12,7 @@ import type { ExpedicaoNaMasmorra } from "@paralaxe/dominio";
 export default function BolsaDaExpedicao({ execucao }: { execucao: ExpedicaoNaMasmorra }) {
   return (
     <Card appearance="framed" className="expedicao-bolsa">
-      <p className="secao-chamada">Bolsa da expedição</p>
-      <h3 data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>Em risco</h3>
+      <h3 data-tom={execucao.bolsaDaExpedicao.length + execucao.equipamentosDaExpedicao.length > 0 ? 'perigo' : undefined}>Em risco na bolsa</h3>
       {execucao.bolsaDaExpedicao.length === 0 &&
       execucao.equipamentosDaExpedicao.length === 0 ? (
         <p className="atenuado">Nada encontrado nesta expedição ainda.</p>

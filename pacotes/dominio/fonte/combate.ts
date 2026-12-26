@@ -7,6 +7,7 @@
 import { EPSILON, RESISTENCIA_A_DANO, acertoChance, escalonamentoContribuicao, limitar, mitigacao, sortearDano } from './calculosDeCombate'
 import { consumirEntreSeguroEExpedicao, totalInventarioParaCombate } from './consumoNoCombate'
 import type { TipoDeDano } from './equipamento'
+import { obterEfeitosDePrestigio, VIDA_PARA_EXECUCAO, type EfeitosDePrestigio } from './efeitosDePrestigio'
 import { escolherHabilidade, recursoPorcentagem } from './escolhaDeTecnica'
 import {
   criarRecursosIniciais,
@@ -63,6 +64,23 @@ export const TREGUA_INSTAVEL = {
   fracaoDeVidaRecuperada: 0.03,
 } as const
 
+/** A árvore pode baratear e apressar as técnicas; sem esses nós, o catálogo segue intacto. */
+function adaptarTecnicas(catalogo: CatalogoDeConteudoDeCombate, efeitos: EfeitosDePrestigio): CatalogoDeConteudoDeCombate {
+  if (efeitos.multiplicadorDeCustoDeMana === 1 && efeitos.multiplicadorDeRecarga === 1) return catalogo
+  return {
+    ...catalogo,
+    obterDefinicaoDeHabilidade: id => {
+      const tecnica = catalogo.obterDefinicaoDeHabilidade(id)
+      return tecnica && {
+        ...tecnica,
+        segundosDeRecarga: tecnica.segundosDeRecarga * efeitos.multiplicadorDeRecarga,
+        ...(tecnica.recurso === 'mana' && tecnica.custoDeRecurso
+          ? { custoDeRecurso: Math.ceil(tecnica.custoDeRecurso * efeitos.multiplicadorDeCustoDeMana) } : {}),
+      }
+    },
+  }
+}
+
 /**
  * Executa a luta até vitória, derrota ou limite de duração, sem alterar a partida recebida.
  * Os instantes avançam diretamente para a próxima ação; o registro resultante pode ser apresentado depois.
@@ -90,6 +108,8 @@ export function simularCombate(
   const inimigo: DefinicaoDeInimigo = encontradoInimigo
   const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, catalogo)
   const prestigios = new Set(partida.personagem.prestigio.idsDosNosDesbloqueados)
+  const efeitos = obterEfeitosDePrestigio(partida.personagem.prestigio.idsDosNosDesbloqueados)
+  const tecnicas = adaptarTecnicas(catalogo, efeitos)
   const recursos = criarRecursosIniciais(estatisticas, recursosIniciais)
   const aleatorio = criarGeradorAleatorio(semente)
   const registro: EntradaDoRegistroDeCombate[] = []
@@ -210,7 +230,8 @@ export function simularCombate(
       (total, efeito) => (efeito.expiraEm > agora + EPSILON ? total * efeito.multiplicador : total),
       1,
     )
-    return base * temporizado * estatisticas.multiplicadorDeDano
+    const execucao = vidaDoInimigo <= inimigo.vidaMaxima * VIDA_PARA_EXECUCAO ? efeitos.multiplicadorDeExecucao : 1
+    return base * temporizado * estatisticas.multiplicadorDeDano * execucao
   }
 
   /** Integra dano contínuo no intervalo decorrido, decai acúmulos e elimina multiplicadores expirados. */
@@ -375,7 +396,9 @@ export function simularCombate(
       })
     }
 
-    if (habilidade.melhoriaDeReducaoDeDano) {
+    // Um escudo mais fraco não apaga outro mais forte que ainda está de pé.
+    const escudoAtual = danoReducao && danoReducao.expiraEm > agora + EPSILON ? danoReducao.multiplicador : 1
+    if (habilidade.melhoriaDeReducaoDeDano && habilidade.melhoriaDeReducaoDeDano.multiplicador <= escudoAtual) {
       danoReducao = {
         multiplicador: habilidade.melhoriaDeReducaoDeDano.multiplicador,
         expiraEm: agora + habilidade.melhoriaDeReducaoDeDano.duracaoEmSegundos,
@@ -430,7 +453,7 @@ export function simularCombate(
       if (!tentarConsumivel()) {
         const habilidade = escolherHabilidade(
           partida,
-          catalogo,
+          tecnicas,
           recursos,
           jogadorRecargas,
           agora,
@@ -460,13 +483,13 @@ export function simularCombate(
           }
 
           if (habilidade.curar) {
-            const curar = Math.round(habilidade.curar.poderBase + escalonamentoContribuicao(estatisticas.atributos, habilidade.curar.escalonamento))
+            const curar = Math.round((habilidade.curar.poderBase + escalonamentoContribuicao(estatisticas.atributos, habilidade.curar.escalonamento)) * efeitos.multiplicadorDeCura)
             const recuperado = Math.min(curar, recursos.vidaMaxima - recursos.vida)
             recursos.vida += recuperado
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} recupera ${recuperado} de Vida.` })
           } else if (habilidade.dano) {
             if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao, habilidade.dano.bonusDePrecisaoEmPontosPercentuais ?? 0)) {
-              const bruto = (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (
+              const bruto = (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (habilidade.recurso === 'mana' ? efeitos.multiplicadorDeDanoComMana : 1) * (
                 habilidade.dano.tipo === "arma-multiplicador"
                   ? obterDanoBaseDoGolpe(estatisticas) * (habilidade.dano.multiplicador ?? 1)
                   : (habilidade.dano.poderBase ?? 0) + escalonamentoContribuicao(estatisticas.atributos, habilidade.dano.escalonamento ?? {}))

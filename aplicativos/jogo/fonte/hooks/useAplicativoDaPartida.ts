@@ -35,7 +35,11 @@ import {
 } from "../services/partida";
 import { obterDetalhesDoRetorno } from "../services/resumoDoRetorno";
 import { obterAvisoDePacote, obterOficioEmCurso } from "@/cartas/pacotes";
+import { obterAvisoDasAmizades } from "@/amizades/amizades";
+import { obterAvisoDasMissoes } from "@/missoes/missoes";
 import { obterAvisoDoQuadro } from "@/pedidos/pedidos";
+import { descreverLiberadas, obterConquistasLiberadas } from "@/conquistas/conquistasLiberadas";
+import { useConquistas } from "@/conquistas/useConquistas";
 import { guardarAvisoRecente, type AvisoRecente } from "@/avisos/historicoDeAvisos";
 import { obterDuracaoDoAviso } from "@/preferencias/preferenciasDeLeitura";
 import type { ResumoDoPeriodoAusente } from "../retorno/TelaDeRetorno";
@@ -73,6 +77,15 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     const espera = window.setTimeout(() => definirAvisoNaTela(atual => atual === aviso ? null : atual), duracao);
     return () => window.clearTimeout(espera);
   }, [aviso]);
+  const { conquistas, registrar: registrarConquistas, recomecar: recomecarConquistas } = useConquistas();
+  /** Chamado depois de gravar: o aviso nunca promete moedas que o save não tem. */
+  function anunciarConquistas(antes: PartidaLocal, depois: PartidaLocal) {
+    const ids = obterConquistasLiberadas(antes, depois);
+    const texto = descreverLiberadas(ids);
+    if (!texto) return;
+    registrarConquistas(ids);
+    definirAvisosRecentes(lista => guardarAvisoRecente(lista, texto, "conquista", Date.now()));
+  }
   const mensagem = aviso?.textoExibido ?? null;
   const [ultimoResultadoDoTrabalho, definirUltimoTrabalhoResultado] = useState<string | null>(null);
   const [ausenteResumo, definirAusenteResumo] = useState<ResumoDoPeriodoAusente | null>(
@@ -112,7 +125,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
   /** Atualiza a referência síncrona e o estado de renderização juntos para ações assíncronas enxergarem a mesma partida. */
   function selecionarPartidaAtiva(partida: PartidaLocal | null) {
     // Os avisos são de quem está jogando: outro personagem começa com a lista vazia.
-    if (partida?.idDaPartida !== referenciaDaPartidaAtiva.current?.idDaPartida) definirAvisosRecentes([]);
+    if (partida?.idDaPartida !== referenciaDaPartidaAtiva.current?.idDaPartida) { definirAvisosRecentes([]); recomecarConquistas(); }
     referenciaDaPartidaAtiva.current = partida;
     definirAtivoPartida(partida);
   }
@@ -130,7 +143,8 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     return filaDeAlteracoes.aplicar(
       atual => concederPacotesPorMarcos(atualizarProgressoDerivado(atualizar(atual))),
       (antes, proxima) => {
-        const marco = [obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima), obterAvisoDoQuadro(antes, proxima)].filter(Boolean).join(" ") || null;
+        anunciarConquistas(antes, proxima);
+        const marco = [obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima), obterAvisoDoQuadro(antes, proxima), obterAvisoDasMissoes(antes, proxima), obterAvisoDasAmizades(antes, proxima)].filter(Boolean).join(" ") || null;
         const informacao = typeof textoExibido === "function" ? textoExibido() : textoExibido;
         if (marco) definirAviso({ textoExibido: marco, tipo: "conquista", passageiro: true });
         else if (informacao) definirAviso({ textoExibido: informacao, tipo: "informacao", passageiro: true });
@@ -284,6 +298,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       if (armazenado.masmorra.expedicaoAtiva || armazenado.masmorra.incursaoAutomaticaAtiva) {
         if (armazenado !== partidaLida) await repositorioDePartidas.salvar(armazenado)
         selecionarPartidaAtiva(armazenado);
+        anunciarConquistas(partidaLida, armazenado);
         definirPartidas((atual) => atualizarPartidaNaLista(atual, armazenado));
         definirRiscoAtivo(true);
         definirMensagem(
@@ -302,6 +317,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       await repositorioDePartidas.salvar(partidaProcessada);
       definirPartidas((atual) => atualizarPartidaNaLista(atual, partidaProcessada));
       selecionarPartidaAtiva(partidaProcessada);
+      anunciarConquistas(partidaLida, partidaProcessada);
       definirRiscoAtivo(false);
       definirTela("jogo");
 
@@ -311,7 +327,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           duracao: formatarAusencia(ausencia),
           resultado: resultado.textoExibido,
           meta: obterResumoDeRetornoDaJornada(armazenado, partidaProcessada),
-          marco: [obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada), obterAvisoDePacote(armazenado, partidaProcessada), obterAvisoDoQuadro(armazenado, partidaProcessada)].filter(Boolean).join(' ') || null,
+          marco: [obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada), obterAvisoDePacote(armazenado, partidaProcessada), obterAvisoDoQuadro(armazenado, partidaProcessada), obterAvisoDasMissoes(armazenado, partidaProcessada), obterAvisoDasAmizades(armazenado, partidaProcessada)].filter(Boolean).join(' ') || null,
           detalhes: obterDetalhesDoRetorno(armazenado, partidaProcessada, ausencia, resultado.textoExibido),
         });
       } else if (resultado.textoExibido) {
@@ -514,6 +530,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
     tratarDistribuirAtributos,
     tratarRefazerAtributos,
     avisosRecentes,
+    conquistas,
     tratarDesbloquearPrestigioNo,
     tratarRealizarPersonagemPrestigio,
     tratarDepositarBancoPilha,

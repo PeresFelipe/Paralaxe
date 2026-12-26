@@ -17,6 +17,7 @@ import {
   processarProgressoDaAtividadeSecundaria,
   processarProgressoDaAtividadeTerciaria,
   processarProgressoDaReceitaTerciaria,
+  type DefinicaoDeAtividadeOciosa,
   type PartidaLocal,
 } from '@paralaxe/dominio'
 
@@ -49,6 +50,10 @@ export function formatarAusencia(milissegundos: number): string {
   return `${segundos}s`
 }
 
+/** O trabalho com tudo o que muda o seu rendimento: carta, obras da cidade e clima. */
+const prepararColeta = (partida: PartidaLocal, atividade: DefinicaoDeAtividadeOciosa): DefinicaoDeAtividadeOciosa =>
+  ({ ...aplicarCartaNaAtividade(partida, atividade, CARTAS), seguirClima: true })
+
 /** Aplica o progresso pendente do trabalho e prepara a mensagem apresentada pela aplicação. */
 export function processarTrabalhoAtual(
   partida: PartidaLocal,
@@ -61,10 +66,10 @@ export function processarTrabalhoAtual(
   if (ativoOciosoId) {
     const definicaoAtividade = obterDefinicaoDeAtividadeOciosa(ativoOciosoId)
     if (definicaoAtividade) {
-      const atividade = aplicarCartaNaAtividade(partida, definicaoAtividade, CARTAS)
+      const atividade = prepararColeta(partida, definicaoAtividade)
       const secundariaId = partida.ocioso.atividadeSecundaria?.idDaDefinicaoDaAtividade
       const secundariaBase = secundariaId ? obterDefinicaoDeAtividadeOciosa(secundariaId) : null
-      const secundaria = secundariaBase ? aplicarCartaNaAtividade(partida, secundariaBase, CARTAS) : null
+      const secundaria = secundariaBase ? prepararColeta(partida, secundariaBase) : null
       const primeira = partida.ocioso.prioridade === 'secundaria' && secundaria
         ? processarProgressoDaAtividadeSecundaria(partida, secundaria, agora, obterDefinicaoDeEquipamento)
         : null
@@ -82,7 +87,7 @@ export function processarTrabalhoAtual(
       const terceiraId = processada.ocioso.atividadeTerciaria?.idDaDefinicaoDaAtividade
       const terceiraDefinicao = terceiraId ? obterDefinicaoDeAtividadeOciosa(terceiraId) : null
       const terceira = terceiraDefinicao
-        ? processarProgressoDaAtividadeTerciaria(processada, aplicarCartaNaAtividade(processada, terceiraDefinicao, CARTAS), agora, obterDefinicaoDeEquipamento)
+        ? processarProgressoDaAtividadeTerciaria(processada, prepararColeta(processada, terceiraDefinicao), agora, obterDefinicaoDeEquipamento)
         : null
       const consolidada = terceira?.partida ?? processada
       const relatoTerceiro = terceira && terceira.acoesConcluidas > 0

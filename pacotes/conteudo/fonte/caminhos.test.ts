@@ -145,11 +145,12 @@ describe('dificuldade medida em 2026-12-24', () => {
     for (const caminho of CAMINHOS) {
       const comum = caminho.idsDosInimigos.filter(id => id !== caminho.idDoChefe)
       const anterior = CAMINHOS.slice(0, CAMINHOS.indexOf(caminho)).map(({ idDoChefe }) => [idDoChefe, 1])
-      comum.forEach((id, quadrosFechados) => {
+      comum.forEach((id, vez) => {
         const base = nova()
-        const partida = atualizarQuadroDePedidos({ ...base, personagem: { ...base.personagem, nivel: caminho.nivelSugerido },
+        const abrir = (quadrosFechados: number) => atualizarQuadroDePedidos({ ...base, personagem: { ...base.personagem, nivel: caminho.nivelSugerido },
           combate: { ...base.combate, loboDerrotado: true, vitoriasPorInimigo: Object.fromEntries(anterior) }, pedidos: { quadrosFechados, trocaUsada: false, pedidos: [] } })
-        const pedido = partida.pedidos!.pedidos.find(({ modo }) => modo === 'luta')!
+        // Nem todo quadro tem pedido de luta: vale o primeiro que tiver, com a mesma vez.
+        const pedido = Array.from({ length: 7 }, (_, volta) => abrir(vez + volta * comum.length)).flatMap(({ pedidos }) => pedidos!.pedidos).find(({ modo }) => modo === 'luta')!
         expect(pedido.alvo).toBe(id)
         const lutas = CLASSES_DE_PERSONAGEM.flatMap(classe => Array.from({ length: 5 }, (_, i) => simularCombate(montar(classe, caminho.nivelSugerido), catalogo, id, i * 77 + 1).duracaoEmSegundos))
         const segundos = pedido.quantidade * (lutas.reduce((soma, valor) => soma + valor, 0) / lutas.length + PAUSA)

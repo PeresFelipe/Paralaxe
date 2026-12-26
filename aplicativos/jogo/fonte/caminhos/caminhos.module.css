@@ -16,7 +16,7 @@
 .mapa .faixa > span { grid-template-columns: minmax(0, 1fr); gap: 0; inline-size: 100%; }
 .mapa li[data-atual='true'] .faixa { border-color: var(--ui-color-primary); }
 .mapa .faixa:disabled { opacity: 1; }
-.paisagem { display: flex; align-items: flex-end; justify-content: space-evenly; gap: var(--ui-space-1); aspect-ratio: 5 / 2; padding: 0 var(--ui-space-2) var(--ui-space-2); background-position: center bottom; background-size: cover; image-rendering: pixelated; }
+.paisagem { position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-evenly; gap: var(--ui-space-1); aspect-ratio: 5 / 2; padding: 0 var(--ui-space-2) var(--ui-space-2); background-position: center bottom; background-size: cover; image-rendering: pixelated; }
 .mapa li[data-aberto='false'] .paisagem { filter: saturate(0.25) brightness(0.6); }
 .legenda { display: grid; gap: var(--ui-space-1); padding: var(--ui-space-3) var(--ui-space-4); }
 .legenda strong { font-size: var(--ui-font-size-lg); }
@@ -34,10 +34,10 @@
 .bichos small { font-size: var(--ui-font-size-xs); }
 :global(html[data-tela-apertada]) .bichos button > span { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 :global(html[data-tela-apertada]) .bichos .miniatura { grid-row: auto; }
-.ficha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); margin: 0; }
-.ficha > div { display: grid; justify-items: center; padding: var(--ui-space-2) var(--ui-space-1); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }
-.ficha dt { order: 2; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
-.ficha dd { margin: 0; font-size: var(--ui-font-size-lg); font-weight: var(--ui-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.ficha { display: flex; flex-wrap: wrap; gap: var(--ui-space-1) var(--ui-space-5); margin: 0; }
+.ficha > div { display: flex; align-items: baseline; gap: var(--ui-space-1-5); }
+.ficha dt { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.ficha dd { margin: 0; font-size: var(--ui-font-size-md); font-weight: var(--ui-font-weight-semibold); font-variant-numeric: tabular-nums; }
 .saque, .itens { display: grid; gap: var(--ui-space-1-5); margin: 0; padding: 0; list-style: none; }
 .saque > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-2); }
 .itens { grid-template-columns: repeat(auto-fit, minmax(var(--caminho-largura-do-item), 1fr)); }

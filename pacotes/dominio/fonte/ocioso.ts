@@ -3,6 +3,7 @@
  * O progresso é calculado pela diferença entre horários, permitindo o mesmo processamento
  * com a página aberta ou após uma ausência. Nenhum temporizador é criado neste módulo.
  */
+import { contarAcoesComClima, ITENS_A_MAIS_COM_O_CLIMA } from './clima'
 import { obterBonusDaCidade } from './legadoDaCidade'
 import type { PilhaDoInventario, PartidaLocal } from './personagem'
 import { obterEspacoParaPilhaNoInventario } from './armazenamento'
@@ -45,6 +46,8 @@ export interface DefinicaoDeAtividadeOciosa {
   xpDeProfissaoPorAcao: number
   /** Preenchido por aplicarCartaNaAtividade; nunca vem do catálogo. */
   bonusDaCarta?: { xpPercentual: number; itensPercentual: number }
+  /** Ligado por quem processa o trabalho real; o clima vem do horário de cada ação. */
+  seguirClima?: boolean
 }
 
 /** Referência persistida do trabalho. segundosRestantes guarda o tempo já acumulado de uma ação incompleta. */
@@ -427,9 +430,11 @@ export function processarProgressoOcioso(
   const tempoAcoes = Math.floor(totalSegundos / atividade.segundosPorAcao)
   const inventarioSala = obterEspacoParaPilhaNoInventario(partida, atividade.idDaDefinicaoDoItemProduzido)
   const acoesConcluidas = Math.min(tempoAcoes, inventarioSala)
-  // A carta acrescenta itens inteiros; os que não cabem se perdem com a bolsa cheia.
+  // A carta e o clima acrescentam itens inteiros; os que não cabem se perdem com a bolsa cheia.
   const sobras = obterSobrasDaCarta(partida, atividade.idDaProfissao)
-  const itensDaCarta = acumularPercentual(acoesConcluidas, atividade.bonusDaCarta?.itensPercentual ?? 0, sobras.itens)
+  const acoesComClima = atividade.seguirClima ? contarAcoesComClima(atividade.idDaProfissao, ultimoProcessadoMs, segundosProcessados, acoesConcluidas) : 0
+  const centesimosDeItens = acoesConcluidas * (atividade.bonusDaCarta?.itensPercentual ?? 0) + acoesComClima * ITENS_A_MAIS_COM_O_CLIMA
+  const itensDaCarta = acumularPercentual(1, centesimosDeItens, sobras.itens)
   const itensConcedidos = Math.min(inventarioSala, acoesConcluidas + itensDaCarta.ganho)
   // Ao atingir o limite da pilha ou dos espaços, encerra o trabalho em vez de acumular ganhos impossíveis.
   const interrompidoPorCapacidade =

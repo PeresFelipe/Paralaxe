@@ -7,7 +7,7 @@ import { useAcaoAssincrona } from '@/hooks/useAcaoAssincrona'
  */
 import { useState } from 'react'
 import { VERBOS_DOS_OFICIOS, CARTAS, RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
-import { aplicarCartaNaAtividade, aplicarCartaNaReceita, NIVEL_MAXIMO_DE_PROFISSAO, type EspacoDaCarta, type PrioridadeDeOficio, obterBonusDaFerramentaDeColeta, obterOportunidadeDeMinigame, obterXpDeProfissaoParaProximoNivel, type PartidaLocal, type IdDaProfissao, type DefinicaoDeAtividadeOciosa, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
+import { aplicarCartaNaAtividade, aplicarCartaNaReceita, NIVEL_MAXIMO_DE_PROFISSAO, OFICIO_DO_CLIMA, type EspacoDaCarta, type PrioridadeDeOficio, obterBonusDaFerramentaDeColeta, obterOportunidadeDeMinigame, obterXpDeProfissaoParaProximoNivel, type PartidaLocal, type IdDaProfissao, type DefinicaoDeAtividadeOciosa, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
 import IndicadorDeProgressoOcioso from '../IndicadorDeProgressoOcioso'
 import { IconeDoJogo, ComparacaoDeEquipamento } from '@/components/jogo'
 import { obterIconeDoItem, obterIconeDoProduto, iconeDeProfissaoPorId } from '@/iconesDosRecursos'
@@ -22,6 +22,8 @@ import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida
 import estilos from './TelaDeAtividades.module.css'
 import PainelRapido from '@/features/navegacao/PainelRapido'
 import CartaEmUso from '@/cartas/CartaEmUso'
+import FaixaDoClima from '@/clima/FaixaDoClima'
+import { useClima } from '@/clima/useClima'
 import { formatarNumero, obterXpComCarta } from '@/services/visualizacaoDoTrabalho'
 import { obterSugestaoDePrioridadeDaJornada } from '@/services/sugestaoDePrioridade'
 
@@ -55,6 +57,7 @@ type PropriedadesDeTelaDeAtividades = {
 /** Filtra o catálogo pela profissão selecionada e combina requisitos com o inventário para explicar as ações disponíveis. */
 export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aberto, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita, aoVerCartas, aoPersistir }: PropriedadesDeTelaDeAtividades) {
   const { executar: agir, pendente, mensagem: acaoErro, limparMensagem } = useAcaoAssincrona()
+  const clima = useClima()
   const [busca, definirBusca] = useState('')
   const [naVidaReal, definirNaVidaReal] = useState(false)
   const [mostrarBloqueados, definirMostrarBloqueados] = useState(false)
@@ -189,6 +192,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
             <p className="atenuado">Acertou: +4 XP por ciclo por 3 minutos. Errar não custa nada.</p>
           </Card> : null}
           {acaoErro ? <p className="informacao-alerta" role="alert">{acaoErro}</p> : null}
+          {OFICIO_DO_CLIMA[clima] === profissaoSelecionada ? <FaixaDoClima clima={clima} /> : null}
           <CartaEmUso partida={partida} espaco={profissaoSelecionada} aoVerCartas={aoVerCartas} />
           <div className={estilos.options}>
             <div className={estilos.optionsHeading}><h2>{receitas.length ? 'Receitas' : 'Recursos'}</h2><span role="status">{atividadesVisiveis.length + receitasVisiveis.length} de {atividades.length + receitas.length}</span></div>
