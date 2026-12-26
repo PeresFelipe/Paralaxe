@@ -58,6 +58,7 @@ export default function TelaDoPersonagem({
   aoConfigurarEstilo,
   aoRealizarPrestigioDoPersonagem,
   aoDesbloquearNoDePrestigio,
+  aoRefazerArvore,
 }: {
   partida: PartidaLocal;
   aba: AbaDoPersonagem;
@@ -77,6 +78,7 @@ export default function TelaDoPersonagem({
   aoConfigurarEstilo: (estilo: EstiloDeCombate, limite: number) => Promise<void>;
   aoRealizarPrestigioDoPersonagem: () => Promise<void>;
   aoDesbloquearNoDePrestigio: (noId: string) => Promise<void>;
+  aoRefazerArvore: () => Promise<void>;
 }) {
   const pendencias = { ...contarPendencias(partida), conquistas: conquistas.semVer.length };
   return (
@@ -109,6 +111,7 @@ export default function TelaDoPersonagem({
           partida={partida}
           aoRealizarPrestigio={aoRealizarPrestigioDoPersonagem}
           aoDesbloquearNo={aoDesbloquearNoDePrestigio}
+          aoRefazerArvore={aoRefazerArvore}
         />
       ) : null}
       {aba === "conquistas" ? <PainelDeConquistas partida={partida} semVer={conquistas.semVer} aoVer={conquistas.marcarComoVistas} /> : null}

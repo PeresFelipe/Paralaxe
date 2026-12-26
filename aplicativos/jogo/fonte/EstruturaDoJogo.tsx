@@ -12,7 +12,7 @@ import {
   CLASSES_DE_PERSONAGEM
 } from "@paralaxe/conteudo";
 import {
-  configurarEstiloDeCombate, configurarHabilidadesAtivas,
+  configurarEstiloDeCombate, configurarHabilidadesAtivas, refazerArvoreDePrestigio,
   type DistribuicaoDeAtributos,
   type EspacoDaCarta,
   type IdDaProfissao,
@@ -410,6 +410,9 @@ export default function EstruturaDoJogo({
               }}
               aoRealizarPrestigioDoPersonagem={aoRealizarPrestigioDoPersonagem}
               aoDesbloquearNoDePrestigio={aoDesbloquearNoDePrestigio}
+              aoRefazerArvore={async () => {
+                await aoPersistir((atual) => refazerArvoreDePrestigio(atual, new Date().toISOString()));
+              }}
             />
           ) : null}
 

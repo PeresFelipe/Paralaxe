@@ -3,7 +3,7 @@ import {
   ATIVIDADES_OCIOSAS_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO,
   DEFINICOES_DE_EQUIPAMENTO, CONSUMIVEIS_DE_COMBATE, HABILIDADES_DE_COMBATE,
   ENTRADAS_DO_CODICE, CONQUISTAS, PROJETOS_DA_CIDADE, PARCEIROS,
-  atualizarQuadroDePedidos, obterConjuntoDeHabilidadesAntesDaMasmorra,
+  atualizarAmizades, atualizarQuadroDePedidos, obterConjuntoDeHabilidadesAntesDaMasmorra,
 } from '@paralaxe/conteudo'
 import {
   ANIMO_MAXIMO,
@@ -101,5 +101,5 @@ export function criarPartidaDeDebug(origem: PartidaLocal, id: string, agora: str
     creditosDeTransicao: 0,
     historico: PROJETOS_DA_CIDADE.map(p => ({ idDoProjeto: p.id, idDoDistrito: p.distrito, nivel: p.nivel, concluidoEm: agora })),
   }
-  return atualizarQuadroDePedidos(partida)
+  return atualizarAmizades(atualizarQuadroDePedidos(partida))
 }

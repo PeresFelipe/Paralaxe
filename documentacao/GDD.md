@@ -871,6 +871,12 @@ Custo por ramo puro:
 
 Um ramo completo custa 10.
 
+**Versão atual (0.27.0):** a tela mostra a árvore como um desenho de pontos ligados por linhas, com os ramos nos cantos e cada combinação entre os dois ramos que une.
+
+- Cada ramo puro se divide no meio: depois do segundo nó, a pessoa segue por um dos dois lados, e qualquer um deles leva ao nó seguinte. O último nó sai por 8 pontos; os 10 completam o ramo.
+- Os 32 nós têm efeito na luta, escrito no próprio nó. Os que esperavam as mecânicas descritas abaixo (Ritmo, Ressonância, Guarda) usam por enquanto um efeito fixo e simples.
+- Refazer a árvore é de graça e devolve todos os pontos, fora de lutas e expedições. Escolher não pode dar medo.
+
 Um especialista completo gasta 10 e mantém 5 para suporte.
 
 ## Híbridos

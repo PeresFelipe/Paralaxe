@@ -6,7 +6,6 @@ import {
   contarCapitulosConcluidos, NOME_DA_PEDRA, obterRespostaDaMissao, obterSituacaoDaMissao, possuiPedraSemNome,
   type DefinicaoDaMissao, type ModoDoPedido, type PartidaLocal,
 } from '@paralaxe/dominio'
-import { MORADORES_DOS_PEDIDOS } from './quadroDePedidos'
 
 const ID_DA_MAEVE = 'missao.maeve'
 const ID_DA_ORLA = 'missao.orla'
@@ -141,9 +140,10 @@ const FALAS_DEPOIS: Partial<Record<ModoDoPedido, { missao: DefinicaoDaMissao; fa
 function obterDecisaoFinal(partida: PartidaLocal, missao: DefinicaoDaMissao): string | null {
   return obterSituacaoDaMissao(partida, missao) === 'concluida' ? obterRespostaDaMissao(partida, missao.id, missao.capitulos.length - 1) : null
 }
-export function obterFalaDoMorador(partida: PartidaLocal, modo: ModoDoPedido): string {
+/** Fala que a história deixou, se ela já terminou. */
+export function obterFalaDaHistoria(partida: PartidaLocal, modo: ModoDoPedido): string | null {
   const depois = FALAS_DEPOIS[modo]
-  return depois?.falas[obterDecisaoFinal(partida, depois.missao) ?? ''] ?? MORADORES_DOS_PEDIDOS[modo].fala
+  return depois?.falas[obterDecisaoFinal(partida, depois.missao) ?? ''] ?? null
 }
 
 /** O que as histórias terminadas deixaram no mapa da cidade. */

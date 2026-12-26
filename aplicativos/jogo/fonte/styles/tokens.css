@@ -509,6 +509,21 @@
   --vida-tempo-deriva-linear: 30s linear;
   --vida-tempo-nuvem: 48s linear;
   --vida-tempo-passaros: 19s linear;
+  /* Árvore de Prestígio. */
+  --prestigio-largura-do-cartao: 18rem;
+  --prestigio-linha: 3px;
+  /* Clima: ladrilhos em dobro do tamanho original e velocidades sem pressa. */
+  --clima-alcance: 576px;
+  --clima-ladrilho-pequeno: 192px;
+  --clima-ladrilho-medio: 320px;
+  --clima-ladrilho-grande: 384px;
+  --clima-tempo-da-chuva: 1.3s linear;
+  --clima-tempo-da-neblina: 44s linear;
+  --clima-tempo-do-vento: 5s linear;
+  --clima-tempo-do-sol: 40s linear;
+  --clima-luz-do-sol: rgb(255 214 120 / 10%);
+  --clima-luz-da-chuva: rgb(24 44 78 / 34%);
+  --clima-luz-da-neblina: rgb(206 218 214 / 24%);
   --vida-raio-mapa: 2px;
   --vida-sombra-mapa: none;
   --vida-cor-contorno: rgb(255 250 232 / 96%);

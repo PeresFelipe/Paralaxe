@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   criarPartidaLocal, ehEntrega, entregarPedido, fecharQuadro, IDS_DOS_DISTRITOS, MOEDAS_DO_QUADRO_SEM_CARTAS, obterCopiasDaCarta, obterProgressoDoPedido, obterTipoDoProximoPacote, abrirPacoteDeCartas, PEDIDOS_POR_QUADRO,
-  contarPedidosConcluidos, type PartidaLocal, type PedidoDoQuadro,
+  contarPedidosConcluidos, MODOS_DOS_PEDIDOS, type PartidaLocal, type PedidoDoQuadro,
 } from '@paralaxe/dominio'
 import {
   atualizarQuadroDePedidos, CAMINHOS, CARTAS, CLASSES_DE_PERSONAGEM, descreverPedido, MORADORES_DOS_PEDIDOS, obterPedidoMaisProximo, obterPrecoDeVendaDoItem, obterSubstitutoDoPedido, pedidoEstaPronto,
@@ -47,15 +47,22 @@ describe('abertura do quadro', () => {
     expect(CAMINHOS[0]!.idsDosInimigos).toContain(pedido(partida, 'luta').alvo)
     expect(CAMINHOS[1]!.idsDosInimigos).toContain(pedido(abrir(noNivel(1, 5, 2)), 'luta').alvo)
   })
-  it('todo pedido tem morador, texto claro e entrega de 3 a 22 minutos de trabalho, paga pelo preço do Mercado', () => {
+  it('todo pedido tem morador, texto claro e entrega de 3 a 23 minutos de trabalho, paga pelo preço do Mercado', () => {
     for (const nivel of [1, 10, 20, 30, 45, 60, 75, 90]) for (let quadro = 0; quadro < 8; quadro++) for (const item of pedidos(abrir(comMasmorra(noNivel(nivel)), quadro))) {
       expect(MORADORES_DOS_PEDIDOS[item.modo].nome).not.toBe('')
       expect(descreverPedido(item)).not.toMatch(/itens|uma criatura|undefined/)
       if (!ehEntrega(item) || item.modo === 'masmorra') continue
       const minutos = obterPrecoDeVendaDoItem(item.alvo)! * item.quantidade * 40 / 60
       expect(minutos, descreverPedido(item)).toBeGreaterThan(3)
-      expect(minutos, descreverPedido(item)).toBeLessThan(22)
+      expect(minutos, descreverPedido(item)).toBeLessThan(23)
       expect(Math.abs(item.moedas - obterPrecoDeVendaDoItem(item.alvo)! * item.quantidade)).toBeLessThanOrEqual(0.5)
+    }
+  })
+  it('todos os moradores aparecem em dois quadros seguidos', () => {
+    const cheia = comMasmorra(noNivel(20, 12, 2))
+    for (let quadro = 0; quadro < 14; quadro++) {
+      const modos = [quadro, quadro + 1].flatMap(numero => pedidos(abrir(cheia, numero)).map(({ modo }) => modo))
+      expect(new Set(modos), `quadro ${quadro}`).toEqual(new Set(MODOS_DOS_PEDIDOS))
     }
   })
   it('não repete a criatura do quadro anterior', () => {

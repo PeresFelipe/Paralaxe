@@ -3,12 +3,16 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { PartidaLocal } from '@paralaxe/dominio'
 import { Button, Card } from '@/components/ui'
 import { IconeDoJogo } from '@/components/jogo'
+import CamadaDoClima from '@/clima/CamadaDoClima'
+import FaixaDoClima from '@/clima/FaixaDoClima'
+import { useClima } from '@/clima/useClima'
 import CenarioDoMapa from './CenarioDoMapa'
 import { ALTURA_DO_MAPA, enquadrar, LARGURA_DO_MAPA, LUGARES_DO_MAPA, obterDadosDoLugar, type DestinoDoLugar, type IdDoLugar } from './lugaresDoMapa'
 import estilos from './MapaVivo.module.css'
 
 export default function MapaVivo({ partida, aoVisitar }: { partida: PartidaLocal; aoVisitar: (destino: DestinoDoLugar) => void }) {
   const [selecionado, definirSelecionado] = useState<IdDoLugar | null>(null)
+  const clima = useClima()
   const quadroRef = useRef<HTMLDivElement>(null)
   const trilhoRef = useRef<HTMLDivElement>(null)
   const lugar = LUGARES_DO_MAPA.find(item => item.id === selecionado) ?? null
@@ -49,7 +53,9 @@ export default function MapaVivo({ partida, aoVisitar }: { partida: PartidaLocal
             <CenarioDoMapa partida={partida} selecionado={selecionado} aoEscolher={definirSelecionado} />
           </g>
         </svg>
+        <CamadaDoClima clima={clima} />
       </div>
+      <FaixaDoClima clima={clima} />
       <div aria-live="polite">
         {lugar ? (
           <Card className={estilos.cartao} key={lugar.id}>

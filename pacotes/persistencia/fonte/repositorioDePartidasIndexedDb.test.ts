@@ -236,6 +236,17 @@ describe("repositório de partidas em IndexedDB", () => {
     await expect(repo.salvar({ ...partida, cartas: { ...partida.cartas, pacotesDisponiveis: 1 } })).rejects.toThrow('pacotesEscolhidos')
   })
 
+  it('guarda as amizades e recusa morador, nível ou contagem impossíveis', async () => {
+    const repo = criarRepositorioDePartidasIndexedDb()
+    const base = criarPartidaLocal({ idDaPartida: 'com-amizades', criadoEm: '2026-12-26T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
+    const partida: PartidaLocal = { ...base, amizades: { comida: { pedidos: 5, nivel: 2 }, luta: { pedidos: 0, nivel: 0 } } }
+    await repo.salvar(partida)
+    expect((await repo.listar()).find(({ idDaPartida }) => idDaPartida === 'com-amizades')?.amizades).toEqual(partida.amizades)
+    for (const amizades of [{ comida: { pedidos: 5, nivel: 6 } }, { comida: { pedidos: -1, nivel: 0 } }, { padaria: { pedidos: 1, nivel: 0 } }]) {
+      await expect(repo.salvar({ ...partida, amizades })).rejects.toThrow('Partida inválida: amizades')
+    }
+  })
+
   it('guarda as histórias dos moradores sem alterar nada e recusa andamento impossível', async () => {
     const base = criarPartidaLocal({ idDaPartida: 'com-missoes', criadoEm: '2026-12-26T12:00:00.000Z', versaoDoConteudo: '0.1.0-dev', nomeDoPersonagem: 'Ailith', classeDoPersonagem, presente })
     const repo = criarRepositorioDePartidasIndexedDb()

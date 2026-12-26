@@ -14,6 +14,7 @@ import {
   personagemPodeRealizarPrestigio,
   realizarPrestigioDoPersonagem,
   desbloquearNoDePrestigioDoPersonagem,
+  refazerArvoreDePrestigio,
 } from './prestigio'
 
 const classeDoPersonagem = {
@@ -129,6 +130,25 @@ describe("Árvore de Prestígio do personagem", () => {
     expect(obterDisponibilidadeDoNoDePrestigio(partida, "prestigio.hibrido.corpo-arcano.encantada-arma").situacao).toBe("disponivel")
     partida = desbloquearNoDePrestigioDoPersonagem(partida, "prestigio.hibrido.corpo-arcano.encantada-arma", '2026-09-09T12:02:00.000Z')
     expect(partida.personagem.prestigio.pontos).toBe(11)
+  })
+
+  it('no meio de cada ramo, qualquer um dos dois lados leva adiante', () => {
+    const ramos = { corpo: ['constituicao', 'folego-de-guerra', 'inabalavel', 'segundo-folego', 'ultimo-resistenciaFinal'],
+      arcano: ['mental-reserva', 'fluxo-arcano', 'ressonancia', 'arcano-reserva', 'sobrecarga'],
+      espirito: ['conviccao', 'restauradora-graca', 'intercessao', 'companhia-laco', 'comunhao'],
+      tecnica: ['firme-mao', 'preciso-golpe', 'oportunismo', 'execucao', 'ritmo-mestre'] }
+    for (const [ramo, nos] of Object.entries(ramos)) {
+      const fim = nos.reduce((partida, no) => desbloquearNoDePrestigioDoPersonagem(partida, `prestigio.${ramo}.${no}`, '2026-12-26T12:00:00.000Z'), prontoPartida(8))
+      expect(fim.personagem.prestigio.pontos, ramo).toBe(0)
+    }
+    const semLado = ['constituicao', 'folego-de-guerra'].reduce((partida, no) => desbloquearNoDePrestigioDoPersonagem(partida, `prestigio.corpo.${no}`, '2026-12-26T12:00:00.000Z'), prontoPartida(8))
+    expect(obterDisponibilidadeDoNoDePrestigio(semLado, 'prestigio.corpo.segundo-folego').motivo).toBe('Requer Ímpeto ou Inabalável.')
+  })
+
+  it('refazer devolve os pontos usados e mantém o nível de Prestígio', () => {
+    const usada = ['constituicao', 'folego-de-guerra', 'impeto'].reduce((partida, no) => desbloquearNoDePrestigioDoPersonagem(partida, `prestigio.corpo.${no}`, '2026-12-26T12:00:00.000Z'), prontoPartida())
+    expect(refazerArvoreDePrestigio(usada, '2026-12-26T12:01:00.000Z').personagem.prestigio).toEqual({ nivel: 1, pontos: 5, idsDosNosDesbloqueados: [] })
+    expect(() => refazerArvoreDePrestigio(prontoPartida(), '2026-12-26T12:01:00.000Z')).toThrow('ainda não usou')
   })
 
   it("a prévia reproduz o saldo e o nível futuros sem modificar a partida", () => {

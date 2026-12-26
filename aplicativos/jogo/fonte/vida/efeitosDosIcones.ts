@@ -24,6 +24,7 @@ export const efeitoPorIcone: Record<Exclude<NomeDoIconeDoJogo, NomeDoIconeDeItem
   caneca: 'liquido', barraca: 'balancar', sacrario: 'gema', reconstrucao: 'trabalhar', quadro: 'balancar', animo: 'gema',
   'vida-real': 'pulsar', 'vida-caminhada': 'balancar', 'vida-treino': 'trabalhar', 'vida-corrida': 'balancar', 'vida-cozinha': 'fogo', 'vida-estudo': 'folhear', 'vida-casa': 'trabalhar', 'vida-sono': 'respirar',
   'emblema-0': 'balancar', 'emblema-1': 'balancar', 'emblema-2': 'balancar', 'emblema-3': 'balancar', 'emblema-4': 'balancar',
+  'clima-sol': 'girar', 'clima-chuva': 'balancar', 'clima-neblina': 'balancar', 'clima-vento': 'balancar',
   coracao: 'pulsar', pulmoes: 'respirar',
   picareta: 'trabalhar', machado: 'trabalhar', almofariz: 'trabalhar', 'pesca-vara': 'trabalhar', arco: 'trabalhar',
   peixe: 'nadar', truta: 'nadar', 'livro-abrir': 'folhear', opcoes: 'girar',

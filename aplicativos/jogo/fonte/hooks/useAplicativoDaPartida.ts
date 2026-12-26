@@ -35,6 +35,7 @@ import {
 } from "../services/partida";
 import { obterDetalhesDoRetorno } from "../services/resumoDoRetorno";
 import { obterAvisoDePacote, obterOficioEmCurso } from "@/cartas/pacotes";
+import { obterAvisoDasAmizades } from "@/amizades/amizades";
 import { obterAvisoDasMissoes } from "@/missoes/missoes";
 import { obterAvisoDoQuadro } from "@/pedidos/pedidos";
 import { descreverLiberadas, obterConquistasLiberadas } from "@/conquistas/conquistasLiberadas";
@@ -143,7 +144,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
       atual => concederPacotesPorMarcos(atualizarProgressoDerivado(atualizar(atual))),
       (antes, proxima) => {
         anunciarConquistas(antes, proxima);
-        const marco = [obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima), obterAvisoDoQuadro(antes, proxima), obterAvisoDasMissoes(antes, proxima)].filter(Boolean).join(" ") || null;
+        const marco = [obterAvisoDeFabricacaoDaJornada(antes, proxima) ?? obterAvisoDePacote(antes, proxima), obterAvisoDoQuadro(antes, proxima), obterAvisoDasMissoes(antes, proxima), obterAvisoDasAmizades(antes, proxima)].filter(Boolean).join(" ") || null;
         const informacao = typeof textoExibido === "function" ? textoExibido() : textoExibido;
         if (marco) definirAviso({ textoExibido: marco, tipo: "conquista", passageiro: true });
         else if (informacao) definirAviso({ textoExibido: informacao, tipo: "informacao", passageiro: true });
@@ -326,7 +327,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
           duracao: formatarAusencia(ausencia),
           resultado: resultado.textoExibido,
           meta: obterResumoDeRetornoDaJornada(armazenado, partidaProcessada),
-          marco: [obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada), obterAvisoDePacote(armazenado, partidaProcessada), obterAvisoDoQuadro(armazenado, partidaProcessada), obterAvisoDasMissoes(armazenado, partidaProcessada)].filter(Boolean).join(' ') || null,
+          marco: [obterAvisoDeFabricacaoDaJornada(armazenado, partidaProcessada), obterAvisoDePacote(armazenado, partidaProcessada), obterAvisoDoQuadro(armazenado, partidaProcessada), obterAvisoDasMissoes(armazenado, partidaProcessada), obterAvisoDasAmizades(armazenado, partidaProcessada)].filter(Boolean).join(' ') || null,
           detalhes: obterDetalhesDoRetorno(armazenado, partidaProcessada, ausencia, resultado.textoExibido),
         });
       } else if (resultado.textoExibido) {

@@ -3,6 +3,7 @@
  * Reúne o estado persistível dos sistemas; recebe horário, identificadores e conteúdo
  * do chamador, sem acessar React, relógio global ou armazenamento do navegador.
  */
+import type { EstadoDasAmizades } from './amizades'
 import type { EstadoDoAnimo } from './animo'
 import type { EstadoDaVidaReal } from './vidaReal'
 import type { EstadoDosPedidos } from './quadroDePedidos'
@@ -195,6 +196,8 @@ export interface PartidaLocal {
   legado: EstadoDoLegado
   /** Ausente até o Quadro de Pedidos abrir pela primeira vez. */
   pedidos?: EstadoDosPedidos
+  /** Ausente até o quadro abrir pela primeira vez depois da versão 0.27. */
+  amizades?: EstadoDasAmizades
   /** Ausente até a primeira conversa com um morador. */
   missoes?: EstadoDasMissoes
   /** Ausente até o primeiro trabalho contado. */

@@ -1,5 +1,5 @@
 /** Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
-import { MINUTOS_DE_VIDA_REAL_POR_DIA, ANIMO_MAXIMO, ANIMO_MAXIMO_POR_EXPEDICAO, SEGUNDOS_DE_TRABALHO_POR_ANIMO, ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH, MODOS_DOS_PEDIDOS, PEDIDOS_POR_QUADRO } from '@paralaxe/dominio'
+import { NIVEL_MAXIMO_DA_AMIZADE, MINUTOS_DE_VIDA_REAL_POR_DIA, ANIMO_MAXIMO, ANIMO_MAXIMO_POR_EXPEDICAO, SEGUNDOS_DE_TRABALHO_POR_ANIMO, ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH, MODOS_DOS_PEDIDOS, PEDIDOS_POR_QUADRO } from '@paralaxe/dominio'
 
 function falhar(caminho: string): never { throw new Error(`Partida inválida: ${caminho}.`) }
 function registro(valor: unknown, caminho: string): Record<string, unknown> {
@@ -152,6 +152,14 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
       natural(pedido.base, 'pedidos.pedido.base')
       natural(pedido.moedas, 'pedidos.pedido.moedas')
       booleano(pedido.concluido, 'pedidos.pedido.concluido')
+    }
+  }
+  if (partida.amizades !== undefined) {
+    for (const [modo, valor] of Object.entries(registro(partida.amizades, 'amizades'))) {
+      opcao(modo, MODOS_DOS_PEDIDOS, 'amizades.modo')
+      const amizade = registro(valor, 'amizades.amizade')
+      natural(amizade.pedidos, 'amizades.amizade.pedidos'); natural(amizade.nivel, 'amizades.amizade.nivel')
+      if ((amizade.nivel as number) > NIVEL_MAXIMO_DA_AMIZADE) falhar('amizades.amizade.nivel')
     }
   }
   if (partida.missoes !== undefined) {

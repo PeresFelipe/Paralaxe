@@ -100,12 +100,11 @@ function montarPedido(partida: PartidaLocal, modo: ModoDoPedido, alvo: Alvo): Pe
 
 function abrirQuadro(partida: PartidaLocal): PartidaLocal {
   const quadrosFechados = partida.pedidos?.quadrosFechados ?? 0
-  const pedidos: PedidoDoQuadro[] = []
-  for (const modo of ORDEM) {
-    if (pedidos.length === PEDIDOS_POR_QUADRO) break
-    const alvos = listarAlvos(partida, modo)
-    if (alvos.length > 0) pedidos.push(montarPedido(partida, modo, alvos[quadrosFechados % alvos.length]!))
-  }
+  const possiveis = ORDEM.map(modo => ({ modo, alvos: listarAlvos(partida, modo) })).filter(({ alvos }) => alvos.length > 0)
+  // Quem ficou de fora de um quadro abre a fila do seguinte, para todos os moradores aparecerem.
+  const primeiro = quadrosFechados * PEDIDOS_POR_QUADRO
+  const naVez = new Set(Array.from({ length: Math.min(PEDIDOS_POR_QUADRO, possiveis.length) }, (_, i) => (primeiro + i) % possiveis.length))
+  const pedidos = possiveis.filter((_, indice) => naVez.has(indice)).map(({ modo, alvos }) => montarPedido(partida, modo, alvos[quadrosFechados % alvos.length]!))
   return { ...partida, pedidos: { quadrosFechados, trocaUsada: false, pedidos } }
 }
 

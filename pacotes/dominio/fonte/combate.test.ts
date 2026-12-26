@@ -3,6 +3,8 @@
  * Usam sementes e recursos explícitos para verificar repetibilidade, consumo automático,
  * efeitos, equipamento e aplicação das recompensas ou penalidades.
  */
+import { obterEfeitosDePrestigio } from './efeitosDePrestigio'
+import { NOS_DE_PRESTIGIO } from './prestigio'
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente, type PartidaLocal } from './personagem'
 import { aplicarResultadoDeCombate, simularCombate } from './combate'
@@ -135,6 +137,14 @@ describe("motor de combate", () => {
     expect(bonus.vidaMaxima).toBe(base.vidaMaxima + 48)
     expect(bonus.manaMaxima).toBe(base.manaMaxima + 20)
     expect(bonus.precisao).toBe(base.precisao + 10)
+  })
+
+  it('todo nó da árvore muda a ficha ou a luta', () => {
+    const partida = criarPartida()
+    const resumir = (ids: string[]) => JSON.stringify([obterEfeitosDePrestigio(ids), derivarEstatisticasDeCombateDoJogador(
+      { ...partida, personagem: { ...partida.personagem, prestigio: { nivel: 1, pontos: 0, idsDosNosDesbloqueados: ids } } }, catalogo)])
+    const nenhum = resumir([])
+    for (const { id, nome } of NOS_DE_PRESTIGIO) expect(resumir([id]), nome).not.toBe(nenhum)
   })
 
   it('aciona Segundo Fôlego apenas quando o personagem sobrevive ao estado crítico', () => {

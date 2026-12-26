@@ -36,6 +36,9 @@ export const CENARIOS: Readonly<Record<string, CenarioDoCaminho>> = {
   castelo: { fundo: '/arte/caminhos/fundos/castelo.png', chao: 362, objetos: [objeto('tocha', 80, 322), objeto('tocha', 516, 322), objeto('alavanca', 330, 326), objeto('bandeira', 640, 346), objeto('vaso', 226, 352), objeto('bau', 742, 356), objeto('barril', 46, 442), objeto('caixote', 756, 446)] },
   gruta: { fundo: '/arte/caminhos/fundos/gruta.png', chao: 362, objetos: [objeto('cristal', 90, 350), objeto('rochedo', 250, 346), objeto('fogueira', 430, 356), objeto('bauDourado', 728, 354), objeto('cristal', 596, 348), objeto('pedras', 52, 446), objeto('cristal', 756, 444)] },
 }
+/** Só onde há céu o clima aparece. */
+export const ficaAoArLivre = (idDoCaminho: string) => idDoCaminho === 'estrada' || idDoCaminho === 'bosque'
+
 export function obterCenario(idDoCaminho: string): CenarioDoCaminho {
   const cenario = Object.hasOwn(CENARIOS, idDoCaminho) ? CENARIOS[idDoCaminho] : undefined
   if (!cenario) throw new Error('Este caminho não tem cenário.')

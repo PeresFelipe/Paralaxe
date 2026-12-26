@@ -16,6 +16,23 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.27.0 - 26/12/2026
+
+### Novidades
+
+- Amizade com os moradores: cada pedido entregue aproxima você de quem pediu. São cinco níveis, com moedas, pacotes de cartas, pedidos que pagam mais e falas novas. A amizade nunca diminui.
+- O que você já fez pelos moradores conta: ao abrir um personagem antigo, as amizades já começam no nível merecido.
+- Clima: sol, chuva, neblina e vento passam pela Cidade, pela Estrada Baixa e pelo Bosque Antigo. Cada um faz um ofício de coleta render 5% a mais, com o jogo aberto ou fechado. Nenhum atrapalha.
+- A árvore de Prestígio virou um desenho, com pontos ligados por linhas. Toque em um ponto para ver o que ele faz antes de gastar.
+- No meio de cada ramo da árvore você escolhe um de dois lados, e os dois levam ao fim.
+- Vários pontos da árvore ficaram mais fortes ou ganharam efeito na luta. O que você já tinha continua seu.
+- Refazer a árvore é de graça: seus pontos voltam para você escolher de novo.
+
+### Correções
+
+- Tadhg e Ruad quase não apareciam no Quadro de Pedidos. Agora os sete moradores se revezam.
+- O ponto Intercessão, da árvore, não entregava a Vitalidade prometida. Agora entrega.
+
 ## 0.26.0 - 26/12/2026
 
 ### Novidades
