@@ -133,6 +133,17 @@ describe('armas de Fé', () => {
     expect(macas.length).toBeGreaterThanOrEqual(8)
     for (const { nome, combateDaArma } of macas) expect(combateDaArma?.escalonamento.fe, nome).toBeDefined()
   })
+  it('a Maça de Grianchloch fica entre a do Bastião e a primeira de Prestígio, com o mesmo ataque do cajado', () => {
+    const golpe = (id: string) => {
+      const { estatisticaPrincipal, combateDaArma } = obterDefinicaoDeEquipamento(id)!
+      expect(combateDaArma!.escalonamento.fe).toBeDefined()
+      return estatisticaPrincipal!.valor
+    }
+    const nova = golpe('arma.grianchloch-maca')
+    expect(nova).toBeGreaterThan(golpe('arma.bastiao-maca'))
+    expect(nova).toBeLessThan(golpe('arma.p1.maca-gealach'))
+    expect(nova).toBe(obterDefinicaoDeEquipamento('arma.grianchloch-cajado')!.estatisticaPrincipal!.valor)
+  })
 })
 
 describe('dificuldades altas', () => {

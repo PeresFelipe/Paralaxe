@@ -54,6 +54,7 @@ const receitas = [
   ['forja',75,'peitoral-hibrido-dair','armadura.dair-peitoral-hibrido'],
   ['forja',90,'arco-obra-prima-iur','arma.iur-arco-grianchloch'],
   ['forja',90,'cajado-grianchloch','arma.grianchloch-cajado'],
+  ['forja',90,'maca-grianchloch','arma.grianchloch-maca'],
   ['culinaria',75,'refeicao-tuinnin-saiste','item.comida.tuinnin-saiste'],
   ['culinaria',90,'banquete-doingean-maros','item.comida.doingean-maros'],
   ['culinaria',90,'elixir-maros','item.consumivel.elixir-maros'],

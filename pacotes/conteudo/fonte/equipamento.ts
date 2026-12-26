@@ -29,6 +29,7 @@ export const DEFINICOES_DE_EQUIPAMENTO = [
   { id: 'armadura.dair-peitoral-hibrido', nome: 'Peitoral Híbrido de Dair', espaco: 'peitoral', estatisticaPrincipal: { tipo: 'defesa', valor: 46 } },
   { id: 'arma.iur-arco-grianchloch', nome: 'Arco de Iúr e Grianchloch', espaco: 'maoPrincipal', estatisticaPrincipal: { tipo: 'ataque', valor: 38 }, combateDaArma: { tipoDeDano: 'perfuracao', intervaloDeAcaoEmSegundos: 2.2, escalonamento: { forca: 'D', destreza: 'A' } } },
   { id: 'arma.grianchloch-cajado', nome: 'Cajado de Grianchloch', espaco: 'maoPrincipal', estatisticaPrincipal: { tipo: 'ataque', valor: 36 }, combateDaArma: { tipoDeDano: 'arcano', intervaloDeAcaoEmSegundos: 2.4, escalonamento: { inteligencia: 'A' } } },
+  { id: 'arma.grianchloch-maca', nome: 'Maça de Grianchloch', espaco: 'maoPrincipal', estatisticaPrincipal: { tipo: 'ataque', valor: 36 }, combateDaArma: { tipoDeDano: 'impacto', intervaloDeAcaoEmSegundos: 2.4, escalonamento: { forca: 'D', fe: 'B' } } },
   { id: "arma.milicia-espada", nome: 'Espada de Milícia', espaco: "maoPrincipal", estatisticaPrincipal: { tipo: "ataque", valor: 14 }, combateDaArma: { tipoDeDano: "corte", intervaloDeAcaoEmSegundos: 2.1, escalonamento: { forca: 'B', destreza: 'C' } } },
   { id: "escudo.milicia-escudo", nome: 'Escudo de Milícia', espaco: "maoSecundaria", estatisticaPrincipal: { tipo: "defesa", valor: 8 } },
   { id: "armadura.milicia-peitoral", nome: 'Peitoral de Milícia', espaco: "peitoral", estatisticaPrincipal: { tipo: "defesa", valor: 18 } },

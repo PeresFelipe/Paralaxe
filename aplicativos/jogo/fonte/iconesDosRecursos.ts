@@ -138,7 +138,7 @@ export const iconeDeItemPorId: Record<string, NomeDoIconeDoJogo> = {
 export const iconeDeEquipamentoPorId: Record<string, NomeDoIconeDoJogo> = {
   ...desenhar("crawl", [
     ...EQUIPAMENTOS_DE_PRESTIGIO.map(equipamento => equipamento.id),
-    "arma.vigia-lanca", "arma.bastiao-maca", "arma.viga-do-vigia", "escudo.da-passagem", "reliquia.selo-de-dun-liath", "armadura.fundicao-pesada-peitoral", "armadura.acolito-vestes", "armadura.stan-bracadeiras-rebitadas",
+    "arma.vigia-lanca", "arma.bastiao-maca", "arma.grianchloch-maca", "arma.viga-do-vigia", "escudo.da-passagem", "reliquia.selo-de-dun-liath", "armadura.fundicao-pesada-peitoral", "armadura.acolito-vestes", "armadura.stan-bracadeiras-rebitadas",
   ]),
   ...desenhar("psy88620", [
     ...EQUIPAMENTOS_DOS_CAMINHOS.map(equipamento => equipamento.id),
