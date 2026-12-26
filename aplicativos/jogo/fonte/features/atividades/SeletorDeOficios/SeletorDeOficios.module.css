@@ -2,7 +2,7 @@
 /* Quadrados lado a lado; no celular os dois grupos usam as mesmas quatro colunas. */
 .raiz { display: flex; flex-wrap: wrap; gap: var(--ui-space-4) var(--ui-space-6); min-width: 0; }
 .grupo { display: grid; gap: var(--ui-space-2); min-width: 0; }
-.titulo { margin: 0; color: var(--ui-color-warning-text); font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-xs); font-weight: var(--ui-font-weight-bold); }
+.titulo { margin: 0; color: var(--ui-color-text-muted); font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-sm); font-weight: var(--ui-font-weight-bold); }
 .grade { display: grid; grid-template-columns: repeat(4, var(--ui-profession-tile-size)); gap: var(--ui-space-2); min-width: 0; }
 .raiz .grupo .grade .quadrado { position: relative; width: 100%; min-width: 0; aspect-ratio: 1; padding: var(--ui-space-1); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface); box-shadow: var(--ui-shadow-sm); color: var(--ui-color-text); transition: border-color var(--ui-profession-transition), background-color var(--ui-profession-transition), transform var(--ui-profession-transition); }
 /* Sem ponteiro, o realce ficaria preso no último quadrado tocado. */
@@ -13,7 +13,7 @@
 .raiz .grupo .grade .quadrado[aria-expanded='true'] { border-color: var(--ui-color-primary); background: var(--ui-color-surface-raised); box-shadow: var(--ui-shadow-md); }
 .raiz .grupo .grade .quadrado > :global([data-ui-slot='label']) { display: grid; justify-items: center; align-content: center; gap: var(--ui-space-1); width: 100%; min-width: 0; }
 .nome { max-width: 100%; font-size: var(--ui-font-size-sm); font-weight: var(--ui-font-weight-semibold); line-height: var(--ui-line-height-tight); }
-.sinal { position: absolute; top: var(--ui-space-2); right: var(--ui-space-2); width: var(--ui-space-2); height: var(--ui-space-2); border-radius: 50%; background: var(--ui-color-success); }
+.sinal { position: absolute; top: var(--ui-space-2); right: var(--ui-space-2); width: var(--ui-space-2); height: var(--ui-space-2);  background: var(--ui-color-success); }
 .grupo:last-child .grade { grid-template-columns: repeat(3, var(--ui-profession-tile-size)); }
 @media (max-width: 45rem) {
   .raiz { display: grid; gap: var(--ui-space-3); }

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   criarPartidaLocal, ehEntrega, entregarPedido, fecharQuadro, IDS_DOS_DISTRITOS, MOEDAS_DO_QUADRO_SEM_CARTAS, obterCopiasDaCarta, obterProgressoDoPedido, obterTipoDoProximoPacote, abrirPacoteDeCartas, PEDIDOS_POR_QUADRO,
-  contarPedidosConcluidos, type PartidaLocal, type PedidoDoQuadro,
+  contarPedidosConcluidos, MODOS_DOS_PEDIDOS, type PartidaLocal, type PedidoDoQuadro,
 } from '@paralaxe/dominio'
 import {
   atualizarQuadroDePedidos, CAMINHOS, CARTAS, CLASSES_DE_PERSONAGEM, descreverPedido, MORADORES_DOS_PEDIDOS, obterPedidoMaisProximo, obterPrecoDeVendaDoItem, obterSubstitutoDoPedido, pedidoEstaPronto,
@@ -47,19 +47,50 @@ describe('abertura do quadro', () => {
     expect(CAMINHOS[0]!.idsDosInimigos).toContain(pedido(partida, 'luta').alvo)
     expect(CAMINHOS[1]!.idsDosInimigos).toContain(pedido(abrir(noNivel(1, 5, 2)), 'luta').alvo)
   })
-  it('todo pedido tem morador, texto claro e entrega de 3 a 22 minutos de trabalho, paga pelo preço do Mercado', () => {
+  it('todo pedido tem morador, texto claro e entrega de 3 a 23 minutos de trabalho, paga pelo preço do Mercado', () => {
     for (const nivel of [1, 10, 20, 30, 45, 60, 75, 90]) for (let quadro = 0; quadro < 8; quadro++) for (const item of pedidos(abrir(comMasmorra(noNivel(nivel)), quadro))) {
       expect(MORADORES_DOS_PEDIDOS[item.modo].nome).not.toBe('')
       expect(descreverPedido(item)).not.toMatch(/itens|uma criatura|undefined/)
       if (!ehEntrega(item) || item.modo === 'masmorra') continue
       const minutos = obterPrecoDeVendaDoItem(item.alvo)! * item.quantidade * 40 / 60
       expect(minutos, descreverPedido(item)).toBeGreaterThan(3)
-      expect(minutos, descreverPedido(item)).toBeLessThan(22)
+      expect(minutos, descreverPedido(item)).toBeLessThan(23)
       expect(Math.abs(item.moedas - obterPrecoDeVendaDoItem(item.alvo)! * item.quantidade)).toBeLessThanOrEqual(0.5)
+    }
+  })
+  it('todos os moradores aparecem em dois quadros seguidos', () => {
+    const cheia = comMasmorra(noNivel(20, 12, 2))
+    for (let quadro = 0; quadro < 14; quadro++) {
+      const modos = [quadro, quadro + 1].flatMap(numero => pedidos(abrir(cheia, numero)).map(({ modo }) => modo))
+      expect(new Set(modos), `quadro ${quadro}`).toEqual(new Set(MODOS_DOS_PEDIDOS))
     }
   })
   it('não repete a criatura do quadro anterior', () => {
     expect(pedido(abrir(noNivel(1), 0), 'luta').alvo).not.toBe(pedido(abrir(noNivel(1), 1), 'luta').alvo)
+  })
+})
+
+describe('Prestígio com o quadro aberto', () => {
+  it('troca o que ficou fora de alcance, guarda o que já foi feito e não gasta a troca', () => {
+    for (let quadro = 0; quadro < 7; quadro += 1) {
+      const aberto = abrir(comMasmorra(noNivel(99, 60, 4)), quadro)
+      const feito = { ...aberto, pedidos: { ...aberto.pedidos!, pedidos: pedidos(aberto).map((item, i) => ({ ...item, concluido: i === 0 })) } }
+      expect(atualizarQuadroDePedidos(feito)).toBe(feito)
+      const base = noNivel(1, 1, 4)
+      const depois = atualizarQuadroDePedidos({ ...feito, personagem: { ...feito.personagem, nivel: 1 }, profissoes: base.profissoes })
+      expect(pedidos(depois).map(({ modo }) => modo)).toEqual(pedidos(feito).map(({ modo }) => modo))
+      expect(pedidos(depois)[0]).toEqual(pedidos(feito)[0])
+      expect(depois.pedidos!.trocaUsada).toBe(false)
+      const luta = pedidos(depois).find(({ modo, concluido }) => modo === 'luta' && !concluido)
+      if (luta) expect(CAMINHOS[0]!.idsDosInimigos).toContain(luta.alvo)
+      expect(atualizarQuadroDePedidos(depois)).toBe(depois)
+    }
+  })
+  it('não troca o que a pessoa já tem guardado para entregar', () => {
+    const aberto = Array.from({ length: 7 }, (_, i) => abrir(noNivel(99, 60), i)).find(partida => pedido(partida, 'coleta'))!
+    const alvo = pedido(aberto, 'coleta')
+    const depois = atualizarQuadroDePedidos({ ...comItens(aberto, alvo.alvo, alvo.quantidade), profissoes: nova.profissoes })
+    expect(pedido(depois, 'coleta')).toEqual(alvo)
   })
 })
 

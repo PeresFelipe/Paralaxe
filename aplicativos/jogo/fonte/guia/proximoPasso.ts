@@ -5,6 +5,7 @@
 import { descreverPedido, MORADORES_DOS_PEDIDOS, obterDefinicaoDeReceitaDeFabricacao, obterOfertaDoMercadoDePnj, obterPedidoMaisProximo, pedidoEstaPronto } from '@paralaxe/conteudo'
 import { NIVEL_MAXIMO_DE_PROFISSAO, obterDificuldadesDesbloqueadasDaMasmorra, obterProgressoDaMetaDaJornada, obterProgressoDoPedido, quadroPodeFechar, type DificuldadeDaMasmorra, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
 import type { DestinoPrincipal } from '@/features/navegacao/tiposDeNavegacao'
+import { obterMissaoQueEspera, obterNomeDoMorador } from '@/missoes/missoes'
 import { obterDestinoDoPedido } from '@/pedidos/pedidos'
 import { obterPecasDeCombateMelhores } from '@/personagem/pecas'
 import { rotulosDasProfissoes } from '@/rotulosDoJogo'
@@ -169,6 +170,16 @@ function obterPassoDoQuadro(partida: PartidaLocal): ProximoPasso | null {
     id: 'fechar-quadro', numero: null, titulo: 'Escolha seu pacote de cartas',
     texto: 'Você fez três pedidos. Feche o quadro e escolha o prêmio.',
     acao: 'Ver o quadro', destino: { tipo: 'pedidos' }, longa: true,
+  }
+  const historia = obterMissaoQueEspera(partida)
+  if (historia) {
+    const morador = obterNomeDoMorador(historia.missao)
+    const pronta = historia.situacao === 'pronta'
+    return {
+      id: `${pronta ? 'concluir' : 'conversar'}-${historia.missao.id}`, numero: null, titulo: pronta ? `Volte a ${morador}` : `${morador} quer conversar`,
+      texto: pronta ? 'A tarefa terminou. Veja como a história continua.' : 'Uma nova parte da história espera no Quadro de Pedidos.',
+      acao: 'Ver o quadro', destino: { tipo: 'pedidos' }, longa: true,
+    }
   }
   const pedido = obterPedidoMaisProximo(partida)
   if (!pedido) return null

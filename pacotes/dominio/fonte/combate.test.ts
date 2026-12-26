@@ -3,6 +3,8 @@
  * Usam sementes e recursos explícitos para verificar repetibilidade, consumo automático,
  * efeitos, equipamento e aplicação das recompensas ou penalidades.
  */
+import { obterEfeitosDePrestigio } from './efeitosDePrestigio'
+import { NOS_DE_PRESTIGIO } from './prestigio'
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente, type PartidaLocal } from './personagem'
 import { aplicarResultadoDeCombate, simularCombate } from './combate'
@@ -115,6 +117,19 @@ function criarPartida() {
 }
 
 describe("motor de combate", () => {
+  it('um escudo mais fraco não apaga um mais forte que ainda está ativo', () => {
+    const escudo = (id: string, multiplicador: number): DefinicaoDeHabilidadeDeCombate =>
+      ({ id, nome: id, perfil: 'defensivo', segundosDeRecarga: 60, melhoriaDeReducaoDeDano: { multiplicador, duracaoEmSegundos: 60 } })
+    const comEscudos = { ...catalogo, obterDefinicaoDeInimigo: () => ({ ...posturaBoneco, precisao: 200, poder: 40, habilidades: [] }), obterDefinicaoDeHabilidade: (id: string) => id === 'habilidade.forte' ? escudo(id, 0.1) : id === 'habilidade.fraco' ? escudo(id, 0.75) : null }
+    const lutar = (ids: string[]) => {
+      const partida = criarPartida()
+      const pronta = configurarHabilidadesAtivas({ ...partida, personagem: { ...partida.personagem, idsDasHabilidadesConhecidas: ids } }, [ids[0] ?? null, ids[1] ?? null, null, null], '2026-09-10T12:00:00.000Z')
+      return simularCombate(pronta, comEscudos, 'inimigo.postura-boneco', 7, 14).jogador.vida
+    }
+    expect(lutar(['habilidade.forte', 'habilidade.fraco'])).toBeGreaterThanOrEqual(lutar(['habilidade.forte']) - 1)
+    expect(lutar(['habilidade.fraco'])).toBeLessThan(lutar(['habilidade.forte']))
+  })
+
   it("deriva os recursos provisórios da versão 0.1 a partir dos atributos e equipamentos", () => {
     const estatisticas = derivarEstatisticasDeCombateDoJogador(criarPartida(), catalogo)
     expect(estatisticas.vidaMaxima).toBe(160)
@@ -135,6 +150,14 @@ describe("motor de combate", () => {
     expect(bonus.vidaMaxima).toBe(base.vidaMaxima + 48)
     expect(bonus.manaMaxima).toBe(base.manaMaxima + 20)
     expect(bonus.precisao).toBe(base.precisao + 10)
+  })
+
+  it('todo nó da árvore muda a ficha ou a luta', () => {
+    const partida = criarPartida()
+    const resumir = (ids: string[]) => JSON.stringify([obterEfeitosDePrestigio(ids), derivarEstatisticasDeCombateDoJogador(
+      { ...partida, personagem: { ...partida.personagem, prestigio: { nivel: 1, pontos: 0, idsDosNosDesbloqueados: ids } } }, catalogo)])
+    const nenhum = resumir([])
+    for (const { id, nome } of NOS_DE_PRESTIGIO) expect(resumir([id]), nome).not.toBe(nenhum)
   })
 
   it('aciona Segundo Fôlego apenas quando o personagem sobrevive ao estado crítico', () => {

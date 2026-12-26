@@ -7,10 +7,9 @@ import FaixaDoAnimo from "@/animo/FaixaDoAnimo";
 import MapaDosCaminhos from "@/caminhos/MapaDosCaminhos";
 import TelaDoCaminho from "@/caminhos/TelaDoCaminho";
 import { usePreferenciaDeTela } from "@/hooks/usePreferenciaDeTela";
-import PainelDeDesafios from "@/features/aventura/PainelDeDesafios";
 import PainelDeGrupo from "@/features/aventura/PainelDeGrupo";
 import { iconeDeAtalhoPorId } from "@/iconesDosRecursos";
-import { CAMINHOS, DESAFIOS } from "@paralaxe/conteudo";
+import { CAMINHOS, CONQUISTAS } from "@paralaxe/conteudo";
 import { caminhoEstaAberto, type EspacoDaCarta, type PartidaLocal } from "@paralaxe/dominio";
 
 
@@ -24,6 +23,7 @@ export default function ComponenteDaTelaDeAventura({
   aoTelaDoJogo,
   prepararRisco,
   aoVerCartas,
+  aoVerConquistas,
   aoPersistir,
   aoAlterarEstadoDeRisco,
   aoAlterarEstadoDePreparacao,
@@ -33,6 +33,7 @@ export default function ComponenteDaTelaDeAventura({
   aoTelaDoJogo: (telaDoJogo: TelaDeAventura) => void;
   prepararRisco: () => Promise<PartidaLocal>;
   aoVerCartas: (espaco: EspacoDaCarta) => void;
+  aoVerConquistas: () => void;
   aoPersistir: PersistirAlteracaoDaPartida;
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlterarEstadoDePreparacao: (ativo: boolean) => void;
@@ -42,9 +43,6 @@ export default function ComponenteDaTelaDeAventura({
   const [idDoCaminho, definirIdDoCaminho] = usePreferenciaDeTela<string>(`${partida.idDaPartida}.caminho`, CAMINHOS[0]!.id, CAMINHOS.map(({ id }) => id));
   if (telaDoJogo === "grupo" && temGrupo) {
     return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} />;
-  }
-  if (telaDoJogo === "desafios") {
-    return <PainelDeDesafios partida={partida} />;
   }
   if (telaDoJogo === "servico") {
     const caminho = CAMINHOS.find(({ id }) => id === idDoCaminho);
@@ -105,9 +103,9 @@ export default function ComponenteDaTelaDeAventura({
             </Button>
           </Card> : null}
           <Card className={`aventura-cartao ${estilos.destino}`}>
-            <h2>Desafios</h2>
-            <p className="atenuado">{partida.desafios.idsConcluidos.length} de {DESAFIOS.length} concluídos.</p>
-            <Button variant="secondary" fullWidth onClick={() => aoTelaDoJogo("desafios")}>Ver desafios</Button>
+            <h2>Conquistas</h2>
+            <p className="atenuado">{partida.desafios.idsConcluidos.length} de {CONQUISTAS.length} feitas.</p>
+            <Button variant="secondary" fullWidth onClick={aoVerConquistas}>Ver conquistas</Button>
           </Card>
       </div>
     </section>

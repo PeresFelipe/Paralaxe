@@ -6,7 +6,7 @@ import {
   obterLimiteDeAusenciaDaPartida, obterLimiteDeEspacosDoBanco, planejarIncursaoAutomatica, resolverSalaDaMasmorra, type DefinicaoDeMasmorra, type IdDoDistrito, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
-  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO, SAQUES,
+  ATIVIDADES_OCIOSAS_INICIAIS, CLASSES_DE_PERSONAGEM, DEFINICOES_DE_EQUIPAMENTO, DUN_LIATH_FACIL, DUN_LIATH_DIFICIL, DUN_LIATH_IMPOSSIVEL, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PREMIO_DA_OBRA, PRESENTES_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO, SAQUES,
   obterConjuntoDeHabilidadesAntesDaMasmorra, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo, obterDefinicaoDeMasmorra, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem,
 } from './indice'
@@ -127,13 +127,56 @@ describe('primeira masmorra', () => {
   })
 })
 
+describe('armas de Fé', () => {
+  it('toda maça fica mais forte com a Fé, o atributo do Acólito', () => {
+    const macas = DEFINICOES_DE_EQUIPAMENTO.filter(({ id }) => id.startsWith('arma.') && id.includes('maca')).map(({ id }) => obterDefinicaoDeEquipamento(id)!)
+    expect(macas.length).toBeGreaterThanOrEqual(8)
+    for (const { nome, combateDaArma } of macas) expect(combateDaArma?.escalonamento.fe, nome).toBeDefined()
+  })
+  it('a Maça de Grianchloch fica entre a do Bastião e a primeira de Prestígio, com o mesmo ataque do cajado', () => {
+    const golpe = (id: string) => {
+      const { estatisticaPrincipal, combateDaArma } = obterDefinicaoDeEquipamento(id)!
+      expect(combateDaArma!.escalonamento.fe).toBeDefined()
+      return estatisticaPrincipal!.valor
+    }
+    const nova = golpe('arma.grianchloch-maca')
+    expect(nova).toBeGreaterThan(golpe('arma.bastiao-maca'))
+    expect(nova).toBeLessThan(golpe('arma.p1.maca-gealach'))
+    expect(nova).toBe(obterDefinicaoDeEquipamento('arma.grianchloch-cajado')!.estatisticaPrincipal!.valor)
+  })
+})
+
 describe('dificuldades altas', () => {
+  it('no nível 25, com a peça da guarnição e poucas poções, toda classe tem chance real no Difícil', () => {
+    const POCAO = 'item.consumivel.campo-preparacao'
+    const preparo = {
+      guerreiro: ['forca', 'arma.guarnicao-espada'], mago: ['inteligencia', 'arma.campanha-cajado'], cacador: ['destreza', 'arma.patrulha-arco'],
+      acolito: ['fe', 'arma.bastiao-maca'], ladino: ['destreza', null], errante: ['forca', 'arma.vigia-lanca'],
+    } as const
+    for (const classe of CLASSES_DE_PERSONAGEM) {
+      const [atributo, arma] = preparo[classe.id]
+      const inicial = nova(classe)
+      const pecas = ['armadura.guarnicao-elmo', 'armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-perneiras', ...(arma ? [arma] : [])]
+        .map(id => ({ idDaDefinicao: id, idDaInstancia: `teste-${id}`, nivelDeReforco: 1 as const }))
+      const atributos = { ...inicial.personagem.atributos }
+      atributos[atributo] += 14; atributos.vitalidade += 10
+      let partida: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem, nivel: 25, atributos,
+        inventario: [{ idDaDefinicao: POCAO, quantidade: 5 }],
+        itensDeEquipamento: [...inicial.personagem.itensDeEquipamento, ...pecas],
+        equipamento: { ...inicial.personagem.equipamento, ...Object.fromEntries(pecas.map(peca => [obterDefinicaoDeEquipamento(peca.idDaDefinicao)!.espaco, peca.idDaInstancia])) } },
+        masmorra: { ...inicial.masmorra, contratoAceito: true, dunLiathFacilConquistado: true, dificuldadesConcluidas: ['facil', 'normal'] } }
+      partida = ensinarEEquiparHabilidadesDeCombate(partida, obterConjuntoDeHabilidadesAntesDaMasmorra(classe.id), agora)
+      partida = configurarEspacoDeConsumivelDeCombate(partida, 0, POCAO, 'vida', 50, agora)
+      const vitorias = Array.from({ length: 60 }, (_, i) => concluir(partida, DUN_LIATH_DIFICIL, (i + 1) * 104729)).filter(Boolean).length
+      expect(vitorias, `${classe.nome}: ${vitorias} de 60`).toBeGreaterThanOrEqual(24)
+    }
+  })
   it('a Impossível derruba o equipamento da guarnição e cede ao equipamento avançado', () => {
-    const lutar = (nivel: number, reforcado: boolean) => {
+    const lutar = (nivel: number, reforcado: boolean, arma = 'arma.guarnicao-espada') => {
       const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))
       const pecas = reforcado
-        ? ['arma.guarnicao-espada', 'armadura.stan-bracadeiras-rebitadas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.dair-peitoral-hibrido', 'escudo.vigia-escudo']
-        : ['arma.guarnicao-espada', 'armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.iarann-couraca', 'escudo.vigia-escudo']
+        ? [arma, 'armadura.stan-bracadeiras-rebitadas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.dair-peitoral-hibrido', 'escudo.vigia-escudo']
+        : [arma, 'armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.iarann-couraca', 'escudo.vigia-escudo']
       const itens = pecas.map(id => ({ idDaDefinicao: id, idDaInstancia: `teste-${id}`, nivelDeReforco: reforcado ? 2 as const : 1 as const }))
       const pontos = nivel - 1
       const atributos = { ...inicial.personagem.atributos }
@@ -148,6 +191,9 @@ describe('dificuldades altas', () => {
     }
     expect(lutar(25, false)).toBe(0)
     expect(lutar(45, true)).toBeGreaterThanOrEqual(20)
+    const antes = lutar(35, false)
+    const depois = lutar(35, false, 'arma.grianchloch-espada')
+    expect(depois, `Espada de Grianchloch: ${antes} para ${depois} de 30`).toBeGreaterThan(antes)
   })
 })
 

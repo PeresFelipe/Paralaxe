@@ -4,6 +4,10 @@ import { IconeDoJogo } from "@/components/jogo";
 import { Button } from "@/components/ui";
 import type { TipoDoAviso } from "@/hooks/useAplicativoDaPartida";
 
+/** O desenho acompanha o assunto do aviso; a forja fica para o que foi fabricado. */
+const obterIconeDaNovidade = (mensagem: string) =>
+  /^Conquista|conquistas liberadas/.test(mensagem) ? "coroa-moeda" : /pacote/i.test(mensagem) && !/amizade/i.test(mensagem) ? "livro-abrir" : /amizade|pedido|quadro|história/i.test(mensagem) ? "quadro" : "ferreiro";
+
 export default function AvisoDoJogo({ ref, mensagem, tipo, aoDispensar }: {
   ref: Ref<HTMLDivElement>;
   mensagem: string;
@@ -20,13 +24,13 @@ export default function AvisoDoJogo({ ref, mensagem, tipo, aoDispensar }: {
     >
       <span className="jogo-aviso-icone" aria-hidden="true">
         <IconeDoJogo
-          icone={tipo === "conquista" ? "ferreiro" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "picareta" : "elmo-barbuta"}
+          icone={tipo === "conquista" ? obterIconeDaNovidade(mensagem) : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "picareta" : "elmo-barbuta"}
           tamanho={24}
         />
       </span>
       <div className="jogo-aviso-conteudo">
         <span className="jogo-aviso-rotulo">
-          {tipo === "erro" ? "Não deu certo" : tipo === "conquista" ? "Conquista" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "Trabalho" : "Registro da jornada"}
+          {tipo === "erro" ? "Não deu certo" : tipo === "conquista" ? "Novidade" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "Trabalho" : "Registro da jornada"}
         </span>
         <p className="jogo-aviso-mensagem">{mensagem}</p>
       </div>

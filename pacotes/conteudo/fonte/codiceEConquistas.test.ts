@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { atualizarCodiceEDesafios, DESAFIOS, ENTRADAS_DO_CODICE, obterDescobertasComprovadas } from './codiceEDesafios'
+import { atualizarCodiceEConquistas, ENTRADAS_DO_CODICE, obterDescobertasComprovadas } from './codiceEConquistas'
+import { CONQUISTAS } from './conquistas'
 import { criarPartidaLocal } from '@paralaxe/dominio'
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from './criacaoDePersonagem'
 
@@ -9,7 +10,7 @@ function partidaInicial() {
   return criarPartidaLocal({ idDaPartida: 'codice-teste', criadoEm: '2026-10-29T12:00:00.000Z', versaoDoConteudo: 'test', nomeDoPersonagem: 'Teste', classeDoPersonagem: classe, presente })
 }
 
-describe('Códice e Desafios', () => {
+describe('Códice e conquistas', () => {
   it('descobre a classe e equipamento inicial sem inferir fabricações não realizadas', () => {
     const partida = partidaInicial()
     const ids = obterDescobertasComprovadas(partida)
@@ -18,26 +19,27 @@ describe('Códice e Desafios', () => {
     expect(ids.some((id) => id.startsWith('receita.'))).toBe(false)
   })
 
-  it('registra fabricação, progresso do Códice e conclusão de desafio de forma persistente', () => {
+  it('registra fabricação, progresso do Códice e conclusão de conquista de forma persistente', () => {
     const partida = partidaInicial()
     const comFabricacao = { ...partida, jornada: { meta: null, idsDasReceitasFabricadas: ['receita.metalurgia.tratada-cloch'] } }
-    const atualizado = atualizarCodiceEDesafios(comFabricacao)
+    const atualizado = atualizarCodiceEConquistas(comFabricacao)
     expect(atualizado.codice.idsDescobertos).toContain('receita.receita.metalurgia.tratada-cloch')
     expect(atualizado.desafios.idsConcluidos).toContain('desafio.primeira-receita')
-    expect(atualizarCodiceEDesafios(atualizado)).toBe(atualizado)
+    expect(atualizarCodiceEConquistas(atualizado)).toBe(atualizado)
     expect(ENTRADAS_DO_CODICE.length).toBeGreaterThan(60)
-    expect(DESAFIOS.length).toBeGreaterThan(0)
+    expect(CONQUISTAS.length).toBeGreaterThan(0)
   })
 
-  it('paga cada desafio uma única vez, inclusive os concluídos antes de existir prêmio', () => {
+  it('paga cada conquista uma única vez, inclusive as concluídas antes de existir prêmio', () => {
     const partida = partidaInicial()
-    const primeira = atualizarCodiceEDesafios({ ...partida, jornada: { meta: null, idsDasReceitasFabricadas: ['receita.metalurgia.tratada-cloch'] } })
-    const moedas = DESAFIOS.find(item => item.id === 'desafio.primeira-receita')!.moedas
+    const primeira = atualizarCodiceEConquistas({ ...partida, jornada: { meta: null, idsDasReceitasFabricadas: ['receita.metalurgia.tratada-cloch'] } })
+    const moedas = CONQUISTAS.find(item => item.id === 'desafio.primeira-receita')!.moedas
     expect(primeira.personagem.ouro).toBe(partida.personagem.ouro + moedas)
-    expect(atualizarCodiceEDesafios(primeira)).toBe(primeira)
-    const antiga = { ...partida, desafios: { idsConcluidos: DESAFIOS.map(item => item.id) } }
-    const paga = atualizarCodiceEDesafios(antiga)
-    expect(paga.personagem.ouro).toBe(partida.personagem.ouro + DESAFIOS.reduce((soma, item) => soma + item.moedas, 0))
-    expect(atualizarCodiceEDesafios(paga)).toBe(paga)
+    expect(primeira.desafios.idsPremiados).toEqual(['desafio.primeira-receita'])
+    expect(atualizarCodiceEConquistas(primeira)).toBe(primeira)
+    const antiga = { ...partida, desafios: { idsConcluidos: CONQUISTAS.map(item => item.id) } }
+    const paga = atualizarCodiceEConquistas(antiga)
+    expect(paga.personagem.ouro).toBe(partida.personagem.ouro + CONQUISTAS.reduce((soma, item) => soma + item.moedas, 0))
+    expect(atualizarCodiceEConquistas(paga)).toBe(paga)
   })
 })

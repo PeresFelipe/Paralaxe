@@ -1,6 +1,7 @@
 /**
  * @file Números do herói em combate, derivados de atributos, equipamento, prestígio, obras e cartas.
  */
+import { obterEfeitosDePrestigio } from './efeitosDePrestigio'
 import { escalonamentoContribuicao, limitar } from './calculosDeCombate'
 import { type DefinicaoDeCarta, obterCartaEquipada } from './cartas'
 import { type GrauDeEscalonamento, type TipoDeDano, lerAfixo, obterValorPrincipalDoEquipamento } from './equipamento'
@@ -55,6 +56,7 @@ export function derivarEstatisticasDeCombateDoJogador(
   let maximoManaBonus = 0
   let maximoFolegoBonus = 0
   const prestigios = new Set(partida.personagem.prestigio.idsDosNosDesbloqueados)
+  const efeitos = obterEfeitosDePrestigio(partida.personagem.prestigio.idsDosNosDesbloqueados)
   if (prestigios.has('prestigio.corpo.constituicao')) atributos.vitalidade += 2
   if (prestigios.has('prestigio.corpo.impeto')) atributos.forca += 1
   if (prestigios.has('prestigio.corpo.segundo-folego')) atributos.vitalidade += 1
@@ -68,6 +70,7 @@ export function derivarEstatisticasDeCombateDoJogador(
   if (prestigios.has('prestigio.espirito.espiritual-resistencia')) atributos.fe += 1
   if (prestigios.has('prestigio.espirito.companhia-laco')) atributos.fe += 1
   if (prestigios.has('prestigio.espirito.comunhao')) atributos.fe += 2
+  if (prestigios.has('prestigio.espirito.intercessao')) atributos.vitalidade += 1
   if (prestigios.has('prestigio.tecnica.firme-mao')) atributos.destreza += 1
   if (prestigios.has('prestigio.tecnica.preciso-golpe')) atributos.destreza += 1
   if (prestigios.has('prestigio.tecnica.combate-ritmo')) atributos.destreza += 1
@@ -116,7 +119,7 @@ export function derivarEstatisticasDeCombateDoJogador(
     maoPrincipal.definicao.estatisticaPrincipal?.tipo === "ataque"
       ? obterValorPrincipalDoEquipamento(maoPrincipal.definicao, maoPrincipal.instancia.nivelDeReforco) ?? 0
       : 0
-  const velocidadeBonus = Math.min(0.25, atributos.destreza * 0.004)
+  const velocidadeBonus = Math.min(0.25, atributos.destreza * 0.004) + efeitos.bonusDeRitmo
   const carta = obterCartaEquipada(partida, 'combate', id => catalogo.obterDefinicaoDeCarta?.(id))
   const fracaoDaCarta = (tipo: DefinicaoDeCarta['efeito']['tipo']) => carta?.carta.efeito.tipo === tipo ? carta.valor / 100 : 0
 
@@ -130,13 +133,13 @@ export function derivarEstatisticasDeCombateDoJogador(
     defesa,
     evasao: 100,
     precisao: 100 + atributos.destreza * 2 + simplesPrecisaoBonus + (prestigios.has('prestigio.tecnica.firme-mao') ? 8 : 0),
-    chanceDeCritico: 0.05 + atributos.destreza * 0.0025 + (prestigios.has('prestigio.tecnica.preciso-golpe') ? 0.03 : 0) + (prestigios.has('prestigio.tecnica.oportunismo') ? 0.02 : 0) + fracaoDaCarta('critico'),
+    chanceDeCritico: 0.05 + atributos.destreza * 0.0025 + (prestigios.has('prestigio.tecnica.preciso-golpe') ? 0.03 : 0) + (prestigios.has('prestigio.tecnica.oportunismo') ? 0.02 : 0) + (prestigios.has('prestigio.hibrido.tecnica-espirito.inquisidor') ? 0.03 : 0) + fracaoDaCarta('critico'),
     poderDoAtaqueBasico: armaPoder,
     tipoDeDanoBasico: maoPrincipal.definicao.combateDaArma.tipoDeDano,
     intervaloDeAcaoEmSegundos: maoPrincipal.definicao.combateDaArma.intervaloDeAcaoEmSegundos / (1 + velocidadeBonus),
     escalonamentoDaArma: maoPrincipal.definicao.combateDaArma.escalonamento,
-    multiplicadorDeDano: 1 + fracaoDaCarta('dano'),
-    multiplicadorDeDanoRecebido: 1 - fracaoDaCarta('protecao'),
+    multiplicadorDeDano: (1 + fracaoDaCarta('dano')) * efeitos.multiplicadorDeDano,
+    multiplicadorDeDanoRecebido: (1 - fracaoDaCarta('protecao')) * efeitos.multiplicadorDeDanoRecebido,
   }
 }
 

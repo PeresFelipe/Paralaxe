@@ -11,10 +11,6 @@
 .item-cartao:nth-child(n + 4), .aventura-cartao:nth-child(n + 4) { animation-delay: calc(var(--vida-degrau) * 3); }
 @keyframes vidaSurgir { from { opacity: 0; transform: translateY(var(--ui-dimension-14px)); } }
 
-/* Cartões inclinam na direção do ponteiro e recebem um foco de luz. */
-[data-vida-foco] { position: relative; transform: perspective(var(--vida-perspectiva)) rotateX(var(--vida-rx)) rotateY(var(--vida-ry)) !important; will-change: transform; }
-[data-vida-foco]::after { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; content: ''; background: radial-gradient(circle at var(--vida-luz-x) var(--vida-luz-y), var(--vida-cor-foco), transparent 55%); }
-
 /* Botões cedem ao toque. */
 button:not(:disabled):active { scale: .97; }
 .principal-navegacao > button[aria-current='page'] .jogo-icone { animation: vidaFlutuar var(--vida-tempo-respiro) infinite; }

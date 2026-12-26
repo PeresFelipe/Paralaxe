@@ -11,7 +11,6 @@ export default function RetratoVivo({ idDaClasse, compacto = false }: { idDaClas
   return (
     <div className={`${estilos.palco} ${compacto ? estilos.compacto : ''}`} aria-hidden="true"
       onPointerDown={evento => celebrar(evento.currentTarget, 'magia')}>
-      <span className={estilos.halo} />
       <span className={estilos.sombra} />
       <span className={estilos.heroi}>
         {folha

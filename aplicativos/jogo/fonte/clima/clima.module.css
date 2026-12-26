@@ -1,0 +1,20 @@
+/* O desenho é maior que a cena e anda um número inteiro de ladrilhos: o laço não tem emenda. */
+.camada { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.desenho { position: absolute; inset: calc(-1 * var(--clima-alcance)); background-size: var(--clima-ladrilho) auto; image-rendering: pixelated; will-change: transform; }
+.camada[data-clima='sol'] { background: var(--clima-luz-do-sol); }
+.camada[data-clima='chuva'] { background: var(--clima-luz-da-chuva); }
+.camada[data-clima='neblina'] { background: var(--clima-luz-da-neblina); }
+.camada[data-clima='sol'] .desenho { --clima-ladrilho: var(--clima-ladrilho-pequeno); animation: poeira var(--clima-tempo-do-sol) infinite; }
+.camada[data-clima='chuva'] .desenho { --clima-ladrilho: var(--clima-ladrilho-pequeno); animation: chover var(--clima-tempo-da-chuva) infinite; }
+.camada[data-clima='neblina'] .desenho { --clima-ladrilho: var(--clima-ladrilho-grande); animation: soprar var(--clima-tempo-da-neblina) infinite; }
+.camada[data-clima='vento'] .desenho { --clima-ladrilho: var(--clima-ladrilho-medio); animation: soprar var(--clima-tempo-do-vento) infinite; }
+.cena { position: relative; }
+.faixa { display: flex; align-items: center; gap: var(--ui-space-2); min-width: 0; margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.faixa > span:first-child { flex: none; }
+.faixa strong { color: var(--ui-color-text); }
+
+@keyframes chover { to { transform: translate(calc(-1 * var(--clima-ladrilho)), calc(3 * var(--clima-ladrilho))); } }
+@keyframes soprar { to { transform: translateX(var(--clima-ladrilho)); } }
+@keyframes poeira { to { transform: translate(var(--clima-ladrilho), calc(-1 * var(--clima-ladrilho))); } }
+@media (prefers-reduced-motion: reduce) { .camada .desenho { animation: none !important; } }
+:global(html[data-preferencia-movimento='reduzido']) .camada .desenho { animation: none !important; }

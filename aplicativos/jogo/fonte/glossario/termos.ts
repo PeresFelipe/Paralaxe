@@ -25,6 +25,8 @@ export const TERMOS = {
   risco: { grupo: 'jogo', nome: 'Em risco', texto: 'O que você acha na masmorra só é seu depois de sair em segurança.' },
   animo: { grupo: 'jogo', nome: 'Ânimo', texto: 'Trabalhar junta Ânimo, com o jogo aberto ou fechado. Cada um dobra um saque nos caminhos. Em Dún Liath, até quatro melhoram a chance de peça rara.' },
   vidaReal: { grupo: 'jogo', nome: 'Vida Real', texto: 'Conte o que você fez fora do jogo, em Atividades, e receba XP. Vale até 40 minutos por dia.' },
+  amizade: { grupo: 'jogo', nome: 'Amizade', texto: 'Cresce a cada pedido entregue a um morador e nunca diminui. Dá presentes e pedidos que pagam mais.' },
+  clima: { grupo: 'jogo', nome: 'Clima', texto: 'Muda sozinho ao longo do dia. Cada clima faz um ofício de coleta render 5% a mais, também com o jogo fechado.' },
   prestigio: { grupo: 'jogo', nome: 'Prestígio', texto: 'Recomeçar do nível 1 em troca de melhorias que ficam para sempre.' },
 } as const satisfies Record<string, { grupo: 'heroi' | 'luta' | 'jogo'; nome: string; texto: string }>
 

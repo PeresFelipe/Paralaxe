@@ -1,0 +1,24 @@
+.raiz { display: grid; gap: var(--ui-space-3); min-width: 0; }
+.raiz h2 { margin: 0; font-size: var(--ui-font-size-lg); }
+.raiz p, .janela p { margin: 0; }
+.lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-270px)), 1fr)); gap: var(--ui-space-4); margin: 0; padding: 0; list-style: none; }
+/* Em coluna, para os botões dos dois cartões ficarem na mesma linha. */
+.lista > li { display: grid; min-width: 0; }
+.cartao { display: flex; flex-direction: column; gap: var(--ui-space-3); min-width: 0; }
+.morador, .cabecalho { display: flex; align-items: center; gap: var(--ui-space-3); }
+.morador > div, .cabecalho > div { flex: 1 1 auto; min-width: 0; }
+.morador h3 { margin: 0; font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-tight); }
+.morador p, .cabecalho p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.retrato { flex: none; box-sizing: border-box; width: var(--ui-dimension-48px); height: var(--ui-dimension-48px); padding: var(--ui-space-1); border: var(--ui-size-border) solid var(--ui-color-border); background: var(--ui-color-surface-sunken); image-rendering: pixelated; }
+.progresso { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); font-variant-numeric: tabular-nums; }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-block-start: auto; }
+.acoes > :first-child { flex: 1 1 auto; }
+.janela[open] { display: grid; gap: var(--ui-space-4); }
+.janela { box-sizing: border-box; width: min(calc(100% - 2 * var(--ui-space-4)), var(--guia-largura-da-janela)); max-height: calc(100dvh - 2 * var(--ui-space-4)); padding: var(--ui-space-4); overflow: auto; border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-xl); background: var(--ui-color-surface-raised); color: var(--ui-color-text); }
+.cabecalho h2 { margin: 0; font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); line-height: var(--ui-line-height-tight); }
+.cabecalho > button { flex: none; min-height: var(--ui-dimension-44px); }
+.cabecalho > button > [data-ui-slot='label'] { white-space: nowrap; }
+.texto { display: grid; gap: var(--ui-space-3); line-height: var(--ui-line-height-normal); }
+.texto h3 { margin: 0; font-size: var(--ui-font-size-md); }
+.respostas { display: grid; gap: var(--ui-space-2); }
+.ganho { font-weight: var(--ui-font-weight-semibold); text-align: center; }

@@ -6,7 +6,7 @@ import InformacoesDoItem from '@/itens/InformacoesDoItem'
 import { rotulosDosEspacos, rotulosDosItens } from '@/rotulosDoJogo'
 import estilos from '@/apresentacao/PainelDoCodice.module.css'
 
-const rotulos: Record<CategoriaDoCodice, string> = { classe: 'Classes', oficio: 'Ofícios', atividade: 'Trabalhos', receita: 'Receitas', material: 'Materiais', equipamento: 'Equipamentos', tecnica: 'Técnicas', inimigo: 'Inimigos', masmorra: 'Masmorras', sala: 'Salas' }
+const rotulos: Record<CategoriaDoCodice, string> = { classe: 'Classes', oficio: 'Ofícios', atividade: 'Trabalhos', receita: 'Receitas', material: 'Materiais', equipamento: 'Equipamentos', tecnica: 'Técnicas', inimigo: 'Inimigos', masmorra: 'Masmorras', sala: 'Salas', memoria: 'Memórias da pedra' }
 /** Materiais guardam no catálogo só o identificador; o nome de exibição vem dos rótulos do jogo. */
 const obterIdDoMaterial = (id: string) => id.replace(/^material\./, '')
 const nomear = ({ id, categoria, nome }: (typeof ENTRADAS_DO_CODICE)[number]) => categoria === 'material' ? rotulosDosItens[obterIdDoMaterial(id)] ?? nome : nome

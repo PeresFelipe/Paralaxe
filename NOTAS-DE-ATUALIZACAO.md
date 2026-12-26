@@ -16,6 +16,107 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.30.0 - 26/12/2026
+
+### Novidades
+
+- Nova arma na Forja: a Espada de Grianchloch, liberada no nível 90 do ofício. Ela fica mais forte com a Força e ajuda o Guerreiro e o Errante na masmorra Impossível.
+- A receita leva 3 Grianchloch Refinado, 3 Cruach e 1 Iúr.
+
+## 0.29.0 - 26/12/2026
+
+### Novidades
+
+- Nova arma na Forja: a Maça de Grianchloch, liberada no nível 90 do ofício. Ela fica mais forte com a Fé e ajuda o Acólito na masmorra Impossível.
+- A receita leva 3 Grianchloch Refinado, 2 Iúr e 2 Cruach.
+
+## 0.28.2 - 26/12/2026
+
+### Novidades
+
+- O Acólito causa mais dano: a Maça Simples agora fica mais forte com a Fé, e a Maça do Bastião aproveita melhor esse atributo.
+- A mudança vale também para quem já joga.
+
+## 0.28.1 - 26/12/2026
+
+### Novidades
+
+- Os corações das amizades ganharam um desenho novo, fácil de ver.
+
+### Correções
+
+- Um escudo fraco não apaga mais um escudo forte que ainda está ativo na luta.
+- Depois do Prestígio, os pedidos que ficaram longe demais do seu nível mudam sozinhos, sem gastar a troca do quadro.
+- No tablet, o nome Conquistas não sai mais da aba.
+- No celular, as abas do Personagem têm a mesma largura dos cartões.
+- Os retratos do Quadro de Pedidos ficam na mesma altura em todos os cartões.
+- Os filtros das Conquistas e o botão Revelar todas cabem melhor em telas pequenas.
+- Com a letra aumentada, o Quadro de Pedidos na Cidade e as abas do Personagem não cortam mais as palavras, e o nome na luta ocupa no máximo duas linhas.
+- O desenho de cada aviso combina com o assunto dele.
+
+## 0.28.0 - 26/12/2026
+
+### Novidades
+
+- O Mago ficou mais forte: Pulso Arcano e Faísca Arcana causam mais dano e crescem mais com a Inteligência.
+- Pulso Arcano agora também ergue um escudo, que reduz 25% do dano recebido por 4 segundos.
+- O Errante ficou mais forte: Abertura causa mais dano e volta a ficar pronta 1 segundo antes.
+- As mudanças valem para quem já joga, sem precisar fazer nada. As outras classes continuam iguais.
+
+## 0.27.0 - 26/12/2026
+
+### Novidades
+
+- Amizade com os moradores: cada pedido entregue aproxima você de quem pediu. São cinco níveis, com moedas, pacotes de cartas, pedidos que pagam mais e falas novas. A amizade nunca diminui.
+- O que você já fez pelos moradores conta: ao abrir um personagem antigo, as amizades já começam no nível merecido.
+- Clima: sol, chuva, neblina e vento passam pela Cidade, pela Estrada Baixa e pelo Bosque Antigo. Cada um faz um ofício de coleta render 5% a mais, com o jogo aberto ou fechado. Nenhum atrapalha.
+- A árvore de Prestígio virou um desenho, com pontos ligados por linhas. Toque em um ponto para ver o que ele faz antes de gastar.
+- No meio de cada ramo da árvore você escolhe um de dois lados, e os dois levam ao fim.
+- Vários pontos da árvore ficaram mais fortes ou ganharam efeito na luta. O que você já tinha continua seu.
+- Refazer a árvore é de graça: seus pontos voltam para você escolher de novo.
+
+### Correções
+
+- Tadhg e Ruad quase não apareciam no Quadro de Pedidos. Agora os sete moradores se revezam.
+- O ponto Intercessão, da árvore, não entregava a Vitalidade prometida. Agora entrega.
+
+## 0.26.0 - 26/12/2026
+
+### Novidades
+
+- Agora são 100 conquistas, cada uma com o seu desenho: ofícios, lutas, Dún Liath, equipamentos, cartas, Cidade e herói.
+- Os 10 desafios de antes viraram conquistas. O que você já tinha feito continua feito.
+- Quando você libera uma conquista, um aviso aparece no alto da tela com o desenho, o nome e as moedas ganhas. Durante uma luta, ele espera a luta acabar.
+- A nova aba Conquistas, em Personagem, mostra todas, quanto falta para cada uma e as que estão mais perto de você.
+- O que você já fez conta: ao abrir um personagem antigo, as conquistas merecidas são liberadas e pagas de uma vez.
+
+## 0.25.0 - 26/12/2026
+
+### Novidades
+
+- Histórias dos moradores: Maeve, da taverna, e Orla, a maga, têm três capítulos cada, com conversa, tarefa e desfecho.
+- Maeve começa a conversar depois do seu primeiro quadro de pedidos fechado. Orla também espera você vencer Dún Liath.
+- Você escolhe o que responder. Eles lembram do que você decidiu, e a última escolha muda um canto do mapa da cidade.
+- Cada capítulo paga moedas, e o último também dá um pacote de cartas. Não há prazo, e nenhuma resposta paga mais que outra.
+- Em Relembrar, você lê de novo o que já aconteceu.
+
+## 0.24.0 - 25/12/2026
+
+### Novidades
+
+- O jogo ganhou uma letra própria nos títulos, no mesmo traço pixelado dos desenhos e com todos os acentos.
+- Botões, painéis e abas agora têm cantos retos e relevo de pixel, no lugar de brilhos e degradês.
+- Na criação do personagem, tudo fica centralizado e cada presente mostra o seu desenho.
+- A tela de entrada e várias telas do jogo têm menos texto repetido.
+- A Pedra Sem Nome agora guarda sete memórias de Dún Liath. Leve a pedra na bolsa e escute o que ela lembra em certos encontros. Quem ouvir todas descobre o nome dela.
+- Quem escolheu outro presente pode achar a Pedra Sem Nome na Estante Oculta, em Dún Liath.
+- Novo desafio: O nome da pedra, com prêmio de 60 moedas.
+
+### Correções
+
+- Na revisão do personagem, os nomes e as escolhas apareciam grudados.
+- A Pedra Sem Nome prometia segredos e não fazia nada.
+
 ## 0.23.1 - 25/12/2026
 
 ### Correções

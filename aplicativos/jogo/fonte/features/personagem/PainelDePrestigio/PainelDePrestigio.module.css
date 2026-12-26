@@ -1,4 +1,4 @@
-/* Prestígio: um resumo, depois um caminho da árvore por vez. */
+/* Prestígio: o resumo e a confirmação do reinício. */
 .screen { display: grid; min-inline-size: 0; gap: var(--ui-space-3-5); }
 .screen :is(h2, h3, p) { margin: 0; }
 .resumo { display: grid; gap: var(--ui-space-3); }
@@ -16,18 +16,6 @@
 .requisito { display: grid; gap: var(--ui-space-1); font-size: var(--ui-font-size-sm); }
 .preparar { justify-self: start; }
 .somenteLeitor { position: absolute; inline-size: var(--ui-dimension-1px); block-size: var(--ui-dimension-1px); overflow: hidden; clip-path: inset(50%); }
-.caminhos { display: flex; flex-wrap: wrap; gap: var(--ui-space-1-5); margin-block-end: var(--ui-space-3); }
-.caminhos > button { flex: 0 0 auto; min-height: var(--ui-dimension-44px); white-space: nowrap; }
-@media (max-width: 30rem) { .caminhos > button { flex: 1 1 auto; } }
-.nos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
-.nos > button { align-content: start; animation: noAcende var(--vida-tempo-entrada) backwards; }
-.nos > button:nth-child(n + 3) { animation-delay: var(--vida-degrau); }
-.nos > button:nth-child(n + 5) { animation-delay: calc(var(--vida-degrau) * 2); }
-.combinacoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); }
-.combinacoes > div { display: grid; align-content: start; gap: var(--ui-space-2); }
-.combinacoes h3 { color: var(--ui-color-warning-text); font-size: var(--ui-font-size-sm); }
-.combinacoes .nos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@keyframes noAcende { from { opacity: 0; transform: scale(.94); } }
 @keyframes medalhaChama { 50% { box-shadow: 0 0 0 var(--ui-space-1) var(--vida-cor-foco); } }
 
 .confirmation {
@@ -67,12 +55,11 @@
 .previa dt { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
 .previa dd { margin: 0; color: var(--ui-color-text); font-weight: var(--ui-font-weight-semibold); overflow-wrap: anywhere; }
 .confirmation .avisoPrevia { color: var(--ui-color-text); }
-@media (max-width: 60rem) { .combinacoes { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 45rem) {
-  .nos, .combinacoes .nos, .previa { grid-template-columns: minmax(0, 1fr); }
+  .previa { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .nos > button, .medalhas strong { animation: none !important; } }
-:global(html[data-preferencia-movimento='reduzido']) :is(.nos > button, .medalhas strong) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .medalhas strong { animation: none !important; } }
+:global(html[data-preferencia-movimento='reduzido']) .medalhas strong { animation: none !important; }
 @media (max-width: 23rem) { .medalhas > li { padding-inline: 0; font-size: var(--ui-font-size-2xs); } }
 @media (max-width: 23rem) { .medalhas > li { flex-direction: column; } }
 @media (max-width: 45rem) { :global(html[data-tela-apertada]) .medalhas { grid-template-columns: minmax(0, 1fr); } :global(html[data-tela-apertada]) .medalhas > li { justify-content: flex-start; } :global(html[data-tela-apertada]) .cabecalho { flex-wrap: wrap; } :global(html[data-tela-apertada]) .cabecalho > div:first-child { flex: 1 1 var(--ui-dimension-180px); } }

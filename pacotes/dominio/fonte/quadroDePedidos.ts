@@ -4,6 +4,7 @@
  */
 import { obterCopiasDaCarta, obterNivelDaCarta, NIVEL_MAXIMO_DA_CARTA, type DefinicaoDeCarta, type TipoDoPacote } from './cartas'
 import { contarVitorias } from './caminhos'
+import { calcularMoedasDoPedido, obterAmizade } from './amizades'
 import { quantidadeDeMaterial, retirarMateriais, totalDeMelhoriasDaCidade } from './legadoDaCidade'
 import type { PartidaLocal } from './personagem'
 
@@ -68,12 +69,18 @@ export function quadroEstaLiberado({ combate }: Pick<PartidaLocal, 'combate'>) {
   return combate.loboDerrotado
 }
 
+/** Paga com o acréscimo da amizade, guarda o valor pago no pedido e soma um pedido à amizade de quem pediu. */
 function pagar(partida: PartidaLocal, concluidos: readonly PedidoDoQuadro[]): PartidaLocal {
   const estado = partida.pedidos!
+  const pagos = new Map(concluidos.map(pedido => [pedido, calcularMoedasDoPedido(partida, pedido)]))
+  const amizades = { ...partida.amizades }
+  for (const { modo } of concluidos) amizades[modo] = { ...obterAmizade(partida, modo), pedidos: obterAmizade(partida, modo).pedidos + 1 }
   return {
     ...partida,
-    personagem: { ...partida.personagem, ouro: partida.personagem.ouro + concluidos.reduce((soma, { moedas }) => soma + moedas, 0) },
-    pedidos: { ...estado, pedidos: estado.pedidos.map(pedido => concluidos.includes(pedido) ? { ...pedido, concluido: true } : pedido) },
+    personagem: { ...partida.personagem, ouro: partida.personagem.ouro + [...pagos.values()].reduce((soma, moedas) => soma + moedas, 0) },
+    // Partida antiga: a contagem inicial, feita pelo catálogo, já vai incluir este pedido.
+    ...(partida.amizades ? { amizades } : {}),
+    pedidos: { ...estado, pedidos: estado.pedidos.map(pedido => pagos.has(pedido) ? { ...pedido, moedas: pagos.get(pedido)!, concluido: true } : pedido) },
   }
 }
 

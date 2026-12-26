@@ -120,7 +120,7 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
           <Card as="section" className={estilos.painel}>
             <div className={estilos.painelTitulo}>
               <h2>Trabalhando agora</h2>
-              <Button variant="ghost" size="sm" onClick={() => aoAbrirProfissao(profissaoDoTrabalho)}>Acompanhar →</Button>
+              <Button variant="ghost" size="sm" onClick={() => aoAbrirProfissao(profissaoDoTrabalho)}>Acompanhar</Button>
             </div>
             <IndicadorDeProgressoOcioso partida={partida} compacto />
           </Card>

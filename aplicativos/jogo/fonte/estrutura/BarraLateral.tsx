@@ -23,8 +23,6 @@ export default function BarraLateral({ destino, sugerido, bloqueada, trabalhos, 
           <BrasaoDoParalaxe tamanho={48} />
         </span>
         <strong><LogoDoParalaxe /></strong>
-        <small>Crônicas da Cidade Livre</small>
-        <span className="marca-ornamento" aria-hidden="true" />
       </div>
       <nav className="principal-navegacao" aria-label="Navegação principal">
         {(

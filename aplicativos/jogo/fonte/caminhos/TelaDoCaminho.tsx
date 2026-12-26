@@ -12,6 +12,8 @@ import { IconeDoJogo } from '@/components/jogo'
 import { Button, Card, Checkbox } from '@/components/ui'
 import { obterTecnicaEmUso } from '@/estrada/acontecimentos'
 import type { ControleDoDuelo } from '@/estrada/motorDoDuelo'
+import CamadaDoClima from '@/clima/CamadaDoClima'
+import { useClima } from '@/clima/useClima'
 import PalcoDoDuelo from '@/estrada/PalcoDoDuelo'
 import estilosDaLuta from '@/estrada/estrada.module.css'
 import { BotaoDoGlossario } from '@/glossario/Glossario'
@@ -23,7 +25,7 @@ import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/vida/masmorra/
 import { lerMomentoDaLuta } from '@/vida/masmorra/reproducaoDaLuta'
 import CenaDoLugar from './CenaDoLugar'
 import { descreverItem, escolherCriatura, listarSaque, obterCaminhoAbertoPor } from './escolhas'
-import { obterCenario } from './lugares'
+import { ficaAoArLivre, obterCenario } from './lugares'
 import MiniaturaDaCriatura from './MiniaturaDaCriatura'
 import { useLutaNoCaminho, type PropriedadesDaLutaNoCaminho } from './useLutaNoCaminho'
 import estilos from './caminhos.module.css'
@@ -46,6 +48,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
   caminho: DefinicaoDoCaminho; aoAbrirCaminho: (id: string) => void; aoVerCartas: (espaco: EspacoDaCarta) => void
 }) {
   const { partida } = props
+  const clima = useClima()
   const palco = useRef<ControleDoDuelo | null>(null)
   const cena = useRef<HTMLDivElement>(null)
   const ouvinte = useMemo(() => ({
@@ -119,7 +122,9 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
 
       <div ref={cena} className={estilosDaLuta.cena}>
         {emDuelo
-          ? <PalcoDoDuelo classe={partida.personagem.idDaClasse} idDoInimigo={idDoInimigo} fundo={obterCenario(caminho.id).fundo} controle={palco} />
+          ? <PalcoDoDuelo classe={partida.personagem.idDaClasse} idDoInimigo={idDoInimigo} fundo={obterCenario(caminho.id).fundo} controle={palco}>
+              {ficaAoArLivre(caminho.id) ? <CamadaDoClima clima={clima} /> : null}
+            </PalcoDoDuelo>
           : <CenaDoLugar classe={partida.personagem.idDaClasse} idDoCaminho={caminho.id} criaturas={criaturas} selecionada={idDoInimigo} aoEscolher={definirIdDoInimigo} />}
         {emDuelo && inimigo && momento ? <BarrasDaLuta nome={partida.personagem.nome} recursos={iniciais} momento={momento} inimigo={inimigo} /> : null}
         {luta.ativa && momento ? <>

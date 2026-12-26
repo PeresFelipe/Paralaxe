@@ -11,7 +11,7 @@ export default function CreditosDosRecursos() {
   const [aberto, definirAberto] = useState(false)
   return <div className={estilos.trigger}>
     <Button variant="secondary" icon={<IconeDoJogo icone="livro-abrir" tamanho={24} />} aria-haspopup="dialog" onClick={() => definirAberto(true)}>
-      Créditos e licenças <span aria-hidden="true">→</span>
+      Créditos e licenças
     </Button>
     {aberto ? <Suspense fallback={null}><JanelaDeCreditos aoFechar={() => definirAberto(false)} /></Suspense> : null}
   </div>

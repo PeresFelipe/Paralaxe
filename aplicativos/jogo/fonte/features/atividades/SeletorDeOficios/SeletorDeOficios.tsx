@@ -23,7 +23,7 @@ export function SeletorDeOficios({ aberto, emCurso, idDoPainel, aoAlternar }: Pr
     <nav className={estilos.raiz} aria-label="Ofícios">
       {grupos.map((grupo, indice) => (
         <section className={estilos.grupo} key={grupo.titulo} aria-labelledby={'grupo-oficios-' + indice}>
-          <h2 className={estilos.titulo} id={'grupo-oficios-' + indice}>{grupo.titulo}</h2>
+          <h2 data-rotulo className={estilos.titulo} id={'grupo-oficios-' + indice}>{grupo.titulo}</h2>
           <div className={estilos.grade}>
             {grupo.profissoes.map((profissao) => {
               const expandido = aberto === profissao

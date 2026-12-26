@@ -4,7 +4,7 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 
 ## Fundamentos
 - Fantasia habitada com madeira, pedra, musgo, metal envelhecido e pergaminho.
-- Hierarquia editorial: serifas nos títulos, sans-serif no texto operacional e valores tabulares.
+- Hierarquia: letra pixelada (Jersey 15) nos títulos, sans-serif no texto operacional e valores tabulares.
 - Fundo profundo, painéis elevados e superfícies de foco; âmbar reservado a seleção, progresso e ação primária.
 - Composição contextual; cada mecânica conserva sua geometria especializada.
 
@@ -23,9 +23,13 @@ Revisão: 20/12/2026 · Implementação: `aplicativos/jogo/fonte/mundo-vivo.css`
 | `--ui-color-border` | `#49614d` | separação |
 
 ## Tipografia e forma
-- Marca Antiquity Print local; títulos Georgia/serif; corpo Inter/system-ui.
+- Marca Antiquity Print local (não tem acentos: só para o nome do jogo); títulos Jersey 15 local, com `size-adjust` para igualar a altura do corpo; corpo Inter/system-ui.
+- Superfícies lisas e cantos de 2px (`--ui-radius-*`). Degradê só em cena ou para dar leitura a texto sobre arte.
+- Relevo em degrau seco: `--ui-relevo-do-botao`, `--ui-relevo-do-botao-secundario`, `--ui-relevo-apertado` e `--ui-relevo-do-painel`. Sem sombra desfocada, brilho ou luz que segue o ponteiro.
+- Painel dentro de painel perde a moldura e fica só com o fundo rebaixado.
+- Sem rótulo dourado acima do título, sem seta em botão de ação e sem filete lateral na aba atual. A seta fica para voltar e para mudança de valor (antes → depois).
 - Contornos em verde mineral ou âmbar; cantos 5–18 px com assimetria pontual.
-- Sombras concentradas no HUD, hero e modais, sem aplicar sombra a cada linha de catálogo.
+- Relevo só em painéis, botões e modais, nunca em cada linha de catálogo.
 - Ações primárias e abas: altura mínima de 44 px no mobile; dock de 58 px.
 
 ## Componentes
@@ -93,7 +97,7 @@ A paisagem usa scale lento e bruma/luzes usam transform/opacity. `prefers-reduce
 ## Inventário — tokens e barra de capacidade
 
 - Barras semânticas usam o componente compartilhado `ProgressBar` de `components/ui`; não usar o elemento HTML `progress` diretamente em features.
-- Alvos touch, altura do trilho, raio pill e estilos de alto contraste usam tokens de dimensão e superfície do sistema.
+- Alvos touch, altura do trilho, cantos e estilos de alto contraste usam tokens de dimensão e superfície do sistema.
 - Em ajustes de HUD/dock, valores de contorno, tipografia, espaçamento e camadas devem referenciar tokens; valores brutos em regras visuais comuns falham na análise arquitetural.
 
 

@@ -12,7 +12,7 @@ const botao = (html: string, rotulo: string) => Array.from(html.matchAll(/<butto
 describe('tela de entrada', () => {
   it('oferece Google e convidado, sem pedir nome nem senha', () => {
     const html = renderizar()
-    for (const texto of ['PARALAXE', 'Um refúgio entre as sombras', 'Cada escolha<br/>deixa um legado.', 'Comece sua jornada']) expect(html).toContain(texto)
+    for (const texto of ['PARALAXE', 'Trabalhe, lute e<br/>reerga a Cidade Livre.', 'Entrar no jogo']) expect(html).toContain(texto)
     expect(botao(html, 'Continuar com o Google')).not.toMatch(/\sdisabled=""/)
     expect(botao(html, 'Entrar como convidado')).not.toMatch(/\sdisabled=""/)
     expect(html).not.toContain('<input')

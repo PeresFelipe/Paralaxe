@@ -15,7 +15,7 @@ Medido no catálogo da versão 0.17.2.
 | Ofícios | 116 atividades; quase todo material acima do nível 1 serve a 1 a 4 receitas do próprio ofício ou da Forja | Cada ofício é uma linha paralela |
 | Incursão | A Viga serve a uma única receita; o resto é venda | Repetir só faz sentido por moedas |
 | Cartas | Pacotes vêm só do pacote inicial e de níveis de ofício | Quem luta ou explora não avança a coleção |
-| Metas | 9 desafios, pagos uma vez, e uma meta de fabricação escolhida pela pessoa | Falta um motivo novo a cada visita |
+| Metas | 100 conquistas, pagas uma vez, e uma meta de fabricação escolhida pela pessoa | Falta um motivo novo a cada visita |
 
 Já funciona e fica como está: trabalho com o jogo fechado, resumo da volta, três prestígios, comida e poções dos ofícios usadas na luta, prêmio permanente por obra.
 
@@ -93,7 +93,7 @@ Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco
 **Entregue na 0.19.0:** regras em `pacotes/dominio/fonte/quadroDePedidos.ts`; moradores, alvos e quantidades em `pacotes/conteudo/fonte/quadroDePedidos.ts`; tela em `aplicativos/jogo/fonte/pedidos`.
 
 - Abre depois do Lobo de Estrada. Modo fechado ou esgotado dá lugar a uma entrega de coleta ou de metalurgia, então sempre há três pedidos possíveis sem depender de carta ou obra.
-- Entregas pedem de 3 a 22 minutos de trabalho e pagam o preço do Mercado. Luta, carta e obra pagam 15 moedas, porque já rendem por si. Os alvos giram a cada quadro, sem sorteio.
+- Entregas pedem de 3 a 23 minutos de trabalho e pagam o preço do Mercado. Luta, carta e obra pagam 15 moedas, porque já rendem por si. Os alvos giram a cada quadro, sem sorteio.
 
 | Pedido | Tempo, sem estoque |
 | --- | --- |
@@ -103,6 +103,24 @@ Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco
 
 - Com todas as cartas do tipo escolhido no máximo, fechar paga 60 moedas.
 - **Em aberto:** os quadros não têm limite, então a coleção de cartas enche mais rápido. Pela conta de 10 horas de ofício e dois quadros por dia, cairia de umas três semanas para cerca de metade. É estimativa; medir com jogadores antes de mexer nos pacotes por nível.
+
+#### Amizade com os moradores (0.27.0)
+
+Cada pedido entregue vale 1 ponto com quem pediu, e cada capítulo de história vale 2. A amizade só sobe: não cai com o tempo nem com ausência. Regras em `pacotes/dominio/fonte/amizades.ts`, falas em `pacotes/conteudo/fonte/amizades.ts`, tela em `aplicativos/jogo/fonte/amizades`.
+
+| Nível | Pontos | O que dá |
+| --- | --- | --- |
+| Primeiro contato | 2 | 20 moedas |
+| Boa vizinhança | 5 | pedidos pagam 10% a mais |
+| Confiança | 10 | um pacote de cartas |
+| Amizade | 18 | pedidos pagam 20% a mais |
+| Amizade antiga | 30 | um pacote de cartas |
+
+Quem já fechava quadros recebe a parte de cada morador ao abrir o personagem. Os sete aparecem a cada dois quadros.
+
+#### Clima (0.27.0)
+
+Sol, chuva, neblina e vento se revezam a cada quatro horas, e cada volta de 16 horas passa pelos quatro, em ordem variada. Cada um dá 5% a mais de itens a um ofício de coleta: Lenhador, Pesca, Herbologia e Mineração. O trabalho com o jogo fechado conta igual, e nenhum clima atrapalha. A tela não mostra contagem para a mudança: ninguém precisa entrar em certa hora.
 
 ### 3. Ânimo (feita na 0.20.0)
 

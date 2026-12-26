@@ -2,13 +2,16 @@
 import { CAMINHOS, obterDefinicaoDeInimigo } from '@paralaxe/conteudo'
 import { caminhoEstaAberto, contarVitorias, type PartidaLocal } from '@paralaxe/dominio'
 import { Button } from '@/components/ui'
+import CamadaDoClima from '@/clima/CamadaDoClima'
+import { useClima } from '@/clima/useClima'
 import { obterCaminhoAtual } from './escolhas'
-import { obterCenario } from './lugares'
+import { ficaAoArLivre, obterCenario } from './lugares'
 import MiniaturaDaCriatura from './MiniaturaDaCriatura'
 import estilos from './caminhos.module.css'
 
 export default function MapaDosCaminhos({ partida, aoAbrir }: { partida: PartidaLocal; aoAbrir: (idDoCaminho: string) => void }) {
   const atual = obterCaminhoAtual(partida)
+  const clima = useClima()
   return (
     <ol className={estilos.mapa} aria-label="Caminhos">
       {CAMINHOS.map(caminho => {
@@ -21,6 +24,7 @@ export default function MapaDosCaminhos({ partida, aoAbrir }: { partida: Partida
             <Button variant="location" className={estilos.faixa} disabled={!aberto} onClick={() => aoAbrir(caminho.id)}>
               <span className={estilos.paisagem} style={{ backgroundImage: `url("${obterCenario(caminho.id).fundo}")` }}>
                 {caminho.idsDosInimigos.map(id => <MiniaturaDaCriatura key={id} idDoInimigo={id} oculta={!aberto} />)}
+                {aberto && ficaAoArLivre(caminho.id) ? <CamadaDoClima clima={clima} /> : null}
               </span>
               <span className={estilos.legenda}>
                 <strong>{caminho.nome}</strong>

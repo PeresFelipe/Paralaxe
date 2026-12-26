@@ -18,7 +18,7 @@
 .golpe[data-perto='true'] .barraTrilho { border-color: var(--masmorra-cor-perfeita); }
 .golpe[data-perto='true'] .barraTrilho > span { background: var(--masmorra-cor-perfeita); }
 :global(html[data-tela-apertada]) .barrasMenores { grid-template-columns: minmax(0, 1fr); }
-:global(html[data-tela-apertada]) .barraNome { white-space: normal; }
+:global(html[data-tela-apertada]) .barraNome { display: -webkit-box; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 .comandos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); padding: var(--ui-space-3); }
 .comandos button { min-block-size: var(--ui-dimension-44px); touch-action: manipulation; }

@@ -2,6 +2,7 @@
 import { ATIVIDADES_OCIOSAS_INICIAIS, CAMINHOS, MORADORES_DOS_PEDIDOS, pedidoEstaPronto, RECEITAS_INICIAIS_DE_FABRICACAO } from '@paralaxe/conteudo'
 import { quadroPodeFechar, type IdDaProfissao, type PartidaLocal, type PedidoDoQuadro } from '@paralaxe/dominio'
 import type { DestinoDoPasso } from '@/guia/proximoPasso'
+import { contarMissoesProntas } from '@/missoes/missoes'
 import { rotulosDasProfissoes } from '@/rotulosDoJogo'
 
 /** O ofício do próximo material que falta na bolsa; com tudo em mãos, o que faz o próprio item. */
@@ -32,10 +33,10 @@ export function obterDestinoDoPedido(partida: PartidaLocal, pedido: PedidoDoQuad
   }
 }
 
-/** Entregas prontas ou, com o quadro completo, a escolha do pacote. */
+/** Entregas prontas ou, com o quadro completo, a escolha do pacote; mais as histórias com tarefa pronta. */
 export function contarPendenciasDoQuadro(partida: PartidaLocal): number {
-  if (quadroPodeFechar(partida)) return 1
-  return partida.pedidos?.pedidos.filter(pedido => pedidoEstaPronto(partida, pedido)).length ?? 0
+  const noQuadro = quadroPodeFechar(partida) ? 1 : partida.pedidos?.pedidos.filter(pedido => pedidoEstaPronto(partida, pedido)).length ?? 0
+  return noQuadro + contarMissoesProntas(partida)
 }
 
 /** Avisa uma vez quando o quadro abre, quando um pedido fica pronto para entregar e quando é concluído. */

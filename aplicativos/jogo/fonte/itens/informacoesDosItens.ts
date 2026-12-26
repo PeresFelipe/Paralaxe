@@ -2,7 +2,7 @@
 import {
   ATIVIDADES_OCIOSAS_INICIAIS, CAMINHOS, SAQUES, obterDefinicaoDeInimigo, CONSUMIVEIS_DE_COMBATE, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ, PRESENTES_INICIAIS, PROJETOS_DA_CIDADE, RECEITAS_INICIAIS_DE_FABRICACAO,
 } from '@paralaxe/conteudo'
-import type { DefinicaoDeConsumivelDeCombate, PartidaLocal } from '@paralaxe/dominio'
+import { contarMemoriasOuvidas, ID_DA_PEDRA_SEM_NOME, MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, type DefinicaoDeConsumivelDeCombate, type PartidaLocal } from '@paralaxe/dominio'
 import { rotulosDasProfissoes, rotulosDosRecursos } from '@/rotulosDoJogo'
 
 const CONSUMIVEIS = new Map<string, DefinicaoDeConsumivelDeCombate>(CONSUMIVEIS_DE_COMBATE.map(item => [item.id, item]))
@@ -17,6 +17,7 @@ const EM_DUN_LIATH: Readonly<Record<string, string>> = {
   'item.guarnicao-suprimento-registroDeDados': 'Dún Liath, na Intendência',
   'item.dun-liath.registro-arquivo': 'Dún Liath, no Arquivo Selado',
   'item.dun-liath.lacre-comandante': 'Dún Liath, na primeira vitória no Impossível',
+  [ID_DA_PEDRA_SEM_NOME]: 'Presente do começo da jornada, ou Dún Liath, na Estante Oculta',
 }
 const USOS_NA_HISTORIA: Readonly<Record<string, string>> = {
   'item.chave.enferrujada': 'Abre os Aposentos do Oficial, em Dún Liath',
@@ -68,6 +69,12 @@ export function obterOrigemCurta(id: string): string | null {
   return CAMINHOS.find(({ idsDosInimigos }) => idsDosInimigos.some(inimigo => SAQUES[inimigo]?.itens.some(item => item.idDaDefinicao === id)))?.nome ?? null
 }
 
+function descreverMemorias({ codice }: PartidaLocal) {
+  const ouvidas = contarMemoriasOuvidas(codice.idsDescobertos)
+  return ouvidas === MEMORIAS_DA_PEDRA.length ? `Lembrou o próprio nome, ${NOME_DA_PEDRA.nome}, a Pedra da Paz`
+    : `Leve na bolsa a Dún Liath para ouvir memórias: ${ouvidas} de ${MEMORIAS_DA_PEDRA.length}`
+}
+
 const MAXIMO_DE_USOS = 3
 /** Receitas da mais próxima do começo para a mais avançada, e as obras que o jogador ainda não fez. */
 export function obterUsos(id: string, partida: PartidaLocal): string[] {
@@ -76,6 +83,7 @@ export function obterUsos(id: string, partida: PartidaLocal): string[] {
   const obras = PROJETOS_DA_CIDADE.filter(({ distrito, nivel, materiais }) => nivel > partida.legado.distritos[distrito] && materiais.some(item => item.idDaDefinicao === id)).length
   const restantes = receitas.length - MAXIMO_DE_USOS
   return [
+    ...(id === ID_DA_PEDRA_SEM_NOME ? [descreverMemorias(partida)] : []),
     ...(USOS_NA_HISTORIA[id] ? [USOS_NA_HISTORIA[id]] : []),
     ...receitas.slice(0, MAXIMO_DE_USOS).map(({ nome, idDaProfissao, nivelExigidoDaProfissao }) => `${nome} (${rotulosDasProfissoes[idDaProfissao]} ${nivelExigidoDaProfissao})`),
     ...(restantes > 0 ? [`mais ${restantes} ${restantes === 1 ? 'receita' : 'receitas'}`] : []),

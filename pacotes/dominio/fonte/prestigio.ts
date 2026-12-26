@@ -28,6 +28,8 @@ export interface DefinicaoDeNoDePrestigio {
   camada: number
   tipo: TipoDeNoDePrestigio
   preRequisitos: readonly string[]
+  /** Bifurcação: basta um destes. */
+  basta?: readonly string[]
   requisitosDeRamo?: readonly RequisitoDoRamoDePrestigio[]
   caminhoHibrido?: string
 }
@@ -41,6 +43,7 @@ const puroNo = (
   custo: number,
   camada: number,
   preRequisitos: readonly string[],
+  basta?: readonly string[],
 ): DefinicaoDeNoDePrestigio => ({
   id,
   grupo,
@@ -50,6 +53,7 @@ const puroNo = (
   camada,
   tipo: "puro",
   preRequisitos,
+  ...(basta ? { basta } : {}),
 })
 
 /** Monta um nó que combina ramos, incluindo a quantidade mínima de nós puros de cada origem. */
@@ -77,42 +81,42 @@ const hibridoNo = (
 
 /** Árvore declarativa: IDs persistidos conectam pré-requisitos e escolhas já gravadas. */
 export const NOS_DE_PRESTIGIO: readonly DefinicaoDeNoDePrestigio[] = [
-  puroNo("corpo", "prestigio.corpo.constituicao", 'Constituição', 'Concede +2 Vitalidade e +24 de Vida máxima.', 1, 1, []),
-  puroNo("corpo", "prestigio.corpo.folego-de-guerra", 'Fôlego de Guerra', "Concede +16 Fôlego máximo e +2 de recuperação por segundo.", 1, 2, ["prestigio.corpo.constituicao"]),
-  puroNo("corpo", "prestigio.corpo.impeto", 'Ímpeto', '+1 Força.', 2, 3, ["prestigio.corpo.folego-de-guerra"]),
-  puroNo("corpo", "prestigio.corpo.inabalavel", 'Inabalável', '+8 Defesa e redução de 20% no primeiro golpe relevante recebido no combate.', 2, 4, ["prestigio.corpo.impeto"]),
-  puroNo("corpo", "prestigio.corpo.segundo-folego", 'Segundo Fôlego', "+1 Vitalidade. Uma vez por combate, sobreviver a um golpe com até 25% de Vida restaura 20% da Vida e do Fôlego máximos.", 2, 5, ["prestigio.corpo.inabalavel"]),
-  puroNo("corpo", "prestigio.corpo.ultimo-resistenciaFinal", 'Último Bastião', "+1 Vitalidade, +12 Defesa e +1 recuperação de Fôlego. A Defesa aumenta 25% abaixo de 35% de Vida.", 2, 6, ["prestigio.corpo.segundo-folego"]),
+  puroNo("corpo", "prestigio.corpo.constituicao", 'Constituição', '+2 Vitalidade e +24 de Vida máxima.', 1, 1, []),
+  puroNo("corpo", "prestigio.corpo.folego-de-guerra", 'Fôlego de Guerra', "+16 Fôlego máximo e +2 de recuperação por segundo.", 1, 2, ["prestigio.corpo.constituicao"]),
+  puroNo("corpo", "prestigio.corpo.impeto", 'Ímpeto', '+1 Força e 5% mais dano.', 2, 3, ["prestigio.corpo.folego-de-guerra"]),
+  puroNo("corpo", "prestigio.corpo.inabalavel", 'Inabalável', '+8 Defesa e redução de 20% no primeiro golpe relevante recebido no combate.', 2, 3, ["prestigio.corpo.folego-de-guerra"]),
+  puroNo("corpo", "prestigio.corpo.segundo-folego", 'Segundo Fôlego', "+1 Vitalidade. Uma vez por combate, sobreviver a um golpe com até 25% de Vida restaura 20% da Vida e do Fôlego máximos.", 2, 4, [], ["prestigio.corpo.impeto", "prestigio.corpo.inabalavel"]),
+  puroNo("corpo", "prestigio.corpo.ultimo-resistenciaFinal", 'Último Bastião', "+1 Vitalidade, +12 Defesa e +1 recuperação de Fôlego. A Defesa aumenta 25% abaixo de 35% de Vida.", 2, 5, ["prestigio.corpo.segundo-folego"]),
 
   puroNo("arcano", "prestigio.arcano.mental-reserva", 'Reserva Mental', '+2 Mente e +20 Mana máxima.', 1, 1, []),
   puroNo("arcano", "prestigio.arcano.fluxo-arcano", 'Fluxo Arcano', '+1,5 de regeneração de Mana por segundo.', 1, 2, ["prestigio.arcano.mental-reserva"]),
-  puroNo("arcano", "prestigio.arcano.canalizacao", 'Canalização', '+1 Inteligência.', 2, 3, ["prestigio.arcano.fluxo-arcano"]),
-  puroNo("arcano", "prestigio.arcano.ressonancia", 'Ressonância', '+1 Inteligência.', 2, 4, ["prestigio.arcano.canalizacao"]),
-  puroNo("arcano", "prestigio.arcano.arcano-reserva", 'Reserva Arcana', '+12 Mana máxima e +1 de regeneração de Mana por segundo.', 2, 5, ["prestigio.arcano.ressonancia"]),
-  puroNo("arcano", "prestigio.arcano.sobrecarga", 'Sobrecarga', '+2 Inteligência.', 2, 6, ["prestigio.arcano.arcano-reserva"]),
+  puroNo("arcano", "prestigio.arcano.canalizacao", 'Canalização', '+1 Inteligência. Técnicas de Mana causam 10% mais dano.', 2, 3, ["prestigio.arcano.fluxo-arcano"]),
+  puroNo("arcano", "prestigio.arcano.ressonancia", 'Ressonância', '+1 Inteligência. Técnicas de Mana custam 15% menos.', 2, 3, ["prestigio.arcano.fluxo-arcano"]),
+  puroNo("arcano", "prestigio.arcano.arcano-reserva", 'Reserva Arcana', '+12 Mana máxima e +1 de regeneração de Mana por segundo.', 2, 4, [], ["prestigio.arcano.canalizacao", "prestigio.arcano.ressonancia"]),
+  puroNo("arcano", "prestigio.arcano.sobrecarga", 'Sobrecarga', '+2 Inteligência. Técnicas de Mana causam 15% mais dano.', 2, 5, ["prestigio.arcano.arcano-reserva"]),
 
   puroNo("espirito", "prestigio.espirito.conviccao", 'Convicção', '+2 Fé.', 1, 1, []),
-  puroNo("espirito", "prestigio.espirito.restauradora-graca", 'Graça Restauradora', '+1 Fé, ampliando efeitos que escalam com esse atributo.', 1, 2, ["prestigio.espirito.conviccao"]),
+  puroNo("espirito", "prestigio.espirito.restauradora-graca", 'Graça Restauradora', '+1 Fé e curas 10% mais fortes.', 1, 2, ["prestigio.espirito.conviccao"]),
   puroNo("espirito", "prestigio.espirito.espiritual-resistencia", 'Resistência Espiritual', '+1 Fé e redução de 20% no acúmulo recebido dos cinco estados de combate.', 2, 3, ["prestigio.espirito.restauradora-graca"]),
-  puroNo("espirito", "prestigio.espirito.intercessao", 'Intercessão', '+1 Vitalidade e +6 Defesa.', 2, 4, ["prestigio.espirito.espiritual-resistencia"]),
-  puroNo("espirito", "prestigio.espirito.companhia-laco", 'Vínculo de Companhia', '+1 Fé; o bônus funciona também na configuração solo atual.', 2, 5, ["prestigio.espirito.intercessao"]),
-  puroNo("espirito", "prestigio.espirito.comunhao", 'Comunhão', '+2 Fé e +4 Defesa; o bônus funciona também na configuração solo atual.', 2, 6, ["prestigio.espirito.companhia-laco"]),
+  puroNo("espirito", "prestigio.espirito.intercessao", 'Intercessão', '+1 Vitalidade e +6 Defesa.', 2, 3, ["prestigio.espirito.restauradora-graca"]),
+  puroNo("espirito", "prestigio.espirito.companhia-laco", 'Vínculo de Companhia', '+1 Fé e curas 15% mais fortes.', 2, 4, [], ["prestigio.espirito.espiritual-resistencia", "prestigio.espirito.intercessao"]),
+  puroNo("espirito", "prestigio.espirito.comunhao", 'Comunhão', '+2 Fé e +4 Defesa.', 2, 5, ["prestigio.espirito.companhia-laco"]),
 
   puroNo("tecnica", "prestigio.tecnica.firme-mao", 'Mão Firme', '+1 Destreza e +8 Precisão.', 1, 1, []),
   puroNo("tecnica", "prestigio.tecnica.preciso-golpe", 'Golpe Preciso', '+1 Destreza e +3 pontos percentuais de chance crítica.', 1, 2, ["prestigio.tecnica.firme-mao"]),
-  puroNo("tecnica", "prestigio.tecnica.combate-ritmo", 'Ritmo de Combate', '+1 Destreza.', 2, 3, ["prestigio.tecnica.preciso-golpe"]),
-  puroNo("tecnica", "prestigio.tecnica.oportunismo", 'Oportunismo', '+1 Destreza e +2 pontos percentuais de chance crítica.', 2, 4, ["prestigio.tecnica.combate-ritmo"]),
-  puroNo("tecnica", "prestigio.tecnica.execucao", 'Execução', '+1 Destreza.', 2, 5, ["prestigio.tecnica.oportunismo"]),
-  puroNo("tecnica", "prestigio.tecnica.ritmo-mestre", 'Mestre do Ritmo', '+2 Destreza.', 2, 6, ["prestigio.tecnica.execucao"]),
+  puroNo("tecnica", "prestigio.tecnica.combate-ritmo", 'Ritmo de Combate', '+1 Destreza e ações 5% mais rápidas.', 2, 3, ["prestigio.tecnica.preciso-golpe"]),
+  puroNo("tecnica", "prestigio.tecnica.oportunismo", 'Oportunismo', '+1 Destreza e +2 pontos percentuais de chance crítica.', 2, 3, ["prestigio.tecnica.preciso-golpe"]),
+  puroNo("tecnica", "prestigio.tecnica.execucao", 'Execução', '+1 Destreza e 15% mais dano em inimigos com até 30% de Vida.', 2, 4, [], ["prestigio.tecnica.combate-ritmo", "prestigio.tecnica.oportunismo"]),
+  puroNo("tecnica", "prestigio.tecnica.ritmo-mestre", 'Mestre do Ritmo', '+2 Destreza. Técnicas voltam 10% mais rápido.', 2, 5, ["prestigio.tecnica.execucao"]),
 
   hibridoNo("prestigio.hibrido.corpo-arcano.encantada-arma", "corpo-arcano", 'Arma Encantada', '+1 Força e +1 Inteligência.', 1, 1, [], [{ ramo: "corpo", contagem: 3 }, { ramo: "arcano", contagem: 3 }]),
-  hibridoNo("prestigio.hibrido.corpo-arcano.arcano-guerreiro", "corpo-arcano", 'Guerreiro Arcano', '+1 Força e +1 Inteligência.', 2, 2, ["prestigio.hibrido.corpo-arcano.encantada-arma"], [{ ramo: "corpo", contagem: 4 }, { ramo: "arcano", contagem: 4 }]),
+  hibridoNo("prestigio.hibrido.corpo-arcano.arcano-guerreiro", "corpo-arcano", 'Guerreiro Arcano', '+1 Força, +1 Inteligência e 3% mais dano.', 2, 2, ["prestigio.hibrido.corpo-arcano.encantada-arma"], [{ ramo: "corpo", contagem: 4 }, { ramo: "arcano", contagem: 4 }]),
   hibridoNo("prestigio.hibrido.corpo-espirito.zelo", "corpo-espirito", 'Zelo', '+1 Vitalidade e +1 Fé.', 1, 1, [], [{ ramo: "corpo", contagem: 3 }, { ramo: "espirito", contagem: 3 }]),
-  hibridoNo("prestigio.hibrido.corpo-espirito.sagrado-bastiao", "corpo-espirito", 'Bastião Sagrado', '+1 Vitalidade e +1 Fé.', 2, 2, ["prestigio.hibrido.corpo-espirito.zelo"], [{ ramo: "corpo", contagem: 4 }, { ramo: "espirito", contagem: 4 }]),
+  hibridoNo("prestigio.hibrido.corpo-espirito.sagrado-bastiao", "corpo-espirito", 'Bastião Sagrado', '+1 Vitalidade, +1 Fé e 3% menos dano recebido.', 2, 2, ["prestigio.hibrido.corpo-espirito.zelo"], [{ ramo: "corpo", contagem: 4 }, { ramo: "espirito", contagem: 4 }]),
   hibridoNo("prestigio.hibrido.tecnica-arcano.arcano-lamina", "tecnica-arcano", 'Lâmina Arcana', '+1 Destreza e +1 Inteligência.', 1, 1, [], [{ ramo: "tecnica", contagem: 3 }, { ramo: "arcano", contagem: 3 }]),
-  hibridoNo("prestigio.hibrido.tecnica-arcano.rapido-conjuracao", "tecnica-arcano", 'Conjuração Rápida', '+1 Destreza e +1 Inteligência.', 2, 2, ["prestigio.hibrido.tecnica-arcano.arcano-lamina"], [{ ramo: "tecnica", contagem: 4 }, { ramo: "arcano", contagem: 4 }]),
+  hibridoNo("prestigio.hibrido.tecnica-arcano.rapido-conjuracao", "tecnica-arcano", 'Conjuração Rápida', '+1 Destreza e +1 Inteligência. Técnicas voltam 8% mais rápido.', 2, 2, ["prestigio.hibrido.tecnica-arcano.arcano-lamina"], [{ ramo: "tecnica", contagem: 4 }, { ramo: "arcano", contagem: 4 }]),
   hibridoNo("prestigio.hibrido.tecnica-espirito.conviccao-golpe", "tecnica-espirito", 'Golpe de Convicção', '+1 Destreza e +1 Fé.', 1, 1, [], [{ ramo: "tecnica", contagem: 3 }, { ramo: "espirito", contagem: 3 }]),
-  hibridoNo("prestigio.hibrido.tecnica-espirito.inquisidor", "tecnica-espirito", 'Inquisidor', '+1 Destreza e +1 Fé.', 2, 2, ["prestigio.hibrido.tecnica-espirito.conviccao-golpe"], [{ ramo: "tecnica", contagem: 4 }, { ramo: "espirito", contagem: 4 }]),
+  hibridoNo("prestigio.hibrido.tecnica-espirito.inquisidor", "tecnica-espirito", 'Inquisidor', '+1 Destreza, +1 Fé e +3 pontos percentuais de chance crítica.', 2, 2, ["prestigio.hibrido.tecnica-espirito.conviccao-golpe"], [{ ramo: "tecnica", contagem: 4 }, { ramo: "espirito", contagem: 4 }]),
 ] as const
 
 export const ROTULOS_DOS_RAMOS_DE_PRESTIGIO: Record<RamoPuroDePrestigio, string> = {
@@ -190,6 +194,9 @@ export function obterDisponibilidadeDoNoDePrestigio(
   if (no.preRequisitos.some((preRequisito) => !possuiDesbloqueadoNo(estado, preRequisito))) {
     return { situacao: "bloqueado", motivo: `Requer: ${formatoNoNomes(no.preRequisitos)}.` }
   }
+  if (no.basta && !no.basta.some((id) => possuiDesbloqueadoNo(estado, id))) {
+    return { situacao: "bloqueado", motivo: `Requer ${no.basta.map((id) => obterNoDePrestigio(id)?.nome).join(' ou ')}.` }
+  }
   if (no.requisitosDeRamo?.some((requisito) => contagemDesbloqueadoRamoNos(estado, requisito.ramo) < requisito.contagem)) {
     const faltante = no.requisitosDeRamo
       .filter((requisito) => contagemDesbloqueadoRamoNos(estado, requisito.ramo) < requisito.contagem)
@@ -226,6 +233,23 @@ export function desbloquearNoDePrestigioDoPersonagem(
         idsDosNosDesbloqueados: [...partida.personagem.prestigio.idsDosNosDesbloqueados, no.id],
       },
     },
+  }
+}
+
+export function obterPontosUsadosNaArvore({ personagem }: Pick<PartidaLocal, 'personagem'>): number {
+  return personagem.prestigio.idsDosNosDesbloqueados.reduce((soma, id) => soma + (obterNoDePrestigio(id)?.custo ?? 0), 0)
+}
+
+/** Devolve todos os pontos usados, sem custo: os caminhos são escolhas e a pessoa pode experimentar outro. */
+export function refazerArvoreDePrestigio(partida: PartidaLocal, agora: string): PartidaLocal {
+  if (partida.masmorra.expedicaoAtiva) throw new Error('Termine a expedição antes de refazer a árvore.')
+  const usados = obterPontosUsadosNaArvore(partida)
+  if (usados === 0) throw new Error('Você ainda não usou nenhum ponto.')
+  const { prestigio } = partida.personagem
+  return {
+    ...partida,
+    atualizadoEm: agora,
+    personagem: { ...partida.personagem, prestigio: { ...prestigio, pontos: prestigio.pontos + usados, idsDosNosDesbloqueados: [] } },
   }
 }
 

@@ -117,7 +117,7 @@ export function quantidadeDeMaterial(partida: PartidaLocal, id: string): number 
 
 export function descreverMarco(marco: MarcoDaCidade): string {
   switch (marco.tipo) {
-    case 'desafio': return `Concluir o desafio “${marco.nome}”`
+    case 'desafio': return `Liberar a conquista “${marco.nome}”`
     case 'receita': return `Fabricar ${marco.nome}`
     case 'codice': return `Ter ${marco.quantidade} descobertas no Códice`
     case 'profissao': return `Chegar ao nível ${marco.nivel} em ${marco.nome}`
