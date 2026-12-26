@@ -50,6 +50,7 @@ reliquia.selo-de-dun-liath.png <- amulet/celtic_yellow.png
 arma.vigia-lanca.png <- weapon/spear2.png
 arma.bastiao-maca.png <- weapon/mace_large2.png
 arma.grianchloch-maca.png <- weapon/artefact/urand_eos.png
+arma.grianchloch-espada.png <- weapon/triple_sword2.png
 armadura.fundicao-pesada-peitoral.png <- armour/plate1.png
 armadura.acolito-vestes.png <- armour/robe2.png
 armadura.stan-bracadeiras-rebitadas.png <- armour/glove4.png

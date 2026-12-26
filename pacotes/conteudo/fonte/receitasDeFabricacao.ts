@@ -450,6 +450,16 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
     saida: { tipo: 'equipamento', idDaDefinicao: 'arma.grianchloch-maca', nome: 'Maça de Grianchloch' },
   },
   {
+    id: 'receita.forja.espada-grianchloch',
+    idDaProfissao: 'forja',
+    nome: 'Espada de Grianchloch',
+    nivelExigidoDaProfissao: 90,
+    segundosPorAcao: 64,
+    xpDeProfissaoPorAcao: 148,
+    ingredientes: [{ idDaDefinicao: 'material.iur', quantidade: 1 }, { idDaDefinicao: 'material.grianchloch-refinado', quantidade: 3 }, { idDaDefinicao: 'material.cruach', quantidade: 3 }],
+    saida: { tipo: 'equipamento', idDaDefinicao: 'arma.grianchloch-espada', nome: 'Espada de Grianchloch' },
+  },
+  {
     id: 'receita.culinaria.refeicao-tuinnin-saiste',
     idDaProfissao: 'culinaria',
     nome: 'Refeição de Tuinnín e Sáiste',

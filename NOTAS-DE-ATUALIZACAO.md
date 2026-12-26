@@ -16,6 +16,13 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.30.0 - 26/12/2026
+
+### Novidades
+
+- Nova arma na Forja: a Espada de Grianchloch, liberada no nível 90 do ofício. Ela fica mais forte com a Força e ajuda o Guerreiro e o Errante na masmorra Impossível.
+- A receita leva 3 Grianchloch Refinado, 3 Cruach e 1 Iúr.
+
 ## 0.29.0 - 26/12/2026
 
 ### Novidades

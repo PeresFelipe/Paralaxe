@@ -172,11 +172,11 @@ describe('dificuldades altas', () => {
     }
   })
   it('a Impossível derruba o equipamento da guarnição e cede ao equipamento avançado', () => {
-    const lutar = (nivel: number, reforcado: boolean) => {
+    const lutar = (nivel: number, reforcado: boolean, arma = 'arma.guarnicao-espada') => {
       const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))
       const pecas = reforcado
-        ? ['arma.guarnicao-espada', 'armadura.stan-bracadeiras-rebitadas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.dair-peitoral-hibrido', 'escudo.vigia-escudo']
-        : ['arma.guarnicao-espada', 'armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.iarann-couraca', 'escudo.vigia-escudo']
+        ? [arma, 'armadura.stan-bracadeiras-rebitadas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.dair-peitoral-hibrido', 'escudo.vigia-escudo']
+        : [arma, 'armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-elmo', 'armadura.guarnicao-perneiras', 'armadura.iarann-couraca', 'escudo.vigia-escudo']
       const itens = pecas.map(id => ({ idDaDefinicao: id, idDaInstancia: `teste-${id}`, nivelDeReforco: reforcado ? 2 as const : 1 as const }))
       const pontos = nivel - 1
       const atributos = { ...inicial.personagem.atributos }
@@ -191,6 +191,9 @@ describe('dificuldades altas', () => {
     }
     expect(lutar(25, false)).toBe(0)
     expect(lutar(45, true)).toBeGreaterThanOrEqual(20)
+    const antes = lutar(35, false)
+    const depois = lutar(35, false, 'arma.grianchloch-espada')
+    expect(depois, `Espada de Grianchloch: ${antes} para ${depois} de 30`).toBeGreaterThan(antes)
   })
 })
 
