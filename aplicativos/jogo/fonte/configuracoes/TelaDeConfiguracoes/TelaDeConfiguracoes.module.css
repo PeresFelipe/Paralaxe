@@ -30,7 +30,7 @@
 
 .linha:last-child { padding-block-end: 0; }
 
-.linha + .linha {
+.linha + :is(.linha, .somenteTelaGrande) {
   border-top: var(--ui-size-border) solid var(--ui-color-border);
 }
 
@@ -113,7 +113,7 @@
   }
 }
 /* No celular o jogo já ocupa a largura toda: a escolha não faria nada. */
-@media (max-width: 760px) { .somenteTelaGrande { display: none; } }
+@media (max-width: 760px) { .somenteTelaGrande { display: none; } .linha:has(+ .somenteTelaGrande) { padding-block-end: 0; } }
 /* Tela apertada: as opções passam para a linha de baixo em vez de vazar do botão. */
 @container (max-width: 34rem) { :global(html[data-tela-apertada]) .escolhas { flex-wrap: wrap; } :global(html[data-tela-apertada]) .escolhas > button { flex: 1 1 auto; } }
 .escolhas > button > [data-ui-slot='label'] { white-space: nowrap; }

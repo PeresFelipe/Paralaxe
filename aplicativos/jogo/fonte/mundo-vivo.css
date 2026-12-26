@@ -3,8 +3,7 @@ html{font-size:var(--ui-escala-do-texto)}
 html[data-tamanho-do-texto='grande']{--ui-escala-do-texto:115%}
 html[data-tamanho-do-texto='muito-grande']{--ui-escala-do-texto:130%}
 small{font-size:var(--ui-font-size-xs)}
-/* Barras de rolagem finas e na cor do jogo. O espaço reservado evita que a tela ande para o lado quando a barra some. */
-html{scrollbar-gutter:stable}
+/* Barras de rolagem finas e na cor do jogo. */
 *{scrollbar-width:thin;scrollbar-color:var(--ui-color-border-strong) transparent}
 /* Títulos do jogo. A Antiquity Print do logo não tem acentos; a Jersey 15 cobre o português inteiro. O ajuste iguala a altura das letras à do texto comum. */
 @font-face{font-family:"Jersey 15";src:url("/fontes/jersey-15.woff2") format("woff2");font-weight:400 700;font-display:swap;size-adjust:125%}
