@@ -8,6 +8,6 @@
 .nivel, .presente, .progresso { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
 .progresso { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); font-variant-numeric: tabular-nums; }
 .presente { display: flex; grid-column: 1 / -1; align-items: center; gap: var(--ui-space-2); }
-.coracoes { display: inline-flex; flex: none; }
-.coracoes img { width: var(--ui-space-4); height: var(--ui-space-4); image-rendering: pixelated; }
-.coracoes img[data-cheio='false'] { filter: grayscale(1); opacity: .35; }
+.coracoes { display: inline-flex; flex: none; gap: var(--ui-space-0-5); }
+.coracoes svg { width: var(--amizade-largura-do-coracao); height: var(--amizade-altura-do-coracao); fill: var(--ui-color-border); }
+.coracoes svg[data-cheio='true'] { fill: var(--amizade-cor-do-coracao); }

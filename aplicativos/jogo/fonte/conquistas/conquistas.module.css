@@ -13,6 +13,11 @@
 .filtros { display: grid; gap: var(--ui-space-2); }
 .categorias { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .categorias > button { min-block-size: var(--ui-dimension-44px); }
+/* Vão e recuo menores, para o último assunto não ficar sozinho na linha de baixo. */
+@media (max-width: 60rem) {
+  .categorias { gap: var(--ui-space-1); }
+  .categorias.categorias > button { padding-inline: var(--ui-space-2); }
+}
 
 .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ui-size-challenge-card-min-width)), 1fr)); gap: var(--ui-space-3); margin: 0; padding: 0; list-style: none; }
 .conquista { display: flex; align-items: flex-start; gap: var(--ui-space-3); min-width: 0; padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-xl); background: var(--ui-color-surface-raised); }

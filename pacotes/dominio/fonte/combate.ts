@@ -396,7 +396,9 @@ export function simularCombate(
       })
     }
 
-    if (habilidade.melhoriaDeReducaoDeDano) {
+    // Um escudo mais fraco não apaga outro mais forte que ainda está de pé.
+    const escudoAtual = danoReducao && danoReducao.expiraEm > agora + EPSILON ? danoReducao.multiplicador : 1
+    if (habilidade.melhoriaDeReducaoDeDano && habilidade.melhoriaDeReducaoDeDano.multiplicador <= escudoAtual) {
       danoReducao = {
         multiplicador: habilidade.melhoriaDeReducaoDeDano.multiplicador,
         expiraEm: agora + habilidade.melhoriaDeReducaoDeDano.duracaoEmSegundos,

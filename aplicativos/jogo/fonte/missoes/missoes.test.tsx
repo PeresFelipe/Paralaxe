@@ -21,7 +21,7 @@ describe('histórias no quadro', () => {
     expect(renderizar(comQuadros(1))).toContain('Conversar')
   })
   it('mostram a tarefa, o botão de concluir e a lembrança', () => {
-    expect(renderizar(comMaeve(tarefa))).toContain('Entregue 10 Scadán Assado')
+    expect(renderizar(comMaeve(tarefa))).toContain('Entregue 10× Scadán Assado')
     expect(renderizar(comMaeve(tarefa, 10))).toContain('Concluir capítulo')
     expect(renderizar(comMaeve({ concluidos: 3, respostas: ['servir', 'seguir', 'dividir'], base: 0 }))).toContain('Relembrar a história de Maeve')
   })

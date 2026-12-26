@@ -15,6 +15,8 @@
 
 /* Abertura */
 .abertura{display:grid;gap:var(--ui-space-4);scroll-margin-block:var(--ui-space-4)}
+.aberturaCabecalho>button.revelarTodas{flex:none}
+.aberturaCabecalho>button>[data-ui-slot='label']{white-space:nowrap}
 .aberturaCabecalho{display:flex;align-items:center;justify-content:space-between;gap:var(--ui-space-3)}
 .cartasDaAbertura{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(var(--ui-space-2),2.5vw,var(--ui-space-5));width:min(100%,var(--ui-size-cards-opening-max-width));margin:0 auto;padding:0;list-style:none}
 .cartasDaAbertura>li{display:grid;grid-template-rows:1fr auto;gap:var(--ui-space-2);min-width:0}

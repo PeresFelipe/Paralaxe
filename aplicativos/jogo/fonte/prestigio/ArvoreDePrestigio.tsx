@@ -90,7 +90,7 @@ export default function ArvoreDePrestigio({ partida, ocupado, destacar, aoDesblo
         {usados > 0 ? (
           <div className={estilos.refazer}>
             <p>{emPontos(usados)} em uso. Trocar de caminho é de graça.</p>
-            <Button variant="ghost" size="sm" aria-haspopup="dialog" disabled={ocupado} onClick={() => definirRefazendo(true)}>Refazer a árvore</Button>
+            <Button variant="secondary" size="sm" aria-haspopup="dialog" disabled={ocupado} onClick={() => definirRefazendo(true)}>Refazer a árvore</Button>
           </div>
         ) : null}
       </div>

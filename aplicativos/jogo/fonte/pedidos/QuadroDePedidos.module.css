@@ -6,7 +6,7 @@
 .lista > li { display: grid; min-width: 0; }
 .pedido { display: flex; flex-direction: column; gap: var(--ui-space-3); min-width: 0; }
 .pedido[data-concluido] :is(.morador > img, .criatura) { opacity: .6; }
-.morador { display: flex; align-items: center; gap: var(--ui-space-3); }
+.morador { display: flex; align-items: flex-start; gap: var(--ui-space-3); }
 .morador > img { flex: none; width: var(--ui-dimension-48px); height: var(--ui-dimension-48px); padding: var(--ui-space-1); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); image-rendering: pixelated; }
 .morador > div { display: grid; min-width: 0; }
 .morador > div > p { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
@@ -25,7 +25,10 @@
 .premio > img { width: var(--ui-dimension-80px); }
 .premio > div { display: grid; gap: var(--ui-space-3); }
 .premio h2, .atalho h2 { margin: 0; font-size: var(--ui-font-size-lg); }
-.atalho { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); }
+/* O botão desce quando o texto grande não cabe ao lado dele. */
+.atalho { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
+.atalho > :first-child { flex: none; }
+.atalho > div { flex: 1 1 var(--pedidos-largura-do-atalho); min-width: 0; }
 .atalho p { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
 .atalho p[data-tom] { color: var(--ui-color-success); }
 @media (max-width: 30rem) {

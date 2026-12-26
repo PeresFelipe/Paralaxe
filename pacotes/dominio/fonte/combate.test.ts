@@ -117,6 +117,19 @@ function criarPartida() {
 }
 
 describe("motor de combate", () => {
+  it('um escudo mais fraco não apaga um mais forte que ainda está ativo', () => {
+    const escudo = (id: string, multiplicador: number): DefinicaoDeHabilidadeDeCombate =>
+      ({ id, nome: id, perfil: 'defensivo', segundosDeRecarga: 60, melhoriaDeReducaoDeDano: { multiplicador, duracaoEmSegundos: 60 } })
+    const comEscudos = { ...catalogo, obterDefinicaoDeInimigo: () => ({ ...posturaBoneco, precisao: 200, poder: 40, habilidades: [] }), obterDefinicaoDeHabilidade: (id: string) => id === 'habilidade.forte' ? escudo(id, 0.1) : id === 'habilidade.fraco' ? escudo(id, 0.75) : null }
+    const lutar = (ids: string[]) => {
+      const partida = criarPartida()
+      const pronta = configurarHabilidadesAtivas({ ...partida, personagem: { ...partida.personagem, idsDasHabilidadesConhecidas: ids } }, [ids[0] ?? null, ids[1] ?? null, null, null], '2026-09-10T12:00:00.000Z')
+      return simularCombate(pronta, comEscudos, 'inimigo.postura-boneco', 7, 14).jogador.vida
+    }
+    expect(lutar(['habilidade.forte', 'habilidade.fraco'])).toBeGreaterThanOrEqual(lutar(['habilidade.forte']) - 1)
+    expect(lutar(['habilidade.fraco'])).toBeLessThan(lutar(['habilidade.forte']))
+  })
+
   it("deriva os recursos provisórios da versão 0.1 a partir dos atributos e equipamentos", () => {
     const estatisticas = derivarEstatisticasDeCombateDoJogador(criarPartida(), catalogo)
     expect(estatisticas.vidaMaxima).toBe(160)

@@ -4,6 +4,10 @@ import { IconeDoJogo } from "@/components/jogo";
 import { Button } from "@/components/ui";
 import type { TipoDoAviso } from "@/hooks/useAplicativoDaPartida";
 
+/** O desenho acompanha o assunto do aviso; a forja fica para o que foi fabricado. */
+const obterIconeDaNovidade = (mensagem: string) =>
+  /^Conquista|conquistas liberadas/.test(mensagem) ? "coroa-moeda" : /pacote/i.test(mensagem) && !/amizade/i.test(mensagem) ? "livro-abrir" : /amizade|pedido|quadro|história/i.test(mensagem) ? "quadro" : "ferreiro";
+
 export default function AvisoDoJogo({ ref, mensagem, tipo, aoDispensar }: {
   ref: Ref<HTMLDivElement>;
   mensagem: string;
@@ -20,7 +24,7 @@ export default function AvisoDoJogo({ ref, mensagem, tipo, aoDispensar }: {
     >
       <span className="jogo-aviso-icone" aria-hidden="true">
         <IconeDoJogo
-          icone={tipo === "conquista" ? "ferreiro" : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "picareta" : "elmo-barbuta"}
+          icone={tipo === "conquista" ? obterIconeDaNovidade(mensagem) : /trabalho|^[A-Z][a-z]+ndo /i.test(mensagem) ? "picareta" : "elmo-barbuta"}
           tamanho={24}
         />
       </span>

@@ -533,7 +533,12 @@
   --criacao-altura-do-resultado: 15rem;
   --guia-largura-da-janela: 36rem;
   --conquista-largura-do-aviso: 23rem;
+  --pedidos-largura-do-atalho: 7rem;
   --conquista-apagada: 0.65;
+  /* O dobro da grade do desenho (9 por 8), para os pontos não borrarem. */
+  --amizade-largura-do-coracao: 18px;
+  --amizade-altura-do-coracao: 16px;
+  --amizade-cor-do-coracao: #d9574a;
   --guia-altura-da-licao: 7rem;
   --guia-largura-da-cena: 17rem;
   --guia-largura-da-cena-no-celular: 7rem;

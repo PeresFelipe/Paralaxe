@@ -16,6 +16,23 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.28.1 - 26/12/2026
+
+### Novidades
+
+- Os corações das amizades ganharam um desenho novo, fácil de ver.
+
+### Correções
+
+- Um escudo fraco não apaga mais um escudo forte que ainda está ativo na luta.
+- Depois do Prestígio, os pedidos que ficaram longe demais do seu nível mudam sozinhos, sem gastar a troca do quadro.
+- No tablet, o nome Conquistas não sai mais da aba.
+- No celular, as abas do Personagem têm a mesma largura dos cartões.
+- Os retratos do Quadro de Pedidos ficam na mesma altura em todos os cartões.
+- Os filtros das Conquistas e o botão Revelar todas cabem melhor em telas pequenas.
+- Com a letra aumentada, o Quadro de Pedidos na Cidade e as abas do Personagem não cortam mais as palavras, e o nome na luta ocupa no máximo duas linhas.
+- O desenho de cada aviso combina com o assunto dele.
+
 ## 0.28.0 - 26/12/2026
 
 ### Novidades

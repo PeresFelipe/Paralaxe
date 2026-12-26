@@ -88,7 +88,7 @@ export default function TelaDoPersonagem({
         {ABAS.map(({ id, rotulo, icone }) => (
           <Button variant="tab" key={id} aria-pressed={aba === id} icon={<IconeDoJogo icone={icone} tamanho={24} />} onClick={() => aoAba(id)}>
             {rotulo}
-            {pendencias[id] ? <span className={estilos.pendencia}>{pendencias[id]}<span className={estilos.somenteLeitor}>{id === "conquistas" ? " novas" : " para resolver"}</span></span> : null}
+            {pendencias[id] ? <span className={estilos.pendencia}>{pendencias[id]}<span className={estilos.somenteLeitor}>{id === "conquistas" ? pendencias[id] === 1 ? " nova" : " novas" : " para resolver"}</span></span> : null}
           </Button>
         ))}
       </div>

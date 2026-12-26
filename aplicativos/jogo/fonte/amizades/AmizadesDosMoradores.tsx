@@ -5,11 +5,14 @@ import { Card, ProgressBar } from '@/components/ui'
 import { descreverPresente, listarAmizades } from './amizades'
 import estilos from './amizades.module.css'
 
+/** Coração em uma grade de 9 por 8 pontos, para ficar nítido no tamanho pequeno. */
+const DESENHO_DO_CORACAO = 'M1 0h3v1h1V0h3v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z'
+
 /** Um coração por nível alcançado. */
 export function Coracoes({ nivel }: { nivel: number }) {
   return (
     <span className={estilos.coracoes} role="img" aria-label={`Amizade ${nivel} de ${NIVEL_MAXIMO_DA_AMIZADE}`}>
-      {Array.from({ length: NIVEL_MAXIMO_DA_AMIZADE }, (_, indice) => <img key={indice} src="/arte/icones/shikashi/coracao.png" alt="" data-cheio={indice < nivel} />)}
+      {Array.from({ length: NIVEL_MAXIMO_DA_AMIZADE }, (_, indice) => <svg key={indice} viewBox="0 0 9 8" shapeRendering="crispEdges" aria-hidden="true" focusable="false" data-cheio={indice < nivel}><path d={DESENHO_DO_CORACAO} /></svg>)}
     </span>
   )
 }

@@ -108,9 +108,29 @@ function abrirQuadro(partida: PartidaLocal): PartidaLocal {
   return { ...partida, pedidos: { quadrosFechados, trocaUsada: false, pedidos } }
 }
 
+/** O Prestígio devolve o herói ou um ofício ao nível 1; o que foi pedido antes pode ter ficado longe demais. */
+function ficouForaDeAlcance(partida: PartidaLocal, pedido: PedidoDoQuadro): boolean {
+  if (pedido.concluido || obterProgressoDoPedido(partida, pedido) >= pedido.quantidade) return false
+  if (pedido.modo === 'luta') {
+    const caminho = CAMINHOS.find(({ idsDosInimigos }) => idsDosInimigos.includes(pedido.alvo))
+    return caminho !== undefined && caminho !== CAMINHOS[0] && caminho.nivelSugerido > partida.personagem.nivel
+  }
+  return ehEntrega(pedido) && pedido.modo !== 'masmorra' && !podeProduzir(partida, pedido.alvo)
+}
+
+/** Troca só o alvo desses pedidos, sem gastar a troca do quadro. Sem novidade, devolve a mesma partida. */
+function refazerPedidosForaDeAlcance(partida: PartidaLocal): PartidaLocal {
+  const estado = partida.pedidos!
+  if (!estado.pedidos.some(pedido => ficouForaDeAlcance(partida, pedido))) return partida
+  return { ...partida, pedidos: { ...estado, pedidos: estado.pedidos.map(pedido => {
+    const alvo = ficouForaDeAlcance(partida, pedido) ? listarAlvos(partida, pedido.modo)[0] : undefined
+    return alvo ? montarPedido(partida, pedido.modo, alvo) : pedido
+  }) } }
+}
+
 /** Conclui o que já foi cumprido e abre o quadro seguinte. Sem novidade, devolve a mesma partida. */
 export function atualizarQuadroDePedidos(partida: PartidaLocal): PartidaLocal {
-  if (partida.pedidos?.pedidos.length) return concluirPedidosCumpridos(partida)
+  if (partida.pedidos?.pedidos.length) return refazerPedidosForaDeAlcance(concluirPedidosCumpridos(partida))
   return quadroEstaLiberado(partida) ? abrirQuadro(partida) : partida
 }
 
@@ -146,7 +166,7 @@ export function descreverPedido({ modo, alvo, quantidade }: PedidoDoQuadro): str
   if (modo === 'carta') return 'Suba uma carta de nível'
   if (modo === 'obra') return 'Conclua uma obra da cidade'
   if (modo === 'luta') return `Vença ${obterDefinicaoDeInimigo(alvo)?.nome ?? 'uma criatura'} ${quantidade} vezes`
-  return `Entregue ${quantidade} ${nomesDosItens.get(alvo) ?? 'itens'}`
+  return `Entregue ${quantidade}× ${nomesDosItens.get(alvo) ?? 'itens'}`
 }
 
 /** Pronto para entregar agora. */

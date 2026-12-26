@@ -70,6 +70,30 @@ describe('abertura do quadro', () => {
   })
 })
 
+describe('Prestígio com o quadro aberto', () => {
+  it('troca o que ficou fora de alcance, guarda o que já foi feito e não gasta a troca', () => {
+    for (let quadro = 0; quadro < 7; quadro += 1) {
+      const aberto = abrir(comMasmorra(noNivel(99, 60, 4)), quadro)
+      const feito = { ...aberto, pedidos: { ...aberto.pedidos!, pedidos: pedidos(aberto).map((item, i) => ({ ...item, concluido: i === 0 })) } }
+      expect(atualizarQuadroDePedidos(feito)).toBe(feito)
+      const base = noNivel(1, 1, 4)
+      const depois = atualizarQuadroDePedidos({ ...feito, personagem: { ...feito.personagem, nivel: 1 }, profissoes: base.profissoes })
+      expect(pedidos(depois).map(({ modo }) => modo)).toEqual(pedidos(feito).map(({ modo }) => modo))
+      expect(pedidos(depois)[0]).toEqual(pedidos(feito)[0])
+      expect(depois.pedidos!.trocaUsada).toBe(false)
+      const luta = pedidos(depois).find(({ modo, concluido }) => modo === 'luta' && !concluido)
+      if (luta) expect(CAMINHOS[0]!.idsDosInimigos).toContain(luta.alvo)
+      expect(atualizarQuadroDePedidos(depois)).toBe(depois)
+    }
+  })
+  it('não troca o que a pessoa já tem guardado para entregar', () => {
+    const aberto = Array.from({ length: 7 }, (_, i) => abrir(noNivel(99, 60), i)).find(partida => pedido(partida, 'coleta'))!
+    const alvo = pedido(aberto, 'coleta')
+    const depois = atualizarQuadroDePedidos({ ...comItens(aberto, alvo.alvo, alvo.quantidade), profissoes: nova.profissoes })
+    expect(pedido(depois, 'coleta')).toEqual(alvo)
+  })
+})
+
 describe('conclusão', () => {
   it('a entrega conta o que já está na bolsa e no banco, retira só o pedido e paga uma vez', () => {
     const partida = abrir(noNivel(1))

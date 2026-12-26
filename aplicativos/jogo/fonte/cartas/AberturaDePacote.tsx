@@ -37,7 +37,7 @@ export default function AberturaDePacote({ partida, reveladas, ocupado, podeAbri
     <section ref={secao} className={estilos.abertura} aria-labelledby="titulo-abertura">
       <div className={estilos.aberturaCabecalho}>
         <h2 id="titulo-abertura">{completa ? "Cartas guardadas" : "Vire uma carta por vez"}</h2>
-        {completa ? null : <Button variant="ghost" size="sm" data-som="proprio" onClick={() => virarAte(reveladas.length)}>Revelar todas</Button>}
+        {completa ? null : <Button variant="ghost" size="sm" className={estilos.revelarTodas} data-som="proprio" onClick={() => virarAte(reveladas.length)}>Revelar todas</Button>}
       </div>
       <ol className={estilos.cartasDaAbertura}>
         {reveladas.map((revelada, indice) => {
