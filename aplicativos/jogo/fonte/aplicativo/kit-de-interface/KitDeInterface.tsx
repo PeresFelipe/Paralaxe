@@ -1,3 +1,4 @@
+/** @file Vitrine dos componentes do kit em /ui-kit. Só existe no desenvolvimento. */
 import { useEffect, useState } from 'react'
 import { Button, Card, Modal, ProgressBar, SelectField, TextField } from '@/compartilhado/componentes/interface'
 import styles from './KitDeInterface.module.css'

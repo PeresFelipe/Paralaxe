@@ -1,4 +1,7 @@
-/** Regras puras do Legado da Cidade Livre; a partida é a fonte de verdade. */
+/**
+ * @file Regras das obras da cidade: o que cada projeto exige, quando pode ser feito, em que estágio a cidade está e o bônus permanente.
+ * Regras puras do Legado da Cidade Livre; a partida é a fonte de verdade.
+ */
 import type { PartidaLocal, PilhaDoInventario } from '../personagem/personagem'
 import type { IdDaProfissao } from '../oficios/ocioso'
 import {

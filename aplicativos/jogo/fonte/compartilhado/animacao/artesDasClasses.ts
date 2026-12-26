@@ -1,3 +1,4 @@
+/** @file Liga cada classe ao seu GIF e à sua folha de animação. */
 import type { IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 
 /** Relaciona a classe ao arquivo servido por publico. Os caminhos da URL começam em /arte, sem o prefixo publico. */

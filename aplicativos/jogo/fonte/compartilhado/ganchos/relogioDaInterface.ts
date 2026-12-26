@@ -1,4 +1,7 @@
-/** Assina o relógio e recupera a leitura após suspensão da aba. */
+/**
+ * @file Relógio que as telas assinam. Lê a hora de novo quando a aba volta de uma pausa.
+ * Assina o relógio e recupera a leitura após suspensão da aba.
+ */
 export function observarRelogioDaInterface(
   lerAgora: () => number, aoAtualizar: (instante: number) => void, intervalo: number,
   janela: EventTarget = window, documento: EventTarget = document,

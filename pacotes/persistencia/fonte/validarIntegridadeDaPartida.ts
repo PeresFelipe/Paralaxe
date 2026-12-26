@@ -1,4 +1,4 @@
-/** Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
+/** @file Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
 import { NIVEL_MAXIMO_DA_AMIZADE, MINUTOS_DE_VIDA_REAL_POR_DIA, ANIMO_MAXIMO, ANIMO_MAXIMO_POR_EXPEDICAO, SEGUNDOS_DE_TRABALHO_POR_ANIMO, ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH, MODOS_DOS_PEDIDOS, PEDIDOS_POR_QUADRO } from '@paralaxe/dominio'
 
 function falhar(caminho: string): never { throw new Error(`Partida inválida: ${caminho}.`) }

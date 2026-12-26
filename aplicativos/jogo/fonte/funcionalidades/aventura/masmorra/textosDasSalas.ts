@@ -1,4 +1,4 @@
-/** Texto de ambientação por ID; rotas, inimigos e efeitos das salas vêm dos catálogos e do domínio. */
+/** @file Texto de ambientação por ID; rotas, inimigos e efeitos das salas vêm dos catálogos e do domínio. */
 export const TEXTOS_DAS_SALAS: Record<string, string> = {
   "sala.entrada":
     "A fortaleza está silenciosa. O caminho para dentro ainda está aberto.",

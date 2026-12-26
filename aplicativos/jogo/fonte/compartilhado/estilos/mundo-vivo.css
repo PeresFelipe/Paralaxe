@@ -1,3 +1,4 @@
+/** @file Aparência geral do jogo: temas, tamanho do texto, barras de rolagem, estrutura da página e regras de celular. */
 /* Tamanho do texto: Configurações, grupo Acessibilidade. */
 html{font-size:var(--ui-escala-do-texto)}
 html[data-tamanho-do-texto='grande']{--ui-escala-do-texto:115%}

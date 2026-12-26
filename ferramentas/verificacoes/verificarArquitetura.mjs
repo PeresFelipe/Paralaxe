@@ -1,3 +1,4 @@
+/** @file Recusa pasta fora do lugar, dependência na direção errada, ciclos, botão fora do kit e cor ou medida escrita à mão no CSS. */
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';

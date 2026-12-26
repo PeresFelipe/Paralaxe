@@ -1,3 +1,4 @@
+/** @file Espalha salas de tamanhos variados num espaço. Usado para posicionar o mapa pequeno da masmorra. */
 // Adaptado de JohnVonDrashek/dungeon-crawler-now (MIT), ver LICENSE.txt.
 // Alterações: constantes locais, quantidade configurável, validação e TypeScript estrito.
 const MIN_ROOM_SIZE = 8;

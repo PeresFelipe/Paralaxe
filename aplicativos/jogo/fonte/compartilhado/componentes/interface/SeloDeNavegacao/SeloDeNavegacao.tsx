@@ -1,3 +1,4 @@
+/** @file Número pequeno sobre um ícone do menu, que avisa quantas coisas esperam a pessoa. */
 /**
  * Adaptado de NavbarIcon.tsx em ciefa/idle-game-template.
  * Copyright (c) 2026 ciefa — MIT.

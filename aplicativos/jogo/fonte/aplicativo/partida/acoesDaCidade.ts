@@ -1,3 +1,4 @@
+/** @file Comandos da cidade: concluir obra, comprar, vender, ampliar espaço e travar item. */
 import {
   obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem, obterProjetoDaCidade, OFERTAS_INICIAIS_DO_MERCADO_DE_PNJ,
 } from '@paralaxe/conteudo'

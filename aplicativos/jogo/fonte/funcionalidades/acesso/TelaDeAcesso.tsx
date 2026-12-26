@@ -1,3 +1,4 @@
+/** @file Primeira tela: entrar como convidado ou com o Google, e a situação da conexão. */
 import { Button } from '@/compartilhado/componentes/interface'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { BotaoDoGoogle, RetratoDaConta } from '@/funcionalidades/conta/PecasDaConta'

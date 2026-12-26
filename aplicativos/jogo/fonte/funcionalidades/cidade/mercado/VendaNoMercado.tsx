@@ -1,3 +1,4 @@
+/** @file Venda do que está na bolsa. Peças em uso, itens travados e itens de história ficam de fora. */
 import { useState } from 'react'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { Button, Card } from '@/compartilhado/componentes/interface'

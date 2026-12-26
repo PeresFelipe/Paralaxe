@@ -1,3 +1,4 @@
+/** @file Estado de um botão que espera: ocupado, erro visível e sucesso só depois de concluir. */
 import { useRef, useState } from 'react'
 import { criarExecutorDeAcao, type EstadoDaAcao } from './executarAcaoDaInterface'
 

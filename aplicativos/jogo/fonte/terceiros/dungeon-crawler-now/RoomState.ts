@@ -1,3 +1,4 @@
+/** @file Diz se uma sala do mapa é a atual, já foi resolvida ou ainda espera. */
 /** Extraído de src/systems/RoomManager.ts, John VonDrashek (MIT), ver LICENSE.txt.
  * O estado é derivado do agregado do Paralaxe, sem instanciar Phaser ou outro motor de combate.
  */

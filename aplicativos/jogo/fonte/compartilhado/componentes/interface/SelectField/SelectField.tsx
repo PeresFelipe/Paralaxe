@@ -1,3 +1,4 @@
+/** @file Campo de escolha em lista, com rótulo, ajuda e erro. */
 import { useId, type ReactNode, type SelectHTMLAttributes } from 'react'
 import styles from './SelectField.module.css'
 

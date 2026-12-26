@@ -30,6 +30,8 @@ Este documento define as regras permanentes para a interface do jogo. Toda nova 
 
 ## Onde cada coisa fica
 
+Como o jogo funciona está no [fluxograma](documentacao/arquitetura/FLUXOGRAMA-DO-JOGO.md); o papel de cada arquivo, no [mapa de arquivos](documentacao/arquitetura/MAPA-DE-ARQUIVOS.md). Todo arquivo de código começa com `@file` e uma frase sobre o que ele faz; depois de criar ou renomear um, rode `pnpm mapa`.
+
 ```text
 aplicativos/jogo/
   fonte/

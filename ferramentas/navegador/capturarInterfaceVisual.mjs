@@ -1,4 +1,4 @@
-/** Capturas para comparação manual do /ui-kit, sem pacotes adicionais. */
+/** @file Capturas para comparação manual do /ui-kit, sem pacotes adicionais. */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

@@ -1,4 +1,7 @@
-/** Comandos são avaliados na fila sobre o estado corrente, nunca sobre snapshots de telas. */
+/**
+ * @file Fila que salva a partida: uma mudança por vez, sempre sobre a última versão gravada, e a tela só muda depois de salvar.
+ * Comandos são avaliados na fila sobre o estado corrente, nunca sobre snapshots de telas.
+ */
 import { atualizarAmizades, atualizarCodiceEConquistas, atualizarQuadroDePedidos } from '@paralaxe/conteudo'
 import { atualizarNivelGeral, type PartidaLocal } from '@paralaxe/dominio'
 

@@ -1,3 +1,4 @@
+/** @file Botão do jogo, com todas as aparências permitidas e o estado de espera. */
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import styles from './Button.module.css'
 

@@ -1,3 +1,4 @@
+/** @file Escreve uma duração em segundos como texto curto, por exemplo 2m 30s. */
 /**
  * Adaptado de IktahMetrics, src/renderer.js, função fmtDuration.
  * Copyright (c) 2026 Merrill Lines — MIT.

@@ -1,4 +1,4 @@
-/** Cria uma cópia explícita de testes. Não altera o personagem nem os catálogos de origem. */
+/** @file Cria uma cópia explícita de testes. Não altera o personagem nem os catálogos de origem. */
 import {
   ATIVIDADES_OCIOSAS_INICIAIS, RECEITAS_INICIAIS_DE_FABRICACAO,
   DEFINICOES_DE_EQUIPAMENTO, CONSUMIVEIS_DE_COMBATE, HABILIDADES_DE_COMBATE,

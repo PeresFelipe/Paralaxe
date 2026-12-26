@@ -1,4 +1,4 @@
-/* Fonte única para os valores visuais compartilhados da interface. */
+/** @file Fonte única para os valores visuais compartilhados da interface. */
 :root {
   /* Sistema visual de pacotes e coleção de cartas. */
   --ui-size-cards-stat-min-width: 6rem;

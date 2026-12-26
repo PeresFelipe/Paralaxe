@@ -1,4 +1,4 @@
-/** Cidade Livre atrás do acesso: o mesmo mapa vivo do jogo, inteiro e sem obras pendentes. */
+/** @file Cidade Livre atrás do acesso: o mesmo mapa vivo do jogo, inteiro e sem obras pendentes. */
 import CenarioDoMapa from '@/funcionalidades/cidade/mapa/CenarioDoMapa'
 import estilos from './CenaDoAcesso.module.css'
 

@@ -1,3 +1,4 @@
+/** @file Processa o trabalho que se acumulou, com o jogo aberto ou fechado, e escreve o resumo do que rendeu. */
 import {
   CARTAS,
   obterDefinicaoDeAtividadeOciosa,

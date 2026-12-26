@@ -1,3 +1,4 @@
+/** @file Coração do aplicativo: abre, cria e troca partidas, processa o trabalho a cada cinco segundos, passa todo comando pela fila que salva e avisa o que mudou. */
 import { formatarAusencia } from "@/compartilhado/apresentacao/formatarAusencia";
 import type { TipoDoAviso } from "@/funcionalidades/avisos/historicoDeAvisos";
 import { criarPartidaDeDebug } from './partidaDeDebug';

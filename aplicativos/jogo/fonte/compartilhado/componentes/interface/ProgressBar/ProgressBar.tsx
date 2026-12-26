@@ -1,3 +1,4 @@
+/** @file Barra de progresso com rótulo acessível. */
 import type { ProgressHTMLAttributes } from 'react'
 import styles from './ProgressBar.module.css'
 

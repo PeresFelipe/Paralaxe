@@ -1,4 +1,4 @@
-/** Quadrados dos sete ofícios: ícone e nome. Um clique expande o painel do ofício; outro recolhe. */
+/** @file Quadrados dos sete ofícios: ícone e nome. Um clique expande o painel do ofício; outro recolhe. */
 import type { IdDaProfissao } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { Button } from '@/compartilhado/componentes/interface'

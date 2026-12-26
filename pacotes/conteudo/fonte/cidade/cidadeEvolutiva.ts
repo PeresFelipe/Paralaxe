@@ -1,4 +1,7 @@
-/** Catálogo de reconstrução. Custos e textos pertencem ao conteúdo, não ao React. */
+/**
+ * @file Distritos e estágios da reconstrução da cidade e o prêmio de cada obra.
+ * Catálogo de reconstrução. Custos e textos pertencem ao conteúdo, não ao React.
+ */
 import { BONUS_POR_OBRA, type DefinicaoDoDistrito, type IdDoDistrito } from '@paralaxe/dominio'
 
 export const ESTAGIOS_DA_CIDADE = [

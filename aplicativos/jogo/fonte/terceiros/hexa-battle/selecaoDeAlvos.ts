@@ -1,3 +1,4 @@
+/** @file Aceita só alvos válidos para uma ação. Usado na escolha do caminho seguinte. */
 // Adaptado de itajaja/hb/src/ui/stageView/store.ts (MIT), ver LICENSE.txt.
 // indexCells, selectAction e o ramo de execução de selectCell usam IDs de escolhas.
 export interface AcaoComAlvos {

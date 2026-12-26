@@ -1,3 +1,4 @@
+/** @file Obras da cidade: a vista do lugar, o resumo e a lista de projetos com o que falta para cada um. */
 import { IconeDoJogo } from "@/compartilhado/componentes/jogo"
 import { obterIconeDoItem, type NomeDoIconeDoJogo } from "@/compartilhado/apresentacao/iconesDosRecursos"
 /** Cidade Viva: apresentação de projetos, sem temporizadores ou regras de economia no React. */

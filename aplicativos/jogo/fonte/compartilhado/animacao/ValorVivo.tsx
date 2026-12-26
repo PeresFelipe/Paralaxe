@@ -1,3 +1,4 @@
+/** @file Número do cabeçalho que reage a ganhos e perdas. A variação flutuante é decorativa; o valor é o texto real. */
 import { useEffect, useRef, useState } from 'react'
 
 /** Número do cabeçalho que reage a ganhos e perdas. A variação flutuante é decorativa; o valor é o texto real. */

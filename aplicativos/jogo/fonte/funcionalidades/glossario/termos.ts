@@ -1,4 +1,4 @@
-/** Palavras do jogo em linguagem simples. Os números repetem as regras de combate; o teste confere os que podem mudar. */
+/** @file Palavras do jogo em linguagem simples. Os números repetem as regras de combate; o teste confere os que podem mudar. */
 export const TERMOS = {
   vida: { grupo: 'heroi', nome: 'Vida', texto: 'Quando chega a zero, você perde a luta. Vitalidade aumenta.' },
   mana: { grupo: 'heroi', nome: 'Mana', texto: 'Paga as magias e os milagres. Volta aos poucos durante a luta. Mente aumenta.' },

@@ -1,5 +1,5 @@
 /**
- * Planejamento explicável: estima quanto tempo cada distribuição de eficiência
+ * @file Planejamento explicável: estima quanto tempo cada distribuição de eficiência
  * levaria para fornecer os ingredientes em falta da meta da Jornada.
  *
  * O ranqueamento usa classificarDecisoes, módulo adaptado do Universal-AI

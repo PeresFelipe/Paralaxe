@@ -1,4 +1,4 @@
-/** Casos de uso da luta nos caminhos; relógio e gravação são fornecidos pela aplicação. */
+/** @file Casos de uso da luta nos caminhos; relógio e gravação são fornecidos pela aplicação. */
 import {
   CARTAS, obterDefinicaoDeCarta, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo, obterDefinicaoDeConsumivelDeCombate, obterSaque,

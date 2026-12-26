@@ -1,3 +1,4 @@
+/** @file Posição das salas no mapa pequeno e quais já podem aparecer. As ligações entre salas são do domínio. */
 import type { DefinicaoDeMasmorra, ExpedicaoNaMasmorra } from '@paralaxe/dominio'
 import { DungeonGenerator } from '@/terceiros/dungeon-crawler-now/DungeonGenerator'
 import { obterEstadoDaSala } from '@/terceiros/dungeon-crawler-now/RoomState'

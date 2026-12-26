@@ -1,4 +1,4 @@
-/** Relato puro do período reconciliado pelo domínio, sem alterar recompensas nem saves. */
+/** @file Relato puro do período reconciliado pelo domínio, sem alterar recompensas nem saves. */
 import { obterDefinicaoDeAtividadeOciosa, obterDefinicaoDeEquipamento, obterDefinicaoDeReceitaDeFabricacao, VERBOS_DOS_OFICIOS } from '@paralaxe/conteudo'
 import { obterAnimo, obterLimiteDeAusenciaDaPartida, obterXpDeProfissaoParaProximoNivel, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
 import { formatarAusencia } from '@/compartilhado/apresentacao/formatarAusencia'

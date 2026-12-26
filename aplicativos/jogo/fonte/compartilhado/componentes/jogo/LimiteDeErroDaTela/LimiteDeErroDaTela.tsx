@@ -1,3 +1,4 @@
+/** @file Segura a falha de uma tela para o resto do jogo continuar, e oferece tentar de novo. */
 import { Component, type ReactNode } from 'react'
 import { Button, Card } from '@/compartilhado/componentes/interface'
 

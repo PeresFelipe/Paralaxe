@@ -1,3 +1,4 @@
+/** @file Botões dos caminhos seguintes, com a mesma escolha feita nas portas da cena. */
 import { useId, useState } from 'react'
 import { Button } from '@/compartilhado/componentes/interface'
 import { selectAction, selectCell } from '@/terceiros/hexa-battle/selecaoDeAlvos'

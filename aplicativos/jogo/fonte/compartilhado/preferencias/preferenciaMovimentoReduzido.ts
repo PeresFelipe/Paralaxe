@@ -1,3 +1,4 @@
+/** @file Lê e guarda a escolha de movimento reduzido. No primeiro uso, segue o sistema. */
 import { useEffect, useState } from 'react'
 
 export const CHAVE_DA_PREFERENCIA_DE_MOVIMENTO = 'paralaxe-preferencia-movimento-reduzido'

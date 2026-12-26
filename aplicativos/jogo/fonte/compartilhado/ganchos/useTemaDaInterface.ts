@@ -1,3 +1,4 @@
+/** @file Tema claro ou escuro, guardado no navegador e aplicado à página. */
 import { useLayoutEffect, useState } from 'react'
 
 export type TemaDaInterface = 'escuro' | 'claro'

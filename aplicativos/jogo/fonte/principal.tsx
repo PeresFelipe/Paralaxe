@@ -1,4 +1,5 @@
 /**
+ * @file Porta de entrada: carrega os estilos, abre o armazenamento e monta o jogo na página.
  * Entrada web do Paralaxe: o shell visual Mundo Vivo substitui a cascata global anterior.
  * CSS Modules de funcionalidades permanecem encapsulados nos seus componentes.
  */

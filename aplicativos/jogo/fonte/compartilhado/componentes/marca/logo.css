@@ -1,2 +1,5 @@
-/* A proporção reproduz a largura que o nome ocupava em texto. */
+/**
+ * @file Tamanho e proporção do logotipo.
+ * A proporção reproduz a largura que o nome ocupava em texto.
+ */
 .logo-paralaxe { display: block; width: auto; max-width: 100%; height: var(--vida-altura-logo); object-fit: contain; object-position: left center; }

@@ -1,3 +1,4 @@
+/** @file Diz às telas se o jogador ou o sistema pediu menos movimento, assim que isso muda. */
 import { useSyncExternalStore } from 'react'
 import { lerPreferenciaDeMovimento } from '@/compartilhado/preferencias/preferenciaMovimentoReduzido'
 

@@ -1,3 +1,4 @@
+/** @file Controle da tela da masmorra: pausa o trabalho, envia cada comando para salvar e guarda mensagem, luta e estado de espera. */
 import { useRelogioDaInterface, lerHorarioCivil } from '@/compartilhado/ganchos/useRelogioDaInterface'
 /** Estado de apresentação e envio de comandos de expedição; as transições ficam nos casos de uso. */
 import { useEffect, useMemo, useRef, useState } from 'react'

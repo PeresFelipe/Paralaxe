@@ -1,3 +1,4 @@
+/** @file Sugere como repartir os pontos, na mesma proporção em que a classe começa o jogo. */
 import { CHAVES_DOS_ATRIBUTOS, type AtributosDoPersonagem, type DistribuicaoDeAtributos } from '@paralaxe/dominio'
 
 /** Reparte os pontos na mesma proporção em que a classe começa o jogo; as sobras vão para as maiores frações. */

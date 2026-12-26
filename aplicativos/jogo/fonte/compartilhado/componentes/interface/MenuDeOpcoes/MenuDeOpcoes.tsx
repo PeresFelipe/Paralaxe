@@ -1,3 +1,4 @@
+/** @file Menu que abre uma lista de opções junto do botão, para cima ou para baixo conforme o espaço. */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import styles from './MenuDeOpcoes.module.css'
 

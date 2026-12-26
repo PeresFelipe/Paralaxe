@@ -1,4 +1,4 @@
-/** Ordem em que a bolsa aparece. É só visual e fica no navegador: o save não muda. */
+/** @file Ordem em que a bolsa aparece. É só visual e fica no navegador: o save não muda. */
 import { RARIDADES_DO_EQUIPAMENTO, type RaridadeDoEquipamento } from '@paralaxe/dominio'
 
 export const ORDENS_DA_BOLSA = ['chegada', 'nome', 'quantidade', 'raridade'] as const

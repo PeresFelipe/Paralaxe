@@ -1,3 +1,4 @@
+/** @file Campo de texto com rótulo, ajuda e erro. */
 import { useId, type InputHTMLAttributes } from 'react'
 import styles from './TextField.module.css'
 

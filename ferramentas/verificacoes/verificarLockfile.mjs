@@ -1,4 +1,7 @@
-/** Lockfile pnpm 12: documento de boot opcional + documento do projeto. */
+/**
+ * @file Confere se o pnpm-lock.yaml está inteiro e no formato esperado.
+ * Lockfile pnpm 12: documento de boot opcional + documento do projeto.
+ */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'

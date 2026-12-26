@@ -1,3 +1,4 @@
+/** @file Janela sobre a página, com foco, tecla Escape e fechamento iguais em todo o jogo. */
 import { useEffect, useRef, type DialogHTMLAttributes, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import styles from './Modal.module.css'

@@ -1,4 +1,4 @@
-/** Cena compartilhada dos ofícios: quadro uniforme e versão imóvel para movimento reduzido. */
+/** @file Cena compartilhada dos ofícios: quadro uniforme e versão imóvel para movimento reduzido. */
 import type { IdDaProfissao } from '@paralaxe/dominio'
 import ArteDoOficio from './ArteDoOficio'
 import estilos from './CenaDoOficio.module.css'

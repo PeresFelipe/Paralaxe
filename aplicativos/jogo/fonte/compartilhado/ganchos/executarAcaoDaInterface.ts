@@ -1,3 +1,4 @@
+/** @file Deixa correr uma ação de cada vez e transforma a falha em mensagem para a tela. */
 import { mensagensDeErroDaInterface } from '@/compartilhado/apresentacao/rotulosDaInterface'
 
 export type EstadoDaAcao =

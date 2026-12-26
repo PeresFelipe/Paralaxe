@@ -1,3 +1,4 @@
+/** @file Opções da cena em Phaser: tamanho, escala e pixels nítidos. */
 import type Phaser from 'phaser'
 import { CASA, COLUNAS, LINHAS } from './disposicaoDaSala'
 

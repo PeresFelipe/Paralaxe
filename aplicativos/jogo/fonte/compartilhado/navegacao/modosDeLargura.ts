@@ -1,3 +1,4 @@
+/** @file As larguras de conteúdo que a pessoa pode escolher: compacta, normal e ampla. */
 /**
  * Larguras de conteúdo adaptadas dos estilos
  * compact/normal/wide em GylanSalih/Skill-Issue-Chronicles.

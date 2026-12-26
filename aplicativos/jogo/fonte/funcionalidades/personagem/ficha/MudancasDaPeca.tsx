@@ -1,3 +1,4 @@
+/** @file O que muda ao trocar de peça: o nome do valor, quanto era e quanto fica. */
 import type { LinhaDeComparacao } from '@paralaxe/conteudo'
 import { formatarEstatistica, obterTomDaMudanca } from '@/compartilhado/apresentacao/estatisticas'
 import estilos from './FichaDoHeroi.module.css'

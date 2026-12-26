@@ -1,4 +1,4 @@
-/** Casos de uso dos ofícios. Cada comando opera sobre a partida corrente recebida pela fila. */
+/** @file Casos de uso dos ofícios. Cada comando opera sobre a partida corrente recebida pela fila. */
 import {
   obterDefinicaoDeAtividadeOciosa, obterDefinicaoDeReceitaDeFabricacao, VERBOS_DOS_OFICIOS,
 } from '@paralaxe/conteudo'

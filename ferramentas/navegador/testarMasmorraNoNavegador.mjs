@@ -1,4 +1,5 @@
 /**
+ * @file Joga uma partida completa de Dún Liath no Chromium, numa cópia de testes descartável.
  * Playthrough de Dún Liath no Chromium usando a cópia isolada do modo Debug.
  * Cada viewport usa IndexedDB descartável; nenhum save real é tocado.
  */

@@ -13,4 +13,6 @@ A tela em Configurações → Sobre lê esse mesmo arquivo; não copie as notas 
 
 ## Antes de publicar
 
+Arquivo novo de código começa com `@file` e o que ele faz; depois rode `pnpm mapa`.
+
 Rode `pnpm verificar` e `pnpm compilar`. Commits, pastas novas e textos são em português.

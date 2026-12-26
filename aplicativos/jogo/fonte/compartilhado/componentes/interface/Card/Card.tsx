@@ -1,3 +1,4 @@
+/** @file Cartão que agrupa conteúdo, com ou sem moldura. */
 import type { HTMLAttributes } from 'react'
 import styles from './Card.module.css'
 

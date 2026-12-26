@@ -1,4 +1,4 @@
-/** Adaptadores de comandos do banco. Estoque e capacidade continuam sendo regras do domínio. */
+/** @file Adaptadores de comandos do banco. Estoque e capacidade continuam sendo regras do domínio. */
 import { depositarEquipamentoNoBanco, depositarPilhaDoInventarioNoBanco,
   retirarEquipamentoDoBanco, retirarPilhaDoBancoParaInventario } from '@paralaxe/dominio'
 import type { PersistirAlteracaoDaPartida, AlteracaoDaPartida } from '@/compartilhado/partida/alteracoesDaPartida'

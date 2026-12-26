@@ -1,4 +1,7 @@
-/** Modelo somente de apresentação: usa o mesmo relógio por espaço do domínio. */
+/**
+ * @file Quanto falta, quanto rende e que XP dá o trabalho em curso, só para mostrar na tela.
+ * Modelo somente de apresentação: usa o mesmo relógio por espaço do domínio.
+ */
 import { ATIVIDADES_OCIOSAS_INICIAIS, CARTAS, RECEITAS_INICIAIS_DE_FABRICACAO } from '@paralaxe/conteudo'
 import { aplicarCartaNaAtividade, aplicarCartaNaReceita, explicarPrioridadeDeOficio, obterXpDeProfissaoParaProximoNivel, segundosPorAcaoComPrioridade, type DefinicaoDeAtividadeOciosa, type PartidaLocal, type IdDaProfissao } from '@paralaxe/dominio'
 import { rotulosDosItens, rotulosDasProfissoes } from '@/compartilhado/apresentacao/rotulosDoJogo'

@@ -1,3 +1,4 @@
+/** @file Percorre o jogo de verdade em celular, tablet e computador, tira fotos e falha se o navegador reclamar. */
 /**
  * Gera evidências visuais das jornadas reais do Paralaxe em viewports responsivos.
  * Cada viewport usa um BrowserContext novo: IndexedDB, localStorage e cookies são isolados.

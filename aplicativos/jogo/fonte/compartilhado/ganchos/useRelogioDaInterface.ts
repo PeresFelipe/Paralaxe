@@ -1,3 +1,4 @@
+/** @file Entrega a hora atual a uma tela que mostra tempo passando. */
 import { useEffect, useState } from 'react'
 import { observarRelogioDaInterface } from './relogioDaInterface'
 export { lerTempoMonotonico, lerHorarioCivil } from './relogioDaInterface'

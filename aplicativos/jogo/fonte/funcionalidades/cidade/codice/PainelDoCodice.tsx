@@ -1,3 +1,4 @@
+/** @file Códice: tudo o que a partida já descobriu, separado por categoria. */
 import { useState } from 'react'
 import { ENTRADAS_DO_CODICE, obterDefinicaoDeEquipamento, type CategoriaDoCodice } from '@paralaxe/conteudo'
 import type { PartidaLocal } from '@paralaxe/dominio'

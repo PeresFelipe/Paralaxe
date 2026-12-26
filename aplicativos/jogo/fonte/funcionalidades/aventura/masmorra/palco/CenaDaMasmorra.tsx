@@ -1,3 +1,4 @@
+/** @file Junta a sala desenhada, as barras e comandos da luta e o mapa já explorado. */
 import { useMemo, type ReactNode } from 'react'
 import { NOMES_DOS_TIPOS_DE_SALA } from '@paralaxe/conteudo'
 import { salaPermiteBusca, type DefinicaoDeMasmorra } from '@paralaxe/dominio'

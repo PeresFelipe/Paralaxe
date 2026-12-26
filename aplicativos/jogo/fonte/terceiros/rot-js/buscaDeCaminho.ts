@@ -1,3 +1,4 @@
+/** @file Acha o caminho mais curto entre dois pontos da sala, para o herói andar. */
 // Adaptado de ROT.js 2.2.1 (src/path/astar.ts e path.ts), de Ondrej Zara, BSD-3-Clause; ver LICENSE.txt.
 // Alterações: função única em vez de classes, quatro direções, retorno em lista e TypeScript estrito.
 

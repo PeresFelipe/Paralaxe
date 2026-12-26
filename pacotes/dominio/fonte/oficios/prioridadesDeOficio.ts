@@ -1,4 +1,7 @@
-/** Distribuição de trabalho de Prestígio II. Percentuais provisórios, sem RNG. */
+/**
+ * @file Como dividir a velocidade entre dois trabalhos ao mesmo tempo, liberado no Prestígio II.
+ * Distribuição de trabalho de Prestígio II. Percentuais provisórios, sem RNG.
+ */
 export const PRIORIDADES_DE_OFICIO = ['equilibrado', 'principal', 'secundaria'] as const
 export type PrioridadeDeOficio = (typeof PRIORIDADES_DE_OFICIO)[number]
 export const EFICIENCIAS_POR_PRIORIDADE = {

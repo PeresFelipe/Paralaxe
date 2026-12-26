@@ -1,3 +1,4 @@
+/** @file Lembra no navegador a última escolha de uma tela, como a aba ou o filtro aberto. */
 import { useEffect, useState } from 'react'
 
 /** Guarda a escolha antes de abrir a tela que a lê. */

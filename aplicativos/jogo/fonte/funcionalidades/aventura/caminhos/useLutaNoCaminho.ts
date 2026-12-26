@@ -1,4 +1,4 @@
-/** Coordena as lutas de um caminho: preparo, decisões, gravação única, reprise sem prêmio e lutas em sequência. */
+/** @file Coordena as lutas de um caminho: preparo, decisões, gravação única, reprise sem prêmio e lutas em sequência. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ajustarRecompensaDaEstrada, derivarEstatisticasDeCombateDoJogador, retomarTrabalhoAposRisco, simularCombateComContinuidade,

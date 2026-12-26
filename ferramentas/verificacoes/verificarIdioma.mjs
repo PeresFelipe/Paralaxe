@@ -1,3 +1,4 @@
+/** @file Confere se commits, pastas e nomes novos estão em português. */
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

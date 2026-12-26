@@ -1,5 +1,5 @@
 /**
- * Junta o que o navegador reclama durante um percurso: exceções, erros, avisos e respostas com falha.
+ * @file Junta o que o navegador reclama durante um percurso: exceções, erros, avisos e respostas com falha.
  * As duas jornadas usam a mesma régua e falham no final, depois de guardar as evidências.
  */
 

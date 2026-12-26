@@ -1,3 +1,4 @@
+/** @file Imagem de uma carta. É decorativa: o nome está sempre escrito ao lado. */
 import type { DefinicaoDeCarta } from "@paralaxe/dominio";
 import { useMovimentoReduzido } from "@/compartilhado/animacao/useMovimentoReduzido";
 import { obterIlustracaoDaCarta } from "./obterIlustracaoDaCarta";

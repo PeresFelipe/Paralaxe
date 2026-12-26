@@ -1,4 +1,4 @@
-/** Cena animada em pixel art, 1920 × 1080, que preenche o elemento pai. Gerada por ferramentas/arte/montarCenasEmPixel.py. */
+/** @file Cena animada em pixel art, 1920 × 1080, que preenche o elemento pai. Gerada por ferramentas/arte/montarCenasEmPixel.py. */
 import { useMovimentoReduzido } from './useMovimentoReduzido'
 
 export type NomeDoEncontro = `encontro-${string}`

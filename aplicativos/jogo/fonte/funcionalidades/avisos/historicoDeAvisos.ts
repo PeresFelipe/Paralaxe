@@ -1,4 +1,4 @@
-/** Avisos já mostrados nesta visita. Não entram no save: ao trocar de personagem ou recarregar, a lista recomeça. */
+/** @file Avisos já mostrados nesta visita. Não entram no save: ao trocar de personagem ou recarregar, a lista recomeça. */
 export type TipoDoAviso = 'informacao' | 'conquista' | 'erro'
 
 export interface AvisoRecente { numero: number; texto: string; tipo: TipoDoAviso; quando: number }

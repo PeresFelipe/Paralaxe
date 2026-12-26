@@ -1,3 +1,4 @@
+/** @file Rascunho dos pontos antes de confirmar, com a prévia calculada pelas fórmulas do domínio. */
 import {
   obterDefinicaoDeCarta,
   obterDefinicaoDeConsumivelDeCombate,

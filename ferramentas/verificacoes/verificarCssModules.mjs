@@ -1,5 +1,5 @@
 /**
- * Audita acessos estáticos aos CSS Modules.
+ * @file Audita acessos estáticos aos CSS Modules.
  * Uma classe não declarada falha em silêncio no React; impedir isso antes do build.
  * Somente Node nativo, sem navegadores ou pacotes adicionais.
  */

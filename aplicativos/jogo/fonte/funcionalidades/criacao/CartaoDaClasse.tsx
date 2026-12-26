@@ -1,3 +1,4 @@
+/** @file Botão de uma classe na criação do personagem, com o herói animado. */
 import type { DefinicaoDeClasseDoPersonagem, IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 import { Button } from '@/compartilhado/componentes/interface'
 import ArteDaClasse from './ArteDaClasse'

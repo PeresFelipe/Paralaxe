@@ -1,4 +1,4 @@
-/** Converte o tempo ausente em um resumo legível. */
+/** @file Converte o tempo ausente em um resumo legível. */
 export function formatarAusencia(milissegundos: number): string {
   const segundos = Math.max(0, Math.floor(milissegundos / 1000))
   const horas = Math.floor(segundos / 3600)

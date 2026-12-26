@@ -1,3 +1,4 @@
+/** @file Caixa de marcar com rótulo. */
 import { useId, type InputHTMLAttributes } from 'react'
 import styles from './Checkbox.module.css'
 

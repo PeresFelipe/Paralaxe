@@ -1,4 +1,4 @@
-/** Arte animada de um ofício, com versão imóvel para movimento reduzido. Preenche o elemento pai. */
+/** @file Arte animada de um ofício, com versão imóvel para movimento reduzido. Preenche o elemento pai. */
 import type { IdDaProfissao } from '@paralaxe/dominio'
 import { useMovimentoReduzido } from '@/compartilhado/animacao/useMovimentoReduzido'
 

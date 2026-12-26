@@ -1,4 +1,4 @@
-/** Comandos do personagem; pré-condições são avaliadas dentro da mesma fila que salva a alteração. */
+/** @file Comandos do personagem; pré-condições são avaliadas dentro da mesma fila que salva a alteração. */
 import { CLASSES_DE_PERSONAGEM, obterDefinicaoDeEquipamento, obterDefinicaoDeReceitaDeFabricacao } from '@paralaxe/conteudo'
 import { desbloquearNoDePrestigioDoPersonagem, distribuirPontosDeAtributo, equiparItem, refazerAtributos,
   escolherMetaDaJornada, realizarPrestigioDoPersonagem, type DistribuicaoDeAtributos } from '@paralaxe/dominio'

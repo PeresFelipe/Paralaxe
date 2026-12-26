@@ -1,3 +1,4 @@
+/** @file Lista de personagens: continuar, criar, renomear, excluir e guardar ou restaurar uma cópia. */
 /** Seleção visual das partidas existentes; nenhuma ação altera os dados salvos até o clique. */
 import LogoDoParalaxe from '@/compartilhado/componentes/marca/LogoDoParalaxe'
 import type { ReactNode } from 'react'

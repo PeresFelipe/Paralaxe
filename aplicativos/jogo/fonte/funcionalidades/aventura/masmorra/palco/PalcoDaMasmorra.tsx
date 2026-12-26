@@ -1,3 +1,4 @@
+/** @file Liga a cena em Phaser ao React: carrega, troca de sala, repassa toques e permite tentar de novo se falhar. */
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { DefinicaoDeSalaDaMasmorra, ExpedicaoNaMasmorra, IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 import type Phaser from 'phaser'

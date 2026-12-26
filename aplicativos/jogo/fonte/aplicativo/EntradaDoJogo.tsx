@@ -1,3 +1,4 @@
+/** @file Decide quem joga e onde o progresso fica: convidado, só no navegador, ou conta Google. Depois do acesso, entrega o repositório certo ao Aplicativo. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PartidaLocal } from '@paralaxe/dominio'
 import type { RepositorioDePartidasLocais } from '@paralaxe/interface'

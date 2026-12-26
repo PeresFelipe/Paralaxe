@@ -1,4 +1,5 @@
 /**
+ * @file Regras da antiga Vigília da Cidade. Continua aqui para ler e validar partidas que passaram por ela.
  * Vigília da Cidade: regras puras de sessões de foco e reconstrução.
  * Não importa React, temporizadores, catálogos concretos nem IndexedDB.
  */

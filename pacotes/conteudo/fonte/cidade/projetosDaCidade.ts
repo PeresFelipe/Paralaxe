@@ -1,4 +1,4 @@
-/** Conteúdo da Cidade Viva: 32 projetos que juntam ofícios, caminhos e Dún Liath. */
+/** @file Conteúdo da Cidade Viva: 32 projetos que juntam ofícios, caminhos e Dún Liath. */
 import type { DefinicaoDeProjetoDaCidade, IdDoDistrito, MarcoDaCidade, MaterialDoProjeto } from '@paralaxe/dominio'
 import { CONQUISTAS } from '../personagem/conquistas'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from '../oficios/receitasDeFabricacao'

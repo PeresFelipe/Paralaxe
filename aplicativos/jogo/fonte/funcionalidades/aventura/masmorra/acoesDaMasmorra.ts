@@ -1,4 +1,4 @@
-/** Casos de uso de Dún Liath: cada comando deriva a transição da partida recebida pela fila. */
+/** @file Casos de uso de Dún Liath: cada comando deriva a transição da partida recebida pela fila. */
 import {
   DUN_LIATH_FACIL, obterDefinicaoDeEquipamento, obterDefinicaoDeMasmorra, obterConjuntoDeHabilidadesAntesDaMasmorra,
   obterDefinicaoDeAtividadeOciosa, obterDefinicaoDeReceitaDeFabricacao,

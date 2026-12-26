@@ -1,3 +1,4 @@
+/** @file Dá nota a cada decisão possível e as ordena da melhor para a pior. */
 /**
  * Trecho adaptado de Universal-AI, src/game/overseer/utility.ts (scored/rankActions).
  * Copyright (c) 2026 TechLuddite — MIT.

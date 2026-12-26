@@ -1,3 +1,4 @@
+/** @file Confere, fora do vitest, as regras antigas da Vigília da Cidade. */
 import assert from 'node:assert/strict';
 import {
   criarEstadoInicialDaVigilia, iniciarVigilia, concluirVigilia, cancelarVigilia,
