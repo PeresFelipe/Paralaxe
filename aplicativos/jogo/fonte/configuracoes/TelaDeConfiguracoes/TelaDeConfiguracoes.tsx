@@ -128,7 +128,7 @@ export default function TelaDeConfiguracoes({
           <LinhaDeAjuste id="configuracoes-notas" titulo="Notas de atualização" descricao="As novidades e os bugs corrigidos em cada versão.">
             <Button variant="secondary" aria-haspopup="dialog" onClick={() => definirNotasAbertas(true)}>Ver o que mudou</Button>
           </LinhaDeAjuste>
-          <LinhaDeAjuste id="configuracoes-creditos" titulo="Quem fez a arte e o código" descricao="Autores e licenças das imagens, fontes e projetos usados no jogo.">
+          <LinhaDeAjuste id="configuracoes-creditos" titulo="Arte e código" descricao="Quem fez e com qual licença.">
             <CreditosDosRecursos />
           </LinhaDeAjuste>
         </Card>

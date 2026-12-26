@@ -5,6 +5,7 @@
   max-height: calc(100vh - var(--ui-space-10));
   max-height: calc(100dvh - var(--ui-space-10));
   padding: var(--ui-space-0);
+  overflow: hidden;
   border: var(--ui-size-border) solid var(--ui-color-border-strong);
   border-radius: var(--ui-radius-xl);
   background: var(--ui-color-surface);
@@ -56,64 +57,99 @@ body:has(.dialog[open]) {
 }
 
 .content {
+  /* Os textos só para leitor de tela se posicionam por aqui; sem isso, a janela ganhava uma segunda barra. */
+  position: relative;
   min-height: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--ui-space-1) var(--ui-space-8) var(--ui-space-3);
 }
 
-.group {
-  padding-top: var(--ui-space-6);
+.group + .group {
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
+}
+
+.dialog summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: var(--ui-dimension-48px);
+  padding-block: var(--ui-space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.dialog summary::-webkit-details-marker {
+  display: none;
+}
+
+.dialog summary::before {
+  content: '▸';
+  flex: none;
+  color: var(--ui-color-warning-text);
+}
+
+.dialog details[open] > summary::before {
+  content: '▾';
 }
 
 .group h3 {
   margin: 0;
-  color: var(--ui-color-primary);
-  font-size: var(--ui-font-size-xs);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-md);
   font-weight: var(--ui-font-weight-semibold);
 }
 
+.group > summary > span {
+  margin-inline-start: auto;
+  color: var(--ui-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .list {
-  margin: 0;
-  padding: 0;
+  margin: 0 0 var(--ui-space-4);
+  padding: 0 var(--ui-space-3);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-sunken);
   list-style: none;
 }
 
-.contribution {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: var(--ui-space-6);
-  padding: var(--ui-space-5) 0;
-  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+.list > li + li {
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
 }
 
-.contribution > div {
+.authorship {
+  display: grid;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.authorship strong {
+  color: var(--ui-color-text);
+  font-weight: var(--ui-font-weight-semibold);
+}
+
+.authorship span,
+.license {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.license {
+  flex: none;
+  max-width: 45%;
+  text-align: end;
 }
 
 .description {
-  min-width: 0;
-}
-
-.authorship h4 {
-  margin: 0;
-  color: var(--ui-color-text);
-  font: var(--ui-font-size-lg)/var(--ui-line-height-normal) var(--ui-font-family-display);
-  overflow-wrap: anywhere;
+  padding: 0 0 var(--ui-space-3) var(--ui-space-6);
 }
 
 .contribution p {
   margin: 0 0 var(--ui-space-2);
-}
-
-.authorship .authors {
-  margin-top: var(--ui-space-1);
-}
-
-.authors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-1) var(--ui-space-3);
 }
 
 .adaptation,
@@ -144,7 +180,6 @@ body:has(.dialog[open]) {
 }
 
 .references a,
-.references .license,
 .footer a {
   display: inline-flex;
   align-items: center;
@@ -153,34 +188,14 @@ body:has(.dialog[open]) {
   padding-block: var(--ui-space-1);
 }
 
-.references .license {
-  padding-inline: var(--ui-space-2);
-  border: var(--ui-size-border) solid var(--ui-color-border-strong);
-  border-radius: var(--ui-radius-sm);
-  color: var(--ui-color-text);
-}
-
 .complementaryOrigin {
   margin-top: var(--ui-space-3);
-  padding-left: var(--ui-space-3);
-  border-left: var(--ui-size-border-emphasis) solid var(--ui-color-border-strong);
+  padding-top: var(--ui-space-3);
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
 }
 
 .complementaryOrigin p:last-child {
   margin-bottom: 0;
-}
-
-.technology {
-  margin-top: var(--ui-space-6);
-  border-top: var(--ui-size-border) solid var(--ui-color-border);
-}
-
-.technology summary {
-  min-height: var(--ui-size-control-sm);
-  align-content: center;
-  padding-block: var(--ui-space-3);
-  color: var(--ui-color-text);
-  cursor: pointer;
 }
 
 .thanks {
@@ -243,11 +258,6 @@ body:has(.dialog[open]) {
 
   .content {
     padding-inline: var(--ui-space-4);
-  }
-
-  .contribution {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ui-space-2);
   }
 
   .footer {

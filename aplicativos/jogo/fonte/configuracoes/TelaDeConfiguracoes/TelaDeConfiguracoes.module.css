@@ -92,6 +92,12 @@
       "controle";
   }
 
+  /* Um botão só cabe ao lado do texto; assim cada ajuste ocupa uma linha. */
+  :global(html:not([data-tela-apertada])) .linha:not(:has(.escolhas)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "texto controle";
+  }
+
   /* Botões de ação mantêm a largura do rótulo; só os seletores preenchem a linha. */
   .controle {
     justify-self: stretch;

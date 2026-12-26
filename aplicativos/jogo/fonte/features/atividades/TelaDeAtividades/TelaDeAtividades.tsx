@@ -21,6 +21,7 @@ import TelaDaVidaReal, { AtalhoDaVidaReal } from '@/vidaReal/TelaDaVidaReal'
 import type { PersistirAlteracaoDaPartida } from '@/services/alteracoesDaPartida'
 import estilos from './TelaDeAtividades.module.css'
 import PainelRapido from '@/features/navegacao/PainelRapido'
+import ListaEmPartes from '@/listas/ListaEmPartes'
 import CartaEmUso from '@/cartas/CartaEmUso'
 import FaixaDoClima from '@/clima/FaixaDoClima'
 import { useClima } from '@/clima/useClima'
@@ -59,6 +60,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   const { executar: agir, pendente, mensagem: acaoErro, limparMensagem } = useAcaoAssincrona()
   const clima = useClima()
   const [busca, definirBusca] = useState('')
+  const [materialProcurado, definirMaterialProcurado] = useState<string | null>(null)
   const [naVidaReal, definirNaVidaReal] = useState(false)
   const [mostrarBloqueados, definirMostrarBloqueados] = useState(false)
   const [confirmacao, definirConfirmacao] = useState<{ nome: string; acao: () => Promise<void> } | null>(null)
@@ -81,7 +83,8 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   const possuido = (id: string) => partida.personagem.inventario.find((pilha) => pilha.idDaDefinicao === id)?.quantidade ?? 0
 
   /** Troca ou recolhe a consulta e limpa o erro anterior, sem chamar início, parada ou persistência de atividade. */
-  function escolherProfissao(profissao: IdDaProfissao | null) {
+  function escolherProfissao(profissao: IdDaProfissao | null, material: string | null = null) {
+    definirMaterialProcurado(material)
     limparMensagem()
     definirBusca('')
     aoSelecionarProfissao(profissao)
@@ -94,8 +97,21 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   const corresponde = (nome: string) => normalizarParaBusca(nome).includes(normalizarParaBusca(busca))
   const verboDoOficio = VERBOS_DOS_OFICIOS[profissaoSelecionada]
   const nivelLiberado = (opcao: DefinicaoDeAtividadeOciosa | DefinicaoDeReceitaDeFabricacao) => progresso.nivel >= opcao.nivelExigidoDaProfissao && progresso.prestigio >= (opcao.prestigioExigido ?? 0)
-  const atividadesVisiveis = atividades.filter(a => corresponde(a.nomeDoResultado) && (mostrarBloqueados || nivelLiberado(a) || [ocioso?.id, secundaria?.id, terciaria?.id].includes(a.id)))
-  const receitasVisiveis = receitas.filter(r => corresponde(r.nome) && (mostrarBloqueados || nivelLiberado(r) || [fabricar?.id, receitaSecundaria?.id, receitaTerciaria?.id].includes(r.id)))
+  // Em curso, receita seguida e materiais procurados vêm primeiro; depois, o mais novo que o ofício já libera.
+  const receitaSeguida = RECEITAS_INICIAIS_DE_FABRICACAO.find(receita => receita.id === partida.jornada.meta?.idDaDefinicaoDaReceita)
+  const materiaisProcurados = [materialProcurado, ...(receitaSeguida?.ingredientes.filter(({ idDaDefinicao, quantidade }) => possuido(idDaDefinicao) < quantidade).map(({ idDaDefinicao }) => idDaDefinicao) ?? [])]
+  const emDestaque = [ocioso, secundaria, terciaria, fabricar, receitaSecundaria, receitaTerciaria].map(opcao => opcao?.id).concat(receitaSeguida?.id)
+  const procurado = (opcao: DefinicaoDeAtividadeOciosa | DefinicaoDeReceitaDeFabricacao) => {
+    const produto = !('saida' in opcao) ? opcao.idDaDefinicaoDoItemProduzido : opcao.saida.tipo === 'item' ? opcao.saida.idDaDefinicao : null
+    return produto !== null && materiaisProcurados.includes(produto)
+  }
+  const ordenar = <Opcao extends DefinicaoDeAtividadeOciosa | DefinicaoDeReceitaDeFabricacao>(opcoes: readonly Opcao[]) => {
+    const posicao = (opcao: Opcao) => emDestaque.includes(opcao.id) || procurado(opcao) ? 0 : nivelLiberado(opcao) ? 1 : 2
+    const altura = (opcao: Opcao) => (opcao.prestigioExigido ?? 0) * 100 + opcao.nivelExigidoDaProfissao
+    return opcoes.toSorted((a, b) => posicao(a) - posicao(b) || (posicao(a) === 1 ? altura(b) - altura(a) : altura(a) - altura(b)))
+  }
+  const atividadesVisiveis = ordenar(atividades.filter(a => corresponde(a.nomeDoResultado) && (mostrarBloqueados || nivelLiberado(a) || procurado(a) || [ocioso?.id, secundaria?.id, terciaria?.id].includes(a.id))))
+  const receitasVisiveis = ordenar(receitas.filter(r => corresponde(r.nome) && (mostrarBloqueados || nivelLiberado(r) || procurado(r) || [fabricar?.id, receitaSecundaria?.id, receitaTerciaria?.id].includes(r.id))))
 
   // Um ofício aberto por um atalho vem antes da Vida Real.
   if (naVidaReal && !aberto) return <TelaDaVidaReal partida={partida} aoPersistir={aoPersistir} aoVoltar={() => definirNaVidaReal(false)} />
@@ -200,7 +216,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
               <TextField label={receitas.length ? 'Buscar receita' : 'Buscar recurso'} value={busca} onChange={event => definirBusca(event.target.value)} placeholder={receitas.length ? 'Buscar receita' : 'Buscar recurso'} />
               <Checkbox className={estilos.futureFilter} label="Mostrar bloqueados" checked={mostrarBloqueados} onChange={event => definirMostrarBloqueados(event.target.checked)} />
             </div>
-            {atividadesVisiveis.map((atividade) => {
+            <ListaEmPartes key={`recursos-${busca}`} itens={atividadesVisiveis.map((atividade) => {
               const ativo = ocioso?.id === atividade.id
               const ativaSecundaria = secundaria?.id === atividade.id
               const ativaTerciaria = terciaria?.id === atividade.id
@@ -224,8 +240,8 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                   </div>
                 </div>
               </Card>
-            })}
-            {receitasVisiveis.map((receita) => {
+            })} />
+            <ListaEmPartes key={`receitas-${busca}`} itens={receitasVisiveis.map((receita) => {
               const verbo = obterVerboDaReceita(receita)
               const receitaComCarta = aplicarCartaNaReceita(partida, receita, CARTAS)
               const ativo = fabricar?.id === receita.id
@@ -261,10 +277,10 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                         <div className={estilos.ingredientRow} key={ingrediente.idDaDefinicao}>
                           <IconeDoJogo icone={obterIconeDoItem(ingrediente.idDaDefinicao)} tamanho={24} />
                           <span>
-                            {rotulosDosItens[ingrediente.idDaDefinicao] ?? ingrediente.idDaDefinicao}
+                            {rotulosDosItens[ingrediente.idDaDefinicao] ?? ingrediente.idDaDefinicao}{' '}
                             <strong data-tom={faltante ? 'perigo' : undefined}>{quantidade} / {ingrediente.quantidade}</strong>
                           </span>
-                          {faltante && origemProfissao ? <Button variant="secondary" size="sm" onClick={() => escolherProfissao(origemProfissao)}>Ver {rotulosDasProfissoes[origemProfissao]} →</Button> : faltante ? <small className="atenuado">{obterOrigemCurta(ingrediente.idDaDefinicao)}</small> : null}
+                          {faltante && origemProfissao ? <Button variant="secondary" size="sm" onClick={() => escolherProfissao(origemProfissao, ingrediente.idDaDefinicao)}>Ver {rotulosDasProfissoes[origemProfissao]} →</Button> : faltante ? <small className="atenuado">{obterOrigemCurta(ingrediente.idDaDefinicao)}</small> : null}
                         </div>
                       )
                     })}
@@ -285,7 +301,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                     <Button variant="secondary" size="sm" disabled={pendente || !desbloqueado} aria-label={`Acompanhar ${receita.nome} na Jornada`} onClick={() => void agir(() => aoTrilhaReceita(receita.id))}>{partida.jornada.meta?.idDaDefinicaoDaReceita === receita.id ? 'Na Jornada' : 'Seguir'}</Button></div>
                 </div>
               </Card>
-            })}
+            })} />
             {!atividadesVisiveis.length && !receitasVisiveis.length && (atividades.length > 0 || receitas.length > 0) ? <p className="atenuado">Nada com esse nome. Limpe a busca ou mostre os bloqueados.</p> : null}
             {!atividades.length && !receitas.length ? <Card><h2>Nenhuma receita aqui</h2><p className="atenuado">Você melhora equipamentos em Personagem → Herói.</p></Card> : null}
           </div>

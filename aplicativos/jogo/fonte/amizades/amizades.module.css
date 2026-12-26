@@ -11,3 +11,10 @@
 .coracoes { display: inline-flex; flex: none; gap: var(--ui-space-0-5); }
 .coracoes svg { width: var(--amizade-largura-do-coracao); height: var(--amizade-altura-do-coracao); fill: var(--ui-color-border); }
 .coracoes svg[data-cheio='true'] { fill: var(--amizade-cor-do-coracao); }
+/* No celular são sete moradores empilhados: progresso e presente dividem a mesma linha. */
+@media (max-width: 45rem) {
+  .morador { gap: var(--ui-space-1) var(--ui-space-3); padding-block: var(--ui-space-2-5); }
+  .figura { grid-row: 1 / span 3; }
+  .progresso, .presente { grid-column: 2; }
+  .lista { gap: var(--ui-space-2); }
+}

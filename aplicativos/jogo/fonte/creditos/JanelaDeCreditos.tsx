@@ -7,33 +7,36 @@ import catalogo from '@/catalogoDeCreditos.json'
 import estilos from './JanelaDeCreditos.module.css'
 import { Button, Modal } from '@/components/ui'
 
-/** Filtra um grupo e apresenta suas contribuições e as atribuições complementares. */
-function ListaDeContribuicoes({ grupo }: { grupo: string }) {
-  return <ul className={estilos.list}>
-    {catalogo.recursos.filter((recurso) => recurso.grupo === grupo).map((recurso) => <li key={recurso.id} className={estilos.contribution}>
-      <div className={estilos.authorship}>
-        <h4>{recurso.titulo}</h4>
-        <p className={estilos.authors}>{recurso.autores.map((autor) => autor.url
-          ? <a key={autor.nome} href={autor.url} target="_blank" rel="noopener noreferrer">{autor.nome}<span className={estilos.visuallyHidden}> (abre em nova aba)</span></a>
-          : <span key={autor.nome}>{autor.nome}</span>)}</p>
+type Recurso = (typeof catalogo.recursos)[number]
+
+function LinkExterno({ href, rotulo, children }: { href: string; rotulo?: string; children: string }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer" aria-label={rotulo ? `${rotulo} (abre em nova aba)` : undefined}>
+    {children}{rotulo ? null : <span className={estilos.visuallyHidden}> (abre em nova aba)</span>}
+  </a>
+}
+
+/** Título, autoria e licença ficam sempre à vista; adaptações e páginas originais abrem ao tocar. */
+function Contribuicao({ recurso: { titulo, autores, licenca, contribuicao, modificacoes, origem, avisos, creditosComplementares } }: { recurso: Recurso }) {
+  return <li><details className={estilos.contribution}>
+    <summary>
+      <span className={estilos.authorship}><strong>{titulo}</strong><span>{autores.map(autor => autor.nome).join(', ')}</span></span>
+      <span className={estilos.license}>{licenca.nome}</span>
+    </summary>
+    <div className={estilos.description}>
+      <p>{contribuicao}</p>
+      <p className={estilos.adaptation}>{modificacoes}</p>
+      <div className={estilos.references}>
+        {autores.map(autor => autor.url ? <LinkExterno key={autor.nome} href={autor.url}>{autor.nome}</LinkExterno> : null)}
+        {licenca.url ? <LinkExterno href={licenca.url} rotulo={`Licença ${licenca.nome} · ${titulo}`}>Licença</LinkExterno> : null}
+        {origem ? <LinkExterno href={origem} rotulo={`Página original · ${titulo}`}>Página original</LinkExterno> : null}
+        {avisos.map(aviso => <LinkExterno key={aviso.url} href={aviso.url} rotulo={`${aviso.rotulo} · ${titulo}`}>{aviso.rotulo}</LinkExterno>)}
       </div>
-      <div className={estilos.description}>
-        <p>{recurso.contribuicao}</p>
-        <p className={estilos.adaptation}>{recurso.modificacoes}</p>
-        <div className={estilos.references}>
-          {recurso.licenca.url
-            ? <a className={estilos.license} href={recurso.licenca.url} target="_blank" rel="noopener noreferrer" aria-label={`${recurso.licenca.nome} · ${recurso.titulo} (abre em nova aba)`}>{recurso.licenca.nome}</a>
-            : <span className={estilos.license}>{recurso.licenca.nome}</span>}
-          {recurso.origem ? <a href={recurso.origem} target="_blank" rel="noopener noreferrer" aria-label={`Página original · ${recurso.titulo} (abre em nova aba)`}>Página original <span aria-hidden="true">↗</span></a> : null}
-          {recurso.avisos.map((aviso) => <a key={aviso.url} href={aviso.url} target="_blank" rel="noopener noreferrer" aria-label={`${aviso.rotulo} · ${recurso.titulo} (abre em nova aba)`}>{aviso.rotulo} <span aria-hidden="true">↗</span></a>)}
-        </div>
-        {recurso.creditosComplementares.map((credito) => <div key={credito.url} className={estilos.complementaryOrigin}>
-          <p><a href={credito.url} target="_blank" rel="noopener noreferrer">{credito.nome}<span className={estilos.visuallyHidden}> (abre em nova aba)</span></a>{' · '}<a href={credito.urlLicenca} target="_blank" rel="noopener noreferrer">{credito.licenca}<span className={estilos.visuallyHidden}> (abre em nova aba)</span></a></p>
-          <p>{credito.observacao}</p>
-        </div>)}
-      </div>
-    </li>)}
-  </ul>
+      {creditosComplementares.map(credito => <div key={credito.url} className={estilos.complementaryOrigin}>
+        <p><LinkExterno href={credito.url}>{credito.nome}</LinkExterno>{' · '}<LinkExterno href={credito.urlLicenca}>{credito.licenca}</LinkExterno></p>
+        <p>{credito.observacao}</p>
+      </div>)}
+    </div>
+  </details></li>
 }
 
 /** Modal acessível com título exclusivo e devolução do foco ao elemento que o abriu. */
@@ -52,20 +55,15 @@ export default function JanelaDeCreditos({ aoFechar }: { aoFechar: () => void })
       <Button variant="icon" aria-label="Fechar créditos" onClick={aoFechar}>×</Button>
     </header>
     <div className={estilos.content} tabIndex={0} role="region" aria-label="Contribuições ao Paralaxe">
-      {catalogo.grupos.filter((grupo) => grupo.id !== 'tecnologia' && grupo.id !== 'referencias').map((grupo) => <section key={grupo.id} className={estilos.group} aria-labelledby={`${id}-${grupo.id}`}>
-        <h3 id={`${id}-${grupo.id}`}>{grupo.titulo}</h3>
-        <ListaDeContribuicoes grupo={grupo.id} />
-      </section>)}
-      <details className={estilos.technology}>
-        <summary>Referências de jogos idle — autores e licenças</summary>
-        <p>Trechos de código MIT adaptados de Universal-AI, IktahMetrics, Idle Game Template e Skill Issue Chronicles, com as licenças completas abaixo. Os demais projetos são referências conceituais; nenhum asset foi copiado.</p>
-        <ListaDeContribuicoes grupo="referencias" />
-      </details>
-      {/* As dependências de software ficam em uma seção expansível para priorizar a autoria visual. */}
-      <details className={estilos.technology}>
-        <summary>Tecnologia e licenças de software</summary>
-        <ListaDeContribuicoes grupo="tecnologia" />
-      </details>
+      {catalogo.grupos.map((grupo) => {
+        const recursos = catalogo.recursos.filter((recurso) => recurso.grupo === grupo.id)
+        // O mesmo nome faz o navegador fechar um grupo quando outro abre.
+        return <details key={grupo.id} name={id} className={estilos.group}>
+          <summary><h3>{grupo.titulo}</h3><span>{recursos.length}</span></summary>
+          {grupo.id === 'referencias' ? <p className={estilos.adaptation}>Trechos de código MIT adaptados de Universal-AI, IktahMetrics, Idle Game Template e Skill Issue Chronicles, com as licenças completas abaixo. Os demais projetos são referências conceituais; nenhum asset foi copiado.</p> : null}
+          <ul className={estilos.list}>{recursos.map((recurso) => <Contribuicao key={recurso.id} recurso={recurso} />)}</ul>
+        </details>
+      })}
       <p className={estilos.thanks}>Obrigado aos artistas e colaboradores por compartilharem seu trabalho.</p>
     </div>
     <footer className={estilos.footer}>

@@ -10,6 +10,7 @@
 .resumo p, .vazio { color: var(--ui-color-text-muted); }
 .grupo > h2 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-3); font-size: var(--ui-font-size-lg); }
 .grupo > h2 > span { color: var(--ui-color-text-muted); font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.verTodas.verTodas { justify-self: center; min-block-size: var(--ui-dimension-44px); }
 .filtros { display: grid; gap: var(--ui-space-2); }
 .categorias { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .categorias > button { min-block-size: var(--ui-dimension-44px); }

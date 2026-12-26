@@ -1,4 +1,5 @@
 /// <reference types="node" />
+import { CATEGORIAS_DAS_CONQUISTAS } from '@paralaxe/conteudo'
 import { existsSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -65,8 +66,14 @@ describe('telas das conquistas', () => {
     const partida = atualizarCodiceEConquistas(antes)
     const tela = renderToStaticMarkup(<PainelDeConquistas partida={partida} semVer={['conquista.vitorias-10']} aoVer={nada} />)
     expect(tela).toContain(`1 de ${CONQUISTAS.length} conquistas`)
-    for (const { nome } of CONQUISTAS) expect(tela, nome).toContain(nome.replaceAll('"', '&quot;'))
-    expect(tela).toContain('12 / 100')
+    // Todas mostra uma amostra de cada assunto; o assunto aberto mostra a lista inteira.
+    expect(tela.match(/<li /g)!.length).toBeLessThan(CONQUISTAS.length / 3)
+    for (const { id, nome } of CATEGORIAS_DAS_CONQUISTAS) {
+      expect(tela).toContain(`aria-label="Ver todas: ${nome}"`)
+      const doAssunto = renderToStaticMarkup(<PainelDeConquistas partida={partida} semVer={[]} aoVer={nada} assuntoInicial={id} />)
+      for (const conquista of CONQUISTAS.filter(({ categoria }) => categoria === id)) expect(doAssunto, conquista.nome).toContain(conquista.nome.replaceAll('"', '&quot;'))
+    }
+    expect(renderToStaticMarkup(<PainelDeConquistas partida={partida} semVer={[]} aoVer={nada} assuntoInicial="luta" />)).toContain('12 / 100')
     expect(tela).toContain('Nova')
     expect(tela).toContain('Feita: +10 moedas')
   })

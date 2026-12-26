@@ -16,6 +16,22 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.31.0 - 26/12/2026
+
+### Novidades
+
+- Os créditos agora abrem por assunto. Toque em um nome para ver o que foi usado, a licença e a página do autor.
+- Nos ofícios, a lista mostra 12 opções por vez. Primeiro vem o que você está fazendo, depois o que a receita seguida pede e depois o mais novo que você já libera. Mostrar mais traz o resto.
+- Ao tocar no atalho de um material que falta, ele já aparece no topo da lista do ofício.
+- Em Conquistas, Todas mostra três de cada assunto. Ver todas abre o assunto inteiro.
+- As barras de rolagem ficaram finas e com as cores do jogo.
+
+### Correções
+
+- A janela de créditos mostrava duas barras de rolagem, uma ao lado da outra.
+- No celular, as receitas, as Configurações e as Amizades ocupam bem menos altura.
+- A quantidade de cada material não quebra mais no meio, e o Prestígio do ofício ficou na mesma linha do nível.
+
 ## 0.30.0 - 26/12/2026
 
 ### Novidades
