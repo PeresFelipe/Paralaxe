@@ -17,6 +17,7 @@ import InformacoesDoItem from './InformacoesDoItem'
 import { CHAVE_DA_ORDEM_DA_BOLSA, ORDENS_DA_BOLSA, ordenarBolsa, rotulosDasOrdens } from './ordemDaBolsa'
 import { guardarOpcao, lerOpcao } from '@/compartilhado/preferencias/preferenciasDeLeitura'
 import Cadeado from './Cadeado'
+import { useListaAnimada } from '@/compartilhado/animacao/useListaAnimada'
 import { descreverAfixos, descreverArma, descreverEfeitoUnico, obterMudancasAoVestir } from '@/funcionalidades/personagem/ficha/pecas'
 import estilos from './GradeDoInventario.module.css'
 import { obterPercentualDeOcupacao } from './obterPercentualDeOcupacao'
@@ -40,6 +41,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
   const [selecionado, definirSelecionado] = useState<string | null>(null)
   const [pendente, definirPendente] = useState(false)
   const [erro, definirErro] = useState<string | null>(null)
+  const listaAnimada = useListaAnimada()
   const legendaRef = useRef<HTMLDivElement>(null)
   const espacosOcupados = obterUsoDeEspacosDoInventario(partida)
   const limiteDeEspacos = obterLimiteDeEspacosDoInventario(partida)
@@ -125,7 +127,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
       const nova = ORDENS_DA_BOLSA.find((opcao) => opcao === evento.target.value) ?? 'chegada'
       definirOrdem(nova); guardarOpcao(CHAVE_DA_ORDEM_DA_BOLSA, nova)
     }}>{ORDENS_DA_BOLSA.map((opcao) => <option key={opcao} value={opcao}>{rotulosDasOrdens[opcao]}</option>)}</SelectField> : null}
-    <div className={compacto ? estilos.spaces : estilos.todosOsEspacos} role="group" aria-label="Itens carregados">
+    <div className={compacto ? estilos.spaces : estilos.todosOsEspacos} role="group" aria-label="Itens carregados" ref={listaAnimada}>
       {visivel.map((item) => <Button key={item.id} variant="inventory" icon={<IconeDoJogo icone={item.icone} tamanho={compacto ? 32 : 40} />}
         aria-label={`${item.nome}, quantidade ${item.quantidade}${estaTravado(partida, item.id) ? ', travado' : ''}`} aria-pressed={selecionado === item.id}
         title={`${item.nome} ×${item.quantidade}`} data-compact={compacto ? 'true' : 'false'} onClick={() => { definirSelecionado(item.id); definirErro(null) }}>

@@ -355,6 +355,48 @@
       "creditosComplementares": []
     },
     {
+      "id": "auto-animate",
+      "grupo": "tecnologia",
+      "titulo": "AutoAnimate",
+      "autores": [
+        {
+          "nome": "FormKit Inc.",
+          "url": "https://formkit.com/"
+        }
+      ],
+      "contribuicao": "Itens das listas deslizam ao entrar, sair e mudar de lugar.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/software.txt"
+      },
+      "origem": "https://github.com/formkit/auto-animate",
+      "modificacoes": "Aviso de direitos autorais e licença incluídos na distribuição.",
+      "avisos": [],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
+      "id": "capacitor",
+      "grupo": "tecnologia",
+      "titulo": "Capacitor e Capacitor Haptics",
+      "autores": [
+        {
+          "nome": "Drifty Co. e Ionic",
+          "url": "https://ionic.io/"
+        }
+      ],
+      "contribuicao": "Aplicativo Android e vibração do celular.",
+      "licenca": {
+        "nome": "MIT",
+        "url": "/creditos/software.txt"
+      },
+      "origem": "https://github.com/ionic-team/capacitor",
+      "modificacoes": "Aviso de direitos autorais e licença incluídos na distribuição.",
+      "avisos": [],
+      "arquivos": [],
+      "creditosComplementares": []
+    },
+    {
       "id": "workbox",
       "grupo": "tecnologia",
       "titulo": "Workbox",

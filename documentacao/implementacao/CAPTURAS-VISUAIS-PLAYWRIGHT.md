@@ -16,7 +16,11 @@ Em cada viewport, o fluxo cria uma partida fictícia isolada e registra sete est
 6. Jornada, no painel rápido.
 7. Inventário — painel rápido em celular/tablet e aba completa no desktop.
 
-A matriz atual usa sete viewports: celular compacto 320 × 568 e 360 × 640; celular 390 × 844 e 430 × 932; tablet 768 × 1024 e 1024 × 768; desktop 1440 × 900. São 49 imagens PNG por execução completa. Os dois tamanhos adicionais ajudam a detectar cortes, sobreposição com o dock e conteúdo inacessível em altura/largura reduzidas.
+A matriz atual usa sete viewports: celular compacto 320 × 568 e 360 × 640; celular 390 × 844 e 430 × 932; tablet 768 × 1024 e 1024 × 768; desktop 1440 × 900. Com os sete estados de Cartas, descritos no fim desta página, são ao menos 98 imagens PNG por execução completa. Os dois tamanhos adicionais ajudam a detectar cortes, sobreposição com o dock e conteúdo inacessível em altura/largura reduzidas.
+
+## Acessibilidade
+
+Cada tela fotografada passa pelo axe-core, com as normas WCAG 2.2 A e AA. No celular de 390 × 844 e no desktop, `percorrerDemaisTelas.mjs` visita também as abas de Personagem, os ofícios, os lugares da Cidade, a Aventura, as Configurações e as janelas delas, nos temas escuro e claro. Um problema grave ou crítico reprova a verificação, com o elemento, o motivo e a tela em que apareceu; os menores ficam só no `manifesto.json`. O axe acha contraste baixo, controle sem nome e área que o teclado não alcança, mas não substitui um teste com leitor de tela.
 
 ## Isolamento dos dados
 
@@ -67,7 +71,7 @@ A saída padrão é `artefatos/validacao-visual/jornadas`. É possível sobrescr
 
 ## Limites
 
-As capturas verificam a renderização das jornadas e registram possíveis indícios de rolagem horizontal. Elas não atestam sozinhas acessibilidade, comportamento de todos os controles, desempenho, nem compatibilidade com todas as versões de Android. Para validar o APK, ainda é necessária uma rodada complementar em emulador e/ou aparelho físico.
+As capturas verificam a renderização das jornadas e registram possíveis indícios de rolagem horizontal. Elas não atestam sozinhas toda a acessibilidade, o comportamento de todos os controles, desempenho, nem compatibilidade com todas as versões de Android. Para validar o APK, ainda é necessária uma rodada complementar em emulador e/ou aparelho físico.
 
 ## Tela Cartas — matriz Playwright
 

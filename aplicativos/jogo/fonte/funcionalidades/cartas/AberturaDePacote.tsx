@@ -66,7 +66,7 @@ export default function AberturaDePacote({ partida, reveladas, ocupado, podeAbri
               )}
               {completa && (equipada || semCarta(carta)) ? (
                 <div data-alvo={indice === primeiraParaEquipar ? "equipar-carta" : undefined}>
-                  <Button variant="secondary" fullWidth disabled={ocupado || equipada} aria-label={equipada ? `${carta.nome} equipada` : `Equipar ${carta.nome}`} onClick={() => aoEquipar(carta)}>{equipada ? "Equipada" : "Equipar"}</Button>
+                  <Button variant="secondary" fullWidth disabled={ocupado || equipada} aria-label={equipada ? `Equipada: ${carta.nome}` : `Equipar ${carta.nome}`} onClick={() => aoEquipar(carta)}>{equipada ? "Equipada" : "Equipar"}</Button>
                 </div>
               ) : null}
             </li>

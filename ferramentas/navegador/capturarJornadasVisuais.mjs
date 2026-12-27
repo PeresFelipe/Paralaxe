@@ -7,6 +7,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { auditarAcessibilidade, exigirTelasAcessiveis } from './auditarAcessibilidade.mjs'
+import { percorrerDemaisTelas } from './percorrerDemaisTelas.mjs'
 import { exigirConsoleLimpo, observarConsole } from './observarConsole.mjs'
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url))
@@ -111,6 +113,8 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     }
   })
 
+  const acessibilidade = await auditarAcessibilidade(page)
+
   const item = {
     viewportId: viewport.id,
     dispositivo: viewport.nome,
@@ -122,6 +126,7 @@ async function registrarCaptura(page, viewport, estado, resultados, diagnosticos
     arquivo: nomeArquivo,
     ...dimensoes,
     auditoriaDeControles,
+    acessibilidade,
   }
   if (dimensoes.rolagemHorizontal) {
     throw new Error(`Rolagem horizontal no documento: ${viewport.nome} · ${estado.nome}.`)
@@ -241,7 +246,10 @@ async function navegarPara(page, nome, destino) {
   await aguardarTela(page)
 }
 
-async function executarViewport(browser, viewport, resultados, diagnosticos, doConsole) {
+/** As demais telas mudam pouco entre aparelhos: um celular e o computador bastam, e a verificação segue rápida. */
+const COM_TODAS_AS_TELAS = new Set(['celular-390x844', 'desktop-1440x900'])
+
+async function executarViewport(browser, viewport, resultados, diagnosticos, doConsole, demaisTelas) {
   const contexto = await browser.newContext({
     viewport: { width: viewport.largura, height: viewport.altura },
     deviceScaleFactor: 1,
@@ -378,6 +386,12 @@ async function executarViewport(browser, viewport, resultados, diagnosticos, doC
       .every(imagem => imagem.complete && imagem.naturalWidth > 0 && imagem.currentSrc.endsWith('.png')))
     if (await ilustracoes.count() === 0) throw new Error('A coleção não mostrou nenhuma ilustração de carta.')
     await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+    if (COM_TODAS_AS_TELAS.has(viewport.id)) {
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog').waitFor({ state: 'hidden' })
+      demaisTelas.push(...await percorrerDemaisTelas(page, viewport.id))
+    }
   } finally {
     await contexto.close()
   }
@@ -414,6 +428,7 @@ async function principal() {
   const resultados = []
   const diagnosticos = []
   const doConsole = []
+  const demaisTelas = []
   let erroCaptura = null
 
   try {
@@ -421,7 +436,7 @@ async function principal() {
     if (!resposta.ok) throw new Error('Preview indisponível em ' + base + ' (HTTP ' + resposta.status + ').')
     for (const viewport of viewports) {
       console.log('Iniciando viewport: ' + viewport.nome)
-      await executarViewport(browser, viewport, resultados, diagnosticos, doConsole)
+      await executarViewport(browser, viewport, resultados, diagnosticos, doConsole, demaisTelas)
     }
   } catch (erro) {
     erroCaptura = erro instanceof Error ? erro.message : String(erro)
@@ -435,6 +450,7 @@ async function principal() {
       viewports,
       estados,
       capturas: resultados,
+      demaisTelas,
       diagnosticos,
       console: doConsole,
       erro: erroCaptura,
@@ -445,7 +461,8 @@ async function principal() {
 
   if (erroCaptura) throw new Error('As capturas visuais não foram concluídas: ' + erroCaptura)
   exigirConsoleLimpo(doConsole)
-  console.log('Concluído: ' + resultados.length + ' capturas em ' + viewports.length + ' viewports.')
+  exigirTelasAcessiveis([...resultados, ...demaisTelas])
+  console.log('Concluído: ' + resultados.length + ' capturas em ' + viewports.length + ' viewports, mais ' + demaisTelas.length + ' telas só auditadas.')
   console.log('Índice visual: ' + join(saida, 'index.html'))
 }
 

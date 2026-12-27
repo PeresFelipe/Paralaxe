@@ -3,6 +3,7 @@ import { CARTAS } from "@paralaxe/conteudo";
 import { ESPACOS_DAS_CARTAS, obterCopiasDaCarta, obterNivelDaCarta, type DefinicaoDeCarta, type EspacoDaCarta, type PartidaLocal } from "@paralaxe/dominio";
 import { IconeDoJogo } from "@/compartilhado/componentes/jogo";
 import { Button } from "@/compartilhado/componentes/interface";
+import { useListaAnimada } from "@/compartilhado/animacao/useListaAnimada";
 import { descreverCopias, descreverEfeito, iconesDosEspacos, rotularRaridade, rotulosDosEspacos } from "./descreverCarta";
 import IlustracaoDaCarta from "./IlustracaoDaCarta";
 import estilos from "./cartas.module.css";
@@ -29,10 +30,11 @@ function CartaDaColecao({ partida, carta, aoAbrir }: { partida: PartidaLocal; ca
 export default function ColecaoDeCartas({ partida, espaco, aoFiltrar, aoAbrirCarta }: {
   partida: PartidaLocal; espaco: EspacoDaCarta | null; aoFiltrar: (espaco: EspacoDaCarta | null) => void; aoAbrirCarta: (carta: DefinicaoDeCarta) => void;
 }) {
+  const listaAnimada = useListaAnimada();
   // O guia aponta para o primeiro grupo em que já existe uma carta para equipar.
   const alvo = ESPACOS_DAS_CARTAS.find(item => CARTAS.some(carta => carta.espaco === item && obterNivelDaCarta(partida, carta.id) > 0));
   return (
-    <section className={estilos.colecao} aria-label="Coleção">
+    <section className={estilos.colecao} aria-label="Coleção" ref={listaAnimada}>
       <div className={estilos.filtros} role="group" aria-label="Mostrar cartas de">
         {[null, ...ESPACOS_DAS_CARTAS].map(item => (
           <Button key={item ?? "todas"} variant="filter" aria-pressed={espaco === item} onClick={() => aoFiltrar(item)}>{item ? rotulosDosEspacos[item] : "Todas"}</Button>

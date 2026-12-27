@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { obterTomDaOcupacao } from '@/compartilhado/apresentacao/tons'
 import { useAcaoAssincrona } from '@/compartilhado/ganchos/useAcaoAssincrona'
+import { useListaAnimada } from '@/compartilhado/animacao/useListaAnimada'
 /**
  * @file Consulta e transferência entre mochila e banco da Cidade Livre.
  * A tela mostra capacidades calculadas pelo domínio e envia quantidade ou ID de instância
@@ -46,6 +47,7 @@ export default function PainelDoBanco({
   aoAmpliar,
 }: PropriedadesDePainelDoBanco) {
   const { executar, pendente, mensagem, erro } = useAcaoAssincrona();
+  const listaAnimada = useListaAnimada();
   const [busca, definirBusca] = useState('');
   const [escolha, definirEscolha] = useState<{ verbo: string; nome: string; maximo: number; mover: (quantidade: number) => Promise<void> } | null>(null);
   const { personagem } = partida;
@@ -108,19 +110,21 @@ export default function PainelDoBanco({
                   </Button>
                 </div>
               ) : null}
-              {visiveis.map((linha) => (
-                <div className={estilos.row} key={linha.id}>
-                  <IconeDoJogo icone={linha.icone} tamanho={32} />
-                  <div className={estilos.nome}><strong>{linha.nome}</strong><small>{linha.detalhe}</small></div>
-                  <div className={estilos.acoes}>
-                    {linha.acoes.map((acao) => (
-                      <Button key={acao.rotulo} variant="secondary" size="sm" disabled={pendente}
-                        aria-label={`${acao.rotulo}: ${linha.nome} ${linha.detalhe}`}
-                        {...('escolher' in acao ? { 'aria-haspopup': 'dialog' as const, onClick: acao.escolher } : { onClick: () => void executar(acao.mover) })}>{acao.rotulo}</Button>
-                    ))}
+              <div ref={listaAnimada}>
+                {visiveis.map((linha) => (
+                  <div className={estilos.row} key={linha.id}>
+                    <IconeDoJogo icone={linha.icone} tamanho={32} />
+                    <div className={estilos.nome}><strong>{linha.nome}</strong><small>{linha.detalhe}</small></div>
+                    <div className={estilos.acoes}>
+                      {linha.acoes.map((acao) => (
+                        <Button key={acao.rotulo} variant="secondary" size="sm" disabled={pendente}
+                          aria-label={`${acao.rotulo}: ${linha.nome} ${linha.detalhe}`}
+                          {...('escolher' in acao ? { 'aria-haspopup': 'dialog' as const, onClick: acao.escolher } : { onClick: () => void executar(acao.mover) })}>{acao.rotulo}</Button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
               {visiveis.length ? null : <p className="atenuado">{linhas.length ? 'Nenhum item com esse nome.' : vazio}</p>}
             </Card>
           );

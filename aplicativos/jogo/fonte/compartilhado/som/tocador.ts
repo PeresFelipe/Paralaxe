@@ -4,6 +4,7 @@
  */
 import { GANHO_DO_VOLUME, guardarVolume, lerVolume, type CanalDeSom, type Volume } from './preferenciasDeSom'
 import type { Efeito, Musica } from './sons'
+import { vibrar } from '@/compartilhado/vibracao/vibrador'
 
 /** Batidas seguidas do mesmo efeito, como numa luta em velocidade 4, viram uma só. */
 const INTERVALO_MINIMO = 0.06
@@ -52,6 +53,8 @@ const ESPACO_ENTRE_MELODIAS = 0.9
 let ultimaMelodia = -ESPACO_ENTRE_MELODIAS
 
 export function tocar(efeito: Efeito) {
+  // Vale também com o som desligado: jogar mudo é quando a vibração mais ajuda.
+  vibrar(efeito)
   if (!contexto || !ganhos || contexto.state !== 'running' || obterVolume('efeitos') === 'desligado') return
   const agora = contexto.currentTime
   if (agora - (ultimaVez.get(efeito) ?? -1) < INTERVALO_MINIMO) return

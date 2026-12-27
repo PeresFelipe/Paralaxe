@@ -1,6 +1,6 @@
 # GDD comparado com o jogo
 
-Conferido no código da versão 0.32.0, em 26/12/2026. O [GDD](GDD.md) continua sendo o projeto; esta página diz quanto dele já existe e serve para escolher os próximos passos. O número entre parênteses é a seção do GDD.
+Conferido no código da versão 0.33.0, em 27/12/2026. O [GDD](GDD.md) continua sendo o projeto; esta página diz quanto dele já existe e serve para escolher os próximos passos. O número entre parênteses é a seção do GDD.
 
 **Resumo:** a base do RPG está pronta. Falta principalmente **conteúdo depois de Dún Liath**. O modo com economia entre jogadores não foi começado.
 

@@ -16,6 +16,19 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.33.0 - 27/12/2026
+
+### Novidades
+
+- O celular vibra em golpes fortes, vitórias, derrotas, conquistas e cartas raras. Dá para desligar em Configurações → Som.
+- Na bolsa, no Banco, no Mercado e na coleção de cartas, os itens deslizam para o lugar quando algo entra, sai ou muda de ordem. Quem usa Reduzir movimento continua sem animação.
+
+### Correções
+
+- A bolsa e o Banco cheios ficaram bem mais leves no celular: os ícones fora da tela param de se mexer.
+- O Glossário, as Notas de atualização e os Avisos recentes agora rolam também pelo teclado.
+- Botões do menu, da oficina e do Mercado passaram a ser lidos com o mesmo nome que aparece na tela, para quem usa leitor de tela ou comando de voz.
+
 ## 0.32.0 - 26/12/2026
 
 ### Novidades

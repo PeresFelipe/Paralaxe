@@ -16,6 +16,7 @@ import type { AvisoRecente } from "@/funcionalidades/avisos/historicoDeAvisos";
 import Glossario from "@/funcionalidades/glossario/Glossario";
 import { aplicarTamanhoDoTexto, guardarTempoDoAviso, lerTamanhoDoTexto, lerTempoDoAviso, TAMANHOS_DO_TEXTO, TEMPOS_DO_AVISO, type TamanhoDoTexto, type TempoDoAviso } from "@/compartilhado/preferencias/preferenciasDeLeitura";
 import EscolhaDeVolume from "./EscolhaDeVolume";
+import { definirVibracao, podeVibrar, vibracaoLigada, vibrar } from "@/compartilhado/vibracao/vibrador";
 import ComoJogar from "@/funcionalidades/guia/ComoJogar";
 import NotasDeAtualizacao from "@/funcionalidades/notas/NotasDeAtualizacao";
 import estilos from "./TelaDeConfiguracoes.module.css";
@@ -87,6 +88,7 @@ export default function TelaDeConfiguracoes({
   const [avisosAbertos, definirAvisosAbertos] = useState(false);
   const [texto, definirTexto] = useState(lerTamanhoDoTexto);
   const [tempo, definirTempo] = useState(lerTempoDoAviso);
+  const [vibracao, mudarVibracao] = useState(vibracaoLigada);
   const [notasAbertas, definirNotasAbertas] = useState(false);
   const acoesIndisponiveis = bloqueado || debugPendente;
   const { movimentoReduzido, definirMovimentoReduzido } = usePreferenciaDeMovimentoReduzido();
@@ -163,6 +165,17 @@ export default function TelaDeConfiguracoes({
           <LinhaDeAjuste id="configuracoes-musica" titulo="Música" descricao="Muda da vila para as lutas. Silencia quando você sai do jogo.">
             <EscolhaDeVolume canal="musica" rotuladoPor="configuracoes-musica-titulo" className={estilos.escolhas} />
           </LinhaDeAjuste>
+          {podeVibrar() ? <LinhaDeAjuste id="configuracoes-vibracao" titulo="Vibração" descricao="O celular vibra em golpes fortes, vitórias e conquistas.">
+            <Button variant="secondary" aria-pressed={vibracao} aria-label={`Vibração: ${vibracao ? "Ligada" : "Desligada"}`} aria-describedby="configuracoes-vibracao-descricao"
+              onClick={() => {
+                definirVibracao(!vibracao);
+                mudarVibracao(!vibracao);
+                // Amostra para quem acabou de ligar.
+                vibrar("critico");
+              }}>
+              {vibracao ? "Ligada" : "Desligada"}
+            </Button>
+          </LinhaDeAjuste> : null}
         </Card>
 
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-acessibilidade">

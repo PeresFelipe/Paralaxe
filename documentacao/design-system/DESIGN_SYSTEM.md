@@ -1,6 +1,6 @@
 # Design System — Mundo Vivo
 
-Vale para a versão 0.32.0. Os valores ficam em `aplicativos/jogo/fonte/compartilhado/estilos/tokens.css`, e o tema claro, em `mundo-vivo.css`, na mesma pasta. Quando este texto e os tokens discordarem, valem os tokens.
+Vale para a versão 0.33.0. Os valores ficam em `aplicativos/jogo/fonte/compartilhado/estilos/tokens.css`, e o tema claro, em `mundo-vivo.css`, na mesma pasta. Quando este texto e os tokens discordarem, valem os tokens.
 
 ## Fundamentos
 

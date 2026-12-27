@@ -1,6 +1,6 @@
 # Estado atual
 
-Versão 0.32.0, de 26/12/2026. Descreve o que está no jogo. As mudanças de cada versão estão em [Notas de atualização](../../NOTAS-DE-ATUALIZACAO.md), e a comparação com o projeto, em [GDD e o jogo](../GDD-E-O-JOGO.md).
+Versão 0.33.0, de 27/12/2026. Descreve o que está no jogo. As mudanças de cada versão estão em [Notas de atualização](../../NOTAS-DE-ATUALIZACAO.md), e a comparação com o projeto, em [GDD e o jogo](../GDD-E-O-JOGO.md).
 
 ## Onde roda
 

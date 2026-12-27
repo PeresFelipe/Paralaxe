@@ -49,7 +49,8 @@ export default function BarraLateral({ destino, sugerido, bloqueada, trabalhos, 
             onClick={() => aoIr(id)}
           >
             <span>
-              {rotulo}
+              {/* O espaço separa o nome do número para quem comanda por voz ou leitor de tela. */}
+              {rotulo}{" "}
               {id === "atividades" ? <SeloDeNavegacao quantidade={trabalhos} /> : null}
               {id === "cartas" ? <SeloDeNavegacao quantidade={pacotes} /> : null}
               {id === "cidade" ? <SeloDeNavegacao quantidade={pedidos} /> : null}

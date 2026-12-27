@@ -83,6 +83,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`artesDasClasses.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/artesDasClasses.ts) | Liga cada classe ao seu GIF e à sua folha de animação. |
 | [`eventosDeVida.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/eventosDeVida.ts) | Pedidos de efeito visual. São decorativos: ninguém depende deles para concluir uma ação. |
 | [`motorDeParticulas.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/motorDeParticulas.ts) | Partículas do Paralaxe em um único canvas sobre a página. Só respondem a uma ação: nada flutua sobre os textos, e o laço para quando não há o que desenhar. |
+| [`useListaAnimada.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/useListaAnimada.ts) | Faz os itens de uma lista deslizarem ao entrar, sair ou mudar de lugar. |
 | [`useMovimentoReduzido.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/useMovimentoReduzido.ts) | Diz às telas se o jogador ou o sistema pediu menos movimento, assim que isso muda. |
 | [`vida.css`](../../aplicativos/jogo/fonte/compartilhado/animacao/vida.css) | Paralaxe vivo: movimento global da interface. Durações, cores e medidas ficam em estilos/tokens.css. |
 
@@ -245,6 +246,13 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`preferenciasDeSom.ts`](../../aplicativos/jogo/fonte/compartilhado/som/preferenciasDeSom.ts) | Volume dos efeitos e da música. São do navegador, como as outras preferências de tela. |
 | [`sons.ts`](../../aplicativos/jogo/fonte/compartilhado/som/sons.ts) | O que toca em cada acontecimento. Funções puras: quem emite o som é tocador.ts. |
 | [`tocador.ts`](../../aplicativos/jogo/fonte/compartilhado/som/tocador.ts) | Toca efeitos e música. O navegador só libera som depois do primeiro toque; antes dele nada é baixado. |
+
+### compartilhado/vibracao
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`toques.ts`](../../aplicativos/jogo/fonte/compartilhado/vibracao/toques.ts) | O que o celular vibra em cada acontecimento. Função pura: quem vibra é vibrador.ts. |
+| [`vibrador.ts`](../../aplicativos/jogo/fonte/compartilhado/vibracao/vibrador.ts) | Faz o celular vibrar, no aplicativo e no navegador, com a escolha de ligar ou desligar. |
 
 ### funcionalidades/acesso
 
@@ -886,9 +894,11 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
+| [`auditarAcessibilidade.mjs`](../../ferramentas/navegador/auditarAcessibilidade.mjs) | Passa o axe-core na tela aberta e reprova o que impede alguém de jogar: contraste, nome de controle, leitor de tela. |
 | [`capturarInterfaceVisual.mjs`](../../ferramentas/navegador/capturarInterfaceVisual.mjs) | Capturas para comparação manual do /ui-kit, sem pacotes adicionais. |
 | [`capturarJornadasVisuais.mjs`](../../ferramentas/navegador/capturarJornadasVisuais.mjs) | Percorre o jogo de verdade em celular, tablet e computador, tira fotos e falha se o navegador reclamar. |
 | [`observarConsole.mjs`](../../ferramentas/navegador/observarConsole.mjs) | Junta o que o navegador reclama durante um percurso: exceções, erros, avisos e respostas com falha. |
+| [`percorrerDemaisTelas.mjs`](../../ferramentas/navegador/percorrerDemaisTelas.mjs) | Passa pelas telas que o roteiro de fotos não visita, nos dois temas, e entrega cada uma à auditoria de acessibilidade. |
 | [`testarMasmorraNoNavegador.mjs`](../../ferramentas/navegador/testarMasmorraNoNavegador.mjs) | Joga uma partida completa de Dún Liath no Chromium, numa cópia de testes descartável. |
 
 ### verificacoes

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { Button, Card } from '@/compartilhado/componentes/interface'
 import { useAcaoAssincrona } from '@/compartilhado/ganchos/useAcaoAssincrona'
+import { useListaAnimada } from '@/compartilhado/animacao/useListaAnimada'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/compartilhado/apresentacao/iconesDosRecursos'
 import { rotulosDasRaridades, rotulosDosItens } from '@/compartilhado/apresentacao/rotulosDoJogo'
 import EscolhaDeQuantidade from '@/funcionalidades/inventario/EscolhaDeQuantidade'
@@ -24,6 +25,7 @@ const contarMoedas = (valor: number) => `${valor.toLocaleString('pt-BR')} ${valo
 /** Lista só o que está na bolsa e o Mercado compra. Peças em uso e itens de história ficam de fora. */
 export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipamento, aoAlternarTrava }: PropriedadesDaVenda) {
   const { executar, pendente, mensagem, erro } = useAcaoAssincrona()
+  const listaAnimada = useListaAnimada()
   const [confirmando, definirConfirmando] = useState<string | null>(null)
   const [escolhendo, definirEscolhendo] = useState<string | null>(null)
   const { inventario, itensDeEquipamento, equipamento } = partida.personagem
@@ -55,35 +57,37 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
         <span>Você tem {contarMoedas(partida.personagem.ouro)}</span>
       </div>
       {mensagem ? <p className="emLinha-mensagem" role={erro ? 'alert' : 'status'}>{mensagem}</p> : null}
-      {pilhas.map(({ id, nome, quantidade, valor }) => (
-        <div className={estilos.linha} key={id}>
-          <IconeDoJogo icone={obterIconeDoItem(id)} tamanho={32} />
-          <div className={estilos.nome}><strong>{nome}</strong><small>×{quantidade}{estaTravado(partida, id) ? <> <Cadeado /></> : null}</small></div>
-          <div className={estilos.acoes}>
-            {estaTravado(partida, id) ? destravar(id, nome) : valor > 0 ? <>
-              {quantidade > 1 ? <Button variant="secondary" size="sm" disabled={pendente} aria-haspopup="dialog" aria-label={`Escolher quanto vender de ${nome}`} onClick={() => definirEscolhendo(id)}>Vender…</Button> : null}
-              <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Vender ${quantidade} de ${nome} por ${contarMoedas(valor)}`}
-                onClick={() => void vender(id, nome, quantidade, valor)}>
-                Tudo · {valor.toLocaleString('pt-BR')}
-              </Button>
-            </> : <small className="atenuado">Junte mais para vender</small>}
+      <div ref={listaAnimada}>
+        {pilhas.map(({ id, nome, quantidade, valor }) => (
+          <div className={estilos.linha} key={id}>
+            <IconeDoJogo icone={obterIconeDoItem(id)} tamanho={32} />
+            <div className={estilos.nome}><strong>{nome}</strong><small>×{quantidade}{estaTravado(partida, id) ? <> <Cadeado /></> : null}</small></div>
+            <div className={estilos.acoes}>
+              {estaTravado(partida, id) ? destravar(id, nome) : valor > 0 ? <>
+                {quantidade > 1 ? <Button variant="secondary" size="sm" disabled={pendente} aria-haspopup="dialog" aria-label={`Escolher quanto vender de ${nome}`} onClick={() => definirEscolhendo(id)}>Vender…</Button> : null}
+                <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Tudo, ${contarMoedas(valor)}: vender ${quantidade} de ${nome}`}
+                  onClick={() => void vender(id, nome, quantidade, valor)}>
+                  Tudo · {valor.toLocaleString('pt-BR')}
+                </Button>
+              </> : <small className="atenuado">Junte mais para vender</small>}
+            </div>
           </div>
-        </div>
-      ))}
-      {pecas.map(({ idDaInstancia, idDaDefinicao, nome, nivelDeReforco, raridade = 'comum', valor }) => (
-        <div className={estilos.linha} key={idDaInstancia}>
-          <IconeDoJogo icone={obterIconeDoEquipamento(idDaDefinicao)} tamanho={32} />
-          <div className={estilos.nome}><strong>{nome}</strong><small>{confirmando === idDaInstancia ? 'Vender mesmo? Não dá para desfazer.' : <>+{nivelDeReforco}{raridade === 'comum' ? null : <> · <span data-tom={obterTomDaRaridade(raridade)}>{rotulosDasRaridades[raridade]}</span></>}{estaTravado(partida, idDaInstancia) ? <> <Cadeado /></> : null}</>}</small></div>
-          <div className={estilos.acoes}>
-            {estaTravado(partida, idDaInstancia) ? destravar(idDaInstancia, nome) : confirmando === idDaInstancia ? <>
-              <Button variant="secondary" size="sm" disabled={pendente} onClick={() => definirConfirmando(null)}>Cancelar</Button>
-              <Button variant="primary" size="sm" disabled={pendente} aria-label={`Confirmar venda de ${nome}`}
-                onClick={() => void executar(async () => { await aoVenderEquipamento(idDaInstancia); definirConfirmando(null) }, `Você vendeu ${nome} por ${contarMoedas(valor)}.`)}>Confirmar</Button>
-            </> : <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Vender ${nome} por ${contarMoedas(valor)}`}
-              onClick={() => definirConfirmando(idDaInstancia)}>Vender · {valor}</Button>}
+        ))}
+        {pecas.map(({ idDaInstancia, idDaDefinicao, nome, nivelDeReforco, raridade = 'comum', valor }) => (
+          <div className={estilos.linha} key={idDaInstancia}>
+            <IconeDoJogo icone={obterIconeDoEquipamento(idDaDefinicao)} tamanho={32} />
+            <div className={estilos.nome}><strong>{nome}</strong><small>{confirmando === idDaInstancia ? 'Vender mesmo? Não dá para desfazer.' : <>+{nivelDeReforco}{raridade === 'comum' ? null : <> · <span data-tom={obterTomDaRaridade(raridade)}>{rotulosDasRaridades[raridade]}</span></>}{estaTravado(partida, idDaInstancia) ? <> <Cadeado /></> : null}</>}</small></div>
+            <div className={estilos.acoes}>
+              {estaTravado(partida, idDaInstancia) ? destravar(idDaInstancia, nome) : confirmando === idDaInstancia ? <>
+                <Button variant="secondary" size="sm" disabled={pendente} onClick={() => definirConfirmando(null)}>Cancelar</Button>
+                <Button variant="primary" size="sm" disabled={pendente} aria-label={`Confirmar venda de ${nome}`}
+                  onClick={() => void executar(async () => { await aoVenderEquipamento(idDaInstancia); definirConfirmando(null) }, `Você vendeu ${nome} por ${contarMoedas(valor)}.`)}>Confirmar</Button>
+              </> : <Button variant="secondary" size="sm" disabled={pendente} aria-label={`Vender, ${contarMoedas(valor)}: ${nome}`}
+                onClick={() => definirConfirmando(idDaInstancia)}>Vender · {valor.toLocaleString('pt-BR')}</Button>}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
       {emEscolha ? <EscolhaDeQuantidade verbo="Vender" nome={emEscolha.nome} maximo={emEscolha.quantidade} aoFechar={() => definirEscolhendo(null)}
         descrever={quantidade => {
           const valor = calcularValorDeVenda(partida, emEscolha.preco, quantidade)

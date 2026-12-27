@@ -76,6 +76,8 @@ A moldura escura de Dark Ages UI passou a compor os painéis Agora, Formação e
 | React, React DOM e Scheduler | Meta Platforms, Inc. e colaboradores | MIT |
 | Workbox | Google LLC | MIT |
 | idb | Jake Archibald | ISC |
+| AutoAnimate | FormKit Inc. | MIT |
+| Capacitor e Capacitor Haptics | Drifty Co. e Ionic | MIT |
 
 Os [textos completos de licença](aplicativos/jogo/publico/creditos/software.txt) acompanham a distribuição e são acessíveis pelo jogo. O inventário abrange o código entregue ao navegador; ferramentas usadas somente na compilação não são apresentadas como recursos visuais ou bibliotecas da partida.
 
