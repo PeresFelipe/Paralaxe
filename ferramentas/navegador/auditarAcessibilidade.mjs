@@ -8,6 +8,10 @@ const REPROVAM = new Set(['serious', 'critical'])
 
 /** Devolve um registro por problema, com os elementos em que apareceu. */
 export async function auditarAcessibilidade(page) {
+  // Um "+1" sumindo tem contraste zero por um instante: mede só depois que as animações com fim terminam.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter(({ effect, playState }) => playState === 'running' && effect?.getComputedTiming().endTime !== Infinity)
+    .map(animacao => animacao.finished.catch(() => undefined))))
   // O roteiro do Playwright entra por fora da página, então a política de segurança do jogo continua valendo.
   if (!await page.evaluate(() => 'axe' in window)) await page.evaluate(axe.source)
   return page.evaluate(async regras => {
