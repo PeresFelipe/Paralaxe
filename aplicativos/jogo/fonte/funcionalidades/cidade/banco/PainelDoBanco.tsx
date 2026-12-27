@@ -11,6 +11,9 @@ import { IconeDoJogo } from "@/compartilhado/componentes/jogo";
 import { Button, Card, TextField } from '@/compartilhado/componentes/interface';
 import { obterIconeDoEquipamento, obterIconeDoItem } from "@/compartilhado/apresentacao/iconesDosRecursos";
 import { rotulosDasRaridades, rotulosDosItens } from '@/compartilhado/apresentacao/rotulosDoJogo';
+import { agruparPecas } from '@/funcionalidades/inventario/agruparPecas';
+import { medirPeca, medirPilha, ordenarBolsa } from '@/funcionalidades/inventario/ordemDaBolsa';
+import Organizar, { useOrdemDaBolsa } from '@/funcionalidades/inventario/Organizar';
 import EscolhaDeQuantidade from '@/funcionalidades/inventario/EscolhaDeQuantidade';
 import { normalizarParaBusca } from '@/compartilhado/apresentacao/textoDeBusca';
 import { obterDefinicaoDeEquipamento } from "@paralaxe/conteudo";
@@ -48,6 +51,7 @@ export default function PainelDoBanco({
 }: PropriedadesDePainelDoBanco) {
   const { executar, pendente, mensagem, erro } = useAcaoAssincrona();
   const listaAnimada = useListaAnimada();
+  const [ordem, definirOrdem] = useOrdemDaBolsa();
   const [busca, definirBusca] = useState('');
   const [escolha, definirEscolha] = useState<{ verbo: string; nome: string; maximo: number; mover: (quantidade: number) => Promise<void> } | null>(null);
   const { personagem } = partida;
@@ -76,22 +80,23 @@ export default function PainelDoBanco({
       <div className="telaDoJogo-tituloDaSecao"><h1 className="destaque-titulo">Banco</h1></div>
       {mensagem ? <p className="emLinha-mensagem" role={erro ? "alert" : "status"}>{mensagem}</p> : null}
       {mostrarBusca ? <TextField type="search" label="Procurar item" value={busca} onChange={(evento) => definirBusca(evento.target.value)} /> : null}
+      {lados.some(({ pilhas, equipamentos }) => pilhas.length + equipamentos.length > 1) ? <Organizar ordem={ordem} aoOrganizar={definirOrdem} /> : null}
       <div className={estilos.columns}>
         {lados.map(({ lugar, titulo, verbo, vazio, uso, limite, pilhas, equipamentos, moverPilha, moverEquipamento }) => {
-          const linhas = [
+          const linhas = ordenarBolsa([
             ...pilhas.map(({ idDaDefinicao, quantidade }) => ({
-              id: idDaDefinicao, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, detalhe: `×${quantidade}`,
+              chave: idDaDefinicao, ...medirPilha(idDaDefinicao, quantidade), nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, detalhe: `×${quantidade}`,
               icone: obterIconeDoItem(idDaDefinicao),
               acoes: quantidade > 1
                 ? [{ rotulo: `${verbo}…`, escolher: () => definirEscolha({ verbo, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, maximo: quantidade, mover: valor => moverPilha(idDaDefinicao, valor) }) }, { rotulo: 'Tudo', mover: () => moverPilha(idDaDefinicao, quantidade) }]
                 : [{ rotulo: verbo, mover: () => moverPilha(idDaDefinicao, 1) }],
             })),
-            ...equipamentos.map(({ idDaDefinicao, idDaInstancia, nivelDeReforco, raridade }) => ({
-              id: idDaInstancia, nome: obterDefinicaoDeEquipamento(idDaDefinicao)?.nome ?? idDaDefinicao, detalhe: [raridade === 'reliquia' ? null : `+${nivelDeReforco}`, raridade && raridade !== 'comum' ? rotulosDasRaridades[raridade] : null].filter(Boolean).join(' · '),
+            ...agruparPecas(partida, equipamentos).map(({ chave, quantidade, peca, peca: { idDaDefinicao, idDaInstancia, nivelDeReforco, raridade } }) => ({
+              chave, ...medirPeca(peca, quantidade), nome: obterDefinicaoDeEquipamento(idDaDefinicao)?.nome ?? idDaDefinicao, detalhe: [raridade === 'reliquia' ? null : `+${nivelDeReforco}`, raridade && raridade !== 'comum' ? rotulosDasRaridades[raridade] : null, quantidade > 1 ? `×${quantidade}` : null].filter(Boolean).join(' · '),
               icone: obterIconeDoEquipamento(idDaDefinicao),
               acoes: [{ rotulo: verbo, mover: () => moverEquipamento(idDaInstancia) }],
             })),
-          ];
+          ], ordem);
           const ampliacao = obterProximaAmpliacao(partida, lugar);
           const visiveis = linhas.filter((linha) => corresponde(linha.nome));
           return (
@@ -112,7 +117,7 @@ export default function PainelDoBanco({
               ) : null}
               <div ref={listaAnimada}>
                 {visiveis.map((linha) => (
-                  <div className={estilos.row} key={linha.id}>
+                  <div className={estilos.row} key={linha.chave}>
                     <IconeDoJogo icone={linha.icone} tamanho={32} />
                     <div className={estilos.nome}><strong>{linha.nome}</strong><small>{linha.detalhe}</small></div>
                     <div className={estilos.acoes}>

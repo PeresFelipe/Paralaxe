@@ -21,6 +21,9 @@ Modelo de cada versão (use só as seções que tiverem itens):
 ### Novidades
 
 - O celular vibra em golpes fortes, vitórias, derrotas, conquistas e cartas raras. Dá para desligar em Configurações → Som.
+- Botão Organizar na bolsa, no Banco e na venda: por tipo, valor, quantidade, raridade ou nome. O que chegar depois já entra no lugar certo.
+- Equipamentos iguais aparecem juntos, com a quantidade ao lado. Cada peça continua ocupando um espaço.
+- A bolsa mostra quanto cada item vale no Mercado.
 - Na bolsa, no Banco, no Mercado e na coleção de cartas, os itens deslizam para o lugar quando algo entra, sai ou muda de ordem. Quem usa Reduzir movimento continua sem animação.
 
 ### Correções

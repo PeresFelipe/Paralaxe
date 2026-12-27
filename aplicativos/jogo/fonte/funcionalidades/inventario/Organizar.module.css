@@ -1,0 +1,6 @@
+/* Botão Organizar: as opções abrem logo abaixo, sem cobrir a lista. */
+.raiz { display: grid; justify-items: start; gap: var(--ui-space-2); min-width: 0; margin-block-end: var(--ui-space-3); }
+.raiz > button { min-height: var(--ui-dimension-44px); }
+.opcoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-1-25); min-width: 0; }
+.raiz .opcoes > button { flex: 0 0 auto; inline-size: auto; }
+.opcoes > button > [data-ui-slot='label'] { white-space: nowrap; }

@@ -6,6 +6,9 @@ import { useAcaoAssincrona } from '@/compartilhado/ganchos/useAcaoAssincrona'
 import { useListaAnimada } from '@/compartilhado/animacao/useListaAnimada'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/compartilhado/apresentacao/iconesDosRecursos'
 import { rotulosDasRaridades, rotulosDosItens } from '@/compartilhado/apresentacao/rotulosDoJogo'
+import { agruparPecas } from '@/funcionalidades/inventario/agruparPecas'
+import { medirPeca, medirPilha, ordenarBolsa } from '@/funcionalidades/inventario/ordemDaBolsa'
+import Organizar, { useOrdemDaBolsa } from '@/funcionalidades/inventario/Organizar'
 import EscolhaDeQuantidade from '@/funcionalidades/inventario/EscolhaDeQuantidade'
 import Cadeado from '@/funcionalidades/inventario/Cadeado'
 import { obterTomDaRaridade } from '@/compartilhado/apresentacao/tons'
@@ -26,6 +29,7 @@ const contarMoedas = (valor: number) => `${valor.toLocaleString('pt-BR')} ${valo
 export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipamento, aoAlternarTrava }: PropriedadesDaVenda) {
   const { executar, pendente, mensagem, erro } = useAcaoAssincrona()
   const listaAnimada = useListaAnimada()
+  const [ordem, definirOrdem] = useOrdemDaBolsa()
   const [confirmando, definirConfirmando] = useState<string | null>(null)
   const [escolhendo, definirEscolhendo] = useState<string | null>(null)
   const { inventario, itensDeEquipamento, equipamento } = partida.personagem
@@ -36,10 +40,10 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
     return [{ id: idDaDefinicao, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, quantidade, preco, valor: calcularValorDeVenda(partida, preco, quantidade) }]
   })
   const emEscolha = pilhas.find(pilha => pilha.id === escolhendo)
-  const pecas = itensDeEquipamento.flatMap(item => {
-    const preco = emUso.has(item.idDaInstancia) ? null : obterPrecoDeVendaDoEquipamento(item.idDaDefinicao)
+  const pecas = agruparPecas(partida, itensDeEquipamento.filter(item => !emUso.has(item.idDaInstancia))).flatMap(({ chave, peca, quantidade }) => {
+    const preco = obterPrecoDeVendaDoEquipamento(peca.idDaDefinicao)
     if (preco === null) return []
-    return [{ ...item, nome: obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao, valor: calcularValorDeVenda(partida, preco, 1) }]
+    return [{ ...peca, chave, peca, quantidade, nome: obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome ?? peca.idDaDefinicao, valor: calcularValorDeVenda(partida, preco, 1) }]
   })
 
   const vender = (id: string, nome: string, quantidade: number, valor: number) =>
@@ -50,15 +54,8 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
       onClick={() => void executar(() => aoAlternarTrava(id))}>Destravar</Button>
   )
 
-  return (
-    <Card as="section" className={estilos.raiz} aria-labelledby="venda-titulo">
-      <div className={estilos.titulo}>
-        <h2 id="venda-titulo">Vender</h2>
-        <span>Você tem {contarMoedas(partida.personagem.ouro)}</span>
-      </div>
-      {mensagem ? <p className="emLinha-mensagem" role={erro ? 'alert' : 'status'}>{mensagem}</p> : null}
-      <div ref={listaAnimada}>
-        {pilhas.map(({ id, nome, quantidade, valor }) => (
+  const linhas = ordenarBolsa([
+    ...pilhas.map(({ id, nome, quantidade, valor }) => ({ ...medirPilha(id, quantidade), nome, linha: (
           <div className={estilos.linha} key={id}>
             <IconeDoJogo icone={obterIconeDoItem(id)} tamanho={32} />
             <div className={estilos.nome}><strong>{nome}</strong><small>×{quantidade}{estaTravado(partida, id) ? <> <Cadeado /></> : null}</small></div>
@@ -72,11 +69,11 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
               </> : <small className="atenuado">Junte mais para vender</small>}
             </div>
           </div>
-        ))}
-        {pecas.map(({ idDaInstancia, idDaDefinicao, nome, nivelDeReforco, raridade = 'comum', valor }) => (
-          <div className={estilos.linha} key={idDaInstancia}>
+        ) })),
+    ...pecas.map(({ idDaInstancia, idDaDefinicao, nome, nivelDeReforco, raridade = 'comum', valor, chave, peca, quantidade }) => ({ ...medirPeca(peca, quantidade), nome, linha: (
+          <div className={estilos.linha} key={chave}>
             <IconeDoJogo icone={obterIconeDoEquipamento(idDaDefinicao)} tamanho={32} />
-            <div className={estilos.nome}><strong>{nome}</strong><small>{confirmando === idDaInstancia ? 'Vender mesmo? Não dá para desfazer.' : <>+{nivelDeReforco}{raridade === 'comum' ? null : <> · <span data-tom={obterTomDaRaridade(raridade)}>{rotulosDasRaridades[raridade]}</span></>}{estaTravado(partida, idDaInstancia) ? <> <Cadeado /></> : null}</>}</small></div>
+            <div className={estilos.nome}><strong>{nome}</strong><small>{confirmando === idDaInstancia ? 'Vender mesmo? Não dá para desfazer.' : <>+{nivelDeReforco}{raridade === 'comum' ? null : <> · <span data-tom={obterTomDaRaridade(raridade)}>{rotulosDasRaridades[raridade]}</span></>}{quantidade > 1 ? ` · ×${quantidade}` : null}{estaTravado(partida, idDaInstancia) ? <> <Cadeado /></> : null}</>}</small></div>
             <div className={estilos.acoes}>
               {estaTravado(partida, idDaInstancia) ? destravar(idDaInstancia, nome) : confirmando === idDaInstancia ? <>
                 <Button variant="secondary" size="sm" disabled={pendente} onClick={() => definirConfirmando(null)}>Cancelar</Button>
@@ -86,7 +83,19 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
                 onClick={() => definirConfirmando(idDaInstancia)}>Vender · {valor.toLocaleString('pt-BR')}</Button>}
             </div>
           </div>
-        ))}
+        ) })),
+  ], ordem)
+
+  return (
+    <Card as="section" className={estilos.raiz} aria-labelledby="venda-titulo">
+      <div className={estilos.titulo}>
+        <h2 id="venda-titulo">Vender</h2>
+        <span>Você tem {contarMoedas(partida.personagem.ouro)}</span>
+      </div>
+      {mensagem ? <p className="emLinha-mensagem" role={erro ? 'alert' : 'status'}>{mensagem}</p> : null}
+      {linhas.length > 1 ? <Organizar ordem={ordem} aoOrganizar={definirOrdem} /> : null}
+      <div ref={listaAnimada}>
+        {linhas.map(({ linha }) => linha)}
       </div>
       {emEscolha ? <EscolhaDeQuantidade verbo="Vender" nome={emEscolha.nome} maximo={emEscolha.quantidade} aoFechar={() => definirEscolhendo(null)}
         descrever={quantidade => {
@@ -94,7 +103,7 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
           return valor > 0 ? { texto: `Você recebe ${contarMoedas(valor)}.` } : { texto: 'Isso ainda não vale 1 moeda. Aumente a quantidade.', impede: true }
         }}
         aoConfirmar={async quantidade => { await vender(emEscolha.id, emEscolha.nome, quantidade, calcularValorDeVenda(partida, emEscolha.preco, quantidade)) }} /> : null}
-      {pilhas.length || pecas.length ? null : <p className="atenuado">Nada para vender. Trabalhe em um ofício e volte com materiais na bolsa.</p>}
+      {linhas.length ? null : <p className="atenuado">Nada para vender. Trabalhe em um ofício e volte com materiais na bolsa.</p>}
     </Card>
   )
 }

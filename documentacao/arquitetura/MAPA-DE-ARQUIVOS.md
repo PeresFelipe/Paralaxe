@@ -555,9 +555,11 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`EscolhaDeQuantidade.tsx`](../../aplicativos/jogo/fonte/funcionalidades/inventario/EscolhaDeQuantidade.tsx) | Janela para mover ou vender uma quantidade exata de um item empilhado. |
 | [`GradeDoInventario.tsx`](../../aplicativos/jogo/fonte/funcionalidades/inventario/GradeDoInventario.tsx) | Grade reutilizada pela bolsa completa e pelos resumos compactos. |
 | [`InformacoesDoItem.tsx`](../../aplicativos/jogo/fonte/funcionalidades/inventario/InformacoesDoItem.tsx) | Efeito, origem e uso de um item empilhado. Linhas sem resposta não aparecem. |
+| [`Organizar.tsx`](../../aplicativos/jogo/fonte/funcionalidades/inventario/Organizar.tsx) | Botão Organizar da bolsa, do Banco e da venda. A escolha vale para os três e para o que chegar depois. |
+| [`agruparPecas.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/agruparPecas.ts) | Junta equipamentos idênticos numa entrada só. É visual: cada peça continua ocupando o seu espaço. |
 | [`informacoesDosItens.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/informacoesDosItens.ts) | O que um item faz, onde se consegue e para que serve. Tudo sai do catálogo e das regras; nada é estimado aqui. |
 | [`obterPercentualDeOcupacao.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/obterPercentualDeOcupacao.ts) | Percentual de ocupação da bolsa para feedback visual; não participa das regras do domínio. |
-| [`ordemDaBolsa.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/ordemDaBolsa.ts) | Ordem em que a bolsa aparece. É só visual e fica no navegador: o save não muda. |
+| [`ordemDaBolsa.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/ordemDaBolsa.ts) | Ordem em que a bolsa, o Banco e a venda aparecem. É só visual e fica no navegador: o save não muda. |
 
 ### funcionalidades/jornada
 

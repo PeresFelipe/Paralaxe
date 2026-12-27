@@ -15,7 +15,7 @@ import { calcularValorDeVenda, venderPilhaNoMercado } from './economia'
 import { entregarItens, type ItemParaEntregar } from './entregaDeItens'
 
 const AGORA = '2026-12-27T00:00:00.000Z'
-const IDS = ['material.cloch', 'material.luar', 'consumivel.caldo', 'consumivel.pocao']
+const IDS = ['material.cloch', 'material.luar', 'item.comida.caldo', 'item.consumivel.pocao']
 
 const inicial = criarPartidaLocal({
   idDaPartida: 'propriedades', criadoEm: AGORA, versaoDoConteudo: 'teste', nomeDoPersonagem: 'Aedan',
