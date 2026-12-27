@@ -370,6 +370,7 @@ export function resolverSalaDaMasmorra(
     proximoExecucao = {
       ...proximoExecucao,
       extracaoSeguraDisponivel: true,
+      ...(proximoExecucao.vidaDaParceira ? { vidaDaParceira: 1 } : {}),
       recursos: {
         ...proximoExecucao.recursos,
         vida: proximoExecucao.recursos.vidaMaxima,

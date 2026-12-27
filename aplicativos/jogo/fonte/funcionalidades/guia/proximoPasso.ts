@@ -3,7 +3,7 @@
  * Tudo é deduzido da partida; nada aqui grava progresso, por isso partidas antigas pulam o que já fizeram.
  */
 import { descreverPedido, MORADORES_DOS_PEDIDOS, obterDefinicaoDeReceitaDeFabricacao, obterOfertaDoMercadoDePnj, obterPedidoMaisProximo, pedidoEstaPronto } from '@paralaxe/conteudo'
-import { IDS_DOS_LUGARES, LUGARES_DAS_MASMORRAS, lugarEstaAberto, NIVEL_MAXIMO_DE_PROFISSAO, obterDificuldadesVencidas, obterDificuldadesDesbloqueadasDaMasmorra, obterProgressoDaMetaDaJornada, obterProgressoDoPedido, quadroPodeFechar, type DificuldadeDaMasmorra, type IdDaProfissao, type IdDoLugar, type PartidaLocal } from '@paralaxe/dominio'
+import { IDS_DOS_LUGARES, LUGARES_DAS_MASMORRAS, lugarEstaAberto, NIVEL_MAXIMO_DE_PROFISSAO, obterDificuldadesVencidas, obterDificuldadesDesbloqueadasDaMasmorra, obterProgressoDaMetaDaJornada, obterProgressoDoPedido, obterReencontroComMira, quadroPodeFechar, type DificuldadeDaMasmorra, type IdDaProfissao, type IdDoLugar, type PartidaLocal } from '@paralaxe/dominio'
 import type { DestinoPrincipal } from '@/compartilhado/navegacao/tiposDeNavegacao'
 import { obterMissaoQueEspera, obterNomeDoMorador } from '@/funcionalidades/cidade/missoes/missoes'
 import { obterDestinoDoPedido } from '@/funcionalidades/cidade/pedidos/pedidos'
@@ -200,8 +200,13 @@ function obterPassoDoQuadro(partida: PartidaLocal): ProximoPasso | null {
   }
 }
 
-/** Depois do contrato: cidade, pedidos, próxima dificuldade e Prestígio de ofício. */
+/** Depois do contrato: Mira na Taverna, cidade, pedidos, próxima dificuldade e Prestígio de ofício. */
 function obterMetaSeguinte(partida: PartidaLocal, naAventura: boolean): ProximoPasso | null {
+  if (obterReencontroComMira(partida) === 'primeira') return {
+    id: 'mira', numero: null, titulo: 'Reencontre Mira',
+    texto: 'Ela disse que estaria na Taverna, de costas para a parede.',
+    acao: 'Ir para a Taverna', destino: { tipo: 'taverna' },
+  }
   if (Object.values(partida.legado.distritos).every(nivel => nivel === 0)) return {
     id: 'reconstruir', numero: null, titulo: 'Reconstrua a cidade',
     texto: 'Cada obra dá um prêmio que vale para sempre. Escolha a primeira.',

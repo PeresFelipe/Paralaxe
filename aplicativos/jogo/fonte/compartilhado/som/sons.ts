@@ -13,6 +13,7 @@ export type Musica = (typeof MUSICAS)[number]
 
 /** Um som por linha do registro: o que mais importa saber sem olhar. */
 export function obterSomDoAcontecimento(entrada: EntradaDoRegistroDeCombate): Efeito | null {
+  if (entrada.agente === 'parceira') return entrada.tipo === 'postura' ? 'aviso' : !entrada.dano ? 'errou' : entrada.critico ? 'critico' : 'golpe'
   const gestos = lerAcontecimento(entrada, null)
   for (const gesto of gestos) {
     if (gesto.tipo === 'aviso') return 'aviso'

@@ -288,7 +288,7 @@ flowchart TD
 
 </details>
 
-Cill Bháite segue o mesmo desenho, sem contrato: abre com a primeira vitória em Dún Liath no Fácil. Lá, duas salas de comporta deixam a água alta ou baixa, e só se alcança a saída que combina com ela.
+Cill Bháite segue o mesmo desenho, sem contrato: abre com a primeira vitória em Dún Liath no Fácil. Lá, duas salas de comporta deixam a água alta ou baixa, e só se alcança a saída que combina com ela. Mira aparece em salas fixas do mosteiro; depois do primeiro chefe em dupla, espera na Taverna.
 
 A partir da sala do chefe não há saída antes da luta. Depois da primeira vitória no Fácil, a **Incursão Automática** faz a viagem sozinha: leva tempo, depende de sorte e nunca tira nada da pessoa.
 
@@ -300,6 +300,7 @@ A partir da sala do chefe não há saída antes da luta. Depois da primeira vit�
 | Comandos | `funcionalidades/aventura/masmorra/useMasmorra.ts`, `acoesDaMasmorra.ts` |
 | Regras | `pacotes/dominio/fonte/masmorra/` |
 | O que muda entre as masmorras | `pacotes/dominio/fonte/masmorra/lugaresDaMasmorra.ts` |
+| Mira: cenas, dupla e reencontro | `pacotes/dominio/fonte/masmorra/jornadaDeMira.ts`, `pacotes/conteudo/fonte/masmorra/cenasDeMira.ts` |
 | Salas e dificuldades | `pacotes/conteudo/fonte/masmorra/masmorra.ts`, `mosteiro.ts` |
 
 ## 8. Como um modo alimenta o outro

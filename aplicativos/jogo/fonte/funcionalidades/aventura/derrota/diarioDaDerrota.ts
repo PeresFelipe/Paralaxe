@@ -15,9 +15,9 @@ export interface DiarioDaDerrota {
 const GOLPE_COMUM = 'Golpe comum'
 const CONSELHOS_POR_DERROTA = 2
 
-/** Nome do que feriu o herói; nulo quando a linha não é dano sofrido por ele. */
+/** Nome do que feriu o herói; nulo quando a linha não é dano sofrido por ele. `alvo` só aparece quando foi outro quem sofreu. */
 function lerCausa(entrada: EntradaDoRegistroDeCombate) {
-  if (!entrada.dano || entrada.alvo === 'inimigo') return null
+  if (!entrada.dano || entrada.alvo) return null
   if (entrada.agente === 'inimigo') return /usa (.+) e causa/.exec(entrada.mensagem)?.[1] ?? GOLPE_COMUM
   return entrada.tipo === 'situacao' ? /^(\S+) causa/.exec(entrada.mensagem)?.[1] ?? null : null
 }

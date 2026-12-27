@@ -244,6 +244,7 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
     identificador(expedicao.idDaSalaAtual, 'expedicao.idDaSalaAtual')
     opcao(expedicao.dificuldade, DIFICULDADES_DE_DUN_LIATH, 'expedicao.dificuldade')
     if (expedicao.agua !== undefined) opcao(expedicao.agua, ['baixa', 'alta'], 'expedicao.agua')
+    if (expedicao.vidaDaParceira !== undefined && (typeof expedicao.vidaDaParceira !== 'number' || !(expedicao.vidaDaParceira > 0 && expedicao.vidaDaParceira <= 1))) falhar('expedicao.vidaDaParceira')
     semente(expedicao.semente, 'expedicao.semente')
     for (const campo of ['registroDeSuprimentosRecuperado', 'fragmentoDoTratadoRecuperado', 'extracaoSeguraDisponivel', 'concluido']) booleano(expedicao[campo], `expedicao.${campo}`)
     if (expedicao.decisaoSobreOProtetor !== null) opcao(expedicao.decisaoSobreOProtetor, ['morto', 'poupado'], 'expedicao.decisaoSobreOProtetor')

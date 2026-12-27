@@ -14,6 +14,8 @@ import estilos from './CenaDaMasmorra.module.css'
 export interface PropriedadesDoPalco {
   sala: DefinicaoDeSalaDaMasmorra
   expedicao: ExpedicaoNaMasmorra
+  /** Mira luta ao lado do herói nesta expedição. */
+  comMira: boolean
   classe: IdDaClasseDoPersonagem
   portasTrancadas: readonly string[]
   portaSelecionada: string | null
@@ -27,7 +29,7 @@ export interface PropriedadesDoPalco {
   aoFalhar?: (falhou: boolean) => void
 }
 
-export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancadas, portaSelecionada, ultimaResposta, controle, aoTocar, tocavel, indicacao, aoFalhar }: PropriedadesDoPalco) {
+export default function PalcoDaMasmorra({ sala, expedicao, comMira, classe, portasTrancadas, portaSelecionada, ultimaResposta, controle, aoTocar, tocavel, indicacao, aoFalhar }: PropriedadesDoPalco) {
   const palco = useRef<HTMLDivElement>(null)
   const [estado, definirEstado] = useState<'carregando' | 'pronta' | 'falhou'>('carregando')
   const [tentativa, definirTentativa] = useState(0)
@@ -40,7 +42,7 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
   const avisarFalha = useRef(aoFalhar)
   useEffect(() => { avisarFalha.current = aoFalhar })
   useEffect(() => { avisarFalha.current?.(estado === 'falhou') }, [estado])
-  const anterior = useRef<{ id: string; resolvida: boolean; protetorMorto: boolean; vida: number } | null>(null)
+  const anterior = useRef<{ id: string; resolvida: boolean; protetorMorto: boolean; vida: number; comMira: boolean } | null>(null)
 
   // Um único motor atende a expedição inteira; trocar de sala apenas remonta a cena.
   useEffect(() => {
@@ -90,9 +92,9 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
     const cena = controle.current
     if (estado !== 'pronta' || !cena) return
     const antes = anterior.current
-    anterior.current = { id: sala.id, resolvida, protetorMorto, vida: expedicao.recursos.vida }
-    if (antes?.id !== sala.id) {
-      cena.montar({ id: sala.id, disposicao: disporSala(sala), classe, idDoInimigo: sala.idDaDefinicaoDoInimigo ?? null, resolvida, protetorMorto, portasTrancadas, alagada })
+    anterior.current = { id: sala.id, resolvida, protetorMorto, vida: expedicao.recursos.vida, comMira }
+    if (antes?.id !== sala.id || antes.comMira !== comMira) {
+      cena.montar({ id: sala.id, disposicao: disporSala(sala), classe, idDoInimigo: sala.idDaDefinicaoDoInimigo ?? null, resolvida, protetorMorto, portasTrancadas, alagada, comMira })
       return
     }
     if (protetorMorto && !antes.protetorMorto) cena.protetorCaiu()
@@ -100,7 +102,7 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
       ...(ultimaResposta.current?.descoberta ?? { ponto: null, texto: null, bom: true }),
       diferencaDeVida: Math.round(expedicao.recursos.vida - antes.vida), alagada,
     })
-  }, [estado, sala, expedicao, classe, resolvida, protetorMorto, portasTrancadas, alagada, controle, ultimaResposta, reduzido])
+  }, [estado, sala, expedicao, classe, resolvida, protetorMorto, portasTrancadas, alagada, comMira, controle, ultimaResposta, reduzido])
 
   useEffect(() => { if (estado === 'pronta') controle.current?.marcarPorta(portaSelecionada) }, [estado, portaSelecionada, resolvida, controle])
 

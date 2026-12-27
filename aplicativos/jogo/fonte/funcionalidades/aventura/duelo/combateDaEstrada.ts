@@ -1,7 +1,7 @@
 /** @file Casos de uso da luta nos caminhos; relógio e gravação são fornecidos pela aplicação. */
 import {
   CARTAS, obterDefinicaoDeCarta, obterDefinicaoDeEquipamento, obterDefinicaoDeHabilidadeDeCombate,
-  obterDefinicaoDeInimigo, obterDefinicaoDeConsumivelDeCombate, obterSaque,
+  obterDefinicaoDeInimigo, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeParceiro, obterSaque,
 } from '@paralaxe/conteudo'
 import { concluirLutaNoCaminho, obterBonusNosCaminhos, retomarTrabalhoAposRisco, type FimDaLutaNoCaminho, type ResultadoDeCombate } from '@paralaxe/dominio'
 import type { PersistirAlteracaoDaPartida } from '@/compartilhado/partida/alteracoesDaPartida'
@@ -12,6 +12,7 @@ export const catalogoDeCombate = {
   obterDefinicaoDeHabilidade: obterDefinicaoDeHabilidadeDeCombate,
   obterDefinicaoDeInimigo,
   obterDefinicaoDeConsumivel: obterDefinicaoDeConsumivelDeCombate,
+  obterDefinicaoDeParceiro,
 }
 
 /** Uma reprodução confirma uma única vez; falhas de transação podem ser tentadas novamente. */

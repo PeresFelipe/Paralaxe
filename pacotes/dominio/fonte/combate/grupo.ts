@@ -19,7 +19,7 @@ export function criarEstadoInicialDoGrupo(): EstadoDoGrupo {
   return { idsDosParceirosAtivos: [], marcoDeMira: 'desconhecida',
     parceiros: { [ID_DE_MIRA]: { vinculo: 'desconhecido', recrutado: false } } }
 }
-/** Eventos pertencem à segunda Masmorra ainda não detalhada; Dún Liath não os aciona. */
+/** Os eventos pertencem a Cill Bháite, a segunda Masmorra; Dún Liath não os aciona. As cenas ficam em masmorra/jornadaDeMira.ts. */
 export function registrarMarcoDeMira(partida: PartidaLocal, proximo: Exclude<MarcoDeMira,'desconhecida'>, agora: string): PartidaLocal {
   if (!partida.masmorra.dunLiathFacilConquistado) throw new Error('Mira aparece depois de Dún Liath.')
   const exigeSegundaMasmorra = proximo !== 'reencontro-na-taverna' && proximo !== 'recrutavel'

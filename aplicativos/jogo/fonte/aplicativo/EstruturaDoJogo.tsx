@@ -481,6 +481,7 @@ export default function EstruturaDoJogo({
               prepararRisco={prepararRisco}
               aoVerCartas={abrirCartas}
               aoVerConquistas={abrirConquistas}
+              aoIrParaTaverna={() => irParaOPasso({ tipo: 'taverna' })}
               aoPersistir={aoPersistir}
               aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
               aoAlterarEstadoDePreparacao={definirPreparacaoAtivo}

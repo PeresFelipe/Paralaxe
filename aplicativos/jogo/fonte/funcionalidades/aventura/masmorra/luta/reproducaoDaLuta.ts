@@ -1,5 +1,5 @@
 /** @file Leitura do registro já simulado: o que a tela mostra em cada instante da luta. */
-import { GUARDA_ATIVA, type EntradaDoRegistroDeCombate, type RecursosDeCombate, type ResultadoDeCombate } from '@paralaxe/dominio'
+import { GUARDA_ATIVA, type AlvoDoInimigo, type EntradaDoRegistroDeCombate, type RecursosDeCombate, type ResultadoDeCombate } from '@paralaxe/dominio'
 import { obterTomDoRegistro, type Tom } from '@/compartilhado/apresentacao/tons'
 
 const ehGolpeDoInimigo = (e: EntradaDoRegistroDeCombate) => e.agente === 'inimigo' && (e.tipo === 'basico' || e.tipo === 'habilidade')
@@ -10,6 +10,10 @@ export interface MomentoDaLuta {
   mana: number
   folego: number
   vidaDoInimigo: number | null
+  /** Nulo quando o herói luta sem companhia. */
+  vidaDaParceira: number | null
+  /** Quem o inimigo vai atacar, em dupla. */
+  foco: AlvoDoInimigo | null
   segundaFase: boolean
   /** Nome do ataque anunciado, enquanto o inimigo se prepara. */
   aviso: string | null
@@ -39,6 +43,8 @@ export function lerMomentoDaLuta(resultado: ResultadoDeCombate, instante: number
     vida: estado?.vida ?? iniciais.vida, mana: estado?.mana ?? iniciais.mana, folego,
     // Na transição, a fotografia ainda é a da primeira fase, já em zero.
     vidaDoInimigo: segundaFase && !vistas.slice(transicao + 1).length ? null : estado?.vidaDoInimigo ?? null,
+    vidaDaParceira: estado?.vidaDaParceira ?? null,
+    foco: estado?.vidaDaParceira ? estado.foco ?? null : null,
     segundaFase,
     aviso: avisoValido ? (/prepara (.+) por /.exec(vistas[ultimoAviso]!.mensagem)?.[1] ?? 'golpe forte') : null,
     segundosAteOGolpe: proximo ? proximo.instanteEmSegundos - instante : null,

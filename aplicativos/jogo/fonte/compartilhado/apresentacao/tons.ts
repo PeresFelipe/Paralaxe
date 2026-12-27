@@ -10,7 +10,7 @@ export type Tom = 'perigo' | 'atencao' | 'ganho' | 'raro' | 'epico' | 'lendario'
 /** Acontecimentos rotineiros da luta ficam neutros, para que dano sofrido, avisos e curas se destaquem. */
 export function obterTomDoRegistro(entrada: Pick<EntradaDoRegistroDeCombate, 'agente' | 'tipo' | 'mensagem' | 'dano' | 'critico'>): Tom | undefined {
   if (entrada.tipo === 'avisoDeAtaque') return 'atencao'
-  if (entrada.agente !== 'jogador' && entrada.dano) return 'perigo'
+  if (entrada.agente !== 'jogador' && entrada.agente !== 'parceira' && entrada.dano) return 'perigo'
   if (entrada.critico) return 'atencao'
   if (entrada.tipo === 'consumivel' || entrada.tipo === 'interromper') return 'ganho'
   if (entrada.agente === 'jogador' && /\b(recupera|restaura)\b/.test(entrada.mensagem)) return 'ganho'

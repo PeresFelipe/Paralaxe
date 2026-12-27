@@ -19,7 +19,7 @@ export { derivarEstatisticasDeCombateDoJogador, obterDanoBaseDoGolpe } from './c
 export * from './combate/combate'
 export * from './combate/grupo'
 export * from './combate/ameaca'
-export * from './combate/combateEmGrupo'
+export * from './masmorra/jornadaDeMira'
 export * from './masmorra/tiposDaMasmorra'
 export * from './masmorra/masmorra'
 export { encerrarExpedicaoComDerrota, extrairExpedicaoDaMasmorra } from './masmorra/retornoDaMasmorra'

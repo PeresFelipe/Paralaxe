@@ -7,7 +7,7 @@ import { ativoTrabalhoRotulo } from "@/funcionalidades/aventura/masmorra/acoesDa
 import PreparoDeSuprimentos from "@/funcionalidades/aventura/suprimentos/PreparoDeSuprimentos";
 import { contarCurasProntas, CURAS_RECOMENDADAS } from "@/funcionalidades/aventura/suprimentos/suprimentos";
 import CenaEmPixel from "@/compartilhado/animacao/CenaEmPixel";
-import { CHANCE_DE_RARO_POR_ANIMO, obterAnimoDaExpedicao } from "@paralaxe/dominio";
+import { CHANCE_DE_RARO_POR_ANIMO, miraAcompanhaEm, obterAnimoDaExpedicao } from "@paralaxe/dominio";
 
 export default function PreparacaoDaExpedicao({ partida, aoAlterarPartida, masmorra }: Pick<PropriedadesDaMasmorra, "partida" | "aoAlterarPartida"> & { masmorra: ControleDaMasmorra }) {
   const { lugar, mensagem, mensagemDeErro, ocupado, dificuldadeSelecionada, definirPreparando, tratarIniciar } = masmorra;
@@ -58,6 +58,10 @@ export default function PreparacaoDaExpedicao({ partida, aoAlterarPartida, masmo
             <span>Dificuldade</span>
             <strong>{nomesDasDificuldades[dificuldadeSelecionada]}</strong>
           </div>
+          {miraAcompanhaEm(partida, lugar.id) ? <div className="informacao-linhaDeDados">
+            <span>Ao seu lado</span>
+            <strong>Mira</strong>
+          </div> : null}
           <div className="informacao-linhaDeDados">
             <span>Técnicas em uso</span>
             <strong>{4 - vazioTecnicas} de 4</strong>

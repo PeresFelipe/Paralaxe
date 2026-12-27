@@ -89,6 +89,8 @@ export interface ExpedicaoNaMasmorra {
   recursos: RecursosDeCombate
   /** Nível deixado na última comporta de Cill Bháite; sem registro, a água está alta. */
   agua?: NivelDaAgua
+  /** Fração da Vida da parceira entre as salas; sem registro, está inteira. */
+  vidaDaParceira?: number
   decisaoSobreOProtetor: "morto" | "poupado" | null
   registroDeSuprimentosRecuperado: boolean
   fragmentoDoTratadoRecuperado: boolean

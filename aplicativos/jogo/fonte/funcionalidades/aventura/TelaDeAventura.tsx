@@ -13,7 +13,7 @@ import { usePreferenciaDeTela } from "@/compartilhado/ganchos/usePreferenciaDeTe
 import PainelDeGrupo from "./PainelDeGrupo";
 import { iconeDeAtalhoPorId } from "@/compartilhado/apresentacao/iconesDosRecursos";
 import { CAMINHOS, CONQUISTAS } from "@paralaxe/conteudo";
-import { caminhoEstaAberto, IDS_DOS_LUGARES, LUGARES_DAS_MASMORRAS, lugarEstaAberto, obterDificuldadesVencidas, obterLugarDaExpedicao, type EspacoDaCarta, type IdDoLugar, type PartidaLocal } from "@paralaxe/dominio";
+import { caminhoEstaAberto, ID_DE_MIRA, IDS_DOS_LUGARES, LUGARES_DAS_MASMORRAS, lugarEstaAberto, obterDificuldadesVencidas, obterLugarDaExpedicao, type EspacoDaCarta, type IdDoLugar, type PartidaLocal } from "@paralaxe/dominio";
 
 
 import type { TelaDeAventura } from "@/compartilhado/navegacao/tiposDeNavegacao";
@@ -27,6 +27,7 @@ export default function ComponenteDaTelaDeAventura({
   prepararRisco,
   aoVerCartas,
   aoVerConquistas,
+  aoIrParaTaverna,
   aoPersistir,
   aoAlterarEstadoDeRisco,
   aoAlterarEstadoDePreparacao,
@@ -37,17 +38,18 @@ export default function ComponenteDaTelaDeAventura({
   prepararRisco: () => Promise<PartidaLocal>;
   aoVerCartas: (espaco: EspacoDaCarta) => void;
   aoVerConquistas: () => void;
+  aoIrParaTaverna: () => void;
   aoPersistir: PersistirAlteracaoDaPartida;
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlterarEstadoDePreparacao: (ativo: boolean) => void;
 }) {
-  // Mira, a única parceira, só aparece depois de uma masmorra que ainda não existe. Até lá o grupo não ocupa a tela.
+  // O grupo só ocupa a tela depois dos primeiros sinais de Mira, em Cill Bháite.
   const temGrupo = partida.grupo.marcoDeMira !== "desconhecida";
   const [idDoCaminho, definirIdDoCaminho] = usePreferenciaDeTela<string>(`${partida.idDaPartida}.caminho`, CAMINHOS[0]!.id, CAMINHOS.map(({ id }) => id));
   const [lugar, definirLugar] = usePreferenciaDeTela<IdDoLugar>(`${partida.idDaPartida}.lugar`, 'dun-liath', IDS_DOS_LUGARES);
   const [volta, definirVolta] = useState<VoltaDaExpedicao | null>(null);
   if (telaDoJogo === "grupo" && temGrupo) {
-    return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} />;
+    return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} aoIrParaTaverna={aoIrParaTaverna} />;
   }
   if (telaDoJogo === "servico") {
     const caminho = CAMINHOS.find(({ id }) => id === idDoCaminho);
@@ -94,8 +96,8 @@ export default function ComponenteDaTelaDeAventura({
       <div className={estilosDoMapa.outros}>
           {IDS_DOS_LUGARES.map(id => <CartaoDaMasmorra key={id} partida={partida} id={id} aoAbrir={() => { definirLugar(id); aoTelaDoJogo("masmorra"); }} />)}
           {temGrupo ? <Card className={`aventura-cartao ${estilos.destino}`}>
-            <h2>Parceiros</h2>
-            <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.length} de 3 ao seu lado.</p>
+            <h2>Grupo</h2>
+            <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.includes(ID_DE_MIRA) ? 'Mira está com você.' : 'Você está sem companhia.'}</p>
             <Button variant="secondary" fullWidth icon={<IconeDoJogo icone={iconeDeAtalhoPorId.grupo} tamanho={16} />} onClick={() => aoTelaDoJogo("grupo")}>
               Ver grupo
             </Button>

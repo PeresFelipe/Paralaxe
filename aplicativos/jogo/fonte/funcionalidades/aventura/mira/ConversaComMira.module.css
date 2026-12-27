@@ -1,0 +1,14 @@
+.janela[open] { display: grid; gap: var(--ui-space-4); }
+.janela { box-sizing: border-box; width: min(calc(100% - 2 * var(--ui-space-4)), var(--guia-largura-da-janela)); max-height: calc(100dvh - 2 * var(--ui-space-4)); padding: var(--ui-space-4); overflow: auto; border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-xl); background: var(--ui-color-surface-raised); color: var(--ui-color-text); }
+.janela p { margin: 0; }
+.cabecalho { display: flex; align-items: center; gap: var(--ui-space-3); }
+.cabecalho > div { flex: 1 1 auto; min-width: 0; }
+.cabecalho p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.cabecalho h2 { margin: 0; outline: none; font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); line-height: var(--ui-line-height-tight); }
+.cabecalho > button { flex: none; min-height: var(--ui-dimension-44px); }
+.cabecalho > button > [data-ui-slot='label'] { white-space: nowrap; }
+.texto { display: grid; gap: var(--ui-space-3); line-height: var(--ui-line-height-normal); }
+.licao { padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }
+.licao h3 { margin: 0 0 var(--ui-space-2); font-size: var(--ui-font-size-md); }
+.licao ul { display: grid; gap: var(--ui-space-1); margin: 0; padding-inline-start: var(--ui-space-5); }
+.respostas { display: grid; gap: var(--ui-space-2); }

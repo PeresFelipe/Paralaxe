@@ -22,6 +22,8 @@ import PreparoNaCapela from './sala/PreparoNaCapela';
 import TravessiaDaArmadilha from './sala/TravessiaDaArmadilha';
 import { useMusicaDoLugar } from '@/compartilhado/som/useMusicaDoLugar';
 import { useLuta } from './luta/useLuta';
+import ConversaComMira from '@/funcionalidades/aventura/mira/ConversaComMira';
+import { CENAS_COM_MIRA } from '@paralaxe/conteudo';
 import estilosDaLuta from './masmorra.module.css';
 /**
  * @file Fluxo das masmorras: contrato, preparação segura, expedição por salas e retorno.
@@ -30,7 +32,7 @@ import estilosDaLuta from './masmorra.module.css';
  */
 import { Button, Card } from "@/compartilhado/componentes/interface";
 import {
-  adaptarInimigoParaDificuldade, aguaPermiteEntrar, obterEscolhaDaPedra, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
+  adaptarInimigoParaDificuldade, aguaPermiteEntrar, miraAcompanhaEm, obterCenaDeMira, reforcarInimigoContraDupla, obterEscolhaDaPedra, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
   type AcoesDoJogadorNaSala
 } from "@paralaxe/dominio";
 import estilos from "./BancadaDaMasmorra.module.css";
@@ -46,7 +48,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
   const { partida, forma, aoTrocarForma, aoReverTreino, orientar } = props;
   const masmorra = useMasmorra(props);
   const { lugar, ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, preparando, execucao, incursaoAtiva,
-    mapaDaExpedicao, atualSala, salaResolvido, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair } = masmorra;
+    mapaDaExpedicao, atualSala, salaResolvido, tratarResolver, tratarCaminho, tratarProtetor, tratarConversaComMira, tratarExtrair } = masmorra;
   const tituloDaSala = useRef<HTMLHeadingElement>(null);
   const idDaSala = atualSala?.id;
   const salaAnterior = useRef(idDaSala);
@@ -123,9 +125,13 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
   const escolhaDaPedra = evento ? obterEscolhaDaPedra(partida, evento.id) : null;
   const aguardaDecisao = Boolean(evento && !salaResolvido) || atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor;
   const temBusca = salaPermiteBusca(atualSala);
+  const cenaDeMira = obterCenaDeMira(partida);
+  const comMira = miraAcompanhaEm(partida, lugar.id);
+  const vidaDeMira = luta.resultado?.parceira?.vidaMaxima ?? 0;
   const obterInimigo = (id: string) => {
     const base = catalogoDaMasmorra.obterDefinicaoDeInimigo(id);
-    return base ? adaptarInimigoParaDificuldade(base, execucao.dificuldade) : null;
+    const adaptado = base && adaptarInimigoParaDificuldade(base, execucao.dificuldade);
+    return adaptado && comMira ? reforcarInimigoContraDupla(adaptado) : adaptado;
   };
   const inimigo = atualSala.idDaDefinicaoDoInimigo
     ? obterInimigo(momento?.segundaFase ? lugar.chefe.fases[1]! : atualSala.idDaDefinicaoDoInimigo) : null;
@@ -225,10 +231,11 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
       <div className={estilos.execucaoGrade} data-treino={Boolean(orientacao) || undefined}>
         <div>
           <div ref={cenaRef}>
-            <CenaDaMasmorra mapa={mapaDaExpedicao} expedicao={execucao} sala={atualSala} classe={partida.personagem.idDaClasse}
+            <CenaDaMasmorra mapa={mapaDaExpedicao} expedicao={execucao} comMira={comMira} sala={atualSala} classe={partida.personagem.idDaClasse}
               portasTrancadas={portasTrancadas} portaSelecionada={rotaSelecionada} ultimaResposta={ultimaResposta} controle={palco} aoTocar={tocarNaSala}
               tocavel={!comBotoes} indicacao={indicacao} aoFalhar={definirSemCena} semMapa={Boolean(orientacao)}
-              barras={momento && inimigo ? <BarrasDaLuta nome={partida.personagem.nome} recursos={execucao.recursos} momento={momento} inimigo={inimigo} /> : null}
+              barras={momento && inimigo ? <BarrasDaLuta nome={partida.personagem.nome} recursos={execucao.recursos} momento={momento} inimigo={inimigo}
+                parceira={comMira ? { nome: 'Mira', vida: vidaDeMira * (execucao.vidaDaParceira ?? 1), vidaMaxima: vidaDeMira } : null} /> : null}
               comandos={momento ? <ComandosDaLuta luta={luta} momento={momento} pocoes={pocoes} /> : null} />
           </div>
           {orientacao ? null : (
@@ -261,7 +268,8 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
                   {Math.round(execucao.recursos.folego)}/{execucao.recursos.folegoMaximo}
                 </strong>
               </div>
-            </div></>}
+            </div>
+            {comMira ? <p className="informacao-linhaDeDados"><span>Vida de Mira</span><strong>{Math.round((execucao.vidaDaParceira ?? 1) * 100)}%</strong></p> : null}</>}
 
             {atualSala.id === "sala.protetor" && !execucao.decisaoSobreOProtetor ? (
               <div ref={escolhasDoEvento} className={estilos.escolhaNarrativa}>
@@ -427,6 +435,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
           ) : null}
         </aside>}
       </div>
+      {cenaDeMira && !luta.ativa ? <ConversaComMira key={cenaDeMira} conversa={CENAS_COM_MIRA[cenaDeMira]} aoTerminar={tratarConversaComMira} /> : null}
     </section>
   );
 }

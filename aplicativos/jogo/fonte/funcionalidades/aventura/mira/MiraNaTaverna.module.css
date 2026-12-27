@@ -1,0 +1,5 @@
+.cartao { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); margin-block-end: var(--ui-space-4); }
+.cartao > div { flex: 1 1 var(--ui-dimension-180px); min-width: 0; }
+.cartao :is(h2, p) { margin: 0; }
+.cartao h2 { font-size: var(--ui-font-size-lg); }
+.cartao > button { min-height: var(--ui-dimension-44px); }

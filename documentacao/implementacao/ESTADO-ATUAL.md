@@ -34,11 +34,11 @@ Detalhes: [Acesso e autenticação](ACESSO-LOCAL-E-AUTENTICACAO.md) e [Backup](B
 
 ## Pronto no código e ainda escondido
 
-- **Grupo e Mira:** as regras existem, mas a parceira ainda não aparece em Cill Bháite, onde será encontrada. Ver [Grupo, Ameaça e Mira](GRUPO-AMEACA-MIRA.md).
+- **Grupo e Mira:** a parceira é encontrada em Cill Bháite, luta em dupla e pode ser recrutada na Taverna. Acompanha o herói só nessa masmorra. Ver [Grupo, Ameaça e Mira](GRUPO-AMEACA-MIRA.md).
 
 ## O que ainda não existe
 
-Mira dentro do jogo, finais da história, luta contra vários inimigos e comércio entre jogadores. A lista completa e a ordem sugerida estão em [GDD e o jogo](../GDD-E-O-JOGO.md#o-que-falta).
+Missão pessoal de Mira, finais da história, luta contra vários inimigos e comércio entre jogadores. A lista completa e a ordem sugerida estão em [GDD e o jogo](../GDD-E-O-JOGO.md#o-que-falta).
 
 ## Qualidade
 

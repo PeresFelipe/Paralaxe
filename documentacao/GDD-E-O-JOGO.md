@@ -2,7 +2,7 @@
 
 Conferido no código da versão 0.33.0, em 27/12/2026. O [GDD](GDD.md) continua sendo o projeto; esta página diz quanto dele já existe e serve para escolher os próximos passos. O número entre parênteses é a seção do GDD.
 
-**Resumo:** a base do RPG está pronta. A segunda masmorra existe para jogar sozinho; faltam **a Mira dentro dela e o fim da história**. O modo com economia entre jogadores não foi começado.
+**Resumo:** a base do RPG está pronta. A segunda masmorra e a Mira estão no jogo; falta **o fim da história**. O modo com economia entre jogadores não foi começado.
 
 ## O que existe
 
@@ -25,6 +25,7 @@ Conferido no código da versão 0.33.0, em 27/12/2026. O [GDD](GDD.md) continua 
 | Raridades (34) | Comum a Lendário, de 1 a 5 atributos |
 | Bolsa e Banco (35) | Limitados e ampliáveis, com filtro, ordem e trava de item |
 | Conquistas (39) | 105 |
+| Mira e o grupo (21, 22) | Cenas em Cill Bháite, chefe em dupla, reencontro na Taverna e formação. Faltam a missão pessoal dela e o avanço do vínculo |
 | Prólogo e tutorial (40) | Taverna, primeiro trabalho, primeira luta e contrato, com ajuda no momento certo |
 
 ## O que mudou em relação ao projeto inicial
@@ -48,7 +49,6 @@ O texto do GDD foi atualizado com estas diferenças em 26/12/2026.
 
 | Falta | Situação | Tamanho |
 | --- | --- | --- |
-| **Mira e o grupo** (21, 22) | Regras prontas e testadas, ainda escondidas. Falta encontrá-la em Cill Bháite e enfrentar o Sineiro em dupla | Médio, o próximo passo |
 | **História principal e dois finais** (42, 43) | Vai até a volta de Dún Liath; Cill Bháite traz outra parte do tratado e a pergunta sobre as comportas. Maeve e Orla têm histórias próprias | Grande |
 
 ### Deixa a luta mais variada
@@ -72,6 +72,6 @@ Nada começou: Mercado entre jogadores, registro de donos de Relíquias, masmorr
 
 ## Ordem que eu seguiria
 
-1. **Mira em Cill Bháite.** A masmorra já existe; falta a parceira.
-2. **História principal e finais.** Dependem de decidir quem rompeu o tratado e quem fechou as comportas.
-3. **Luta contra mais de um inimigo.** Faz mais sentido junto com a Mira.
+1. **História principal e finais.** Dependem de decidir quem rompeu o tratado e quem fechou as comportas.
+2. **Luta contra mais de um inimigo.** A dupla já existe; faria a escolha de alvo valer mais.
+3. **Missão pessoal de Mira e avanço do vínculo.**

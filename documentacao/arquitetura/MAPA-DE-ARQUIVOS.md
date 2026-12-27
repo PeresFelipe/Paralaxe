@@ -294,7 +294,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
-| [`PainelDeGrupo.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/PainelDeGrupo.tsx) | Grupo, formação e prévia tática não-canônica até a segunda Masmorra. |
+| [`PainelDeGrupo.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/PainelDeGrupo.tsx) | Grupo: quem já cruzou o caminho do herói, o que cada parceiro faz na luta e a formação. |
 | [`TelaDeAventura.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/TelaDeAventura.tsx) | Navegação e composição das telas de Aventura. |
 
 ### funcionalidades/aventura/caminhos
@@ -391,6 +391,13 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`ExpedicaoComTreino.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/ExpedicaoComTreino.tsx) | Porta de entrada das masmorras: na expedição, pergunta a forma de jogar, ensina e só então mostra a sala. |
 | [`TreinoDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/TreinoDaMasmorra.tsx) | Tutorial jogável de cada forma de jogar. Usa a própria bancada da masmorra sobre uma cópia descartável da partida. |
 | [`treino.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/treino.ts) | Treino da masmorra: três salas inventadas, jogadas com as regras de verdade sobre uma cópia da partida. |
+
+### funcionalidades/aventura/mira
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`ConversaComMira.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/mira/ConversaComMira.tsx) | Janela das conversas com Mira: o que acontece, a resposta da pessoa, a reação dela e, uma vez, a lição da luta em dupla. |
+| [`MiraNaTaverna.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/mira/MiraNaTaverna.tsx) | Mira sentada na Taverna depois do primeiro chefe em dupla: a conversa e o convite para o grupo. |
 
 ### funcionalidades/aventura/suprimentos
 
@@ -704,7 +711,6 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`calculosDeCombate.ts`](../../pacotes/dominio/fonte/combate/calculosDeCombate.ts) | Contas puras do combate: escalonamento, defesa, acerto e dano. |
 | [`caminhos.ts`](../../pacotes/dominio/fonte/combate/caminhos.ts) | Caminhos da Aventura: lugares com criaturas, saque próprio e um chefe que abre o lugar seguinte. |
 | [`combate.ts`](../../pacotes/dominio/fonte/combate/combate.ts) | Simulação determinística de combate automático e aplicação de seus resultados. |
-| [`combateEmGrupo.ts`](../../pacotes/dominio/fonte/combate/combateEmGrupo.ts) | Simulação tática determinística multiagente com Ameaça (GDD §§18, 21). |
 | [`consumoNoCombate.ts`](../../pacotes/dominio/fonte/combate/consumoNoCombate.ts) | Estoque disponível na luta e débito do que foi consumido. Uso interno do domínio. |
 | [`escolhaDeTecnica.ts`](../../pacotes/dominio/fonte/combate/escolhaDeTecnica.ts) | Qual técnica o herói usa em cada ação. Uso interno do domínio. |
 | [`estatisticasDeCombate.ts`](../../pacotes/dominio/fonte/combate/estatisticasDeCombate.ts) | Números do herói em combate, derivados de atributos, equipamento, prestígio, obras e cartas. |
@@ -725,6 +731,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`geracaoDoMosteiro.ts`](../../pacotes/dominio/fonte/masmorra/geracaoDoMosteiro.ts) | Variação reproduzível de Cill Bháite depois da primeira vitória. |
 | [`incursaoAutomatica.ts`](../../pacotes/dominio/fonte/masmorra/incursaoAutomatica.ts) | Núcleo puro da Incursão Automática de Dún Liath (GDD §23). Não executa expedições manuais. |
 | [`interacoesDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/interacoesDaMasmorra.ts) | Decisões ativas do jogador nas salas: travessia de armadilhas e busca em salas de evento. |
+| [`jornadaDeMira.ts`](../../pacotes/dominio/fonte/masmorra/jornadaDeMira.ts) | Encontro com Mira em Cill Bháite (GDD §22): em que sala cada cena espera, quando ela luta ao lado do herói e o reencontro na Taverna. |
 | [`lugaresDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/lugaresDaMasmorra.ts) | O que muda de uma masmorra para outra: chefe, espólios, peças de cada inimigo e prêmio da primeira vitória. |
 | [`masmorra.ts`](../../pacotes/dominio/fonte/masmorra/masmorra.ts) | Percurso da expedição nas masmorras: contrato, entrada, caminhos, salas e decisões. |
 | [`memoriasDaPedra.ts`](../../pacotes/dominio/fonte/masmorra/memoriasDaPedra.ts) | Pedra Sem Nome (GDD §8): memórias de Dún Liath, ouvidas com a pedra na bolsa. |
@@ -798,12 +805,13 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`combate.ts`](../../pacotes/conteudo/fonte/combate/combate.ts) | Dados de habilidades, consumíveis, conjuntos de preparação e inimigos. |
 | [`inimigosDoMosteiro.ts`](../../pacotes/conteudo/fonte/combate/inimigosDoMosteiro.ts) | Inimigos de Cill Bháite na dificuldade Fácil: afogados, geada e enguia, o guarda das comportas e o Sineiro. |
 | [`licoesDeTecnica.ts`](../../pacotes/conteudo/fonte/combate/licoesDeTecnica.ts) | Técnicas ensinadas na cidade: oito que nenhuma classe recebe e as lições de todas (GDD §§3, 4, 18 e 19). |
-| [`parceiros.ts`](../../pacotes/conteudo/fonte/combate/parceiros.ts) | Mira, parceira única; parâmetros temporários até o balanceamento do GDD §22. |
+| [`parceiros.ts`](../../pacotes/conteudo/fonte/combate/parceiros.ts) | Mira, a primeira parceira. Os números acompanham o herói; provisórios até o balanceamento final (GDD §22). |
 
 ### masmorra
 
 | Arquivo | O que faz |
 | --- | --- |
+| [`cenasDeMira.ts`](../../pacotes/conteudo/fonte/masmorra/cenasDeMira.ts) | Conversas com Mira em Cill Bháite e na Taverna (GDD §22). Ela sobrevive por conta própria e ninguém a resgata. |
 | [`conhecimentoDeDunLiath.ts`](../../pacotes/conteudo/fonte/masmorra/conhecimentoDeDunLiath.ts) | O que o herói sabe sobre Dún Liath: a descrição da fortaleza muda com as descobertas (GDD §32). |
 | [`conhecimentoDoMosteiro.ts`](../../pacotes/conteudo/fonte/masmorra/conhecimentoDoMosteiro.ts) | O que o herói sabe sobre Cill Bháite: a descrição muda com as descobertas e nunca diz quem fechou as comportas. |
 | [`masmorra.ts`](../../pacotes/conteudo/fonte/masmorra/masmorra.ts) | Mapa declarativo de Dún Liath na dificuldade fácil. As saídas por ID formam o grafo de avanço; os efeitos dos eventos, saques e decisões são executados em dominio/masmorra.ts quando a sala é resolvida. |

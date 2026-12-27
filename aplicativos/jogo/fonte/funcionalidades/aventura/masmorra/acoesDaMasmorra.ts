@@ -4,10 +4,10 @@ import {
   obterDefinicaoDeAtividadeOciosa, obterDefinicaoDeReceitaDeFabricacao,
 } from '@paralaxe/conteudo'
 import {
-  aguaPermiteEntrar, aceitarContratoDeDunLiath, ensinarEEquiparHabilidadesDeCombate,
+  aguaPermiteEntrar, concluirCenaDeMira, miraAcompanhaEm, aceitarContratoDeDunLiath, ensinarEEquiparHabilidadesDeCombate,
   derivarEstatisticasDeCombateDoJogador, obterDificuldadesDesbloqueadasDaMasmorra,
   ehSalaDoChefe, gerarDunLiathProcedural, gerarMosteiro, obterDificuldadesVencidas, obterLugarDaMasmorra, possuiNaBolsaOuNoBanco, iniciarMasmorraComContinuidade, resolverSalaDaMasmorra,
-  retomarTrabalhoAposRisco, extrairExpedicaoDaMasmorra, escolherCaminhoNaMasmorra,
+  ID_DE_MIRA, retomarTrabalhoAposRisco, extrairExpedicaoDaMasmorra, escolherCaminhoNaMasmorra,
   contarMemoriasOuvidas, MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, obterEventosQueAPedraProcura,
   decidirDestinoDoProtetor, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica, cancelarIncursaoAutomatica,
   type AcoesDoJogadorNaSala, type PontoDeBusca, type DefinicaoDeMasmorra, type PartidaLocal, type ResultadoDeCombate, type DificuldadeDaMasmorra, type IdDoLugar, type PresetDeIncursao,
@@ -63,7 +63,7 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
       folego: estatisticas.folegoMaximo, folegoMaximo: estatisticas.folegoMaximo }
     return { partida: iniciarMasmorraComContinuidade(atual, definicao, semente, agora, recursos),
       // A faixa de risco já diz onde a pessoa está e que o trabalho parou; um aviso cobriria os primeiros comandos.
-      mensagem: '' }
+      mensagem: miraAcompanhaEm(atual, lugar) && !atual.grupo.parceiros[ID_DE_MIRA]?.recrutado ? 'Mira esperava na portaria. “Demorou.”' : '' }
   }
 }
 /** Nomes do que entrou na Bolsa nesta sala, na ordem em que foi guardado. */
@@ -116,6 +116,7 @@ export const seguirCaminho = (id: string): AcaoDaMasmorra => (atual, agora) => {
   const haviaEscolha = mapa.salas.filter(sala => saidas.includes(sala.id) && aguaPermiteEntrar(execucao, sala)).length > 1
   return { partida: escolherCaminhoNaMasmorra(atual, mapa, id, agora), mensagem: haviaEscolha ? 'Caminho escolhido. O outro se fechou nesta expedição.' : '' }
 }
+export const terminarConversaComMira: AcaoDaMasmorra = (atual, agora) => ({ partida: concluirCenaDeMira(atual, agora), mensagem: '' })
 export const decidirProtetor = (decisao: 'morto' | 'poupado'): AcaoDaMasmorra => (atual, agora) => ({
   partida: decidirDestinoDoProtetor(atual, decisao, agora), mensagem: decisao === 'poupado' ? 'Você poupa o protetor.' : 'Você mata o protetor. O indivíduo protegido foge.',
 })

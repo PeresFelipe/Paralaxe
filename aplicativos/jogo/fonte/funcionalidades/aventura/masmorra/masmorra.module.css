@@ -8,6 +8,7 @@
 .barraTrilho { grid-column: 1 / -1; display: block; block-size: var(--masmorra-barra-altura); overflow: hidden; border: var(--ui-size-border) solid var(--ui-dungeon-juntas); background: var(--ui-dungeon-sombra); }
 .barraTrilho > span { display: block; block-size: 100%; background: var(--masmorra-cor-vida); transition: inline-size var(--masmorra-tempo-barra) linear; }
 .barra[data-tipo='inimigo'] .barraTrilho > span { background: var(--masmorra-cor-inimigo); }
+.barra[data-tipo='parceira'] .barraTrilho > span { background: var(--masmorra-cor-parceira); }
 .barra[data-tipo='mana'] .barraTrilho > span { background: var(--masmorra-cor-mana); }
 .barra[data-tipo='folego'] .barraTrilho > span { background: var(--masmorra-cor-folego); }
 .barrasMenores .barraTrilho { block-size: var(--masmorra-barra-altura-menor); }

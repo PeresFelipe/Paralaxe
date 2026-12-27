@@ -1,184 +1,78 @@
-import { obterTomDaVida, obterTomDoDesfecho } from '@/compartilhado/apresentacao/tons'
-import type { PersistirAlteracaoDaPartida } from "@/compartilhado/partida/alteracoesDaPartida"
-/** @file Grupo, formação e prévia tática não-canônica até a segunda Masmorra. */
+/** @file Grupo: quem já cruzou o caminho do herói, o que cada parceiro faz na luta e a formação. */
 import { useState } from 'react'
-import {
-  obterDefinicaoDeCarta, obterDefinicaoDeConsumivelDeCombate, obterDefinicaoDeEquipamento,
-  obterDefinicaoDeHabilidadeDeCombate, obterDefinicaoDeInimigo, obterDefinicaoDeParceiro,
-} from '@paralaxe/conteudo'
-import {
-  configurarFormacaoDoGrupo, recrutarMira, simularCombateEmGrupo, ID_DE_MIRA,
-  type DefinicaoDeParceiroDeCombate, type PartidaLocal, type ResultadoDeCombateEmGrupo,
-} from '@paralaxe/dominio'
+import { MIRA } from '@paralaxe/conteudo'
+import { configurarFormacaoDoGrupo, ID_DE_MIRA, obterReencontroComMira, type PartidaLocal, type Vinculo } from '@paralaxe/dominio'
 import { Button, Card } from '@/compartilhado/componentes/interface'
+import type { PersistirAlteracaoDaPartida } from '@/compartilhado/partida/alteracoesDaPartida'
+import RetratoDoMorador from '@/funcionalidades/cidade/retratos/RetratoDoMorador'
 import estilos from './PainelDeGrupo.module.css'
 
-interface Propriedades {
-  partida: PartidaLocal
-  aoPersistir: PersistirAlteracaoDaPartida
-}
-const catalogo = {
-  obterDefinicaoDeCarta,
-  obterDefinicaoDeEquipamento,
-  obterDefinicaoDeHabilidade: obterDefinicaoDeHabilidadeDeCombate,
-  obterDefinicaoDeInimigo,
-  obterDefinicaoDeConsumivel: obterDefinicaoDeConsumivelDeCombate,
-}
-/** Combatentes não narrativos usados só para demonstrar Provocação e cura. */
-const TREINO: readonly DefinicaoDeParceiroDeCombate[] = [
-  { id: 'treino.guardiao', nome: 'Guardião de treinamento', papel: 'guardiao',
-    vidaMaxima: 210, defesa: 25, evasao: 95, precisao: 105, poder: 9,
-    intervaloDeAcaoEmSegundos: 2.2, chanceDeCritico: 0.03 },
-  { id: 'treino.curandeiro', nome: 'Curandeira de treinamento', papel: 'curandeiro',
-    vidaMaxima: 100, defesa: 7, evasao: 110, precisao: 100, poder: 12,
-    intervaloDeAcaoEmSegundos: 2.6, chanceDeCritico: 0.05 },
-]
-const NOMES_DOS_MARCOS: Record<PartidaLocal['grupo']['marcoDeMira'], string> = {
-  'desconhecida': 'Ainda não encontrada',
-  'rastros-na-segunda-masmorra': 'Sinais de uma exploradora',
-  'encontro-em-combate': 'Encontro em combate',
-  'cooperacao-temporaria': 'Cooperação temporária',
-  'divergencia-sobre-monstros': 'Uma divergência registrada',
-  'chefe-em-dupla': 'Chefe enfrentado em dupla',
-  'reencontro-na-taverna': 'Reencontro na Taverna',
-  'recrutavel': 'Recrutamento disponível',
+const NOMES_DOS_VINCULOS: Record<Vinculo, string> = { desconhecido: 'Desconhecida', conhecido: 'Conhecida', aliado: 'Aliada', companheiro: 'Companheira', leal: 'Leal' }
+/** Onde a história parou, enquanto ela ainda não faz parte do grupo. */
+const SITUACOES: Record<PartidaLocal['grupo']['marcoDeMira'], string> = {
+  'desconhecida': '',
+  'rastros-na-segunda-masmorra': 'Alguém com botas militares e um arco está em Cill Bháite.',
+  'encontro-em-combate': 'Vocês se encontraram em Cill Bháite.',
+  'cooperacao-temporaria': 'Vocês têm um acordo: juntos até o sino de Cill Bháite.',
+  'divergencia-sobre-monstros': 'Vocês têm um acordo: juntos até o sino de Cill Bháite.',
+  'chefe-em-dupla': 'Ela espera na Taverna.',
+  'reencontro-na-taverna': 'Ela espera na Taverna.',
+  'recrutavel': 'Ela espera na Taverna.',
 }
 
-export default function PainelDeGrupo({ partida, aoPersistir }: Propriedades) {
+export default function PainelDeGrupo({ partida, aoPersistir, aoIrParaTaverna }: { partida: PartidaLocal; aoPersistir: PersistirAlteracaoDaPartida; aoIrParaTaverna: () => void }) {
   const [ocupado, definirOcupado] = useState(false)
-  const [resultado, definirResultado] = useState<ResultadoDeCombateEmGrupo | null>(null)
-  const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
-  const [mensagemDeErro, definirMensagemDeErro] = useState(false)
-  function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
-  const mira = partida.grupo.parceiros[ID_DE_MIRA]
-  const ativos = partida.grupo.idsDosParceirosAtivos
-  const disponivel = partida.masmorra.dunLiathFacilConquistado
-  const emRisco = Boolean(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva)
-  const miraConhecida = partida.grupo.marcoDeMira !== 'desconhecida'
+  const [erro, definirErro] = useState<string | null>(null)
+  const { grupo, masmorra, personagem } = partida
+  const mira = grupo.parceiros[ID_DE_MIRA]
+  const conhecida = mira !== undefined && mira.vinculo !== 'desconhecido'
+  const ativa = grupo.idsDosParceirosAtivos.includes(ID_DE_MIRA)
+  const emRisco = Boolean(masmorra.expedicaoAtiva || masmorra.incursaoAutomaticaAtiva)
 
   async function alternarMira() {
-    if (ocupado || emRisco || !mira?.recrutado) return
+    if (ocupado || emRisco) return
     definirOcupado(true)
+    definirErro(null)
     try {
       await aoPersistir(atual => {
         const formacao = atual.grupo.idsDosParceirosAtivos
-        const novo = formacao.includes(ID_DE_MIRA) ? formacao.filter(id => id !== ID_DE_MIRA) : [...formacao, ID_DE_MIRA]
-        return configurarFormacaoDoGrupo(atual, novo, new Date().toISOString())
-      }, 'Formação de Grupo atualizada.')
-      definirMensagem('Formação salva.')
-      definirResultado(null)
-    } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível alterar a formação.', true)
-    } finally {
-      definirOcupado(false)
-    }
-  }
-
-  async function tratarRecrutarMira() {
-    if (ocupado || emRisco || partida.grupo.marcoDeMira !== 'recrutavel') return
-    definirOcupado(true)
-    try {
-      await aoPersistir(atual => recrutarMira(atual, new Date().toISOString()), 'Mira foi recrutada.')
-      definirMensagem('Mira é agora uma parceira recrutada. Escolha incluí-la na formação.')
-    } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível recrutar Mira.', true)
-    } finally {
-      definirOcupado(false)
-    }
-  }
-
-  function ensaiar() {
-    if (ocupado || !disponivel || emRisco) return
-    try {
-      const definidos = ativos.map(id => obterDefinicaoDeParceiro(id))
-      const membros = definidos.every((p): p is DefinicaoDeParceiroDeCombate => Boolean(p))
-        ? definidos.filter((p): p is DefinicaoDeParceiroDeCombate => Boolean(p))
-        : []
-      // Sem grupo recrutado, demonstra a mecânica com dois combatentes hipotéticos, sem alterar o save.
-      const demonstracao = membros.length === 0
-      const selecionados = demonstracao ? TREINO : membros
-      const simulado = simularCombateEmGrupo(partida, catalogo, 'inimigo.crubach',
-        selecionados, Date.now() >>> 0, 90, demonstracao)
-      definirResultado(simulado)
-      definirMensagem('Treino encerrado.')
-    } catch (erro) {
-      definirMensagem(erro instanceof Error ? erro.message : 'Não foi possível fazer o treino.', true)
-    }
+        return configurarFormacaoDoGrupo(atual, formacao.includes(ID_DE_MIRA) ? formacao.filter(id => id !== ID_DE_MIRA) : [...formacao, ID_DE_MIRA], new Date().toISOString())
+      }, ativa ? 'Mira ficou na cidade.' : 'Mira vai com você.')
+    } catch (motivo) { definirErro(motivo instanceof Error ? motivo.message : 'Não foi possível alterar o grupo.') }
+    finally { definirOcupado(false) }
   }
 
   return (
     <section className="funcionalidade-telaDoJogo" aria-labelledby="grupo-titulo">
-      <div className="telaDoJogo-tituloDaSecao">
-        <h2 id="grupo-titulo" className="destaque-titulo">Grupo</h2>
-      </div>
-      <div className={estilos.grade ?? ""}>
-        <Card appearance="framed" className={estilos.painel ?? ""}>
-          <h3>{ativos.length} de 3 parceiros</h3>
-          <ol className={estilos.formacao} aria-label="Ordem da formação">
-            <li><span>Líder</span><strong>{partida.personagem.nome}</strong></li>
-            {[0, 1, 2].map(indice => {
-              const id = ativos[indice]
-              return <li key={indice}><span>Parceiro {indice + 1}</span><strong>{id ? obterDefinicaoDeParceiro(id)?.nome ?? id : 'Espaço livre'}</strong></li>
-            })}
-          </ol>
-          {miraConhecida ? (
-            <>
-              <div className="informacao-linhaDeDados">
-                <span>Mira</span>
-                <strong>{NOMES_DOS_MARCOS[partida.grupo.marcoDeMira]}</strong>
-              </div>
-              <div className="informacao-linhaDeDados">
-                <span>Vínculo</span>
-                <strong>{mira?.vinculo ?? 'desconhecido'}</strong>
-              </div>
-              <p className="atenuado">Ex-soldada e arqueira. Dá ao grupo +5% de chance de golpe crítico.</p>
-              {mira?.recrutado ? (
-                <Button size="sm" variant="secondary" disabled={ocupado || emRisco} onClick={() => void alternarMira()}>
-                  {ativos.includes(ID_DE_MIRA) ? 'Retirar Mira do grupo' : 'Adicionar Mira ao grupo'}
-                </Button>
-              ) : partida.grupo.marcoDeMira === 'recrutavel' ? (
-                <Button size="sm" variant="primary" disabled={ocupado || emRisco} onClick={() => void tratarRecrutarMira()}>Recrutar Mira</Button>
-              ) : null}
-            </>
-          ) : <p className="atenuado">Você ainda luta sem companhia. A primeira parceira chega em uma próxima masmorra.</p>}
-        </Card>
-        <Card className={estilos.painel ?? ''}>
-          <h3>Treino em grupo</h3>
-          <p className="atenuado">Uma luta de mentira contra um Crúbach: nada é ganho nem perdido.</p>
-          <ul className={estilos.regras}>
-            <li>O inimigo ataca quem mais o ameaça.</li>
-            <li>Causar dano ameaça muito; curar, um pouco.</li>
-            <li>Provocar atrai o inimigo por 3 segundos.</li>
-          </ul>
-          <Button variant="primary" size="sm" disabled={!disponivel || ocupado || emRisco}
-            onClick={ensaiar}>
-            Começar treino
-          </Button>
-          {resultado ? (
-            <div className={estilos.resultado ?? ""}>
-                            <h3 data-tom={obterTomDoDesfecho(resultado.desfecho)}>{resultado.desfecho === 'vitoria' ? 'Vitória' :
-                resultado.desfecho === 'derrota' ? 'Derrota' : 'Tempo esgotado'}</h3>
-              <p className="atenuado">
-                {resultado.duracaoEmSegundos}s de luta
-              </p>
-              {resultado.combatentes.map(c => (
-                <div className="informacao-linhaDeDados" key={c.id}>
-                  <span>{c.nome}</span><strong data-tom={obterTomDaVida(c.vida, c.vidaMaxima)}>{Math.ceil(c.vida)}/{c.vidaMaxima} Vida</strong>
-                </div>
-              ))}
-              <p className="secao-chamada">Quem o inimigo atacou</p>
-              <ol className={estilos.log ?? ""}>
-                {resultado.registro.filter(e => e.tipo === 'foco' || e.tipo === 'provocacao')
-                  .slice(-8).map((entrada, indice) => (
-                    <li key={indice}>{entrada.segundo.toFixed(1)}s · {entrada.mensagem}</li>
-                  ))}
-              </ol>
+      <div className="telaDoJogo-tituloDaSecao"><h1 id="grupo-titulo" className="destaque-titulo">Grupo</h1></div>
+      <div className={estilos.grade}>
+        <Card appearance="framed" className={estilos.painel}>
+          <header className={estilos.parceira}>
+            {conhecida ? <RetratoDoMorador modo="mira" grande /> : null}
+            <div>
+              <h2>{conhecida ? 'Mira' : 'Alguém com um arco'}</h2>
+              <p>{conhecida ? `Arqueira · ${NOMES_DOS_VINCULOS[mira.vinculo]}` : 'Você só viu rastros.'}</p>
             </div>
-          ) : null}
+          </header>
+          {mira?.recrutado ? <>
+            <p>{ativa ? `Vai com ${personagem.nome} em Cill Bháite.` : 'Está na cidade, à sua espera.'}</p>
+            <Button variant="secondary" disabled={ocupado || emRisco} onClick={() => void alternarMira()}>{ativa ? 'Deixar na cidade' : 'Levar comigo'}</Button>
+            {emRisco ? <p className="atenuado">O grupo só muda fora da expedição.</p> : null}
+          </> : <p>{SITUACOES[grupo.marcoDeMira]}</p>}
+          {obterReencontroComMira(partida) ? <Button variant="primary" onClick={aoIrParaTaverna}>Ir para a Taverna</Button> : null}
+          {erro ? <p className="informacao-alerta" role="alert">{erro}</p> : null}
         </Card>
+        {conhecida ? <Card className={estilos.painel}>
+          <h2>Na luta</h2>
+          <ul className={estilos.regras}>
+            <li><strong>Olho de Caçadora:</strong> vocês dois ganham +{Math.round(MIRA.bonusDeCriticoParaGrupo * 100)}% de chance de golpe crítico.</li>
+            <li><strong>{MIRA.tecnica.nome}:</strong> a cada {MIRA.tecnica.segundosDeRecarga} segundos, um tiro com o dobro da força.</li>
+            <li>O inimigo ataca quem mais o ameaça. Erguer a guarda chama o golpe para você.</li>
+            <li>Contra dois, os inimigos têm mais Vida e batem mais forte.</li>
+            <li>Dún Liath e as estradas você enfrenta sem ela.</li>
+          </ul>
+        </Card> : null}
       </div>
-      {mensagem ? <p className="emLinha-mensagem" role={mensagemDeErro ? 'alert' : 'status'}>{mensagem}</p> : null}
     </section>
   )
 }
-

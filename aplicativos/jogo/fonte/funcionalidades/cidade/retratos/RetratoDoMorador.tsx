@@ -4,6 +4,6 @@ import type { ModoDoPedido } from '@paralaxe/dominio'
 import estilos from './RetratoDoMorador.module.css'
 
 /** O nome sempre aparece ao lado, então a imagem é decorativa. */
-export default function RetratoDoMorador({ modo, grande = false, className = '' }: { modo: ModoDoPedido; grande?: boolean; className?: string | undefined }) {
-  return <img className={`${estilos.retrato} ${className}`} data-grande={grande || undefined} src={`/arte/moradores/${MORADORES_DOS_PEDIDOS[modo].retrato}.png`} width={24} height={24} alt="" />
+export default function RetratoDoMorador({ modo, grande = false, className = '' }: { modo: ModoDoPedido | 'mira'; grande?: boolean; className?: string | undefined }) {
+  return <img className={`${estilos.retrato} ${className}`} data-grande={grande || undefined} src={`/arte/moradores/${modo === 'mira' ? modo : MORADORES_DOS_PEDIDOS[modo].retrato}.png`} width={24} height={24} alt="" />
 }
