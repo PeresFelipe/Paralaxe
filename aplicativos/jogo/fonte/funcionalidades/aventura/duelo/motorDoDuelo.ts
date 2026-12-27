@@ -5,6 +5,7 @@
  */
 import type { IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 import { lerAcontecimento, type Gesto, type Lado, type TomDoTexto } from '@/compartilhado/apresentacao/acontecimentos'
+import { MAGIAS, obterMagia, QUADRO_DA_MAGIA, type Magia } from '@/compartilhado/apresentacao/magias'
 import type { OuvinteDaLuta } from '@/funcionalidades/aventura/masmorra/luta/useLuta'
 import type { DesenhoDaCriatura } from '@/funcionalidades/aventura/caminhos/criaturas'
 import { HEROIS, type Folha } from './lutadores'
@@ -24,9 +25,11 @@ const DANO = 260
 const TEXTO = 950
 const GUARDA = 620
 const QUEDA = 900
+const ESCALA_DA_MAGIA = 3
 
 interface Acao { tipo: 'parado' | 'golpe' | 'guarda' | 'preparo' | 'queda'; inicio: number; duracao: number; forte?: boolean }
 interface Efeito { tipo: 'corte' | 'flecha' | 'magia' | 'brilho' | 'escudo'; em: Lado; inicio: number; duracao: number }
+interface MagiaEmCena { magia: Magia; em: Lado; inicio: number; duracao: number }
 interface Texto { texto: string; em: Lado; cor: string; inicio: number; tamanho: number; desvio: number }
 
 export interface ControleDoDuelo {
@@ -66,7 +69,9 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
   const acoes: Record<Lado, Acao> = { heroi: { tipo: 'parado', inicio: 0, duracao: 0 }, inimigo: { tipo: 'parado', inicio: 0, duracao: 0 } }
   const feridos: Record<Lado, { inicio: number; duracao: number }> = { heroi: { inicio: -1e9, duracao: 1 }, inimigo: { inicio: -1e9, duracao: 1 } }
   let efeitos: Efeito[] = []
+  let magias: MagiaEmCena[] = []
   let textos: Texto[] = []
+  const desenhosDasMagias = Object.fromEntries(Object.entries(MAGIAS).map(([magia, { arquivo }]) => [magia, carregar(arquivo)])) as Record<Magia, HTMLImageElement>
   let tremor = { inicio: -1e9, duracao: 1, forca: 0 }
   let entrada = { inicio: performance.now(), duracao: 600 }
   let vida: number | null = null
@@ -238,6 +243,18 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
     contexto.restore()
   }
 
+  function desenharMagia({ magia, em, inicio, duracao }: MagiaEmCena, agora: number) {
+    const p = (agora - inicio) / duracao
+    const imagem = desenhosDasMagias[magia]
+    if (p < 0 || !pronta(imagem)) return
+    const { largura, altura, quadros, forte, noChao, escala } = MAGIAS[magia]
+    const [w, h] = [largura * escala * ESCALA_DA_MAGIA, altura * escala * ESCALA_DA_MAGIA]
+    const q = reduzido ? forte : Math.min(quadros - 1, Math.floor(p * quadros))
+    contexto.globalAlpha = reduzido ? 0.8 * (1 - p) : 1
+    contexto.drawImage(imagem, q * largura, 0, largura, altura, Math.round(LUGAR[em] - w / 2), Math.round(noChao ? CHAO + 6 - h : CHAO - 84 - h / 2), w, h)
+    contexto.globalAlpha = 1
+  }
+
   function desenhar(agora: number) {
     quadro = requestAnimationFrame(desenhar)
     contexto.imageSmoothingEnabled = false
@@ -251,6 +268,8 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
     desenharLutadores(agora)
     efeitos = efeitos.filter(e => agora < e.inicio + e.duracao)
     for (const efeito of efeitos) desenharEfeito(efeito, agora)
+    magias = magias.filter(m => agora < m.inicio + m.duracao)
+    for (const magia of magias) desenharMagia(magia, agora)
     contexto.restore()
     textos = textos.filter(texto => agora < texto.inicio + TEXTO)
     for (const texto of textos) {
@@ -269,6 +288,7 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
       acoes.heroi = { tipo: 'parado', inicio: 0, duracao: 0 }
       acoes.inimigo = { tipo: 'parado', inicio: 0, duracao: 0 }
       efeitos = []
+      magias = []
       textos = []
       vida = null
       encerrada = false
@@ -277,6 +297,8 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
     acontecer(linha, velocidade) {
       const agora = performance.now()
       for (const gesto of lerAcontecimento(linha, vida)) fazer(gesto, velocidade, agora)
+      const magia = obterMagia(linha)
+      if (magia) magias.push({ magia, em: linha.agente === 'jogador' ? 'inimigo' : 'heroi', inicio: reduzido ? agora : agora + ACERTO / velocidade, duracao: MAGIAS[magia].quadros * QUADRO_DA_MAGIA / velocidade })
       if (linha.estado) vida = linha.estado.vida
     },
     encerrar({ desfecho }) {

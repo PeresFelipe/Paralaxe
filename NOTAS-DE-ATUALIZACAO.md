@@ -21,6 +21,8 @@ Modelo de cada versão (use só as seções que tiverem itens):
 ### Novidades
 
 - O celular vibra em golpes fortes, vitórias, derrotas, conquistas e cartas raras. Dá para desligar em Configurações → Som.
+- As magias de fogo, gelo, arcanas e sagradas ganharam animação própria nas lutas dos caminhos e na masmorra. As dos inimigos também.
+- Cada ofício tem o seu som quando um item fica pronto. Ele toca só com a tela daquele ofício aberta e segue o volume dos Efeitos.
 - Botão Organizar na bolsa, no Banco e na venda: por tipo, valor, quantidade, raridade ou nome. O que chegar depois já entra no lugar certo.
 - A bolsa mostra quanto cada item vale no Mercado.
 - Na bolsa, no Banco, no Mercado e na coleção de cartas, os itens deslizam para o lugar quando algo entra, sai ou muda de ordem. Quem usa Reduzir movimento continua sem animação.

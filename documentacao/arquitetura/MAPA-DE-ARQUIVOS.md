@@ -97,6 +97,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`formatarAusencia.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/formatarAusencia.ts) | Converte o tempo ausente em um resumo legível. |
 | [`formatarDuracao.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/formatarDuracao.ts) | Escreve uma duração em segundos como texto curto, por exemplo 2m 30s. |
 | [`iconesDosRecursos.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/iconesDosRecursos.ts) | Mapeamento entre identificadores do jogo e os ícones dos pacotes de arte. |
+| [`magias.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/magias.ts) | Magias animadas das lutas: qual desenho cada golpe pede. Desenhos de Ansimuz (CC0). |
 | [`rotulosDaInterface.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/rotulosDaInterface.ts) | Textos curtos e repetidos da interface; nomes e descrições do jogo permanecem nos catálogos de conteúdo. |
 | [`rotulosDoJogo.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/rotulosDoJogo.ts) | Rótulos e agrupamentos usados na apresentação de profissões e itens. |
 | [`textoDeBusca.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/textoDeBusca.ts) | Compara nomes sem exigir acentos nem maiúsculas: "scadan" encontra "Scadán". |
@@ -278,6 +279,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`SeletorDeOficios.tsx`](../../aplicativos/jogo/fonte/funcionalidades/atividades/SeletorDeOficios.tsx) | Quadrados dos sete ofícios: ícone e nome. Um clique expande o painel do ofício; outro recolhe. |
 | [`TelaDeAtividades.tsx`](../../aplicativos/jogo/fonte/funcionalidades/atividades/TelaDeAtividades.tsx) | Consulta de profissões e comandos de coleta, produção e acompanhamento de receitas. |
 | [`sugestaoDePrioridade.ts`](../../aplicativos/jogo/fonte/funcionalidades/atividades/sugestaoDePrioridade.ts) | Planejamento explicável: estima quanto tempo cada distribuição de eficiência levaria para fornecer os ingredientes em falta da meta da Jornada. |
+| [`useSomDoOficio.ts`](../../aplicativos/jogo/fonte/funcionalidades/atividades/useSomDoOficio.ts) | Som do trabalho: toca quando um item fica pronto, só com a tela daquele ofício aberta. |
 | [`visualizacaoDoTrabalho.ts`](../../aplicativos/jogo/fonte/funcionalidades/atividades/visualizacaoDoTrabalho.ts) | Quanto falta, quanto rende e que XP dá o trabalho em curso, só para mostrar na tela. |
 
 ### funcionalidades/atividades/vida-real

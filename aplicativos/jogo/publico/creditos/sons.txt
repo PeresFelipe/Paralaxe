@@ -37,6 +37,24 @@ https://kenney.nl/assets/interface-sounds
 https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
 - critico.mp3: sword_clash.5.ogg
 
+Sons dos ofícios (licenças conferidas em 27/12/2026)
+- oficio-mineracao.mp3: rock_break.ogg, de Breaking Rock, por themightyglider
+  https://opengameart.org/content/breaking-rock
+  Derivado de gravação de SoundCollectah, CC0: https://freesound.org/people/SoundCollectah/sounds/109360/
+- oficio-lenhador.mp3: chop-tree-fall.ogg, de tree chop fall thud, por kheetor
+  https://opengameart.org/content/tree-chop-fall-thud
+- oficio-pesca.mp3: splash_10.ogg, de 40 CC0 water / splash / slime SFX, por rubberduck
+  https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+- oficio-herbologia.mp3: rustle02.flac, de 20 rustles (dry leaves), por qubodup
+  https://opengameart.org/content/20-rustles-dry-leaves
+- oficio-metalurgia.mp3: metal_slam_01.ogg, de 100 CC0 metal and wood SFX, por rubberduck
+  https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- oficio-forja.mp3: forger.ogg, de Hammer on Anvil, por themightyglider
+  https://opengameart.org/content/hammer-on-anvil
+  Derivado de gravação de Duasun, CC0: https://freesound.org/people/Duasun/sounds/321889/
+- oficio-culinaria.mp3: cooking_with_cover_01.ogg, de boiling water loops, por TinyWorlds
+  https://opengameart.org/content/boiling-water-loops
+
 Medieval: Exploration, por RandomMind
 https://opengameart.org/content/medieval-exploration
 - vila.mp3: Exploration.wav

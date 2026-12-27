@@ -69,8 +69,8 @@ export function tocar(efeito: Efeito) {
     if (!amostra || audio.currentTime - agora > 0.4) return
     const fonte = audio.createBufferSource()
     fonte.buffer = amostra
-    // Pequena variação de tom: golpes repetidos não soam como máquina.
-    if (efeito === 'golpe' || efeito === 'sofrido' || efeito === 'errou') fonte.playbackRate.value = 0.94 + Math.random() * 0.12
+    // Pequena variação de tom: golpes e trabalho repetidos não soam como máquina.
+    if (efeito === 'golpe' || efeito === 'sofrido' || efeito === 'errou' || efeito.startsWith('oficio-')) fonte.playbackRate.value = 0.94 + Math.random() * 0.12
     fonte.connect(saida)
     fonte.start()
   })

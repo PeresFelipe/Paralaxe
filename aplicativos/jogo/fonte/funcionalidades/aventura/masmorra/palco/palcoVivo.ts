@@ -5,6 +5,7 @@
 import type Phaser from 'phaser'
 import type { EntradaDoRegistroDeCombate, IdDaClasseDoPersonagem, PontoDeBusca, ResultadoDeCombate } from '@paralaxe/dominio'
 import { lerNomeDaSituacao } from '@/compartilhado/apresentacao/acontecimentos'
+import { MAGIAS, obterMagia, QUADRO_DA_MAGIA, type Magia } from '@/compartilhado/apresentacao/magias'
 import { buscarCaminho, type Casa } from '@/terceiros/rot-js/buscaDeCaminho'
 import {
   CASA, casaAoLado, criarPassagem, LINHA_DO_PROTETOR, LINHAS_DE_INIMIGOS, PONTOS_DE_BUSCA, quadrosDosObjetos as Q, TEMAS_DAS_SALAS,
@@ -46,6 +47,7 @@ export function carregarPalco(cena: Phaser.Scene) {
   cena.load.spritesheet('herois', `${PASTA}herois.png`, { frameWidth: 32, frameHeight: 32 })
   cena.load.spritesheet('inimigos', `${PASTA}inimigos.png`, { frameWidth: 48, frameHeight: 48 })
   cena.load.spritesheet('objetos', `${PASTA}objetos.png`, { frameWidth: 16, frameHeight: 16 })
+  for (const [magia, { arquivo, largura, altura }] of Object.entries(MAGIAS)) cena.load.spritesheet(`magia-${magia}`, arquivo, { frameWidth: largura, frameHeight: altura })
 }
 
 export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) => void, reduzido: boolean): ControleDoPalco {
@@ -220,6 +222,14 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
     animar({ targets: projetil, x: 142, duration: 90, onComplete: () => projetil.destroy() })
   }
 
+  function mostrarMagia(magia: Magia, x: number, velocidade: number) {
+    const { quadros, forte, noChao, escala } = MAGIAS[magia]
+    const sprite = cena.add.sprite(x, noChao ? 100 : 80, `magia-${magia}`, forte).setOrigin(0.5, noChao ? 1 : 0.5).setScale(escala).setDepth(600)
+    if (reduzido) { animar({ targets: sprite, alpha: { from: 0.8, to: 0 }, duration: 400 / velocidade, onComplete: () => sprite.destroy() }); return }
+    repetir(sprite, Array.from({ length: quadros }, (_, q) => q), Math.round(1000 / QUADRO_DA_MAGIA * velocidade), 0)
+    sprite.once('animationcomplete', () => sprite.destroy())
+  }
+
   return {
     montar(configuracao) {
       cena.tweens.killAll(); cena.time.removeAllEvents(); cena.children.removeAll(true)
@@ -340,6 +350,8 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
       const vida = entrada.estado?.vida ?? null
       const cura = vida !== null && ultimaVida !== null ? Math.round(vida - ultimaVida) : 0
       if (vida !== null) ultimaVida = vida
+      const magia = obterMagia(entrada)
+      if (magia) mostrarMagia(magia, entrada.agente === 'jogador' ? 146 : 88, velocidade)
       const erra = /\berra\.$/.test(entrada.mensagem)
       if (entrada.agente === 'jogador') {
         if (entrada.tipo === 'interromper') { limparAlerta(); escrever(146, 44, 'Interrompido!', CORES.guarda, 8); sofrer(foco, quadroDoInimigo(0), velocidade) }

@@ -15,6 +15,7 @@ import { obterGerundio, obterVerboDaReceita, rotulosDosItens, rotulosDasProfisso
 import { obterOrigemCurta } from '@/funcionalidades/inventario/informacoesDosItens'
 import { nomesDasDificuldades } from '@/funcionalidades/aventura/masmorra/useMasmorra'
 import { Button, Card, Checkbox, ProgressBar, TextField } from '@/compartilhado/componentes/interface'
+import { useSomDoOficio } from './useSomDoOficio'
 import { SeletorDeOficios } from './SeletorDeOficios'
 import { CenaDoOficio } from './CenaDoOficio'
 import TelaDaVidaReal, { AtalhoDaVidaReal } from './vida-real/TelaDaVidaReal'
@@ -80,6 +81,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
   const sugestao = obterSugestaoDePrioridadeDaJornada(partida)
   const minigame = obterOportunidadeDeMinigame(partida, profissaoSelecionada, new Date().toISOString())
   const ativoProfissao = ocioso?.idDaProfissao ?? fabricar?.idDaProfissao
+  useSomDoOficio(partida, aberto && ativoProfissao === profissaoSelecionada)
   const possuido = (id: string) => partida.personagem.inventario.find((pilha) => pilha.idDaDefinicao === id)?.quantidade ?? 0
 
   /** Troca ou recolhe a consulta e limpa o erro anterior, sem chamar início, parada ou persistência de atividade. */

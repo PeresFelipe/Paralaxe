@@ -159,7 +159,7 @@ export default function TelaDeConfiguracoes({
 
         <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-som">
           <h2 id="configuracoes-som">Som</h2>
-          <LinhaDeAjuste id="configuracoes-efeitos" titulo="Efeitos" descricao="Golpes, moedas, cartas e botões.">
+          <LinhaDeAjuste id="configuracoes-efeitos" titulo="Efeitos" descricao="Golpes, trabalho, moedas, cartas e botões.">
             <EscolhaDeVolume canal="efeitos" rotuladoPor="configuracoes-efeitos-titulo" className={estilos.escolhas} />
           </LinhaDeAjuste>
           <LinhaDeAjuste id="configuracoes-musica" titulo="Música" descricao="Muda da vila para as lutas. Silencia quando você sai do jogo.">

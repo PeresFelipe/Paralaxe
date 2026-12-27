@@ -5,6 +5,7 @@ import { lerAcontecimento } from '@/compartilhado/apresentacao/acontecimentos'
 export const EFEITOS = [
   'toque', 'confirmar', 'golpe', 'critico', 'errou', 'sofrido', 'guarda', 'aviso', 'cura', 'vitoria', 'derrota',
   'moeda', 'nivel', 'obra', 'conquista', 'erro', 'carta', 'carta-rara',
+  'oficio-mineracao', 'oficio-lenhador', 'oficio-pesca', 'oficio-herbologia', 'oficio-metalurgia', 'oficio-forja', 'oficio-culinaria',
 ] as const
 export type Efeito = (typeof EFEITOS)[number]
 export type Musica = 'vila' | 'luta'

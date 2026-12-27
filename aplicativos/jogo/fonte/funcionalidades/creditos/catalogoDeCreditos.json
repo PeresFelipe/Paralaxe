@@ -1090,6 +1090,38 @@
       "creditosComplementares": []
     },
     {
+      "id": "magias-ansimuz",
+      "grupo": "interface",
+      "titulo": "Gothicvania Magic Pack 9",
+      "autores": [
+        {
+          "nome": "Ansimuz",
+          "url": "https://opengameart.org/users/ansimuz"
+        }
+      ],
+      "contribuicao": "Magias animadas de fogo, gelo, arcana e sagrada nas lutas.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/gothicvania-magic-pack-9",
+      "modificacoes": "Arquivos renomeados; a magia de fogo começa na explosão.",
+      "avisos": [
+        {
+          "rotulo": "Licença original",
+          "url": "/arte/efeitos/magias/LICENSE.txt"
+        },
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/magias-ansimuz.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/efeitos/magias/"
+      ],
+      "creditosComplementares": []
+    },
+    {
       "id": "mapa-kenney",
       "grupo": "interface",
       "titulo": "Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle",
@@ -1315,6 +1347,202 @@
       ],
       "arquivos": [
         "/sons/efeitos/critico.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "som-oficio-pedra",
+      "grupo": "sons",
+      "titulo": "Breaking Rock — mineração",
+      "autores": [
+        {
+          "nome": "themightyglider",
+          "url": "https://opengameart.org/users/themightyglider"
+        }
+      ],
+      "contribuicao": "Som da Mineração.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/breaking-rock",
+      "modificacoes": "Silêncio e final cortados, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/oficio-mineracao.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "som-oficio-arvore",
+      "grupo": "sons",
+      "titulo": "tree chop fall thud — lenhador",
+      "autores": [
+        {
+          "nome": "kheetor",
+          "url": "https://opengameart.org/users/kheetor"
+        }
+      ],
+      "contribuicao": "Som do Lenhador.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/tree-chop-fall-thud",
+      "modificacoes": "Silêncio e final cortados, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/oficio-lenhador.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "som-oficio-agua",
+      "grupo": "sons",
+      "titulo": "40 CC0 water / splash / slime SFX — pesca",
+      "autores": [
+        {
+          "nome": "rubberduck",
+          "url": "https://opengameart.org/users/rubberduck"
+        }
+      ],
+      "contribuicao": "Som da Pesca.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "modificacoes": "Silêncio e final cortados, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/oficio-pesca.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "som-oficio-folhas",
+      "grupo": "sons",
+      "titulo": "20 rustles (dry leaves) — herbologia",
+      "autores": [
+        {
+          "nome": "qubodup",
+          "url": "https://opengameart.org/users/qubodup"
+        }
+      ],
+      "contribuicao": "Som da Herbologia.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/20-rustles-dry-leaves",
+      "modificacoes": "Silêncio e final cortados, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/oficio-herbologia.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "som-oficio-metal",
+      "grupo": "sons",
+      "titulo": "100 CC0 metal and wood SFX — metalurgia",
+      "autores": [
+        {
+          "nome": "rubberduck",
+          "url": "https://opengameart.org/users/rubberduck"
+        }
+      ],
+      "contribuicao": "Som da Metalurgia.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "modificacoes": "Silêncio e final cortados, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/oficio-metalurgia.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "som-oficio-bigorna",
+      "grupo": "sons",
+      "titulo": "Hammer on Anvil — forja",
+      "autores": [
+        {
+          "nome": "themightyglider",
+          "url": "https://opengameart.org/users/themightyglider"
+        }
+      ],
+      "contribuicao": "Som da Forja.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/hammer-on-anvil",
+      "modificacoes": "Silêncio e final cortados, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/oficio-forja.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "som-oficio-panela",
+      "grupo": "sons",
+      "titulo": "boiling water loops — culinária",
+      "autores": [
+        {
+          "nome": "TinyWorlds",
+          "url": "https://opengameart.org/users/tinyworlds"
+        }
+      ],
+      "contribuicao": "Som da Culinária.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/boiling-water-loops",
+      "modificacoes": "Silêncio e final cortados, volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/efeitos/oficio-culinaria.mp3"
       ],
       "creditosComplementares": []
     },
