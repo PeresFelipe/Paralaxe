@@ -36,11 +36,15 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - Quando a bolsa enche, o que você ganha nas lutas dos caminhos vai para o Banco. Só fica para trás se os dois estiverem cheios.
 - Ao voltar de Dún Liath, um cartão mostra tudo o que você trouxe e os prêmios da primeira conclusão, como o escudo e o lacre.
 - Chaves e o Lacre do Comandante abrem portas mesmo guardados no Banco.
+- As criaturas do Bosque Antigo, do Castelo Vazio e da Gruta Funda deixam mais itens. O Dragão da Gruta agora é a luta que mais paga.
+- O Golem de Musgo também pode deixar o Rubi da Gruta.
 
 ### Correções
 
 - Com a bolsa cheia, não dava para sair de Dún Liath nem receber a Incursão Automática. Agora o que não cabe vai para o Banco.
 - Vender ou guardar uma peça durante o reforço gastava o material sem reforçar nada. Agora o jogo não deixa.
+- Cogumelo Rabugento, Tronco Andante e Golem de Musgo rendiam menos do que trabalhar. Agora rendem mais.
+- O Anel de Brasa e o Colar de Presas valem no Mercado conforme a força deles. Antes, os dois valiam o mesmo.
 
 ## 0.31.0 - 26/12/2026
 

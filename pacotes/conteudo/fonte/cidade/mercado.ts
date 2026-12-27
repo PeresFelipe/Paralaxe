@@ -3,7 +3,7 @@
  * Cada preço é por compra da oferta inteira. O domínio verifica moedas e espaço
  * antes de materializar o produto no inventário.
  */
-import type { OfertaDoMercadoDePnj } from '@paralaxe/dominio'
+import type { DefinicaoDeEquipamento, OfertaDoMercadoDePnj } from '@paralaxe/dominio'
 import { ATIVIDADES_OCIOSAS_INICIAIS } from '../oficios/atividadesOciosas'
 import { obterDefinicaoDeEquipamento } from '../personagem/equipamento'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from '../oficios/receitasDeFabricacao'
@@ -97,10 +97,14 @@ export function obterPrecoDeVendaDoItem(idDaDefinicao: string): number | null {
   return PRECO_DOS_ESPOLIOS[idDaDefinicao] ?? (segundos === undefined ? null : segundos / SEGUNDOS_POR_MOEDA)
 }
 
-/** Peças fabricadas valem o trabalho; as encontradas ou compradas, metade do ataque ou da defesa. */
+/** Ataque ou defesa; em anéis e amuletos, a soma de vida, mana e fôlego, que vale menos por ponto. */
+const obterForcaDaPeca = ({ estatisticaPrincipal, bonusDeRecursos }: DefinicaoDeEquipamento) =>
+  estatisticaPrincipal?.valor ?? (Object.values(bonusDeRecursos ?? {}).reduce((soma, valor) => soma + valor, 0) / 1.5 || 10)
+
+/** Peças fabricadas valem o trabalho; as encontradas ou compradas, metade da sua força. */
 export function obterPrecoDeVendaDoEquipamento(idDaDefinicao: string): number | null {
   const definicao = obterDefinicaoDeEquipamento(idDaDefinicao)
   if (!definicao || EQUIPAMENTOS_SEM_VENDA.has(idDaDefinicao)) return null
   const segundos = SEGUNDOS_DE_TRABALHO.get(idDaDefinicao)
-  return Math.max(1, Math.floor(segundos === undefined ? (definicao.estatisticaPrincipal?.valor ?? 10) / 2 : segundos / SEGUNDOS_POR_MOEDA))
+  return Math.max(1, Math.floor(segundos === undefined ? obterForcaDaPeca(definicao) / 2 : segundos / SEGUNDOS_POR_MOEDA))
 }

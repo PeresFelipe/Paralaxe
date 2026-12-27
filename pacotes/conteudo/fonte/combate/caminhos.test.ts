@@ -165,6 +165,32 @@ describe('dificuldade medida em 2026-12-24', () => {
       })
     }
   })
+  it('lutar paga mais que trabalhar, e subir de lugar paga mais que ficar', () => {
+    const PAUSA = 2.2
+    const COLETA_POR_HORA = 90
+    const valer = (id: string) => {
+      const { moedas, itens } = obterSaque(id)
+      const media = ({ chance, minimo, maximo }: { chance: number; minimo: number; maximo: number }) => chance * (minimo + maximo) / 2
+      return (moedas ? media(moedas) : 0) + itens.reduce((soma, item) =>
+        soma + media(item) * (item.equipamento ? obterPrecoDeVendaDoEquipamento(item.idDaDefinicao) : obterPrecoDeVendaDoItem(item.idDaDefinicao))!, 0)
+    }
+    const porHora = (id: string, nivel: number) => {
+      const lutas = CLASSES_DE_PERSONAGEM.flatMap(classe => Array.from({ length: 5 }, (_, i) => simularCombate(montar(classe, nivel), catalogo, id, i * 77 + 1)))
+      const segundos = lutas.reduce((soma, luta) => soma + luta.duracaoEmSegundos + PAUSA, 0)
+      return lutas.filter(luta => luta.desfecho === 'vitoria').length * valer(id) * 3600 / segundos
+    }
+    for (const caminho of CAMINHOS) for (const id of caminho.idsDosInimigos) expect(porHora(id, caminho.nivelSugerido), id).toBeGreaterThan(COLETA_POR_HORA * 1.5)
+    const FORTE = 45
+    const chefes = CAMINHOS.map(({ idDoChefe }) => porHora(idDoChefe, FORTE))
+    const comuns = CAMINHOS.map(({ idsDosInimigos, idDoChefe }) => {
+      const rendas = idsDosInimigos.filter(id => id !== idDoChefe).map(id => porHora(id, FORTE))
+      return rendas.reduce((soma, renda) => soma + renda, 0) / rendas.length
+    })
+    for (let i = 1; i < CAMINHOS.length; i++) {
+      expect(chefes[i], CAMINHOS[i]!.nome).toBeGreaterThan(chefes[i - 1]!)
+      expect(comuns[i], CAMINHOS[i]!.nome).toBeGreaterThan(comuns[i - 1]!)
+    }
+  })
   it('um personagem novo não passa do Castelo na força', () => {
     for (const classe of CLASSES_DE_PERSONAGEM) expect(taxa(nova(classe), 'inimigo.rei-esquecido')).toBe(0)
   })

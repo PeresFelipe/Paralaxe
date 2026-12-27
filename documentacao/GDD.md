@@ -2592,7 +2592,7 @@ Outros papéis de PNJ podem existir dentro dessas estruturas.
 
 ## Mundo
 
-A Aventura tem caminhos: lugares com criaturas, saque próprio e um chefe que abre o seguinte (Estrada Baixa, Bosque Antigo, Castelo Vazio e Gruta Funda). Não há viagem: um lugar aberto é acessado direto pelo mapa.
+A Aventura tem caminhos: lugares com criaturas, saque próprio e um chefe que abre o seguinte (Estrada Baixa, Bosque Antigo, Castelo Vazio e Gruta Funda). Não há viagem: um lugar aberto é acessado direto pelo mapa. Toda criatura rende mais por hora que o trabalho no nível do lugar e, para um personagem forte, cada lugar paga mais que o anterior.
 
 Os caminhos são opcionais. Não bloqueiam ofícios, a história nem Dún Liath, que continua sendo a expedição longa.
 

@@ -1,7 +1,8 @@
 /**
  * @file Lugares da Aventura, suas criaturas e o saque de cada uma.
  * Cada lugar usa peças e materiais próximos do nível sugerido. Os valores foram medidos por simulação
- * (caminhos.test.ts): lutar rende mais por minuto que trabalhar, mas só com o jogo aberto e com risco.
+ * (caminhos.test.ts): lutar rende mais por minuto que trabalhar, mas só com o jogo aberto e com risco,
+ * e para um personagem forte cada lugar paga mais que o anterior.
  */
 import { PREMIO_DA_PRIMEIRA_ESTRADA } from '@paralaxe/dominio'
 import type { DefinicaoDeEquipamento, DefinicaoDeInimigo, DefinicaoDoCaminho, IdDoEfeitoDeCombate, ItemDoSaque, SaqueDaCriatura } from '@paralaxe/dominio'
@@ -104,23 +105,23 @@ export const SAQUES: Readonly<Record<string, SaqueDaCriatura>> = {
   'inimigo.rato': { moedas: moedas(0.1, 1), itens: [item('item.espolio.couro', 0.15), item('material.neantog', 0.25)], primeiraVitoria: { moedas: 4, xp: 15 } },
   'inimigo.porco': { moedas: null, itens: [item('item.espolio.couro', 0.3), item('material.giuis', 0.3)], primeiraVitoria: { moedas: 6, xp: 20 } },
   'inimigo.estrada-lobo': { moedas: null, itens: [item('item.espolio.couro', 0.25), peca('caminho.colar-de-presas', 0.03)], primeiraVitoria: PREMIO_DA_PRIMEIRA_ESTRADA },
-  'inimigo.cogumelo': { moedas: null, itens: [item('material.seamair', 0.6, 1, 2), item('material.neantog', 0.4, 1, 2)], primeiraVitoria: { moedas: 8, xp: 40 } },
-  'inimigo.gosma': { moedas: null, itens: [item('item.espolio.goma', 0.35)], primeiraVitoria: { moedas: 8, xp: 45 } },
-  'inimigo.aranha': { moedas: null, itens: [item('item.espolio.goma', 0.2), item('item.espolio.trapo', 0.1)], primeiraVitoria: { moedas: 10, xp: 50 } },
-  'inimigo.tronco': { moedas: null, itens: [item('material.giuis', 0.8, 1, 3), item('material.beith', 0.6, 1, 2)], primeiraVitoria: { moedas: 12, xp: 60 } },
+  'inimigo.cogumelo': { moedas: null, itens: [item('material.seamair', 0.8, 2, 5), item('material.neantog', 0.6, 2, 4)], primeiraVitoria: { moedas: 8, xp: 40 } },
+  'inimigo.gosma': { moedas: null, itens: [item('item.espolio.goma', 0.55)], primeiraVitoria: { moedas: 8, xp: 45 } },
+  'inimigo.aranha': { moedas: null, itens: [item('item.espolio.goma', 0.3), item('item.espolio.trapo', 0.15)], primeiraVitoria: { moedas: 10, xp: 50 } },
+  'inimigo.tronco': { moedas: null, itens: [item('material.giuis', 0.8, 3, 6), item('material.beith', 0.9, 3, 6)], primeiraVitoria: { moedas: 12, xp: 60 } },
   'inimigo.rei-gosma': { moedas: moedas(0.5, 1, 2), itens: [item('item.espolio.goma', 0.5), peca('caminho.coroa-viscosa', 0.06), peca('caminho.adaga-viscosa', 0.04)], primeiraVitoria: { moedas: 40, xp: 150 } },
-  'inimigo.morcego': { moedas: null, itens: [item('item.espolio.couro', 0.4)], primeiraVitoria: { moedas: 14, xp: 80 } },
-  'inimigo.esqueleto': { moedas: null, itens: [item('item.espolio.osso', 0.3), item('material.stan', 0.3)], primeiraVitoria: { moedas: 16, xp: 95 } },
-  'inimigo.fantasma': { moedas: null, itens: [item('item.espolio.trapo', 0.35), item('item.consumivel.carmesim-frasco', 0.02)], primeiraVitoria: { moedas: 18, xp: 105 } },
-  'inimigo.bau': { moedas: moedas(0.6, 1, 4), itens: [item('material.copar', 0.3)], primeiraVitoria: { moedas: 25, xp: 115 } },
-  'inimigo.cavaleiro': { moedas: moedas(0.2, 1, 2), itens: [item('item.espolio.osso', 0.2), item('material.iarann', 0.6), peca('caminho.lamina-de-geada', 0.02)], primeiraVitoria: { moedas: 25, xp: 130 } },
+  'inimigo.morcego': { moedas: null, itens: [item('item.espolio.couro', 0.6)], primeiraVitoria: { moedas: 14, xp: 80 } },
+  'inimigo.esqueleto': { moedas: null, itens: [item('item.espolio.osso', 0.5), item('material.stan', 0.5, 1, 3)], primeiraVitoria: { moedas: 16, xp: 95 } },
+  'inimigo.fantasma': { moedas: null, itens: [item('item.espolio.trapo', 0.45), item('item.consumivel.carmesim-frasco', 0.03)], primeiraVitoria: { moedas: 18, xp: 105 } },
+  'inimigo.bau': { moedas: moedas(0.7, 1, 5), itens: [item('material.copar', 0.4, 1, 3)], primeiraVitoria: { moedas: 25, xp: 115 } },
+  'inimigo.cavaleiro': { moedas: moedas(0.3, 1, 3), itens: [item('item.espolio.osso', 0.4), item('material.iarann', 0.6, 1, 3), peca('caminho.lamina-de-geada', 0.02)], primeiraVitoria: { moedas: 25, xp: 130 } },
   'inimigo.rei-esquecido': { moedas: moedas(0.6, 1, 4), itens: [item('item.espolio.osso', 0.4), peca('caminho.manto-do-rei', 0.05), peca('caminho.cetro-do-rei', 0.04), item('item.consumivel.carmesim-frasco', 0.05)], primeiraVitoria: { moedas: 80, xp: 400 } },
-  'inimigo.duende': { moedas: moedas(0.5, 1, 3), itens: [item('material.copar', 0.4)], primeiraVitoria: { moedas: 30, xp: 180 } },
-  'inimigo.ogro': { moedas: null, itens: [item('item.espolio.couro', 0.5, 1, 2), item('material.iarann', 0.5)], primeiraVitoria: { moedas: 35, xp: 220 } },
-  'inimigo.chama': { moedas: null, itens: [item('item.espolio.rubi', 0.05), item('material.luaidhe', 0.7), peca('caminho.cajado-de-brasa', 0.02)], primeiraVitoria: { moedas: 35, xp: 230 } },
-  'inimigo.golem': { moedas: null, itens: [item('material.luaidhe', 0.7), item('material.airgead', 0.5)], primeiraVitoria: { moedas: 40, xp: 260 } },
-  'inimigo.dragao-jovem': { moedas: moedas(0.3, 1, 3), itens: [item('item.espolio.rubi', 0.07)], primeiraVitoria: { moedas: 45, xp: 300 } },
-  'inimigo.dragao': { moedas: moedas(1, 1, 5), itens: [item('item.espolio.rubi', 0.08), peca('caminho.anel-de-brasa', 0.04), peca('caminho.espada-do-dragao', 0.03), item('item.consumivel.carmesim-frasco', 0.05)], primeiraVitoria: { moedas: 200, xp: 1000 } },
+  'inimigo.duende': { moedas: moedas(0.7, 1, 4), itens: [item('material.copar', 0.4, 1, 3)], primeiraVitoria: { moedas: 30, xp: 180 } },
+  'inimigo.ogro': { moedas: null, itens: [item('item.espolio.couro', 0.6, 1, 3), item('material.iarann', 0.6, 1, 3)], primeiraVitoria: { moedas: 35, xp: 220 } },
+  'inimigo.chama': { moedas: null, itens: [item('item.espolio.rubi', 0.09), item('material.luaidhe', 0.7), peca('caminho.cajado-de-brasa', 0.02)], primeiraVitoria: { moedas: 35, xp: 230 } },
+  'inimigo.golem': { moedas: null, itens: [item('material.luaidhe', 0.8, 2, 4), item('material.airgead', 0.6, 1, 3), item('item.espolio.rubi', 0.08)], primeiraVitoria: { moedas: 40, xp: 260 } },
+  'inimigo.dragao-jovem': { moedas: moedas(0.5, 1, 4), itens: [item('item.espolio.rubi', 0.1)], primeiraVitoria: { moedas: 45, xp: 300 } },
+  'inimigo.dragao': { moedas: moedas(1, 2, 6), itens: [item('item.espolio.rubi', 0.18), peca('caminho.anel-de-brasa', 0.04), peca('caminho.espada-do-dragao', 0.03), item('item.consumivel.carmesim-frasco', 0.05)], primeiraVitoria: { moedas: 200, xp: 1000 } },
 }
 
 export function obterSaque(idDoInimigo: string): SaqueDaCriatura {
