@@ -158,6 +158,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`ProgressBar.tsx`](../../aplicativos/jogo/fonte/compartilhado/componentes/interface/ProgressBar/ProgressBar.tsx) | Barra de progresso com rótulo acessível. |
 
+### compartilhado/componentes/interface/Recolhivel
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`Recolhivel.tsx`](../../aplicativos/jogo/fonte/compartilhado/componentes/interface/Recolhivel/Recolhivel.tsx) | Detalhe que começa fechado: quem procura abre, quem está começando não precisa ler. |
+
 ### compartilhado/componentes/interface/SelectField
 
 | Arquivo | O que faz |
@@ -218,6 +224,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`useAcaoAssincrona.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/useAcaoAssincrona.ts) | Estado de um botão que espera: ocupado, erro visível e sucesso só depois de concluir. |
 | [`usePreferenciaDeTela.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/usePreferenciaDeTela.ts) | Lembra no navegador a última escolha de uma tela, como a aba ou o filtro aberto. |
 | [`useRelogioDaInterface.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/useRelogioDaInterface.ts) | Entrega a hora atual a uma tela que mostra tempo passando. |
+| [`useTelaCheia.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/useTelaCheia.ts) | Esconde o topo, o menu e o guia enquanto uma cena ocupa a tela inteira. |
 | [`useTemaDaInterface.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/useTemaDaInterface.ts) | Tema claro ou escuro, guardado no navegador e aplicado à página. |
 
 ### compartilhado/navegacao
@@ -566,8 +573,9 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
+| [`BoasVindas.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/BoasVindas.tsx) | Primeira tela da primeira partida: uma ideia só e um botão. O resto o guia conta quando chegar a vez. |
 | [`CenaDoGuia.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/CenaDoGuia.tsx) | A imagem de cada assunto do tutorial, feita com as mesmas artes que a pessoa vai encontrar na tela indicada. |
-| [`ComoJogar.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/ComoJogar.tsx) | O jogo em seis cenas: abre sozinho na primeira partida e pode ser revisto em Configurações. |
+| [`ComoJogar.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/ComoJogar.tsx) | O jogo em seis cenas: revisto a qualquer momento em Configurações. |
 | [`GuiaDoJogador.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/GuiaDoJogador.tsx) | Cartão que diz o que fazer agora: a cena do passo, uma frase, um botão e o caminho até o fim do tutorial. |
 | [`proximoPasso.ts`](../../aplicativos/jogo/fonte/funcionalidades/guia/proximoPasso.ts) | Regra única do "próximo passo": o tutorial de quatro passos, a preparação para Dún Liath e as metas seguintes. |
 

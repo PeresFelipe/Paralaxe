@@ -31,6 +31,8 @@ import { obterSugestaoDePrioridadeDaJornada } from './sugestaoDePrioridade'
 
 type PropriedadesDeTelaDeAtividades = {
   partida: PartidaLocal
+  /** Durante o tutorial a tela fica só com os ofícios. */
+  iniciante?: boolean
   ultimoResultadoDoTrabalho: string | null
   profissaoSelecionada: IdDaProfissao
   /** Falso enquanto só os quadrados aparecem; o ofício selecionado permanece lembrado. */
@@ -57,7 +59,8 @@ type PropriedadesDeTelaDeAtividades = {
 }
 
 /** Filtra o catálogo pela profissão selecionada e combina requisitos com o inventário para explicar as ações disponíveis. */
-export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aberto, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita, aoVerCartas, aoPersistir }: PropriedadesDeTelaDeAtividades) {
+export default function TelaDeAtividades({ iniciante = false,
+  partida, ultimoResultadoDoTrabalho, profissaoSelecionada, aberto, aoSelecionarProfissao, aoIniciarAtividade, aoIniciarAtividadeSecundaria, aoPararAtividadeSecundaria, aoIniciarAtividadeTerciaria, aoPararAtividadeTerciaria, aoIniciarReceita, aoIniciarReceitaSecundaria, aoPararReceitaSecundaria, aoIniciarReceitaTerciaria, aoPararReceitaTerciaria, aoAlterarPrioridade, aoResponderMinigame, aoPararTrabalho, aoPrestigiarProfissao, aoTrilhaReceita, aoVerCartas, aoPersistir }: PropriedadesDeTelaDeAtividades) {
   const { executar: agir, pendente, mensagem: acaoErro, limparMensagem } = useAcaoAssincrona()
   const clima = useClima()
   const [busca, definirBusca] = useState('')
@@ -307,7 +310,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
           </div>
           {ultimoResultadoDoTrabalho ? <p className={estilos.result}><span>Último resultado</span><strong>{ultimoResultadoDoTrabalho}</strong></p> : null}
         </section> : <p className={estilos.convite}>Escolha um ofício para ver o que ele coleta ou produz.</p>}
-        {aberto ? null : <AtalhoDaVidaReal partida={partida} aoAbrir={() => definirNaVidaReal(true)} />}
+        {aberto || iniciante ? null : <AtalhoDaVidaReal partida={partida} aoAbrir={() => definirNaVidaReal(true)} />}
       </div>
       {confirmacao ? <PainelRapido rotulo="Trocar de trabalho" aoFechar={() => { if (!pendente) definirConfirmacao(null) }}>
         <h3>{confirmacao.nome}?</h3>

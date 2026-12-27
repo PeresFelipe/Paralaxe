@@ -4,7 +4,7 @@ import type { IdDaClasseDoPersonagem } from '@paralaxe/dominio'
 import { obterDesenhoDaCriatura } from '@/funcionalidades/aventura/caminhos/criaturas'
 import estilosDoClima from '@/funcionalidades/clima/clima.module.css'
 import { useMovimentoReduzido } from '@/compartilhado/animacao/useMovimentoReduzido'
-import { ALTURA_DO_PALCO, criarPalcoDoDuelo, LARGURA_DO_PALCO, type ControleDoDuelo } from './motorDoDuelo'
+import { criarPalcoDoDuelo, type ControleDoDuelo } from './motorDoDuelo'
 import estilos from './estrada.module.css'
 
 export default function PalcoDoDuelo({ classe, idDoInimigo, fundo, controle, children }: {
@@ -21,8 +21,8 @@ export default function PalcoDoDuelo({ classe, idDoInimigo, fundo, controle, chi
     return () => { palco.destruir(); controle.current = null }
   }, [classe, controle, fundo, idDoInimigo, reduzido])
   return (
-    <div className={estilosDoClima.cena}>
-      <canvas ref={tela} className={estilos.palco} width={LARGURA_DO_PALCO} height={ALTURA_DO_PALCO} aria-hidden="true" />
+    <div className={`${estilosDoClima.cena} ${estilos.fundoDaArena}`}>
+      <canvas ref={tela} className={estilos.palcoDaArena} aria-hidden="true" />
       {children}
     </div>
   )

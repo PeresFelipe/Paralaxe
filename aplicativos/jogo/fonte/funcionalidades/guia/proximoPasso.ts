@@ -109,12 +109,29 @@ function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
   }
   if (partida.jornada.idsDasReceitasFabricadas.length === 0) return passoDeFabricacao(partida)
   if (!partida.combate.loboDerrotado) return {
-    id: 'lutar', numero: 4, titulo: 'Vença sua primeira luta',
-    texto: 'Há um perigo na Estrada Baixa. A luta é curta.',
-    textoNoLugar: 'Toque em Lutar. Seu trabalho espera e volta sozinho depois.', alvo: 'luta',
+    id: 'lutar', numero: 4, titulo: 'Vença o Lobo de Estrada',
+    texto: 'Ele ronda a Estrada Baixa. A luta é curta.',
+    textoNoLugar: 'Escolha o Lobo e toque em Lutar. Seu trabalho espera e volta sozinho depois.', alvo: 'luta',
     acao: 'Ir para a Estrada Baixa', destino: { tipo: 'servico' },
   }
   return null
+}
+
+/** Nível de ofício em que o menu se abre inteiro, mesmo para quem deixou o tutorial de lado. */
+const NIVEL_DO_MENU_COMPLETO = 10
+const MENU_POR_PASSO: Readonly<Record<number, readonly DestinoPrincipal[]>> = {
+  1: ['personagem', 'atividades'],
+  2: ['personagem', 'atividades', 'cartas'],
+  3: ['personagem', 'atividades', 'cartas'],
+  4: ['personagem', 'atividades', 'cartas', 'aventura'],
+}
+const MENU_COMPLETO: readonly DestinoPrincipal[] = ['personagem', 'atividades', 'cartas', 'aventura', 'cidade']
+
+/** Abas que já fazem sentido para quem está começando: cada passo do tutorial traz a sua. */
+export function obterAbasDoIniciante(partida: PartidaLocal): readonly DestinoPrincipal[] {
+  if (Object.values(partida.profissoes).some(({ nivel, prestigio }) => nivel >= NIVEL_DO_MENU_COMPLETO || prestigio > 0)) return MENU_COMPLETO
+  const numero = jaConheceOJogo(partida) ? null : obterPassoDoTutorial(partida)?.numero
+  return (numero && MENU_POR_PASSO[numero]) || MENU_COMPLETO
 }
 
 function obterPassoDaHistoria(partida: PartidaLocal, naAventura: boolean): ProximoPasso | null {

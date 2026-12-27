@@ -170,9 +170,17 @@ async function criarPersonagemDeTeste(page) {
   await page.getByRole('button', { name: 'Criar personagem', exact: true }).click()
   await page.locator('.game-shell').waitFor({ state: 'visible', timeout: 20000 })
   // A abertura cobre a tela na primeira partida.
-  await page.getByRole('dialog', { name: 'Como jogar' }).getByRole('button', { name: 'Fechar Como jogar' }).click()
+  await page.getByRole('dialog', { name: 'Comece pela mineração' }).getByRole('button', { name: 'Começar a minerar' }).click()
   await page.locator('nav[aria-label="Navegação principal"]').waitFor({ state: 'visible' })
   await aguardarTela(page)
+}
+
+/** Quem começa vê duas abas; as outras chegam com o tutorial ou ao pulá-lo. */
+async function pularTutorial(page) {
+  const abas = page.locator('nav[aria-label="Navegação principal"]').getByRole('button')
+  if (await abas.count() !== 2) throw new Error(`Quem começa deveria ver duas abas; encontradas: ${await abas.count()}.`)
+  await page.locator('[data-guia-do-jogador]').getByRole('button', { name: 'Pular tutorial', exact: true }).click()
+  await page.locator('[data-guia-do-jogador]').waitFor({ state: 'detached' })
 }
 
 async function validarNavegacaoDoViewport(page, viewport) {
@@ -270,7 +278,9 @@ async function executarViewport(browser, viewport, resultados, diagnosticos, doC
     await registrarCaptura(page, viewport, estados[0], resultados, diagnosticos)
 
     await criarPersonagemDeTeste(page)
+    await pularTutorial(page)
     await validarNavegacaoDoViewport(page, viewport)
+    await navegarPara(page, 'Personagem', 'personagem')
     await validarAcessoPorTeclado(page)
     await registrarCaptura(page, viewport, estados[1], resultados, diagnosticos)
 
@@ -283,10 +293,7 @@ async function executarViewport(browser, viewport, resultados, diagnosticos, doC
     await navegarPara(page, 'Cidade', 'cidade')
     await registrarCaptura(page, viewport, estados[4], resultados, diagnosticos)
 
-    // Durante o tutorial a meta de fabricação fica guardada: pular o tutorial a devolve em Atividades.
     await navegarPara(page, 'Atividades', 'atividades')
-    await page.locator('[data-guia-do-jogador]').getByRole('button', { name: 'Pular tutorial', exact: true }).click()
-    await page.locator('[data-guia-do-jogador]').waitFor({ state: 'detached' })
     const atalhoJornada = page.locator('[data-meta-resumo]')
     await atalhoJornada.waitFor({ state: 'visible', timeout: 10000 })
     await atalhoJornada.click()

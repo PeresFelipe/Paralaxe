@@ -38,4 +38,6 @@
 .acoesDoAviso > button { min-block-size: var(--ui-dimension-44px); }
 @keyframes conquistaChega { from { opacity: 0; transform: translateY(-30%); } }
 @media (prefers-reduced-motion: reduce) { .aviso { animation: none; } }
+/* O prêmio da luta aparece primeiro; a conquista espera a saída da cena. */
+:global(html[data-tela-cheia]) .aviso { display: none; }
 :global(html[data-preferencia-movimento='reduzido']) .aviso { animation: none; }

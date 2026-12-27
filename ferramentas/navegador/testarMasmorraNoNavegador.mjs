@@ -103,7 +103,7 @@ async function createPlayer(page) {
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByRole('button', { name: 'Criar personagem', exact: true }).click()
   // A abertura cobre a tela na primeira partida.
-  await page.getByRole('dialog', { name: 'Como jogar' }).getByRole('button', { name: 'Fechar Como jogar' }).click()
+  await page.getByRole('dialog', { name: 'Comece pela mineração' }).getByRole('button', { name: 'Começar a minerar' }).click()
   await waitGame(page)
 }
 // Configurações é uma página: no desktop a entrada fica no trilho lateral; no celular, no cabeçalho.

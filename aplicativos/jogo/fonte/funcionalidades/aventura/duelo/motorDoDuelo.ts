@@ -13,7 +13,14 @@ import { HEROIS, type Folha } from './lutadores'
 export const LARGURA_DO_PALCO = 800
 export const ALTURA_DO_PALCO = 448
 const CHAO = 400
-const LUGAR = { heroi: 232, inimigo: 556 } as const
+/** Meio da cena e distância padrão entre os lutadores, na medida de 800 x 448 em que o fundo foi desenhado. */
+const CENTRO = 394
+const DISTANCIA = 324
+/** Quanto da cena precisa caber na tela. Em pé, os dois lutam mais perto para aparecerem maiores. */
+const ENQUADRE = {
+  emPe: { largura: 480, altura: 560, distancia: 244 },
+  deitado: { largura: 640, altura: 600, distancia: DISTANCIA },
+} as const
 const ESCALA_DO_INIMIGO = 4
 const CORES: Record<TomDoTexto, string> = {
   dano: '#ffe9b8', critico: '#ffb52e', sofrido: '#ff9584', cura: '#8fe08b', guarda: '#8ff5e6', aviso: '#ffb84d', calmo: '#e4dccb',
@@ -64,6 +71,49 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
   const meio = Math.min(140, alturaDoInimigo / 2)
   const folhas = new Map<Folha, HTMLImageElement>()
   for (const folha of [heroi.parado, heroi.golpe, heroi.dano, heroi.guarda, heroi.queda]) if (folha) folhas.set(folha, carregar(folha.arquivo))
+  const lugar: Record<Lado, number> = { heroi: CENTRO - DISTANCIA / 2, inimigo: CENTRO + DISTANCIA / 2 }
+  /** `escala` leva da cena para os pontos do canvas; `x` e `y` são o canto da cena que aparece. */
+  let camera = { escala: 1, x: 0, y: 0, largura: LARGURA_DO_PALCO, altura: ALTURA_DO_PALCO, fundo: 1 }
+
+  /** Altura em que os pés estão na tela; caminha até o lugar certo quando os comandos dão vez ao resultado. */
+  let pes = 0
+  let topo = 0
+
+  /** Preenche a tela inteira e apoia os pés logo acima do painel de comandos. */
+  function enquadrar() {
+    const [largura, altura] = [tela.clientWidth, tela.clientHeight]
+    if (!largura || !altura) return
+    const enquadre = largura < altura ? ENQUADRE.emPe : ENQUADRE.deitado
+    const escala = Math.min(largura / enquadre.largura, altura / enquadre.altura)
+    const arena = tela.closest('[data-arena]')
+    const comandos = arena?.querySelector<HTMLElement>('[data-painel-da-luta]')?.offsetHeight ?? altura * 0.3
+    const destino = Math.min(altura * 0.74, Math.max(altura * 0.42, altura - comandos - 28))
+    pes = !pes || reduzido || Math.abs(destino - pes) < 1 ? destino : pes + (destino - pes) * 0.16
+    topo = (arena?.querySelector<HTMLElement>('[data-topo-da-luta]')?.offsetHeight ?? 0) / escala
+    lugar.heroi = CENTRO - enquadre.distancia / 2
+    lugar.inimigo = CENTRO + enquadre.distancia / 2
+    const nitidez = Math.min(2, window.devicePixelRatio || 1)
+    const [pontosX, pontosY] = [Math.round(largura * nitidez), Math.round(altura * nitidez)]
+    // Mudar o tamanho apaga o canvas; só quando for preciso.
+    if (tela.width !== pontosX) tela.width = pontosX
+    if (tela.height !== pontosY) tela.height = pontosY
+    const vista = { largura: largura / escala, altura: altura / escala, y: CHAO - pes / escala }
+    // O fundo cresce até cobrir os lados e o alto; o que falta embaixo é o próprio chão, espelhado.
+    camera = { escala: escala * nitidez, x: CENTRO - vista.largura / 2, ...vista, fundo: Math.max(1, (vista.largura + 40) / LARGURA_DO_PALCO, (CHAO - vista.y) / CHAO) }
+  }
+  function desenharFundo() {
+    const [w, h] = [LARGURA_DO_PALCO * camera.fundo, ALTURA_DO_PALCO * camera.fundo]
+    const [x, y] = [CENTRO - w / 2, CHAO - CHAO * camera.fundo]
+    contexto.drawImage(fundo, x, y, w, h)
+    if (y + h >= camera.y + camera.altura) return
+    contexto.save()
+    contexto.translate(0, 2 * (y + h) - 1)
+    contexto.scale(1, -1)
+    contexto.drawImage(fundo, x, y, w, h)
+    contexto.restore()
+  }
+  enquadrar()
+
   const fonte = getComputedStyle(tela).fontFamily || 'sans-serif'
 
   const acoes: Record<Lado, Acao> = { heroi: { tipo: 'parado', inicio: 0, duracao: 0 }, inimigo: { tipo: 'parado', inicio: 0, duracao: 0 } }
@@ -132,6 +182,7 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
 
   function desenharLutadores(agora: number) {
     const passo = agora / 1000
+    const perto = (lugar.inimigo - lugar.heroi) / DISTANCIA
     const chegada = reduzido ? 0 : 1 - limitar((agora - entrada.inicio) / entrada.duracao)
     const clarao = (lado: Lado) => {
       const p = (agora - feridos[lado].inicio) / feridos[lado].duracao
@@ -145,14 +196,14 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
     const feridoInimigo = clarao('inimigo')
     const deLonge = criatura.alcance !== 'perto'
     const quadroDe = (quadros: readonly number[], p: number) => quadros[Math.min(quadros.length - 1, Math.floor(p * quadros.length))]!
-    let xInimigo = LUGAR.inimigo + chegada * 260
+    let xInimigo = lugar.inimigo + chegada * 260
     let alto = criatura.voo * ESCALA_DO_INIMIGO + (criatura.voo && !reduzido ? Math.sin(passo * 3) * 6 : 0)
     let pose = chegada > 0 ? criatura.andar[Math.floor(passo * 12) % criatura.andar.length]! : criatura.parado[reduzido ? 0 : Math.floor(passo * 5) % criatura.parado.length]!
     if (doInimigo.tipo === 'preparo') { pose = criatura.preparo; if (!reduzido) xInimigo += 20 + Math.sin(passo * 34) * 2 }
     else if (doInimigo.tipo === 'golpe') {
       pose = reduzido ? quadroDe(criatura.golpe, 0.5) : quadroDe(criatura.golpe, pInimigo)
       if (!reduzido) {
-        xInimigo -= avancar(pInimigo) * (deLonge ? 26 : 210)
+        xInimigo -= avancar(pInimigo) * (deLonge ? 26 : 210 * perto)
         if (!deLonge) alto += Math.sin(Math.min(1, pInimigo / 0.6) * Math.PI) * (doInimigo.forte ? 74 : 34)
       }
     } else if (doInimigo.tipo === 'queda') pose = quadroDe(criatura.queda, reduzido ? 1 : pInimigo)
@@ -169,13 +220,13 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
     const doHeroi = acoes.heroi
     const pHeroi = limitar((agora - doHeroi.inicio) / (doHeroi.tipo === 'queda' ? QUEDA : doHeroi.duracao))
     const feridoHeroi = clarao('heroi')
-    let xHeroi = LUGAR.heroi - chegada * 200
+    let xHeroi = lugar.heroi - chegada * 200
     let folha = heroi.parado
     let q = reduzido ? 0 : Math.floor(passo * 7) % folha.quadros
     let estica = 1
     if (doHeroi.tipo === 'golpe') {
       if (heroi.golpe) { folha = heroi.golpe; q = Math.min(folha.quadros - 1, Math.floor((reduzido ? 0.6 : pHeroi) * folha.quadros)) }
-      if (!reduzido) { const a = avancar(pHeroi); xHeroi += a * (heroi.alcance === 'perto' ? 200 : 22); if (!heroi.golpe) estica = 1 - a * 0.06 }
+      if (!reduzido) { const a = avancar(pHeroi); xHeroi += a * (heroi.alcance === 'perto' ? 200 * perto : 22); if (!heroi.golpe) estica = 1 - a * 0.06 }
     } else if (doHeroi.tipo === 'queda') {
       if (heroi.queda) { folha = heroi.queda; q = reduzido ? folha.quadros - 1 : Math.min(folha.quadros - 1, Math.floor(pHeroi * folha.quadros)) }
     } else if (feridoHeroi && heroi.dano) { folha = heroi.dano; q = folha.quadros - 1 }
@@ -220,14 +271,14 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
   function desenharEfeito({ tipo, em, inicio, duracao }: Efeito, agora: number) {
     const p = (agora - inicio) / duracao
     if (p < 0) return
-    const x = LUGAR[em]
+    const x = lugar[em]
     contexto.save()
     contexto.globalAlpha = 1 - p ** 2
     if (tipo === 'corte') {
       contexto.strokeStyle = '#fff3cf'; contexto.lineWidth = 10 * (1 - p) + 3; contexto.lineCap = 'round'
       contexto.beginPath(); contexto.arc(x - 90, CHAO - Math.max(56, meio), 76, -1.3, -1.3 + 2.5 * (reduzido ? 1 : limitar(p * 1.8))); contexto.stroke()
     } else if (tipo === 'flecha' || tipo === 'magia') {
-      const [de, ate] = em === 'inimigo' ? [LUGAR.heroi + 60, LUGAR.inimigo - 70] : [LUGAR.inimigo - 60, LUGAR.heroi + 40]
+      const [de, ate] = em === 'inimigo' ? [lugar.heroi + 60, lugar.inimigo - 70] : [lugar.inimigo - 60, lugar.heroi + 40]
       const aonde = de + (ate - de) * (reduzido ? 1 : p); const y = CHAO - 84
       contexto.globalAlpha = 1
       if (tipo === 'flecha') { contexto.fillStyle = '#24121c'; contexto.fillRect(aonde - 48, y - 6, 60, 12); contexto.fillStyle = '#e9c58a'; contexto.fillRect(aonde - 44, y - 2, 44, 4); contexto.fillStyle = '#dfe6f0'; contexto.fillRect(aonde, y - 4, 10, 8) }
@@ -251,20 +302,21 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
     const [w, h] = [largura * escala * ESCALA_DA_MAGIA, altura * escala * ESCALA_DA_MAGIA]
     const q = reduzido ? forte : Math.min(quadros - 1, Math.floor(p * quadros))
     contexto.globalAlpha = reduzido ? 0.8 * (1 - p) : 1
-    contexto.drawImage(imagem, q * largura, 0, largura, altura, Math.round(LUGAR[em] - w / 2), Math.round(noChao ? CHAO + 6 - h : CHAO - 84 - h / 2), w, h)
+    contexto.drawImage(imagem, q * largura, 0, largura, altura, Math.round(lugar[em] - w / 2), Math.round(noChao ? CHAO + 6 - h : CHAO - 84 - h / 2), w, h)
     contexto.globalAlpha = 1
   }
 
   function desenhar(agora: number) {
     quadro = requestAnimationFrame(desenhar)
+    enquadrar()
     contexto.imageSmoothingEnabled = false
     const t = (agora - tremor.inicio) / tremor.duracao
     const treme = t >= 0 && t < 1 ? Math.round(Math.sin(t * 24) * tremor.forca * (1 - t)) : 0
-    contexto.clearRect(0, 0, LARGURA_DO_PALCO, ALTURA_DO_PALCO)
+    contexto.setTransform(camera.escala, 0, 0, camera.escala, -camera.x * camera.escala, -camera.y * camera.escala)
+    contexto.clearRect(camera.x, camera.y, camera.largura, camera.altura)
     contexto.save()
     contexto.translate(treme, 0)
-    // O fundo sobra dos lados para o tremor não abrir uma fresta.
-    if (pronta(fundo)) contexto.drawImage(fundo, -12, -7, LARGURA_DO_PALCO + 24, ALTURA_DO_PALCO + 14)
+    if (pronta(fundo)) desenharFundo()
     desenharLutadores(agora)
     efeitos = efeitos.filter(e => agora < e.inicio + e.duracao)
     for (const efeito of efeitos) desenharEfeito(efeito, agora)
@@ -276,10 +328,10 @@ export function criarPalcoDoDuelo(tela: HTMLCanvasElement, classe: IdDaClasseDoP
       const p = (agora - texto.inicio) / TEXTO
       if (p < 0) continue
       contexto.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4
-      escreverAgora(texto.texto, LUGAR[texto.em] + texto.desvio, 208 - (reduzido ? 0 : p * 62), texto.cor, texto.tamanho)
+      escreverAgora(texto.texto, lugar[texto.em] + texto.desvio, Math.max(208, camera.y + topo + 112) - (reduzido ? 0 : p * 62), texto.cor, texto.tamanho)
       contexto.globalAlpha = 1
     }
-    if (encerrada) escreverAgora(acoes.inimigo.tipo === 'queda' ? 'Vitória!' : acoes.heroi.tipo === 'queda' ? 'Derrota' : 'Fim da luta', LARGURA_DO_PALCO / 2, 130, acoes.inimigo.tipo === 'queda' ? CORES.critico : CORES.sofrido, 76)
+    if (encerrada) escreverAgora(acoes.inimigo.tipo === 'queda' ? 'Vitória!' : acoes.heroi.tipo === 'queda' ? 'Derrota' : 'Fim da luta', CENTRO, Math.max(130, camera.y + topo + 74), acoes.inimigo.tipo === 'queda' ? CORES.critico : CORES.sofrido, 76)
   }
   quadro = requestAnimationFrame(desenhar)
 

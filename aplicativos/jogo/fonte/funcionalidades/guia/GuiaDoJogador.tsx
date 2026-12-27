@@ -23,7 +23,7 @@ function obterCena({ destino }: ProximoPasso): AssuntoDoGuia {
 }
 
 /** Traz o botão do passo para a vista; ele já está pulsando. */
-function mostrarAlvo(alvo: string) {
+export function mostrarAlvo(alvo: string) {
   const elemento = document.querySelector<HTMLElement>(`[data-alvo="${alvo}"]`)
   elemento?.scrollIntoView({ block: 'center' })
   elemento?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })

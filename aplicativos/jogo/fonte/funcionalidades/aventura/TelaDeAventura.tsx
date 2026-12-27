@@ -12,7 +12,7 @@ import TelaDoCaminho from "./caminhos/TelaDoCaminho";
 import { usePreferenciaDeTela } from "@/compartilhado/ganchos/usePreferenciaDeTela";
 import PainelDeGrupo from "./PainelDeGrupo";
 import { iconeDeAtalhoPorId } from "@/compartilhado/apresentacao/iconesDosRecursos";
-import { CAMINHOS, CONQUISTAS } from "@paralaxe/conteudo";
+import { CAMINHOS } from "@paralaxe/conteudo";
 import { caminhoEstaAberto, ID_DE_MIRA, IDS_DOS_LUGARES, LUGARES_DAS_MASMORRAS, lugarEstaAberto, obterDificuldadesVencidas, obterLugarDaExpedicao, type EspacoDaCarta, type IdDoLugar, type PartidaLocal } from "@paralaxe/dominio";
 
 
@@ -26,7 +26,6 @@ export default function ComponenteDaTelaDeAventura({
   aoTelaDoJogo,
   prepararRisco,
   aoVerCartas,
-  aoVerConquistas,
   aoIrParaTaverna,
   aoPersistir,
   aoAlterarEstadoDeRisco,
@@ -37,13 +36,15 @@ export default function ComponenteDaTelaDeAventura({
   aoTelaDoJogo: (telaDoJogo: TelaDeAventura) => void;
   prepararRisco: () => Promise<PartidaLocal>;
   aoVerCartas: (espaco: EspacoDaCarta) => void;
-  aoVerConquistas: () => void;
   aoIrParaTaverna: () => void;
   aoPersistir: PersistirAlteracaoDaPartida;
   aoAlterarEstadoDeRisco: (ativo: boolean) => void;
   aoAlterarEstadoDePreparacao: (ativo: boolean) => void;
 }) {
   // O grupo só ocupa a tela depois dos primeiros sinais de Mira, em Cill Bháite.
+  // Ânimo e masmorras esperam a primeira vitória sobre o Lobo; quem já entrou numa masmorra vê tudo.
+  const conheceALuta = partida.combate.loboDerrotado || partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido
+    || Boolean(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva);
   const temGrupo = partida.grupo.marcoDeMira !== "desconhecida";
   const [idDoCaminho, definirIdDoCaminho] = usePreferenciaDeTela<string>(`${partida.idDaPartida}.caminho`, CAMINHOS[0]!.id, CAMINHOS.map(({ id }) => id));
   const [lugar, definirLugar] = usePreferenciaDeTela<IdDoLugar>(`${partida.idDaPartida}.lugar`, 'dun-liath', IDS_DOS_LUGARES);
@@ -91,10 +92,10 @@ export default function ComponenteDaTelaDeAventura({
         </div>
       </div>
       {volta ? <CartaoDaVolta volta={volta} aoFechar={() => definirVolta(null)} /> : null}
-      <FaixaDoAnimo partida={partida} />
+      {conheceALuta ? <FaixaDoAnimo partida={partida} /> : null}
       <MapaDosCaminhos partida={partida} aoAbrir={id => { definirIdDoCaminho(id); aoTelaDoJogo("servico"); }} />
       <div className={estilosDoMapa.outros}>
-          {IDS_DOS_LUGARES.map(id => <CartaoDaMasmorra key={id} partida={partida} id={id} aoAbrir={() => { definirLugar(id); aoTelaDoJogo("masmorra"); }} />)}
+          {(conheceALuta ? IDS_DOS_LUGARES : []).map(id => <CartaoDaMasmorra key={id} partida={partida} id={id} aoAbrir={() => { definirLugar(id); aoTelaDoJogo("masmorra"); }} />)}
           {temGrupo ? <Card className={`aventura-cartao ${estilos.destino}`}>
             <h2>Grupo</h2>
             <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.includes(ID_DE_MIRA) ? 'Mira está com você.' : 'Você está sem companhia.'}</p>
@@ -102,11 +103,6 @@ export default function ComponenteDaTelaDeAventura({
               Ver grupo
             </Button>
           </Card> : null}
-          <Card className={`aventura-cartao ${estilos.destino}`}>
-            <h2>Conquistas</h2>
-            <p className="atenuado">{partida.desafios.idsConcluidos.length} de {CONQUISTAS.length} feitas.</p>
-            <Button variant="secondary" fullWidth onClick={aoVerConquistas}>Ver conquistas</Button>
-          </Card>
       </div>
     </section>
   );

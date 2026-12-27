@@ -5,7 +5,7 @@
 .cabecalho > button, .rodape > button { min-height: var(--ui-dimension-44px); }
 /* Altura reservada para duas linhas: os botões não mudam de lugar entre as cenas. */
 .licao { min-height: var(--guia-altura-da-licao); padding-block: var(--ui-space-4); text-align: center; }
-.licao h3 { margin: 0 0 var(--ui-space-1); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); line-height: var(--ui-line-height-tight); }
+.licao :is(h2, h3) { margin: 0 0 var(--ui-space-1); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); line-height: var(--ui-line-height-tight); }
 .licao p { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-normal); text-wrap: balance; }
 .pontos { display: flex; gap: var(--ui-space-1-5); }
 .pontos > i { width: var(--ui-space-2); height: var(--ui-space-2); background: var(--ui-color-border-strong); }

@@ -20,6 +20,10 @@ Modelo de cada versão (use só as seções que tiverem itens):
 
 ### Novidades
 
+- Começo mais claro: o jogo abre na Mineração, com uma explicação só e o botão certo brilhando. O resto aparece quando chega a vez.
+- Para quem começa agora, as abas chegam aos poucos, junto com o tutorial. Pular o tutorial mostra todas. Quem já jogava continua com o menu inteiro.
+- Lutas dos caminhos em tela cheia: a vida fica no alto, os comandos embaixo e o prêmio aparece sobre a cena. No celular em pé, os lutadores ficam maiores.
+- Telas com menos texto: a ficha do herói mostra os números principais e guarda o resto em Mais números. Aventura mostra só o próximo caminho fechado. As regras dos pacotes de cartas ficam em Como ganhar pacotes.
 - Uma masmorra nova: Cill Bháite, o Mosteiro Alagado. Ela abre em Aventura depois que você vence Dún Liath no Fácil e tem quatro dificuldades. O nível sugerido começa no 18.
 - No mosteiro, a água decide o caminho. Em duas salas você escolhe baixar a água ou atravessar com ela alta, e cada escolha leva a salas diferentes.
 - Quatro inimigos novos, com golpes de água, gelo e veneno, e um chefe: o Sineiro. Ele avisa os golpes com o sino e muda de ritmo no meio da luta.

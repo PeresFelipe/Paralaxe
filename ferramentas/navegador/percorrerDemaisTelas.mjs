@@ -1,12 +1,15 @@
 /** @file Passa pelas telas que o roteiro de fotos não visita, nos dois temas, e entrega cada uma à auditoria de acessibilidade. */
 import { auditarAcessibilidade } from './auditarAcessibilidade.mjs'
 
+/** Lugar da luta em tela cheia. Vencer o Lobo é o que traz Dún Liath para Aventura. */
+const LUTA = ['Estrada Baixa', 'Lutar']
+const TENTATIVAS = 5
 /** Destino do menu e, dentro dele, os toques que levam a cada tela. */
 const CAMINHOS = [
   ['Personagem', [['Herói'], ['Atributos'], ['Técnicas'], ['Bolsa'], ['Prestígio'], ['Conquistas']]],
   ['Atividades', [['Mineração'], ['Lenhador'], ['Pesca'], ['Herbologia'], ['Metalurgia'], ['Forja'], ['Culinária'], ['Recolher', 'Abrir']]],
   ['Cartas', [['Coleção']]],
-  ['Aventura', [['Estrada Baixa'], ['Ver Dún Liath']]],
+  ['Aventura', [['Estrada Baixa'], LUTA, ['Ver Dún Liath']]],
   ['Cidade', [['Praça', 'Ver obras'], ['Taverna', 'Entrar na Taverna'], ['Mercado', 'Visitar o Mercado'], ['Banco', 'Abrir o Banco'], ['Relicário', 'Abrir o Códice']]],
 ]
 /** Janelas abertas em Configurações, sempre fechadas com Esc. */
@@ -39,6 +42,24 @@ export async function percorrerDemaisTelas(page, viewportId) {
     if (await voltar.isVisible()) await voltar.click()
   }
 
+  /** Audita a luta e o resultado, repetindo até vencer. */
+  const lutar = async tema => {
+    const botao = nome => conteudo.getByRole('button', { name: nome, exact: true })
+    await conteudo.getByRole('button', { name: comecaCom(LUTA[0]) }).first().click()
+    for (let vez = 1; vez <= TENTATIVAS; vez += 1) {
+      // Entre duas lutas há um descanso de alguns segundos.
+      await botao(vez === 1 ? 'Lutar' : 'Lutar de novo').click({ timeout: 45000 })
+      await botao('Pular luta').waitFor({ state: 'visible' })
+      if (vez === 1) await auditar(`${tema}: Aventura, luta`)
+      await botao('Pular luta').click()
+      const titulo = page.locator('#fim-da-luta')
+      await titulo.waitFor({ state: 'visible' })
+      if (vez === 1) await auditar(`${tema}: Aventura, resultado da luta`)
+      if ((await titulo.innerText()).startsWith('Vitória')) { await botao('Ver criaturas').click(); return }
+    }
+    throw new Error(`O roteiro perdeu ${TENTATIVAS} lutas seguidas na Estrada Baixa.`)
+  }
+
   for (const tema of ['Escuro', 'Claro']) {
     await configuracoes.click()
     await conteudo.getByRole('button', { name: tema, exact: true }).click()
@@ -55,6 +76,7 @@ export async function percorrerDemaisTelas(page, viewportId) {
       await auditar(`${tema}: ${destino}`)
       for (const toques of telasDoDestino) {
         await irPara(destino)
+        if (toques === LUTA) { await lutar(tema); continue }
         for (const toque of toques) await conteudo.getByRole('button', { name: comecaCom(toque) }).first().click()
         await auditar(`${tema}: ${destino}, ${toques.at(-1)}`)
       }

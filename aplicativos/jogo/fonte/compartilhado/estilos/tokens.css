@@ -457,7 +457,10 @@
  --masmorra-dedo: 1.75rem;
  --masmorra-altura-da-instrucao: 3rem;
  --estrada-largura: 44rem;
- --estrada-margem-de-rolagem: 6rem;
+ --arena-largura: 44rem;
+ --arena-camada: 70;
+ --arena-topo-do-aviso: calc(0.5rem + env(safe-area-inset-top, 0px));
+ --arena-veu: rgb(20 24 32 / .82);
  --caminho-miniatura: 3rem;
  --caminho-miniatura-larga: 4.25rem;
  --caminho-silhueta: 0.55;
