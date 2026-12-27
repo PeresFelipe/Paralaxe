@@ -1,6 +1,6 @@
 /** @file Ordem em que a bolsa, o Banco e a venda aparecem. É só visual e fica no navegador: o save não muda. */
 import { obterDefinicaoDeEquipamento, obterPrecoDeVendaDoEquipamento, obterPrecoDeVendaDoItem } from '@paralaxe/conteudo'
-import { ESPACOS_DE_EQUIPAMENTO, RARIDADES_DO_EQUIPAMENTO, type InstanciaDeEquipamento, type RaridadeDoEquipamento } from '@paralaxe/dominio'
+import { ESPACOS_DE_EQUIPAMENTO, RARIDADES_DO_EQUIPAMENTO, type RaridadeDoEquipamento } from '@paralaxe/dominio'
 
 export const ORDENS_DA_BOLSA = ['chegada', 'tipo', 'valor', 'quantidade', 'raridade', 'nome'] as const
 export type OrdemDaBolsa = (typeof ORDENS_DA_BOLSA)[number]
@@ -30,9 +30,9 @@ const medirValor = (preco: number | null, quantidade: number) => preco === null 
 export const medirPilha = (id: string, quantidade: number) =>
   ({ quantidade, valor: medirValor(obterPrecoDeVendaDoItem(id), quantidade), tipoNaOrdem: obterTipoNaOrdem(id) })
 
-export function medirPeca({ idDaDefinicao, raridade = 'comum' }: InstanciaDeEquipamento, quantidade: number) {
+export function medirPeca({ idDaDefinicao, raridade = 'comum' }: { idDaDefinicao: string; raridade?: RaridadeDoEquipamento | undefined }) {
   const espaco = obterDefinicaoDeEquipamento(idDaDefinicao)?.espaco
-  return { quantidade, raridade, valor: medirValor(obterPrecoDeVendaDoEquipamento(idDaDefinicao), quantidade), tipoNaOrdem: espaco ? ESPACOS_DE_EQUIPAMENTO.indexOf(espaco) : 0 }
+  return { quantidade: 1, raridade, valor: medirValor(obterPrecoDeVendaDoEquipamento(idDaDefinicao), 1), tipoNaOrdem: espaco ? ESPACOS_DE_EQUIPAMENTO.indexOf(espaco) : 0 }
 }
 
 /** Do maior para o menor, e empates caem no nome. Só peças têm raridade; o resto vem depois delas. */

@@ -15,7 +15,6 @@ import { mensagensDeErroDaInterface } from '@/compartilhado/apresentacao/rotulos
 import MudancasDaPeca from '@/funcionalidades/personagem/ficha/MudancasDaPeca'
 import InformacoesDoItem from './InformacoesDoItem'
 import { medirPeca, medirPilha, ordenarBolsa } from './ordemDaBolsa'
-import { agruparPecas } from './agruparPecas'
 import Organizar, { useOrdemDaBolsa } from './Organizar'
 import Cadeado from './Cadeado'
 import { useListaAnimada } from '@/compartilhado/animacao/useListaAnimada'
@@ -48,17 +47,17 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
   const limiteDeEspacos = obterLimiteDeEspacosDoInventario(partida)
   const ocupacao = obterPercentualDeOcupacao(espacosOcupados, limiteDeEspacos)
   const equipado = new Set(Object.values(partida.personagem.equipamento))
-  // Pilhas usam o ID da definição; peças iguais aparecem juntas e usam o ID da primeira.
+  // Pilhas usam o ID da definição; equipamentos usam o ID da instância, porque cada peça tem o seu quadrado.
   const itens = ordenarBolsa([
     ...partida.personagem.inventario.map((pilha) => ({
-      id: pilha.idDaDefinicao, chave: pilha.idDaDefinicao, nome: rotulosDosItens[pilha.idDaDefinicao] ?? pilha.idDaDefinicao,
+      id: pilha.idDaDefinicao, nome: rotulosDosItens[pilha.idDaDefinicao] ?? pilha.idDaDefinicao,
       ...medirPilha(pilha.idDaDefinicao, pilha.quantidade), icone: obterIconeDoItem(pilha.idDaDefinicao),
       tipo: pilha.idDaDefinicao.startsWith('material.') ? 'material' : "consumivel", raridade: undefined,
     })),
-    ...agruparPecas(partida, partida.personagem.itensDeEquipamento.filter((item) => !equipado.has(item.idDaInstancia))).map(({ chave, peca: item, quantidade }) => {
+    ...partida.personagem.itensDeEquipamento.filter((item) => !equipado.has(item.idDaInstancia)).map((item) => {
       const definicao = obterDefinicaoDeEquipamento(item.idDaDefinicao)
-      return { id: item.idDaInstancia, chave, nome: definicao?.efeitoUnico ? definicao.nome : `${definicao?.nome ?? item.idDaDefinicao} +${item.nivelDeReforco}`,
-        ...medirPeca(item, quantidade), icone: obterIconeDoEquipamento(item.idDaDefinicao), tipo: "equipamento" }
+      return { id: item.idDaInstancia, nome: definicao?.efeitoUnico ? definicao.nome : `${definicao?.nome ?? item.idDaDefinicao} +${item.nivelDeReforco}`,
+        ...medirPeca(item), icone: obterIconeDoEquipamento(item.idDaDefinicao), tipo: "equipamento" }
     }),
   ], ordem)
   const termo = normalizar(busca)
@@ -127,7 +126,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
     {!compacto && itens.length > ITENS_PARA_BUSCAR ? <TextField className={estilos.busca ?? ""} label="Procurar item" type="search" value={busca} onChange={(evento) => { definirBusca(evento.target.value); definirSelecionado(null) }} /> : null}
     {!compacto && itens.length > 1 ? <Organizar ordem={ordem} aoOrganizar={definirOrdem} /> : null}
     <div className={compacto ? estilos.spaces : estilos.todosOsEspacos} role="group" aria-label="Itens carregados" ref={listaAnimada}>
-      {visivel.map((item) => <Button key={item.chave} variant="inventory" icon={<IconeDoJogo icone={item.icone} tamanho={compacto ? 32 : 40} />}
+      {visivel.map((item) => <Button key={item.id} variant="inventory" icon={<IconeDoJogo icone={item.icone} tamanho={compacto ? 32 : 40} />}
         aria-label={`${item.nome}, quantidade ${item.quantidade}${estaTravado(partida, item.id) ? ', travado' : ''}`} aria-pressed={selecionado === item.id}
         title={`${item.nome} ×${item.quantidade}`} data-compact={compacto ? 'true' : 'false'} onClick={() => { definirSelecionado(item.id); definirErro(null) }}>
         <span>{estaTravado(partida, item.id) ? <><Cadeado /> </> : null}{item.quantidade}</span>
@@ -148,8 +147,7 @@ export default function GradeDoInventario({ partida, compacto = false, aoEquipar
           {compacto || definicao.bonusDeColeta || definicao.efeitoUnico ? null : <MudancasDaPeca linhas={obterMudancasAoVestir(partida, peca)} />}
         </>
       ) : <><p>Quantidade: {selecionadoItem.quantidade}.</p><InformacoesDoItem id={selecionadoItem.id} partida={partida} /></>}
-      {moedas > 0 ? <p>Vale {moedas.toLocaleString('pt-BR')} {moedas === 1 ? 'moeda' : 'moedas'} no Mercado{peca && selecionadoItem.quantidade > 1 ? ', cada uma' : ''}.</p> : null}
-      {peca && selecionadoItem.quantidade > 1 ? <p>{selecionadoItem.quantidade} peças iguais. Cada uma ocupa um espaço.</p> : null}
+      {moedas > 0 ? <p>Vale {moedas.toLocaleString('pt-BR')} {moedas === 1 ? 'moeda' : 'moedas'} no Mercado.</p> : null}
       <div className={estilos.acoesDoItem}>
       {selecionadoItem.tipo === "equipamento" && aoEquipar ? <Button variant="primary" size="sm" disabled={pendente} loading={pendente} onClick={() => void equipar(selecionadoItem.id)}>{pendente ? 'Equipando…' : 'Equipar'}</Button> : null}
       {podeTravar ? <Button variant="secondary" size="sm" disabled={pendente} aria-pressed={estaTravado(partida, selecionadoItem.id)}

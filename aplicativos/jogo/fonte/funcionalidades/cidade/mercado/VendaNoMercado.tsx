@@ -6,7 +6,6 @@ import { useAcaoAssincrona } from '@/compartilhado/ganchos/useAcaoAssincrona'
 import { useListaAnimada } from '@/compartilhado/animacao/useListaAnimada'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/compartilhado/apresentacao/iconesDosRecursos'
 import { rotulosDasRaridades, rotulosDosItens } from '@/compartilhado/apresentacao/rotulosDoJogo'
-import { agruparPecas } from '@/funcionalidades/inventario/agruparPecas'
 import { medirPeca, medirPilha, ordenarBolsa } from '@/funcionalidades/inventario/ordemDaBolsa'
 import Organizar, { useOrdemDaBolsa } from '@/funcionalidades/inventario/Organizar'
 import EscolhaDeQuantidade from '@/funcionalidades/inventario/EscolhaDeQuantidade'
@@ -40,10 +39,10 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
     return [{ id: idDaDefinicao, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, quantidade, preco, valor: calcularValorDeVenda(partida, preco, quantidade) }]
   })
   const emEscolha = pilhas.find(pilha => pilha.id === escolhendo)
-  const pecas = agruparPecas(partida, itensDeEquipamento.filter(item => !emUso.has(item.idDaInstancia))).flatMap(({ chave, peca, quantidade }) => {
-    const preco = obterPrecoDeVendaDoEquipamento(peca.idDaDefinicao)
+  const pecas = itensDeEquipamento.flatMap(peca => {
+    const preco = emUso.has(peca.idDaInstancia) ? null : obterPrecoDeVendaDoEquipamento(peca.idDaDefinicao)
     if (preco === null) return []
-    return [{ ...peca, chave, peca, quantidade, nome: obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome ?? peca.idDaDefinicao, valor: calcularValorDeVenda(partida, preco, 1) }]
+    return [{ ...peca, nome: obterDefinicaoDeEquipamento(peca.idDaDefinicao)?.nome ?? peca.idDaDefinicao, valor: calcularValorDeVenda(partida, preco, 1) }]
   })
 
   const vender = (id: string, nome: string, quantidade: number, valor: number) =>
@@ -70,10 +69,10 @@ export default function VendaNoMercado({ partida, aoVenderPilha, aoVenderEquipam
             </div>
           </div>
         ) })),
-    ...pecas.map(({ idDaInstancia, idDaDefinicao, nome, nivelDeReforco, raridade = 'comum', valor, chave, peca, quantidade }) => ({ ...medirPeca(peca, quantidade), nome, linha: (
-          <div className={estilos.linha} key={chave}>
+    ...pecas.map(({ idDaInstancia, idDaDefinicao, nome, nivelDeReforco, raridade = 'comum', valor }) => ({ ...medirPeca({ idDaDefinicao, raridade }), nome, linha: (
+          <div className={estilos.linha} key={idDaInstancia}>
             <IconeDoJogo icone={obterIconeDoEquipamento(idDaDefinicao)} tamanho={32} />
-            <div className={estilos.nome}><strong>{nome}</strong><small>{confirmando === idDaInstancia ? 'Vender mesmo? Não dá para desfazer.' : <>+{nivelDeReforco}{raridade === 'comum' ? null : <> · <span data-tom={obterTomDaRaridade(raridade)}>{rotulosDasRaridades[raridade]}</span></>}{quantidade > 1 ? ` · ×${quantidade}` : null}{estaTravado(partida, idDaInstancia) ? <> <Cadeado /></> : null}</>}</small></div>
+            <div className={estilos.nome}><strong>{nome}</strong><small>{confirmando === idDaInstancia ? 'Vender mesmo? Não dá para desfazer.' : <>+{nivelDeReforco}{raridade === 'comum' ? null : <> · <span data-tom={obterTomDaRaridade(raridade)}>{rotulosDasRaridades[raridade]}</span></>}{estaTravado(partida, idDaInstancia) ? <> <Cadeado /></> : null}</>}</small></div>
             <div className={estilos.acoes}>
               {estaTravado(partida, idDaInstancia) ? destravar(idDaInstancia, nome) : confirmando === idDaInstancia ? <>
                 <Button variant="secondary" size="sm" disabled={pendente} onClick={() => definirConfirmando(null)}>Cancelar</Button>

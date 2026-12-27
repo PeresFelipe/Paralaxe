@@ -11,7 +11,6 @@ import { IconeDoJogo } from "@/compartilhado/componentes/jogo";
 import { Button, Card, TextField } from '@/compartilhado/componentes/interface';
 import { obterIconeDoEquipamento, obterIconeDoItem } from "@/compartilhado/apresentacao/iconesDosRecursos";
 import { rotulosDasRaridades, rotulosDosItens } from '@/compartilhado/apresentacao/rotulosDoJogo';
-import { agruparPecas } from '@/funcionalidades/inventario/agruparPecas';
 import { medirPeca, medirPilha, ordenarBolsa } from '@/funcionalidades/inventario/ordemDaBolsa';
 import Organizar, { useOrdemDaBolsa } from '@/funcionalidades/inventario/Organizar';
 import EscolhaDeQuantidade from '@/funcionalidades/inventario/EscolhaDeQuantidade';
@@ -85,14 +84,14 @@ export default function PainelDoBanco({
         {lados.map(({ lugar, titulo, verbo, vazio, uso, limite, pilhas, equipamentos, moverPilha, moverEquipamento }) => {
           const linhas = ordenarBolsa([
             ...pilhas.map(({ idDaDefinicao, quantidade }) => ({
-              chave: idDaDefinicao, ...medirPilha(idDaDefinicao, quantidade), nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, detalhe: `×${quantidade}`,
+              id: idDaDefinicao, ...medirPilha(idDaDefinicao, quantidade), nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, detalhe: `×${quantidade}`,
               icone: obterIconeDoItem(idDaDefinicao),
               acoes: quantidade > 1
                 ? [{ rotulo: `${verbo}…`, escolher: () => definirEscolha({ verbo, nome: rotulosDosItens[idDaDefinicao] ?? idDaDefinicao, maximo: quantidade, mover: valor => moverPilha(idDaDefinicao, valor) }) }, { rotulo: 'Tudo', mover: () => moverPilha(idDaDefinicao, quantidade) }]
                 : [{ rotulo: verbo, mover: () => moverPilha(idDaDefinicao, 1) }],
             })),
-            ...agruparPecas(partida, equipamentos).map(({ chave, quantidade, peca, peca: { idDaDefinicao, idDaInstancia, nivelDeReforco, raridade } }) => ({
-              chave, ...medirPeca(peca, quantidade), nome: obterDefinicaoDeEquipamento(idDaDefinicao)?.nome ?? idDaDefinicao, detalhe: [raridade === 'reliquia' ? null : `+${nivelDeReforco}`, raridade && raridade !== 'comum' ? rotulosDasRaridades[raridade] : null, quantidade > 1 ? `×${quantidade}` : null].filter(Boolean).join(' · '),
+            ...equipamentos.map(({ idDaDefinicao, idDaInstancia, nivelDeReforco, raridade }) => ({
+              id: idDaInstancia, ...medirPeca({ idDaDefinicao, raridade }), nome: obterDefinicaoDeEquipamento(idDaDefinicao)?.nome ?? idDaDefinicao, detalhe: [raridade === 'reliquia' ? null : `+${nivelDeReforco}`, raridade && raridade !== 'comum' ? rotulosDasRaridades[raridade] : null].filter(Boolean).join(' · '),
               icone: obterIconeDoEquipamento(idDaDefinicao),
               acoes: [{ rotulo: verbo, mover: () => moverEquipamento(idDaInstancia) }],
             })),
@@ -117,7 +116,7 @@ export default function PainelDoBanco({
               ) : null}
               <div ref={listaAnimada}>
                 {visiveis.map((linha) => (
-                  <div className={estilos.row} key={linha.chave}>
+                  <div className={estilos.row} key={linha.id}>
                     <IconeDoJogo icone={linha.icone} tamanho={32} />
                     <div className={estilos.nome}><strong>{linha.nome}</strong><small>{linha.detalhe}</small></div>
                     <div className={estilos.acoes}>

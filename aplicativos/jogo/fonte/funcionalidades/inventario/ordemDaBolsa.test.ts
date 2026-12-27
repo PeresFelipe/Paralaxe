@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { InstanciaDeEquipamento } from '@paralaxe/dominio'
 import { medirPeca, medirPilha, ordenarBolsa } from './ordemDaBolsa'
 
-const peca = (idDaDefinicao: string, raridade?: InstanciaDeEquipamento['raridade']): InstanciaDeEquipamento => ({ idDaInstancia: 'eq-1', idDaDefinicao, nivelDeReforco: 0, ...(raridade ? { raridade } : {}) })
 const itens = [
   { nome: 'Úmero', ...medirPilha('item.chave.enferrujada', 5) },
-  { nome: 'Lança', ...medirPeca(peca('arma.viagem-lanca'), 1) },
+  { nome: 'Lança', ...medirPeca({ idDaDefinicao: 'arma.viagem-lanca' }) },
   { nome: 'Água', ...medirPilha('item.consumivel.campo-preparacao', 9) },
-  { nome: 'Elmo', ...medirPeca(peca('armadura.guarnicao-elmo', 'lendario'), 1) },
+  { nome: 'Elmo', ...medirPeca({ idDaDefinicao: 'armadura.guarnicao-elmo', raridade: 'lendario' }) },
 ]
 const nomes = (ordem: Parameters<typeof ordenarBolsa>[1]) => ordenarBolsa(itens, ordem).map((item) => item.nome)
 
