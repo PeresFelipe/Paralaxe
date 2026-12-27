@@ -1,6 +1,6 @@
 # Fluxograma do jogo
 
-Como o Paralaxe funciona, do primeiro toque até a partida salva. Os desenhos aparecem prontos no GitHub.
+Como o Paralaxe funciona, do primeiro toque até a partida salva. Cada desenho é uma imagem. O texto que o gera fica logo abaixo dele, em "Ver o código do desenho": se um dia os dois discordarem, vale o texto.
 
 - Para saber **o que faz um arquivo específico**, abra o [mapa de arquivos](MAPA-DE-ARQUIVOS.md).
 - Para saber **onde colocar um arquivo novo**, veja [onde cada coisa fica](../../ARCHITECTURE.md#onde-cada-coisa-fica).
@@ -22,6 +22,11 @@ Os caminhos citados sem `pacotes/` ou `servidor/` ficam em `aplicativos/jogo/fon
 
 A seta quer dizer "usa". As regras não conhecem as telas, então podem ser testadas sozinhas.
 
+<img src="fluxograma/01-partes-do-projeto.webp" alt="As partes do projeto e quem usa quem" width="1153">
+
+<details>
+<summary>Ver o código do desenho</summary>
+
 ```mermaid
 flowchart TD
   P["principal.tsx<br/>porta de entrada"] --> A["aplicativo/<br/>junta tudo e salva"]
@@ -40,6 +45,8 @@ flowchart TD
   F -. "/api" .-> S["servidor/<br/>conta Google"]
 ```
 
+</details>
+
 | Quero mudar… | Mexa em |
 | --- | --- |
 | Preço, dano, tempo, receita, texto de item | `pacotes/conteudo` |
@@ -49,6 +56,11 @@ flowchart TD
 | O formato do save | `pacotes/persistencia` e `pacotes/dominio/fonte/personagem/personagem.ts` |
 
 ## 2. Abrir o jogo
+
+<img src="fluxograma/02-abrir-o-jogo.webp" alt="Do site aberto até entrar no jogo" width="547">
+
+<details>
+<summary>Ver o código do desenho</summary>
 
 ```mermaid
 flowchart TD
@@ -72,6 +84,8 @@ flowchart TD
   L -- não --> J
 ```
 
+</details>
+
 | Etapa | Arquivo |
 | --- | --- |
 | Uma aba por vez | `aplicativo/abas/` |
@@ -83,6 +97,11 @@ flowchart TD
 ## 3. As telas
 
 `aplicativo/EstruturaDoJogo.tsx` desenha o cabeçalho e o menu, e só baixa cada tela quando ela é aberta.
+
+<img src="fluxograma/03-telas.webp" alt="As telas ligadas ao menu" width="629">
+
+<details>
+<summary>Ver o código do desenho</summary>
 
 ```mermaid
 flowchart LR
@@ -103,6 +122,8 @@ flowchart LR
   CF --> CF1["Ajuda, aparência, som,<br/>acessibilidade e conta"]
 ```
 
+</details>
+
 | Tela | Pasta em `funcionalidades/` |
 | --- | --- |
 | Personagem | `personagem/`, `inventario/`, `conquistas/` |
@@ -115,6 +136,11 @@ flowchart LR
 ## 4. O que acontece quando se toca em um botão
 
 Vale para tudo que muda a partida: equipar, vender, trabalhar, abrir carta. A tela só mostra o que já foi salvo.
+
+<img src="fluxograma/04-toque-no-botao.webp" alt="Do toque no botão até a partida salva" width="604">
+
+<details>
+<summary>Ver o código do desenho</summary>
 
 ```mermaid
 flowchart TD
@@ -131,6 +157,8 @@ flowchart TD
   G -. "se há conta Google" .-> J[Agenda o envio à nuvem]
 ```
 
+</details>
+
 | Etapa | Arquivo |
 | --- | --- |
 | Pedidos das telas | `aplicativo/partida/acoesDaCidade.ts`, `acoesDeOficios.ts`, `acoesDoBanco.ts`, `acoesDoPersonagem.ts` |
@@ -141,6 +169,11 @@ flowchart TD
 ## 5. Trabalho, com o jogo aberto ou fechado
 
 O jogo não conta segundos: ele compara a hora atual com a última hora salva. Por isso a conta é a mesma com o jogo aberto ou fechado.
+
+<img src="fluxograma/05-trabalho.webp" alt="Como o trabalho rende com o jogo aberto ou fechado" width="518">
+
+<details>
+<summary>Ver o código do desenho</summary>
 
 ```mermaid
 flowchart TD
@@ -161,6 +194,8 @@ flowchart TD
   J --> C
 ```
 
+</details>
+
 Durante uma luta ou expedição o trabalho fica pausado e continua depois.
 
 | Etapa | Arquivo |
@@ -176,6 +211,11 @@ Durante uma luta ou expedição o trabalho fica pausado e continua depois.
 
 A luta inteira é calculada antes de aparecer. O desenho só mostra o resultado. Se a pessoa ergue a guarda, a conta é refeita daquele instante em diante.
 
+<img src="fluxograma/06-luta-nos-caminhos.webp" alt="Da escolha da criatura ao resultado da luta" width="598">
+
+<details>
+<summary>Ver o código do desenho</summary>
+
 ```mermaid
 flowchart TD
   A([Escolher a criatura]) --> B[Pausa e salva o trabalho]
@@ -189,7 +229,7 @@ flowchart TD
   H --> I{Tem Ânimo<br/>e houve saque?}
   I -- sim --> J[Gasta 1 Ânimo<br/>e dobra o saque]
   I -- não --> K
-  J --> K[Guarda o que cabe na bolsa]
+  J --> K["Guarda na bolsa.<br/>Sem espaço, vai para o Banco"]
   G --> L[Salva uma única vez]
   K --> L
   L --> M[O trabalho volta]
@@ -197,6 +237,8 @@ flowchart TD
   N -- sim --> B
   N -- não --> O([Resultado])
 ```
+
+</details>
 
 | Etapa | Arquivo |
 | --- | --- |
@@ -210,6 +252,11 @@ flowchart TD
 ## 7. Expedição em Dún Liath
 
 O que se acha fica na bolsa da expedição e só passa a ser da pessoa quando ela sai em segurança.
+
+<img src="fluxograma/07-expedicao.webp" alt="Da entrada à saída de Dún Liath" width="1102">
+
+<details>
+<summary>Ver o código do desenho</summary>
 
 ```mermaid
 flowchart TD
@@ -235,9 +282,11 @@ flowchart TD
   O -- "sim, se a saída está liberada" --> P
   O -- não --> Q[Escolher a próxima porta] --> F
   N -- sim --> P[Sai com os achados]
-  P --> R[Salva e o trabalho volta]
+  P --> P1["Achados na bolsa.<br/>Sem espaço, vão para o Banco"] --> R[Salva e o trabalho volta]
   X --> R
 ```
+
+</details>
 
 A partir da sala do chefe não há saída antes da luta. Depois da primeira vitória no Fácil, a **Incursão Automática** faz a viagem sozinha: leva tempo, depende de sorte e nunca tira nada da pessoa.
 
@@ -252,6 +301,11 @@ A partir da sala do chefe não há saída antes da luta. Depois da primeira vit�
 
 ## 8. Como um modo alimenta o outro
 
+<img src="fluxograma/08-ciclo-dos-modos.webp" alt="O que cada modo entrega aos outros" width="887">
+
+<details>
+<summary>Ver o código do desenho</summary>
+
 ```mermaid
 flowchart TD
   O[Ofícios] -- "comida, poções, peças e Ânimo" --> C[Caminhos]
@@ -264,7 +318,14 @@ flowchart TD
   CI -- "bônus permanente das obras" --> O
 ```
 
+</details>
+
 As cartas ligam tudo: cada modo dá pacotes, e as cartas melhoram os modos.
+
+<img src="fluxograma/09-ciclo-das-cartas.webp" alt="De onde vêm os pacotes e o que as cartas melhoram" width="806">
+
+<details>
+<summary>Ver o código do desenho</summary>
 
 ```mermaid
 flowchart TD
@@ -277,11 +338,18 @@ flowchart TD
   E --> E2[Luta mais forte]
 ```
 
+</details>
+
 A ideia por trás do ciclo está em [Ciclo de jogo](../CICLO-DE-JOGO.md).
 
 ## 9. Conta Google e save na nuvem
 
 O save principal é sempre o do navegador. A nuvem guarda uma cópia, e sem internet o jogo continua.
+
+<img src="fluxograma/10-conta-e-nuvem.webp" alt="Login com o Google e cópia da partida na nuvem" width="1031">
+
+<details>
+<summary>Ver o código do desenho</summary>
 
 ```mermaid
 sequenceDiagram
@@ -304,6 +372,8 @@ sequenceDiagram
   end
 ```
 
+</details>
+
 | Etapa | Arquivo |
 | --- | --- |
 | Login | `funcionalidades/conta/contaGoogle.ts` |
@@ -312,6 +382,11 @@ sequenceDiagram
 | Servidor | `servidor/indice.ts`, `servidor/contaDoJogador.ts` |
 
 ## 10. Do código ao jogo publicado
+
+<img src="fluxograma/11-publicacao.webp" alt="Da mudança no código ao jogo publicado" width="477">
+
+<details>
+<summary>Ver o código do desenho</summary>
 
 ```mermaid
 flowchart TD
@@ -325,5 +400,7 @@ flowchart TD
   F -- "features/automacaoIA" --> G["Site no Cloudflare"]
   F -- "develop e main" --> H["apk-android.yml<br/>gera o APK"]
 ```
+
+</details>
 
 `pnpm analisar` também recusa nota de versão esquecida, pasta fora do lugar e mapa de arquivos desatualizado.
