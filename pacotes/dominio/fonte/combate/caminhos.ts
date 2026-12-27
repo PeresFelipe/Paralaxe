@@ -3,7 +3,7 @@
  * O domínio sorteia e entrega; nomes, chances e valores vêm do conteúdo. Os lugares são destinos diretos, sem viagem.
  */
 import { gastarAnimo, obterAnimo } from '../oficios/animo'
-import { entregarItens, type ItemObtido } from '../cidade/entregaDeItens'
+import { entregarItens, possuiPeca, type ItemObtido } from '../cidade/entregaDeItens'
 import { aplicarResultadoDeCombate } from './combate'
 import type { ResultadoDeCombate } from './tiposDeCombate'
 import type { BonusNosCaminhos } from '../cartas/cartas'
@@ -49,6 +49,8 @@ export interface FimDaLutaNoCaminho {
   /** Itens sorteados que não couberam na bolsa nem no banco. */
   deixados: ItemObtido[]
   primeiraVitoria: boolean
+  /** Peças entregues pela garantia; também estão em `itens`. */
+  garantidos: ItemObtido[]
   /** O saque veio em dobro. */
   usouAnimo: boolean
 }
@@ -98,6 +100,21 @@ export function sortearSaque(saque: SaqueDaCriatura, semente: number, saquePerce
   }
 }
 
+/** Vitórias entre uma garantia e outra: o dobro do que a peça costuma levar para cair. */
+export function obterVitoriasDaGarantia({ chance }: Pick<ItemDoSaque, 'chance'>) {
+  return Math.ceil(2 / chance)
+}
+
+/**
+ * Quantas vitórias faltam para a peça sair com certeza; nulo para quem já tem a peça e para o que não é peça.
+ * Usa só a contagem de vitórias que toda partida já guarda, então vale também para personagens antigos.
+ */
+export function obterVitoriasAteAGarantia(partida: PartidaLocal, idDoInimigo: string, item: ItemDoSaque): number | null {
+  if (!item.equipamento || possuiPeca(partida, item.idDaDefinicao)) return null
+  const intervalo = obterVitoriasDaGarantia(item)
+  return intervalo - contarVitorias(partida, idDoInimigo) % intervalo
+}
+
 /** Peças entram uma a uma, porque cada equipamento é uma instância própria. */
 function dobrarSaque({ moedas, itens }: { moedas: number; itens: ItemObtido[] }) {
   return { moedas: moedas * 2, itens: itens.flatMap(item => item.equipamento ? [item, item] : [{ ...item, quantidade: item.quantidade * 2 }]) }
@@ -116,6 +133,7 @@ export function concluirLutaNoCaminho(
   let itens: ItemObtido[] = []
   let noBanco: ItemObtido[] = []
   let deixados: ItemObtido[] = []
+  let garantidos: ItemObtido[] = []
   let usouAnimo = false
   if (venceu) {
     // O motor só soma a XP; a progressão recalcula níveis e pontos a partir do valor anterior. A regra do lobo já faz isso.
@@ -138,13 +156,18 @@ export function concluirLutaNoCaminho(
       personagem: { ...proxima.personagem, ouro: proxima.personagem.ouro + sorteado.moedas + (primeiraVitoria && idDoInimigo !== ID_DO_LOBO ? saque.primeiraVitoria.moedas : 0) },
       combate: { ...proxima.combate, vitoriasPorInimigo: { ...proxima.combate.vitoriasPorInimigo, [idDoInimigo]: contarVitorias(partida, idDoInimigo) + 1 } },
     }, sorteado.itens)
-    proxima = entrega.partida
-    itens = entrega.recebidos
-    noBanco = entrega.noBanco
+    // A peça garantida não é dobrada pelo Ânimo nem fica para trás: a próxima garantia demoraria demais.
+    const garantia = entregarItens(entrega.partida, saque.itens.flatMap(item =>
+      obterVitoriasAteAGarantia(partida, idDoInimigo, item) === 1 && !sorteado.itens.some(({ idDaDefinicao }) => idDaDefinicao === item.idDaDefinicao)
+        ? [{ idDaDefinicao: item.idDaDefinicao, quantidade: 1, equipamento: true }] : []), { guardarTudo: true })
+    proxima = garantia.partida
+    garantidos = garantia.recebidos
+    itens = [...entrega.recebidos, ...garantidos]
+    noBanco = [...entrega.noBanco, ...garantia.noBanco]
     deixados = entrega.deixados
   }
   return {
-    partida: proxima, itens, noBanco, deixados, primeiraVitoria, usouAnimo,
+    partida: proxima, itens, noBanco, deixados, garantidos, primeiraVitoria, usouAnimo,
     xp: proxima.personagem.xp - partida.personagem.xp, moedas: proxima.personagem.ouro - partida.personagem.ouro,
   }
 }

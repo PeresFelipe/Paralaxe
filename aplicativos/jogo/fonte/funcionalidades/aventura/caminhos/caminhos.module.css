@@ -40,6 +40,7 @@
 .ficha dd { margin: 0; font-size: var(--ui-font-size-md); font-weight: var(--ui-font-weight-semibold); font-variant-numeric: tabular-nums; }
 .saque, .itens { display: grid; gap: var(--ui-space-1-5); margin: 0; padding: 0; list-style: none; }
 .saque > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-2); }
+.saque small { display: block; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
 .itens { grid-template-columns: repeat(auto-fit, minmax(var(--caminho-largura-do-item), 1fr)); }
 .itens > li { display: flex; align-items: center; gap: var(--ui-space-2); min-inline-size: 0; }
 .saque > li[data-raro='true'] > span, .itens > li[data-raro='true'] { color: var(--tom-raro); }

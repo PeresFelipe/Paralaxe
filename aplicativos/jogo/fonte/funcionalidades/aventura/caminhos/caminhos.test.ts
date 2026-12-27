@@ -49,6 +49,10 @@ describe('escolhas da tela', () => {
     expect(obterCaminhoAtual(partida({}, true))?.id).toBe('bosque')
     expect(obterCaminhoAtual(partida({ 'inimigo.rei-gosma': 1, 'inimigo.rei-esquecido': 1, 'inimigo.dragao': 1 }, true))).toBeNull()
   })
+  it('diz em quantas vitórias a peça sai, só para quem ainda não tem', () => {
+    const ver = (vitorias: number) => listarSaque('inimigo.cavaleiro', 0, partida({ 'inimigo.cavaleiro': vitorias }, true)).map(({ garantia }) => garantia).filter(Boolean)
+    expect([ver(0), ver(99)]).toEqual([['Certeza em até 100 vitórias'], ['Certeza na próxima vitória']])
+  })
   it('todo saque tem nome, ícone e chance maior que zero', () => {
     for (const id of CAMINHOS.flatMap(caminho => [...caminho.idsDosInimigos])) for (const linha of listarSaque(id)) {
       expect(linha.icone, `${id} ${linha.id}`).toBeDefined()

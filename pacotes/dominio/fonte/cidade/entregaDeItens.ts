@@ -83,6 +83,11 @@ export function entregarItens(partida: PartidaLocal, itens: readonly ItemParaEnt
   return { partida: atual, recebidos, noBanco, deixados }
 }
 
+/** Vestida, na bolsa ou no banco. */
+export function possuiPeca({ personagem }: PartidaLocal, idDaDefinicao: string) {
+  return [...personagem.itensDeEquipamento, ...personagem.banco.itensDeEquipamento].some(peca => peca.idDaDefinicao === idDaDefinicao)
+}
+
 /** Itens de história e chaves valem também guardados no banco. */
 export function possuiNaBolsaOuNoBanco({ personagem }: PartidaLocal, idDaDefinicao: string) {
   return [...personagem.inventario, ...personagem.banco.inventario].some(item => item.idDaDefinicao === idDaDefinicao && item.quantidade > 0)

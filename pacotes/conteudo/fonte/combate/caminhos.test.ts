@@ -1,7 +1,7 @@
 /** Protege os caminhos da Aventura: catálogo coerente, saque entregue como a tela promete e lutas vencíveis no nível sugerido. */
 import { describe, expect, it } from 'vitest'
 import {
-  LIMITE_DE_PILHA_DE_MATERIAIS_V01, caminhoEstaAberto, concluirLutaNoCaminho, contarVitorias, criarPartidaLocal, ensinarEEquiparHabilidadesDeCombate, obterLimiteDeEspacosDoBanco, obterLimiteDeEspacosDoInventario,
+  LIMITE_DE_PILHA_DE_MATERIAIS_V01, caminhoEstaAberto, concluirLutaNoCaminho, contarVitorias, criarPartidaLocal, ensinarEEquiparHabilidadesDeCombate, obterLimiteDeEspacosDoBanco, obterLimiteDeEspacosDoInventario, obterVitoriasAteAGarantia, obterVitoriasDaGarantia,
   simularCombate, sortearSaque, type AtributosDoPersonagem, type IdDaClasseDoPersonagem, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
@@ -103,6 +103,33 @@ describe('vitória em um caminho', () => {
     const quase: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem, inventario: [{ idDaDefinicao: 'item.espolio.pena', quantidade: LIMITE_DE_PILHA_DE_MATERIAIS_V01 }] } }
     expect(quantidade(vencer(quase, 'inimigo.galinha', semente).partida, 'item.espolio.pena')).toBe(LIMITE_DE_PILHA_DE_MATERIAIS_V01)
   })
+  it('a peça rara sai com certeza na vitória prometida, uma vez, mesmo sem espaço e sem gastar Ânimo', () => {
+    for (const [id, saque] of Object.entries(SAQUES)) for (const item of saque.itens.filter(({ equipamento }) => equipamento)) {
+      const intervalo = obterVitoriasDaGarantia(item)
+      const com = (vitorias: number, extra: Partial<PartidaLocal> = {}): PartidaLocal => {
+        const base = nova()
+        return { ...base, ...extra, combate: { ...base.combate, loboDerrotado: vitorias > 0, vitoriasPorInimigo: { [id]: vitorias } } }
+      }
+      const azar = Array.from({ length: 500 }, (_, i) => i).find(i => sortearSaque(saque, i).moedas === 0 && sortearSaque(saque, i).itens.length === 0) ?? -1
+      const semente = azar >= 0 ? azar : Array.from({ length: 500 }, (_, i) => i).find(i => sortearSaque(saque, i).itens.length === 0)!
+      const quantas = (partida: PartidaLocal) => [...partida.personagem.itensDeEquipamento, ...partida.personagem.banco.itensDeEquipamento].filter(peca => peca.idDaDefinicao === item.idDaDefinicao).length
+      expect(obterVitoriasAteAGarantia(com(0), id, item)).toBe(intervalo)
+      expect(quantas(vencer(com(intervalo - 2), id, semente).partida), item.idDaDefinicao).toBe(0)
+      const antes = com(intervalo - 1, { animo: { pontos: 8, segundos: 0 } })
+      expect(obterVitoriasAteAGarantia(antes, id, item)).toBe(1)
+      const fim = vencer(antes, id, semente)
+      expect(quantas(fim.partida), item.idDaDefinicao).toBe(1)
+      expect(fim.garantidos.map(({ idDaDefinicao }) => idDaDefinicao)).toContain(item.idDaDefinicao)
+      if (azar >= 0) expect(fim.usouAnimo).toBe(false)
+      const dona = { ...fim.partida, combate: { ...fim.partida.combate, vitoriasPorInimigo: { [id]: intervalo * 2 - 1 } } }
+      expect(obterVitoriasAteAGarantia(dona, id, item)).toBeNull()
+      expect(vencer(dona, id, semente).garantidos.map(({ idDaDefinicao }) => idDaDefinicao)).not.toContain(item.idDaDefinicao)
+      const cheia: PartidaLocal = { ...antes, personagem: { ...antes.personagem,
+        inventario: Array.from({ length: obterLimiteDeEspacosDoInventario(antes) }, (_, i) => ({ idDaDefinicao: `item.teste-${i}`, quantidade: 1 })),
+        banco: { itensDeEquipamento: [], inventario: Array.from({ length: obterLimiteDeEspacosDoBanco(antes) }, (_, i) => ({ idDaDefinicao: `item.guardado-${i}`, quantidade: 1 })) } } }
+      expect(quantas(vencer(cheia, id, semente).partida), item.idDaDefinicao).toBe(1)
+    }
+  })
   it('o sorteio segue as chances mostradas', () => {
     for (const [id, saque] of Object.entries(SAQUES)) for (const item of saque.itens) {
       const total = 4000
@@ -190,6 +217,14 @@ describe('dificuldade medida em 2026-12-24', () => {
       expect(chefes[i], CAMINHOS[i]!.nome).toBeGreaterThan(chefes[i - 1]!)
       expect(comuns[i], CAMINHOS[i]!.nome).toBeGreaterThan(comuns[i - 1]!)
     }
+  })
+  it('o Punhal do Duende é a melhor arma do Ladino nos caminhos', () => {
+    const ladino = montar(CLASSES_DE_PERSONAGEM.find(({ id }) => id === 'ladino')!, 36)
+    const comArma = (id: string): PartidaLocal => ({ ...ladino, personagem: { ...ladino.personagem,
+      itensDeEquipamento: [...ladino.personagem.itensDeEquipamento, { idDaInstancia: 'arma', idDaDefinicao: id, nivelDeReforco: 0 }], equipamento: { ...ladino.personagem.equipamento, maoPrincipal: 'arma' } } })
+    const segundos = (id: string) => ['inimigo.ogro', 'inimigo.golem', 'inimigo.dragao-jovem'].flatMap(alvo => Array.from({ length: 20 }, (_, i) => simularCombate(comArma(id), catalogo, alvo, i * 77 + 1).duracaoEmSegundos)).reduce((soma, valor) => soma + valor, 0) / 60
+    const tempos = Object.fromEntries(['caminho.punhal-do-duende', 'arma.caca-adaga', 'caminho.adaga-viscosa', 'caminho.lamina-de-geada', 'caminho.espada-do-dragao'].map(id => [id, segundos(id)]))
+    for (const id of ['arma.caca-adaga', 'caminho.adaga-viscosa']) expect(tempos['caminho.punhal-do-duende']).toBeLessThan(tempos[id]!)
   })
   it('um personagem novo não passa do Castelo na força', () => {
     for (const classe of CLASSES_DE_PERSONAGEM) expect(taxa(nova(classe), 'inimigo.rei-esquecido')).toBe(0)

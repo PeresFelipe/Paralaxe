@@ -38,6 +38,8 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - Chaves e o Lacre do Comandante abrem portas mesmo guardados no Banco.
 - As criaturas do Bosque Antigo, do Castelo Vazio e da Gruta Funda deixam mais itens. O Dragão da Gruta agora é a luta que mais paga.
 - O Golem de Musgo também pode deixar o Rubi da Gruta.
+- Peça rara garantida: se ela demorar a cair, sai com certeza depois de um número de vitórias. A tela da criatura mostra quantas faltam.
+- Arma nova: o Punhal do Duende cai na Gruta Funda, causa Sangramento e é feito para quem investe em Destreza.
 
 ### Correções
 

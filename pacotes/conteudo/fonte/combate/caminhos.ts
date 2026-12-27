@@ -32,6 +32,8 @@ export const EQUIPAMENTOS_DOS_CAMINHOS = [
     combateDaArma: { tipoDeDano: 'fogo', intervaloDeAcaoEmSegundos: 2.4, escalonamento: { inteligencia: 'B' }, aplicacoesDeEfeito: [{ situacao: 'queimadura', acumulo: 20 }] } },
   { id: 'caminho.espada-do-dragao', nome: 'Espada do Dragão', espaco: 'maoPrincipal', estatisticaPrincipal: { tipo: 'ataque', valor: 26 },
     combateDaArma: { tipoDeDano: 'fogo', intervaloDeAcaoEmSegundos: 2.1, escalonamento: { forca: 'B', destreza: 'C' }, aplicacoesDeEfeito: [{ situacao: 'queimadura', acumulo: 18 }] } },
+  { id: 'caminho.punhal-do-duende', nome: 'Punhal do Duende', espaco: 'maoPrincipal', estatisticaPrincipal: { tipo: 'ataque', valor: 18 },
+    combateDaArma: { tipoDeDano: 'perfuracao', intervaloDeAcaoEmSegundos: 1.5, escalonamento: { forca: 'D', destreza: 'B' }, aplicacoesDeEfeito: [{ situacao: 'sangramento', acumulo: 16 }] } },
   { id: 'caminho.anel-de-brasa', nome: 'Anel de Brasa', espaco: 'anel2', bonusDeRecursos: { vidaMaxima: 25, manaMaxima: 15, folegoMaximo: 15 } },
 ] as const satisfies readonly DefinicaoDeEquipamento[]
 
@@ -116,7 +118,7 @@ export const SAQUES: Readonly<Record<string, SaqueDaCriatura>> = {
   'inimigo.bau': { moedas: moedas(0.7, 1, 5), itens: [item('material.copar', 0.4, 1, 3)], primeiraVitoria: { moedas: 25, xp: 115 } },
   'inimigo.cavaleiro': { moedas: moedas(0.3, 1, 3), itens: [item('item.espolio.osso', 0.4), item('material.iarann', 0.6, 1, 3), peca('caminho.lamina-de-geada', 0.02)], primeiraVitoria: { moedas: 25, xp: 130 } },
   'inimigo.rei-esquecido': { moedas: moedas(0.6, 1, 4), itens: [item('item.espolio.osso', 0.4), peca('caminho.manto-do-rei', 0.05), peca('caminho.cetro-do-rei', 0.04), item('item.consumivel.carmesim-frasco', 0.05)], primeiraVitoria: { moedas: 80, xp: 400 } },
-  'inimigo.duende': { moedas: moedas(0.7, 1, 4), itens: [item('material.copar', 0.4, 1, 3)], primeiraVitoria: { moedas: 30, xp: 180 } },
+  'inimigo.duende': { moedas: moedas(0.7, 1, 4), itens: [item('material.copar', 0.4, 1, 3), peca('caminho.punhal-do-duende', 0.03)], primeiraVitoria: { moedas: 30, xp: 180 } },
   'inimigo.ogro': { moedas: null, itens: [item('item.espolio.couro', 0.6, 1, 3), item('material.iarann', 0.6, 1, 3)], primeiraVitoria: { moedas: 35, xp: 220 } },
   'inimigo.chama': { moedas: null, itens: [item('item.espolio.rubi', 0.09), item('material.luaidhe', 0.7), peca('caminho.cajado-de-brasa', 0.02)], primeiraVitoria: { moedas: 35, xp: 230 } },
   'inimigo.golem': { moedas: null, itens: [item('material.luaidhe', 0.8, 2, 4), item('material.airgead', 0.6, 1, 3), item('item.espolio.rubi', 0.08)], primeiraVitoria: { moedas: 40, xp: 260 } },

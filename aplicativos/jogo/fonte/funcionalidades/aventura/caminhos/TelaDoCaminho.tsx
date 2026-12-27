@@ -168,8 +168,8 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
           <FaixaDoAnimo partida={partida} dentro />
           <h4>Saque e chance por vitória</h4>
           <ul className={estilos.saque}>
-            {listarSaque(idDoInimigo, obterBonusNosCaminhos(partida, CARTAS).saquePercentual).map(({ id, nome, icone, chance, raro }) => (
-              <li key={id} data-raro={raro}><IconeDoJogo icone={icone} tamanho={32} /><span>{nome}</span><strong>{chance}</strong></li>
+            {listarSaque(idDoInimigo, obterBonusNosCaminhos(partida, CARTAS).saquePercentual, partida).map(({ id, nome, icone, chance, raro, garantia }) => (
+              <li key={id} data-raro={raro}><IconeDoJogo icone={icone} tamanho={32} /><span>{nome}{garantia ? <small>{garantia}</small> : null}</span><strong>{chance}</strong></li>
             ))}
           </ul>
         </Card>

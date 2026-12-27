@@ -18,7 +18,7 @@ CRAWL = {
     'arma.viga-do-vigia': 'weapon/giant_spiked_club', 'escudo.da-passagem': 'armour/shields/large_shield2', 'reliquia.selo-de-dun-liath': 'amulet/celtic_yellow',
     'arma.vigia-lanca': 'weapon/spear2', 'arma.bastiao-maca': 'weapon/mace_large2', 'arma.grianchloch-maca': 'weapon/artefact/urand_eos', 'arma.grianchloch-espada': 'weapon/triple_sword2', 'armadura.fundicao-pesada-peitoral': 'armour/plate1', 'armadura.acolito-vestes': 'armour/robe2',
     'caminho.adaga-viscosa': 'weapon/artefact/urand_spriggans_knife', 'caminho.lamina-de-geada': 'weapon/artefact/urand_chilly_death', 'caminho.cetro-do-rei': 'staff/staff01',
-    'caminho.cajado-de-brasa': 'weapon/artefact/urand_firestarter', 'caminho.espada-do-dragao': 'weapon/artefact/urand_morg',
+    'caminho.cajado-de-brasa': 'weapon/artefact/urand_firestarter', 'caminho.espada-do-dragao': 'weapon/artefact/urand_morg', 'caminho.punhal-do-duende': 'weapon/short_sword3',
     'armadura.stan-bracadeiras-rebitadas': 'armour/glove4', 'item.dun-liath.registro-arquivo': 'book/metal_blue', 'item.guarnicao-suprimento-registroDeDados': 'book/manual1',
 }
 # Técnicas: a moldura escura da fonte fica, porque separa a técnica de um item.

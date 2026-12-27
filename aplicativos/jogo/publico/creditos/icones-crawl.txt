@@ -58,6 +58,7 @@ item.dun-liath.registro-arquivo.png <- book/metal_blue.png
 item.guarnicao-suprimento-registroDeDados.png <- book/manual1.png
 caminho.adaga-viscosa.png <- weapon/artefact/urand_spriggans_knife.png
 caminho.lamina-de-geada.png <- weapon/artefact/urand_chilly_death.png
+caminho.punhal-do-duende.png <- weapon/short_sword3.png
 caminho.cetro-do-rei.png <- staff/staff01.png
 caminho.cajado-de-brasa.png <- weapon/artefact/urand_firestarter.png
 caminho.espada-do-dragao.png <- weapon/artefact/urand_morg.png
