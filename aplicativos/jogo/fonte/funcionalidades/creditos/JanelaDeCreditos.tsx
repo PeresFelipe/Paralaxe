@@ -52,7 +52,7 @@ export default function JanelaDeCreditos({ aoFechar }: { aoFechar: () => void })
         <h2 id={`${id}-titulo`}>Créditos e licenças</h2>
         <p id={`${id}-descricao`}>Arte, autoria e contribuições que dão vida à jornada.</p>
       </div>
-      <Button variant="icon" aria-label="Fechar créditos" onClick={aoFechar}>×</Button>
+      <Button variant="secondary" size="sm" aria-label="Fechar créditos" onClick={aoFechar}>Fechar</Button>
     </header>
     <div className={estilos.content} tabIndex={0} role="region" aria-label="Contribuições ao Paralaxe">
       {catalogo.grupos.map((grupo) => {

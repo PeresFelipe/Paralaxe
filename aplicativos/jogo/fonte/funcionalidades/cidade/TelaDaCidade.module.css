@@ -17,7 +17,7 @@
  border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-sunken);
 }
 .local > :global([data-ui-slot='label']) { display: grid; gap: var(--ui-space-1); min-width: 0; text-align: start; }
-.local.local strong { font-family: var(--ui-font-family-body); color: var(--ui-color-text); font-size: var(--ui-font-size-lg); line-height: var(--ui-line-height-tight); }
+.local.local strong { font-family: var(--ui-font-family-display); font-weight: var(--ui-font-weight-regular); color: var(--ui-color-text); font-size: var(--ui-font-size-lg); line-height: var(--ui-line-height-tight); }
 .local > :global([data-ui-slot='label']) > span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); line-height: var(--ui-line-height-normal); }
 .raiz :global(.cidade-contexto-disposicao) { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
 .raiz :global(.contexto-arte--cidade) { min-height: var(--ui-size-city-scene-height); }

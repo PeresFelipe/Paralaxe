@@ -36,7 +36,7 @@ export default function TelaDeSelecaoDePersonagens({
       <header className={estilos.cabecalho}>
         <div className={estilos.identidade}>
           <p className={estilos.marca}><LogoDoParalaxe /></p>
-          <span className={estilos.rotuloMarca}>SUA JORNADA</span>
+          <span className={estilos.rotuloMarca}>Sua jornada</span>
         </div>
         <Button variant="primary" size="md" className={estilos.novo} onClick={aoCriar}>
           <span aria-hidden="true">+</span> Novo personagem

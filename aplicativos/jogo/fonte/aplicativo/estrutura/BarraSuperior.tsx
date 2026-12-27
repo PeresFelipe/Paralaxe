@@ -28,7 +28,7 @@ export default function BarraSuperior({ partida, nomeDaClasse, trabalhos, destin
         <div>
           <strong className="jogador-nome">{partida.personagem.nome}</strong>
           <span>
-            {nomeDaClasse} · Nível {partida.personagem.nivel}
+            Nv. {partida.personagem.nivel} · {nomeDaClasse}
           </span>
         </div>
       </div>

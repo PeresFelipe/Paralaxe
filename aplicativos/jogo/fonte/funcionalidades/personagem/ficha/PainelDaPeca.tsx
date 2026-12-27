@@ -39,7 +39,7 @@ export default function PainelDaPeca({ partida, espaco, pendente, aoEquipar, aoR
     <Card as="section" className={estilos.painel} aria-labelledby="peca-titulo">
       <div className={estilos.painelTitulo} ref={tituloRef}>
         <h2 id="peca-titulo">{rotulosDosEspacos[espaco]}</h2>
-        <Button variant="ghost" size="sm" onClick={aoFechar}>Fechar</Button>
+        <Button variant="secondary" size="sm" onClick={aoFechar}>Fechar</Button>
       </div>
       {emUso && definicao ? (
         <div className={estilos.peca}>

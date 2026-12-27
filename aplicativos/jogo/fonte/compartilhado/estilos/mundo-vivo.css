@@ -626,8 +626,20 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 .game-shell [data-ui="card"], .contexto-arte, .personagem-efigie, .subnavegacao { border-radius: var(--ui-radius-xl); }
 .game-shell [data-ui="card"] h2, .game-shell [data-ui="card"] > h3 { color: var(--ui-color-text); font: var(--ui-font-weight-regular) var(--ui-font-size-lg)/var(--ui-line-height-tight) var(--ui-font-family-display); letter-spacing: normal; }
 /* Títulos dividem as linhas por igual; parágrafos não deixam uma palavra sozinha no fim. */
-.game-shell :is(h1, h2, h3) { text-wrap: balance; }
-.game-shell :is(p, small, li) { text-wrap: pretty; }
+:where(.game-shell, dialog, .entrada-estrutura) { text-wrap-style: pretty; }
+:where(.game-shell, dialog, .entrada-estrutura) :is(h1, h2, h3) { text-wrap: balance; }
+/* Três tamanhos de título abaixo do nome da tela: janela e ofício (xl), cartão (lg), item de lista (md). O navegador criava outros. */
+:where(.game-shell, dialog, .entrada-estrutura) :where(h2, h3) { font-size: var(--ui-font-size-lg); line-height: var(--ui-line-height-tight); }
+:where(.game-shell, dialog, .entrada-estrutura) :where(h4) { font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-tight); }
+.jogador-identidade > div:last-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Ação sozinha no cartão ocupa a largura no celular; ao lado de outra, as duas dividem a linha. */
+@media (max-width: 480px) {
+  :is(.game-shell [data-ui="card"], .criacao-foco) button[data-variant="primary"]:only-of-type { inline-size: 100%; max-inline-size: none; }
+  :is(.game-shell, .criacao-foco) .botao-linhaDeDados > button[data-variant="primary"] { flex: 1 1 auto; }
+}
+.confirmar-painel { gap: var(--ui-space-3); }
+.game-shell .confirmar-painel.confirmar-painel > button { flex: none; }
+.confirmar-painel > button > [data-ui-slot="label"] { white-space: nowrap; }
 .confirmar-painel > div { display: grid; gap: var(--ui-space-2); }
 .confirmar-painel :is(h3, p) { margin: 0; }
 /* O vão entre blocos já vem da tela; margem própria aqui dobraria a distância. */

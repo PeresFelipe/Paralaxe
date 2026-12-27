@@ -26,7 +26,7 @@ export default function ComoJogar({ aoFechar, aoComecar }: {
     <Modal className={estilos.janela} labelledBy={tituloId} onClose={aoFechar}>
       <header className={estilos.cabecalho}>
         <h2 id={tituloId}>Como jogar</h2>
-        <Button variant="ghost" size="sm" onClick={aoFechar} aria-label="Fechar Como jogar">{aoComecar ? 'Pular' : 'Fechar'}</Button>
+        <Button variant={aoComecar ? 'ghost' : 'secondary'} size="sm" onClick={aoFechar} aria-label="Fechar Como jogar">{aoComecar ? 'Pular' : 'Fechar'}</Button>
       </header>
       <CenaDoGuia assunto={licao.cena} />
       <div className={estilos.licao} aria-live="polite">

@@ -40,6 +40,9 @@ Modelo de cada versão (use só as seções que tiverem itens):
 
 ### Correções
 
+- Um pente fino no visual: títulos, espaços e botões seguem o mesmo padrão em todas as telas, e o botão principal ocupa a largura do cartão no celular.
+- Palavras de botões não partem mais no meio, e as frases não deixam uma palavra sozinha na última linha.
+- A tela de escolher personagem ganhou as cores e a letra do resto do jogo.
 - A bolsa e o Banco cheios ficaram bem mais leves no celular: os ícones fora da tela param de se mexer.
 - O guia agora abre o caminho certo quando você já está na tela da Aventura.
 - Na masmorra, o aviso de caminho fechado só aparece quando havia mesmo outro para escolher.

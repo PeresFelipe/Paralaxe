@@ -1,7 +1,7 @@
 .tela { display: grid; gap: var(--ui-space-4); min-width: 0; }
 .tela p { margin: 0; }
 .contador { color: var(--ui-color-text-muted); font-variant-numeric: tabular-nums; }
-.lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-270px)), 1fr)); gap: var(--ui-space-4); margin: 0; padding: 0; list-style: none; }
+.lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pedidos-largura-do-cartao)), 1fr)); gap: var(--ui-space-4); margin: 0; padding: 0; list-style: none; }
 /* Em coluna, para os botões encostarem embaixo e alinharem com os do cartão vizinho. */
 .lista > li { display: grid; min-width: 0; }
 .pedido { display: flex; flex-direction: column; gap: var(--ui-space-3); min-width: 0; }

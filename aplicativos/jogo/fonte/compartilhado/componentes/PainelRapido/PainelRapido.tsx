@@ -29,15 +29,15 @@ export default function PainelRapido({ rotulo, aoFechar, children, icone }: Prop
           </div>
         </div>
         <Button
-          variant="ghost"
+          variant="secondary"
+          size="sm"
           type="button"
           autoFocus
           className={estilos.fechar}
           onClick={aoFechar}
           aria-label={`Fechar ${rotulo}`}
-          title={`Fechar ${rotulo}`}
         >
-          <span aria-hidden="true">×</span>
+          Fechar
         </Button>
       </header>
       <div className={estilos.corpo}>{children}</div>

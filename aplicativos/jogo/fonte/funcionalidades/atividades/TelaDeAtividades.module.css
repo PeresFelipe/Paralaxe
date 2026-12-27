@@ -301,9 +301,10 @@
 }
 @media (prefers-reduced-motion: reduce) { .options .option { transition: none; } }
 
-/* Painel do ofício aberto pelos quadrados. */
-.painel { animation: abrir-oficio var(--ui-transition-normal); }
-.painelTitulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); margin-block-end: var(--ui-space-3); }
+/* Painel do ofício aberto pelos quadrados: o mesmo vão entre todos os blocos. */
+.painel { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3); animation: abrir-oficio var(--ui-transition-normal); }
+.painel.painel > * { margin-block: 0; }
+.painelTitulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
 .painelTitulo h2 { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; color: var(--ui-color-text); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); }
 .painelTitulo button { margin-inline-start: auto; }
 .workbench .levelStrip:first-child { margin-top: 0; padding-top: 0; border-top: 0; }

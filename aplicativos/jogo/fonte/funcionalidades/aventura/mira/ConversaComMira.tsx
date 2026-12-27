@@ -31,7 +31,7 @@ export default function ConversaComMira({ conversa, aoTerminar, aoFechar }: {
       <header className={estilos.cabecalho}>
         {conversa.presente ? <RetratoDoMorador modo="mira" grande /> : null}
         <div><h2 id={tituloId} ref={titulo} tabIndex={-1}>{conversa.titulo}</h2>{conversa.presente ? <p>Mira</p> : null}</div>
-        {aoFechar && !resposta ? <Button variant="ghost" size="sm" onClick={aoFechar}>Fechar</Button> : null}
+        {aoFechar && !resposta ? <Button variant="secondary" size="sm" onClick={aoFechar}>Fechar</Button> : null}
       </header>
       <div className={estilos.texto}>{(resposta?.reacao ?? conversa.linhas).map(linha => <p key={linha}>{linha}</p>)}</div>
       {resposta && conversa.licao ? <section className={estilos.licao}>

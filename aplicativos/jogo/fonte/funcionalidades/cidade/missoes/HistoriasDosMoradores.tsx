@@ -29,7 +29,7 @@ function JanelaDaHistoria({ partida, janela: { missao, tipo }, ocupado, erro, ao
       <header className={estilos.cabecalho}>
         <RetratoDoMorador modo={missao.morador} grande />
         <div><h2 id={tituloId}>{tipo === 'lembrancas' ? `A história de ${nome}` : capitulo?.titulo}</h2><p>{nome}</p></div>
-        <Button variant="ghost" size="sm" onClick={aoFechar}>Fechar</Button>
+        <Button variant="secondary" size="sm" onClick={aoFechar}>Fechar</Button>
       </header>
       {tipo === 'lembrancas' ? missao.capitulos.slice(0, concluidos).map(item => (
         <section key={item.titulo} className={estilos.texto}><h3>{item.titulo}</h3>{item.desfecho(partida).map(linha => <p key={linha}>{linha}</p>)}</section>
