@@ -7,13 +7,15 @@ import { consultarResultadoDaIncursaoAutomatica, obterDificuldadesDesbloqueadasD
 import { aceitarContrato, iniciarExpedicao, resolverSala, seguirCaminho, decidirProtetor, extrairExpedicao,
   iniciarIncursao, finalizarIncursao, cancelarIncursao, mapaDaMasmorra, type AcaoDaMasmorra, type ResultadoDaAcaoDaMasmorra } from './acoesDaMasmorra'
 import type { PersistirAlteracaoDaPartida } from '@/compartilhado/partida/alteracoesDaPartida'
+import type { VoltaDaExpedicao } from './voltaDaExpedicao'
+
 export interface PropriedadesDaMasmorra {
   partida: PartidaLocal
   prepararRisco: () => Promise<PartidaLocal>
   aoAlterarPartida: PersistirAlteracaoDaPartida
   aoAlterarEstadoDeRisco?: (ativo: boolean) => void
   aoAlterarEstadoDePreparacao?: (ativo: boolean) => void
-  aoRetorno?: () => void
+  aoRetorno?: (volta?: VoltaDaExpedicao) => void
 }
 export const nomesDasDificuldades: Record<DificuldadeDaMasmorra, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', impossivel: 'Impossível' }
 export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAlterarEstadoDeRisco, aoAlterarEstadoDePreparacao, aoRetorno }: PropriedadesDaMasmorra) {
@@ -89,7 +91,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
   const tratarResolver = (acoes: AcoesDoJogadorNaSala = {}, propagarFalha = false) => executar(resolverSala(acoes), false, undefined, propagarFalha)
   const tratarCaminho = (id: string, propagarFalha = true) => executar(seguirCaminho(id), false, undefined, propagarFalha)
   const tratarProtetor = (decisao: 'morto' | 'poupado') => executar(decidirProtetor(decisao), false, undefined, true)
-  const tratarExtrair = (propagarFalha = false) => executar(extrairExpedicao, false, () => { definirPreparando(false); aoRetorno?.() }, propagarFalha)
+  const tratarExtrair = (propagarFalha = false) => executar(extrairExpedicao, false, () => { definirPreparando(false); aoRetorno?.(ultimaResposta.current?.volta) }, propagarFalha)
   const tratarIniciarIncursao = () => executar(iniciarIncursao(presetDeIncursao, Date.now() >>> 0), true)
   const tratarFinalizarIncursao = () => executar(finalizarIncursao)
   const tratarCancelarIncursao = () => executar(cancelarIncursao)

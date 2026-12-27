@@ -1,6 +1,6 @@
 /** @file O que mostrar primeiro em cada lugar e como descrever o saque. */
 import { CAMINHOS, obterDefinicaoDeEquipamento, obterSaque } from '@paralaxe/conteudo'
-import { aumentarChance, caminhoEstaAberto, contarVitorias, type DefinicaoDeInimigo, type DefinicaoDoCaminho, type PartidaLocal, type TipoDeDano } from '@paralaxe/dominio'
+import { aumentarChance, caminhoEstaAberto, contarVitorias, type DefinicaoDeInimigo, type DefinicaoDoCaminho, type ItemObtido, type PartidaLocal, type TipoDeDano } from '@paralaxe/dominio'
 import { obterIconeDoEquipamento, obterIconeDoItem, type NomeDoIconeDoJogo } from '@/compartilhado/apresentacao/iconesDosRecursos'
 import { rotulosDosItens } from '@/compartilhado/apresentacao/rotulosDoJogo'
 import { nomearDano } from '@/funcionalidades/personagem/tecnicas/tecnicas'
@@ -25,6 +25,8 @@ export function descreverItem(id: string, equipamento: boolean): { nome: string;
     ? { nome: obterDefinicaoDeEquipamento(id)?.nome ?? 'Equipamento', icone: obterIconeDoEquipamento(id) }
     : { nome: rotulosDosItens[id] ?? 'Item', icone: obterIconeDoItem(id) }
 }
+
+export const listarNomes = (itens: readonly ItemObtido[]) => itens.map(item => `${item.quantidade}× ${descreverItem(item.idDaDefinicao, item.equipamento).nome}`).join(', ')
 
 const faixa = (minimo: number, maximo: number) => minimo === maximo ? `${minimo}` : `${minimo} a ${maximo}`
 export interface LinhaDoSaque { id: string; nome: string; icone: NomeDoIconeDoJogo | undefined; chance: string; raro: boolean }

@@ -4,6 +4,8 @@ import { CLASSES_DE_PERSONAGEM, DUN_LIATH_FACIL, PRESENTES_INICIAIS } from '@par
 import { criarPartidaLocal, iniciarIncursaoAutomatica, iniciarMasmorra, type ExpedicaoNaMasmorra, type PartidaLocal } from '@paralaxe/dominio'
 import type { FormaDeJogar } from './entrada/formaDeJogar'
 import BancadaDaMasmorra from './BancadaDaMasmorra'
+import CartaoDaVolta from './CartaoDaVolta'
+import { extrairExpedicao } from './acoesDaMasmorra'
 
 const agora = '2026-12-25T12:00:00.000Z'
 const nova = criarPartidaLocal({ idDaPartida: 'bancada', criadoEm: agora, versaoDoConteudo: 'teste', nomeDoPersonagem: 'Teste', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
@@ -57,5 +59,18 @@ describe('salas da expedição', () => {
     const html = mostrar(naSala('sala.fairtheoir', { concluido: true, idsDasSalasResolvidas: ['sala.fairtheoir'] }))
     expect(html).toContain('Retornar à Cidade Livre')
     expect(contarPrincipais(html)).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('volta à cidade', () => {
+  it('conta os prêmios da primeira conclusão e o que foi para o Banco com a bolsa cheia', () => {
+    const dificil = naSala('sala.fairtheoir', { concluido: true, dificuldade: 'dificil', bolsaDaExpedicao: [{ idDaDefinicao: 'item.fairtheoir-fragmento', quantidade: 1 }] })
+    const mostrarVolta = (partida: PartidaLocal) => renderToStaticMarkup(<CartaoDaVolta volta={extrairExpedicao(partida, agora).volta!} aoFechar={() => {}} />)
+    const normal = mostrarVolta(dificil)
+    expect(normal).toContain('Fragmento de Fairtheoir')
+    expect(normal).toMatch(/Prêmio da primeira conclusão: <strong[^>]*>1× Escudo do Último Vigia/)
+    expect(normal).not.toContain('Banco')
+    const cheia = { ...dificil, personagem: { ...dificil.personagem, inventario: Array.from({ length: 24 }, (_, i) => ({ idDaDefinicao: `material.teste-${i}`, quantidade: 1 })) } }
+    expect(mostrarVolta(cheia)).toContain('Foi para o Banco: 1× Fragmento de Fairtheoir, 1× Escudo do Último Vigia.')
   })
 })

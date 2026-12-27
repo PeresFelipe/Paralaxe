@@ -2448,6 +2448,8 @@ Banco é separado do inventário carregado.
 
 Bolsa de Expedição separa saques de Masmorra em risco.
 
+Saque que não cabe na bolsa vai para o Banco. Nas lutas dos caminhos, com os dois cheios, ele fica para trás. Na volta da Masmorra e da Incursão nada se perde nem impede a saída: em último caso, a bolsa passa do limite e só volta a aceitar itens quando houver espaço.
+
 Projeto para quando houver mais Relíquias: elas ficam no **Relicário**, com os dados abaixo. Hoje a única, o Selo de Dún Liath, fica na Bolsa, e o Relicário guarda o Códice.
 
 

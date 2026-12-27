@@ -102,7 +102,7 @@ describe("capacidade do inventário nos fluxos de aquisição da versão 0.1", (
     }, '2026-09-10T12:01:00.000Z')).toThrow("espaço na bolsa")
   })
 
-  it("exige espaço para os suprimentos do contrato e para todos os saques antes da extração", () => {
+  it("exige espaço para os suprimentos do contrato, mas nunca prende quem volta da expedição", () => {
     const completo = comCompletoDistintoInventario(criarPartida(), { idDaDefinicao: 'material.cloch', quantidade: 1 })
     expect(() => aceitarContratoDeDunLiath(completo, '2026-09-10T12:01:00.000Z')).toThrow('espaço na bolsa')
 
@@ -112,7 +112,8 @@ describe("capacidade do inventário nos fluxos de aquisição da versão 0.1", (
       bolsaDaExpedicao: [{ idDaDefinicao: "item.dun-liath.viga", quantidade: 1 }],
     }
     const ativo = { ...completo, masmorra: { ...completo.masmorra, expedicaoAtiva: execucao } }
-    expect(() => extrairExpedicaoDaMasmorra(ativo, '2026-09-10T12:03:00.000Z')).toThrow('espaço na bolsa')
-    expect(ativo.masmorra.expedicaoAtiva).not.toBeNull()
+    const deVolta = extrairExpedicaoDaMasmorra(ativo, '2026-09-10T12:03:00.000Z')
+    expect(deVolta.masmorra.expedicaoAtiva).toBeNull()
+    expect(deVolta.personagem.banco.inventario).toEqual([{ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 }])
   })
 })

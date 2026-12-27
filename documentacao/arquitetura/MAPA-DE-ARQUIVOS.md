@@ -291,6 +291,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`CenaDoLugar.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/CenaDoLugar.tsx) | Canvas do lugar. Os botões abaixo da cena oferecem as mesmas criaturas a quem não usa o toque. |
+| [`ListaDeItens.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/ListaDeItens.tsx) | Itens ganhos, com desenho, quantidade e nome. |
 | [`MapaDosCaminhos.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/MapaDosCaminhos.tsx) | Caminhos em sequência, cada um com a sua cena. Tocar na faixa leva direto ao lugar; não há viagem. |
 | [`MiniaturaDaCriatura.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/MiniaturaDaCriatura.tsx) | Retrato pequeno e animado de uma criatura, para botões e para o mapa. |
 | [`TelaDoCaminho.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/TelaDoCaminho.tsx) | Um lugar da Aventura: criaturas soltas na cena, a escolhida em destaque e o duelo no mesmo palco. |
@@ -316,10 +317,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`BancadaDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/BancadaDaMasmorra.tsx) | Fluxo de Dún Liath: contrato, preparação segura, expedição por salas e retorno. |
 | [`BolsaDaExpedicao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/BolsaDaExpedicao.tsx) | O que foi achado na expedição e ainda se perde numa derrota. |
+| [`CartaoDaVolta.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/CartaoDaVolta.tsx) | Cartão com tudo o que veio da última expedição. Fica na tela até ser fechado ou a pessoa sair da Aventura. |
 | [`acoesDaMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/acoesDaMasmorra.ts) | Casos de uso de Dún Liath: cada comando deriva a transição da partida recebida pela fila. |
 | [`textosDasSalas.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/textosDasSalas.ts) | Texto de ambientação por ID; rotas, inimigos e efeitos das salas vêm dos catálogos e do domínio. |
 | [`useMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/useMasmorra.ts) | Controle da tela da masmorra: pausa o trabalho, envia cada comando para salvar e guarda mensagem, luta e estado de espera. |
 | [`visualizacaoDaMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/visualizacaoDaMasmorra.ts) | Posição das salas no mapa pequeno e quais já podem aparecer. |
+| [`voltaDaExpedicao.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/voltaDaExpedicao.ts) | O que mudou na bolsa e no Banco ao sair de Dún Liath ou receber uma incursão. |
 
 ### funcionalidades/aventura/masmorra/entrada
 
@@ -660,6 +663,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`amizades.ts`](../../pacotes/dominio/fonte/cidade/amizades.ts) | Amizade com os moradores: cresce com pedidos feitos e nunca diminui. |
 | [`armazenamento.ts`](../../pacotes/dominio/fonte/cidade/armazenamento.ts) | Capacidade e transferências entre inventário e banco. Pilhas ocupam um espaço por definição; equipamentos são instâncias individuais. |
 | [`economia.ts`](../../pacotes/dominio/fonte/cidade/economia.ts) | Compras e vendas no mercado de personagens não jogáveis. A oferta vem do catálogo; saldo e capacidade vêm da partida. |
+| [`entregaDeItens.ts`](../../pacotes/dominio/fonte/cidade/entregaDeItens.ts) | Entrega de saque e prêmios: primeiro a bolsa, depois o banco. |
 | [`legadoDaCidade.ts`](../../pacotes/dominio/fonte/cidade/legadoDaCidade.ts) | Regras das obras da cidade: o que cada projeto exige, quando pode ser feito, em que estágio a cidade está e o bônus permanente. |
 | [`missoes.ts`](../../pacotes/dominio/fonte/cidade/missoes.ts) | Missões dos moradores (GDD §39 e §67): capítulos de conversa, tarefa e desfecho. |
 | [`quadroDePedidos.ts`](../../pacotes/dominio/fonte/cidade/quadroDePedidos.ts) | Quadro de Pedidos: cinco pedidos de moradores, dos quais três fecham o quadro e pagam um pacote de cartas. |

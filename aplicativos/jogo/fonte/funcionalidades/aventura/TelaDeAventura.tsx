@@ -2,6 +2,9 @@ import type { PersistirAlteracaoDaPartida } from '@/compartilhado/partida/altera
 /** @file Navegação e composição das telas de Aventura. */
 import { IconeDoJogo } from "@/compartilhado/componentes/jogo";
 import { Button, Card } from "@/compartilhado/componentes/interface";
+import { useState } from "react";
+import CartaoDaVolta from "./masmorra/CartaoDaVolta";
+import type { VoltaDaExpedicao } from "./masmorra/voltaDaExpedicao";
 import ExpedicaoComTreino from "./masmorra/treino/ExpedicaoComTreino";
 import FaixaDoAnimo from "@/funcionalidades/animo/FaixaDoAnimo";
 import MapaDosCaminhos from "./caminhos/MapaDosCaminhos";
@@ -41,6 +44,7 @@ export default function ComponenteDaTelaDeAventura({
   // Mira, a única parceira, só aparece depois de uma masmorra que ainda não existe. Até lá o grupo não ocupa a tela.
   const temGrupo = partida.grupo.marcoDeMira !== "desconhecida";
   const [idDoCaminho, definirIdDoCaminho] = usePreferenciaDeTela<string>(`${partida.idDaPartida}.caminho`, CAMINHOS[0]!.id, CAMINHOS.map(({ id }) => id));
+  const [volta, definirVolta] = useState<VoltaDaExpedicao | null>(null);
   if (telaDoJogo === "grupo" && temGrupo) {
     return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} />;
   }
@@ -69,7 +73,7 @@ export default function ComponenteDaTelaDeAventura({
         aoAlterarPartida={aoPersistir}
         aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
         aoAlterarEstadoDePreparacao={aoAlterarEstadoDePreparacao}
-        aoRetorno={() => aoTelaDoJogo("visaoGeral")}
+        aoRetorno={(trazida) => { definirVolta(trazida ?? null); aoTelaDoJogo("visaoGeral"); }}
       />
     );
   }
@@ -81,6 +85,7 @@ export default function ComponenteDaTelaDeAventura({
           <h1 className="destaque-titulo">Aventura</h1>
         </div>
       </div>
+      {volta ? <CartaoDaVolta volta={volta} aoFechar={() => definirVolta(null)} /> : null}
       <FaixaDoAnimo partida={partida} />
       <MapaDosCaminhos partida={partida} aoAbrir={id => { definirIdDoCaminho(id); aoTelaDoJogo("servico"); }} />
       <div className={estilosDoMapa.outros}>

@@ -33,6 +33,14 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - Ferramentas feitas com espólios dão 5% de itens a mais.
 - Na árvore de Prestígio, Ritmo de Combate, Mestre do Ritmo, Sobrecarga e Bastião Sagrado agora premiam quem alterna técnicas. Refazer a árvore continua de graça.
 - Cada técnica ganhou o próprio desenho.
+- Quando a bolsa enche, o que você ganha nas lutas dos caminhos vai para o Banco. Só fica para trás se os dois estiverem cheios.
+- Ao voltar de Dún Liath, um cartão mostra tudo o que você trouxe e os prêmios da primeira conclusão, como o escudo e o lacre.
+- Chaves e o Lacre do Comandante abrem portas mesmo guardados no Banco.
+
+### Correções
+
+- Com a bolsa cheia, não dava para sair de Dún Liath nem receber a Incursão Automática. Agora o que não cabe vai para o Banco.
+- Vender ou guardar uma peça durante o reforço gastava o material sem reforçar nada. Agora o jogo não deixa.
 
 ## 0.31.0 - 26/12/2026
 

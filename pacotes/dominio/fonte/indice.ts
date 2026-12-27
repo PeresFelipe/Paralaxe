@@ -38,6 +38,7 @@ export * from './oficios/vidaReal'
 export * from './combate/caminhos'
 export * from './oficios/continuidade'
 export * from './cidade/armazenamento'
+export * from './cidade/entregaDeItens'
 export * from './cidade/vigiliaDaCidade'
 export * from './cidade/legadoDaCidade'
 

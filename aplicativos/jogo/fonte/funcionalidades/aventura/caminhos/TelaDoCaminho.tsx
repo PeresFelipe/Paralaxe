@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CARTAS, obterDefinicaoDeInimigo, obterSaque } from '@paralaxe/conteudo'
-import { ANIMO_MAXIMO, XP_DO_LOBO_REPETIDO, contarVitorias, obterAnimo, obterBonusNosCaminhos, type DefinicaoDoCaminho, type EspacoDaCarta, type ItemObtido } from '@paralaxe/dominio'
+import { ANIMO_MAXIMO, XP_DO_LOBO_REPETIDO, contarVitorias, obterAnimo, obterBonusNosCaminhos, type DefinicaoDoCaminho, type EspacoDaCarta } from '@paralaxe/dominio'
 import FaixaDoAnimo from '@/funcionalidades/animo/FaixaDoAnimo'
 import CartaEmUso from '@/funcionalidades/cartas/CartaEmUso'
 import { catalogoDeCombate } from '@/funcionalidades/aventura/duelo/combateDaEstrada'
@@ -24,8 +24,9 @@ import { obterTomDoDesfecho, obterTomDoRegistro } from '@/compartilhado/apresent
 import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/funcionalidades/aventura/masmorra/luta/PainelDaLuta'
 import { lerMomentoDaLuta } from '@/funcionalidades/aventura/masmorra/luta/reproducaoDaLuta'
 import CenaDoLugar from './CenaDoLugar'
-import { descreverItem, escolherCriatura, listarFraquezas, listarSaque, obterCaminhoAbertoPor } from './escolhas'
+import { escolherCriatura, listarFraquezas, listarNomes, listarSaque, obterCaminhoAbertoPor } from './escolhas'
 import { ficaAoArLivre, obterCenario } from './lugares'
+import ListaDeItens from './ListaDeItens'
 import MiniaturaDaCriatura from './MiniaturaDaCriatura'
 import { useLutaNoCaminho, type PropriedadesDaLutaNoCaminho } from './useLutaNoCaminho'
 import estilos from './caminhos.module.css'
@@ -33,16 +34,6 @@ import estilos from './caminhos.module.css'
 const titulos = { vitoria: 'Vitória', derrota: 'Derrota', tempoEsgotado: 'Ninguém venceu' } as const
 /** Tempo para ver o prêmio antes da próxima luta da sequência. */
 const PAUSA_NA_SEQUENCIA = 2200
-
-function ListaDeItens({ itens, rotulo }: { itens: readonly ItemObtido[]; rotulo: string }) {
-  if (itens.length === 0) return null
-  return <ul className={estilos.itens} aria-label={rotulo}>
-    {itens.map(({ idDaDefinicao, quantidade, equipamento }) => {
-      const { nome, icone } = descreverItem(idDaDefinicao, equipamento)
-      return <li key={idDaDefinicao} data-raro={equipamento}><IconeDoJogo icone={icone} tamanho={32} /><span><strong data-tom="ganho">{quantidade}×</strong> {nome}</span></li>
-    })}
-  </ul>
-}
 
 export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ...props }: PropriedadesDaLutaNoCaminho & {
   caminho: DefinicaoDoCaminho; aoAbrirCaminho: (id: string) => void; aoVerCartas: (espaco: EspacoDaCarta) => void
@@ -211,7 +202,8 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
         </dl> : null}
         <ListaDeItens itens={ganhos.itens} rotulo="Itens ganhos" />
         {dobrados > 0 ? <p className={estilos.dobro}><IconeDoJogo icone="animo" tamanho={24} />{dobrados === 1 ? 'Saque em dobro' : `${dobrados} saques em dobro`} · Ânimo {obterAnimo(partida).pontos} de {ANIMO_MAXIMO}</p> : null}
-        {ganhos.deixados.length > 0 ? <p data-tom="atencao">Bolsa cheia. Ficou para trás: {ganhos.deixados.map(item => `${item.quantidade}× ${descreverItem(item.idDaDefinicao, item.equipamento).nome}`).join(', ')}.</p> : null}
+        {ganhos.noBanco.length > 0 ? <p data-tom="atencao">Bolsa cheia. Foi para o Banco: {listarNomes(ganhos.noBanco)}.</p> : null}
+        {ganhos.deixados.length > 0 ? <p data-tom="perigo">Bolsa e Banco cheios. Ficou para trás: {listarNomes(ganhos.deixados)}.</p> : null}
         {aberto ? <p>Um novo caminho se abriu: <strong>{aberto.nome}</strong>.</p> : null}
         {semParar ? <Button variant="secondary" fullWidth onClick={pararSequencia}>Parar de lutar</Button> : <>
           {temTrabalho ? <p className="atenuado">Seu trabalho voltou.</p> : null}

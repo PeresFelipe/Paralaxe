@@ -6,7 +6,7 @@ import {
 import {
   aceitarContratoDeDunLiath, ensinarEEquiparHabilidadesDeCombate,
   derivarEstatisticasDeCombateDoJogador, obterDificuldadesDesbloqueadasDaMasmorra,
-  gerarDunLiathProcedural, iniciarMasmorraComContinuidade, resolverSalaDaMasmorra,
+  gerarDunLiathProcedural, possuiNaBolsaOuNoBanco, iniciarMasmorraComContinuidade, resolverSalaDaMasmorra,
   retomarTrabalhoAposRisco, extrairExpedicaoDaMasmorra, escolherCaminhoNaMasmorra,
   contarMemoriasOuvidas, MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, obterEventosQueAPedraProcura,
   decidirDestinoDoProtetor, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica, cancelarIncursaoAutomatica,
@@ -16,9 +16,12 @@ import { obterVerboDaReceita } from '@/compartilhado/apresentacao/rotulosDoJogo'
 import { catalogoDeCombate } from '@/funcionalidades/aventura/duelo/combateDaEstrada'
 import { obterPecasDeCombateMelhores } from '@/funcionalidades/personagem/ficha/pecas'
 import { contarCurasProntas, CURAS_RECOMENDADAS, prepararCuras } from '@/funcionalidades/aventura/suprimentos/suprimentos'
+import { descreverIdaAoBanco, lerVolta, type VoltaDaExpedicao } from './voltaDaExpedicao'
 import { descreverAchado, FRASES_DO_COMPARTIMENTO, nomearItem } from './sala/achados'
 export const catalogoDaMasmorra = { ...catalogoDeCombate, obterDefinicaoDeMasmorra }
 export interface ResultadoDaAcaoDaMasmorra { partida: PartidaLocal; mensagem: string; combate?: ResultadoDeCombate
+  /** Só ao sair da expedição. */
+  volta?: VoltaDaExpedicao
   /** O que a cena mostra sobre o ponto tocado ao resolver a sala. */
   descoberta?: { ponto: PontoDeBusca | null; texto: string | null; bom: boolean }
 }
@@ -48,7 +51,7 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
     if (!base || !obterDificuldadesDesbloqueadasDaMasmorra(atual.masmorra).includes(dificuldade)) throw new Error('Conclua a dificuldade anterior antes de entrar.')
     const estatisticas = derivarEstatisticasDeCombateDoJogador(atual, catalogoDaMasmorra)
     const definicao = dificuldade === 'facil' && !atual.masmorra.dunLiathFacilConquistado ? DUN_LIATH_FACIL : gerarDunLiathProcedural(base, semente, {
-      possuiLacreDoComandante: atual.personagem.inventario.some(item => item.idDaDefinicao === 'item.dun-liath.lacre-comandante' && item.quantidade > 0),
+      possuiLacreDoComandante: possuiNaBolsaOuNoBanco(atual, 'item.dun-liath.lacre-comandante'),
       eventosProcurados: obterEventosQueAPedraProcura(atual),
       destinoDoProtetor: atual.masmorra.dunLiathProtetor,
     })
@@ -113,17 +116,19 @@ export const seguirCaminho = (id: string): AcaoDaMasmorra => (atual, agora) => (
 export const decidirProtetor = (decisao: 'morto' | 'poupado'): AcaoDaMasmorra => (atual, agora) => ({
   partida: decidirDestinoDoProtetor(atual, decisao, agora), mensagem: decisao === 'poupado' ? 'Você poupa o protetor.' : 'Você mata o protetor. O indivíduo protegido foge.',
 })
-export const extrairExpedicao: AcaoDaMasmorra = (atual, agora) => ({
-  partida: retomarTrabalhoAposRisco(extrairExpedicaoDaMasmorra(atual, agora), agora),
-  mensagem: atual.masmorra.expedicaoAtiva?.concluido ? 'Dún Liath concluída! O que você achou está na sua bolsa, e seu trabalho voltou.' : 'Você voltou em segurança. O que você achou está na sua bolsa, e seu trabalho voltou.',
-})
+export const extrairExpedicao: AcaoDaMasmorra = (atual, agora) => {
+  const partida = retomarTrabalhoAposRisco(extrairExpedicaoDaMasmorra(atual, agora), agora)
+  const volta = lerVolta(atual, partida)
+  return { partida, volta, mensagem: `${volta.concluiu ? 'Dún Liath concluída!' : 'Você voltou em segurança.'} Seu trabalho voltou.` }
+}
 export const iniciarIncursao = (preset: PresetDeIncursao, semente: number): AcaoDaMasmorra => (atual, agora) => {
   if (!atual.masmorra.dunLiathFacilConquistado) throw new Error('Conclua Dún Liath Fácil antes de iniciar Incursão Automática.')
   return { partida: iniciarIncursaoAutomatica(atual, preset, atual.personagem.nivel, semente, agora), mensagem: 'Incursão Automática iniciada. Seu trabalho volta quando ela terminar ou for cancelada.' }
 }
 export const finalizarIncursao: AcaoDaMasmorra = (atual, agora) => {
   const encerrada = finalizarIncursaoAutomatica(atual, agora)
+  const banco = descreverIdaAoBanco(lerVolta(atual, encerrada))
   return { partida: encerrada, mensagem: encerrada.masmorra.ultimaIncursaoAutomatica?.sucesso
-    ? 'Incursão concluída! A recompensa está na sua bolsa, e seu trabalho voltou.' : 'A incursão falhou, mas você não perdeu nada. Seu trabalho voltou.' }
+    ? `Incursão concluída! A recompensa é sua.${banco ? ` ${banco}` : ''} Seu trabalho voltou.` : 'A incursão falhou, mas você não perdeu nada. Seu trabalho voltou.' }
 }
 export const cancelarIncursao: AcaoDaMasmorra = (atual, agora) => ({ partida: cancelarIncursaoAutomatica(atual, agora), mensagem: 'Incursão cancelada sem recompensas. Seu trabalho voltou.' })

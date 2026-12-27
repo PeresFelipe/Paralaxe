@@ -2,10 +2,9 @@
  * @file Fim da expedição: extrair o saque em segurança ou perdê-lo na derrota.
  * Uma derrota descarta a expedição, mas pode preservar a decisão narrativa sobre o Protetor.
  */
-import { verificarCapacidadeParaEquipamentoNoInventario, verificarCapacidadeParaPilhaNoInventario } from '../cidade/armazenamento'
-import type { InstanciaDeEquipamento } from '../personagem/equipamento'
+import { entregarItens, possuiNaBolsaOuNoBanco } from '../cidade/entregaDeItens'
 import type { PartidaLocal } from '../personagem/personagem'
-import { type DificuldadeDaMasmorra, type EquipamentoDaExpedicao, RECOMPENSA_DO_CONTRATO } from './tiposDaMasmorra'
+import { type DificuldadeDaMasmorra, RECOMPENSA_DO_CONTRATO } from './tiposDaMasmorra'
 
 /** Soma uma recompensa ao inventário; a verificação de capacidade é feita pelo fluxo que chama a função. */
 export function adicionarInventarioPilha(
@@ -23,25 +22,8 @@ export function adicionarInventarioPilha(
   )
 }
 
-/** Transforma os saques em instâncias eq-N, mantendo raridade e afixos e avançando a sequência da partida. */
-function materializarExpedicaoEquipamento(
-  partida: PartidaLocal,
-  saque: EquipamentoDaExpedicao[],
-) {
-  let proximaSequencia = partida.personagem.proximaSequenciaDeEquipamento
-  const criado: InstanciaDeEquipamento[] = saque.map((item) => ({
-    idDaInstancia: `eq-${proximaSequencia++}`,
-    idDaDefinicao: item.idDaDefinicao,
-    nivelDeReforco: 0,
-    raridade: item.raridade,
-    idsDosAfixos: [...item.idsDosAfixos],
-  }))
-
-  return { criado, proximaSequencia }
-}
-
 /**
- * Confere espaço para todo o saque antes de concluir a transferência.
+ * Entrega todo o saque: na bolsa, no banco se ela encher e, em último caso, na bolsa acima do limite.
  * Concede recompensas de contrato e primeira conclusão apenas quando suas condições ainda não foram registradas.
  */
 export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string): PartidaLocal {
@@ -55,46 +37,21 @@ export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string)
     throw new Error('O portão se fechou. Só há saída depois de enfrentar Fairtheoir.')
   }
 
-  let inventario = partida.personagem.inventario
-  for (const pilha of execucao.bolsaDaExpedicao) {
-    const previa: PartidaLocal = {
-      ...partida,
-      personagem: { ...partida.personagem, inventario },
-    }
-    verificarCapacidadeParaPilhaNoInventario(previa, pilha.idDaDefinicao, pilha.quantidade)
-    inventario = adicionarInventarioPilha(inventario, pilha.idDaDefinicao, pilha.quantidade)
-  }
-
   const anteriores = new Set<DificuldadeDaMasmorra>(partida.masmorra.dificuldadesConcluidas ??
     (partida.masmorra.dunLiathFacilConquistado ? ['facil'] : []))
   const primeiraNestaDificuldade = execucao.concluido && !anteriores.has(execucao.dificuldade)
   const receberLacre = primeiraNestaDificuldade && execucao.dificuldade === 'impossivel'
   const receberEscudo = primeiraNestaDificuldade && execucao.dificuldade === 'dificil'
-  if (receberLacre) {
-    const previa: PartidaLocal = { ...partida, personagem: { ...partida.personagem, inventario } }
-    verificarCapacidadeParaPilhaNoInventario(previa, 'item.dun-liath.lacre-comandante', 1)
-    inventario = adicionarInventarioPilha(inventario, 'item.dun-liath.lacre-comandante', 1)
-  }
-  const equipamentosDaExtracao: EquipamentoDaExpedicao[] = receberEscudo
-    ? [...execucao.equipamentosDaExpedicao, {
-      idDaDefinicao: 'escudo.ultimo-vigia', raridade: 'comum', idsDosAfixos: ['afixo.defesa-2'],
-    }]
-    : execucao.equipamentosDaExpedicao
-  // A prévia já contém as pilhas extraídas, pois elas também consomem espaços que os equipamentos disputam.
-  const equipamentoPrevia: PartidaLocal = {
-    ...partida,
-    personagem: { ...partida.personagem, inventario },
-  }
-  if (equipamentosDaExtracao.length > 0) {
-    verificarCapacidadeParaEquipamentoNoInventario(equipamentoPrevia, equipamentosDaExtracao.length)
-  }
-  const equipamento = materializarExpedicaoEquipamento(partida, equipamentosDaExtracao)
+  // O menu fica fechado durante a viagem, então voltar nunca pode depender de espaço: o que não cabe na bolsa vai para o banco.
+  const { partida: comSaque } = entregarItens(partida, [
+    ...execucao.bolsaDaExpedicao.map(pilha => ({ ...pilha, equipamento: false })),
+    ...(receberLacre ? [{ idDaDefinicao: 'item.dun-liath.lacre-comandante', quantidade: 1, equipamento: false }] : []),
+    ...execucao.equipamentosDaExpedicao.map(peca => ({ ...peca, quantidade: 1, equipamento: true })),
+    ...(receberEscudo ? [{ idDaDefinicao: 'escudo.ultimo-vigia', raridade: 'comum' as const, idsDosAfixos: ['afixo.defesa-2'], quantidade: 1, equipamento: true }] : []),
+  ], { guardarTudo: true })
   // Flags permanentes separam a conclusão desta viagem das recompensas que só podem ser concedidas uma vez.
   const primeiroConcluir = execucao.concluido && execucao.dificuldade === 'facil' && !partida.masmorra.dunLiathFacilConquistado
-  const jaPossuiRegistroDeDados = inventario.some(
-    (pilha) =>
-      pilha.idDaDefinicao === "item.guarnicao-suprimento-registroDeDados" && pilha.quantidade > 0,
-  )
+  const jaPossuiRegistroDeDados = possuiNaBolsaOuNoBanco(comSaque, 'item.guarnicao-suprimento-registroDeDados')
   const contratoPodeConclusao =
     execucao.concluido && (execucao.registroDeSuprimentosRecuperado || jaPossuiRegistroDeDados)
   const contratoRecompensa = contratoPodeConclusao && !partida.masmorra.contratoConcluido
@@ -103,11 +60,8 @@ export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string)
     ...partida,
     atualizadoEm: agora,
     personagem: {
-      ...partida.personagem,
+      ...comSaque.personagem,
       idDaLocalizacaoAtual: "cidade-livre.taverna",
-      inventario,
-      itensDeEquipamento: [...partida.personagem.itensDeEquipamento, ...equipamento.criado],
-      proximaSequenciaDeEquipamento: equipamento.proximaSequencia,
       ouro: partida.personagem.ouro + (contratoRecompensa ? RECOMPENSA_DO_CONTRATO.moedas : 0),
       xp: partida.personagem.xp + (contratoRecompensa ? RECOMPENSA_DO_CONTRATO.xp : 0),
       idsDasHabilidadesConhecidas:

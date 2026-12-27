@@ -3,7 +3,7 @@
  * O domínio sorteia e entrega; nomes, chances e valores vêm do conteúdo. Os lugares são destinos diretos, sem viagem.
  */
 import { gastarAnimo, obterAnimo } from '../oficios/animo'
-import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from '../cidade/armazenamento'
+import { entregarItens, type ItemObtido } from '../cidade/entregaDeItens'
 import { aplicarResultadoDeCombate } from './combate'
 import type { ResultadoDeCombate } from './tiposDeCombate'
 import type { BonusNosCaminhos } from '../cartas/cartas'
@@ -39,13 +39,14 @@ export interface DefinicaoDoCaminho {
   idsDosInimigos: readonly string[]
   idDoChefe: string
 }
-export interface ItemObtido { idDaDefinicao: string; quantidade: number; equipamento: boolean }
 export interface FimDaLutaNoCaminho {
   partida: PartidaLocal
   xp: number
   moedas: number
   itens: ItemObtido[]
-  /** Itens sorteados que não couberam na bolsa. */
+  /** Parte dos itens que foi para o banco porque a bolsa estava cheia. */
+  noBanco: ItemObtido[]
+  /** Itens sorteados que não couberam na bolsa nem no banco. */
   deixados: ItemObtido[]
   primeiraVitoria: boolean
   /** O saque veio em dobro. */
@@ -102,35 +103,6 @@ function dobrarSaque({ moedas, itens }: { moedas: number; itens: ItemObtido[] })
   return { moedas: moedas * 2, itens: itens.flatMap(item => item.equipamento ? [item, item] : [{ ...item, quantidade: item.quantidade * 2 }]) }
 }
 
-/** Entrega o que cabe na bolsa; uma bolsa cheia nunca impede de registrar a vitória. */
-function receberItens(partida: PartidaLocal, itens: readonly ItemObtido[]) {
-  let atual = partida
-  const recebidos: ItemObtido[] = []
-  const deixados: ItemObtido[] = []
-  for (const item of itens) {
-    const { personagem } = atual
-    if (item.equipamento) {
-      if (obterEspacoParaEquipamentoNoInventario(atual) < 1) { deixados.push(item); continue }
-      atual = { ...atual, personagem: {
-        ...personagem,
-        itensDeEquipamento: [...personagem.itensDeEquipamento, { idDaInstancia: `eq-${personagem.proximaSequenciaDeEquipamento}`, idDaDefinicao: item.idDaDefinicao, nivelDeReforco: 0 }],
-        proximaSequenciaDeEquipamento: personagem.proximaSequenciaDeEquipamento + 1,
-      } }
-      recebidos.push(item)
-      continue
-    }
-    const cabe = Math.min(item.quantidade, obterEspacoParaPilhaNoInventario(atual, item.idDaDefinicao))
-    if (cabe < item.quantidade) deixados.push({ ...item, quantidade: item.quantidade - cabe })
-    if (cabe === 0) continue
-    const existe = personagem.inventario.some(pilha => pilha.idDaDefinicao === item.idDaDefinicao)
-    atual = { ...atual, personagem: { ...personagem, inventario: existe
-      ? personagem.inventario.map(pilha => pilha.idDaDefinicao === item.idDaDefinicao ? { ...pilha, quantidade: pilha.quantidade + cabe } : pilha)
-      : [...personagem.inventario, { idDaDefinicao: item.idDaDefinicao, quantidade: cabe }] } }
-    recebidos.push({ ...item, quantidade: cabe })
-  }
-  return { partida: atual, recebidos, deixados }
-}
-
 /** Aplica o resultado, soma a vitória e entrega o saque. Derrota segue a regra comum: perde parte das moedas. */
 export function concluirLutaNoCaminho(
   partida: PartidaLocal, idDoInimigo: string, saque: SaqueDaCriatura, resultado: ResultadoDeCombate, agora: string,
@@ -142,6 +114,7 @@ export function concluirLutaNoCaminho(
     ? aplicarResultadoDoCombateNaEstrada(partida, resultado, agora)
     : aplicarResultadoDeCombate(partida, idDoInimigo, resultado, agora)
   let itens: ItemObtido[] = []
+  let noBanco: ItemObtido[] = []
   let deixados: ItemObtido[] = []
   let usouAnimo = false
   if (venceu) {
@@ -159,17 +132,19 @@ export function concluirLutaNoCaminho(
     usouAnimo = obterAnimo(partida).pontos > 0 && (comum.moedas > 0 || comum.itens.length > 0)
     if (usouAnimo) proxima = gastarAnimo(proxima, 1)
     const sorteado = usouAnimo ? dobrarSaque(comum) : comum
-    const entrega = receberItens({
+    // Bolsa e banco cheios nunca impedem de registrar a vitória.
+    const entrega = entregarItens({
       ...proxima,
       personagem: { ...proxima.personagem, ouro: proxima.personagem.ouro + sorteado.moedas + (primeiraVitoria && idDoInimigo !== ID_DO_LOBO ? saque.primeiraVitoria.moedas : 0) },
       combate: { ...proxima.combate, vitoriasPorInimigo: { ...proxima.combate.vitoriasPorInimigo, [idDoInimigo]: contarVitorias(partida, idDoInimigo) + 1 } },
     }, sorteado.itens)
     proxima = entrega.partida
     itens = entrega.recebidos
+    noBanco = entrega.noBanco
     deixados = entrega.deixados
   }
   return {
-    partida: proxima, itens, deixados, primeiraVitoria, usouAnimo,
+    partida: proxima, itens, noBanco, deixados, primeiraVitoria, usouAnimo,
     xp: proxima.personagem.xp - partida.personagem.xp, moedas: proxima.personagem.ouro - partida.personagem.ouro,
   }
 }

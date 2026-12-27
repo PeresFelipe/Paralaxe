@@ -368,6 +368,14 @@ export function processarProgressoDeFabricacao(
 
   if (!ativo || ativo.idDaDefinicaoDaReceita !== receita.id) return vazioResultado(partida)
 
+  if (receita.saida.tipo === 'equipamento-reforco') {
+    const nivelEsperado = receita.saida.nivelDeReforcoAlvo === 2 ? 1 : 0
+    // Sem a peça na bolsa não há o que reforçar: o trabalho para e o material fica.
+    if (!partida.personagem.itensDeEquipamento.some(peca => peca.idDaInstancia === ativo.idDaInstanciaDoEquipamentoAlvo && peca.nivelDeReforco === nivelEsperado)) {
+      return vazioResultado(interromperReceitaDeFabricacao(partida, agora))
+    }
+  }
+
   const ultimoProcessadoMs = Date.parse(ativo.processadoPorUltimoEm)
   const agoraMs = Date.parse(agora)
   if (!Number.isFinite(ultimoProcessadoMs) || !Number.isFinite(agoraMs) || agoraMs <= ultimoProcessadoMs) {

@@ -6,7 +6,7 @@
 import type { PartidaLocal } from '../personagem/personagem'
 import { obterBonusDaCidade } from './legadoDaCidade'
 import type { EspacoDeEquipamento } from '../personagem/equipamento'
-import { verificarCapacidadeParaEquipamentoNoInventario, verificarCapacidadeParaPilhaNoInventario } from './armazenamento'
+import { estaEmReforco, verificarCapacidadeParaEquipamentoNoInventario, verificarCapacidadeParaPilhaNoInventario } from './armazenamento'
 
 /** Separa produtos empilháveis de equipamentos que precisam de identidade própria. */
 export type ProdutoDoMercadoDePnj =
@@ -158,6 +158,7 @@ export function venderEquipamentoNoMercado(
   if (Object.values(partida.personagem.equipamento).includes(idDaInstancia)) {
     throw new Error('Tire o equipamento antes de vender.')
   }
+  if (estaEmReforco(partida, idDaInstancia)) throw new Error('Essa peça está sendo reforçada. Espere terminar ou pare o trabalho.')
   return {
     ...partida,
     atualizadoEm: agora,

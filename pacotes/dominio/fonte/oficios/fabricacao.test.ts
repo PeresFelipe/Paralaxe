@@ -3,6 +3,8 @@
  * Os horários fixos permitem processar ciclos completos sem esperar tempo real;
  * a receita de teste é independente dos números de balanceamento do catálogo publicado.
  */
+import { depositarEquipamentoNoBanco } from '../cidade/armazenamento'
+import { venderEquipamentoNoMercado } from '../cidade/economia'
 import { describe, expect, it } from 'vitest'
 import { criarPartidaLocal, type DefinicaoDeClasseDoPersonagem, type DefinicaoDePresente } from '../personagem/personagem'
 import { processarProgressoDeFabricacao, iniciarReceitaDeFabricacao, type DefinicaoDeReceitaDeFabricacao } from './fabricacao'
@@ -179,5 +181,20 @@ describe("fabricação", () => {
 
     expect(obterValorPrincipalDoEquipamento(lanca, 0)).toBe(13)
     expect(obterValorPrincipalDoEquipamento(lanca, 1)).toBe(15)
+  })
+
+  it('não deixa vender nem guardar a peça em reforço, e sem ela o material fica', () => {
+    const base = criarPartida()
+    const peca = { idDaInstancia: 'eq-900', idDaDefinicao: 'arma.teste', nivelDeReforco: 0 as const }
+    const pronta = { ...base, personagem: { ...base.personagem, itensDeEquipamento: [...base.personagem.itensDeEquipamento, peca],
+      inventario: reforcoReceita.ingredientes.map(item => ({ ...item })) } }
+    const iniciada = iniciarReceitaDeFabricacao(pronta, reforcoReceita, '2026-09-09T12:00:00.000Z', 'eq-900')
+    expect(() => venderEquipamentoNoMercado(iniciada, 'eq-900', 10, '2026-09-09T12:00:05.000Z')).toThrow('sendo reforçada')
+    expect(() => depositarEquipamentoNoBanco(iniciada, 'eq-900', '2026-09-09T12:00:05.000Z')).toThrow('sendo reforçada')
+    const semPeca = { ...iniciada, personagem: { ...iniciada.personagem, itensDeEquipamento: base.personagem.itensDeEquipamento } }
+    const { partida, equipamentosReforcados } = processarProgressoDeFabricacao(semPeca, reforcoReceita, '2026-09-09T12:00:15.000Z')
+    expect(equipamentosReforcados).toBe(0)
+    expect(partida.fabricacao.receitaAtiva).toBeNull()
+    expect(partida.personagem.inventario).toEqual(pronta.personagem.inventario)
   })
 })

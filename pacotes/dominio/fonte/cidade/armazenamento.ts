@@ -208,6 +208,11 @@ export function retirarPilhaDoBancoParaInventario(
   }
 }
 
+/** Peça sendo reforçada agora: ela não pode ser vendida nem guardada, senão o material seria gasto à toa. */
+export function estaEmReforco(partida: Pick<PartidaLocal, 'fabricacao'>, idDaInstancia: string) {
+  return partida.fabricacao.receitaAtiva?.idDaInstanciaDoEquipamentoAlvo === idDaInstancia
+}
+
 /** Move a mesma instância, preservando reforço e afixos; itens equipados precisam ser desequipados antes. */
 export function depositarEquipamentoNoBanco(
   partida: PartidaLocal,
@@ -219,6 +224,7 @@ export function depositarEquipamentoNoBanco(
   if (equipadoInstanciaIds(partida).has(idDaInstancia)) {
     throw new Error('Desequipe o item antes de depositá-lo no Banco.')
   }
+  if (estaEmReforco(partida, idDaInstancia)) throw new Error('Essa peça está sendo reforçada. Espere terminar ou pare o trabalho.')
   if (obterUsoDeEspacosDoBanco(partida) >= obterLimiteDeEspacosDoBanco(partida)) {
     throw new Error("O Banco está sem espaços livres.")
   }

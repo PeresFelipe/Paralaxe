@@ -53,7 +53,7 @@ describe('Incursão Automática — núcleo determinístico', () => {
     expect(consultarResultadoDaIncursaoAutomatica(plano, '2026-11-05T12:00:00Z')).toEqual(resultado)
   })
 
-  it('valida recompensas cumulativamente e preserva a incursão quando o total excede a capacidade', () => {
+  it('enche o último espaço da bolsa e manda o resto da recompensa para o banco', () => {
     const partida = partidaComMochilaQuaseCheia()
     const plano = planejarIncursaoAutomatica('cautelosa', 5000, 0, inicio, true)
     const planoComDuasPilhas = {
@@ -65,11 +65,11 @@ describe('Incursão Automática — núcleo determinístico', () => {
     }
     expect(consultarResultadoDaIncursaoAutomatica(planoComDuasPilhas, planoComDuasPilhas.terminaEm).sucesso).toBe(true)
     const ativa = { ...partida, masmorra: { ...partida.masmorra, incursaoAutomaticaAtiva: planoComDuasPilhas } }
-    expect(() => finalizarIncursaoAutomatica(ativa, planoComDuasPilhas.terminaEm))
-      .toThrow('Não há espaço na bolsa para esse item.')
-    expect(ativa.masmorra.incursaoAutomaticaAtiva).toEqual(planoComDuasPilhas)
-    expect(ativa.personagem.inventario).toHaveLength(23)
-    expect(ativa.personagem.inventario).not.toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 })
+    const final = finalizarIncursaoAutomatica(ativa, planoComDuasPilhas.terminaEm)
+    // Só a primeira pilha cabe no último espaço; a segunda não pode passar do limite.
+    expect(final.personagem.inventario).toHaveLength(24)
+    expect(final.personagem.inventario).toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 })
+    expect(final.personagem.banco.inventario).toEqual([{ idDaDefinicao: 'item.dun-liath.sucata', quantidade: 1 }])
   })
 
   it('rejeita planos persistidos com chance, semente ou recompensa inválidas antes do sorteio', () => {
@@ -136,19 +136,16 @@ function partidaComIncursaoConcluida() {
 }
 
 describe('Incursão Automática — resgate transacional', () => {
-  it('preserva plano e inventário se a recompensa não couber, permite liberar espaço e resgatar uma única vez', () => {
+  it('entrega a recompensa mesmo com a bolsa cheia e só uma vez', () => {
     const partida = partidaComIncursaoConcluida()
     const antes = partida.personagem.inventario.map(pilha => ({ ...pilha }))
     const agora = '2026-11-04T12:15:00.000Z'
 
-    expect(() => finalizarIncursaoAutomatica(partida, agora)).toThrow('espaço na bolsa')
+    const resgatada = finalizarIncursaoAutomatica(partida, agora)
     expect(partida.personagem.inventario).toEqual(antes)
-    expect(partida.masmorra.incursaoAutomaticaAtiva).not.toBeNull()
-
-    const comEspaco = { ...partida, personagem: { ...partida.personagem, inventario: antes.slice(1) } }
-    const resgatada = finalizarIncursaoAutomatica(comEspaco, agora)
     expect(resgatada.masmorra.incursaoAutomaticaAtiva).toBeNull()
-    expect(resgatada.personagem.inventario).toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 })
+    expect(resgatada.personagem.inventario).toEqual(antes)
+    expect(resgatada.personagem.banco.inventario).toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 1 })
     expect(resgatada.masmorra.ultimaIncursaoAutomatica?.sucesso).toBe(true)
     expect(() => finalizarIncursaoAutomatica(resgatada, agora)).toThrow('Não existe Incursão Automática ativa')
   })

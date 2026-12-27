@@ -4,7 +4,7 @@
  * para persistência atômica, sem conceder itens em simples consultas do relógio.
  */
 import type { PartidaLocal } from '../personagem/personagem'
-import { verificarCapacidadeParaPilhaNoInventario } from '../cidade/armazenamento'
+import { entregarItens } from '../cidade/entregaDeItens'
 import { pausarTrabalhoAtualDuranteRisco, retomarTrabalhoAposRisco } from '../oficios/continuidade'
 
 export type PresetDeIncursao = 'cautelosa' | 'equilibrada' | 'ousada'
@@ -126,7 +126,7 @@ export function iniciarIncursaoAutomatica(
   return { ...pausada, masmorra: { ...pausada.masmorra, incursaoAutomaticaAtiva: plano } }
 }
 
-/** Credita saques e consome o plano uma vez; se não couber, nada é concedido. */
+/** Credita saques e consome o plano uma vez. */
 export function finalizarIncursaoAutomatica(partida: PartidaLocal, agora: string): PartidaLocal {
   const plano = partida.masmorra.incursaoAutomaticaAtiva
   if (!plano) throw new Error('Não existe Incursão Automática ativa para resgatar.')
@@ -134,44 +134,18 @@ export function finalizarIncursaoAutomatica(partida: PartidaLocal, agora: string
   if (!resultado.concluida || resultado.sucesso === null) {
     throw new Error('A Incursão Automática ainda está em andamento.')
   }
-  // Validar sobre uma projeção cumulativa: cada recompensa aceita ocupa espaço para
-  // as seguintes. Validar todas contra a partida original permitiria overflow quando
-  // duas definições novas disputassem o mesmo último espaço.
-  const partidaProjetada: PartidaLocal = {
-    ...partida,
-    personagem: {
-      ...partida.personagem,
-      inventario: partida.personagem.inventario.map(pilha => ({ ...pilha })),
-    },
-  }
-  for (const item of resultado.recompensa) {
-    verificarCapacidadeParaPilhaNoInventario(partidaProjetada, item.idDaDefinicao, item.quantidade)
-    const existente = partidaProjetada.personagem.inventario.find(pilha => pilha.idDaDefinicao === item.idDaDefinicao)
-    const inventarioProjetado = existente
-      ? partidaProjetada.personagem.inventario.map(pilha =>
-          pilha.idDaDefinicao === item.idDaDefinicao
-            ? { ...pilha, quantidade: pilha.quantidade + item.quantidade }
-            : pilha,
-        )
-      : [...partidaProjetada.personagem.inventario, { ...item }]
-    partidaProjetada.personagem.inventario = inventarioProjetado
-  }
-  const inventario = partida.personagem.inventario.map(pilha => ({ ...pilha }))
-  for (const item of resultado.recompensa) {
-    const pilha = inventario.find(atual => atual.idDaDefinicao === item.idDaDefinicao)
-    if (pilha) pilha.quantidade += item.quantidade
-    else inventario.push({ ...item })
-  }
+  // O menu fica fechado durante a incursão: a recompensa que não cabe na bolsa vai para o banco, sem travar o resgate.
+  const { partida: comRecompensa } = entregarItens(partida, resultado.recompensa.map(item => ({ ...item, equipamento: false })), { guardarTudo: true })
   return retomarTrabalhoAposRisco({
     ...partida, atualizadoEm: agora,
-    personagem: { ...partida.personagem, inventario },
+    personagem: comRecompensa.personagem,
     masmorra: { ...partida.masmorra, incursaoAutomaticaAtiva: null,
       ultimaIncursaoAutomatica: { preset: plano.preset, sucesso: resultado.sucesso,
         concluidaEm: agora, recompensa: resultado.recompensa.map(item => ({ ...item })) } },
   }, agora)
 }
 
-/** Abandono sem recompensas; evita bloquear a partida se o inventário estiver cheio. */
+/** Abandono sem recompensas. */
 export function cancelarIncursaoAutomatica(partida: PartidaLocal, agora: string): PartidaLocal {
   if (!partida.masmorra.incursaoAutomaticaAtiva) throw new Error('Não existe Incursão Automática ativa.')
   return retomarTrabalhoAposRisco({

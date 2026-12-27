@@ -91,6 +91,8 @@ describe("expedição na masmorra", () => {
     partida = resolverSalaDaMasmorra(partida, masmorra, catalogo, '2026-09-09T12:00:03.000Z').partida
     expect(() => escolherCaminhoNaMasmorra(partida, masmorra, "sala.secreta", '2026-09-09T12:00:04.000Z'))
       .toThrow('A passagem está trancada')
+    const noBanco = { ...partida, personagem: { ...partida.personagem, banco: { itensDeEquipamento: [], inventario: [{ idDaDefinicao: 'item.lacre-teste', quantidade: 1 }] } } }
+    expect(escolherCaminhoNaMasmorra(noBanco, masmorra, 'sala.secreta', '2026-09-09T12:00:04.000Z').masmorra.expedicaoAtiva?.idDaSalaAtual).toBe('sala.secreta')
 
     const comLacre = {
       ...partida,
@@ -193,72 +195,31 @@ describe("expedição na masmorra", () => {
     expect(extraido.masmorra.dunLiathFacilConquistado).toBe(false)
     expect(extraido.masmorra.contratoConcluido).toBe(false)
   })
-  it("falha a extração de forma atômica quando a bolsa não cabe e preserva a expedição para tentar novamente", () => {
+  /** Bolsa sem espaço, com um material e uma peça esperando na expedição. O menu fica fechado, então a volta não pode falhar. */
+  function voltarComBolsaCheia(espacosUsadosNoBanco: number) {
     const iniciado = iniciarMasmorra(criarAceitoPartida(), masmorra, 17, '2026-09-09T12:00:00.000Z')
-    const execucao = iniciado.masmorra.expedicaoAtiva
-    if (!execucao) throw new Error("expedição ausente")
-    const mochilaCheia = {
-      ...iniciado,
-      personagem: {
-        ...iniciado.personagem,
-        inventario: Array.from({ length: 24 }, (_, indice) => ({ idDaDefinicao: `item.teste.${indice}`, quantidade: 1 })),
-      },
-      masmorra: {
-        ...iniciado.masmorra,
-        expedicaoAtiva: {
-          ...execucao,
-          extracaoSeguraDisponivel: true,
-          bolsaDaExpedicao: [{ idDaDefinicao: "item.saque.novo", quantidade: 1 }],
-        },
-      },
-    }
-    const inventarioOriginal = mochilaCheia.personagem.inventario
-    const expedicaoOriginal = mochilaCheia.masmorra.expedicaoAtiva
-    expect(() => extrairExpedicaoDaMasmorra(mochilaCheia, '2026-09-09T12:00:01.000Z')).toThrow('Não há espaço na bolsa para esse item.')
-    expect(mochilaCheia.personagem.inventario).toBe(inventarioOriginal)
-    expect(mochilaCheia.masmorra.expedicaoAtiva).toBe(expedicaoOriginal)
-    expect(mochilaCheia.masmorra.expedicaoAtiva?.bolsaDaExpedicao).toEqual([{ idDaDefinicao: "item.saque.novo", quantidade: 1 }])
-
-    const comEspaco = {
-      ...mochilaCheia,
-      personagem: { ...mochilaCheia.personagem, inventario: mochilaCheia.personagem.inventario.slice(1) },
-    }
-    const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
-    expect(extraido.personagem.inventario).toContainEqual({ idDaDefinicao: "item.saque.novo", quantidade: 1 })
-    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
+    const pilhas = (prefixo: string, total: number) => Array.from({ length: total }, (_, indice) => ({ idDaDefinicao: `item.${prefixo}.${indice}`, quantidade: 1 }))
+    const antes = { ...iniciado,
+      personagem: { ...iniciado.personagem, inventario: pilhas('bolsa', 24), banco: { inventario: pilhas('banco', espacosUsadosNoBanco), itensDeEquipamento: [] } },
+      masmorra: { ...iniciado.masmorra, expedicaoAtiva: { ...iniciado.masmorra.expedicaoAtiva!, extracaoSeguraDisponivel: true,
+        bolsaDaExpedicao: [{ idDaDefinicao: 'item.saque.novo', quantidade: 3 }],
+        equipamentosDaExpedicao: [{ idDaDefinicao: 'arma.viagem-lanca', raridade: 'raro' as const, idsDosAfixos: ['afixo.forca-1'] }] } } }
+    return { antes, depois: extrairExpedicaoDaMasmorra(antes, '2026-09-09T12:00:01.000Z') }
+  }
+  it('com a bolsa cheia, a volta manda o saque para o banco sem perder raridade nem afixos', () => {
+    const { antes, depois } = voltarComBolsaCheia(0)
+    expect(depois.masmorra.expedicaoAtiva).toBeNull()
+    expect(depois.personagem.inventario).toEqual(antes.personagem.inventario)
+    expect(depois.personagem.banco.inventario).toEqual([{ idDaDefinicao: 'item.saque.novo', quantidade: 3 }])
+    expect(depois.personagem.banco.itensDeEquipamento).toEqual([{ idDaInstancia: `eq-${antes.personagem.proximaSequenciaDeEquipamento}`,
+      idDaDefinicao: 'arma.viagem-lanca', nivelDeReforco: 0, raridade: 'raro', idsDosAfixos: ['afixo.forca-1'] }])
+    expect(depois.personagem.proximaSequenciaDeEquipamento).toBe(antes.personagem.proximaSequenciaDeEquipamento + 1)
   })
-
-  it("não transfere nem consome a sequência de equipamento quando a mochila está cheia; permite retry após liberar espaço", () => {
-    const partidaBase = criarAceitoPartida()
-    let partida = iniciarMasmorra(partidaBase, masmorra, 17, '2026-09-09T12:00:00.000Z')
-    const execucao = partida.masmorra.expedicaoAtiva
-    if (!execucao) throw new Error("expedição ausente")
-    const inventarioCheio = Array.from({ length: 24 }, (_, indice) => ({
-      idDaDefinicao: indice === 0 ? "item.consumivel.campo-preparacao" : `item.teste.${indice}`,
-      quantidade: indice === 0 ? 2 : 1,
-    }))
-    partida = {
-      ...partida,
-      personagem: { ...partida.personagem, inventario: inventarioCheio },
-      masmorra: { ...partida.masmorra, expedicaoAtiva: {
-        ...execucao, extracaoSeguraDisponivel: true, bolsaDaExpedicao: [],
-        equipamentosDaExpedicao: [{ idDaDefinicao: "arma.viagem-lanca", raridade: "comum", idsDosAfixos: [] }],
-      } },
-    }
-    const antes = partida
-    const sequenciaAntesDaTentativa = partida.personagem.proximaSequenciaDeEquipamento
-    expect(() => extrairExpedicaoDaMasmorra(partida, '2026-09-09T12:00:01.000Z'))
-      .toThrow('espaço na bolsa para equipamento')
-    expect(partida).toEqual(antes)
-    expect(partida.masmorra.expedicaoAtiva?.equipamentosDaExpedicao).toHaveLength(1)
-    expect(partida.personagem.proximaSequenciaDeEquipamento).toBe(sequenciaAntesDaTentativa)
-
-    const comEspaco = { ...partida, personagem: {
-      ...partida.personagem, inventario: partida.personagem.inventario.slice(1),
-    } }
-    const extraido = extrairExpedicaoDaMasmorra(comEspaco, '2026-09-09T12:00:02.000Z')
-    expect(extraido.masmorra.expedicaoAtiva).toBeNull()
-    expect(extraido.personagem.itensDeEquipamento).toHaveLength(partida.personagem.itensDeEquipamento.length + 1)
-    expect(extraido.personagem.proximaSequenciaDeEquipamento).toBe(partida.personagem.proximaSequenciaDeEquipamento + 1)
-})
+  it('com bolsa e banco cheios, a volta ainda acontece e nada se perde', () => {
+    const { antes, depois } = voltarComBolsaCheia(80)
+    expect(depois.masmorra.expedicaoAtiva).toBeNull()
+    expect(depois.personagem.banco).toEqual(antes.personagem.banco)
+    expect(depois.personagem.inventario).toContainEqual({ idDaDefinicao: 'item.saque.novo', quantidade: 3 })
+    expect(depois.personagem.itensDeEquipamento).toHaveLength(antes.personagem.itensDeEquipamento.length + 1)
+  })
 })

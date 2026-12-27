@@ -50,12 +50,14 @@ describe('Incursão Automática integrada', () => {
     expect(final.masmorra.ultimaIncursaoAutomatica?.sucesso).toBe(false)
     expect(final.personagem.inventario).toEqual(base.personagem.inventario)
   })
-  it('não perde resultado em inventário cheio; permite cancelar sem saque', () => {
+  it('com a bolsa cheia, a recompensa vai para o banco; cancelar não dá saque', () => {
     const base = partidaPronta()
     const cheia = { ...base, personagem: { ...base.personagem, inventario:
       Array.from({ length: 24 }, (_, i) => ({ idDaDefinicao: `material.teste-${i}`, quantidade: 1 })) } }
     const ativa = iniciarIncursaoAutomatica(cheia, 'equilibrada', 10, seed(true), inicio)
-    expect(() => finalizarIncursaoAutomatica(ativa, '2026-11-04T12:30:00Z')).toThrow('espaço na bolsa')
+    const final = finalizarIncursaoAutomatica(ativa, '2026-11-04T12:30:00Z')
+    expect(final.personagem.inventario).toEqual(cheia.personagem.inventario)
+    expect(final.personagem.banco.inventario).toContainEqual({ idDaDefinicao: 'item.dun-liath.viga', quantidade: 3 })
     expect(ativa.masmorra.incursaoAutomaticaAtiva).not.toBeNull()
     const cancelada = cancelarIncursaoAutomatica(ativa, '2026-11-04T12:31:00Z')
     expect(cancelada.masmorra.incursaoAutomaticaAtiva).toBeNull()

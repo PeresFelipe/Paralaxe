@@ -1,7 +1,7 @@
 /** Protege os caminhos da Aventura: catálogo coerente, saque entregue como a tela promete e lutas vencíveis no nível sugerido. */
 import { describe, expect, it } from 'vitest'
 import {
-  LIMITE_DE_PILHA_DE_MATERIAIS_V01, caminhoEstaAberto, concluirLutaNoCaminho, contarVitorias, criarPartidaLocal, ensinarEEquiparHabilidadesDeCombate, obterLimiteDeEspacosDoInventario,
+  LIMITE_DE_PILHA_DE_MATERIAIS_V01, caminhoEstaAberto, concluirLutaNoCaminho, contarVitorias, criarPartidaLocal, ensinarEEquiparHabilidadesDeCombate, obterLimiteDeEspacosDoBanco, obterLimiteDeEspacosDoInventario,
   simularCombate, sortearSaque, type AtributosDoPersonagem, type IdDaClasseDoPersonagem, type PartidaLocal,
 } from '@paralaxe/dominio'
 import {
@@ -85,12 +85,18 @@ describe('vitória em um caminho', () => {
     expect(fim.partida.personagem.itensDeEquipamento.at(-1)?.idDaDefinicao).toBe('caminho.colar-de-presas')
     expect(fim.partida.personagem.proximaSequenciaDeEquipamento).toBe(inicial.personagem.proximaSequenciaDeEquipamento + 1)
   })
-  it('com a bolsa cheia, a vitória vale e a tela sabe o que ficou para trás', () => {
+  it('com a bolsa cheia, o saque vai para o banco; com os dois cheios, a vitória vale e a tela sabe o que ficou para trás', () => {
     const inicial = nova()
     const cheia: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem,
       inventario: Array.from({ length: obterLimiteDeEspacosDoInventario(inicial) }, (_, i) => ({ idDaDefinicao: `item.teste-${i}`, quantidade: 1 })) } }
     const semente = Array.from({ length: 500 }, (_, i) => i).find(i => sortearSaque(obterSaque('inimigo.galinha'), i).itens.length === 1)!
-    const fim = vencer(cheia, 'inimigo.galinha', semente)
+    const guardada = vencer(cheia, 'inimigo.galinha', semente)
+    expect(guardada.itens).toEqual([{ idDaDefinicao: 'item.espolio.pena', quantidade: 1, equipamento: false }])
+    expect(guardada.noBanco).toEqual(guardada.itens)
+    expect(guardada.partida.personagem.banco.inventario).toEqual([{ idDaDefinicao: 'item.espolio.pena', quantidade: 1 }])
+    const semLugar: PartidaLocal = { ...cheia, personagem: { ...cheia.personagem, banco: { itensDeEquipamento: [],
+      inventario: Array.from({ length: obterLimiteDeEspacosDoBanco(inicial) }, (_, i) => ({ idDaDefinicao: `item.guardado-${i}`, quantidade: 1 })) } } }
+    const fim = vencer(semLugar, 'inimigo.galinha', semente)
     expect(fim.itens).toEqual([])
     expect(fim.deixados).toEqual([{ idDaDefinicao: 'item.espolio.pena', quantidade: 1, equipamento: false }])
     expect(contarVitorias(fim.partida, 'inimigo.galinha')).toBe(1)
