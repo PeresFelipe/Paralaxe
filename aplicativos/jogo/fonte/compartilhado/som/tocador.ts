@@ -18,7 +18,13 @@ const volumes: Record<CanalDeSom, Volume | null> = { efeitos: null, musica: null
 const amostras = new Map<Efeito, Promise<AudioBuffer | null>>()
 const ultimaVez = new Map<Efeito, number>()
 const faixas = new Map<Musica, { elemento: HTMLAudioElement; ganho: GainNode; pausa: number }>()
+/** A do momento, a que uma tela pediu no lugar dela e a que vale das duas. */
+let doMomento: Musica | null = null
+let doLugar: Musica | null = null
 let pedida: Musica | null = null
+/** O jogo e a tela avisam a mudança em momentos próximos; a espera evita tocar a música do meio. */
+const ESPERA_DA_TROCA = 200
+let trocaMarcada: ReturnType<typeof setTimeout> | undefined
 
 export const obterVolume = (canal: CanalDeSom): Volume => volumes[canal] ??= lerVolume(canal)
 const obterGanho = (canal: CanalDeSom) => GANHO_DO_VOLUME[obterVolume(canal)] * (canal === 'musica' ? MUSICA_SOBRE_EFEITOS : 1)
@@ -102,12 +108,19 @@ function atualizarMusica() {
   if (faixa.elemento.paused) void faixa.elemento.play().catch(() => undefined)
 }
 
-/** Troca a música com passagem suave; nulo faz silêncio. */
-export function tocarMusica(musica: Musica | null) {
-  if (pedida === musica) return
-  pedida = musica
-  atualizarMusica()
+function decidirMusica() {
+  // Fora de uma partida nada toca, mesmo que uma tela ainda peça.
+  const escolhida = doMomento && (doLugar ?? doMomento)
+  clearTimeout(trocaMarcada)
+  if (pedida === escolhida) return
+  trocaMarcada = setTimeout(() => { pedida = escolhida; atualizarMusica() }, ESPERA_DA_TROCA)
 }
+
+/** Troca a música com passagem suave; nulo faz silêncio. */
+export function tocarMusica(musica: Musica | null) { doMomento = musica; decidirMusica() }
+
+/** Música própria de um lugar, por cima da do momento; nulo devolve a do momento. */
+export function definirMusicaDoLugar(musica: Musica | null) { doLugar = musica; decidirMusica() }
 
 export function definirVolume(canal: CanalDeSom, volume: Volume) {
   volumes[canal] = volume

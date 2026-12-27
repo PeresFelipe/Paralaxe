@@ -162,7 +162,7 @@ export default function TelaDeConfiguracoes({
           <LinhaDeAjuste id="configuracoes-efeitos" titulo="Efeitos" descricao="Golpes, trabalho, moedas, cartas e botões.">
             <EscolhaDeVolume canal="efeitos" rotuladoPor="configuracoes-efeitos-titulo" className={estilos.escolhas} />
           </LinhaDeAjuste>
-          <LinhaDeAjuste id="configuracoes-musica" titulo="Música" descricao="Muda da vila para as lutas. Silencia quando você sai do jogo.">
+          <LinhaDeAjuste id="configuracoes-musica" titulo="Música" descricao="Muda na taverna, na masmorra e contra chefes. Silencia quando você sai do jogo.">
             <EscolhaDeVolume canal="musica" rotuladoPor="configuracoes-musica-titulo" className={estilos.escolhas} />
           </LinhaDeAjuste>
           {podeVibrar() ? <LinhaDeAjuste id="configuracoes-vibracao" titulo="Vibração" descricao="O celular vibra em golpes fortes, vitórias e conquistas.">

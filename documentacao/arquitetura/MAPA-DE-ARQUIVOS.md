@@ -247,6 +247,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`preferenciasDeSom.ts`](../../aplicativos/jogo/fonte/compartilhado/som/preferenciasDeSom.ts) | Volume dos efeitos e da música. São do navegador, como as outras preferências de tela. |
 | [`sons.ts`](../../aplicativos/jogo/fonte/compartilhado/som/sons.ts) | O que toca em cada acontecimento. Funções puras: quem emite o som é tocador.ts. |
 | [`tocador.ts`](../../aplicativos/jogo/fonte/compartilhado/som/tocador.ts) | Toca efeitos e música. O navegador só libera som depois do primeiro toque; antes dele nada é baixado. |
+| [`useMusicaDoLugar.ts`](../../aplicativos/jogo/fonte/compartilhado/som/useMusicaDoLugar.ts) | Troca a música enquanto uma tela pede; nulo devolve a música normal do momento. |
 
 ### compartilhado/vibracao
 
@@ -311,6 +312,13 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`motorDoLugar.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/motorDoLugar.ts) | Cena de um caminho em um canvas: criaturas soltas, objetos que reagem e o herói que anda até onde se toca. |
 | [`sessao.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/sessao.ts) | Soma do que a sequência de lutas rendeu e ritmo entre uma luta e outra. |
 | [`useLutaNoCaminho.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/useLutaNoCaminho.ts) | Coordena as lutas de um caminho: preparo, decisões, gravação única, reprise sem prêmio e lutas em sequência. |
+
+### funcionalidades/aventura/derrota
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`ResumoDaDerrota.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/derrota/ResumoDaDerrota.tsx) | Mostra, depois de uma luta perdida, o que pesou e o que tentar na próxima. |
+| [`diarioDaDerrota.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/derrota/diarioDaDerrota.ts) | Lê o registro de uma luta perdida e conta o que mais feriu o herói, quanto faltou e o que ajudaria. |
 
 ### funcionalidades/aventura/duelo
 
@@ -471,6 +479,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`QuadroDePedidos.tsx`](../../aplicativos/jogo/fonte/funcionalidades/cidade/pedidos/QuadroDePedidos.tsx) | Quadro de Pedidos: cinco pedidos, três fecham o quadro. As regras e os pagamentos ficam no domínio. |
 | [`pedidos.ts`](../../aplicativos/jogo/fonte/funcionalidades/cidade/pedidos/pedidos.ts) | O que as telas precisam saber sobre o Quadro de Pedidos: para onde ir, o que avisar e quantos pedidos esperam a pessoa. |
+
+### funcionalidades/cidade/retratos
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`RetratoDoMorador.tsx`](../../aplicativos/jogo/fonte/funcionalidades/cidade/retratos/RetratoDoMorador.tsx) | Rosto de um morador da cidade, igual nas histórias, nos pedidos e nas amizades. |
 
 ### funcionalidades/clima
 

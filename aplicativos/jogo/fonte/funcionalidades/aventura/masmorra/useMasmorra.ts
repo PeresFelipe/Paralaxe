@@ -7,6 +7,7 @@ import { consultarResultadoDaIncursaoAutomatica, obterDificuldadesDesbloqueadasD
 import { aceitarContrato, iniciarExpedicao, resolverSala, seguirCaminho, decidirProtetor, extrairExpedicao,
   iniciarIncursao, finalizarIncursao, cancelarIncursao, mapaDaMasmorra, type AcaoDaMasmorra, type ResultadoDaAcaoDaMasmorra } from './acoesDaMasmorra'
 import type { PersistirAlteracaoDaPartida } from '@/compartilhado/partida/alteracoesDaPartida'
+import type { DiarioDaDerrota } from '@/funcionalidades/aventura/derrota/diarioDaDerrota'
 import type { VoltaDaExpedicao } from './voltaDaExpedicao'
 
 export interface PropriedadesDaMasmorra {
@@ -23,6 +24,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
   const [mensagemDeErro, definirMensagemDeErro] = useState(false)
   function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
   const [resultadoDeCombate, definirCombateResultado] = useState<ResultadoDeCombate | null>(null)
+  const [diario, definirDiario] = useState<DiarioDaDerrota | null>(null)
   const [ocupado, definirOcupado] = useState(false)
   const pendente = useRef(false)
   /** Lida pela cena quando a sala muda; não participa da renderização. */
@@ -75,6 +77,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
       }, () => resposta?.mensagem)
       definirMensagem(resposta?.mensagem ?? null)
       definirCombateResultado(resposta?.combate ?? null)
+      definirDiario(resposta?.diario ?? null)
       aoAlterarEstadoDeRisco?.(Boolean(salva.masmorra.expedicaoAtiva || salva.masmorra.incursaoAutomaticaAtiva))
       apos?.()
     } catch (erro) {
@@ -95,7 +98,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
   const tratarIniciarIncursao = () => executar(iniciarIncursao(presetDeIncursao, Date.now() >>> 0), true)
   const tratarFinalizarIncursao = () => executar(finalizarIncursao)
   const tratarCancelarIncursao = () => executar(cancelarIncursao)
-  return { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
+  return { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, diario, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
     preparando, definirPreparando, presetDeIncursao, definirPresetDeIncursao, execucao, incursaoAtiva, resultadoDaIncursao,
     progressoDaIncursao, relogioIncursao, nomesDosPresets, dificuldadesDisponiveis, mapaDaExpedicao, atualSala, salaResolvido,
     tratarAceitarContrato, tratarIniciar, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair,

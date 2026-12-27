@@ -20,6 +20,7 @@ import type { AlvoDoPalco, ControleDoPalco } from './palco/palcoVivo';
 import { lerMomentoDaLuta } from './luta/reproducaoDaLuta';
 import PreparoNaCapela from './sala/PreparoNaCapela';
 import TravessiaDaArmadilha from './sala/TravessiaDaArmadilha';
+import { useMusicaDoLugar } from '@/compartilhado/som/useMusicaDoLugar';
 import { useLuta } from './luta/useLuta';
 import estilosDaLuta from './masmorra.module.css';
 /**
@@ -79,6 +80,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
     },
     gravar: (intervencoes) => tratarResolver({ intervencoes }, true),
   });
+  useMusicaDoLugar(luta.ativa ? (atualSala?.tipo === 'chefe' ? 'chefe' : 'luta') : execucao || incursaoAtiva ? 'caverna' : null);
   const momento = luta.resultado && execucao ? lerMomentoDaLuta(luta.resultado, luta.instante, execucao.recursos) : null;
   const golpePerto = momento?.segundosAteOGolpe != null && momento.segundosAteOGolpe <= 0.3;
   useEffect(() => { if (golpePerto) palco.current?.ameacar(true); }, [golpePerto]);

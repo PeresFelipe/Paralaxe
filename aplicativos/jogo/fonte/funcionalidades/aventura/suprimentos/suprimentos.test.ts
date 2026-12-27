@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
 import { criarPartidaLocal, type PartidaLocal } from '@paralaxe/dominio'
-import { aceitarContrato, obterDicaAposDerrota } from '@/funcionalidades/aventura/masmorra/acoesDaMasmorra'
+import { aceitarContrato } from '@/funcionalidades/aventura/masmorra/acoesDaMasmorra'
 import { contarCurasProntas, podePrepararCuras, prepararCuras } from './suprimentos'
 
 const agora = '2026-12-24T12:00:00.000Z'
@@ -32,11 +32,5 @@ describe('suprimentos', () => {
   it('entrega as poções do contrato já prontas', () => {
     const { partida } = aceitarContrato({ ...com(), combate: { ...nova.combate, loboDerrotado: true } }, agora)
     expect(contarCurasProntas(partida)).toBe(2)
-  })
-  it('aconselha uma coisa de cada vez depois da derrota', () => {
-    expect(obterDicaAposDerrota(com())).toContain('4 curas prontas')
-    const pronta = prepararCuras(com([CAMPO, 4]), agora)
-    expect(obterDicaAposDerrota({ ...pronta, personagem: { ...pronta.personagem, pontosDeAtributoDisponiveis: 0 } })).toContain('Erguer guarda')
-    expect(obterDicaAposDerrota({ ...pronta, personagem: { ...pronta.personagem, pontosDeAtributoDisponiveis: 2 } })).toContain('pontos de atributo')
   })
 })

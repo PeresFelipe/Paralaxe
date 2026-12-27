@@ -1122,6 +1122,34 @@
       "creditosComplementares": []
     },
     {
+      "id": "retratos-everface",
+      "grupo": "personagens",
+      "titulo": "EverFace",
+      "autores": [
+        {
+          "nome": "Efilheim",
+          "url": "https://opengameart.org/users/efilheim"
+        }
+      ],
+      "contribuicao": "Retratos dos sete moradores da cidade.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/everface",
+      "modificacoes": "Sete dos 18 rostos separados em arquivos próprios.",
+      "avisos": [
+        {
+          "rotulo": "Proveniência",
+          "url": "/creditos/retratos-everface.txt"
+        }
+      ],
+      "arquivos": [
+        "/arte/moradores/"
+      ],
+      "creditosComplementares": []
+    },
+    {
       "id": "mapa-kenney",
       "grupo": "interface",
       "titulo": "Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle",
@@ -1584,7 +1612,7 @@
           "url": "https://opengameart.org/users/randommind"
         }
       ],
-      "contribuicao": "Música das lutas e de Dún Liath.",
+      "contribuicao": "Música das lutas.",
       "licenca": {
         "nome": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -1599,6 +1627,90 @@
       ],
       "arquivos": [
         "/sons/musicas/luta.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "musica-chefe",
+      "grupo": "sons",
+      "titulo": "Determined Pursuit (epic orchestra loop)",
+      "autores": [
+        {
+          "nome": "Emma_MA",
+          "url": "https://opengameart.org/users/emmama"
+        }
+      ],
+      "contribuicao": "Música das lutas contra chefes.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/determined-pursuit-epic-orchestra-loop",
+      "modificacoes": "Volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/musicas/chefe.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "musica-taverna",
+      "grupo": "sons",
+      "titulo": "Medieval: The Old Tower Inn",
+      "autores": [
+        {
+          "nome": "RandomMind",
+          "url": "https://opengameart.org/users/randommind"
+        }
+      ],
+      "contribuicao": "Música da Taverna.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/medieval-the-old-tower-inn",
+      "modificacoes": "Volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/musicas/taverna.mp3"
+      ],
+      "creditosComplementares": []
+    },
+    {
+      "id": "musica-caverna",
+      "grupo": "sons",
+      "titulo": "Loopable Dungeon Ambience",
+      "autores": [
+        {
+          "nome": "JaggedStone",
+          "url": "https://opengameart.org/users/jaggedstone"
+        }
+      ],
+      "contribuicao": "Ambiente das salas de Dún Liath.",
+      "licenca": {
+        "nome": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "origem": "https://opengameart.org/content/loopable-dungeon-ambience",
+      "modificacoes": "Volume igualado e conversão para MP3.",
+      "avisos": [
+        {
+          "rotulo": "Origem e licença",
+          "url": "/creditos/sons.txt"
+        }
+      ],
+      "arquivos": [
+        "/sons/musicas/caverna.mp3"
       ],
       "creditosComplementares": []
     }

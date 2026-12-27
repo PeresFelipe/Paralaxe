@@ -84,6 +84,10 @@ function simularFairtheoirEncontro(
     vidaDoInimigo: fase2.vidaDoInimigo,
     xpConcedido: fase2.desfecho === "vitoria" ? 120 : 0,
     itensConsumidos: mesclarConsumidoItens(fase1.itensConsumidos, fase2.itensConsumidos),
+    danoAosPoucos: {
+      veneno: (fase1.danoAosPoucos?.veneno ?? 0) + (fase2.danoAosPoucos?.veneno ?? 0),
+      queimadura: (fase1.danoAosPoucos?.queimadura ?? 0) + (fase2.danoAosPoucos?.queimadura ?? 0),
+    },
     semente,
     registro: [
       ...fase1.registro.filter((entrada) => entrada.tipo !== "resultado"),

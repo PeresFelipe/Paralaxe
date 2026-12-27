@@ -14,15 +14,15 @@ import { obterPrecoDeVendaDoItem, SEGUNDOS_POR_MOEDA } from './mercado'
 import { PROJETOS_DA_CIDADE } from './projetosDaCidade'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from '../oficios/receitasDeFabricacao'
 
-/** Quem pede e por quê. As figuras são as mesmas que andam pelo mapa da cidade. */
-export const MORADORES_DOS_PEDIDOS: Readonly<Record<ModoDoPedido, { nome: string; figura: string; fala: string }>> = {
-  comida: { nome: 'Maeve', figura: 'camponesa', fala: 'A despensa da taverna está vazia.' },
-  luta: { nome: 'Conn', figura: 'guarda', fala: 'Os viajantes têm medo de passar.' },
-  masmorra: { nome: 'Orla', figura: 'maga', fala: 'Preciso de material da fortaleza.' },
-  carta: { nome: 'Fintan', figura: 'anciao', fala: 'Quero ver uma carta sua ficar mais forte.' },
-  obra: { nome: 'Dara', figura: 'ferreiro', fala: 'Falta uma obra para a rua ganhar vida.' },
-  coleta: { nome: 'Tadhg', figura: 'fazendeiro', fala: 'Meu estoque acabou antes da hora.' },
-  metalurgia: { nome: 'Ruad', figura: 'mineiro', fala: 'As ferramentas daqui já não aguentam.' },
+/** Quem pede e por quê. O retrato é o nome do arquivo em /arte/moradores. */
+export const MORADORES_DOS_PEDIDOS: Readonly<Record<ModoDoPedido, { nome: string; retrato: string; fala: string }>> = {
+  comida: { nome: 'Maeve', retrato: 'maeve', fala: 'A despensa da taverna está vazia.' },
+  luta: { nome: 'Conn', retrato: 'conn', fala: 'Os viajantes têm medo de passar.' },
+  masmorra: { nome: 'Orla', retrato: 'orla', fala: 'Preciso de material da fortaleza.' },
+  carta: { nome: 'Fintan', retrato: 'fintan', fala: 'Quero ver uma carta sua ficar mais forte.' },
+  obra: { nome: 'Dara', retrato: 'dara', fala: 'Falta uma obra para a rua ganhar vida.' },
+  coleta: { nome: 'Tadhg', retrato: 'tadhg', fala: 'Meu estoque acabou antes da hora.' },
+  metalurgia: { nome: 'Ruad', retrato: 'ruad', fala: 'As ferramentas daqui já não aguentam.' },
 }
 
 /** Fora das entregas, que pagam o preço do Mercado: a luta, a carta e a obra já rendem por si. */

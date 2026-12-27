@@ -44,7 +44,14 @@ EFEITOS = {
     'oficio-forja': ('oficios/forger.ogg', .9, -30),
     'oficio-culinaria': ('oficios/cooking_with_cover_01.ogg', 1.2, -31),
 }
-MUSICAS = {'vila': ('mus/Exploration.wav', '80k'), 'luta': ('mus/battle_1.wav', '112k')}
+# música: (arquivo, taxa, volume médio em dB); a caverna é ambiente e fica mais baixa
+MUSICAS = {
+    'vila': ('mus/Exploration.wav', '80k', -20),
+    'luta': ('mus/battle_1.wav', '112k', -20),
+    'chefe': ('mus/determined_pursuit_loop.wav', '96k', -20),
+    'taverna': ('mus/Loop_The_Old_Tower_Inn.wav', '96k', -21),
+    'caverna': ('mus/dungeon_ambient_1_0.ogg', '64k', -26),
+}
 
 
 def ler(arquivo, canais):
@@ -73,11 +80,11 @@ for nome, (arquivo, limite, alvo) in EFEITOS.items():
     onda *= 10 ** ((alvo - volume(onda, TAXA // 20)) / 20)
     onda = np.tanh(onda * 1.05) / 1.05  # segura picos sem estalo
     gravar(onda, SAIDA / f'efeitos/{nome}.mp3', ['-b:a', '80k'])
-for nome, (arquivo, taxa) in MUSICAS.items():
+for nome, (arquivo, taxa, alvo) in MUSICAS.items():
     if PEDIDOS and nome not in PEDIDOS:
         continue
     onda = ler(ORIGEM / arquivo, 2)
-    onda *= 10 ** ((-20 - 10 * np.log10((onda ** 2).mean())) / 20)
+    onda *= 10 ** ((alvo - 10 * np.log10((onda ** 2).mean())) / 20)
     # Sem a cauda quase muda, a repetição emenda em vez de fazer uma pausa.
     passo = TAXA // 10
     forte = [i for i in range(0, len(onda), passo) if (onda[i:i + passo] ** 2).mean() > 1e-5]

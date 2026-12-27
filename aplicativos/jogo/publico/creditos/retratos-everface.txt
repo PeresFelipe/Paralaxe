@@ -1,0 +1,8 @@
+EverFace, por Efilheim
+https://opengameart.org/content/everface
+Licença: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), conferida em 27/12/2026.
+Aviso do autor: uso e modificação livres em todos os projetos, inclusive comerciais; atribuição não obrigatória.
+
+Arquivo original: everface1.0.png, 18 rostos de 24 x 24.
+Em /arte/moradores, cada rosto separado sem outra alteração (posição na folha, a partir de 1):
+maeve 10, conn 15, orla 5, fintan 9, dara 13, tadhg 3, ruad 12.

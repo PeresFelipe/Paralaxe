@@ -23,6 +23,9 @@ import { contarNaBolsa } from '@/funcionalidades/aventura/suprimentos/suprimento
 import { obterTomDoDesfecho, obterTomDoRegistro } from '@/compartilhado/apresentacao/tons'
 import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/funcionalidades/aventura/masmorra/luta/PainelDaLuta'
 import { lerMomentoDaLuta } from '@/funcionalidades/aventura/masmorra/luta/reproducaoDaLuta'
+import { useMusicaDoLugar } from '@/compartilhado/som/useMusicaDoLugar'
+import { escreverDiarioDaDerrota } from '@/funcionalidades/aventura/derrota/diarioDaDerrota'
+import ResumoDaDerrota from '@/funcionalidades/aventura/derrota/ResumoDaDerrota'
 import CenaDoLugar from './CenaDoLugar'
 import { escolherCriatura, listarFraquezas, listarNomes, listarSaque, obterCaminhoAbertoPor } from './escolhas'
 import { ficaAoArLivre, obterCenario } from './lugares'
@@ -51,6 +54,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
     iniciarLuta, assistirDeNovo, retomarTrabalho, voltarAoLugar, pararSequencia, ligarSequencia,
   } = useLutaNoCaminho({ ...props, ouvinte })
   const [idDoInimigo, definirIdDoInimigo] = useState(() => escolherCriatura(partida, caminho))
+  useMusicaDoLugar((luta.ativa || semParar) && idDoInimigo === caminho.idDoChefe ? 'chefe' : null)
   const [querSequencia, definirQuerSequencia] = useState(false)
   const [golpesAbertos, definirGolpesAbertos] = useState(false)
   const temTrabalho = Boolean(partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva)
@@ -100,6 +104,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
 
   const rotuloDeLutar = espera > 0 ? `Recuperando o fôlego: ${espera}s` : null
   const ganhos = semParar || sessao.vitorias > 1 ? sessao : fim
+  const diario = terminou && fim ? escreverDiarioDaDerrota(partida, fim.resultado, inimigo?.nome ?? 'A criatura') : null
   const dobrados = sessao.vitorias > 1 ? sessao.dobrados : Number(fim?.usouAnimo ?? false)
 
   return (
@@ -205,6 +210,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
         {ganhos.noBanco.length > 0 ? <p data-tom="atencao">Bolsa cheia. Foi para o Banco: {listarNomes(ganhos.noBanco)}.</p> : null}
         {ganhos.deixados.length > 0 ? <p data-tom="perigo">Bolsa e Banco cheios. Ficou para trás: {listarNomes(ganhos.deixados)}.</p> : null}
         {aberto ? <p>Um novo caminho se abriu: <strong>{aberto.nome}</strong>.</p> : null}
+        {diario ? <ResumoDaDerrota diario={diario} /> : null}
         {semParar ? <Button variant="secondary" fullWidth onClick={pararSequencia}>Parar de lutar</Button> : <>
           {temTrabalho ? <p className="atenuado">Seu trabalho voltou.</p> : null}
           <div className={estilosDaLuta.acoes}>

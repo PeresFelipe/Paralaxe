@@ -3112,6 +3112,8 @@ Durante combate, o jogador acessa apenas recursos preparados e operações permi
 
 Resultados de vitória e derrota apresentam causa e efeito suficientes para que o jogador possa formar nova hipótese estratégica sem a interface declarar qual seria a melhor solução.
 
+Implementado: depois de uma derrota, o diário soma o dano por causa, mostra a Vida que restava ao inimigo e dá até dois conselhos sobre o que a pessoa deixou de usar (curas, guarda, peça ou atributos). Ele não indica classe, técnica nem equipamento específico.
+
 ## Masmorra
 
 Masmorra é estado próprio. Entre combates, a **sala atual** é a unidade principal da experiência.

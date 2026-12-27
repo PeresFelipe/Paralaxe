@@ -2,6 +2,7 @@
 import { Button, Card } from "@/compartilhado/componentes/interface";
 import estilos from "@/funcionalidades/aventura/masmorra/BancadaDaMasmorra.module.css";
 import { nomesDasDificuldades, type ControleDaMasmorra } from "@/funcionalidades/aventura/masmorra/useMasmorra";
+import ResumoDaDerrota from "@/funcionalidades/aventura/derrota/ResumoDaDerrota";
 import PremiosDaDificuldade from "./PremiosDaDificuldade";
 import { obterTomDaChance } from "@/compartilhado/apresentacao/tons";
 import CenaEmPixel from "@/compartilhado/animacao/CenaEmPixel";
@@ -9,7 +10,7 @@ import { obterConhecimentoDeDunLiath } from "@paralaxe/conteudo";
 import type { PartidaLocal } from "@paralaxe/dominio";
 
 export default function EntradaDaMasmorra({ partida, masmorra }: { partida: PartidaLocal; masmorra: ControleDaMasmorra }) {
-  const { mensagem, mensagemDeErro, ocupado, dificuldadeSelecionada, definirDificuldadeSelecionada, dificuldadesDisponiveis, definirPreparando,
+  const { mensagem, mensagemDeErro, diario, ocupado, dificuldadeSelecionada, definirDificuldadeSelecionada, dificuldadesDisponiveis, definirPreparando,
     presetDeIncursao, definirPresetDeIncursao, nomesDosPresets, tratarAceitarContrato, tratarIniciarIncursao } = masmorra;
   const temContrato = partida.masmorra.contratoAceito || partida.masmorra.contratoConcluido;
   return (
@@ -30,6 +31,7 @@ export default function EntradaDaMasmorra({ partida, masmorra }: { partida: Part
           {mensagem}
         </p>
       ) : null}
+      {diario ? <Card><ResumoDaDerrota diario={diario} /></Card> : null}
 
       <div className={`${estilos.entradaGrade} secao-espacamento`}>
         <Card className="risco-painel">

@@ -8,7 +8,8 @@ export const EFEITOS = [
   'oficio-mineracao', 'oficio-lenhador', 'oficio-pesca', 'oficio-herbologia', 'oficio-metalurgia', 'oficio-forja', 'oficio-culinaria',
 ] as const
 export type Efeito = (typeof EFEITOS)[number]
-export type Musica = 'vila' | 'luta'
+export const MUSICAS = ['vila', 'luta', 'chefe', 'taverna', 'caverna'] as const
+export type Musica = (typeof MUSICAS)[number]
 
 /** Um som por linha do registro: o que mais importa saber sem olhar. */
 export function obterSomDoAcontecimento(entrada: EntradaDoRegistroDeCombate): Efeito | null {

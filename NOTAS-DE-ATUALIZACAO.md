@@ -20,6 +20,9 @@ Modelo de cada versão (use só as seções que tiverem itens):
 
 ### Novidades
 
+- Diário da derrota: ao perder uma luta, o jogo mostra o que mais feriu você, quanto de Vida faltava ao inimigo e o que tentar na próxima.
+- Músicas novas: a Taverna, os chefes e as salas de Dún Liath têm som próprio.
+- Os moradores ganharam retratos nas histórias, nos pedidos e nas amizades.
 - O celular vibra em golpes fortes, vitórias, derrotas, conquistas e cartas raras. Dá para desligar em Configurações → Som.
 - As magias de fogo, gelo, arcanas e sagradas ganharam animação própria nas lutas dos caminhos e na masmorra. As dos inimigos também.
 - Cada ofício tem o seu som quando um item fica pronto. Ele toca só com a tela daquele ofício aberta e segue o volume dos Efeitos.

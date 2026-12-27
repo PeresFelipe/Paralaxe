@@ -206,6 +206,8 @@ export interface ResultadoDeCombate {
   xpConcedido: number
   itensConsumidos: PilhaDoInventario[]
   registro: EntradaDoRegistroDeCombate[]
+  /** Vida que o herói perdeu aos poucos, sem uma linha no registro a cada instante. */
+  danoAosPoucos?: { veneno: number; queimadura: number }
   semente: number
 }
 

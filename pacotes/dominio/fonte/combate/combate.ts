@@ -127,6 +127,7 @@ export function simularCombate(
   let temporizadoInimigoMultiplicadores: MultiplicadorTemporizado[] = []
   let venenoAte = 0
   let queimaduraAte = 0
+  const danoAosPoucos = { veneno: 0, queimadura: 0 }
   let congelamentoAte = 0
   let evasaoBonus = 0
   let evasaoAte = 0
@@ -252,10 +253,11 @@ export function simularCombate(
     if (para <= de) return
     const venenoSegundos = Math.max(0, Math.min(para, venenoAte) - de)
     const queimaduraSegundos = Math.max(0, Math.min(para, queimaduraAte) - de)
-    recursos.vida = Math.max(
-      0,
-      recursos.vida - venenoSegundos * recursos.vidaMaxima * 0.02 - queimaduraSegundos * 3,
-    )
+    const doVeneno = venenoSegundos * recursos.vidaMaxima * 0.02
+    const daQueimadura = queimaduraSegundos * 3
+    danoAosPoucos.veneno += doVeneno
+    danoAosPoucos.queimadura += daQueimadura
+    recursos.vida = Math.max(0, recursos.vida - doVeneno - daQueimadura)
 
     // Dano contínuo no inimigo parte da arma do herói, então acompanha o equipamento sem favorecer uma classe.
     const segundosNoInimigo = (ate: number) => Math.max(0, Math.min(para, ate) - de)
@@ -682,6 +684,7 @@ export function simularCombate(
     xpConcedido,
     itensConsumidos: [...consumido.entries()].map(([idDaDefinicao, quantidade]) => ({ idDaDefinicao, quantidade })),
     registro,
+    danoAosPoucos,
     semente,
   }
 }

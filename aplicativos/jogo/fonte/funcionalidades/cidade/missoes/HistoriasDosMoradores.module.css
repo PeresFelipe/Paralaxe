@@ -9,7 +9,6 @@
 .morador > div, .cabecalho > div { flex: 1 1 auto; min-width: 0; }
 .morador h3 { margin: 0; font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-tight); }
 .morador p, .cabecalho p { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
-.retrato { flex: none; box-sizing: border-box; width: var(--ui-dimension-48px); height: var(--ui-dimension-48px); padding: var(--ui-space-1); border: var(--ui-size-border) solid var(--ui-color-border); background: var(--ui-color-surface-sunken); image-rendering: pixelated; }
 .progresso { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3); font-variant-numeric: tabular-nums; }
 .acoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-block-start: auto; }
 .acoes > :first-child { flex: 1 1 auto; }
