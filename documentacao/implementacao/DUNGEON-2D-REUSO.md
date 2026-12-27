@@ -38,7 +38,7 @@ O novo palco gera texturas com o código upstream e o motor Phaser. Phaser e Eve
 
 ## Escolhas de Dún Liath
 
-A revisão adapta `indexCells`, `selectAction` e o ramo de execução de `selectCell` do [store do Hexa Battle](https://github.com/itajaja/hb/blob/fe97718def25736a4000e93efca6894530ba0c86/src/ui/stageView/store.ts) (MIT). O original está em `documentacao/terceiros/hexa-battle`. A adaptação em `fonte/terceiros/hexaBattle/selecaoDeAlvos.ts` substitui coordenadas por IDs de opções e indexa apenas alvos disponíveis.
+A revisão adapta `indexCells`, `selectAction` e o ramo de execução de `selectCell` do [store do Hexa Battle](https://github.com/itajaja/hb/blob/fe97718def25736a4000e93efca6894530ba0c86/src/ui/stageView/store.ts) (MIT). O original está em `documentacao/terceiros/hexa-battle`. A adaptação em `fonte/terceiros/hexa-battle/selecaoDeAlvos.ts` substitui coordenadas por IDs de opções e indexa apenas alvos disponíveis.
 
 Rotas, destino do Protetor e portão do chefe exibem opções e consequências antes da confirmação. A seleção é transitória. A confirmação chama os comandos de domínio e a fila de persistência existentes. Opções bloqueadas pelo requisito de item continuam visíveis com a razão do bloqueio.
 
@@ -81,10 +81,10 @@ Esta revisão substitui a cena estática. As texturas procedurais de `AssetGener
 
 | Origem | Código reaproveitado | Adaptação |
 |---|---|---|
-| ROT.js 2.2.1, BSD-3-Clause | `src/path/astar.ts` e `path.ts` | `fonte/terceiros/rotJs/buscaDeCaminho.ts`: função única, quatro direções, retorno em lista, TypeScript estrito. |
+| ROT.js 2.2.1, BSD-3-Clause | `src/path/astar.ts` e `path.ts` | `fonte/terceiros/rot-js/buscaDeCaminho.ts`: função única, quatro direções, retorno em lista, TypeScript estrito. |
 
-- `ferramentas/montarSpritesDaMasmorra.py` gera heróis (32×32), inimigos (48×48), objetos, sete salas (240×144) e os cartazes de encontro em GIF e PNG 1920×1080, com os corpos dos heróis do Tiny Dungeon, da Kenney (CC0), e o restante em desenho próprio.
-- `fonte/vida/masmorra/palcoVivo.ts` mantém um único motor durante a expedição e remonta a cena a cada sala. O palco agora recebe toque, sem impedir a rolagem da página.
+- `ferramentas/arte/montarSpritesDaMasmorra.py` gera heróis (32×32), inimigos (48×48), objetos, sete salas (240×144) e os cartazes de encontro em GIF e PNG 1920×1080, com os corpos dos heróis do Tiny Dungeon, da Kenney (CC0), e o restante em desenho próprio.
+- `fonte/funcionalidades/aventura/masmorra/palco/palcoVivo.ts` mantém um único motor durante a expedição e remonta a cena a cada sala. O palco agora recebe toque, sem impedir a rolagem da página.
 - Tudo o que se toca na sala também existe em botões. Com movimento reduzido, a cena troca de estado sem animação e os cartazes usam PNG.
 
 ### Regras

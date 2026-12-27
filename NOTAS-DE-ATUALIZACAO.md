@@ -16,6 +16,55 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.32.0 - 26/12/2026
+
+### Novidades
+
+- Aprenda técnicas de qualquer classe. As lições ficam em Personagem → Técnicas depois do contrato de Dún Liath e pedem nível, atributos e moedas.
+- Oito técnicas novas: Corte Profundo, Golpe Envenenado, Pancada Surda, Lança de Fogo, Sopro de Geada, Clarão Sagrado, Lâmina em Chamas e Respiro da Mente.
+- Seus golpes também podem causar Sangramento, Veneno, Queimadura, Congelamento e Atordoamento.
+- Cinco armas novas podem cair nos caminhos da Aventura: Adaga Viscosa, Lâmina de Geada, Cetro do Rei Esquecido, Cajado de Brasa e Espada do Dragão.
+- Algumas criaturas agora envenenam, queimam ou congelam. A tela da luta mostra as fraquezas de cada uma.
+- Escolha quando cada técnica de defesa entra: com pouca Vida, Mana ou Fôlego.
+- Na Capela Silenciosa de Dún Liath dá para trocar equipamento, técnicas, comidas e poções antes do portão.
+- Dún Liath lembra do que você fez com o Protetor: salas, encontros e textos mudam nas visitas seguintes.
+- A descrição de Dún Liath muda conforme você descobre os segredos dela. Há quatro encontros novos, e um deles é uma porta estranha.
+- A Chave Enferrujada e o Frasco Carmesim agora podem ser encontrados por qualquer personagem.
+- Ferramentas feitas com espólios dão 5% de itens a mais.
+- Na árvore de Prestígio, Ritmo de Combate, Mestre do Ritmo, Sobrecarga e Bastião Sagrado agora premiam quem alterna técnicas. Refazer a árvore continua de graça.
+- Cada técnica ganhou o próprio desenho.
+- Quando a bolsa enche, o que você ganha nas lutas dos caminhos vai para o Banco. Só fica para trás se os dois estiverem cheios.
+- Ao voltar de Dún Liath, um cartão mostra tudo o que você trouxe e os prêmios da primeira conclusão, como o escudo e o lacre.
+- Chaves e o Lacre do Comandante abrem portas mesmo guardados no Banco.
+- As criaturas do Bosque Antigo, do Castelo Vazio e da Gruta Funda deixam mais itens. O Dragão da Gruta agora é a luta que mais paga.
+- O Golem de Musgo também pode deixar o Rubi da Gruta.
+- Peça rara garantida: se ela demorar a cair, sai com certeza depois de um número de vitórias. A tela da criatura mostra quantas faltam.
+- Arma nova: o Punhal do Duende cai na Gruta Funda, causa Sangramento e é feito para quem investe em Destreza.
+
+### Correções
+
+- Com a bolsa cheia, não dava para sair de Dún Liath nem receber a Incursão Automática. Agora o que não cabe vai para o Banco.
+- Vender ou guardar uma peça durante o reforço gastava o material sem reforçar nada. Agora o jogo não deixa.
+- Cogumelo Rabugento, Tronco Andante e Golem de Musgo rendiam menos do que trabalhar. Agora rendem mais.
+- O Anel de Brasa e o Colar de Presas valem no Mercado conforme a força deles. Antes, os dois valiam o mesmo.
+
+## 0.31.0 - 26/12/2026
+
+### Novidades
+
+- Os créditos agora abrem por assunto. Toque em um nome para ver o que foi usado, a licença e a página do autor.
+- Nos ofícios, a lista mostra 12 opções por vez. Primeiro vem o que você está fazendo, depois o que a receita seguida pede e depois o mais novo que você já libera. Mostrar mais traz o resto.
+- Ao tocar no atalho de um material que falta, ele já aparece no topo da lista do ofício.
+- Em Conquistas, Todas mostra três de cada assunto. Ver todas abre o assunto inteiro.
+- As barras de rolagem ficaram finas e com as cores do jogo.
+
+### Correções
+
+- A janela de créditos mostrava duas barras de rolagem, uma ao lado da outra.
+- No celular, as receitas, as Configurações e as Amizades ocupam bem menos altura.
+- A quantidade de cada material não quebra mais no meio, e o Prestígio do ofício ficou na mesma linha do nível.
+- Os créditos citavam uma versão antiga do Phaser, usado na cena da masmorra.
+
 ## 0.30.0 - 26/12/2026
 
 ### Novidades

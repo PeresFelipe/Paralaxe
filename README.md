@@ -1,94 +1,110 @@
-# Paralaxe
+<p align="center">
+  <img src="documentacao/identidade/paralaxe-logo.svg" alt="Paralaxe" width="420">
+</p>
 
-RPG ocioso de fantasia sombria, com coleta, fabricação, combate automático e expedições. O projeto agora se chama Paralaxe.
+<p align="center">RPG ocioso de fantasia sombria em pixel art, para navegador e Android.</p>
 
-## Estado atual
+<p align="center"><a href="https://paralaxe.felipe-peres.workers.dev"><strong>Jogar no navegador</strong></a></p>
 
-A versão 0.1 funciona localmente e integra criação de personagem, sete profissões, inventário, banco, equipamentos, mercado, combate e Dún Liath. A Jornada permite acompanhar uma receita e registrar a primeira fabricação.
+![Mapa da Cidade Livre no computador, com as construções reerguidas](documentacao/capturas/cidade-computador.webp)
 
-O código próprio, os caminhos, os comandos e a documentação estão em português brasileiro. Os identificadores de código usam português sem acentos; os textos exibidos usam acentuação normal.
+O personagem trabalha mesmo com o jogo fechado. Com o que ele junta, você fabrica equipamentos, luta nos caminhos, entra na fortaleza de Dún Liath e reconstrói a Cidade Livre. É gratuito e não exige conta.
 
-## Legado da Cidade Livre — Cidade Viva
+## O que tem no jogo
 
-O sistema de reconstrução evolui com conquistas, recursos e projetos do RPG, sem sessões de foco ou cronômetro. A cidade possui oito distritos, 32 projetos e cinco estágios visuais com imagens adaptadas a telas menores. Consulte `documentacao/implementacao/LEGADO-CIDADE-VIVA.md` e `documentacao/implementacao/REFATORACAO-RESPONSIVA-CIDADE-VIVA.md`.
+| Área | Conteúdo |
+| --- | --- |
+| Personagem | 6 classes, 7 atributos, técnicas, estilos de luta e árvore de Prestígio |
+| Ofícios | 7 ofícios: Mineração, Lenhador, Pesca, Herbologia, Metalurgia, Forja e Culinária |
+| Aventura | 4 caminhos com 20 criaturas e uma masmorra, Dún Liath, em 4 dificuldades |
+| Cidade | 32 obras, Quadro de Pedidos, histórias e amizade com os moradores, clima, Mercado e Banco |
+| Cartas | 27 cartas que sobem de nível e melhoram ofícios e lutas |
+| Metas | 100 conquistas e um arquivo de descobertas |
+| Vida Real | Atividades feitas fora do jogo, como caminhar ou ler, rendem experiência |
 
-Os saves anteriores são migrados para o novo esquema na leitura; antes de testar atualizações com personagens importantes, mantenha uma cópia de segurança.
+| Atividades | Estrada Baixa | Cartas |
+| --- | --- | --- |
+| ![Lista de ofícios no celular](documentacao/capturas/atividades-celular.webp) | ![Criaturas da Estrada Baixa no celular](documentacao/capturas/estrada-celular.webp) | ![Pacote de cartas no celular](documentacao/capturas/cartas-celular.webp) |
 
-## Executar
+A versão atual e tudo o que mudou em cada uma estão em [Notas de atualização](NOTAS-DE-ATUALIZACAO.md).
 
-Requisitos recomendados: Node.js 24 e pnpm 12.30.1 (versão fixada no `package.json`).
+## Como jogar
+
+- **Navegador:** abra o [site do jogo](https://paralaxe.felipe-peres.workers.dev) no computador ou no celular. Ele pode ser instalado como aplicativo pelo próprio navegador.
+- **Android:** o GitHub gera um APK de teste a cada mudança no jogo em `main` e `develop`. Baixe em **Actions → Gerar APK Android**, na execução mais recente. É preciso estar conectado ao GitHub. O arquivo fica disponível por 14 dias e exige Android 8 ou mais novo.
+
+### Conta e partidas salvas
+
+- **Convidado:** entra direto, e os personagens ficam só naquele navegador.
+- **Google:** conecta a conta e guarda também uma cópia dos personagens na nuvem. No APK, o login com Google ainda não funciona.
+
+Quem joga como convidado perde as partidas se limpar os dados do navegador. Conectar a conta evita isso. Detalhes em [Acesso e autenticação](documentacao/implementacao/ACESSO-LOCAL-E-AUTENTICACAO.md).
+
+## Rodar no computador
+
+Requisitos: Node.js 24 e pnpm 12.30.1, a versão fixada no `package.json`.
 
 ```bash
 pnpm install
 pnpm desenvolver
 ```
 
-```bash
-pnpm verificar
-pnpm compilar
-```
+O jogo abre em `http://127.0.0.1:5173/`. No Windows, também dá para usar `iniciar-paralaxe-local.bat` com duplo clique.
 
-**Windows:** para iniciar por duplo clique, execute `iniciar-paralaxe-local.bat` a partir da raiz do repositório. O script verifica o Node.js, instala dependências se necessário e abre o Vite apenas em `http://127.0.0.1:5173/`. Feche com Ctrl+C. Também é possível usar `pnpm desenvolver`. O servidor de desenvolvimento e o preview aceitam somente conexões locais por padrão.
+| Comando | O que faz |
+| --- | --- |
+| `pnpm desenvolver` | Inicia o jogo para desenvolvimento |
+| `pnpm verificar` | Analisa o código, confere tipos, roda os testes e verifica os créditos |
+| `pnpm cobertura` | Mostra quanto do código os testes exercitam |
+| `pnpm compilar` | Gera a versão final em `aplicativos/jogo/dist` |
 
-`pnpm verificar` executa análise estática, verificação de tipos e testes. A compilação gera a aplicação em `aplicativos/jogo/dist`. A automação do GitHub usa Node.js 24 e a ação oficial `pnpm/setup` para instalar a versão exata do pnpm declarada no manifesto, com instalação congelada pelo lockfile.
+Para gerar o APK, siga o [guia do Android](aplicativos/paralaxe-android/README.md). Para testar com tudo liberado, veja o [modo de testes](documentacao/implementacao/DEBUG-LOCAL.md).
 
-**Compatibilidade:** o nome interno do banco IndexedDB permanece `greywake` para que as partidas existentes sejam carregadas normalmente. Esse identificador legado não altera o nome exibido do jogo.
+## Tecnologias
 
-## Acesso ao jogo
-
-A tela inicial oferece **Entrar localmente**, com usuário ou e-mail apenas como identificação de entrada e opção de lembrar o usuário. Cadastro, recuperação de senha e Google estão preparados visualmente, mas desabilitados. Não há conta online nem coleta de senha nesta etapa. As partidas existentes continuam neste navegador. Consulte [Acesso local e autenticação](documentacao/implementacao/ACESSO-LOCAL-E-AUTENTICACAO.md).
-
-## Debug para testes
-
-Na página **Configurações** (trilho lateral; no celular, a engrenagem do cabeçalho), no grupo Testes, use **Debug: tudo no máximo** para abrir uma cópia de teste do personagem. O original é preservado. Dentro do debug, **Repor tudo no máximo** restaura o preset. Consulte [Debug local](documentacao/implementacao/DEBUG-LOCAL.md).
+React 19, TypeScript 7, Vite 8 e CSS Modules na interface; Phaser 4 na masmorra; Vitest nos testes; Capacitor 9 no Android; Cloudflare Workers no site e na cópia das partidas.
 
 ## Organização
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `aplicativos/jogo/fonte` | Telas, componentes React e estilos |
-| `aplicativos/jogo/publico` | Imagens, animações, fontes e avisos de licença |
-| `pacotes/dominio/fonte` | Regras e estado do jogo |
-| `pacotes/conteudo/fonte` | Catálogos de classes, itens, receitas e masmorras |
-| `pacotes/persistencia/fonte` | IndexedDB, migrações e compatibilidade das partidas |
-| `pacotes/interface/fonte` | Contratos compartilhados de interface |
-| `documentacao` | GDD, experiência do usuário, pesquisas e validação |
+| `aplicativos/jogo/fonte` | Telas, componentes e estilos |
+| `aplicativos/jogo/servidor` | Conta e cópia das partidas na nuvem |
+| `aplicativos/jogo/publico` | Imagens, sons, fontes e avisos de licença |
+| `aplicativos/paralaxe-android` | Empacotamento do APK |
+| `pacotes/dominio` | Regras e estado do jogo |
+| `pacotes/conteudo` | Classes, itens, receitas, criaturas e masmorras |
+| `pacotes/persistencia` | Partidas salvas no navegador e migrações |
+| `pacotes/interface` | Contratos compartilhados de interface |
+| `ferramentas` | Verificadores e scripts que montam as artes |
+| `documentacao` | Projeto do jogo, guias, decisões e histórico |
 
-Os nomes dos pacotes são `@paralaxe/jogo`, `@paralaxe/dominio`, `@paralaxe/conteudo`, `@paralaxe/persistencia` e `@paralaxe/interface`. As fronteiras e dependências permitidas estão em `ARCHITECTURE.md`; as regras de idioma e commits são verificadas em propostas de alteração.
+As dependências permitidas entre os pacotes estão em [ARCHITECTURE.md](ARCHITECTURE.md). O banco do navegador ainda usa o nome interno antigo `greywake`, para que as partidas existentes continuem abrindo.
+
+## Branches
+
+| Branch | Uso |
+| --- | --- |
+| `features/automacaoIA` | Recebe as mudanças por PR e publica o site |
+| `develop` | Integração; gera o APK de teste |
+| `main` | Versão principal; gera o APK de teste |
+
+## Contribuir
+
+- Código, pastas novas, commits e textos são em português.
+- Toda mudança no jogo sobe a versão nos dois `package.json` e escreve a nota em `NOTAS-DE-ATUALIZACAO.md`. O jogo mostra esse arquivo em **Configurações → Sobre**.
+- Todo recurso novo precisa de licença que permita uso comercial e registro em `aplicativos/jogo/fonte/funcionalidades/creditos/catalogoDeCreditos.json`.
+- Rode `pnpm verificar` e `pnpm compilar` antes de enviar.
 
 ## Documentação
 
-- [Guia do código](documentacao/implementacao/GUIA-DO-CODIGO.md): leitura por arquivo, fluxos, comentários e configurações JSON.
-- [Stack tecnológico e decisões de arquitetura](documentacao/arquitetura/STACK-TECNOLOGICO-2026.md): responsabilidades, versões, limites e validação.
-- [GDD](documentacao/GDD.md): regras canônicas do jogo.
-- [GDD de experiência do usuário](documentacao/UX-GDD.md): navegação e interação.
-- [Plano de validação da versão 0.1](documentacao/versoes/0.1-plano-de-validacao.md).
-- [Estado atual](documentacao/implementacao/ESTADO-ATUAL.md).
-- [Capturas visuais com Playwright](documentacao/implementacao/CAPTURAS-VISUAIS-PLAYWRIGHT.md): evidências automatizadas das jornadas reais em celular, tablet e desktop.
-- [Tradução para PT-BR](documentacao/implementacao/TRADUCAO-PTBR.md): caminhos, comandos e compatibilidade.
+O [índice da documentação](documentacao/README.md) separa o que vale hoje do que é histórico. Para começar:
 
-## Notas de atualização
-
-[NOTAS-DE-ATUALIZACAO.md](NOTAS-DE-ATUALIZACAO.md) registra cada versão, com novidades e correções separadas. O jogo mostra esse mesmo arquivo em **Configurações → Sobre → Notas de atualização**.
-
-É obrigatório: toda proposta que muda o jogo sobe a versão nos dois `package.json` e escreve a nota dela. `pnpm analisar` recusa a proposta sem isso.
-
-## Partidas existentes
-
-As partidas anteriores continuam no mesmo banco IndexedDB histórico `greywake` e são migradas do esquema anterior para o esquema 19 na leitura. O adaptador de persistência converte nomes de campos e identificadores entre o formato antigo e o domínio em português. Nomes escolhidos pelo jogador e identificadores de instâncias são preservados.
-
-A interface envia intenções ao domínio, que concentra as regras. O conteúdo permanece separado do estado do jogador. Recursos conectados, conta, armazenamento na nuvem e mercado entre jogadores dependem de um novo marco de desenvolvimento.
+- [Estado atual](documentacao/implementacao/ESTADO-ATUAL.md): o que existe na versão publicada.
+- [Fluxograma do jogo](documentacao/arquitetura/FLUXOGRAMA-DO-JOGO.md): como tudo funciona, em desenhos.
+- [Mapa de arquivos](documentacao/arquitetura/MAPA-DE-ARQUIVOS.md): o que cada arquivo faz.
+- [Projeto do jogo (GDD)](documentacao/GDD.md) e [GDD comparado com o jogo](documentacao/GDD-E-O-JOGO.md): o que existe, o que mudou e o que falta.
 
 ## Créditos e licenças
 
-Os créditos do jogo estão organizados por personagens, interface, tipografia, produção visual e tecnologia. Incluem Mattz Art, LuizMelo, Hypnobius, Matt Firth (shikashipx), game-icons.net e SciGho, com fontes, licenças e adaptações registradas.
-
-Consulte [CREDITOS.md](CREDITOS.md) para ver as atribuições completas, os avisos preservados e a pendência de autoria individual dos desenhos-base do game-icons.net. O botão **Créditos e licenças** abre os mesmos registros dentro do jogo.
-
-Para acrescentar recursos, edite `aplicativos/jogo/fonte/catalogoDeCreditos.json`. Execute `pnpm verificar:creditos` para conferir a cobertura das imagens e fontes e a existência dos avisos. Essa verificação também faz parte de `pnpm verificar` e da automação do GitHub.
-
-
-A revisão visual das áreas de Atividades e suas decisões estão registradas em [Redesenho de áreas ilustradas](documentacao/implementacao/REFATORACAO-AREAS-ILUSTRADAS-2026-12-22.md) e na [pesquisa de referências e tecnologias](documentacao/pesquisa/REFERENCIAS-AREAS-ILUSTRADAS-2026-12-22.md).
-
-
-A refatoração visual em andamento está registrada em [Redesenho de áreas ilustradas](documentacao/implementacao/REFATORACAO-AREAS-ILUSTRADAS-2026-12-22.md), com decisões de implementação e pendências de validação. A pesquisa técnica e de assets está em [Referências para áreas ilustradas](documentacao/pesquisa/REFERENCIAS-AREAS-ILUSTRADAS-2026-12-22.md).
+As artes, os sons e as fontes de terceiros têm autores, licenças e adaptações registrados em [CREDITOS.md](CREDITOS.md) e dentro do jogo, em **Créditos e licenças**. `pnpm verificar:creditos` confere se algum arquivo ficou sem registro.

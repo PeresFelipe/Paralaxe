@@ -14,7 +14,7 @@ O grupo **Conta**, em Configurações, permite conectar quem é convidado, desco
 1. No Google Cloud, criar um projeto e preencher a tela de permissão (tipo externo), só com `openid`, `email` e `profile`.
 2. Criar uma credencial **ID do cliente OAuth**, tipo **Aplicativo da Web**.
 3. Em **URIs de redirecionamento autorizados**, pôr `https://paralaxe.felipe-peres.workers.dev/`, com a barra no final. Para testar no computador, pôr também `http://127.0.0.1:5173/`.
-4. Copiar o ID do cliente para `fonte/conta/idDoCliente.ts`, usado pelo jogo e pelo servidor. `VITE_GOOGLE_CLIENT_ID` troca só o do jogo, para testes locais. O ID é público. A chave secreta não é usada e nunca deve entrar no repositório.
+4. Copiar o ID do cliente para `fonte/funcionalidades/conta/idDoCliente.ts`, usado pelo jogo e pelo servidor. `VITE_GOOGLE_CLIENT_ID` troca só o do jogo, para testes locais. O ID é público. A chave secreta não é usada e nunca deve entrar no repositório.
 5. Em **Branding**, informar a página inicial e a política: `https://paralaxe.felipe-peres.workers.dev/privacidade` (arquivo `publico/privacidade.html`).
 6. Publicar o aplicativo na tela de permissão; em modo de teste, só entram os e-mails cadastrados.
 
@@ -27,13 +27,13 @@ Sem o ID, o botão aparece desativado com um aviso, e o convidado continua funci
 - OpenID Connect por redirecionamento, sem script do Google na página: a CSP continua aceitando só código do próprio jogo.
 - `state` e `nonce` sorteados, de uso único e válidos por dez minutos. Resposta sem pedido é recusada.
 - O comprovante sai do endereço assim que a página abre. O jogo confere assinatura, emissor, destinatário, validade e nonce, e depois o descarta.
-- Fica no navegador apenas o perfil: identificador, nome, e-mail e foto. Desconectar apaga. Sem internet, a saída fica anotada (`fonte/conta/saidaDaConta.ts`) e a sessão do servidor termina quando a conexão volta.
+- Fica no navegador apenas o perfil: identificador, nome, e-mail e foto. Desconectar apaga. Sem internet, a saída fica anotada (`fonte/funcionalidades/conta/saidaDaConta.ts`) e a sessão do servidor termina quando a conexão volta.
 
 **Limite de confiança**: o servidor protege o acesso aos dados de cada conta, mas não valida o progresso. O jogo roda no navegador, então quem altera o próprio save engana só a si mesmo. Ranking ou comércio entre jogadores exigiriam regras calculadas no servidor.
 
 ## Online ou offline na entrada
 
-A tela de entrada mostra a situação real, em `fonte/conta/useConexao.ts`:
+A tela de entrada mostra a situação real, em `fonte/funcionalidades/conta/useConexao.ts`:
 
 - **Online:** o servidor da conta respondeu, mesmo que só para pedir login.
 - **Offline:** o aparelho está sem internet. O botão do Google fica desligado; convidado e conta já conhecida continuam entrando.
@@ -84,18 +84,18 @@ Sem o segredo, ninguém vê o modo de testes. Esconder não é barreira absoluta
 
 | Local | Responsabilidade |
 | --- | --- |
-| `conta/contaGoogle.ts` | Pedido, resposta, conferência do comprovante e perfil guardado |
-| `conta/idDoCliente.ts`, `conta/configuracaoDoGoogle.ts` | ID do cliente |
-| `conta/servidorDaConta.ts` | Chamadas a `/api` |
-| `conta/sincronizacao.ts` | Compara e envia personagens |
-| `conta/PreparoDaConta.tsx` | Perguntas entre o login e o jogo |
-| `conta/AvisoDaConta.tsx` | Convite para quem só tem save no navegador |
+| `funcionalidades/conta/contaGoogle.ts` | Pedido, resposta, conferência do comprovante e perfil guardado |
+| `funcionalidades/conta/idDoCliente.ts`, `funcionalidades/conta/configuracaoDoGoogle.ts` | ID do cliente |
+| `funcionalidades/conta/servidorDaConta.ts` | Chamadas a `/api` |
+| `funcionalidades/conta/sincronizacao.ts` | Compara e envia personagens |
+| `funcionalidades/conta/PreparoDaConta.tsx` | Perguntas entre o login e o jogo |
+| `funcionalidades/conta/AvisoDaConta.tsx` | Convite para quem só tem save no navegador |
 | `servidor/indice.ts`, `servidor/contaDoJogador.ts` | Servidor e armazenamento por conta |
-| `features/acesso/EntradaDoJogo.tsx` | Decide entre convidado e conta Google |
-| `features/acesso/TelaDeAcesso` | Tela de entrada |
-| `conta/CartaoDaConta.tsx` | Grupo Conta das Configurações |
+| `aplicativo/EntradaDoJogo.tsx` | Decide entre convidado e conta Google |
+| `funcionalidades/acesso/TelaDeAcesso.tsx` | Tela de entrada |
+| `funcionalidades/conta/CartaoDaConta.tsx` | Grupo Conta das Configurações |
 | `publico/privacidade.html` | Política de Privacidade exigida pelo Google |
-| `conta/PecasDaConta.tsx` | Botão no padrão do Google e retrato |
+| `funcionalidades/conta/PecasDaConta.tsx` | Botão no padrão do Google e retrato |
 
 ## Requisitos para e-mail e senha próprios
 

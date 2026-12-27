@@ -55,6 +55,15 @@ describe('backup local de partidas', () => {
     expect(() => lerBackupDePartidas('x'.repeat(25 * 1024 * 1024 + 1))).toThrow(/25 MB/)
   })
 
+  it.each([
+    ['null', /não reconhecido/],
+    ['{"formato":"paralaxe-backup","versao":1,"geradoEm":"2026-12-20T12:00:00.000Z","partidas":{}}', /lista de partidas inválida/],
+    ['{"formato":"paralaxe-backup","versao":1,"geradoEm":"2026-12-20T12:00:00.000Z","partidas":[null]}', /partida inválida/],
+    ['{"formato":"paralaxe-backup","versao":1,"geradoEm":"2026-12-20T12:00:00.000Z","partidas":[{"idDaPartida":"a","versaoDoEsquemaDaPartida":99}]}', /Atualize o Paralaxe/],
+  ])('recusa o arquivo %s dizendo o motivo', (conteudo, motivo) => {
+    expect(() => lerBackupDePartidas(conteudo)).toThrow(motivo)
+  })
+
   it.each<[string, (partida: ReturnType<typeof criarPartida>) => unknown, RegExp]>([
     ['Vigília ausente', partida => ({ ...partida, vigilia: null }), /Vigília/],
     ['Legado adulterado', partida => ({ ...partida, legado: { distritos: null } }), /Legado/],

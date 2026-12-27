@@ -21,8 +21,8 @@ O arquivo leva o ID da definição do item.
 
 ## Como acrescentar um item
 
-1. Desenhe em `ferramentas/iconesDosItens/` no módulo do ofício, com o ID como chave, ou inclua a peça em `fontes.py`.
-2. Rode `python3 ferramentas/montarIconesDosItens.py` (precisa de Pillow). Para refazer as peças importadas, passe as pastas dos clones do Crawl Tiles e do psy88620.
+1. Desenhe em `ferramentas/arte/iconesDosItens/` no módulo do ofício, com o ID como chave, ou inclua a peça em `fontes.py`.
+2. Rode `python3 ferramentas/arte/montarIconesDosItens.py` (precisa de Pillow). Para refazer as peças importadas, passe as pastas dos clones do Crawl Tiles e do psy88620.
 3. Materiais, comidas e preparos entram sozinhos pelos catálogos; equipamentos precisam de uma linha em `iconesDosRecursos.ts`.
 
 Os testes acusam item sem arquivo e desenho repetido, inclusive com os símbolos da interface.

@@ -38,4 +38,4 @@ O símbolo anterior, um escudo com espada, é comum no gênero e não dizia nada
 
 - Abaixo de 120 px de largura, usar só o símbolo.
 - Não esticar, inclinar, trocar as cores nem separar as metades além do desenho.
-- Os arquivos são gerados por `gerador/exportar.py`; as formas ficam em `gerador/formas.py`. Mudou o desenho, gere tudo de novo e atualize os contornos em `fonte/vida/BrasaoDoParalaxe.tsx`.
+- Os arquivos são gerados por `gerador/exportar.py`; as formas ficam em `gerador/formas.py`. Mudou o desenho, gere tudo de novo e atualize os contornos em `fonte/compartilhado/componentes/marca/BrasaoDoParalaxe.tsx`.

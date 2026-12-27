@@ -14,13 +14,13 @@ Cada tela responde a uma pergunta e mostra uma ação principal. Informação re
 
 ## Escolha do personagem
 
-Na etapa da classe, a pessoa responde quatro perguntas ou vai direto às seis classes. `fonte/criacao/sugestaoDePersonagem.ts` guarda as perguntas e os pontos: a maior soma vence, e o empate é decidido por "Em que você mais confia?". A última pergunta sugere o presente.
+Na etapa da classe, a pessoa responde quatro perguntas ou vai direto às seis classes. `fonte/funcionalidades/criacao/sugestaoDePersonagem.ts` guarda as perguntas e os pontos: a maior soma vence, e o empate é decidido por "Em que você mais confia?". A última pergunta sugere o presente.
 
 É só sugestão: a tela mostra o motivo, a segunda opção e todas as classes, e o presente pode ser trocado na etapa seguinte. Um teste percorre todas as respostas e exige que cada classe apareça em pelo menos 10% delas.
 
 ## Próximo passo
 
-`fonte/guia/proximoPasso.ts` é a única regra que decide a orientação do topo. Ela lê a partida e não grava progresso.
+`fonte/funcionalidades/guia/proximoPasso.ts` é a única regra que decide a orientação do topo. Ela lê a partida e não grava progresso.
 
 1. Minerar Cloch.
 2. Abrir o pacote de cartas inicial.
@@ -35,7 +35,7 @@ Perder em Dún Liath mostra uma dica, escolhida por `obterDicaAposDerrota`.
 
 Os caminhos ficam em `fonte/caminhos`. `MapaDosCaminhos` lista os lugares; `TelaDoCaminho` mostra a cena viva (`motorDoLugar.ts`), a criatura escolhida, o saque e o duelo. Tudo o que se escolhe tocando na cena também tem botão. Os objetos do cenário reagem ao toque, mas não dão prêmio. `useLutaNoCaminho` grava cada luta uma vez e cuida de "Lutar sem parar"; `sessao.ts` soma os ganhos e calcula a espera de quem pula a luta.
 
-Para criar um lugar ou uma criatura: regras e saque em `pacotes/conteudo/fonte/caminhos.ts`, desenho em `criaturas.ts`, cenário em `lugares.ts` e a arte em `ferramentas/montarCaminhos.py`. Os testes acusam o que faltar.
+Para criar um lugar ou uma criatura: regras e saque em `pacotes/conteudo/fonte/combate/caminhos.ts`, desenho em `criaturas.ts`, cenário em `lugares.ts` e a arte em `ferramentas/arte/montarCaminhos.py`. Os testes acusam o que faltar.
 
 O duelo fica em `fonte/estrada`: `motorDoDuelo.ts` desenha herói e criatura em um canvas, `acontecimentos.ts` traduz cada linha do registro em gesto e texto, e `lutadores.ts` guarda as folhas de cada classe. O relógio, a guarda e as barras são os mesmos de Dún Liath (`fonte/vida/masmorra`). "Rever luta" repete o registro sem gravar nem premiar; "Lutar de novo" é uma luta nova.
 

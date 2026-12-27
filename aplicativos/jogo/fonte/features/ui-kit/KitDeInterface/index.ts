@@ -1,1 +1,0 @@
-export { KitDeInterface } from './KitDeInterface'

@@ -1,7 +1,7 @@
 {
   "name": "paralaxe",
   "private": true,
-  "version": "0.30.0",
+  "version": "0.32.0",
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "engines": {
@@ -10,13 +10,15 @@
   "scripts": {
     "desenvolver": "node aplicativos/jogo/node_modules/vite/bin/vite.js aplicativos/jogo --config aplicativos/jogo/vite.config.ts --host 127.0.0.1",
     "compilar": "pnpm --filter @paralaxe/jogo compilar",
-    "analisar": "node ferramentas/verificarLockfile.mjs && node ferramentas/verificarArquitetura.mjs && node ferramentas/verificarCssModules.mjs && node ferramentas/verificarNotas.mjs && node --test ferramentas/verificarNotas.test.mjs && pnpm -r --if-present run analisar",
+    "analisar": "node ferramentas/verificacoes/verificarLockfile.mjs && node ferramentas/verificacoes/verificarArquitetura.mjs && node ferramentas/verificacoes/verificarCssModules.mjs && node ferramentas/verificacoes/mapaDeArquivos.mjs && node ferramentas/verificacoes/verificarNotas.mjs && node --test ferramentas/verificacoes/verificarNotas.test.mjs ferramentas/verificacoes/verificarLockfile.test.mjs ferramentas/verificacoes/mapaDeArquivos.test.mjs && pnpm -r --if-present run analisar",
     "verificar:tipos": "pnpm -r --if-present run verificar:tipos",
     "testar": "pnpm -r --workspace-concurrency=1 --if-present run testar",
+    "cobertura": "pnpm --filter @paralaxe/jogo cobertura",
     "verificar": "pnpm analisar && pnpm verificar:tipos && pnpm testar && pnpm verificar:creditos",
-    "verificar:creditos": "node ferramentas/verificarCreditos.mjs",
-    "validar:visual": "node ferramentas/capturarInterfaceVisual.mjs",
-    "verificar:idioma": "node ferramentas/verificarIdioma.mjs",
-    "validar:visual:jornadas": "node ferramentas/capturarJornadasVisuais.mjs"
+    "verificar:creditos": "node ferramentas/verificacoes/verificarCreditos.mjs",
+    "mapa": "node ferramentas/verificacoes/mapaDeArquivos.mjs --gravar",
+    "validar:visual": "node ferramentas/navegador/capturarInterfaceVisual.mjs",
+    "verificar:idioma": "node ferramentas/verificacoes/verificarIdioma.mjs",
+    "validar:visual:jornadas": "node ferramentas/navegador/capturarJornadasVisuais.mjs"
   }
 }

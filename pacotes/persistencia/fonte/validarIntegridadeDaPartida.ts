@@ -1,4 +1,4 @@
-/** Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
+/** @file Validação de integridade depois da migração, sem consultar catálogos nem alterar o formato salvo. */
 import { NIVEL_MAXIMO_DA_AMIZADE, MINUTOS_DE_VIDA_REAL_POR_DIA, ANIMO_MAXIMO, ANIMO_MAXIMO_POR_EXPEDICAO, SEGUNDOS_DE_TRABALHO_POR_ANIMO, ESPACOS_DAS_CARTAS, RARIDADES_DO_EQUIPAMENTO, AMPLIACOES_DE_ESPACO, CHAVES_DOS_ATRIBUTOS, ESPACOS_DE_EQUIPAMENTO, VINCULOS, MARCOS_DE_MIRA, DIFICULDADES_DE_DUN_LIATH, MODOS_DOS_PEDIDOS, PEDIDOS_POR_QUADRO } from '@paralaxe/dominio'
 
 function falhar(caminho: string): never { throw new Error(`Partida inválida: ${caminho}.`) }
@@ -224,6 +224,12 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
     if (limiar !== null && (typeof limiar !== 'number' || limiar < 0 || limiar > 100)) falhar('consumivel.limiar')
   }
   if (consumiveis.length !== 2) falhar('consumiveis')
+  if (preferencias.condicoesDefensivas !== undefined) for (const [id, valor] of Object.entries(registro(preferencias.condicoesDefensivas, 'combate.condicoesDefensivas'))) {
+    identificador(id, 'combate.condicoesDefensivas.id')
+    const condicao = registro(valor, `combate.condicoesDefensivas.${id}`)
+    opcao(condicao.recurso, ['vida', 'mana', 'folego'], `combate.condicoesDefensivas.${id}.recurso`)
+    if (typeof condicao.porcentagem !== 'number' || !(condicao.porcentagem >= 1 && condicao.porcentagem <= 100)) falhar(`combate.condicoesDefensivas.${id}.porcentagem`)
+  }
   if (typeof combate.loboDerrotado !== 'boolean') falhar('combate.loboDerrotado')
   if (combate.vitoriasPorInimigo !== undefined) for (const [id, vitorias] of Object.entries(registro(combate.vitoriasPorInimigo, 'combate.vitoriasPorInimigo'))) {
     identificador(id, 'combate.vitoriasPorInimigo.id'); natural(vitorias, `combate.vitoriasPorInimigo.${id}`)

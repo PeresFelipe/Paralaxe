@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ID_PUBLICO_DO_CLIENTE } from '../fonte/conta/idDoCliente'
+import { ID_PUBLICO_DO_CLIENTE } from '../fonte/funcionalidades/conta/idDoCliente'
 import type { Ambiente, Armazenamento } from './contratos'
 import servidor, { ContaDoJogador, podeUsarTestes } from './indice'
 

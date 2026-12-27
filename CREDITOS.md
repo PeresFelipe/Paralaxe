@@ -6,7 +6,7 @@ Revisão: 07/11/2026. Os créditos aparecem no jogo em **Créditos e licenças**
 
 ### Auditoria da seleção de personagens — 07/11/2026
 
-Correção da auditoria: o catálogo possui seis classes. Guerreiro, Mago e Caçador já tinham arte; Acólito, Ladino e Errante estavam sem sprites na seleção. Foram integradas três animações Idle gratuitas com permissão comercial: Cleric (Tattuattor), FREE Rogue Character (SpriteForge e Tiago Patrício) e Animated Pixel Adventurer (rvros). [Relatório corrigido e proveniência](documentacao/arte/auditoria-assets-personagens-2026-11-07.md).
+Correção da auditoria: o catálogo possui seis classes. Guerreiro, Mago e Caçador já tinham arte; Acólito, Ladino e Errante estavam sem sprites na seleção. Foram integradas três animações Idle gratuitas com permissão comercial: Cleric (Tattuattor), FREE Rogue Character (SpriteForge e Tiago Patrício) e Animated Pixel Adventurer (rvros). [Relatório corrigido e proveniência](documentacao/historico/arte/auditoria-assets-personagens-2026-11-07.md).
 
 | Contribuição | Recurso e autoria | Licença / registro | Adaptação |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ As células do Shikashi são indicadas como coluna e linha com índice inicial z
 
 ### Reformulação das superfícies de interface
 
-A moldura escura de Dark Ages UI passou a compor os painéis Agora, Formação e Bolsa de Expedição com o mesmo recorte que já acompanha o jogo. A [auditoria de UI](documentacao/pesquisa/UI-2026-11-04.md) registra separadamente TravelBook Lite e as duas coleções ToffeeCraft, que ficaram fora da distribuição.
+A moldura escura de Dark Ages UI passou a compor os painéis Agora, Formação e Bolsa de Expedição com o mesmo recorte que já acompanha o jogo. A [auditoria de UI](documentacao/historico/pesquisa/UI-2026-11-04.md) registra separadamente TravelBook Lite e as duas coleções ToffeeCraft, que ficaram fora da distribuição.
 
 ## Software distribuído
 
@@ -101,7 +101,7 @@ Os trechos MIT efetivamente incorporados acima preservam os textos integrais de 
 ## Adicionar ou atualizar uma arte
 
 1. Guarde os arquivos na pasta do recurso/autor e preserve os avisos originais.
-2. Edite [catalogoDeCreditos.json](aplicativos/jogo/fonte/catalogoDeCreditos.json): contribuição, título, autor, página de origem, licença, alterações e caminhos dos arquivos.
+2. Edite [catalogoDeCreditos.json](aplicativos/jogo/fonte/funcionalidades/creditos/catalogoDeCreditos.json): contribuição, título, autor, página de origem, licença, alterações e caminhos dos arquivos.
 3. Inclua o aviso local em `aplicativos/jogo/publico/creditos/` quando necessário.
 4. Atualize este documento e o índice de avisos, depois execute `pnpm verificar:creditos` e `pnpm compilar`.
 
@@ -145,12 +145,12 @@ A entrada do jogo reutiliza o ornamento dourado do **Dark Ages UI**, de [Hypnobi
 
 Versões, caminhos e modificações: `documentacao/implementacao/DUNGEON-2D-REUSO.md`.
 
-A sala jogável de Dún Liath usa a busca de caminho A* do [ROT.js 2.2.1](https://github.com/ondras/rot.js), de Ondřej Žára, BSD-3-Clause, adaptada em `fonte/terceiros/rotJs`; aviso integral em `aplicativos/jogo/publico/creditos/rot-js-BSD.txt`. Phaser 3.90.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
+A sala jogável de Dún Liath usa a busca de caminho A* do [ROT.js 2.2.1](https://github.com/ondras/rot.js), de Ondřej Žára, BSD-3-Clause, adaptada em `aplicativos/jogo/fonte/terceiros/rot-js`; aviso integral em `aplicativos/jogo/publico/creditos/rot-js-BSD.txt`. Phaser 4.3.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
 
 
 ### Áreas ilustradas de Atividades — 22/12/2026
 
-A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já produzidas para o Paralaxe em `aplicativos/jogo/publico/arte/atividades`: uma imagem PNG estática por profissão e a animação GIF correspondente. Os sete GIFs originais ficam em `documentacao/arte/oficios-originais` e não vão para quem joga. Os arquivos animados são carregados somente no bloco selecionado; o recurso `prefers-reduced-motion` mantém a versão estática. Nenhum asset externo foi incorporado nesta refatoração. As versões `*-suave.gif` são saídas derivadas, não versionadas no repositório, geradas por `ferramentas/prepararAnimacoesDeOficios.mjs` a partir dos sete GIFs originais. Elas também são cobertas pelo crédito de ambientação e listadas no catálogo porque a preparação/teste do projeto as gera antes da verificação de créditos e do build.
+A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já produzidas para o Paralaxe em `aplicativos/jogo/publico/arte/atividades`: uma imagem PNG estática por profissão e a animação GIF correspondente. Os sete GIFs originais ficam em `documentacao/arte/oficios-originais` e não vão para quem joga. Os arquivos animados são carregados somente no bloco selecionado; o recurso `prefers-reduced-motion` mantém a versão estática. Nenhum asset externo foi incorporado nesta refatoração. As versões `*-suave.gif` são saídas derivadas, não versionadas no repositório, geradas por `ferramentas/arte/prepararAnimacoesDeOficios.mjs` a partir dos sete GIFs originais. Elas também são cobertas pelo crédito de ambientação e listadas no catálogo porque a preparação/teste do projeto as gera antes da verificação de créditos e do build.
 
 ## Jogo vivo — 22/12/2026
 

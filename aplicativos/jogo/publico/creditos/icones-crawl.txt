@@ -56,5 +56,33 @@ armadura.acolito-vestes.png <- armour/robe2.png
 armadura.stan-bracadeiras-rebitadas.png <- armour/glove4.png
 item.dun-liath.registro-arquivo.png <- book/metal_blue.png
 item.guarnicao-suprimento-registroDeDados.png <- book/manual1.png
+caminho.adaga-viscosa.png <- weapon/artefact/urand_spriggans_knife.png
+caminho.lamina-de-geada.png <- weapon/artefact/urand_chilly_death.png
+caminho.punhal-do-duende.png <- weapon/short_sword3.png
+caminho.cetro-do-rei.png <- staff/staff01.png
+caminho.cajado-de-brasa.png <- weapon/artefact/urand_firestarter.png
+caminho.espada-do-dragao.png <- weapon/artefact/urand_morg.png
+
+Técnicas, sem alteração no desenho, com origem em releases/Nov-2015/gui/spells/:
+habilidade.forca-golpe.png <- enchantment/berserker_rage.png
+habilidade.arcano-pulso.png <- conjuration/iskenderuns_mystic_blast.png
+habilidade.preciso-disparo.png <- translocation/portal_projectile.png
+habilidade.restauradora-prece.png <- necromancy/regeneration.png
+habilidade.oportuno-golpe.png <- enchantment/sure_blade.png
+habilidade.abertura.png <- enchantment/infusion.png
+habilidade.calculado-ataque.png <- earth/stone_arrow.png
+habilidade.arcano-faisca.png <- conjuration/magic_dart.png
+habilidade.fe-barreira.png <- ice/condensation_shield.png
+habilidade.recuo.png <- air/swiftness.png
+habilidade.folego-de-combate.png <- air/airstrike.png
+habilidade.instintiva-guarda.png <- ice/ozocubus_armour.png
+habilidade.corte-profundo.png <- necromancy/sublimation_of_blood.png
+habilidade.golpe-envenenado.png <- poison/venom_bolt.png
+habilidade.pancada-surda.png <- earth/iron_shot.png
+habilidade.lanca-de-fogo.png <- fire/bolt_of_fire.png
+habilidade.sopro-de-geada.png <- ice/freezing_cloud.png
+habilidade.clarao-sagrado.png <- earth/lees_rapid_deconstruction.png
+habilidade.lamina-em-chamas.png <- enchantment/spectral_weapon.png
+habilidade.respiro-da-mente.png <- ice/ensorcelled_hibernation.png
 
 Este é um registro de proveniência preparado pelo Paralaxe.

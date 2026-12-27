@@ -42,16 +42,16 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
-        run: node ferramentas/verificarIdioma.mjs
+        run: node ferramentas/verificacoes/verificarIdioma.mjs
 
       - name: Testar o verificador de idioma
-        run: node --test ferramentas/verificarIdioma.test.mjs
+        run: node --test ferramentas/verificacoes/verificarIdioma.test.mjs
 
       - name: Testar o observador do console do navegador
-        run: node --test ferramentas/observarConsole.test.mjs
+        run: node --test ferramentas/navegador/observarConsole.test.mjs
 
       - name: Verificar cadência dos GIFs originais e derivados
-        run: node --test ferramentas/prepararAnimacoesDeOficios.test.mjs
+        run: node --test ferramentas/arte/prepararAnimacoesDeOficios.test.mjs
 
       - name: Recusar vulnerabilidades graves no que vai para o jogador
         run: |
