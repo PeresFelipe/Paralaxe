@@ -1,4 +1,4 @@
-/** @file Conferência antes de entrar em Dún Liath: herói, suprimentos e o que fica em risco. */
+/** @file Conferência antes de entrar numa masmorra: herói, suprimentos e o que fica em risco. */
 import { Button, Card } from "@/compartilhado/componentes/interface";
 import { nomesDasDificuldades, type ControleDaMasmorra, type PropriedadesDaMasmorra } from "@/funcionalidades/aventura/masmorra/useMasmorra";
 import { rotulosDaInterface } from "@/compartilhado/apresentacao/rotulosDaInterface";
@@ -10,7 +10,7 @@ import CenaEmPixel from "@/compartilhado/animacao/CenaEmPixel";
 import { CHANCE_DE_RARO_POR_ANIMO, obterAnimoDaExpedicao } from "@paralaxe/dominio";
 
 export default function PreparacaoDaExpedicao({ partida, aoAlterarPartida, masmorra }: Pick<PropriedadesDaMasmorra, "partida" | "aoAlterarPartida"> & { masmorra: ControleDaMasmorra }) {
-  const { mensagem, mensagemDeErro, ocupado, dificuldadeSelecionada, definirPreparando, tratarIniciar } = masmorra;
+  const { lugar, mensagem, mensagemDeErro, ocupado, dificuldadeSelecionada, definirPreparando, tratarIniciar } = masmorra;
   const vazioTecnicas = partida.personagem.espacosDeHabilidadesAtivas.filter(
     (espaco) => !espaco,
   ).length;
@@ -40,7 +40,7 @@ export default function PreparacaoDaExpedicao({ partida, aoAlterarPartida, masmo
 
       <div className="preparacao-disposicao">
         <div className="contexto-arte contexto-arte--risco" aria-hidden="true">
-          <CenaEmPixel cena="dun-liath" />
+          <CenaEmPixel cena={lugar.id} />
         </div>
         <Card as="aside" className="preparacao-resumo">
           <h3>
@@ -49,6 +49,10 @@ export default function PreparacaoDaExpedicao({ partida, aoAlterarPartida, masmo
           <div className="informacao-linhaDeDados">
             <span>Estilo</span>
             <strong>{rotulosDosEstilos[partida.combate.preferencias.estilo]}</strong>
+          </div>
+          <div className="informacao-linhaDeDados">
+            <span>Masmorra</span>
+            <strong>{lugar.nome}</strong>
           </div>
           <div className="informacao-linhaDeDados">
             <span>Dificuldade</span>
@@ -82,7 +86,7 @@ export default function PreparacaoDaExpedicao({ partida, aoAlterarPartida, masmo
           disabled={ocupado}
           onClick={() => void tratarIniciar()}
         >
-          Entrar em Dún Liath
+          Entrar em {lugar.nome}
         </Button>
       </Card>
       {mensagem ? (

@@ -72,9 +72,14 @@ describe('metas depois do contrato', () => {
     expect(obterProximoPasso(noNivel(4))).toMatchObject({ id: 'nivel-normal', longa: true, texto: expect.stringContaining('você está no 4') })
     expect(obterProximoPasso(noNivel(10))?.id).toBe('vencer-normal')
   })
+  it('alterna as duas masmorras pela ordem do nível sugerido', () => {
+    const venceuNormal = (nivel: number): PartidaLocal => ({ ...noNivel(nivel), masmorra: { ...comObra.masmorra, dificuldadesConcluidas: ['facil', 'normal'] } })
+    expect(obterProximoPasso(venceuNormal(12))?.id).toBe('nivel-cill-bhaite-facil')
+    expect(obterProximoPasso(venceuNormal(18))).toMatchObject({ titulo: 'Explore Cill Bháite', destino: { tipo: 'masmorra', lugar: 'cill-bhaite' } })
+  })
   it('aponta o Prestígio quando um ofício chega ao fim e se cala depois dele', () => {
     const comMineracao = (nivel: number, prestigio: 0 | 1): PartidaLocal => ({ ...comObra, profissoes: { ...nova.profissoes, mineracao: { nivel, xp: 0, prestigio } },
-      masmorra: { ...comObra.masmorra, dificuldadesConcluidas: ['facil', 'normal', 'dificil', 'impossivel'] } })
+      masmorra: { ...comObra.masmorra, dificuldadesConcluidas: ['facil', 'normal', 'dificil', 'impossivel'], dificuldadesDoMosteiro: ['facil', 'normal', 'dificil', 'impossivel'] } })
     expect(obterProximoPasso(comMineracao(40, 0))?.id).toBe('oficio-maximo')
     expect(obterProximoPasso(comMineracao(99, 0))?.id).toBe('prestigio')
     expect(obterProximoPasso(comMineracao(1, 1))).toBeNull()

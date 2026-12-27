@@ -60,6 +60,9 @@ interface EstadoDeReducaoDeDanoDoJogador {
   consumirAoAcertarDiretamente: boolean
 }
 
+/** Eco do Sino (Sino Mudo): a cada tantos golpes certeiros, um sai mais forte. */
+export const ECO_DO_SINO = { golpes: 4, multiplicadorDeDano: 1.5 } as const
+
 /** Trégua Instável (Selo de Dún Liath): alternar técnica agressiva e defensiva fortalece a segunda (GDD §31). */
 export const TREGUA_INSTAVEL = {
   janelaEmSegundos: 12,
@@ -140,6 +143,10 @@ export function simularCombate(
   let inimigoProntoEm = inimigo.intervaloDeAcaoEmSegundos
   let avisoDeAtaque: EstadoDoAvisoDeAtaque | null = null
   const temTregua = obterEquipadoDefinicoes(partida, catalogo).some(({ definicao }) => definicao.efeitoUnico === 'tregua-instavel')
+  const temEco = obterEquipadoDefinicoes(partida, catalogo).some(({ definicao }) => definicao.efeitoUnico === 'eco-do-sino')
+  let golpesCertos = 0
+  /** Conta um golpe certeiro e diz se ele ecoa. */
+  const ecoar = () => temEco && ++golpesCertos % ECO_DO_SINO.golpes === 0
   let ultimaTecnica: { perfil: PerfilDeHabilidade; instante: number } | null = null
   // Ritmo, Ressonância e Guarda valem só nesta luta.
   let idDaUltimaTecnica: string | null = null
@@ -578,7 +585,8 @@ export function simularCombate(
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} recupera ${recuperado} de Vida.` })
           } else if (habilidade.dano) {
             if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao, habilidade.dano.bonusDePrecisaoEmPontosPercentuais ?? 0)) {
-              const bruto = reforco.multiplicador * (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (habilidade.recurso === 'mana' ? efeitos.multiplicadorDeDanoComMana : 1) * (
+              const ecoou = ecoar()
+              const bruto = (ecoou ? ECO_DO_SINO.multiplicadorDeDano : 1) * reforco.multiplicador * (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (habilidade.recurso === 'mana' ? efeitos.multiplicadorDeDanoComMana : 1) * (
                 habilidade.dano.tipo === "arma-multiplicador"
                   ? obterDanoBaseDoGolpe(estatisticas) * (habilidade.dano.multiplicador ?? 1)
                   : (habilidade.dano.poderBase ?? 0) + escalonamentoContribuicao(estatisticas.atributos, habilidade.dano.escalonamento ?? {}))
@@ -591,7 +599,7 @@ export function simularCombate(
                 inimigoDanoMultiplicador(habilidade.dano.tipoDeDano),
               )
               vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
-              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${emTregua ? ' com a Trégua Instável' : ''}${reforco.motivo}.`, dano: sorteado.dano, critico: sorteado.critico })
+              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${emTregua ? ' com a Trégua Instável' : ''}${ecoou ? ' com o Eco do Sino' : ''}${reforco.motivo}.`, dano: sorteado.dano, critico: sorteado.critico })
               somarGuarda(habilidade.dano.tipoDeDano)
               acumularNoInimigo(habilidade.aplicacoesDeEfeito)
             } else {
@@ -600,10 +608,11 @@ export function simularCombate(
           }
         } else {
           if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao)) {
-            const bruto = obterDanoBaseDoGolpe(estatisticas)
+            const ecoou = ecoar()
+            const bruto = obterDanoBaseDoGolpe(estatisticas) * (ecoou ? ECO_DO_SINO.multiplicadorDeDano : 1)
             const sorteado = sortearDano(bruto, inimigoDefesa(), partida.personagem.nivel, estatisticas.chanceDeCritico, aleatorio, inimigoDanoMultiplicador(estatisticas.tipoDeDanoBasico))
             vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
-            registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: `Ataque básico causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
+            registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: `Ataque básico causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${ecoou ? ' com o Eco do Sino' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
             somarGuarda(estatisticas.tipoDeDanoBasico)
             acumularNoInimigo(estatisticas.aplicacoesDaArma)
           } else {

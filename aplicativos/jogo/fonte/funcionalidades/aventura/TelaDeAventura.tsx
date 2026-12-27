@@ -13,7 +13,7 @@ import { usePreferenciaDeTela } from "@/compartilhado/ganchos/usePreferenciaDeTe
 import PainelDeGrupo from "./PainelDeGrupo";
 import { iconeDeAtalhoPorId } from "@/compartilhado/apresentacao/iconesDosRecursos";
 import { CAMINHOS, CONQUISTAS } from "@paralaxe/conteudo";
-import { caminhoEstaAberto, type EspacoDaCarta, type PartidaLocal } from "@paralaxe/dominio";
+import { caminhoEstaAberto, IDS_DOS_LUGARES, LUGARES_DAS_MASMORRAS, lugarEstaAberto, obterDificuldadesVencidas, obterLugarDaExpedicao, type EspacoDaCarta, type IdDoLugar, type PartidaLocal } from "@paralaxe/dominio";
 
 
 import type { TelaDeAventura } from "@/compartilhado/navegacao/tiposDeNavegacao";
@@ -44,6 +44,7 @@ export default function ComponenteDaTelaDeAventura({
   // Mira, a única parceira, só aparece depois de uma masmorra que ainda não existe. Até lá o grupo não ocupa a tela.
   const temGrupo = partida.grupo.marcoDeMira !== "desconhecida";
   const [idDoCaminho, definirIdDoCaminho] = usePreferenciaDeTela<string>(`${partida.idDaPartida}.caminho`, CAMINHOS[0]!.id, CAMINHOS.map(({ id }) => id));
+  const [lugar, definirLugar] = usePreferenciaDeTela<IdDoLugar>(`${partida.idDaPartida}.lugar`, 'dun-liath', IDS_DOS_LUGARES);
   const [volta, definirVolta] = useState<VoltaDaExpedicao | null>(null);
   if (telaDoJogo === "grupo" && temGrupo) {
     return <PainelDeGrupo partida={partida} aoPersistir={aoPersistir} />;
@@ -68,6 +69,8 @@ export default function ComponenteDaTelaDeAventura({
   if (telaDoJogo === "masmorra") {
     return (
       <ExpedicaoComTreino
+        key={lugar}
+        lugar={lugar}
         partida={partida}
         prepararRisco={prepararRisco}
         aoAlterarPartida={aoPersistir}
@@ -89,17 +92,7 @@ export default function ComponenteDaTelaDeAventura({
       <FaixaDoAnimo partida={partida} />
       <MapaDosCaminhos partida={partida} aoAbrir={id => { definirIdDoCaminho(id); aoTelaDoJogo("servico"); }} />
       <div className={estilosDoMapa.outros}>
-          <Card className={`aventura-cartao risco-painel ${estilos.destino}`}>
-            <h2>Dún Liath</h2>
-            <p className="atenuado">Expedição longa e perigosa, com mais recompensas.</p>
-            <Button
-              variant={partida.combate.loboDerrotado ? "primary" : "secondary"}
-              fullWidth
-              onClick={() => aoTelaDoJogo("masmorra")}
-            >
-              {(partida.masmorra.expedicaoAtiva || partida.masmorra.incursaoAutomaticaAtiva) ? "Voltar à expedição" : "Ver Dún Liath"}
-            </Button>
-          </Card>
+          {IDS_DOS_LUGARES.map(id => <CartaoDaMasmorra key={id} partida={partida} id={id} aoAbrir={() => { definirLugar(id); aoTelaDoJogo("masmorra"); }} />)}
           {temGrupo ? <Card className={`aventura-cartao ${estilos.destino}`}>
             <h2>Parceiros</h2>
             <p className="atenuado">{partida.grupo.idsDosParceirosAtivos.length} de 3 ao seu lado.</p>
@@ -117,3 +110,28 @@ export default function ComponenteDaTelaDeAventura({
   );
 }
 
+const RESUMOS_DAS_MASMORRAS: Record<IdDoLugar, string> = {
+  'dun-liath': 'Expedição longa e perigosa, com mais recompensas.',
+  'cill-bhaite': 'Um mosteiro alagado. A água decide por onde você passa.',
+};
+
+function CartaoDaMasmorra({ partida, id, aoAbrir }: { partida: PartidaLocal; id: IdDoLugar; aoAbrir: () => void }) {
+  const { masmorra } = partida;
+  const { nome } = LUGARES_DAS_MASMORRAS[id];
+  const aberta = lugarEstaAberto(masmorra, id);
+  const ocupada = Boolean(masmorra.expedicaoAtiva || masmorra.incursaoAutomaticaAtiva);
+  const aqui = ocupada && obterLugarDaExpedicao(masmorra).id === id;
+  const vencidas = obterDificuldadesVencidas(masmorra, id).length;
+  // Um só botão principal: a expedição em curso ou a masmorra mais nova que já abriu.
+  const destaque = ocupada ? aqui : partida.combate.loboDerrotado && (id === 'cill-bhaite' ? aberta : !lugarEstaAberto(masmorra, 'cill-bhaite'));
+  return (
+    <Card className={`aventura-cartao risco-painel ${estilos.destino}`}>
+      <h2>{nome}</h2>
+      <p className="atenuado">{aberta ? RESUMOS_DAS_MASMORRAS[id] : 'Abre quando você vencer Dún Liath no Fácil.'}</p>
+      {vencidas ? <p className="atenuado">{vencidas} de 4 dificuldades vencidas.</p> : null}
+      {aberta ? <Button variant={destaque ? "primary" : "secondary"} fullWidth disabled={ocupada && !aqui} onClick={aoAbrir}>
+        {aqui ? "Voltar à expedição" : `Ver ${nome}`}
+      </Button> : null}
+    </Card>
+  );
+}

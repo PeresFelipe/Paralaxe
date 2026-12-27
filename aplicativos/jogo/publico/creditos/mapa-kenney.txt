@@ -23,3 +23,7 @@ Montagem: ferramentas/montarCenasEmPixel.py. O retrato de Brann não usa peças 
 Também em /arte/masmorra/: os corpos dos heróis partem de Tiny Dungeon. Armas, poses, inimigos,
 objetos e salas são desenhos do Paralaxe.
 Montagem: ferramentas/montarSpritesDaMasmorra.py.
+
+Cill Bháite (27/12/2026): inimigos, Sineiro, água e comporta (inimigos-mosteiro.png, agua.png, comporta.png) são
+desenhos do Paralaxe, feitos por código com assistência de IA. Salas e cena de entrada (cill-bhaite.gif e .png)
+usam paredes, mobília e figuras de Tiny Dungeon. Montagem: ferramentas/arte/montarSpritesDoMosteiro.py.

@@ -20,6 +20,12 @@ Modelo de cada versão (use só as seções que tiverem itens):
 
 ### Novidades
 
+- Uma masmorra nova: Cill Bháite, o Mosteiro Alagado. Ela abre em Aventura depois que você vence Dún Liath no Fácil e tem quatro dificuldades. O nível sugerido começa no 18.
+- No mosteiro, a água decide o caminho. Em duas salas você escolhe baixar a água ou atravessar com ela alta, e cada escolha leva a salas diferentes.
+- Quatro inimigos novos, com golpes de água, gelo e veneno, e um chefe: o Sineiro. Ele avisa os golpes com o sino e muda de ritmo no meio da luta.
+- Prêmios do mosteiro: o traje do Copista, seis armas da Maré, o Anel da Maré, o Escudo da Comporta e uma segunda Relíquia, o Sino Mudo.
+- Um material novo, o Bronze de Sino, serve para três obras novas: a quinta da Praça, do Códice e das Muralhas.
+- Cinco conquistas do mosteiro. Cada dificuldade vencida lá também dá um pacote de cartas.
 - Diário da derrota: ao perder uma luta, o jogo mostra o que mais feriu você, quanto de Vida faltava ao inimigo e o que tentar na próxima.
 - Músicas novas: a Taverna, os chefes e as salas de Dún Liath têm som próprio.
 - Os moradores ganharam retratos nas histórias, nos pedidos e nas amizades.
@@ -33,6 +39,8 @@ Modelo de cada versão (use só as seções que tiverem itens):
 ### Correções
 
 - A bolsa e o Banco cheios ficaram bem mais leves no celular: os ícones fora da tela param de se mexer.
+- O guia agora abre o caminho certo quando você já está na tela da Aventura.
+- Na masmorra, o aviso de caminho fechado só aparece quando havia mesmo outro para escolher.
 - O Glossário, as Notas de atualização e os Avisos recentes agora rolam também pelo teclado.
 - Botões do menu, da oficina e do Mercado passaram a ser lidos com o mesmo nome que aparece na tela, para quem usa leitor de tela ou comando de voz.
 

@@ -184,6 +184,23 @@ export const RECEITAS_INICIAIS_DE_FABRICACAO = [
     ],
     saida: { tipo: 'equipamento', idDaDefinicao: 'arma.viga-do-vigia', nome: 'Viga do Vigia' },
   },
+  // Receita da primeira vitória em Cill Bháite no Normal; o badalo só vem do Sineiro.
+  {
+    id: 'receita.forja.anel-da-mare',
+    idDaProfissao: 'forja',
+    nome: 'Anel da Maré',
+    nivelExigidoDaProfissao: 35,
+    dificuldadeRequerida: 'normal',
+    lugarRequerido: 'cill-bhaite',
+    segundosPorAcao: 60,
+    xpDeProfissaoPorAcao: 120,
+    ingredientes: [
+      { idDaDefinicao: 'item.mosteiro.bronze', quantidade: 8 },
+      { idDaDefinicao: 'material.cruach', quantidade: 2 },
+      { idDaDefinicao: 'item.clogaire-badalo', quantidade: 1 },
+    ],
+    saida: { tipo: 'equipamento', idDaDefinicao: 'mosteiro.anel-da-mare', nome: 'Anel da Maré' },
+  },
   // GDD §§12–14: integração do nível 20–30. Valores numéricos e peças são conteúdo provisório.
   {
     id: 'receita.metalurgia.lingote-copar',

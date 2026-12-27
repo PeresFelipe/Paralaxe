@@ -1,5 +1,5 @@
 /**
- * @file Percurso da expedição de Dún Liath: contrato, entrada, caminhos, salas e decisões.
+ * @file Percurso da expedição nas masmorras: contrato, entrada, caminhos, salas e decisões.
  * O saque permanece separado do inventário seguro até a extração (`retornoDaMasmorra.ts`).
  */
 import { gastarAnimo, obterAnimoDaExpedicao } from '../oficios/animo'
@@ -19,7 +19,8 @@ import {
 import { guardarMemoria, ID_DA_ESCOLHA_DA_PEDRA, ID_DA_PEDRA_SEM_NOME, type MemoriaDaPedra, obterEscolhaDaPedra, possuiPedraSemNome } from './memoriasDaPedra'
 import type { PartidaLocal } from '../personagem/personagem'
 import { adicionarInventarioPilha } from './retornoDaMasmorra'
-import { abrirCompartimento, adicionarPilha, sortearEquipamento } from './saquesDaMasmorra'
+import { type IdDoLugar, lugarEstaAberto, obterDificuldadesVencidas, obterLugarDaMasmorra } from './lugaresDaMasmorra'
+import { abrirCompartimento, adicionarPilha, guardarSaque, sortearEquipamento } from './saquesDaMasmorra'
 import { criarGeradorAleatorio } from '../mundo/sorteio'
 import {
   type AcoesDoJogadorNaSala,
@@ -72,10 +73,10 @@ export function aceitarContratoDeDunLiath(partida: PartidaLocal, agora: string):
   }
 }
 
-/** Retorna as dificuldades realmente acessíveis, incluindo saves antigos com Fácil concluído. */
-export function obterDificuldadesDesbloqueadasDaMasmorra(estado: EstadoDeProgressoDaMasmorra): DificuldadeDaMasmorra[] {
-  const concluidas = new Set(estado.dificuldadesConcluidas ?? [])
-  if (estado.dunLiathFacilConquistado) concluidas.add('facil')
+/** Retorna as dificuldades realmente acessíveis de um lugar, incluindo saves antigos com Fácil concluído. */
+export function obterDificuldadesDesbloqueadasDaMasmorra(estado: EstadoDeProgressoDaMasmorra, lugar: IdDoLugar = 'dun-liath'): DificuldadeDaMasmorra[] {
+  if (!lugarEstaAberto(estado, lugar)) return []
+  const concluidas = new Set(obterDificuldadesVencidas(estado, lugar))
   const liberadas: DificuldadeDaMasmorra[] = ['facil']
   if (concluidas.has('facil')) liberadas.push('normal')
   if (concluidas.has('normal')) liberadas.push('dificil')
@@ -113,7 +114,7 @@ export function criarExpedicaoNaMasmorra(
   }
 }
 
-/** Exige contrato e ausência de outra expedição ou trabalho ativo antes de criar o estado da viagem. */
+/** Exige contrato em Dún Liath e ausência de outra expedição ou trabalho ativo antes de criar o estado da viagem. */
 export function iniciarMasmorra(
   partida: PartidaLocal,
   masmorra: DefinicaoDeMasmorra,
@@ -126,11 +127,13 @@ export function iniciarMasmorra(
   }
   if (partida.masmorra.expedicaoAtiva) throw new Error("Já existe uma Expedição na Masmorra ativa.")
   if (partida.masmorra.incursaoAutomaticaAtiva) throw new Error("Encerre a Incursão Automática antes de iniciar a expedição manual.")
-  if (!partida.masmorra.contratoAceito && !partida.masmorra.contratoConcluido) {
+  const { id: idDoLugar } = obterLugarDaMasmorra(masmorra.id)
+  if (idDoLugar === 'dun-liath' && !partida.masmorra.contratoAceito && !partida.masmorra.contratoConcluido) {
     throw new Error('Aceite primeiro o Contrato — Fortaleza Cinzenta.')
   }
-  if (masmorra.id.startsWith('masmorra.dun-liath.') &&
-      !obterDificuldadesDesbloqueadasDaMasmorra(partida.masmorra).includes(masmorra.dificuldade)) {
+  if (!lugarEstaAberto(partida.masmorra, idDoLugar)) throw new Error('Vença antes Dún Liath no Fácil.')
+  if (/^masmorra\.(dun-liath|cill-bhaite)\./.test(masmorra.id) &&
+      !obterDificuldadesDesbloqueadasDaMasmorra(partida.masmorra, idDoLugar).includes(masmorra.dificuldade)) {
     throw new Error(`Conclua a dificuldade anterior antes de acessar ${masmorra.dificuldade}.`)
   }
 
@@ -146,8 +149,14 @@ export function iniciarMasmorra(
   }
 }
 
+/** Em Cill Bháite, a última comporta decide o que está fora da água. Sem comporta usada, ela está alta. */
+export function aguaPermiteEntrar(execucao: ExpedicaoNaMasmorra | null, sala: Pick<DefinicaoDeSalaDaMasmorra, 'agua'>) {
+  return !sala.agua || sala.agua === (execucao?.agua ?? 'alta')
+}
+
 /** O Lacre do Comandante abre qualquer porta trancada da fortaleza; as outras chaves abrem só a sua. Vale também o que está no banco. */
 export function podeEntrarNaSala(partida: PartidaLocal, sala: DefinicaoDeSalaDaMasmorra) {
+  if (!aguaPermiteEntrar(partida.masmorra.expedicaoAtiva, sala)) return false
   const requisito = sala.requisitoDeItemParaEntrar
   return !requisito || [requisito, ID_DO_LACRE_DO_COMANDANTE].some(id => possuiNaBolsaOuNoBanco(partida, id))
 }
@@ -175,6 +184,9 @@ export function escolherCaminhoNaMasmorra(
   }
   const destino = mapaPersistido.salas.find(candidato => candidato.id === proximoSalaId)
   if (!destino) throw new Error('O corredor selecionado não pertence à estrutura desta expedição.')
+  if (!aguaPermiteEntrar(execucao, destino)) {
+    throw new Error(destino.agua === 'baixa' ? 'Este caminho está embaixo da água.' : 'Sem água, não dá para alcançar este caminho.')
+  }
   if (!podeEntrarNaSala(partida, destino)) {
     throw new Error('A passagem está trancada e você não tem o que a abre.')
   }
@@ -223,6 +235,7 @@ export function resolverSalaDaMasmorra(
     throw new Error('Escolha Matar ou Poupar antes de resolver esse evento.')
   }
 
+  const lugar = obterLugarDaMasmorra(execucao.idDaDefinicaoDaMasmorra)
   // Os sorteios de saque usam a mesma posição da rota; não dependem da hora real em que a sala é aberta.
   const aleatorio = criarGeradorAleatorio((execucao.semente ^ execucao.idsDasSalasVisitadas.length * 2654435761) >>> 0)
   let proximoPartida = partida
@@ -275,22 +288,25 @@ export function resolverSalaDaMasmorra(
     proximoExecucao = { ...proximoExecucao,
       recursos: aplicarAchadoAosRecursos(proximoExecucao.recursos, achado),
       bolsaDaExpedicao: achado.tipo === 'sucata'
-        ? adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', achado.quantidade)
+        ? adicionarPilha(proximoExecucao.bolsaDaExpedicao, lugar.idDaSucata, achado.quantidade)
         : proximoExecucao.bolsaDaExpedicao }
   }
 
-  // Um evento sem escolha é só atravessado: nenhuma interação bloqueia a rota.
+  // Um evento sem escolha é só atravessado: nenhuma interação bloqueia a rota. A comporta é a exceção, porque decide o caminho.
+  if (acoes.idDaEscolha === undefined && obterEventoDaMasmorra(sala.idDoEvento)?.escolhas.some(({ agua }) => agua)) {
+    throw new Error('Escolha o que fazer com a água antes de seguir.')
+  }
   if (sala.idDoEvento && acoes.idDaEscolha !== undefined) {
     const comPedra = acoes.idDaEscolha === ID_DA_ESCOLHA_DA_PEDRA
     escolha = comPedra ? obterEscolhaDaPedra(partida, sala.idDoEvento)
       : obterEventoDaMasmorra(sala.idDoEvento)?.escolhas.find(item => item.id === acoes.idDaEscolha) ?? null
     if (!escolha) throw new Error('Essa escolha não existe nesta sala.')
     if (comPedra) ({ partida: proximoPartida, memoria } = guardarMemoria(proximoPartida, sala.idDoEvento))
-    proximoExecucao = { ...proximoExecucao,
+    proximoExecucao = { ...proximoExecucao, ...(escolha.agua ? { agua: escolha.agua } : {}),
       recursos: aplicarRecursosDaEscolha(proximoExecucao.recursos, escolha),
       bolsaDaExpedicao: (escolha.itens ?? []).reduce((bolsa, item) => adicionarPilha(bolsa, item.idDaDefinicao, item.quantidade), proximoExecucao.bolsaDaExpedicao),
       equipamentosDaExpedicao: escolha.peca ? [...proximoExecucao.equipamentosDaExpedicao, sortearEquipamento(aleatorio,
-        ['armadura.guarnicao-luvas', 'armadura.guarnicao-botas', 'armadura.guarnicao-perneiras', 'arma.guarnicao-espada', 'arma.campanha-cajado', 'arma.patrulha-arco'],
+        lugar.pecasDosEventos,
         { comum: 0.7, incomum: 0.28 }, execucao)] : proximoExecucao.equipamentosDaExpedicao }
   }
 
@@ -310,7 +326,7 @@ export function resolverSalaDaMasmorra(
         { comum: 0.6, incomum: 0.38 }, execucao)] }
   } else if (sala.tipo === "secreta") {
     proximoExecucao = { ...proximoExecucao,
-      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, 'item.dun-liath.sucata', 1) }
+      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, lugar.idDaSucata, 1) }
     // Quem não escolheu a pedra no começo também pode encontrá-la: nenhum presente tem conteúdo exclusivo.
     if (sala.id === 'sala.estante-oculta' && !possuiPedraSemNome(partida)) proximoExecucao = { ...proximoExecucao,
       bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, ID_DA_PEDRA_SEM_NOME, 1) }
@@ -345,6 +361,9 @@ export function resolverSalaDaMasmorra(
       ],
     }
   }
+
+  if (sala.premio) proximoExecucao = { ...guardarSaque(proximoExecucao, sala.premio, aleatorio),
+    ...(sala.premio.trechoDoTratado ? { fragmentoDoTratadoRecuperado: true } : {}) }
 
   // O ponto de recuperação restaura recursos e libera a retirada segura dos saques já obtidos.
   if (sala.tipo === "recuperacao") {

@@ -158,6 +158,7 @@
 .entradaGrade, .execucaoGrade { min-inline-size: 0; }
 .entradaGrade > *, .execucaoGrade > *, .lateral > *, .caminhos > * { min-inline-size: 0; }
 .execucaoCabecalho, .painelConclusao { flex-wrap: wrap; }
+.linhaSaque + :global(.risco-texto) { margin-block-start: var(--ui-space-3); }
 .linhaSaque { flex-wrap: wrap; overflow-wrap: break-word; }
 .recursoGrade > div { min-inline-size: 0; }
 .recursoGrade :where(strong, span) { overflow-wrap: anywhere; }

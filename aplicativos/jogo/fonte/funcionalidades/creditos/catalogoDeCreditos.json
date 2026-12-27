@@ -311,7 +311,7 @@
         "url": null
       },
       "origem": null,
-      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026. Brasão do Paralaxe (escudo e espada, em SVG e PNG) e ícone da torre da Cidade Livre desenhados para o jogo em 22/12/2026. Ícones de itens em 32 × 32 desenhados por código do projeto em 23/12/2026.",
+      "modificacoes": "Artes de ambientação geradas com assistência de IA, com recortes, montagem e ajustes para o jogo. Cinco panoramas evolutivos 16:9 e 15 recursos de UI da Vigília produzidos com assistência de IA; versões WebP otimizadas e ícones recortados da prancha de referência. Panorama vetorial original da Cidade Livre criado para a interface Mundo Vivo em 20/12/2026. Brasão do Paralaxe (escudo e espada, em SVG e PNG) e ícone da torre da Cidade Livre desenhados para o jogo em 22/12/2026. Ícones de itens em 32 × 32 desenhados por código do projeto em 23/12/2026. Inimigos, chefe, água e ícones próprios de Cill Bháite desenhados por código com assistência de IA em 27/12/2026.",
       "avisos": [
         {
           "rotulo": "Registro de origem",
@@ -1165,7 +1165,7 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "origem": "https://kenney.nl/assets/tiny-town",
-      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da cidade, de Dún Liath, da Estrada Baixa e dos ofícios (menos a Pesca) reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann e o lobo da estrada são desenhos do projeto.",
+      "modificacoes": "Peças de 16 × 16 combinadas em um único terreno, com cores de entardecer. Barco, cristal, vagonete, peixe e cais foram desenhados pelo Paralaxe no mesmo estilo. As cenas animadas da cidade, de Dún Liath, de Cill Bháite, da Estrada Baixa e dos ofícios (menos a Pesca) reúnem as mesmas peças com cenário, luz e animação do Paralaxe; o retrato de Brann e o lobo da estrada são desenhos do projeto.",
       "avisos": [
         {
           "rotulo": "Licença e proveniência",

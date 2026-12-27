@@ -4,6 +4,7 @@
  * são executados em dominio/masmorra.ts quando a sala é resolvida.
  */
 import type { DefinicaoDeMasmorra } from '@paralaxe/dominio'
+import { CILL_BHAITE_DIFICIL, CILL_BHAITE_FACIL, CILL_BHAITE_IMPOSSIVEL, CILL_BHAITE_NORMAL } from './mosteiro'
 
 /** Define entrada, ramificação inicial, convergência, recuperação e chefe. A sala final não possui próximas saídas. */
 export const DUN_LIATH_FACIL = {
@@ -52,7 +53,8 @@ export const DUN_LIATH_IMPOSSIVEL = { ...DUN_LIATH_FACIL,
   dificuldade: 'impossivel',
 } as const satisfies DefinicaoDeMasmorra
 
-export const MASMORRAS = [DUN_LIATH_FACIL, DUN_LIATH_NORMAL, DUN_LIATH_DIFICIL, DUN_LIATH_IMPOSSIVEL] as const
+export const MASMORRAS = [DUN_LIATH_FACIL, DUN_LIATH_NORMAL, DUN_LIATH_DIFICIL, DUN_LIATH_IMPOSSIVEL,
+  CILL_BHAITE_FACIL, CILL_BHAITE_NORMAL, CILL_BHAITE_DIFICIL, CILL_BHAITE_IMPOSSIVEL] as const
 
 /** Localiza o mapa usado pela expedição persistida; IDs desconhecidos retornam null. */
 export function obterDefinicaoDeMasmorra(masmorraId: string) {

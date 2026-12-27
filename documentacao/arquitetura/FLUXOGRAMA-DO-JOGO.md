@@ -288,6 +288,8 @@ flowchart TD
 
 </details>
 
+Cill Bháite segue o mesmo desenho, sem contrato: abre com a primeira vitória em Dún Liath no Fácil. Lá, duas salas de comporta deixam a água alta ou baixa, e só se alcança a saída que combina com ela.
+
 A partir da sala do chefe não há saída antes da luta. Depois da primeira vitória no Fácil, a **Incursão Automática** faz a viagem sozinha: leva tempo, depende de sorte e nunca tira nada da pessoa.
 
 | Etapa | Arquivo |
@@ -297,7 +299,8 @@ A partir da sala do chefe não há saída antes da luta. Depois da primeira vit�
 | Sala em Phaser | `funcionalidades/aventura/masmorra/palco/` |
 | Comandos | `funcionalidades/aventura/masmorra/useMasmorra.ts`, `acoesDaMasmorra.ts` |
 | Regras | `pacotes/dominio/fonte/masmorra/` |
-| Salas e dificuldades | `pacotes/conteudo/fonte/masmorra/masmorra.ts` |
+| O que muda entre as masmorras | `pacotes/dominio/fonte/masmorra/lugaresDaMasmorra.ts` |
+| Salas e dificuldades | `pacotes/conteudo/fonte/masmorra/masmorra.ts`, `mosteiro.ts` |
 
 ## 8. Como um modo alimenta o outro
 

@@ -3,6 +3,7 @@
  * Consome ingredientes apenas para ciclos completos cujo resultado cabe no inventário.
  * A entrada é preservada e o resultado descreve produção, experiência e motivo de parada.
  */
+import { type IdDoLugar, LUGARES_DAS_MASMORRAS, obterDificuldadesVencidas } from '../masmorra/lugaresDaMasmorra'
 import type { PilhaDoInventario, PartidaLocal } from '../personagem/personagem'
 import { aplicarXpDeProfissao, converterXpDeProfissaoEmXpGeral, obterInstanteProcessado, obterLimiteDeAusenciaDaPartida, type IdDaProfissao } from './ocioso'
 import { obterEspacoParaEquipamentoNoInventario, obterEspacoParaPilhaNoInventario } from '../cidade/armazenamento'
@@ -44,6 +45,8 @@ export interface DefinicaoDeReceitaDeFabricacao {
   prestigioExigido?: number
   /** Receita especial liberada após a primeira conclusão da dificuldade indicada. */
   dificuldadeRequerida?: 'normal' | 'dificil' | 'impossivel'
+  /** Lugar dessa dificuldade; sem ele, é Dún Liath. */
+  lugarRequerido?: IdDoLugar
   segundosPorAcao: number
   xpDeProfissaoPorAcao: number
   ingredientes: readonly IngredienteDaReceita[]
@@ -86,6 +89,11 @@ export interface ResultadoDoProgressoDeFabricacao {
 
 function obterInventarioQuantidade(inventario: PilhaDoInventario[], idDaDefinicao: string) {
   return inventario.find((pilha) => pilha.idDaDefinicao === idDaDefinicao)?.quantidade ?? 0
+}
+
+/** Algumas receitas só aparecem depois de vencer uma masmorra em certa dificuldade. */
+export function receitaEstaLiberada({ masmorra }: PartidaLocal, { dificuldadeRequerida, lugarRequerido }: DefinicaoDeReceitaDeFabricacao) {
+  return !dificuldadeRequerida || obterDificuldadesVencidas(masmorra, lugarRequerido).includes(dificuldadeRequerida)
 }
 
 /** O ingrediente mais escasso limita o número de ciclos; receitas sem ingredientes não têm esse limite. */
@@ -158,8 +166,8 @@ export function iniciarReceitaDeFabricacao(
   const profissao = partida.profissoes[receita.idDaProfissao]
 
   if (profissao.prestigio < (receita.prestigioExigido ?? 0)) throw new Error(`Esta receita exige Prestígio ${receita.prestigioExigido}.`)
-  if (receita.dificuldadeRequerida && !partida.masmorra.dificuldadesConcluidas?.includes(receita.dificuldadeRequerida)) {
-    throw new Error(`Esta receita exige concluir Dún Liath em ${receita.dificuldadeRequerida}.`)
+  if (!receitaEstaLiberada(partida, receita)) {
+    throw new Error(`Esta receita exige concluir ${LUGARES_DAS_MASMORRAS[receita.lugarRequerido ?? 'dun-liath'].nome} em ${receita.dificuldadeRequerida}.`)
   }
   if (profissao.nivel < receita.nivelExigidoDaProfissao) {
     throw new Error(`${receita.nome} exige nível ${receita.nivelExigidoDaProfissao} no ofício.`)

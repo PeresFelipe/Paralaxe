@@ -4,7 +4,7 @@
  */
 import {
   caminhoEstaAberto, colecaoEstaNoMaximo, concluirPedidosCumpridos, consultarProjeto, contarParaPedido, ehEntrega, obterProgressoDoPedido, PEDIDOS_POR_QUADRO, quadroEstaLiberado,
-  totalDeMelhoriasDaCidade, trocarPedido, type IdDaProfissao, type ModoDoPedido, type PartidaLocal, type PedidoDoQuadro,
+  totalDeMelhoriasDaCidade, trocarPedido, type IdDaProfissao, type ModoDoPedido, type PartidaLocal, type PedidoDoQuadro, obterDificuldadesVencidas,
 } from '@paralaxe/dominio'
 import { ATIVIDADES_OCIOSAS_INICIAIS } from '../oficios/atividadesOciosas'
 import { CAMINHOS } from '../combate/caminhos'
@@ -85,7 +85,8 @@ function listarAlvos(partida: PartidaLocal, modo: ModoDoPedido): Alvo[] {
     case 'masmorra': {
       if (!masmorra.dunLiathFacilConquistado) return []
       const quantidade = masmorra.dificuldadesConcluidas?.includes('normal') ? 2 : 1
-      return [['item.dun-liath.viga', quantidade], ['item.dun-liath.sucata', quantidade * 3]].map(([alvo, total]) =>
+      return [['item.dun-liath.viga', quantidade], ['item.dun-liath.sucata', quantidade * 3],
+        ...(obterDificuldadesVencidas(masmorra, 'cill-bhaite').length > 0 ? [['item.mosteiro.bronze', 5] as const] : [])].map(([alvo, total]) =>
         ({ alvo: alvo as string, quantidade: total as number, moedas: Math.round((obterPrecoDeVendaDoItem(alvo as string) ?? 1) * (total as number)) }))
     }
     case 'carta': return colecaoEstaNoMaximo(partida, CARTAS) ? [] : [{ alvo: 'carta', quantidade: 1, moedas: MOEDAS_POR_PEDIDO }]
@@ -159,7 +160,7 @@ export function trocarPedidoDoQuadro(partida: PartidaLocal, modo: ModoDoPedido, 
 const nomesDosItens = new Map<string, string>([
   ...ATIVIDADES_OCIOSAS_INICIAIS.map(item => [item.idDaDefinicaoDoItemProduzido, item.nomeDoResultado] as const),
   ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap(({ saida }) => saida.tipo === 'item' ? [[saida.idDaDefinicao, saida.nome] as const] : []),
-  ['item.dun-liath.viga', 'Viga de Dún Liath'], ['item.dun-liath.sucata', 'Sucata de Dún Liath'],
+  ['item.dun-liath.viga', 'Viga de Dún Liath'], ['item.dun-liath.sucata', 'Sucata de Dún Liath'], ['item.mosteiro.bronze', 'Bronze de Sino'],
 ])
 
 export function descreverPedido({ modo, alvo, quantidade }: PedidoDoQuadro): string {

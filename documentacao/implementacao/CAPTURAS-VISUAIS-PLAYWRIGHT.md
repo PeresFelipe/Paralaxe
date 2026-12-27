@@ -30,7 +30,7 @@ Cada viewport abre um novo `BrowserContext` do Playwright. Cookies, `localStorag
 
 O workflow roda em pull requests para `main`, `develop` e `features/automacaoIA` que mexam no jogo, em pushes para `main` e `develop`, e pode ser iniciado em **Actions → Jogar no navegador → Run workflow**.
 
-São duas jornadas em paralelo: as telas em sete tamanhos e uma partida completa em Dún Liath. As duas falham se houver exceção, erro ou aviso no console, ou resposta 400 ou maior (`ferramentas/navegador/observarConsole.mjs`). As evidências são guardadas mesmo quando falham.
+São duas jornadas em paralelo: as telas em sete tamanhos e uma partida completa em cada masmorra, no computador e no celular ao mesmo tempo. As duas falham se houver exceção, erro ou aviso no console, ou resposta 400 ou maior (`ferramentas/navegador/observarConsole.mjs`). As evidências são guardadas mesmo quando falham.
 
 Ao final, baixe o artefato `paralaxe-evidencias-jornadas` ou `paralaxe-evidencias-masmorra`. Ele contém:
 

@@ -3,7 +3,8 @@
  */
 import type { CatalogoDeConteudoDeCombate, IntervencaoDeCombate, RecursosDeCombate, ResultadoDeCombate } from '../combate/tiposDeCombate'
 import type { RaridadeDoEquipamento } from '../personagem/equipamento'
-import type { EscolhaDoEvento, IdDoEventoDaMasmorra } from './eventosDaMasmorra'
+import type { SaqueDaMasmorra } from './lugaresDaMasmorra'
+import type { EscolhaDoEvento, IdDoEventoDaMasmorra, NivelDaAgua } from './eventosDaMasmorra'
 import type { PlanoDeIncursaoAutomatica, ResumoDaIncursaoAutomatica } from './incursaoAutomatica'
 import type { AchadoDaBusca, DesempenhoNaTravessia, PontoDeBusca } from './interacoesDaMasmorra'
 import type { MemoriaDaPedra } from './memoriasDaPedra'
@@ -38,6 +39,10 @@ export interface DefinicaoDeSalaDaMasmorra {
   idDoEvento?: IdDoEventoDaMasmorra
   /** Quem ficava aqui já foi embora: a sala não mostra ninguém. */
   desocupada?: true
+  /** Só se chega aqui com a água neste nível. */
+  agua?: NivelDaAgua
+  /** O que a sala entrega ao ser resolvida, além do que o tipo dela já dá. */
+  premio?: SaqueDaMasmorra & { trechoDoTratado?: true }
 }
 
 export const DIFICULDADES_DE_DUN_LIATH = ['facil', 'normal', 'dificil', 'impossivel'] as const
@@ -82,6 +87,8 @@ export interface ExpedicaoNaMasmorra {
   bolsaDaExpedicao: PilhaDaExpedicao[]
   equipamentosDaExpedicao: EquipamentoDaExpedicao[]
   recursos: RecursosDeCombate
+  /** Nível deixado na última comporta de Cill Bháite; sem registro, a água está alta. */
+  agua?: NivelDaAgua
   decisaoSobreOProtetor: "morto" | "poupado" | null
   registroDeSuprimentosRecuperado: boolean
   fragmentoDoTratadoRecuperado: boolean
@@ -98,6 +105,8 @@ export interface EstadoDeProgressoDaMasmorra {
   dunLiathFacilConquistado: boolean
   /** Primeiras conclusões por dificuldade. Em saves anteriores, o Fácil é inferido da flag legada. */
   dificuldadesConcluidas?: DificuldadeDaMasmorra[]
+  /** O mesmo registro, para Cill Bháite. */
+  dificuldadesDoMosteiro?: DificuldadeDaMasmorra[]
   dunLiathProtetor: "morto" | "poupado" | null
   contratoAceito: boolean
   contratoConcluido: boolean

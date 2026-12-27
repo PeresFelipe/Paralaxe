@@ -24,13 +24,13 @@ import { useMusicaDoLugar } from '@/compartilhado/som/useMusicaDoLugar';
 import { useLuta } from './luta/useLuta';
 import estilosDaLuta from './masmorra.module.css';
 /**
- * @file Fluxo de Dún Liath: contrato, preparação segura, expedição por salas e retorno.
+ * @file Fluxo das masmorras: contrato, preparação segura, expedição por salas e retorno.
  * A viagem ativa vive na partida persistida; mensagem, preparação e último resultado
  * são estados de apresentação. Toda decisão relevante solicita gravação por callback.
  */
 import { Button, Card } from "@/compartilhado/componentes/interface";
 import {
-  adaptarInimigoParaDificuldade, obterEscolhaDaPedra, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
+  adaptarInimigoParaDificuldade, aguaPermiteEntrar, obterEscolhaDaPedra, obterEventoDaMasmorra, podeEntrarNaSala, salaPermiteBusca,
   type AcoesDoJogadorNaSala
 } from "@paralaxe/dominio";
 import estilos from "./BancadaDaMasmorra.module.css";
@@ -45,7 +45,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
 }) {
   const { partida, forma, aoTrocarForma, aoReverTreino, orientar } = props;
   const masmorra = useMasmorra(props);
-  const { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, preparando, execucao, incursaoAtiva,
+  const { lugar, ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, ocupado, falhaAoRetomar, retomarTrabalho, preparando, execucao, incursaoAtiva,
     mapaDaExpedicao, atualSala, salaResolvido, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair } = masmorra;
   const tituloDaSala = useRef<HTMLHeadingElement>(null);
   const idDaSala = atualSala?.id;
@@ -115,8 +115,9 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
     );
   }
 
-  const emChefePortao = atualSala.id === "sala.chefe-portao";
-  const noChefe = atualSala.id === "sala.fairtheoir";
+  const emChefePortao = atualSala.id === lugar.idDoPortaoDoChefe;
+  const noChefe = atualSala.id === lugar.chefe.idDaSala;
+  const emDunLiath = lugar.id === 'dun-liath';
   const bloqueado = ocupado || luta.ativa;
   const evento = obterEventoDaMasmorra(atualSala.idDoEvento);
   const escolhaDaPedra = evento ? obterEscolhaDaPedra(partida, evento.id) : null;
@@ -127,7 +128,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
     return base ? adaptarInimigoParaDificuldade(base, execucao.dificuldade) : null;
   };
   const inimigo = atualSala.idDaDefinicaoDoInimigo
-    ? obterInimigo(momento?.segundaFase ? 'inimigo.fairtheoir-fase2' : atualSala.idDaDefinicaoDoInimigo) : null;
+    ? obterInimigo(momento?.segundaFase ? lugar.chefe.fases[1]! : atualSala.idDaDefinicaoDoInimigo) : null;
   const inimigoDoCartaz = atualSala.idDaDefinicaoDoInimigo?.replace(/^inimigo\./, '').replace(/-fase1$/, '');
   const pocoes = partida.combate.preferencias.espacosDeConsumiveis.flatMap(({ idDaDefinicao }, espaco): PocaoDaLuta[] => {
     const nome = idDaDefinicao ? catalogoDaMasmorra.obterDefinicaoDeConsumivel(idDaDefinicao)?.nome : null;
@@ -165,12 +166,16 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
       else resolver();
     }
   }
-  const ramoEscolha = salaResolvido && atualSala.idsDasProximasSalas.length > 1;
+  // A comporta já decidiu entre caminho seco e alagado; só conta como bifurcação o que a água deixa alcançar.
+  const ramoEscolha = salaResolvido && atualSala.idsDasProximasSalas
+    .filter(id => aguaPermiteEntrar(execucao, mapaDaExpedicao.salas.find(sala => sala.id === id) ?? {})).length > 1;
   const rotas = atualSala.idsDasProximasSalas.flatMap((id) => {
     const sala = mapaDaExpedicao.salas.find(candidata => candidata.id === id);
     if (!sala) return [];
     const requisito = sala.requisitoDeItemParaEntrar;
-    const bloqueada = requisito && portasTrancadas.includes(id);
+    const bloqueio = !aguaPermiteEntrar(execucao, sala)
+      ? sala.agua === 'baixa' ? 'Está embaixo da água.' : 'Sem água, não dá para alcançar.'
+      : requisito && portasTrancadas.includes(id) ? `Requer ${nomearItem(requisito)}.` : null;
     const titulo = atualSala.pistasDasSaidas?.[id] ?? (
       id === 'sala.alojamentos' ? 'Marcas recentes atravessam a poeira rumo ao quartel.'
         : id === 'sala.administracao' ? 'Uma porta antiga traz o selo corroído da guarnição.'
@@ -179,7 +184,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
     return [{
       id, titulo, confirmar: 'Seguir por esta rota',
       detalhe: ramoEscolha ? 'O outro caminho se fecha nesta expedição.' : 'Seguir adiante.',
-      ...(bloqueada ? { bloqueio: `Requer ${nomearItem(requisito)}.` } : {}),
+      ...(bloqueio ? { bloqueio } : {}),
     }];
   });
 
@@ -196,7 +201,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
     >
       {orientacao ? orientacao.faixa : <div className={estilos.execucaoCabecalho}>
         <div>
-          <p className="secao-chamada">Dún Liath · {nomesDasDificuldades[execucao.dificuldade]}</p>
+          <p className="secao-chamada">{lugar.nome} · {nomesDasDificuldades[execucao.dificuldade]}</p>
           <h2 ref={tituloDaSala} tabIndex={-1} id="masmorra-execucao-titulo" className="destaque-titulo">
             {atualSala.nome}
           </h2>
@@ -235,7 +240,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
           )}
           {!comBotoes && salaResolvido && rotas.length > 0 && !emChefePortao ? <PistaDaPorta porta={portaTocada} ramo={ramoEscolha} /> : null}
           {orientacao && (!comBotoes || salaResolvido || luta.ativa) ? null : <Card className={estilos.salaPainel}>
-            {orientacao ? null : <><p className="atenuado">{atualSala.descricao ?? TEXTOS_DAS_SALAS[atualSala.id] ?? 'A fortificação muda, mas as marcas da guerra e da ocupação permanecem.'}</p>
+            {orientacao ? null : <><p className="atenuado">{atualSala.descricao ?? evento?.descricao ?? TEXTOS_DAS_SALAS[atualSala.id] ?? 'A fortificação muda, mas as marcas da guerra e da ocupação permanecem.'}</p>
 
             <div className={estilos.recursoGrade}>
               <div>
@@ -370,15 +375,15 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
           {salaResolvido && emChefePortao && (
             <EscolhasDaMasmorra
               key={atualSala.id}
-              titulo="Portão do Bastião"
+              titulo={atualSala.nome}
               escolhas={[
                 ...(execucao.extracaoSeguraDisponivel ? [{
                   id: 'extrair', titulo: 'Voltar com o que achou', confirmar: 'Retornar com o saque',
                   detalhe: 'Encerra a expedição e guarda tudo.',
                 }] : []),
                 ...rotas.map(rota => ({
-                  ...rota, titulo: 'Abrir o portão', confirmar: 'Abrir o portão',
-                  detalhe: 'Enfrentar Fairtheoir. A bolsa continua em risco.',
+                  ...rota, titulo: emDunLiath ? 'Abrir o portão' : 'Subir ao campanário', confirmar: emDunLiath ? 'Abrir o portão' : 'Subir ao campanário',
+                  detalhe: `Enfrentar ${lugar.chefe.nome.replace(/^O /, 'o ')}. A bolsa continua em risco.`,
                 })),
               ]}
               ocupado={ocupado}
@@ -390,7 +395,7 @@ export default function BancadaDaMasmorra(props: PropriedadesDaMasmorra & {
 
           {execucao.concluido ? (
             <Card className={estilos.painelConclusao}>
-              <h3>Fairtheoir caiu.</h3>
+              <h3>{lugar.chefe.nome} caiu.</h3>
               <p className="atenuado">
                 Volte à cidade para guardar tudo o que você achou.
               </p>

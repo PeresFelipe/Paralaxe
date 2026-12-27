@@ -7,13 +7,13 @@ import { useAcaoAssincrona } from '@/compartilhado/ganchos/useAcaoAssincrona'
  */
 import { useState } from 'react'
 import { VERBOS_DOS_OFICIOS, CARTAS, RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefinicaoDeEquipamento } from '@paralaxe/conteudo'
-import { aplicarCartaNaAtividade, aplicarCartaNaReceita, NIVEL_MAXIMO_DE_PROFISSAO, OFICIO_DO_CLIMA, type EspacoDaCarta, type PrioridadeDeOficio, obterBonusDaFerramentaDeColeta, obterOportunidadeDeMinigame, obterXpDeProfissaoParaProximoNivel, type PartidaLocal, type IdDaProfissao, type DefinicaoDeAtividadeOciosa, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
+import { aplicarCartaNaAtividade, aplicarCartaNaReceita, NIVEL_MAXIMO_DE_PROFISSAO, OFICIO_DO_CLIMA, type EspacoDaCarta, type PrioridadeDeOficio, obterBonusDaFerramentaDeColeta, obterOportunidadeDeMinigame, obterXpDeProfissaoParaProximoNivel, receitaEstaLiberada, type PartidaLocal, type IdDaProfissao, type DefinicaoDeAtividadeOciosa, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
 import IndicadorDeProgressoOcioso from './IndicadorDeProgressoOcioso'
 import { IconeDoJogo, ComparacaoDeEquipamento } from '@/compartilhado/componentes/jogo'
 import { obterIconeDoItem, obterIconeDoProduto, iconeDeProfissaoPorId } from '@/compartilhado/apresentacao/iconesDosRecursos'
 import { obterGerundio, obterVerboDaReceita, rotulosDosItens, rotulosDasProfissoes } from '@/compartilhado/apresentacao/rotulosDoJogo'
 import { obterOrigemCurta } from '@/funcionalidades/inventario/informacoesDosItens'
-import { nomesDasDificuldades } from '@/funcionalidades/aventura/masmorra/useMasmorra'
+import { descreverVitoriaExigida } from '@/funcionalidades/aventura/masmorra/vitoriaExigida'
 import { Button, Card, Checkbox, ProgressBar, TextField } from '@/compartilhado/componentes/interface'
 import { useSomDoOficio } from './useSomDoOficio'
 import { SeletorDeOficios } from './SeletorDeOficios'
@@ -255,9 +255,7 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                 && !ativo && !ativaSecundaria && !receitaTerciaria
               // Esta verificação orienta os botões. O domínio revalida os ingredientes ao executar a operação sobre o estado atual.
               const suficiente = receita.ingredientes.every((ingrediente) => possuido(ingrediente.idDaDefinicao) >= ingrediente.quantidade)
-              const dificuldadeRequerida = 'dificuldadeRequerida' in receita ? receita.dificuldadeRequerida : null
-              const dificuldadeLiberada = !dificuldadeRequerida ||
-                Boolean(partida.masmorra.dificuldadesConcluidas?.includes(dificuldadeRequerida))
+              const dificuldadeLiberada = receitaEstaLiberada(partida, receita)
               const desbloqueado = progresso.nivel >= receita.nivelExigidoDaProfissao &&
                 progresso.prestigio >= (receita.prestigioExigido ?? 0) && dificuldadeLiberada
               return <Card appearance="soft" className={estilos.option} data-active={ativo || ativaSecundaria || ativaTerciaria || undefined} data-alvo={receita.id === 'receita.metalurgia.tratada-cloch' ? 'tratada' : undefined} key={receita.id}>
@@ -292,8 +290,8 @@ export default function TelaDeAtividades({ partida, ultimoResultadoDoTrabalho, p
                     <ComparacaoDeEquipamento partida={partida} idDaReceita={receita.id} />
                   </details> : null}
 
-                  {!dificuldadeLiberada && dificuldadeRequerida
-                    ? <p className="informacao-alerta">Vença Dún Liath no {nomesDasDificuldades[dificuldadeRequerida]} antes.</p>
+                  {!dificuldadeLiberada
+                    ? <p className="informacao-alerta">Vença {descreverVitoriaExigida(receita)} antes.</p>
                     : null}                  {!nivelLiberado(receita) ? <p className="informacao-alerta">Abre no nível {receita.nivelExigidoDaProfissao}{receita.prestigioExigido ? ` com Prestígio ${receita.prestigioExigido}` : ''}.</p> : null}
                   <div className="botao-linhaDeDados">{!ativo && desbloqueado && !suficiente ? <p className="atenuado">Faltam materiais.</p> : null}{ativo || (desbloqueado && suficiente) ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={ativo ? `Em curso, parar: ${verbo} ${receita.nome}` : `${verbo} ${receita.nome}`} onClick={() => ativo ? void agir(aoPararTrabalho) : iniciarPrincipal(`${verbo} ${receita.nome}`, () => aoIniciarReceita(receita.id))}>{ativo ? 'Em curso · Parar' : verbo}</Button> : null}
                     {ativaTerciaria ? <Button variant="secondary" size="sm" disabled={pendente} aria-label={`3º trabalho, parar: ${verbo} ${receita.nome}`} onClick={() => void agir(aoPararReceitaTerciaria)}>3º trabalho · Parar</Button>

@@ -1,5 +1,5 @@
 /** @file Onde ficam portas, objetos e obstáculos de cada sala. É só apresentação: rotas e efeitos são do domínio. */
-import { salaPermiteBusca, type DefinicaoDeSalaDaMasmorra, type IdDoEventoDaMasmorra } from '@paralaxe/dominio'
+import { obterLugarDoInimigo, salaPermiteBusca, type DefinicaoDeSalaDaMasmorra, type IdDoEventoDaMasmorra, type NivelDaAgua } from '@paralaxe/dominio'
 import type { Casa } from '@/terceiros/rot-js/buscaDeCaminho'
 
 /** Medidas iguais às de ferramentas/arte/montarSpritesDaMasmorra.py. */
@@ -12,10 +12,15 @@ export const quadrosDosObjetos = {
 } as const
 export const LINHAS_DE_INIMIGOS: Record<string, number> = {
   'inimigo.crubach': 0, 'inimigo.tromghiallach': 1, 'inimigo.cosantoir': 2, 'inimigo.fairtheoir-fase1': 3, 'inimigo.fairtheoir-fase2': 4,
+  'inimigo.baite': 0, 'inimigo.siocan': 1, 'inimigo.eascann': 2, 'inimigo.maor': 3, 'inimigo.clogaire-fase1': 4, 'inimigo.clogaire-fase2': 5,
 }
+/** Cada masmorra tem a sua folha; as linhas acima valem dentro dela. */
+export type FolhaDeInimigos = 'inimigos' | 'inimigos-mosteiro'
+export const obterFolhaDoInimigo = (id: string | null): FolhaDeInimigos => id && obterLugarDoInimigo(id).id === 'cill-bhaite' ? 'inimigos-mosteiro' : 'inimigos'
 export const LINHA_DO_PROTETOR = 5
 
 export type TemaDaSala = 'patio' | 'alojamento' | 'arquivo' | 'galeria' | 'arsenal' | 'capela' | 'bastiao'
+  | 'claustro' | 'scriptorium' | 'cripta' | 'nave' | 'campanario'
 const TEMAS: Record<string, TemaDaSala> = {
   'sala.entrada': 'patio', 'sala.patio': 'patio', 'sala.muralha': 'patio',
   'sala.alojamentos': 'alojamento', 'sala.sinaleiro': 'alojamento', 'sala.protetor': 'alojamento',
@@ -23,8 +28,12 @@ const TEMAS: Record<string, TemaDaSala> = {
   'sala.secreta.lacre': 'arquivo', 'sala.aposentos-oficial': 'alojamento', 'sala.procedural.arquivo-selado': 'arquivo',
   'sala.arsenal': 'arsenal', 'sala.recuperacao': 'capela',
   'sala.cosantoir': 'bastiao', 'sala.chefe-portao': 'bastiao', 'sala.fairtheoir': 'bastiao',
+  'sala.mosteiro.portaria': 'claustro', 'sala.mosteiro.claustro': 'claustro', 'sala.mosteiro.passarela': 'claustro', 'sala.mosteiro.passadico': 'claustro', 'sala.mosteiro.lavatorio': 'claustro',
+  'sala.mosteiro.refeitorio': 'scriptorium', 'sala.mosteiro.despensa': 'scriptorium', 'sala.mosteiro.copistas': 'scriptorium', 'sala.mosteiro.scriptorium': 'scriptorium', 'sala.mosteiro.enfermaria': 'nave',
+  'sala.mosteiro.comportas': 'nave', 'sala.mosteiro.cripta': 'cripta', 'sala.mosteiro.ossario': 'cripta', 'sala.mosteiro.coro': 'nave', 'sala.mosteiro.barco': 'nave', 'sala.mosteiro.guardiao': 'nave',
+  'sala.mosteiro.escada': 'campanario', 'sala.mosteiro.campanario': 'campanario',
 }
-export const TEMAS_DAS_SALAS: readonly TemaDaSala[] = ['patio', 'alojamento', 'arquivo', 'galeria', 'arsenal', 'capela', 'bastiao']
+export const TEMAS_DAS_SALAS: readonly TemaDaSala[] = ['patio', 'alojamento', 'arquivo', 'galeria', 'arsenal', 'capela', 'bastiao', 'claustro', 'scriptorium', 'cripta', 'nave', 'campanario']
 export const obterTemaDaSala = (id: string): TemaDaSala => TEMAS[id] ?? 'galeria'
 
 export type FocoDaSala = 'inimigo' | 'protetor' | 'bau' | 'altar' | 'armadilha' | 'evento' | null
@@ -34,7 +43,16 @@ const QUADRO_DO_EVENTO: Record<IdDoEventoDaMasmorra, number> = {
   vozes: quadrosDosObjetos.estante, soldado: quadrosDosObjetos.ossos, suprimentos: quadrosDosObjetos.bauDeCouro,
   'partida-calma': quadrosDosObjetos.bauDeCouro, 'saida-as-pressas': quadrosDosObjetos.vasculhado,
   'porta-sem-insignia': quadrosDosObjetos.portaFechada, 'porta-reconhecida': quadrosDosObjetos.portaTrancada,
+  // As comportas têm desenho próprio, fora da folha de objetos.
+  'comporta-do-claustro': 0, 'comporta-da-nave': 0,
+  'livros-ao-varal': quadrosDosObjetos.estante, 'mesa-de-dois': quadrosDosObjetos.bauDeCouro, 'marca-da-cheia': quadrosDosObjetos.ossos,
 }
+
+const SALAS_QUE_ALAGAM = new Set(['portaria', 'claustro', 'enfermaria', 'comportas', 'barco', 'passadico'].map(nome => `sala.mosteiro.${nome}`))
+const SALAS_DE_COMPORTA = new Set(['sala.mosteiro.claustro', 'sala.mosteiro.comportas'])
+/** A água cobre o piso? Diante de uma comporta ela está sempre alta, até alguém escolher. */
+export const salaEstaAlagada = (idDaSala: string, agua: NivelDaAgua | undefined, resolvida: boolean) =>
+  SALAS_QUE_ALAGAM.has(idDaSala) && (agua !== 'baixa' || SALAS_DE_COMPORTA.has(idDaSala) && !resolvida)
 /** Nomes na mesma ordem dos pontos sorteados pelo domínio. */
 export const PONTOS_DE_BUSCA = [
   { nome: 'Barril', quadro: quadrosDosObjetos.barril, casa: { x: 3, y: 4 } },
@@ -46,6 +64,8 @@ export interface DisposicaoDaSala {
   tema: TemaDaSala
   foco: FocoDaSala
   quadroDoEvento?: number
+  /** O centro da sala é a roda que move a água. */
+  comporta?: true
   portas: Array<{ id: string; x: number }>
   temBusca: boolean
 }
@@ -54,6 +74,7 @@ export function disporSala(sala: DefinicaoDeSalaDaMasmorra): DisposicaoDaSala {
   const colunas = [[], [7], [4, 10], [4, 7, 10], [2, 5, 9, 12]][Math.min(4, sala.idsDasProximasSalas.length)]!
   return {
     tema: obterTemaDaSala(sala.id),
+    ...(SALAS_DE_COMPORTA.has(sala.id) ? { comporta: true as const } : {}),
     ...(sala.idDoEvento ? { quadroDoEvento: QUADRO_DO_EVENTO[sala.idDoEvento] } : {}),
     foco: sala.idDoEvento ? 'evento' : sala.idDaDefinicaoDoInimigo ? 'inimigo' : sala.id === 'sala.protetor' && !sala.desocupada ? 'protetor'
       : sala.tipo === 'tesouro' || sala.tipo === 'secreta' ? 'bau'

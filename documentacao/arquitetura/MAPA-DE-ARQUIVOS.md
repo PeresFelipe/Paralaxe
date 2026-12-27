@@ -333,14 +333,15 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
-| [`BancadaDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/BancadaDaMasmorra.tsx) | Fluxo de Dún Liath: contrato, preparação segura, expedição por salas e retorno. |
+| [`BancadaDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/BancadaDaMasmorra.tsx) | Fluxo das masmorras: contrato, preparação segura, expedição por salas e retorno. |
 | [`BolsaDaExpedicao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/BolsaDaExpedicao.tsx) | O que foi achado na expedição e ainda se perde numa derrota. |
 | [`CartaoDaVolta.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/CartaoDaVolta.tsx) | Cartão com tudo o que veio da última expedição. Fica na tela até ser fechado ou a pessoa sair da Aventura. |
-| [`acoesDaMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/acoesDaMasmorra.ts) | Casos de uso de Dún Liath: cada comando deriva a transição da partida recebida pela fila. |
+| [`acoesDaMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/acoesDaMasmorra.ts) | Casos de uso das masmorras: cada comando deriva a transição da partida recebida pela fila. |
 | [`textosDasSalas.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/textosDasSalas.ts) | Texto de ambientação por ID; rotas, inimigos e efeitos das salas vêm dos catálogos e do domínio. |
 | [`useMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/useMasmorra.ts) | Controle da tela da masmorra: pausa o trabalho, envia cada comando para salvar e guarda mensagem, luta e estado de espera. |
 | [`visualizacaoDaMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/visualizacaoDaMasmorra.ts) | Posição das salas no mapa pequeno e quais já podem aparecer. |
-| [`voltaDaExpedicao.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/voltaDaExpedicao.ts) | O que mudou na bolsa e no Banco ao sair de Dún Liath ou receber uma incursão. |
+| [`vitoriaExigida.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/vitoriaExigida.ts) | A vitória que uma receita pede, em palavras: "Cill Bháite no Normal". |
+| [`voltaDaExpedicao.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/voltaDaExpedicao.ts) | O que mudou na bolsa e no Banco ao sair de uma masmorra ou receber uma incursão. |
 
 ### funcionalidades/aventura/masmorra/entrada
 
@@ -349,8 +350,8 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`EntradaDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/EntradaDaMasmorra.tsx) | Entrada de Dún Liath: contrato, dificuldade e incursão automática. |
 | [`EscolhaDaForma.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/EscolhaDaForma.tsx) | Pergunta feita antes do treino: jogar tocando na cena ou pelos botões. |
 | [`IncursaoEmAndamento.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/IncursaoEmAndamento.tsx) | A incursão automática em curso: tempo, chance e resgate do resultado. |
-| [`PremiosDaDificuldade.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/PremiosDaDificuldade.tsx) | O que cada dificuldade de Dún Liath paga: chance de peças melhores e o prêmio único da primeira vitória. |
-| [`PreparacaoDaExpedicao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/PreparacaoDaExpedicao.tsx) | Conferência antes de entrar em Dún Liath: herói, suprimentos e o que fica em risco. |
+| [`PremiosDaDificuldade.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/PremiosDaDificuldade.tsx) | O que cada dificuldade paga: chance de peças melhores e o prêmio único da primeira vitória. |
+| [`PreparacaoDaExpedicao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/PreparacaoDaExpedicao.tsx) | Conferência antes de entrar numa masmorra: herói, suprimentos e o que fica em risco. |
 | [`formaDeJogar.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/formaDeJogar.ts) | As duas formas de jogar a masmorra. A escolha é da tela, por personagem neste navegador; não entra no save. |
 
 ### funcionalidades/aventura/masmorra/luta
@@ -387,7 +388,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`Dedo.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/Dedo.tsx) | Mão em pixel art que aponta onde tocar. Desenho próprio; a ponta do dedo fica no canto superior esquerdo. |
-| [`ExpedicaoComTreino.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/ExpedicaoComTreino.tsx) | Porta de entrada de Dún Liath: na expedição, pergunta a forma de jogar, ensina e só então mostra a sala. |
+| [`ExpedicaoComTreino.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/ExpedicaoComTreino.tsx) | Porta de entrada das masmorras: na expedição, pergunta a forma de jogar, ensina e só então mostra a sala. |
 | [`TreinoDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/TreinoDaMasmorra.tsx) | Tutorial jogável de cada forma de jogar. Usa a própria bancada da masmorra sobre uma cópia descartável da partida. |
 | [`treino.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/treino.ts) | Treino da masmorra: três salas inventadas, jogadas com as regras de verdade sobre uma cópia da partida. |
 
@@ -678,7 +679,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`cartas.ts`](../../pacotes/dominio/fonte/cartas/cartas.ts) | Cartas dos ofícios e da luta: pacotes, coleção, níveis e efeitos. |
-| [`marcosDePacote.ts`](../../pacotes/dominio/fonte/cartas/marcosDePacote.ts) | De onde vêm os pacotes de cartas: níveis dos ofícios, chefes dos caminhos e dificuldades de Dún Liath. |
+| [`marcosDePacote.ts`](../../pacotes/dominio/fonte/cartas/marcosDePacote.ts) | De onde vêm os pacotes de cartas: níveis dos ofícios, chefes dos caminhos e dificuldades das masmorras. |
 | [`sobrasDasCartas.ts`](../../pacotes/dominio/fonte/cartas/sobrasDasCartas.ts) | Percentuais exatos das cartas. A parte que não fecha um inteiro fica guardada por espaço e entra na ação seguinte, então 12% rende 12% tanto numa ação de 4 XP quanto numa de 90, com o jogo aberto ou fechado. |
 
 ### cidade
@@ -717,14 +718,18 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`classificacaoDeDecisoes.ts`](../../pacotes/dominio/fonte/masmorra/classificacaoDeDecisoes.ts) | Dá nota a cada decisão possível e as ordena da melhor para a pior. |
 | [`destinoDoProtetor.ts`](../../pacotes/dominio/fonte/masmorra/destinoDoProtetor.ts) | O que a fortaleza mostra nas visitas seguintes a Matar ou Poupar o Protetor (GDD §26). |
-| [`encontrosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/encontrosDaMasmorra.ts) | Lutas dentro da masmorra, incluindo as duas fases de Fairtheoir. |
+| [`encontrosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/encontrosDaMasmorra.ts) | Lutas dentro da masmorra, incluindo as duas fases de cada chefe. |
 | [`eventosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/eventosDaMasmorra.ts) | Encontros sem luta de Dún Liath (GDD §32), cada um com duas escolhas. |
+| [`eventosDoMosteiro.ts`](../../pacotes/dominio/fonte/masmorra/eventosDoMosteiro.ts) | Encontros sem luta de Cill Bháite: as comportas, que decidem o caminho, e três cenas de quem viveu ali. |
 | [`geracaoDeDunLiath.ts`](../../pacotes/dominio/fonte/masmorra/geracaoDeDunLiath.ts) | Geração reproduzível da Fortaleza Cinzenta após a primeira conclusão. |
+| [`geracaoDoMosteiro.ts`](../../pacotes/dominio/fonte/masmorra/geracaoDoMosteiro.ts) | Variação reproduzível de Cill Bháite depois da primeira vitória. |
 | [`incursaoAutomatica.ts`](../../pacotes/dominio/fonte/masmorra/incursaoAutomatica.ts) | Núcleo puro da Incursão Automática de Dún Liath (GDD §23). Não executa expedições manuais. |
 | [`interacoesDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/interacoesDaMasmorra.ts) | Decisões ativas do jogador nas salas: travessia de armadilhas e busca em salas de evento. |
-| [`masmorra.ts`](../../pacotes/dominio/fonte/masmorra/masmorra.ts) | Percurso da expedição de Dún Liath: contrato, entrada, caminhos, salas e decisões. |
+| [`lugaresDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/lugaresDaMasmorra.ts) | O que muda de uma masmorra para outra: chefe, espólios, peças de cada inimigo e prêmio da primeira vitória. |
+| [`masmorra.ts`](../../pacotes/dominio/fonte/masmorra/masmorra.ts) | Percurso da expedição nas masmorras: contrato, entrada, caminhos, salas e decisões. |
 | [`memoriasDaPedra.ts`](../../pacotes/dominio/fonte/masmorra/memoriasDaPedra.ts) | Pedra Sem Nome (GDD §8): memórias de Dún Liath, ouvidas com a pedra na bolsa. |
-| [`perfisDeDunLiath.ts`](../../pacotes/dominio/fonte/masmorra/perfisDeDunLiath.ts) | Kits incrementais de combate de Dún Liath conforme GDD §33. Valores provisórios: nomes, papel tático e progressão seguem o GDD; técnicas usam os efeitos que o motor de combate solo consegue resolver. |
+| [`perfisDeDunLiath.ts`](../../pacotes/dominio/fonte/masmorra/perfisDeDunLiath.ts) | Kits incrementais de combate de Dún Liath conforme GDD §33 e a escala por dificuldade das duas masmorras. |
+| [`perfisDoMosteiro.ts`](../../pacotes/dominio/fonte/masmorra/perfisDoMosteiro.ts) | Técnicas que os inimigos de Cill Bháite ganham a cada dificuldade. |
 | [`retornoDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/retornoDaMasmorra.ts) | Fim da expedição: extrair o saque em segurança ou perdê-lo na derrota. |
 | [`saquesDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/saquesDaMasmorra.ts) | Sorteio de peças, raridades e afixos e a bolsa provisória. Uso interno do domínio. |
 | [`tiposDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/tiposDaMasmorra.ts) | Contratos e números públicos da masmorra: salas, expedição, saque e dificuldades. |
@@ -782,7 +787,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`cidadeEvolutiva.ts`](../../pacotes/conteudo/fonte/cidade/cidadeEvolutiva.ts) | Distritos e estágios da reconstrução da cidade e o prêmio de cada obra. |
 | [`mercado.ts`](../../pacotes/conteudo/fonte/cidade/mercado.ts) | Ofertas fixas do mercado PNJ da versão inicial. Cada preço é por compra da oferta inteira. |
 | [`missoes.ts`](../../pacotes/conteudo/fonte/cidade/missoes.ts) | Histórias da Maeve e da Orla. As duas se cruzam no acordo entre os povos. |
-| [`projetosDaCidade.ts`](../../pacotes/conteudo/fonte/cidade/projetosDaCidade.ts) | Conteúdo da Cidade Viva: 32 projetos que juntam ofícios, caminhos e Dún Liath. |
+| [`projetosDaCidade.ts`](../../pacotes/conteudo/fonte/cidade/projetosDaCidade.ts) | Conteúdo da Cidade Viva: 35 projetos que juntam ofícios, caminhos e as masmorras. |
 | [`quadroDePedidos.ts`](../../pacotes/conteudo/fonte/cidade/quadroDePedidos.ts) | O que os moradores pedem: escolhe modos já abertos, alvo e quantidade para o nível da pessoa. |
 
 ### combate
@@ -791,6 +796,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`caminhos.ts`](../../pacotes/conteudo/fonte/combate/caminhos.ts) | Lugares da Aventura, suas criaturas e o saque de cada uma. Cada lugar usa peças e materiais próximos do nível sugerido. |
 | [`combate.ts`](../../pacotes/conteudo/fonte/combate/combate.ts) | Dados de habilidades, consumíveis, conjuntos de preparação e inimigos. |
+| [`inimigosDoMosteiro.ts`](../../pacotes/conteudo/fonte/combate/inimigosDoMosteiro.ts) | Inimigos de Cill Bháite na dificuldade Fácil: afogados, geada e enguia, o guarda das comportas e o Sineiro. |
 | [`licoesDeTecnica.ts`](../../pacotes/conteudo/fonte/combate/licoesDeTecnica.ts) | Técnicas ensinadas na cidade: oito que nenhuma classe recebe e as lições de todas (GDD §§3, 4, 18 e 19). |
 | [`parceiros.ts`](../../pacotes/conteudo/fonte/combate/parceiros.ts) | Mira, parceira única; parâmetros temporários até o balanceamento do GDD §22. |
 
@@ -799,7 +805,9 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`conhecimentoDeDunLiath.ts`](../../pacotes/conteudo/fonte/masmorra/conhecimentoDeDunLiath.ts) | O que o herói sabe sobre Dún Liath: a descrição da fortaleza muda com as descobertas (GDD §32). |
+| [`conhecimentoDoMosteiro.ts`](../../pacotes/conteudo/fonte/masmorra/conhecimentoDoMosteiro.ts) | O que o herói sabe sobre Cill Bháite: a descrição muda com as descobertas e nunca diz quem fechou as comportas. |
 | [`masmorra.ts`](../../pacotes/conteudo/fonte/masmorra/masmorra.ts) | Mapa declarativo de Dún Liath na dificuldade fácil. As saídas por ID formam o grafo de avanço; os efeitos dos eventos, saques e decisões são executados em dominio/masmorra.ts quando a sala é resolvida. |
+| [`mosteiro.ts`](../../pacotes/conteudo/fonte/masmorra/mosteiro.ts) | Mapa declarativo de Cill Bháite, o Mosteiro Alagado. Duas comportas dividem a rota: `agua` diz com que nível cada desvio pode ser alcançado, e os dois sempre se reencontram. |
 | [`tiposDeSala.ts`](../../pacotes/conteudo/fonte/masmorra/tiposDeSala.ts) | Nomes dos tipos de sala como aparecem no jogo. |
 
 ### oficios
@@ -822,6 +830,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`conteudoDePrestigios.ts`](../../pacotes/conteudo/fonte/personagem/conteudoDePrestigios.ts) | Recursos, ligas, peças e preparações exclusivos dos Prestígios I–III. |
 | [`criacaoDePersonagem.ts`](../../pacotes/conteudo/fonte/personagem/criacaoDePersonagem.ts) | Opções iniciais de classes e presentes, separadas do estado de cada partida. |
 | [`equipamento.ts`](../../pacotes/conteudo/fonte/personagem/equipamento.ts) | Definições dos equipamentos iniciais, fabricáveis, compráveis e obtidos na masmorra. |
+| [`equipamentosDoMosteiro.ts`](../../pacotes/conteudo/fonte/personagem/equipamentosDoMosteiro.ts) | Peças de Cill Bháite: o traje dos copistas, as armas da maré e as recompensas únicas. |
 
 ## Gravação no navegador
 
@@ -889,6 +898,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`montarIlustracoesDasCartas.py`](../../ferramentas/arte/montarIlustracoesDasCartas.py) | Monta as 27 ilustrações animadas das cartas em pixel art. |
 | [`montarMapaDaCidade.py`](../../ferramentas/arte/montarMapaDaCidade.py) | Monta o mapa em pixel art da Cidade Livre com as peças 16 x 16 da linha Tiny, de Kenney (CC0). |
 | [`montarSpritesDaMasmorra.py`](../../ferramentas/arte/montarSpritesDaMasmorra.py) | Monta os sprites, cenários e encontros animados de Dún Liath. |
+| [`montarSpritesDoMosteiro.py`](../../ferramentas/arte/montarSpritesDoMosteiro.py) | Monta os inimigos, as salas e os encontros animados de Cill Bháite, o Mosteiro Alagado. |
 | [`prepararAnimacoesDeOficios.mjs`](../../ferramentas/arte/prepararAnimacoesDeOficios.mjs) | Gera versões de cadência confortável sem substituir os GIFs originais. |
 | [`prepararSons.py`](../../ferramentas/arte/prepararSons.py) | Prepara os sons do jogo a partir dos pacotes CC0 baixados. |
 
@@ -903,6 +913,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`lingotes.py`](../../ferramentas/arte/iconesDosItens/lingotes.py) | Lingotes e ligas: formato muda com o metal; ligas de Prestígio levam gravado o sinal do minério de origem. |
 | [`madeiras.py`](../../ferramentas/arte/iconesDosItens/madeiras.py) | Madeiras. As comuns seguem a árvore real de cada nome irlandês; as de Prestígio, o sentido do nome. |
 | [`minerios.py`](../../ferramentas/arte/iconesDosItens/minerios.py) | Minérios. Os comuns seguem o metal de cada nome irlandês; os de Prestígio, o sentido do nome ou a divindade. |
+| [`mosteiro.py`](../../ferramentas/arte/iconesDosItens/mosteiro.py) | Itens e peças de Cill Bháite sem desenho pronto nos pacotes livres. |
 | [`peixes.py`](../../ferramentas/arte/iconesDosItens/peixes.py) | Pescados. Os comuns têm a silhueta da espécie; os de Prestígio, a criatura ou a cena do nome. |
 | [`pincel.py`](../../ferramentas/arte/iconesDosItens/pincel.py) | Pincel de pixel art 32 x 32: formas, luz de cima à esquerda e contorno escuro, como nos demais ícones do jogo. |
 | [`refeicoes.py`](../../ferramentas/arte/iconesDosItens/refeicoes.py) | Comidas, preparos e itens de missão. Os pratos reaproveitam a forma do peixe de cada receita. |
@@ -916,7 +927,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`capturarJornadasVisuais.mjs`](../../ferramentas/navegador/capturarJornadasVisuais.mjs) | Percorre o jogo de verdade em celular, tablet e computador, tira fotos e falha se o navegador reclamar. |
 | [`observarConsole.mjs`](../../ferramentas/navegador/observarConsole.mjs) | Junta o que o navegador reclama durante um percurso: exceções, erros, avisos e respostas com falha. |
 | [`percorrerDemaisTelas.mjs`](../../ferramentas/navegador/percorrerDemaisTelas.mjs) | Passa pelas telas que o roteiro de fotos não visita, nos dois temas, e entrega cada uma à auditoria de acessibilidade. |
-| [`testarMasmorraNoNavegador.mjs`](../../ferramentas/navegador/testarMasmorraNoNavegador.mjs) | Joga uma partida completa de Dún Liath no Chromium, numa cópia de testes descartável. |
+| [`testarMasmorraNoNavegador.mjs`](../../ferramentas/navegador/testarMasmorraNoNavegador.mjs) | Joga uma partida completa de Dún Liath e outra de Cill Bháite no Chromium, numa cópia de testes descartável. |
 
 ### verificacoes
 

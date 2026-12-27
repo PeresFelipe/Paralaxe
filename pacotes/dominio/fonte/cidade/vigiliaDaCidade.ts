@@ -8,7 +8,11 @@ export const IDS_DOS_DISTRITOS = [
 ] as const
 
 export type IdDoDistrito = (typeof IDS_DOS_DISTRITOS)[number]
-export const NIVEL_MAXIMO_DO_DISTRITO = 4
+const NIVEL_MAXIMO_DO_DISTRITO = 4
+/** Lugares que ganharam uma quinta obra, feita com o bronze de Cill Bháite. */
+const COM_QUINTA_OBRA: ReadonlySet<IdDoDistrito> = new Set(['praca', 'codice', 'muralhas'])
+export const obterNivelMaximoDoDistrito = (id: IdDoDistrito) => COM_QUINTA_OBRA.has(id) ? 5 : NIVEL_MAXIMO_DO_DISTRITO
+export const TOTAL_DE_OBRAS = IDS_DOS_DISTRITOS.reduce((soma, id) => soma + obterNivelMaximoDoDistrito(id), 0)
 const DURACAO_MINIMA_DA_VIGILIA = 10
 const DURACAO_MAXIMA_DA_VIGILIA = 120
 const LIMITE_DO_HISTORICO_DA_VIGILIA = 120

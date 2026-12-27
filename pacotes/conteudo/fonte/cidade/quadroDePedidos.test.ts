@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   criarPartidaLocal, ehEntrega, entregarPedido, fecharQuadro, IDS_DOS_DISTRITOS, MOEDAS_DO_QUADRO_SEM_CARTAS, obterCopiasDaCarta, obterProgressoDoPedido, obterTipoDoProximoPacote, abrirPacoteDeCartas, PEDIDOS_POR_QUADRO,
-  contarPedidosConcluidos, MODOS_DOS_PEDIDOS, type PartidaLocal, type PedidoDoQuadro,
+  contarPedidosConcluidos, obterNivelMaximoDoDistrito, MODOS_DOS_PEDIDOS, type PartidaLocal, type PedidoDoQuadro,
 } from '@paralaxe/dominio'
 import {
   atualizarQuadroDePedidos, CAMINHOS, CARTAS, CLASSES_DE_PERSONAGEM, descreverPedido, MORADORES_DOS_PEDIDOS, obterPedidoMaisProximo, obterPrecoDeVendaDoItem, obterSubstitutoDoPedido, pedidoEstaPronto,
@@ -34,7 +34,7 @@ describe('abertura do quadro', () => {
   })
   it('tem sempre cinco modos diferentes, com três possíveis sem depender de carta ou obra', () => {
     const casos = [noNivel(1), comMasmorra(noNivel(20, 12, 2)), cartasCheias(comMasmorra(noNivel(99, 60, 4)))]
-    casos.push({ ...casos[2]!, legado: { ...nova.legado, distritos: Object.fromEntries(IDS_DOS_DISTRITOS.map(id => [id, 4])) as PartidaLocal['legado']['distritos'] } })
+    casos.push({ ...casos[2]!, legado: { ...nova.legado, distritos: Object.fromEntries(IDS_DOS_DISTRITOS.map(id => [id, obterNivelMaximoDoDistrito(id)])) as PartidaLocal['legado']['distritos'] } })
     for (const caso of casos) {
       const modos = pedidos(abrir(caso)).map(({ modo }) => modo)
       expect(new Set(modos).size).toBe(PEDIDOS_POR_QUADRO)
@@ -136,7 +136,7 @@ describe('troca e fechamento', () => {
   })
   it('sem modo livre, troca o alvo', () => {
     const cheia = cartasCheias(comMasmorra(noNivel(99, 60, 4)))
-    const partida = abrir({ ...cheia, legado: { ...nova.legado, distritos: Object.fromEntries(IDS_DOS_DISTRITOS.map(id => [id, 4])) as PartidaLocal['legado']['distritos'] } })
+    const partida = abrir({ ...cheia, legado: { ...nova.legado, distritos: Object.fromEntries(IDS_DOS_DISTRITOS.map(id => [id, obterNivelMaximoDoDistrito(id)])) as PartidaLocal['legado']['distritos'] } })
     const novo = obterSubstitutoDoPedido(partida, 'luta')!
     expect(novo.modo).toBe('luta')
     expect(novo.alvo).not.toBe(pedido(partida, 'luta').alvo)

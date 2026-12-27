@@ -4,7 +4,8 @@
  */
 import { entregarItens, possuiNaBolsaOuNoBanco } from '../cidade/entregaDeItens'
 import type { PartidaLocal } from '../personagem/personagem'
-import { type DificuldadeDaMasmorra, RECOMPENSA_DO_CONTRATO } from './tiposDaMasmorra'
+import { obterDificuldadesVencidas, obterLugarDaMasmorra } from './lugaresDaMasmorra'
+import { RECOMPENSA_DO_CONTRATO } from './tiposDaMasmorra'
 
 /** Soma uma recompensa ao inventário; a verificação de capacidade é feita pelo fluxo que chama a função. */
 export function adicionarInventarioPilha(
@@ -29,31 +30,32 @@ export function adicionarInventarioPilha(
 export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string): PartidaLocal {
   const execucao = partida.masmorra.expedicaoAtiva
   if (!execucao) throw new Error("Nenhuma Expedição na Masmorra ativa.")
+  const lugar = obterLugarDaMasmorra(execucao.idDaDefinicaoDaMasmorra)
+  const emDunLiath = lugar.id === 'dun-liath'
   if (!execucao.extracaoSeguraDisponivel && !execucao.concluido) {
     throw new Error('A retirada segura ainda não está disponível.')
   }
   // Atravessar o portão é a decisão final: sem isto, recarregar durante a luta permitiria fugir com a Bolsa.
-  if (!execucao.concluido && execucao.idDaSalaAtual === 'sala.fairtheoir') {
-    throw new Error('O portão se fechou. Só há saída depois de enfrentar Fairtheoir.')
+  if (!execucao.concluido && execucao.idDaSalaAtual === lugar.chefe.idDaSala) {
+    throw new Error(`O portão se fechou. Só há saída depois de enfrentar ${lugar.chefe.nome}.`)
   }
 
-  const anteriores = new Set<DificuldadeDaMasmorra>(partida.masmorra.dificuldadesConcluidas ??
-    (partida.masmorra.dunLiathFacilConquistado ? ['facil'] : []))
-  const primeiraNestaDificuldade = execucao.concluido && !anteriores.has(execucao.dificuldade)
-  const receberLacre = primeiraNestaDificuldade && execucao.dificuldade === 'impossivel'
-  const receberEscudo = primeiraNestaDificuldade && execucao.dificuldade === 'dificil'
+  const anteriores = obterDificuldadesVencidas(partida.masmorra, lugar.id)
+  const primeiraNestaDificuldade = execucao.concluido && !anteriores.includes(execucao.dificuldade)
+  const vencidas = primeiraNestaDificuldade ? [...anteriores, execucao.dificuldade] : anteriores
+  const premio = primeiraNestaDificuldade ? lugar.premios[execucao.dificuldade] : undefined
   // O menu fica fechado durante a viagem, então voltar nunca pode depender de espaço: o que não cabe na bolsa vai para o banco.
   const { partida: comSaque } = entregarItens(partida, [
     ...execucao.bolsaDaExpedicao.map(pilha => ({ ...pilha, equipamento: false })),
-    ...(receberLacre ? [{ idDaDefinicao: 'item.dun-liath.lacre-comandante', quantidade: 1, equipamento: false }] : []),
+    ...(premio && !premio.equipamento ? [{ idDaDefinicao: premio.idDaDefinicao, quantidade: 1, equipamento: false }] : []),
     ...execucao.equipamentosDaExpedicao.map(peca => ({ ...peca, quantidade: 1, equipamento: true })),
-    ...(receberEscudo ? [{ idDaDefinicao: 'escudo.ultimo-vigia', raridade: 'comum' as const, idsDosAfixos: ['afixo.defesa-2'], quantidade: 1, equipamento: true }] : []),
+    ...(premio?.equipamento ? [{ idDaDefinicao: premio.idDaDefinicao, ...premio.equipamento, quantidade: 1, equipamento: true }] : []),
   ], { guardarTudo: true })
   // Flags permanentes separam a conclusão desta viagem das recompensas que só podem ser concedidas uma vez.
-  const primeiroConcluir = execucao.concluido && execucao.dificuldade === 'facil' && !partida.masmorra.dunLiathFacilConquistado
+  const primeiroConcluir = emDunLiath && execucao.concluido && execucao.dificuldade === 'facil' && !partida.masmorra.dunLiathFacilConquistado
   const jaPossuiRegistroDeDados = possuiNaBolsaOuNoBanco(comSaque, 'item.guarnicao-suprimento-registroDeDados')
   const contratoPodeConclusao =
-    execucao.concluido && (execucao.registroDeSuprimentosRecuperado || jaPossuiRegistroDeDados)
+    emDunLiath && execucao.concluido && (execucao.registroDeSuprimentosRecuperado || jaPossuiRegistroDeDados)
   const contratoRecompensa = contratoPodeConclusao && !partida.masmorra.contratoConcluido
 
   return {
@@ -70,14 +72,11 @@ export function extrairExpedicaoDaMasmorra(partida: PartidaLocal, agora: string)
           : partida.personagem.idsDasHabilidadesConhecidas,
     },
     masmorra: {
+      ...partida.masmorra,
       expedicaoAtiva: null,
-      dunLiathFacilConquistado: partida.masmorra.dunLiathFacilConquistado ||
-        (execucao.concluido && execucao.dificuldade === 'facil'),
-      dificuldadesConcluidas: primeiraNestaDificuldade
-        ? [...anteriores, execucao.dificuldade]
-        : [...anteriores],
+      dunLiathFacilConquistado: partida.masmorra.dunLiathFacilConquistado || primeiroConcluir,
+      ...(emDunLiath ? { dificuldadesConcluidas: vencidas } : { dificuldadesDoMosteiro: vencidas }),
       dunLiathProtetor: partida.masmorra.dunLiathProtetor ?? execucao.decisaoSobreOProtetor,
-      contratoAceito: partida.masmorra.contratoAceito,
       contratoConcluido: partida.masmorra.contratoConcluido || contratoPodeConclusao,
       guardaInstintivaDesbloqueada: partida.masmorra.guardaInstintivaDesbloqueada || primeiroConcluir,
     },

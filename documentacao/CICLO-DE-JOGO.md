@@ -141,7 +141,7 @@ Nasceu como "Vigor". O nome mudou porque o jogo já tem o atributo Vigor e o Fô
 
 - Dún Liath ganha uma condição por expedição, visível antes de entrar e trocável: mais inimigos e mais espólio, menos cura e mais fragmento.
 - Cada Prestígio traz um quadro com pedidos próprios. Hoje ele troca principalmente a lista de materiais.
-- Depois: segunda masmorra, com espólios para uma nova leva de obras.
+- Feito: a segunda masmorra, Cill Bháite, traz o Bronze de Sino para três obras de nível 5.
 
 ## Vida Real (primeira parte feita na 0.21.0)
 

@@ -5,10 +5,10 @@
 import { obterOrigemCurta } from '@/funcionalidades/inventario/informacoesDosItens'
 import { useState } from 'react'
 import { RECEITAS_INICIAIS_DE_FABRICACAO, ATIVIDADES_OCIOSAS_INICIAIS, obterDefinicaoDeReceitaDeFabricacao } from '@paralaxe/conteudo'
-import { obterProgressoDaMetaDaJornada, type PartidaLocal, type IdDaProfissao, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
+import { obterProgressoDaMetaDaJornada, receitaEstaLiberada, type PartidaLocal, type IdDaProfissao, type DefinicaoDeReceitaDeFabricacao } from '@paralaxe/dominio'
 import { ComparacaoDeEquipamento, IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { obterIconeDoEquipamento, obterIconeDoItem } from '@/compartilhado/apresentacao/iconesDosRecursos'
-import { nomesDasDificuldades } from '@/funcionalidades/aventura/masmorra/useMasmorra'
+import { descreverVitoriaExigida } from '@/funcionalidades/aventura/masmorra/vitoriaExigida'
 import { obterVerboDaReceita, rotulosDosItens, rotulosDasProfissoes } from '@/compartilhado/apresentacao/rotulosDoJogo'
 import { Button, ProgressBar, TextField } from '@/compartilhado/componentes/interface'
 import { normalizarParaBusca } from '@/compartilhado/apresentacao/textoDeBusca'
@@ -80,7 +80,7 @@ export default function MetaDaJornada({ partida, aoEscolherMeta, aoAbrirProfissa
     return [
       nivelAtual < candidato.nivelExigidoDaProfissao ? `Nível ${candidato.nivelExigidoDaProfissao}` : null,
       partida.profissoes[candidato.idDaProfissao].prestigio < (candidato.prestigioExigido ?? 0) ? `Prestígio ${candidato.prestigioExigido}` : null,
-      candidato.dificuldadeRequerida && !partida.masmorra.dificuldadesConcluidas?.includes(candidato.dificuldadeRequerida) ? `Dún Liath ${nomesDasDificuldades[candidato.dificuldadeRequerida]}` : null,
+      receitaEstaLiberada(partida, candidato) ? null : descreverVitoriaExigida(candidato),
     ].filter(Boolean)
   }
 

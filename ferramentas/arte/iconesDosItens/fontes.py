@@ -19,6 +19,10 @@ CRAWL = {
     'arma.vigia-lanca': 'weapon/spear2', 'arma.bastiao-maca': 'weapon/mace_large2', 'arma.grianchloch-maca': 'weapon/artefact/urand_eos', 'arma.grianchloch-espada': 'weapon/triple_sword2', 'armadura.fundicao-pesada-peitoral': 'armour/plate1', 'armadura.acolito-vestes': 'armour/robe2',
     'caminho.adaga-viscosa': 'weapon/artefact/urand_spriggans_knife', 'caminho.lamina-de-geada': 'weapon/artefact/urand_chilly_death', 'caminho.cetro-do-rei': 'staff/staff01',
     'caminho.cajado-de-brasa': 'weapon/artefact/urand_firestarter', 'caminho.espada-do-dragao': 'weapon/artefact/urand_morg', 'caminho.punhal-do-duende': 'weapon/short_sword3',
+    'arma.mare-espada': 'weapon/artefact/urand_cutlass', 'arma.mare-arco': 'weapon/artefact/urand_storm_bow', 'arma.mare-cajado': 'weapon/artefact/urand_elemental',
+    'arma.mare-maca': 'weapon/artefact/spwpn_wucad_mu', 'arma.mare-adaga': 'weapon/short_sword2', 'arma.mare-lanca': 'weapon/artefact/urand_crystal_spear',
+    'armadura.copista-capuz': 'armour/headgear/hat1', 'armadura.copista-luvas': 'armour/glove2', 'armadura.copista-botas': 'armour/boots4_green', 'armadura.copista-habito': 'armour/robe_ego2',
+    'escudo.da-comporta': 'armour/shields/lshield_louise',
     'armadura.stan-bracadeiras-rebitadas': 'armour/glove4', 'item.dun-liath.registro-arquivo': 'book/metal_blue', 'item.guarnicao-suprimento-registroDeDados': 'book/manual1',
 }
 # Técnicas: a moldura escura da fonte fica, porque separa a técnica de um item.

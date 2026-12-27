@@ -32,6 +32,10 @@ export const TEXTOS_DAS_SALAS: Record<string, string> = {
     "Uma capela silenciosa oferece a última oportunidade de se recompor ou retirar.",
   "sala.chefe-portao":
     "Além da porta está o ser que manteve este lugar protegido.",
+  "sala.mosteiro.passadico":
+    "Os dois caminhos se encontram aqui. Barris e baús boiaram até esta parede e ficaram.",
+  "sala.mosteiro.campanario":
+    "O Sineiro não vira o rosto. Ele conta em voz baixa e puxa a corda na hora certa.",
   "sala.fairtheoir":
     "Fairtheoir espera sem falar. O combate revelará duas fases do Último Vigia.",
 };

@@ -16,6 +16,7 @@ import {
 } from "@paralaxe/conteudo";
 import {
   criarPartidaLocal,
+  obterLugarDaExpedicao,
   abrirPacoteDeCartas,
   type EspacoDaCarta,
   trocarPacotesExcedentesPorMoedas,
@@ -305,7 +306,7 @@ export function useAplicativoDaPartida(repositorioDePartidas: RepositorioDeParti
         definirMensagem(
           armazenado.masmorra.incursaoAutomaticaAtiva
             ? "Incursão Automática em andamento. Seu progresso foi preservado."
-            : "Expedição em Dún Liath em andamento. Retome do ponto em que parou.",
+            : `Expedição em ${obterLugarDaExpedicao(armazenado.masmorra).nome} em andamento. Retome do ponto em que parou.`,
         );
         definirTela("jogo");
         return;

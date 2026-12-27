@@ -62,6 +62,11 @@ export const desenhoPorConquista: Readonly<Record<string, DesenhoDaConquista>> =
   'conquista.incursao': 'equipe',
   'conquista.primeira-memoria': 'pedra',
   'desafio.nome-da-pedra': 'pedraRunica',
+  'conquista.mosteiro-facil': 'itens/item.clogaire-badalo',
+  'conquista.mosteiro-normal': 'itens/mosteiro.anel-da-mare',
+  'conquista.mosteiro-dificil': 'crawl/escudo.da-comporta',
+  'conquista.mosteiro-impossivel': 'itens/reliquia.sino-mudo',
+  'conquista.mosteiro-duas-aguas': 'itens/conquista.mosteiro-duas-aguas',
   'conquista.selo': 'crawl/reliquia.selo-de-dun-liath',
 
   'conquista.peca-incomum': 'tunica-verde',

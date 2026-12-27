@@ -13,7 +13,7 @@ import {
   obterLicaoDeTecnica,
 } from "@paralaxe/conteudo";
 import {
-  aprenderTecnica, configurarCondicaoDefensiva, configurarEstiloDeCombate, configurarHabilidadesAtivas, refazerArvoreDePrestigio,
+  aprenderTecnica, obterLugarDaExpedicao, configurarCondicaoDefensiva, configurarEstiloDeCombate, configurarHabilidadesAtivas, refazerArvoreDePrestigio,
   type DistribuicaoDeAtributos,
   type EspacoDaCarta,
   type IdDaProfissao,
@@ -304,6 +304,7 @@ export default function EstruturaDoJogo({
     else if (lugar.tipo === "cartas") ir("cartas");
     else {
       if (lugar.tipo === "servico" && lugar.caminho) lembrarPreferenciaDeTela(`${partida.idDaPartida}.caminho`, lugar.caminho);
+      if (lugar.tipo === "masmorra") lembrarPreferenciaDeTela(`${partida.idDaPartida}.lugar`, lugar.lugar ?? "dun-liath");
       abrirAventura(lugar.tipo);
     }
   }
@@ -343,7 +344,7 @@ export default function EstruturaDoJogo({
           <span>Em risco</span>
           <strong>
             {masmorraAtivo
-              ? (partida.masmorra.incursaoAutomaticaAtiva ? "Incursão automática" : "Dún Liath")
+              ? (partida.masmorra.incursaoAutomaticaAtiva ? "Incursão automática" : obterLugarDaExpedicao(partida.masmorra).nome)
               : "Luta"} · trabalho pausado
           </strong>
           <p>O menu volta quando você terminar ou sair em segurança.</p>

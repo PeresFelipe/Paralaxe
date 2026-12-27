@@ -5,7 +5,7 @@ import type Phaser from 'phaser'
 import { Button } from '@/compartilhado/componentes/interface'
 import { criarOpcoesDoPalco } from './configurarPalcoDaMasmorra'
 import type { ResultadoDaAcaoDaMasmorra } from '@/funcionalidades/aventura/masmorra/acoesDaMasmorra'
-import { disporSala } from './disposicaoDaSala'
+import { disporSala, salaEstaAlagada } from './disposicaoDaSala'
 import type { AlvoDoPalco, ControleDoPalco } from './palcoVivo'
 import Dedo from '@/funcionalidades/aventura/masmorra/treino/Dedo'
 import { useMovimentoReduzido } from '@/compartilhado/animacao/useMovimentoReduzido'
@@ -33,6 +33,7 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
   const [tentativa, definirTentativa] = useState(0)
   const reduzido = useMovimentoReduzido()
   const resolvida = expedicao.idsDasSalasResolvidas.includes(sala.id)
+  const alagada = salaEstaAlagada(sala.id, expedicao.agua, resolvida)
   const protetorMorto = expedicao.decisaoSobreOProtetor === 'morto'
   const tocar = useRef(aoTocar)
   useEffect(() => { tocar.current = aoTocar })
@@ -91,15 +92,15 @@ export default function PalcoDaMasmorra({ sala, expedicao, classe, portasTrancad
     const antes = anterior.current
     anterior.current = { id: sala.id, resolvida, protetorMorto, vida: expedicao.recursos.vida }
     if (antes?.id !== sala.id) {
-      cena.montar({ id: sala.id, disposicao: disporSala(sala), classe, idDoInimigo: sala.idDaDefinicaoDoInimigo ?? null, resolvida, protetorMorto, portasTrancadas })
+      cena.montar({ id: sala.id, disposicao: disporSala(sala), classe, idDoInimigo: sala.idDaDefinicaoDoInimigo ?? null, resolvida, protetorMorto, portasTrancadas, alagada })
       return
     }
     if (protetorMorto && !antes.protetorMorto) cena.protetorCaiu()
     if (resolvida && !antes.resolvida) cena.resolver({
       ...(ultimaResposta.current?.descoberta ?? { ponto: null, texto: null, bom: true }),
-      diferencaDeVida: Math.round(expedicao.recursos.vida - antes.vida),
+      diferencaDeVida: Math.round(expedicao.recursos.vida - antes.vida), alagada,
     })
-  }, [estado, sala, expedicao, classe, resolvida, protetorMorto, portasTrancadas, controle, ultimaResposta, reduzido])
+  }, [estado, sala, expedicao, classe, resolvida, protetorMorto, portasTrancadas, alagada, controle, ultimaResposta, reduzido])
 
   useEffect(() => { if (estado === 'pronta') controle.current?.marcarPorta(portaSelecionada) }, [estado, portaSelecionada, resolvida, controle])
 

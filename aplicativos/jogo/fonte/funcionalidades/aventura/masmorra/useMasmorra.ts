@@ -2,8 +2,8 @@
 import { useRelogioDaInterface, lerHorarioCivil } from '@/compartilhado/ganchos/useRelogioDaInterface'
 /** Estado de apresentação e envio de comandos de expedição; as transições ficam nos casos de uso. */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { consultarResultadoDaIncursaoAutomatica, obterDificuldadesDesbloqueadasDaMasmorra, retomarTrabalhoAposRisco,
-  type PartidaLocal, type DificuldadeDaMasmorra, type PresetDeIncursao, type ResultadoDeCombate, type AcoesDoJogadorNaSala } from '@paralaxe/dominio'
+import { DUN_LIATH, LUGARES_DAS_MASMORRAS, lugarEstaAberto, obterLugarDaExpedicao, consultarResultadoDaIncursaoAutomatica, obterDificuldadesDesbloqueadasDaMasmorra, retomarTrabalhoAposRisco,
+  type IdDoLugar, type PartidaLocal, type DificuldadeDaMasmorra, type PresetDeIncursao, type ResultadoDeCombate, type AcoesDoJogadorNaSala } from '@paralaxe/dominio'
 import { aceitarContrato, iniciarExpedicao, resolverSala, seguirCaminho, decidirProtetor, extrairExpedicao,
   iniciarIncursao, finalizarIncursao, cancelarIncursao, mapaDaMasmorra, type AcaoDaMasmorra, type ResultadoDaAcaoDaMasmorra } from './acoesDaMasmorra'
 import type { PersistirAlteracaoDaPartida } from '@/compartilhado/partida/alteracoesDaPartida'
@@ -12,6 +12,8 @@ import type { VoltaDaExpedicao } from './voltaDaExpedicao'
 
 export interface PropriedadesDaMasmorra {
   partida: PartidaLocal
+  /** Masmorra aberta na Aventura; uma expedição em curso vale mais que a escolha. */
+  lugar?: IdDoLugar
   prepararRisco: () => Promise<PartidaLocal>
   aoAlterarPartida: PersistirAlteracaoDaPartida
   aoAlterarEstadoDeRisco?: (ativo: boolean) => void
@@ -19,7 +21,7 @@ export interface PropriedadesDaMasmorra {
   aoRetorno?: (volta?: VoltaDaExpedicao) => void
 }
 export const nomesDasDificuldades: Record<DificuldadeDaMasmorra, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', impossivel: 'Impossível' }
-export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAlterarEstadoDeRisco, aoAlterarEstadoDePreparacao, aoRetorno }: PropriedadesDaMasmorra) {
+export function useMasmorra({ partida, lugar: lugarEscolhido = 'dun-liath', prepararRisco, aoAlterarPartida, aoAlterarEstadoDeRisco, aoAlterarEstadoDePreparacao, aoRetorno }: PropriedadesDaMasmorra) {
   const [mensagem, definirTextoDaMensagem] = useState<string | null>(null)
   const [mensagemDeErro, definirMensagemDeErro] = useState(false)
   function definirMensagem(texto: string | null, erro = false) { definirTextoDaMensagem(texto); definirMensagemDeErro(erro) }
@@ -39,7 +41,9 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
   const resultadoDaIncursao = incursaoAtiva ? consultarResultadoDaIncursaoAutomatica(incursaoAtiva, new Date(relogioIncursao).toISOString()) : null
   const progressoDaIncursao = incursaoAtiva ? Math.max(0, Math.min(100, 100 * (relogioIncursao - Date.parse(incursaoAtiva.iniciadaEm)) / Math.max(1, Date.parse(incursaoAtiva.terminaEm) - Date.parse(incursaoAtiva.iniciadaEm)))) : 0
   const nomesDosPresets: Record<PresetDeIncursao, string> = { cautelosa: 'Cautelosa', equilibrada: 'Equilibrada', ousada: 'Ousada' }
-  const dificuldadesDisponiveis = obterDificuldadesDesbloqueadasDaMasmorra(partida.masmorra)
+  // Uma partida importada pode ter progresso menor que o lugar lembrado neste navegador.
+  const lugar = execucao ? obterLugarDaExpedicao(partida.masmorra) : lugarEstaAberto(partida.masmorra, lugarEscolhido) ? LUGARES_DAS_MASMORRAS[lugarEscolhido] : DUN_LIATH
+  const dificuldadesDisponiveis = obterDificuldadesDesbloqueadasDaMasmorra(partida.masmorra, lugar.id)
   const mapaDaExpedicao = mapaDaMasmorra(partida)
   const atualSala = useMemo(() => execucao ? mapaDaExpedicao.salas.find(s => s.id === execucao.idDaSalaAtual) ?? null : null, [execucao, mapaDaExpedicao])
   const salaResolvido = Boolean(atualSala && execucao?.idsDasSalasResolvidas.includes(atualSala.id))
@@ -90,7 +94,7 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
     } finally { pendente.current = false; definirOcupado(false) }
   }
   const tratarAceitarContrato = () => executar(aceitarContrato)
-  const tratarIniciar = () => executar(iniciarExpedicao(dificuldadeSelecionada, Date.now() >>> 0), true, () => definirPreparando(false))
+  const tratarIniciar = () => executar(iniciarExpedicao(dificuldadeSelecionada, Date.now() >>> 0, lugar.id), true, () => definirPreparando(false))
   const tratarResolver = (acoes: AcoesDoJogadorNaSala = {}, propagarFalha = false) => executar(resolverSala(acoes), false, undefined, propagarFalha)
   const tratarCaminho = (id: string, propagarFalha = true) => executar(seguirCaminho(id), false, undefined, propagarFalha)
   const tratarProtetor = (decisao: 'morto' | 'poupado') => executar(decidirProtetor(decisao), false, undefined, true)
@@ -98,12 +102,12 @@ export function useMasmorra({ partida, prepararRisco, aoAlterarPartida, aoAltera
   const tratarIniciarIncursao = () => executar(iniciarIncursao(presetDeIncursao, Date.now() >>> 0), true)
   const tratarFinalizarIncursao = () => executar(finalizarIncursao)
   const tratarCancelarIncursao = () => executar(cancelarIncursao)
-  return { ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, diario, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
+  return { lugar, ultimaResposta, mensagem, mensagemDeErro, resultadoDeCombate, diario, ocupado, falhaAoRetomar, retomarTrabalho, dificuldadeSelecionada, definirDificuldadeSelecionada,
     preparando, definirPreparando, presetDeIncursao, definirPresetDeIncursao, execucao, incursaoAtiva, resultadoDaIncursao,
     progressoDaIncursao, relogioIncursao, nomesDosPresets, dificuldadesDisponiveis, mapaDaExpedicao, atualSala, salaResolvido,
     tratarAceitarContrato, tratarIniciar, tratarResolver, tratarCaminho, tratarProtetor, tratarExtrair,
     tratarIniciarIncursao, tratarFinalizarIncursao, tratarCancelarIncursao }
 }
 
-/** Tudo o que as telas de Dún Liath leem e pedem; cada uma usa a sua parte. */
+/** Tudo o que as telas da masmorra leem e pedem; cada uma usa a sua parte. */
 export type ControleDaMasmorra = ReturnType<typeof useMasmorra>

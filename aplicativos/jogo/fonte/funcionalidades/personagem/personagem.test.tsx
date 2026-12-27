@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CLASSES_DE_PERSONAGEM, HABILIDADES_DE_COMBATE, PRESENTES_INICIAIS } from '@paralaxe/conteudo'
-import { criarPartidaLocal, type InstanciaDeEquipamento, type PartidaLocal } from '@paralaxe/dominio'
+import { DUN_LIATH, criarPartidaLocal, type InstanciaDeEquipamento, type PartidaLocal } from '@paralaxe/dominio'
 import FichaDoHeroi from './ficha/FichaDoHeroi'
 import EstiloDeLuta from './tecnicas/EstiloDeLuta'
 import PremiosDaDificuldade from '@/funcionalidades/aventura/masmorra/entrada/PremiosDaDificuldade'
@@ -55,7 +55,7 @@ describe('ficha do personagem', () => {
   })
   it('mostra os prêmios que as regras de Dún Liath pagam', () => {
     const premios = (dificuldade: 'facil' | 'normal' | 'dificil' | 'impossivel', partida = nova()) =>
-      renderToStaticMarkup(<PremiosDaDificuldade partida={partida} dificuldade={dificuldade} />).replace(/<[^>]+>/g, '')
+      renderToStaticMarkup(<PremiosDaDificuldade lugar={DUN_LIATH} partida={partida} dificuldade={dificuldade} />).replace(/<[^>]+>/g, '')
     expect(premios('facil')).toContain('técnica Guarda Instintiva')
     expect(premios('normal')).toContain('raro 8% · épico 2%')
     expect(premios('normal')).toContain('Reforço do Vigia')

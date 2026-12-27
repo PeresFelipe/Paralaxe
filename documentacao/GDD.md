@@ -4934,7 +4934,7 @@ Regras gerais. Números e detalhes ficam nos documentos indicados e no catálogo
 ## Cartas
 
 - 27 cartas: três para cada ofício e seis de luta. Cada ofício e a luta usam uma carta por vez.
-- Vêm em pacotes de três, ganhos em níveis de ofício, chefes, dificuldades de Dún Liath e no Quadro de Pedidos. Não são vendidas.
+- Vêm em pacotes de três, ganhos em níveis de ofício, chefes, dificuldades das masmorras e no Quadro de Pedidos. Não são vendidas.
 - Repetidas sobem a carta, até o nível 4.
 
 Detalhes: [Sistema de cartas](implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md).
@@ -4960,3 +4960,44 @@ Quatro climas se revezam. Cada um ajuda um ofício de coleta, e nenhum atrapalha
 - O registro é de confiança. Não há sequência de dias, calorias nem peso, e a partida não guarda o que a pessoa fez.
 
 Detalhes de pedidos, amizade, Ânimo, clima e Vida Real: [Ciclo de jogo](CICLO-DE-JOGO.md).
+
+---
+
+# 77. Cill Bháite — O Mosteiro Alagado
+
+A segunda masmorra. Abre com a primeira vitória em Dún Liath no Fácil e não pede contrato.
+
+## História
+
+- Humanos e monstros copiavam livros juntos no mosteiro, até a água subir numa noite só. Os copistas salvaram os livros antes das próprias camas.
+- O jogador acha ali outra parte do tratado. Na margem, uma pergunta sem resposta.
+- Ninguém sabe quem fechou as comportas. Nenhum texto do jogo pode responder antes da história principal.
+- O chefe não é um vilão: o Sineiro (An Clogaire) toca o sino toda noite para guiar quem fugia da água e não aceita que a noite acabou.
+
+## Regras próprias
+
+- São 18 salas; cada viagem passa por 14 ou 15.
+- Em duas salas há uma comporta. Baixar a água cansa pouco e abre o caminho do chão; atravessar com ela alta cansa mais e abre o caminho de cima. Os dois se reencontram.
+- O caminho baixo rende peças do traje do Copista; o alto, armas da Maré e bronze.
+- Depois da primeira vitória, inimigos comuns, armadilha e um dos encontros variam a cada visita. As comportas ficam sempre no mesmo lugar.
+
+## Inimigos
+
+| Inimigo | O que faz |
+| --- | --- |
+| Báite, o Afogado | Golpes pesados de âncora |
+| Siocán, o espírito de geada | Congela |
+| Eascann, a enguia | Envenena |
+| Maor, o guardião da corrente | Elite antes do chefe, com guarda e golpe anunciado |
+| An Clogaire, o Sineiro | Anuncia os golpes com o sino; na segunda metade, toca mais rápido |
+
+## Prêmios
+
+| Dificuldade | Nível sugerido | Primeira vitória |
+| --- | --- | --- |
+| Fácil | 18 | Hábito do Copista |
+| Normal | 28 | Receita do Anel da Maré |
+| Difícil | 40 | Escudo da Comporta |
+| Impossível | 55 | Sino Mudo, a segunda Relíquia: a cada quatro golpes que acertam, um ecoa e causa 50% a mais de dano |
+
+Cada dificuldade também dá um pacote de cartas. O Bronze de Sino paga três obras de nível 5 na cidade.

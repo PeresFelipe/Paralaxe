@@ -1,4 +1,4 @@
-/** @file Conteúdo da Cidade Viva: 32 projetos que juntam ofícios, caminhos e Dún Liath. */
+/** @file Conteúdo da Cidade Viva: 35 projetos que juntam ofícios, caminhos e as masmorras. */
 import type { DefinicaoDeProjetoDaCidade, IdDoDistrito, MarcoDaCidade, MaterialDoProjeto } from '@paralaxe/dominio'
 import { CONQUISTAS } from '../personagem/conquistas'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from '../oficios/receitasDeFabricacao'
@@ -22,6 +22,7 @@ const ITENS = {
   pena: ['item.espolio.pena', 'Pena'], couro: ['item.espolio.couro', 'Couro'], goma: ['item.espolio.goma', 'Goma'],
   osso: ['item.espolio.osso', 'Osso'], trapo: ['item.espolio.trapo', 'Trapo Antigo'], rubi: ['item.espolio.rubi', 'Rubi da Gruta'],
   viga: ['item.dun-liath.viga', 'Viga de Dún Liath'], sucata: ['item.dun-liath.sucata', 'Sucata de Dún Liath'],
+  bronze: ['item.mosteiro.bronze', 'Bronze de Sino'],
 } as const
 
 const MARCOS = {
@@ -34,6 +35,7 @@ const MARCOS = {
   material: (id: keyof typeof ITENS): MarcoDaCidade => ({ tipo: 'material-descoberto', id: ITENS[id][0], nome: ITENS[id][1] }),
   vitoria: { tipo: 'combate-vitoria' } as const,
   dunLiath: { tipo: 'dun-liath' } as const,
+  mosteiro: { tipo: 'mosteiro' } as const,
 }
 function material(id: keyof typeof ITENS, quantidade: number): MaterialDoProjeto {
   return { idDaDefinicao: ITENS[id][0], nome: ITENS[id][1], quantidade }
@@ -41,14 +43,16 @@ function material(id: keyof typeof ITENS, quantidade: number): MaterialDoProjeto
 interface Etapa { nome: string; descricao: string; conclusao: string; requisitos: readonly MarcoDaCidade[]; materiais: readonly MaterialDoProjeto[]; ouro: number; dependencias?: DefinicaoDeProjetoDaCidade['dependencias'] }
 /**
  * A 1ª obra de cada lugar usa só o começo do jogo. A 2ª e a 3ª pedem ofícios 10 e 20 e um espólio dos caminhos;
- * a 4ª, ofícios 30, um espólio e algo de Dún Liath. O tempo total é medido em projetosDaCidade.test.ts.
+ * a 4ª, ofícios 30, um espólio e algo de Dún Liath. Praça, Códice
+ * e muralhas têm uma 5ª, com o bronze de Cill Bháite. O tempo total é medido em projetosDaCidade.test.ts.
  */
-const ETAPAS: Record<IdDoDistrito, readonly [Etapa, Etapa, Etapa, Etapa]> = {
+const ETAPAS: Record<IdDoDistrito, readonly [Etapa, Etapa, Etapa, Etapa, Etapa?]> = {
   praca: [
     { nome: 'Reabrir a Praça', descricao: 'Remova os destroços e reacenda o centro da vila.', conclusao: 'O povo voltou a encontrar um lugar para se reunir.', requisitos: [MARCOS.nivel(1)], materiais: [material('giuis', 3), material('cloch', 2)], ouro: 0 },
     { nome: 'Restaurar os Caminhos', descricao: 'Ligue as antigas ruas da Cidade Livre.', conclusao: 'Passos e carroças retornaram aos caminhos recuperados.', requisitos: [MARCOS.oficio('lenhador', 3)], materiais: [material('beith', 75), material('cloch', 60), material('couro', 12)], ouro: 10 },
     { nome: 'Monumento dos Viajantes', descricao: 'Erga um marco à memória de quem resistiu.', conclusao: 'O monumento conta histórias sem uma palavra.', requisitos: [MARCOS.desafio('desafio.primeira-vitoria')], materiais: [material('stan', 130), material('copar', 200), material('goma', 20)], ouro: 25 },
     { nome: 'Coração da Cidade', descricao: 'Reúna todos os bairros em uma praça renovada.', conclusao: 'A Cidade Livre recuperou seu coração.', requisitos: [MARCOS.codice(10)], materiais: [material('iarann', 300), material('saileach', 300), material('trapo', 35), material('viga', 3)], ouro: 40 },
+    { nome: 'Sino da Cidade', descricao: 'Funda um sino novo com o bronze do mosteiro.', conclusao: 'O sino toca ao fim do dia. Ninguém precisa mais contar as horas sozinho.', requisitos: [MARCOS.mosteiro], materiais: [material('iarann', 260), material('trapo', 25), material('bronze', 14)], ouro: 80 },
   ],
   taverna: [
     { nome: 'Reformar o Salão', descricao: 'Devolva calor e abrigo aos viajantes.', conclusao: 'O fogo da Taverna voltou a aquecer os caminhos.', requisitos: [MARCOS.vitoria], materiais: [material('giuis', 5), material('scadan', 2)], ouro: 0 },
@@ -85,20 +89,22 @@ const ETAPAS: Record<IdDoDistrito, readonly [Etapa, Etapa, Etapa, Etapa]> = {
     { nome: 'Recuperar os Manuscritos', descricao: 'Reconstrua as estantes danificadas.', conclusao: 'Manuscritos antes esquecidos puderam ser consultados.', requisitos: [MARCOS.codice(5)], materiais: [material('beith', 75), material('seamair', 75), material('pena', 30)], ouro: 12 },
     { nome: 'Restaurar a Biblioteca', descricao: 'Reabra a sala principal de leitura.', conclusao: 'O conhecimento voltou a encontrar abrigo.', requisitos: [MARCOS.codice(10)], materiais: [material('fearn', 160), material('caisearbhan', 160), material('trapo', 18)], ouro: 25 },
     { nome: 'Grande Acervo', descricao: 'Reúna os registros das eras esquecidas.', conclusao: 'A biblioteca voltou a guardar a memória do mundo.', requisitos: [MARCOS.codice(18)], materiais: [material('saileach', 280), material('fraoch', 320), material('trapo', 40), material('viga', 3)], ouro: 70 },
+    { nome: 'Ala de Cill Bháite', descricao: 'Seque e guarde os livros que a água não levou.', conclusao: 'Os livros copiados a duas mãos voltaram a ter leitores.', requisitos: [MARCOS.mosteiro], materiais: [material('saileach', 260), material('pena', 80), material('bronze', 10)], ouro: 80 },
   ],
   muralhas: [
     { nome: 'Primeira Paliçada', descricao: 'Proteja o povoado de ameaças próximas.', conclusao: 'O primeiro limite seguro voltou a ser erguido.', requisitos: [MARCOS.vitoria], materiais: [material('giuis', 6), material('cloch', 4)], ouro: 0 },
     { nome: 'Recuperar os Portões', descricao: 'Reforce os caminhos de entrada.', conclusao: 'Os portões estão novamente sob guarda.', requisitos: [MARCOS.nivel(4)], materiais: [material('stan', 90), material('beith', 70), material('couro', 18)], ouro: 15 },
     { nome: 'Reforçar as Torres', descricao: 'Recupere os antigos pontos de observação.', conclusao: 'As torres voltaram a vigiar os arredores.', requisitos: [MARCOS.desafio('desafio.primeira-vitoria')], materiais: [material('copar', 230), material('stan', 140), material('osso', 15)], ouro: 40 },
     { nome: 'Grandes Muralhas', descricao: 'Complete a defesa permanente do refúgio.', conclusao: 'As muralhas da Cidade Livre voltaram a proteger seu povo.', requisitos: [MARCOS.dunLiath], materiais: [material('iarann', 420), material('saileach', 260), material('osso', 30), material('viga', 5)], ouro: 85 },
+    { nome: 'Comportas do Rio', descricao: 'Instale comportas que qualquer pessoa consiga abrir.', conclusao: 'O rio tem comportas novas, e a chave fica pendurada à vista de todos.', requisitos: [MARCOS.mosteiro], materiais: [material('iarann', 300), material('couro', 60), material('bronze', 14)], ouro: 90 },
   ],
 }
 
 /** IDs não dependem de textos traduzidos nem de posições na interface. */
-export const PROJETOS_DA_CIDADE: readonly DefinicaoDeProjetoDaCidade[] = Object.entries(ETAPAS).flatMap(([id, etapas]) => etapas.map((etapa, indice) => ({
+export const PROJETOS_DA_CIDADE: readonly DefinicaoDeProjetoDaCidade[] = Object.entries(ETAPAS).flatMap(([id, etapas]) => etapas.filter(etapa => etapa !== undefined).map((etapa, indice) => ({
   id: `cidade.${id}.nivel-${indice + 1}`,
   distrito: id as IdDoDistrito,
-  nivel: (indice + 1) as 1 | 2 | 3 | 4,
+  nivel: (indice + 1) as 1 | 2 | 3 | 4 | 5,
   ...etapa,
 })))
 

@@ -1,12 +1,13 @@
 /**
- * @file Lutas dentro da masmorra, incluindo as duas fases de Fairtheoir. Uso interno do domínio.
+ * @file Lutas dentro da masmorra, incluindo as duas fases de cada chefe. Uso interno do domínio.
  */
 import type { CatalogoDeConteudoDeCombate, EntradaDoRegistroDeCombate, IntervencaoDeCombate, RecursosDeCombate, ResultadoDeCombate } from '../combate/tiposDeCombate'
 import { aplicarResultadoDeCombate, simularCombate } from '../combate/combate'
 import { adaptarInimigoParaDificuldade } from './perfisDeDunLiath'
 import type { PartidaLocal } from '../personagem/personagem'
 import { encerrarExpedicaoComDerrota } from './retornoDaMasmorra'
-import { adicionarPilha, sortearEquipamento } from './saquesDaMasmorra'
+import { type LugarDaMasmorra, obterLugarDaMasmorra } from './lugaresDaMasmorra'
+import { guardarSaque } from './saquesDaMasmorra'
 import type {
   CatalogoDeConteudoDaMasmorra,
   DefinicaoDeMasmorra,
@@ -36,8 +37,9 @@ function deslocamentoRegistro(registro: EntradaDoRegistroDeCombate[], deslocamen
  * Resolve duas fases do chefe, carregando recursos e estoque consumido entre elas.
  * A segunda fase usa uma semente derivada; o retorno consolida duração, consumos e registro.
  */
-function simularFairtheoirEncontro(
+function simularChefe(
   partida: PartidaLocal,
+  { fases, transicao, xp }: LugarDaMasmorra['chefe'],
   catalogo: CatalogoDeConteudoDeCombate,
   semente: number,
   recursosIniciais: RecursosDeCombate,
@@ -46,7 +48,7 @@ function simularFairtheoirEncontro(
   const fase1 = simularCombate(
     partida,
     catalogo,
-    "inimigo.fairtheoir-fase1",
+    fases[0],
     semente,
     180,
     recursosIniciais,
@@ -59,14 +61,14 @@ function simularFairtheoirEncontro(
   // transitório: o resultado combinado será aplicado à partida real apenas uma vez.
   const fase2EntradaDeDadosPartida = aplicarResultadoDeCombate(
     partida,
-    "inimigo.fairtheoir-fase1",
+    fases[0],
     fase1,
     partida.atualizadoEm,
   )
   const fase2 = simularCombate(
     fase2EntradaDeDadosPartida,
     catalogo,
-    "inimigo.fairtheoir-fase2",
+    fases[1],
     (semente ^ 0x9e3779b9) >>> 0,
     180,
     fase1.jogador,
@@ -82,7 +84,7 @@ function simularFairtheoirEncontro(
     duracaoEmSegundos: Number((fase1.duracaoEmSegundos + fase2.duracaoEmSegundos).toFixed(3)),
     jogador: fase2.jogador,
     vidaDoInimigo: fase2.vidaDoInimigo,
-    xpConcedido: fase2.desfecho === "vitoria" ? 120 : 0,
+    xpConcedido: fase2.desfecho === "vitoria" ? xp ?? fase2.xpConcedido : 0,
     itensConsumidos: mesclarConsumidoItens(fase1.itensConsumidos, fase2.itensConsumidos),
     danoAosPoucos: {
       veneno: (fase1.danoAosPoucos?.veneno ?? 0) + (fase2.danoAosPoucos?.veneno ?? 0),
@@ -95,7 +97,7 @@ function simularFairtheoirEncontro(
         instanteEmSegundos: faseTransicaoEm,
         agente: 'system',
         tipo: "resultado",
-        mensagem: 'Fairtheoir chega a 45% da Vida total. Fase 2 — Desespero.',
+        mensagem: transicao,
       },
       ...deslocamentoRegistro(fase2.registro, faseTransicaoEm),
     ],
@@ -134,10 +136,11 @@ export function resolverCombateSala(
 
   // Derivar a semente da viagem e do avanço da rota mantém o encontro reproduzível ao recarregar.
   const encontroSemente = (execucao.semente + execucao.idsDasSalasVisitadas.length * 7919) >>> 0
-  const ehFairtheoir = sala.id === "sala.fairtheoir"
+  const lugar = obterLugarDaMasmorra(masmorra.id)
+  const ehChefe = sala.id === lugar.chefe.idDaSala
   const catalogoDoEncontro = catalogoEscaladoParaDificuldade(catalogo, execucao.dificuldade)
-  const resultadoDeCombate = ehFairtheoir
-    ? simularFairtheoirEncontro(partida, catalogoDoEncontro, encontroSemente, execucao.recursos, intervencoes)
+  const resultadoDeCombate = ehChefe
+    ? simularChefe(partida, lugar.chefe, catalogoDoEncontro, encontroSemente, execucao.recursos, intervencoes)
     : simularCombate(
         partida,
         catalogoDoEncontro,
@@ -154,7 +157,7 @@ export function resolverCombateSala(
     return { partida: encerrarExpedicaoComDerrota(consumidoPartida, agora), execucao, resultadoDeCombate }
   }
 
-  const aplicadoInimigoId = ehFairtheoir ? "inimigo.fairtheoir-fase2" : sala.idDaDefinicaoDoInimigo
+  const aplicadoInimigoId = ehChefe ? lugar.chefe.fases[1] : sala.idDaDefinicaoDoInimigo
   let proximoPartida = aplicarResultadoDeCombate(partida, aplicadoInimigoId, resultadoDeCombate, agora)
   proximoPartida = {
     ...proximoPartida,
@@ -166,65 +169,8 @@ export function resolverCombateSala(
     recursos: resultadoDeCombate.jogador,
   }
 
-  if (sala.idDaDefinicaoDoInimigo === "inimigo.crubach" && aleatorio() < 0.35) {
-    proximoExecucao = {
-      ...proximoExecucao,
-      equipamentosDaExpedicao: [
-        ...proximoExecucao.equipamentosDaExpedicao,
-        sortearEquipamento(
-          aleatorio,
-          ["armadura.guarnicao-luvas", "armadura.guarnicao-botas", "arma.guarnicao-espada"],
-          { comum: 0.85, incomum: 0.14 },
-          execucao,
-        ),
-      ],
-    }
-  }
-
-  if (sala.idDaDefinicaoDoInimigo === "inimigo.tromghiallach" && aleatorio() < 0.45) {
-    proximoExecucao = {
-      ...proximoExecucao,
-      equipamentosDaExpedicao: [
-        ...proximoExecucao.equipamentosDaExpedicao,
-        sortearEquipamento(
-          aleatorio,
-          ["armadura.guarnicao-elmo", "armadura.guarnicao-perneiras", "arma.bastiao-maca", "arma.campanha-cajado", "arma.patrulha-arco"],
-          { comum: 0.8, incomum: 0.18 },
-          execucao,
-        ),
-      ],
-    }
-  }
-
-  if (sala.idDaDefinicaoDoInimigo === "inimigo.cosantoir") {
-    proximoExecucao = {
-      ...proximoExecucao,
-      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, "item.dun-liath.viga", 1),
-    }
-
-    if (aleatorio() < 0.25) {
-      proximoExecucao = {
-        ...proximoExecucao,
-        equipamentosDaExpedicao: [
-          ...proximoExecucao.equipamentosDaExpedicao,
-          sortearEquipamento(
-            aleatorio,
-            ["arma.vigia-lanca", "escudo.da-passagem", "escudo.vigia-escudo", "armadura.guarnicao-perneiras"],
-            { comum: 0.55, incomum: 0.4 },
-            execucao,
-          ),
-        ],
-      }
-    }
-  }
-
-  if (ehFairtheoir) {
-    proximoExecucao = {
-      ...proximoExecucao,
-      bolsaDaExpedicao: adicionarPilha(proximoExecucao.bolsaDaExpedicao, "item.fairtheoir-fragmento", 1),
-      concluido: true,
-    }
-  }
+  proximoExecucao = guardarSaque(proximoExecucao, lugar.saques[sala.idDaDefinicaoDoInimigo] ?? {}, aleatorio)
+  if (ehChefe) proximoExecucao = { ...proximoExecucao, concluido: true }
 
   return { partida: proximoPartida, execucao: proximoExecucao, resultadoDeCombate }
 }

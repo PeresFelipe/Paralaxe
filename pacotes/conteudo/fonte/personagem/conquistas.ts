@@ -4,8 +4,8 @@
  */
 import {
   AMPLIACOES_DE_ESPACO, ANIMO_MAXIMO, contarCapitulosConcluidos, contarMemoriasOuvidas, contarVitorias, ESPACOS_DAS_CARTAS, IDS_DAS_PROFISSOES,
-  IDS_DOS_DISTRITOS, MEMORIAS_DA_PEDRA, NIVEL_MAXIMO_DA_CARTA, NIVEL_MAXIMO_DO_DISTRITO, obterAnimo, obterNivelDaCarta, RARIDADES_DO_EQUIPAMENTO,
-  totalDeMelhoriasDaCidade, type IdDaProfissao, type PartidaLocal, type RaridadeDoEquipamento,
+  IDS_DOS_DISTRITOS, MEMORIAS_DA_PEDRA, NIVEL_MAXIMO_DA_CARTA, TOTAL_DE_OBRAS, obterDificuldadesVencidas, obterNivelMaximoDoDistrito, obterAnimo, obterNivelDaCarta, RARIDADES_DO_EQUIPAMENTO,
+  totalDeMelhoriasDaCidade, type DificuldadeDaMasmorra, type IdDaProfissao, type PartidaLocal, type RaridadeDoEquipamento,
 } from '@paralaxe/dominio'
 import { CAMINHOS } from '../combate/caminhos'
 import { CARTAS } from '../cartas/cartas'
@@ -14,6 +14,7 @@ export const CATEGORIAS_DAS_CONQUISTAS = [
   { id: 'oficios', nome: 'Ofícios' },
   { id: 'luta', nome: 'Lutas' },
   { id: 'dun-liath', nome: 'Dún Liath' },
+  { id: 'cill-bhaite', nome: 'Cill Bháite' },
   { id: 'equipamento', nome: 'Equipamentos' },
   { id: 'cartas', nome: 'Cartas' },
   { id: 'cidade', nome: 'Cidade' },
@@ -62,6 +63,8 @@ const obras: Medida = partida => totalDeMelhoriasDaCidade(partida.legado)
 const quadros: Medida = partida => partida.pedidos?.quadrosFechados ?? 0
 const ampliacoes: Medida = ({ personagem: { ampliacoes: compradas } }) => (compradas?.bolsa ?? 0) + (compradas?.banco ?? 0)
 const venceuDunLiath = (dificuldade: 'normal' | 'dificil' | 'impossivel'): Medida => partida => Number(partida.masmorra.dificuldadesConcluidas?.includes(dificuldade) ?? false)
+const venceuMosteiro = (dificuldade: DificuldadeDaMasmorra): Medida => partida => Number(obterDificuldadesVencidas(partida.masmorra, 'cill-bhaite').includes(dificuldade))
+const conhece = (id: string): Medida => partida => Number(partida.codice.idsDescobertos.includes(id))
 
 const OFICIOS_EM_TEXTO: Readonly<Record<IdDaProfissao, { nome: string; no10: string; no50: string }>> = {
   mineracao: { nome: 'Mineração', no10: 'Primeiro veio', no50: 'Fundo da montanha' },
@@ -118,12 +121,19 @@ export const CONQUISTAS: readonly Conquista[] = [
     ['conquista.dun-liath-normal', 'De volta à fortaleza', 'Conclua Dún Liath na dificuldade Normal.', 1, 60, venceuDunLiath('normal')],
     ['conquista.dun-liath-dificil', 'Muralha contra muralha', 'Conclua Dún Liath na dificuldade Difícil.', 1, 120, venceuDunLiath('dificil')],
     ['conquista.dun-liath-impossivel', 'Impossível, até ontem', 'Conclua Dún Liath na dificuldade Impossível.', 1, 250, venceuDunLiath('impossivel')],
-    ['conquista.salas-10', 'Mapa rabiscado', 'Conheça 10 salas de Dún Liath.', 10, 20, descobertasDe('sala')],
+    ['conquista.salas-10', 'Mapa rabiscado', 'Conheça 10 salas de Dún Liath.', 10, 20, partida => partida.codice.idsDescobertos.filter(id => id.startsWith('sala.') && !id.startsWith('sala.sala.mosteiro.')).length],
     ['conquista.protetor', 'A palavra final', 'Decida o destino do Protetor, em Dún Liath.', 1, 20, partida => Number(partida.masmorra.dunLiathProtetor !== null)],
     ['conquista.incursao', 'Sem encostar na espada', 'Tenha sucesso em uma Incursão Automática.', 1, 30, partida => Number(partida.masmorra.ultimaIncursaoAutomatica?.sucesso ?? false)],
     ['conquista.primeira-memoria', 'A pedra fala', 'Ouça uma memória da Pedra Sem Nome.', 1, 10, partida => Math.min(1, contarMemoriasOuvidas(partida.codice.idsDescobertos))],
     ['desafio.nome-da-pedra', 'O nome da pedra', `Ouça as ${MEMORIAS_DA_PEDRA.length} memórias da Pedra Sem Nome, em Dún Liath.`, MEMORIAS_DA_PEDRA.length, 60, partida => contarMemoriasOuvidas(partida.codice.idsDescobertos)],
     ['conquista.selo', 'Selo reencontrado', 'Encontre o Selo de Dún Liath.', 1, 150, partida => Number(partida.codice.idsDescobertos.includes('equipamento.reliquia.selo-de-dun-liath'))],
+  ]),
+  ...reunir('cill-bhaite', [
+    ['conquista.mosteiro-facil', 'O último dobre', 'Vença o Sineiro, em Cill Bháite.', 1, 60, partida => Math.min(1, obterDificuldadesVencidas(partida.masmorra, 'cill-bhaite').length)],
+    ['conquista.mosteiro-normal', 'Pés molhados', 'Conclua Cill Bháite na dificuldade Normal.', 1, 90, venceuMosteiro('normal')],
+    ['conquista.mosteiro-dificil', 'Contra a corrente', 'Conclua Cill Bháite na dificuldade Difícil.', 1, 160, venceuMosteiro('dificil')],
+    ['conquista.mosteiro-impossivel', 'Fôlego de peixe', 'Conclua Cill Bháite na dificuldade Impossível.', 1, 300, venceuMosteiro('impossivel')],
+    ['conquista.mosteiro-duas-aguas', 'Maré baixa, maré alta', 'Conheça a Cripta e o Coro Alto, em Cill Bháite.', 2, 40, partida => conhece('sala.sala.mosteiro.cripta')(partida) + conhece('sala.sala.mosteiro.coro')(partida)],
   ]),
   ...reunir('equipamento', [
     ['conquista.peca-incomum', 'Um pouco melhor', 'Tenha uma peça Incomum ou melhor.', 1, 15, pecaDaRaridade('incomum')],
@@ -152,8 +162,8 @@ export const CONQUISTAS: readonly Conquista[] = [
     ['conquista.obras-1', 'Primeira pedra', 'Conclua uma obra na Cidade.', 1, 10, obras],
     ['conquista.obras-bairros', 'Luz em cada janela', `Conclua uma obra em cada um dos ${IDS_DOS_DISTRITOS.length} lugares da Cidade.`, IDS_DOS_DISTRITOS.length, 40, ({ legado }) => IDS_DOS_DISTRITOS.filter(id => legado.distritos[id] > 0).length],
     ['conquista.obras-16', 'Metade do caminho', 'Conclua 16 obras na Cidade.', 16, 80, obras],
-    ['conquista.bairro-completo', 'Do telhado ao chão', 'Conclua todas as obras de um lugar da Cidade.', NIVEL_MAXIMO_DO_DISTRITO, 50, ({ legado }) => Math.max(...IDS_DOS_DISTRITOS.map(id => legado.distritos[id]))],
-    ['conquista.obras-todas', 'Cidade Livre', 'Conclua todas as obras da Cidade.', IDS_DOS_DISTRITOS.length * NIVEL_MAXIMO_DO_DISTRITO, 250, obras],
+    ['conquista.bairro-completo', 'Do telhado ao chão', 'Conclua todas as obras de um lugar da Cidade.', 1, 50, ({ legado }) => Number(IDS_DOS_DISTRITOS.some(id => legado.distritos[id] >= obterNivelMaximoDoDistrito(id)))],
+    ['conquista.obras-todas', 'Cidade Livre', 'Conclua todas as obras da Cidade.', TOTAL_DE_OBRAS, 250, obras],
     ['conquista.quadros-1', 'Favor feito', 'Feche um Quadro de Pedidos.', 1, 10, quadros],
     ['conquista.quadros-10', 'Rosto conhecido', 'Feche 10 Quadros de Pedidos.', 10, 40, quadros],
     ['conquista.quadros-50', 'Pode contar comigo', 'Feche 50 Quadros de Pedidos.', 50, 120, quadros],

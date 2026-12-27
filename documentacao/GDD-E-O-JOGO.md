@@ -2,7 +2,7 @@
 
 Conferido no código da versão 0.33.0, em 27/12/2026. O [GDD](GDD.md) continua sendo o projeto; esta página diz quanto dele já existe e serve para escolher os próximos passos. O número entre parênteses é a seção do GDD.
 
-**Resumo:** a base do RPG está pronta. Falta principalmente **conteúdo depois de Dún Liath**. O modo com economia entre jogadores não foi começado.
+**Resumo:** a base do RPG está pronta. A segunda masmorra existe para jogar sozinho; faltam **a Mira dentro dela e o fim da história**. O modo com economia entre jogadores não foi começado.
 
 ## O que existe
 
@@ -11,7 +11,7 @@ Conferido no código da versão 0.33.0, em 27/12/2026. O [GDD](GDD.md) continua 
 | Atributos e nível (4) | 7 atributos, nível 1 a 99, um ponto por nível |
 | Classes e presentes (5, 6) | 6 classes e 7 presentes. A Pedra Sem Nome tem história própria |
 | Ofícios (7 a 9) | 7 ofícios, nível 1 a 99, Prestígio I a III com dois ou três trabalhos e prioridade, 7 minigames |
-| Materiais e receitas (11 a 14) | 116 coletas e 138 receitas, do início ao Prestígio III |
+| Materiais e receitas (11 a 14) | 116 coletas e 139 receitas, do início ao Prestígio III |
 | Reforço (15) | +0 a +2, sem falha; o +2 pede peça do chefe |
 | Prestígio do personagem (16) | 32 nós, 15 pontos |
 | Trabalho com o jogo fechado (17) | 8 horas, mais 2 a cada 10 níveis |
@@ -19,11 +19,12 @@ Conferido no código da versão 0.33.0, em 27/12/2026. O [GDD](GDD.md) continua 
 | Aprender técnicas (3, 4, 18) | 16 lições abertas a todas as classes, por nível, atributos e moedas |
 | Tipos de dano e situações (19) | 7 tipos com fraquezas e resistências; as 5 situações vêm do herói e dos inimigos |
 | Masmorra (23 a 32) | Salas, bifurcações, armadilhas, segredos, 10 eventos, troca de preparo na Capela, consequência de Matar ou Poupar, Bolsa em risco, retirada antes do chefe, Incursão Automática |
+| Segunda masmorra (22, 77) | Cill Bháite, o Mosteiro Alagado: 18 salas, duas comportas que mudam a rota, 4 inimigos, o Sineiro em duas fases e 4 dificuldades |
 | Dificuldades (33) | 4, em sequência, com golpes novos em cada uma |
 | Arquivo Selado e Selo de Dún Liath (30, 31) | Completos, com a Trégua Instável |
 | Raridades (34) | Comum a Lendário, de 1 a 5 atributos |
 | Bolsa e Banco (35) | Limitados e ampliáveis, com filtro, ordem e trava de item |
-| Conquistas (39) | 100 |
+| Conquistas (39) | 105 |
 | Prólogo e tutorial (40) | Taverna, primeiro trabalho, primeira luta e contrato, com ajuda no momento certo |
 
 ## O que mudou em relação ao projeto inicial
@@ -32,24 +33,23 @@ O texto do GDD foi atualizado com estas diferenças em 26/12/2026.
 
 | Assunto | Ideia inicial | Jogo | No GDD |
 | --- | --- | --- | --- |
-| Cidade | Não evoluía | 32 obras em 8 lugares, com prêmios permanentes | Seção 38 |
+| Cidade | Não evoluía | 35 obras em 8 lugares, com prêmios permanentes | Seção 38 |
 | Navegação | 4 destinos | 5, com Cartas | Seção 41 |
 | Cartas, Ânimo, clima, pedidos, amizade e Vida Real | Não existiam ou só eram citados | No jogo | Seção 76, nova |
 | Offline ou online | Escolha antes de criar, para sempre | Convidado ou Google; dá para conectar depois | Seção 40. O modelo antigo ficou só para a economia entre jogadores |
 | Escolha da classe | Direta | Quatro perguntas podem sugerir uma | Seção 40 |
 | Desmontar | Dava dinheiro | Só venda no Mercado | Seções 15, 35 e 37 |
 | Ferreiro | Serviço de um morador | Atalho para a Forja do jogador | Seção 38 |
-| Relicário | Lugar das Relíquias | Guarda o Códice; a única Relíquia fica na Bolsa | Seção 35 |
+| Relicário | Lugar das Relíquias | Guarda o Códice; as Relíquias, Selo de Dún Liath e Sino Mudo, ficam na Bolsa | Seção 35 |
 
 ## O que falta
 
-### Muda o jogo para quem já terminou Dún Liath
+### Continua a história
 
 | Falta | Situação | Tamanho |
 | --- | --- | --- |
-| **Segunda masmorra** (22, 46) | Nenhum conteúdo, e o próprio GDD deixa em aberto | Grande |
-| **Mira e o grupo** (21, 22) | Regras prontas e testadas, escondidas até a segunda masmorra existir | Médio, depois da masmorra |
-| **História principal e dois finais** (42, 43) | Vai até a volta de Dún Liath; Maeve e Orla têm histórias próprias | Grande |
+| **Mira e o grupo** (21, 22) | Regras prontas e testadas, ainda escondidas. Falta encontrá-la em Cill Bháite e enfrentar o Sineiro em dupla | Médio, o próximo passo |
+| **História principal e dois finais** (42, 43) | Vai até a volta de Dún Liath; Cill Bháite traz outra parte do tratado e a pergunta sobre as comportas. Maeve e Orla têm histórias próprias | Grande |
 
 ### Deixa a luta mais variada
 
@@ -72,6 +72,6 @@ Nada começou: Mercado entre jogadores, registro de donos de Relíquias, masmorr
 
 ## Ordem que eu seguiria
 
-1. **Segunda masmorra com a Mira.** É o maior trabalho e o que mais aumenta o jogo. O GDD ainda não diz onde ela fica nem o que guarda.
-2. **História principal e finais.** Dependem do que a segunda masmorra revela.
+1. **Mira em Cill Bháite.** A masmorra já existe; falta a parceira.
+2. **História principal e finais.** Dependem de decidir quem rompeu o tratado e quem fechou as comportas.
 3. **Luta contra mais de um inimigo.** Faz mais sentido junto com a Mira.

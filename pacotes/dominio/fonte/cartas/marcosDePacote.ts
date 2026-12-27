@@ -1,9 +1,9 @@
 /**
- * @file De onde vêm os pacotes de cartas: níveis dos ofícios, chefes dos caminhos e dificuldades de Dún Liath.
+ * @file De onde vêm os pacotes de cartas: níveis dos ofícios, chefes dos caminhos e dificuldades das masmorras.
  * Cada marco paga uma vez e fica registrado na partida. Marcos já alcançados em partidas antigas são pagos na primeira verificação.
  */
 import { contarVitorias } from '../combate/caminhos'
-import { DIFICULDADES_DE_DUN_LIATH } from '../masmorra/tiposDaMasmorra'
+import { IDS_DOS_LUGARES, obterDificuldadesVencidas } from '../masmorra/lugaresDaMasmorra'
 import { IDS_DAS_PROFISSOES } from '../oficios/ocioso'
 import type { PartidaLocal } from '../personagem/personagem'
 
@@ -12,11 +12,10 @@ export const NIVEIS_QUE_DAO_PACOTE = [10, 20, 30, 40, 50, 60, 70, 80] as const
 export const CHEFES_QUE_DAO_PACOTE = ['inimigo.estrada-lobo', 'inimigo.rei-gosma', 'inimigo.rei-esquecido', 'inimigo.dragao'] as const
 
 function listarMarcosAlcancados(partida: PartidaLocal): string[] {
-  const { dunLiathFacilConquistado, dificuldadesConcluidas = [] } = partida.masmorra
   return [
     ...IDS_DAS_PROFISSOES.flatMap(oficio => NIVEIS_QUE_DAO_PACOTE.filter(nivel => (partida.profissoes[oficio]?.nivel ?? 1) >= nivel).map(nivel => `${oficio}:${nivel}`)),
     ...CHEFES_QUE_DAO_PACOTE.filter(id => contarVitorias(partida, id) > 0).map(id => `chefe:${id}`),
-    ...DIFICULDADES_DE_DUN_LIATH.filter(dificuldade => dificuldadesConcluidas.includes(dificuldade) || (dificuldade === 'facil' && dunLiathFacilConquistado)).map(dificuldade => `dun-liath:${dificuldade}`),
+    ...IDS_DOS_LUGARES.flatMap(lugar => obterDificuldadesVencidas(partida.masmorra, lugar).map(dificuldade => `${lugar}:${dificuldade}`)),
   ]
 }
 
