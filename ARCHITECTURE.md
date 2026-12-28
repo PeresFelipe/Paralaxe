@@ -5,12 +5,12 @@ Este documento define as regras permanentes para a interface do jogo. Toda nova 
 ## Princípios
 
 - Telas montam componentes e conectam eventos; não definem estilos de controles nem implementam regras do jogo.
-- Todo botão de interface usa `Button` de `aplicativos/jogo/fonte/components/ui`. É proibido usar `<button>` diretamente em telas ou adicionar estilos de botão nelas. Os nomes públicos existentes do kit (`Button`, `Card`, `Checkbox`, `ProgressBar`, `SelectField` e `TextField`) são permitidos somente como tags JSX; variáveis, tipos e novos identificadores continuam em português.
-- Cores, tipografia, espaçamentos, raios, sombras e transições vêm de `aplicativos/jogo/fonte/styles/tokens.css`. Não adicionar valores visuais hardcoded em telas ou componentes.
-- Componentes de `components/ui` são genéricos e não conhecem regras, estados ou vocabulário do jogo.
+- Todo botão de interface usa `Button` de `aplicativos/jogo/fonte/compartilhado/componentes/interface`. É proibido usar `<button>` diretamente em telas ou adicionar estilos de botão nelas. Os nomes públicos existentes do kit (`Button`, `Card`, `Checkbox`, `ProgressBar`, `SelectField` e `TextField`) são permitidos somente como tags JSX; variáveis, tipos e novos identificadores continuam em português.
+- Cores, tipografia, espaçamentos, raios, sombras e transições vêm de `aplicativos/jogo/fonte/compartilhado/estilos/tokens.css`. Não adicionar valores visuais hardcoded em telas ou componentes.
+- Componentes de `compartilhado/componentes/interface` são genéricos e não conhecem regras, estados ou vocabulário do jogo.
 - Estado, regras, operações e loop do jogo ficam em hooks, serviços e pacotes de domínio; componentes visuais só exibem dados e encaminham eventos tipados.
 - TypeScript é estrito: não usar `any`; todas as props precisam de tipos explícitos.
-- Cada componente reutilizável tem sua própria pasta com `Nome.tsx`, `Nome.module.css` e `index.ts`. Os componentes de UI também são exportados por `components/ui/index.ts`.
+- Cada componente reutilizável tem sua própria pasta com `Nome.tsx`, `Nome.module.css` e `index.ts`. Os componentes de UI também são exportados por `compartilhado/componentes/interface/index.ts`.
 - Não alterar lógica ou comportamento do jogo durante uma migração visual.
 - Breakpoints de `@media` e `@container` permanecem literais: o CSS não permite resolver custom properties nessas condições. As medidas usadas dentro das regras continuam vindo dos tokens.
 
@@ -26,119 +26,63 @@ Este documento define as regras permanentes para a interface do jogo. Toda nova 
 - Phaser 4.3.0 é uma dependência de apresentação: a cena da masmorra é carregada sob demanda e usa WebGL preferencial com fallback Canvas, escala FIT e pixels arredondados.
 - O motor não define regras, estado canônico, aleatoriedade, recompensas, progresso ou persistência. Esses contratos permanecem no domínio e nos serviços TypeScript, fora do canvas.
 - A troca de tela/sala deve destruir a instância Phaser no cleanup do efeito React. Não manter canvases globais ou criar uma segunda cópia do estado do jogo.
-- A configuração do palco e seu comportamento responsivo têm testes unitários específicos em `configurarPalcoDaMasmorra.test.ts` na raiz de `fonte/`.
+- A configuração do palco e seu comportamento responsivo têm testes unitários específicos em `configurarPalcoDaMasmorra.test.ts` em `funcionalidades/aventura/masmorra/palco/`.
 
-## Estrutura de referência
+## Onde cada coisa fica
+
+Como o jogo funciona está no [fluxograma](documentacao/arquitetura/FLUXOGRAMA-DO-JOGO.md); o papel de cada arquivo, no [mapa de arquivos](documentacao/arquitetura/MAPA-DE-ARQUIVOS.md). Todo arquivo de código começa com `@file` e uma frase sobre o que ele faz; depois de criar ou renomear um, rode `pnpm mapa`.
 
 ```text
-aplicativos/jogo/fonte/
-  components/
-    ui/
-      Button/
-        Button.tsx
-        Button.module.css
-        index.ts
-      Card/
-        Card.tsx
-        Card.module.css
-        index.ts
-      Modal/
-        Modal.tsx
-        Modal.module.css
-        index.ts
-      index.ts
-    jogo/                 # componentes visuais específicos de Paralaxe
-      IconeDoJogo/
-        IconeDoJogo.tsx
-        IconeDoJogo.module.css
-        index.ts
-      ComparacaoDeEquipamento/
-        ComparacaoDeEquipamento.tsx
-        ComparacaoDeEquipamento.module.css
-        index.ts
-  features/               # composição das áreas/telas do jogo
-    aplicativo-web/
-      EstadoDoJogoWeb/
-        EstadoDoJogoWeb.tsx
-        EstadoDoJogoWeb.module.css
-        index.ts
-    jornada/
-      MetaDaJornada/
-        MetaDaJornada.tsx
-        MetaDaJornada.module.css
-        index.ts
-    personagem/
-      PainelDeAtributos/
-        PainelDeAtributos.tsx
-        PainelDeAtributos.module.css
-        index.ts
-      PainelDePrestigio/
-        PainelDePrestigio.tsx
-        PainelDePrestigio.module.css
-        index.ts
-    cidade/
-      BancadaDoMercado/
-        BancadaDoMercado.tsx
-        BancadaDoMercado.module.css
-        index.ts
-      PainelDoBanco/
-        PainelDoBanco.tsx
-        PainelDoBanco.module.css
-        index.ts
-    aventura/
-      BancadaDaMasmorra/
-        BancadaDaMasmorra.tsx
-        BancadaDaMasmorra.module.css
-        index.ts
-      BancadaDeCombate/
-        BancadaDeCombate.tsx
-        BancadaDeCombate.module.css
-        index.ts
-    atividades/
-      TelaDeAtividades/
-        TelaDeAtividades.tsx
-        TelaDeAtividades.module.css
-        index.ts
-      IndicadorDeProgressoOcioso/
-        IndicadorDeProgressoOcioso.tsx
-        IndicadorDeProgressoOcioso.module.css
-        index.ts
-    inventario/
-      GradeDoInventario/
-        GradeDoInventario.tsx
-        GradeDoInventario.module.css
-        index.ts
-    navegacao/
-      PainelRapido/
-        PainelRapido.tsx
-        PainelRapido.module.css
-        index.ts
-  hooks/                  # estado local de tela e prévias derivadas
-    useAplicativoDaPartida.ts
-    useDistribuicaoDeAtributos.ts
-  services/               # operações de aplicação, como serviços de partida
-    partida.ts
-  styles/
-    tokens.css
-  estilos.css            # reset e estilos-base da aplicação
-  arte-gerada.css        # integração global dos recursos de arte
-  disposicao-compacta.css # ajustes responsivos da estrutura
-  tipografia.css         # tipografia compartilhada
-  tema-do-jogo.css       # tema transversal e estrutura do jogo
-  jornada.css            # composição visual compartilhada da Jornada
-  interface-do-jogo.css  # apresentação e navegação da aplicação
+aplicativos/jogo/
+  fonte/
+    principal.tsx         # entrada: carrega os estilos globais e monta o jogo
+    aplicativo/           # une tudo: entrada, estrutura, abas, atualização e ações da partida
+    funcionalidades/      # uma pasta por assunto do jogo
+      acesso, conta, selecao, criacao
+      personagem/         # ficha, atributos, tecnicas, prestigio
+      inventario
+      atividades/         # vida-real
+      aventura/           # caminhos, duelo, suprimentos, masmorra (entrada, treino, palco, sala, luta)
+      cidade/             # mapa, mercado, banco, obras, codice, amizades, missoes, pedidos
+      cartas, conquistas, jornada, animo, clima, retorno, avisos
+      guia, glossario, notas, configuracoes, creditos
+    compartilhado/        # usado por mais de uma funcionalidade
+      componentes/
+        interface/        # kit: Button, Card, Modal, TextField…
+        jogo/             # peças com o vocabulário do jogo: IconeDoJogo…
+      apresentacao/       # ícones, rótulos, tons e formatação de texto
+      animacao/, som/, estilos/, ganchos/, navegacao/, partida/, preferencias/
+    terceiros/            # código aberto adaptado, com a licença junto
+  publico/                # imagens, sons e fontes servidos como estão
+  servidor/               # código que roda no servidor
+pacotes/
+  dominio/fonte/          # regras: personagem, oficios, combate, masmorra, cidade, cartas, mundo
+  conteudo/fonte/         # catálogos, com os mesmos assuntos do domínio
+  persistencia/fonte/     # gravação no navegador e formatos antigos
+  interface/fonte/        # contratos usados pelo aplicativo
+ferramentas/
+  verificacoes/           # conferem arquitetura, estilos, créditos, idioma e notas
+  navegador/              # roteiros que abrem o jogo de verdade
+  arte/                   # geram ou preparam imagens e sons
+documentacao/             # todos os documentos; decisões em arquitetura/decisoes
 ```
 
-Os diretórios podem crescer conforme novas áreas forem adicionadas; não criar pastas ou componentes sem uso real. A organização atual do monorepo permanece: `aplicativos/jogo` contém a aplicação web, e `pacotes/` contém pacotes compartilhados de domínio, conteúdo, persistência e interface.
+Regras de lugar:
 
-`principal.tsx` importa as folhas globais na ordem necessária para o reset, tokens, tipografia, tema e estrutura transversal da aplicação. Estilos locais de componentes ficam em CSS Modules junto de cada componente. Regras globais são apropriadas para o shell, responsividade compartilhada e efeitos que atravessam features; novas regras específicas de um componente devem ficar no seu módulo.
+- Cada pasta de `fonte/` só importa as que estão abaixo dela: `aplicativo` → `funcionalidades` → `compartilhado` → `terceiros`. Testes podem montar várias juntas. `pnpm analisar` recusa o contrário, e também qualquer arquivo ou pasta solta em `funcionalidades/aventura/masmorra/palco/`.
+- Código de um assunto só fica na pasta dele, com tela, estilo, regra de apresentação e teste lado a lado. Só vai para `compartilhado/` quando outra funcionalidade passar a usar.
+- Pastas de assunto usam minúsculas com hífen. Só componentes reutilizáveis de `compartilhado/componentes` têm pasta própria com o nome do componente.
+- Não criar pasta vazia para uso futuro nem `index.ts` que apenas repasse um arquivo. Os pacotes são importados somente por `indice.ts`.
+- No mesmo assunto, importe com `./`; fora dele, com `@/`.
 
-`services/` reúne operações da aplicação que coordenam conteúdo e domínio. Regras canônicas permanecem em `pacotes/dominio`; componentes de tela recebem o resultado do serviço e encaminham ações.
+Estilos locais ficam em CSS Modules junto de cada componente. Regras globais são apropriadas para a estrutura, responsividade compartilhada e efeitos que atravessam funcionalidades, e `principal.tsx` as carrega na ordem necessária.
+
+`aplicativo/partida/` reúne as operações que coordenam conteúdo e domínio. Regras canônicas permanecem em `pacotes/dominio`; componentes de tela recebem o resultado e encaminham ações.
 
 ## Camadas e fluxo de dependências
 
 ```text
-aplicativos/jogo (features, hooks e composição React)
+aplicativos/jogo (telas, ganchos e composição React)
   ├── pacotes/interface (contratos/portas de entrada e saída)
   ├── pacotes/conteudo (catálogos imutáveis do jogo)
   ├── pacotes/dominio (tipos e regras sem dependência de React)
@@ -153,7 +97,7 @@ aplicativos/jogo (features, hooks e composição React)
 
 ## Decisões e guia de implementação
 
-- Aplicamos Atomic Design de forma pragmática: `components/ui` contém controles visuais reutilizáveis; `components/jogo` contém peças específicas do universo Paralaxe; `features` compõe essas peças em fluxos completos. Não criamos átomos/moléculas sem reutilização concreta.
+- Aplicamos Atomic Design de forma pragmática: `compartilhado/componentes/interface` contém controles visuais reutilizáveis; `compartilhado/componentes/jogo` contém peças específicas do universo Paralaxe; `funcionalidades` compõe essas peças em fluxos completos. Não criamos átomos/moléculas sem reutilização concreta.
 - Clean Architecture é aplicada nas fronteiras que existem no projeto: regras em domínio, serviços coordenando casos de uso, adaptadores em persistência e composição no ponto de entrada. Evite criar camadas vazias ou transferir lógica para componentes.
 - As variantes adicionais de `Button` formalizam padrões visuais já usados pelo jogo (HUD, inventário, navegação, profissão e outros). Elas só recebem estado e eventos tipados; não consultam estado, conteúdo nem regras do jogo.
 - Para nova ação, use `primary` para a ação principal, `secondary`/`ghost` para voltar ou cancelar e `danger` para ações destrutivas. Use uma variante oficial específica somente se o padrão se repetir e diferir visualmente. Ícones são passados pela prop `icon`; mantenha texto acessível no botão.
@@ -165,11 +109,11 @@ aplicativos/jogo (features, hooks e composição React)
 - Estado transitório de interação (seleção, confirmação, envio pendente e erro visível) pertence ao hook/feature que executa a ação. O domínio continua puro; telas capturam falhas na fronteira assíncrona e mostram mensagens com `role="alert"` ou `role="status"`. Mensagens técnicas realmente repetidas ficam em `rotulosDaInterface.ts`; mensagens de regras continuam vindo do domínio.
 - Números de balanceamento e definições do jogo pertencem a `pacotes/conteudo` e regras canônicas a `pacotes/dominio`, não a CSS/UI. A camada visual não cria cópias editáveis desses valores.
 - Recursos distribuídos são associados a uma atribuição em `catalogoDeCreditos.json`; `pnpm verificar:creditos` confere cobertura, avisos locais e links em HTTPS. Os dois PNGs de ambientação e a URL segura do perfil do autor foram incluídos na correção desta revisão.
-- O som fica em `aplicativos/jogo/fonte/som/`: `sons.ts` decide o que toca (função pura), `tocador.ts` é o único que fala com o Web Audio e `CamadaDeSom.tsx` o libera no primeiro toque. Nenhuma regra de domínio conhece som, toda informação sonora também aparece na tela e qualquer falha de áudio fica em silêncio.
+- O som fica em `aplicativos/jogo/fonte/compartilhado/som/`: `sons.ts` decide o que toca (função pura), `tocador.ts` é o único que fala com o Web Audio e `aplicativo/som/CamadaDeSom.tsx` o libera no primeiro toque. Nenhuma regra de domínio conhece som, toda informação sonora também aparece na tela e qualquer falha de áudio fica em silêncio.
 
 ## Verificações
 
-Na raiz, `pnpm analisar` roda `ferramentas/verificarArquitetura.mjs` e os linters dos pacotes. O verificador impede controles nativos fora de `components/ui`, imports proibidos da persistência, React no domínio, ciclos de dependência entre pacotes e ciclos de importação runtime entre módulos locais, além de medidas/cores/tipografia/camadas/durações literais nas folhas CSS. Importações apenas de tipos são apagadas pelo compilador e não criam ciclo runtime. Breakpoints em `@media` e `@container`, e a declaração da fonte no bloco `@font-face`, são exceções técnicas explícitas.
+Na raiz, `pnpm analisar` roda `ferramentas/verificacoes/verificarArquitetura.mjs` e os linters dos pacotes. O verificador impede controles nativos fora de `compartilhado/componentes/interface`, imports proibidos da persistência, React no domínio, pastas fora do lugar, dependências na direção errada, ciclos de dependência entre pacotes e ciclos de importação runtime entre módulos locais, além de medidas/cores/tipografia/camadas/durações literais nas folhas CSS. Importações apenas de tipos são apagadas pelo compilador e não criam ciclo runtime. Breakpoints em `@media` e `@container`, e a declaração da fonte no bloco `@font-face`, são exceções técnicas explícitas.
 
 Comandos da raiz:
 
@@ -194,7 +138,7 @@ pnpm verificar
 
 ## Comandos e confirmação de gravação
 
-As telas enviam `AlteracaoDaPartida` (`services/alteracoesDaPartida.ts`), uma transformação avaliada **dentro da fila**, sobre a última partida confirmada. Não enviar uma cópia completa calculada a partir das props: isso pode apagar progresso de outra ação. A fila serializa as gravações, verifica a identidade do personagem e só atualiza memória depois da confirmação da transação. Uma rejeição chega ao chamador sem impedir os próximos comandos. Notificações posteriores não transformam uma transação concluída em falha de gravação.
+As telas enviam `AlteracaoDaPartida` (`compartilhado/partida/alteracoesDaPartida.ts`), uma transformação avaliada **dentro da fila**, sobre a última partida confirmada. Não enviar uma cópia completa calculada a partir das props: isso pode apagar progresso de outra ação. A fila serializa as gravações, verifica a identidade do personagem e só atualiza memória depois da confirmação da transação. Uma rejeição chega ao chamador sem impedir os próximos comandos. Notificações posteriores não transformam uma transação concluída em falha de gravação.
 
 `useAplicativoDaPartida` injeta o repositório e conecta a fila ao React. `acoesDoBanco`, `acoesDaMasmorra` e `combateDaEstrada` coordenam casos de uso com as regras existentes do domínio. `useMasmorra` e `useCombateDaEstrada` mantêm somente apresentação, bloqueio de operações, relógios visuais e envio dos comandos. Tempo e semente chegam às transições por parâmetro.
 
@@ -205,7 +149,7 @@ O fim da reprodução visual não confirma um combate: o risco permanece bloquea
 - A persistência verifica a integridade do agregado depois das migrações e antes de substituir um save atual. Valida estrutura, datas, números finitos, quantidades, IDs duplicados e referências entre equipamentos/habilidades. As validações existentes de Vigília e Legado continuam sendo aplicadas. Não consultar catálogos de conteúdo no adaptador nem alterar o formato histórico para organizar código.
 - `EstruturaDoJogo` compõe o shell. As peças fixas ficam em `estrutura/` (`BarraSuperior`, `BarraLateral`, `AvisoDoJogo`, `PaineisRapidos`) e as etapas de Dún Liath em `masmorra/` (`EntradaDaMasmorra`, `PreparacaoDaExpedicao`, `IncursaoEmAndamento`, `BolsaDaExpedicao`); `BancadaDaMasmorra` cuida só da sala em jogo. `TelaDoPersonagem`, `TelaDeAventura`, `TelaDaCidade` e `TelaDeAtividades` carregam por `React.lazy`, com `Suspense` na área de conteúdo. Cabeçalho e navegação permanecem montados durante o carregamento.
 - Todos os módulos da distribuição, imagens efetivamente exibidas, fontes e avisos de licença permanecem no pré-cache da PWA. Apenas fontes de geração e artes sem consumidor são excluídas por `globIgnores`; continuam disponíveis no repositório e na distribuição. Reavaliar essas exclusões se um arquivo passar a ser usado pela interface.
-- `features/criacao/CartaoDaClasse` possui a seleção da classe; a arte vem de `criacao/ArteDaClasse`, que usa as folhas de `estrada/lutadores` sempre em ampliação inteira. `Button` recebe conteúdo genérico; não estiliza `.criacao-classe-*`. Preservar tokens, proporções, quadros e redução de movimento ao modificar esse componente.
+- `funcionalidades/criacao/CartaoDaClasse` possui a seleção da classe; a arte vem de `funcionalidades/criacao/ArteDaClasse`, que usa as folhas de `funcionalidades/aventura/duelo/lutadores` sempre em ampliação inteira. `Button` recebe conteúdo genérico; não estiliza `.criacao-classe-*`. Preservar tokens, proporções, quadros e redução de movimento ao modificar esse componente.
 - Testes de concorrência e falha exercitam a fila/casos de uso; testes semânticos renderizam HTML. Testes estáticos de CSS continuam úteis para tokens/cascata, mas não substituem verificação visual em navegador.
 
 
@@ -228,7 +172,7 @@ A checagem CSS ignora comentários e mantém exceções somente para breakpoints
 
 ## Seção independente Cartas
 
-A navegação principal inclui o destino cartas, independente de Atividades. A tela é responsável apenas por apresentação, filtros, seleção e comandos tipados. O hook da partida chama o domínio para abrir o pacote e retorna o resultado somente após a persistência; o componente não calcula recompensas. Consulte docs/CARDS_OPENING.md para fluxo, atlas de arte e limitações atuais.
+A navegação principal inclui o destino cartas, independente de Atividades. A tela é responsável apenas por apresentação, filtros, seleção e comandos tipados. O hook da partida chama o domínio para abrir o pacote e retorna o resultado somente após a persistência; o componente não calcula recompensas. Consulte documentacao/implementacao/CARDS_OPENING.md para fluxo, atlas de arte e limitações atuais.
 
 ## Limite de profundidade na validação de saves
 

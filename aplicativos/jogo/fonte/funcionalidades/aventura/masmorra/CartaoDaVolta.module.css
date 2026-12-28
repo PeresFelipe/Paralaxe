@@ -1,0 +1,3 @@
+.volta { display: grid; gap: var(--ui-space-3); justify-items: start; min-inline-size: 0; }
+.volta > h2, .volta > p { margin: 0; }
+.volta > ul { inline-size: 100%; }

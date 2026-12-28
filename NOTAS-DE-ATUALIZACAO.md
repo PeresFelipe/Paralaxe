@@ -16,6 +16,96 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.33.0 - 28/12/2026
+
+### Novidades
+
+- Começo mais claro: o jogo abre na Mineração, com uma explicação só e o botão certo brilhando. O resto aparece quando chega a vez.
+- Para quem começa agora, as abas chegam aos poucos, junto com o tutorial. Pular o tutorial mostra todas. Quem já jogava continua com o menu inteiro.
+- Lutas dos caminhos em tela cheia: a vida fica no alto, os comandos embaixo e o prêmio aparece sobre a cena. No celular em pé, os lutadores ficam maiores.
+- Telas com menos texto: a ficha do herói mostra os números principais e guarda o resto em Mais números. Aventura mostra só o próximo caminho fechado. As regras dos pacotes de cartas ficam em Como ganhar pacotes.
+- Uma masmorra nova: Cill Bháite, o Mosteiro Alagado. Ela abre em Aventura depois que você vence Dún Liath no Fácil e tem quatro dificuldades. O nível sugerido começa no 18.
+- No mosteiro, a água decide o caminho. Em duas salas você escolhe baixar a água ou atravessar com ela alta, e cada escolha leva a salas diferentes.
+- Quatro inimigos novos, com golpes de água, gelo e veneno, e um chefe: o Sineiro. Ele avisa os golpes com o sino e muda de ritmo no meio da luta.
+- Você não está só em Cill Bháite. Siga os rastros e conheça Mira, uma arqueira que luta ao seu lado até o sino. O que acontece depois continua na Taverna.
+- Luta em dupla: o inimigo escolhe quem atacar, e a tela mostra o alvo. Erguer a guarda chama o golpe para você. Contra dois, os inimigos ficam mais fortes.
+- Prêmios do mosteiro: o traje do Copista, seis armas da Maré, o Anel da Maré, o Escudo da Comporta e uma segunda Relíquia, o Sino Mudo.
+- Um material novo, o Bronze de Sino, serve para três obras novas: a quinta da Praça, do Códice e das Muralhas.
+- Cinco conquistas do mosteiro. Cada dificuldade vencida lá também dá um pacote de cartas.
+- Diário da derrota: ao perder uma luta, o jogo mostra o que mais feriu você, quanto de Vida faltava ao inimigo e o que tentar na próxima.
+- Músicas novas: a Taverna, os chefes e as salas de Dún Liath têm som próprio.
+- Os moradores ganharam retratos nas histórias, nos pedidos e nas amizades.
+- O celular vibra em golpes fortes, vitórias, derrotas, conquistas e cartas raras. Dá para desligar em Configurações → Som.
+- As magias de fogo, gelo, arcanas e sagradas ganharam animação própria nas lutas dos caminhos e na masmorra. As dos inimigos também.
+- Cada ofício tem o seu som quando um item fica pronto. Ele toca só com a tela daquele ofício aberta e segue o volume dos Efeitos.
+- Botão Organizar na bolsa, no Banco e na venda: por tipo, valor, quantidade, raridade ou nome. O que chegar depois já entra no lugar certo.
+- A bolsa mostra quanto cada item vale no Mercado.
+- Na bolsa, no Banco, no Mercado e na coleção de cartas, os itens deslizam para o lugar quando algo entra, sai ou muda de ordem. Quem usa Reduzir movimento continua sem animação.
+- O jogo passa a contar visitas e tempo em cada tela, para sabermos o que melhorar. A contagem não diz quem você é e pode ser desligada na tela de entrada ou em Configurações → Privacidade.
+- A Política de Privacidade explica tudo o que essa contagem envia.
+- Botão Voltar maior e igual em todas as telas internas, como Taverna, Mercado, Masmorras e Vida Real.
+
+### Correções
+
+- No celular, a opção de conectar com o Google podia sumir depois que o aparelho vibrava. Agora ela continua lá.
+- Um pente fino no visual: títulos, espaços e botões seguem o mesmo padrão em todas as telas, e o botão principal ocupa a largura do cartão no celular.
+- Palavras de botões não partem mais no meio, e as frases não deixam uma palavra sozinha na última linha.
+- A tela de escolher personagem ganhou as cores e a letra do resto do jogo.
+- A bolsa e o Banco cheios ficaram bem mais leves no celular: os ícones fora da tela param de se mexer.
+- O guia agora abre o caminho certo quando você já está na tela da Aventura.
+- Na masmorra, o aviso de caminho fechado só aparece quando havia mesmo outro para escolher.
+- O Glossário, as Notas de atualização e os Avisos recentes agora rolam também pelo teclado.
+- Botões do menu, da oficina e do Mercado passaram a ser lidos com o mesmo nome que aparece na tela, para quem usa leitor de tela ou comando de voz.
+
+## 0.32.0 - 26/12/2026
+
+### Novidades
+
+- Aprenda técnicas de qualquer classe. As lições ficam em Personagem → Técnicas depois do contrato de Dún Liath e pedem nível, atributos e moedas.
+- Oito técnicas novas: Corte Profundo, Golpe Envenenado, Pancada Surda, Lança de Fogo, Sopro de Geada, Clarão Sagrado, Lâmina em Chamas e Respiro da Mente.
+- Seus golpes também podem causar Sangramento, Veneno, Queimadura, Congelamento e Atordoamento.
+- Cinco armas novas podem cair nos caminhos da Aventura: Adaga Viscosa, Lâmina de Geada, Cetro do Rei Esquecido, Cajado de Brasa e Espada do Dragão.
+- Algumas criaturas agora envenenam, queimam ou congelam. A tela da luta mostra as fraquezas de cada uma.
+- Escolha quando cada técnica de defesa entra: com pouca Vida, Mana ou Fôlego.
+- Na Capela Silenciosa de Dún Liath dá para trocar equipamento, técnicas, comidas e poções antes do portão.
+- Dún Liath lembra do que você fez com o Protetor: salas, encontros e textos mudam nas visitas seguintes.
+- A descrição de Dún Liath muda conforme você descobre os segredos dela. Há quatro encontros novos, e um deles é uma porta estranha.
+- A Chave Enferrujada e o Frasco Carmesim agora podem ser encontrados por qualquer personagem.
+- Ferramentas feitas com espólios dão 5% de itens a mais.
+- Na árvore de Prestígio, Ritmo de Combate, Mestre do Ritmo, Sobrecarga e Bastião Sagrado agora premiam quem alterna técnicas. Refazer a árvore continua de graça.
+- Cada técnica ganhou o próprio desenho.
+- Quando a bolsa enche, o que você ganha nas lutas dos caminhos vai para o Banco. Só fica para trás se os dois estiverem cheios.
+- Ao voltar de Dún Liath, um cartão mostra tudo o que você trouxe e os prêmios da primeira conclusão, como o escudo e o lacre.
+- Chaves e o Lacre do Comandante abrem portas mesmo guardados no Banco.
+- As criaturas do Bosque Antigo, do Castelo Vazio e da Gruta Funda deixam mais itens. O Dragão da Gruta agora é a luta que mais paga.
+- O Golem de Musgo também pode deixar o Rubi da Gruta.
+- Peça rara garantida: se ela demorar a cair, sai com certeza depois de um número de vitórias. A tela da criatura mostra quantas faltam.
+- Arma nova: o Punhal do Duende cai na Gruta Funda, causa Sangramento e é feito para quem investe em Destreza.
+
+### Correções
+
+- Com a bolsa cheia, não dava para sair de Dún Liath nem receber a Incursão Automática. Agora o que não cabe vai para o Banco.
+- Vender ou guardar uma peça durante o reforço gastava o material sem reforçar nada. Agora o jogo não deixa.
+- Cogumelo Rabugento, Tronco Andante e Golem de Musgo rendiam menos do que trabalhar. Agora rendem mais.
+- O Anel de Brasa e o Colar de Presas valem no Mercado conforme a força deles. Antes, os dois valiam o mesmo.
+
+## 0.31.0 - 26/12/2026
+
+### Novidades
+
+- Os créditos agora abrem por assunto. Toque em um nome para ver o que foi usado, a licença e a página do autor.
+- Nos ofícios, a lista mostra 12 opções por vez. Primeiro vem o que você está fazendo, depois o que a receita seguida pede e depois o mais novo que você já libera. Mostrar mais traz o resto.
+- Ao tocar no atalho de um material que falta, ele já aparece no topo da lista do ofício.
+- Em Conquistas, Todas mostra três de cada assunto. Ver todas abre o assunto inteiro.
+- As barras de rolagem ficaram finas e com as cores do jogo.
+
+### Correções
+
+- A janela de créditos mostrava duas barras de rolagem, uma ao lado da outra.
+- No celular, as receitas, as Configurações e as Amizades ocupam bem menos altura.
+- A quantidade de cada material não quebra mais no meio, e o Prestígio do ofício ficou na mesma linha do nível.
+- Os créditos citavam uma versão antiga do Phaser, usado na cena da masmorra.
+
 ## 0.30.0 - 26/12/2026
 
 ### Novidades

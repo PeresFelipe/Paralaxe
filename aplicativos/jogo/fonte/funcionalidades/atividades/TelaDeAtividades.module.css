@@ -1,0 +1,318 @@
+/* Estrutura local: o JSX usa estilos.layout (não as regras globais legadas).
+   Uma coluna mantém o seletor acima da área de trabalho em qualquer viewport. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ui-space-3-5);
+  min-width: 0;
+}
+
+.layout > * {
+  min-width: 0;
+}
+
+/* A arte fica ao lado do progresso em telas largas, sem crescer com a janela. */
+:global(.atividades-telaDoJogo) .stage {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ui-dimension-192px)) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+
+.options {
+  display: grid;
+  gap: 0;
+  margin-top: var(--ui-space-4);
+}
+
+.optionsHeading {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.optionsHeading h2 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-lg);
+}
+
+.optionsHeading > span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.options .option {
+  border: 0;
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: var(--ui-size-activity-option-icon) minmax(0, 1fr);
+  gap: var(--ui-space-3-25);
+  padding: var(--ui-space-4) var(--ui-space-2);
+}
+
+.option :global(.item-miniatura) {
+  width: var(--ui-size-activity-option-icon);
+  height: var(--ui-size-activity-option-icon);
+}
+
+.option :global(.item-miniatura) :global(.jogo-icone) {
+  width: var(--ui-size-activity-option-icon-inner);
+  height: var(--ui-size-activity-option-icon-inner);
+}
+
+.option h2 {
+  margin: 0;
+  color: var(--ui-color-text);
+}
+
+.optionBody {
+  min-width: 0;
+}
+
+.optionTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.optionTitle > span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.optionTitle > span strong {
+  color: var(--ui-color-warning-text);
+}
+
+.yield {
+  margin: var(--ui-space-1) 0 var(--ui-space-2-5);
+  color: var(--ui-color-text-muted);
+  font-size:var(--ui-oficios-fonte-107);
+}
+
+.ingredients {
+  margin: var(--ui-space-1-5) 0 var(--ui-space-2-5);
+}
+
+.ingredientRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  padding: var(--ui-space-1-25) 0;
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+  background: transparent;
+  font-size:var(--ui-oficios-fonte-109);
+}
+
+.ingredientRow > span {
+  flex: 1 1 var(--ui-size-ingredient-label-basis);
+  min-width: 0;
+  color: var(--ui-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ingredientRow strong {
+  margin-left: var(--ui-space-1-5);
+  font-variant-numeric: tabular-nums;
+}
+
+.ingredientRow small {
+  display: block;
+  color: var(--ui-color-warning-text);
+  font-size:var(--ui-oficios-fonte-110);
+}
+
+.result {
+  display: grid;
+  min-height: var(--ui-size-work-result-min-height);
+  gap: var(--ui-space-0-75);
+  margin: var(--ui-space-4-5) 0 0;
+  padding: var(--ui-space-3-5) 0 var(--ui-space-0);
+  border-top: var(--ui-size-border) solid var(--ui-color-border);
+}
+
+.result > span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.result > strong {
+  color: var(--ui-color-text);
+  font-size:var(--ui-oficios-fonte-112);
+  font-weight:var(--ui-oficios-peso-113);
+}
+
+@media (max-width: 720px) {
+  .option {
+    grid-template-columns: var(--ui-size-activity-option-icon-compact) minmax(0, 1fr);
+    gap: var(--ui-space-2-5);
+    padding: var(--ui-space-2-5);
+  }
+
+  .option :global(.item-miniatura) {
+    width: var(--ui-size-activity-option-icon-compact);
+    height: var(--ui-size-activity-option-icon-compact);
+  }
+}
+
+@media (max-width: 440px) {
+}
+
+/* Ajustes de largura dos cartões existentes. */
+.options, .option, .optionBody { min-inline-size: 0; max-inline-size: 100%; }
+.option { grid-template-columns: minmax(0, var(--ui-size-activity-option-icon)) minmax(0, 1fr); }
+.optionBody :where(h2, strong, p) { overflow-wrap: anywhere; }
+@media (max-width: 45rem) {
+  .option { grid-template-columns: minmax(0, var(--ui-size-activity-option-icon-compact)) minmax(0, 1fr); }
+  .optionTitle { flex-wrap: wrap; }
+}
+@media (max-width: 23rem) {
+  .option { gap: var(--ui-space-2); }
+  .optionsHeading { flex-wrap: wrap; }
+}
+
+
+/* Consulta avançada sob demanda; a ação principal permanece fora do painel. */
+.recipeDetails {
+  margin: 0;
+}
+.recipeDetails > summary {
+  min-height: var(--ui-size-control-sm);
+  align-content: center;
+  color: var(--ui-color-warning-text);
+  font-family: var(--ui-font-family-body);
+  font-size: var(--ui-font-size-sm);
+  cursor: pointer;
+}
+.recipeDetails > summary:focus-visible {
+  outline: var(--ui-size-focus-ring) solid var(--ui-color-focus);
+  outline-offset: var(--ui-space-1);
+}
+.recipeDetails[open] > summary { margin-bottom: var(--ui-space-2); }
+
+
+.catalogControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--ui-space-2);
+  align-items: center;
+  padding-block: var(--ui-space-3);
+  border-bottom: var(--ui-size-border) solid var(--ui-color-border);
+}
+.catalogControls p { margin: 0; font-size: var(--ui-font-size-xs); }
+@media (max-width: 45rem) {
+  .catalogControls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Assistente de prioridades: sempre opcional e sem alteração automática de estado. */
+.sugestao { display: grid; gap: var(--ui-space-2); margin-top: var(--ui-space-3); padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface-raised); }
+.sugestao strong { color: var(--ui-color-warning-text); font-size: var(--ui-font-size-sm); }
+.sugestao p, .sugestao span { margin: 0; color: var(--ui-color-text); font-size: var(--ui-font-size-xs); line-height: var(--ui-line-height-normal); }
+.sugestao button { justify-self: start; }
+
+/* Comparação progressiva: não aumenta a densidade do painel até o jogador abrir. */
+.comparacao { min-width: 0; font-size: var(--ui-font-size-xs); }
+.comparacao summary { min-height: var(--ui-size-control-sm); align-content: center; cursor: pointer; font-weight: var(--ui-font-weight-semibold); color: var(--ui-color-text); }
+.comparacao summary:focus-visible { outline: var(--ui-size-focus-ring) solid var(--ui-color-focus); outline-offset: var(--ui-space-1); }
+.comparacao ol { display: grid; gap: var(--ui-space-2); list-style-position: inside; padding: var(--ui-space-2) 0 0; margin: 0; }
+.comparacao li { display: grid; gap: var(--ui-space-1); min-width: 0; padding: var(--ui-space-2); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); }
+.comparacao li strong { color: var(--ui-color-text); font-size: var(--ui-font-size-xs); }
+.comparacao li span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); line-height: var(--ui-line-height-normal); overflow-wrap: anywhere; }
+
+
+/* A bancada agrupa cena, atividade e XP; o catálogo usa linhas, sem cartões aninhados. */
+.workbench {
+  min-width: 0;
+  padding: var(--ui-space-3);
+  border: var(--ui-size-border) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-raised);
+}
+.currentActivity { min-width: 0; }
+.currentActivity h2 { margin: 0 0 var(--ui-space-2); font-family: var(--ui-font-family-body); font-size: var(--ui-font-size-body-large); }
+.currentActivity p { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); }
+.currentActivity :global(.atividade-atualizado-acoes):empty { display: none; }
+.workbench .levelStrip { margin-top: var(--ui-space-3); padding: var(--ui-space-3) 0 0; border-top: var(--ui-size-border) solid var(--ui-color-border); border-bottom: 0; font-size: var(--ui-font-size-xs); }
+.workbench .levelStrip:first-child { margin: 0; padding: 0; border: 0; }
+.workbench .levelStrip details > p { margin: 0; }
+/* A área de toque é maior que o texto; a compensação igual em cima e embaixo mantém o texto na linha do nível. */
+.workbench .levelStrip details:not([open]) { margin-block: calc(-1 * var(--ui-space-3)); }
+.workbench .levelStrip progress { max-width: none; }
+.workbench .levelStrip > div { flex-basis: 100%; }
+.futureFilter { min-height: var(--ui-dimension-44px); }
+.catalogControls > label:first-child > span:first-child { position: absolute; width: var(--ui-size-border); height: var(--ui-size-border); padding: 0; margin: calc(-1 * var(--ui-size-border)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* O ancestral global supera o cartão "soft" do Mundo Vivo, que antes apagava a cor do destaque ativo. */
+:global(.game-shell) .options .option[data-active] { border: var(--ui-size-border) solid var(--ui-color-warning); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-raised); }
+.optionTitle h2 { font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-body-large); line-height: var(--ui-line-height-normal); }
+.result { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--ui-space-4); }
+.result > strong { font-size: var(--ui-font-size-sm); }
+@media (max-width: 45rem) {
+  .catalogControls { grid-template-columns: minmax(0, 1fr) auto; }
+  .catalogControls > label:first-child { grid-column: 1 / -1; }
+  .result { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-1); }
+}
+@media (max-width: 33.75rem) {
+  :global(.atividades-telaDoJogo) .stage { grid-template-columns: minmax(0, var(--ui-dimension-96px)) minmax(0, 1fr); gap: var(--ui-space-3); }
+  .workbench { padding: var(--ui-space-2-5); }
+  .currentActivity h2 { font-size: var(--ui-font-size-sm); }
+  .workbench:has(:global(.ocioso-progressoTrilha)) .stage { grid-template-columns: minmax(0, 1fr); }
+  .workbench .levelStrip { gap: var(--ui-space-2); }
+  .workbench .levelStrip details { flex-basis: 100%; margin-left: 0; }
+}
+
+/* Catálogo de recursos e receitas: bancadas visuais com ações e dados originais preservados. */
+.options { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-size-resource-tile-min)), 1fr)); align-items: start; gap: var(--ui-space-3); }
+.optionsHeading, .catalogControls { grid-column: 1 / -1; }
+.optionsHeading { padding-block-end: var(--ui-space-2); border-bottom: var(--ui-size-border) solid var(--ui-color-border); }
+.options .option { align-self: stretch; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: var(--ui-space-3); min-width: 0; padding: var(--ui-space-4); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface); box-shadow: var(--ui-shadow-sm); transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast); }
+.options .option[data-active='true'] { border-color: var(--ui-color-primary); background: var(--ui-color-surface-raised); box-shadow: var(--ui-shadow-md); }
+.options .option :global(.item-miniatura) { display: grid; width: var(--ui-size-activity-icon); height: var(--ui-size-activity-icon); place-items: center; border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }
+.options .optionBody { display: grid; align-content: start; gap: var(--ui-space-2); }
+.options .optionTitle { align-items: flex-start; }
+.options .option.option h2 { font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-tight); }
+.options .yield { margin: 0; padding: 0; border: 0; font-size: var(--ui-font-size-xs); }
+/* Dois ingredientes por linha quando cabem; o que tem atalho para outro ofício ocupa a linha toda. */
+.options .ingredients { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-dimension-128px)), 1fr)); gap: var(--ui-space-1) var(--ui-space-2); margin: 0; }
+.options .ingredientRow:has(> button) { grid-column: 1 / -1; }
+.options .ingredientRow { align-items: center; gap: var(--ui-space-2); padding-block: var(--ui-space-0-5); border: 0; }
+/* Todos os atalhos na mesma largura e na mesma margem direita, com o botão da receita embaixo deles. */
+.options .ingredientRow > button, .options .option :global(.botao-linhaDeDados) > p + button { min-width: var(--ui-dimension-128px); }
+.options .option :global(.botao-linhaDeDados) > p { flex: 1 1 0; margin: 0; font-size: var(--ui-font-size-sm); }
+.options .ingredientRow > :global(.jogo-icone) { flex: 0 0 auto; }
+.options .ingredientRow strong { display: block; margin: 0; white-space: nowrap; }
+.options .ingredientRow > span { flex: 1 1 0; font-size: var(--ui-font-size-xs); }
+.options .option :global(.botao-linhaDeDados) { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+.options .option :global(.botao-linhaDeDados) > * { max-width: 100%; }
+/* Forjar e Seguir ficam lado a lado também no celular estreito; o texto de bloqueio continua com a linha dele. */
+:global(.game-shell) .options .option :global(.botao-linhaDeDados) > button { flex: 0 1 auto; width: auto; }
+@media (max-width: 45rem) {
+  .options { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .options .option { transition: none; } }
+
+/* Painel do ofício aberto pelos quadrados: o mesmo vão entre todos os blocos. */
+.painel { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3); animation: abrir-oficio var(--ui-transition-normal); }
+.painel.painel > * { margin-block: 0; }
+.painelTitulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
+.painelTitulo h2 { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; color: var(--ui-color-text); font-family: var(--ui-font-family-display); font-size: var(--ui-font-size-xl); }
+.painelTitulo button { margin-inline-start: auto; }
+.workbench .levelStrip:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.convite { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+@keyframes abrir-oficio { from { opacity: 0; transform: translateY(calc(-1 * var(--ui-space-3))); } }
+:global(html[data-preferencia-movimento='reduzido']) .painel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .painel { animation: none; } }
+
+.levelStrip summary { min-height: var(--ui-dimension-44px); align-content: center; cursor: pointer; }
+.prioridade { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.prioridade > :is(p, div) { flex: 1 0 100%; margin-block: 0; }

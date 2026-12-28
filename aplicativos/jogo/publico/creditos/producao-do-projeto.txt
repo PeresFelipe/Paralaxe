@@ -15,3 +15,4 @@ vagonete, peixe e cais do mapa da Cidade Livre, produzidos para o projeto.
 Ícones caneca, barraca, sacrario, reconstrucao, quadro, animo e emblema-0 a 4 (arte/icones/paralaxe/) e o
 retrato de Brann (arte/cenas-em-pixel/brann.gif e .png), também produzidos para o projeto.
 Ícones da Vida Real, vida-*.png em arte/icones/paralaxe/, também produzidos para o projeto.
+Inimigos, chefe, água, comporta e ícones próprios de Cill Bháite, desenhados por código com assistência de IA (27/12/2026).

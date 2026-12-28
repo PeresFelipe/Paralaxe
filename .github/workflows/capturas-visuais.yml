@@ -38,7 +38,7 @@ jobs:
       matrix:
         jornada:
           - { id: jornadas, nome: 'Telas em celular, tablet e computador', roteiro: capturarJornadasVisuais.mjs }
-          - { id: masmorra, nome: Partida completa em Dún Liath, roteiro: testarMasmorraNoNavegador.mjs }
+          - { id: masmorra, nome: Partida completa nas masmorras, roteiro: testarMasmorraNoNavegador.mjs }
 
     steps:
       - name: Obter código
@@ -90,7 +90,7 @@ jobs:
           PARALAXE_EVIDENCIAS: artefatos/validacao-visual/${{ matrix.jornada.id }}
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/paralaxe-playwright/node_modules/playwright/index.mjs"
-          node ferramentas/${{ matrix.jornada.roteiro }}
+          node ferramentas/navegador/${{ matrix.jornada.roteiro }}
 
       - name: Publicar capturas, manifesto e diagnóstico
         if: always()

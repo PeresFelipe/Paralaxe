@@ -22,7 +22,7 @@ Regras que valem a partir da versão 0.5.2. Quando um documento antigo disser o 
 - O topo mostra só as moedas. Vida, Mana e Fôlego ficam na luta.
 - Nada flutua sobre os textos: as partículas só respondem a ações.
 - Sem rótulos em caixa alta e sem faixas coloridas na lateral de cartões.
-- Cenas em pixel no lugar das pinturas da Aventura e dos ofícios. `ferramentas/montarCenasEmPixel.py` refaz os arquivos.
+- Cenas em pixel no lugar das pinturas da Aventura e dos ofícios. `ferramentas/arte/montarCenasEmPixel.py` refaz os arquivos.
 
 ## Arquivos antigos
 

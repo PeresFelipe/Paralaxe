@@ -1,0 +1,18 @@
+.progress {
+  display: block;
+  width: 100%;
+  height: var(--ui-size-progress-track);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-sunken);
+  /* O tom muda só a cor da parte cheia. */
+  --barra-cor: var(--ui-color-success);
+  color: var(--barra-cor);
+  accent-color: var(--barra-cor);
+}
+
+.progress::-webkit-progress-bar { border-radius: inherit; background: var(--ui-color-surface-sunken); }
+.progress::-webkit-progress-value { border-radius: inherit; background: var(--barra-cor); }
+.progress::-moz-progress-bar { border-radius: inherit; background: var(--barra-cor); }
+.progress[data-tom='perigo'] { --barra-cor: var(--ui-color-danger); }

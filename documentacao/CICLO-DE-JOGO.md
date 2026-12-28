@@ -1,6 +1,6 @@
 # Ciclo de jogo
 
-Proposta de 25/12/2026. **A etapa 1 está no jogo desde a 0.18.0**; as outras ainda não. Os números das próximas etapas são ponto de partida e precisam de simulação antes de entrar.
+Proposta de 25/12/2026. **As três primeiras etapas estão no jogo:** receitas e cartas que cruzam os modos (0.18.0), Quadro de Pedidos (0.19.0) e Ânimo (0.20.0). Falta a quarta, o fim de jogo que varia. Os números dela são ponto de partida e precisam de simulação antes de entrar.
 
 **Objetivo:** a pessoa ter vontade de jogar um pouco de cada modo e de voltar no dia seguinte. A regra que organiza tudo: **cada modo entrega algo que outro modo precisa.**
 
@@ -71,7 +71,7 @@ Limite desta pesquisa: os textos completos não puderam ser abertos daqui. Os ac
 - Obra já construída não muda nem é cobrada de novo.
 - Nenhum passo da história exige um modo que a pessoa não goste; os pedidos opcionais é que cruzam tudo.
 
-**Entregue na 0.18.0:** 16 receitas em `pacotes/conteudo/fonte/receitasDeEspolios.ts`; obras refeitas; pacotes por chefe e por dificuldade. Material das 32 obras:
+**Entregue na 0.18.0:** 16 receitas em `pacotes/conteudo/fonte/oficios/receitasDeEspolios.ts`; obras refeitas; pacotes por chefe e por dificuldade. Material das 32 obras:
 
 | Fonte | Horas |
 | --- | --- |
@@ -90,7 +90,7 @@ Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco
 - Só entram modos já abertos, com quantidade para o nível da pessoa.
 - Substitui a caça por "o que faço agora?": o guia aponta para o pedido mais perto de terminar.
 
-**Entregue na 0.19.0:** regras em `pacotes/dominio/fonte/quadroDePedidos.ts`; moradores, alvos e quantidades em `pacotes/conteudo/fonte/quadroDePedidos.ts`; tela em `aplicativos/jogo/fonte/pedidos`.
+**Entregue na 0.19.0:** regras em `pacotes/dominio/fonte/cidade/quadroDePedidos.ts`; moradores, alvos e quantidades em `pacotes/conteudo/fonte/cidade/quadroDePedidos.ts`; tela em `aplicativos/jogo/fonte/funcionalidades/cidade/pedidos`.
 
 - Abre depois do Lobo de Estrada. Modo fechado ou esgotado dá lugar a uma entrega de coleta ou de metalurgia, então sempre há três pedidos possíveis sem depender de carta ou obra.
 - Entregas pedem de 3 a 23 minutos de trabalho e pagam o preço do Mercado. Luta, carta e obra pagam 15 moedas, porque já rendem por si. Os alvos giram a cada quadro, sem sorteio.
@@ -106,7 +106,7 @@ Contas: coleta sem cartas nem bônus; lutas simuladas com as seis classes, cinco
 
 #### Amizade com os moradores (0.27.0)
 
-Cada pedido entregue vale 1 ponto com quem pediu, e cada capítulo de história vale 2. A amizade só sobe: não cai com o tempo nem com ausência. Regras em `pacotes/dominio/fonte/amizades.ts`, falas em `pacotes/conteudo/fonte/amizades.ts`, tela em `aplicativos/jogo/fonte/amizades`.
+Cada pedido entregue vale 1 ponto com quem pediu, e cada capítulo de história vale 2. A amizade só sobe: não cai com o tempo nem com ausência. Regras em `pacotes/dominio/fonte/cidade/amizades.ts`, falas em `pacotes/conteudo/fonte/cidade/amizades.ts`, tela em `aplicativos/jogo/fonte/funcionalidades/cidade/amizades`.
 
 | Nível | Pontos | O que dá |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ Nasceu como "Vigor". O nome mudou porque o jogo já tem o atributo Vigor e o Fô
 
 - Dún Liath ganha uma condição por expedição, visível antes de entrar e trocável: mais inimigos e mais espólio, menos cura e mais fragmento.
 - Cada Prestígio traz um quadro com pedidos próprios. Hoje ele troca principalmente a lista de materiais.
-- Depois: segunda masmorra, com espólios para uma nova leva de obras.
+- Feito: a segunda masmorra, Cill Bháite, traz o Bronze de Sino para três obras de nível 5.
 
 ## Vida Real (primeira parte feita na 0.21.0)
 
@@ -173,8 +173,8 @@ São ferramentas que aumentam acesso no curto prazo e, segundo o estudo de 2022,
 
 ## Como saber se funcionou
 
-O jogo não mede retorno de jogadores hoje. Referência de 2025 para jogos de celular, segundo o [resumo da GameAnalytics](https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks): na mediana, cerca de 22% voltam no dia seguinte, menos de 4% depois de 7 dias e menos de 1% depois de 30. Não achamos número próprio para RPG idle.
+O jogo mede retorno, tempo por tela e tutorial em somas anônimas; veja [Contagem de uso](implementacao/CONTAGEM-DE-USO.md). Referência de 2025 para jogos de celular, segundo o [resumo da GameAnalytics](https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks): na mediana, cerca de 22% voltam no dia seguinte, menos de 4% depois de 7 dias e menos de 1% depois de 30. Não achamos número próprio para RPG idle.
 
 - **Por simulação, antes de publicar:** nenhum modo rende mais que o dobro de outro por hora ativa, e nenhum é inútil em alguma faixa de nível.
 - **Com 5 a 10 pessoas:** quantos modos usaram em três dias, sem instrução, e o que pretendiam fazer ao voltar.
-- **Com dados anônimos, se for aprovado:** retorno em 1, 7 e 30 dias e quantos modos por semana. Exige consentimento e mudança na política de privacidade.
+- **Com a contagem de uso:** retorno em 1, 7 e 30 dias, tempo em cada modo e em que passo do tutorial as pessoas param.

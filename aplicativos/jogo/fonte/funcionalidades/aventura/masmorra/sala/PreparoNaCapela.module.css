@@ -1,0 +1,4 @@
+.raiz { display: grid; min-width: 0; gap: var(--ui-space-3); margin-block: var(--ui-space-3); }
+.escolha { display: grid; gap: var(--ui-space-2); }
+.escolha :is(h3, p) { margin: 0; }
+.partes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
