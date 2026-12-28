@@ -7,7 +7,7 @@ Resumo atualizado em 28/12/2026, para outra conversa continuar sem perguntar tud
 - **Versão 0.33.0**, já na `features/automacaoIA` (PR #72) e publicada em https://paralaxe.felipe-peres.workers.dev.
 - O PR #74 integra `features/automacaoIA` em `develop`. O conflito do `README.md` foi resolvido mantendo o conteúdo mais recente da branch de origem e incorporando os links documentais que existiam em `develop`.
 - As quatro capturas de `documentacao/capturas/` já estavam nas duas branches com os mesmos conteúdos; nenhuma foi substituída ou duplicada.
-- `develop` ainda não recebeu o merge do PR #74. `main` permanece intacta e só deve receber a integração depois de `develop` ser validada.
+- O PR #74 está validado e pronto para integrar em `develop`; depois do merge, `main` continua sendo a próxima etapa, condicionada à validação da branch `develop`.
 
 | Branch | Papel |
 | --- | --- |
@@ -17,9 +17,23 @@ Resumo atualizado em 28/12/2026, para outra conversa continuar sem perguntar tud
 
 ## Integração das branches — PR #74
 
-A solicitação de propagar `features/automacaoIA` para `develop` e, depois, para `main` está em andamento. A divergência de conteúdo identificada no README foi reconciliada sem descartar a descrição mais nova do jogo, o comando `pnpm cobertura`, o caminho atual do catálogo de créditos ou as referências documentais de ambas as versões. O PR mantém a branch `develop` como ancestral da branch de origem por meio de um commit de integração; o merge no destino e a validação local ainda são etapas separadas.
+A integração foi preparada em `features/automacaoIA` com um commit de dois pais, preservando o histórico das duas branches. O único conflito de conteúdo foi o `README.md`: a resolução manteve as informações atuais do jogo, o comando `pnpm cobertura`, o caminho atualizado do catálogo de créditos e os links documentais que existiam em `develop`. As quatro capturas de `documentacao/capturas/` já estavam nas duas branches com hashes idênticos.
 
-Na primeira execução do PR #74, a instalação das dependências passou, mas a verificação de idioma parou com `spawnSync git ENOBUFS`: o diff da integração ultrapassou o limite padrão de 1 MiB do Node. O limite foi ampliado para 64 MiB. A segunda execução revelou dois assuntos gerados automaticamente pelo GitHub (`Merge pull request #71` e `#72`); o verificador foi ajustado para aceitar apenas esse padrão, com testes unitários específicos. A validação completa, as jornadas de navegador e a geração do APK devem concluir antes do merge.
+### Correções feitas para a validação
+
+- O verificador de idioma excedia o limite padrão de saída do Node em diffs grandes. O limite do comando Git foi ampliado para 64 MiB.
+- Dois títulos de commits de merge criados automaticamente pelo GitHub (`Merge pull request #71` e `#72`) não seguiam o padrão dos commits manuais. O verificador agora aceita apenas esse formato automático específico; commits manuais continuam exigindo prefixos em português.
+- Foram adicionados testes unitários para os títulos automáticos e para rejeitar outros formatos em inglês.
+
+### Resultado da validação do PR #74
+
+28/12/2026
+- **Validar o jogo:** sucesso — idioma, testes do verificador, observador do console, cadência dos GIFs, auditorias de vulnerabilidades, análise de arquitetura/CSS/dependências, tipagem, suíte automatizada, créditos/licenças e compilação de produção.
+- **Jogar no navegador:** sucesso — jornadas de telas em celular, tablet e computador, além da partida automatizada nas masmorras.
+- **Gerar APK Android:** sucesso — APK debug compilado, assinatura verificada e artefato publicado.
+- O PR ficou mergeável, sem conflitos. O merge em `develop` é a etapa seguinte; `main` deve receber a integração somente após a validação de `develop`.
+
+O primeiro ciclo de validação falhou por `ENOBUFS` e, após a correção, por títulos automáticos de merge. Ambos os pontos foram corrigidos e a rodada final de validação terminou com sucesso.
 
 ## O que entrou por último
 
