@@ -19,7 +19,7 @@ Resumo atualizado em 28/12/2026, para outra conversa continuar sem perguntar tud
 
 A solicitação de propagar `features/automacaoIA` para `develop` e, depois, para `main` está em andamento. A divergência de conteúdo identificada no README foi reconciliada sem descartar a descrição mais nova do jogo, o comando `pnpm cobertura`, o caminho atual do catálogo de créditos ou as referências documentais de ambas as versões. O PR mantém a branch `develop` como ancestral da branch de origem por meio de um commit de integração; o merge no destino e a validação local ainda são etapas separadas.
 
-Não foram executados nesta sessão `pnpm mapa`, `pnpm verificar`, `pnpm compilar`, testes de navegador ou validação do APK. A situação dos checks automáticos deve ser conferida no próprio PR antes de integrar em `develop`.
+Na primeira execução do PR #74, a instalação das dependências passou, mas a verificação de idioma parou com `spawnSync git ENOBUFS`: o diff da integração ultrapassou o limite padrão de 1 MiB do Node. A etapa foi corrigida em `ferramentas/verificacoes/verificarIdioma.mjs`, ampliando o limite para 64 MiB. A validação de tipos, testes, auditoria de dependências, créditos e compilação ainda precisa concluir em uma nova execução. As jornadas de navegador e a geração do APK também devem ser conferidas no PR.
 
 ## O que entrou por último
 
