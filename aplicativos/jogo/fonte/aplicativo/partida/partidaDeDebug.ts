@@ -36,7 +36,7 @@ export function criarPartidaDeDebug(origem: PartidaLocal, id: string, agora: str
     ]),
     ...PROJETOS_DA_CIDADE.flatMap(p => p.materiais.map(m => m.idDaDefinicao)),
     'item.dun-liath.lacre-comandante', 'item.dun-liath.registro-suprimentos',
-    'item.dun-liath.fragmento-tratado',
+    'item.dun-liath.fragmento-tratado', 'item.mosteiro.bronze', 'item.clogaire-badalo', 'item.mosteiro.pagina-tratado',
   ])
   const definicoes: readonly DefinicaoDeEquipamento[] = DEFINICOES_DE_EQUIPAMENTO
   const instancias = definicoes.map((d, i) => ({
@@ -81,7 +81,7 @@ export function criarPartidaDeDebug(origem: PartidaLocal, id: string, agora: str
   partida.combate.loboDerrotado = true
   partida.masmorra = {
     ...partida.masmorra, expedicaoAtiva: null, incursaoAutomaticaAtiva: null, ultimaIncursaoAutomatica: null,
-    dunLiathFacilConquistado: true, dificuldadesConcluidas: [...DIFICULDADES_DE_DUN_LIATH],
+    dunLiathFacilConquistado: true, dificuldadesConcluidas: [...DIFICULDADES_DE_DUN_LIATH], dificuldadesDoMosteiro: [...DIFICULDADES_DE_DUN_LIATH],
     contratoAceito: true, contratoConcluido: true, guardaInstintivaDesbloqueada: true,
   }
   partida.grupo = {

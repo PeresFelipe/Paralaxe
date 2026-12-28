@@ -38,6 +38,7 @@
 .salaPainel {
   margin-top: var(--ui-space-3);
 }
+.salaPainel > :global(.botao-linhaDeDados) + p { margin-block-start: var(--ui-space-2); }
 
 .recursoGrade {
   display: grid;
@@ -158,6 +159,7 @@
 .entradaGrade, .execucaoGrade { min-inline-size: 0; }
 .entradaGrade > *, .execucaoGrade > *, .lateral > *, .caminhos > * { min-inline-size: 0; }
 .execucaoCabecalho, .painelConclusao { flex-wrap: wrap; }
+.linhaSaque + :global(.risco-texto) { margin-block-start: var(--ui-space-3); }
 .linhaSaque { flex-wrap: wrap; overflow-wrap: break-word; }
 .recursoGrade > div { min-inline-size: 0; }
 .recursoGrade :where(strong, span) { overflow-wrap: anywhere; }
@@ -172,6 +174,7 @@
 
 /* O painel de expedição usa texto e ritmo vertical em vez de cartões secundários fortes. */
 .recursoGrade > div {
+  padding-inline: 0;
   border: 0;
   border-bottom: var(--ui-size-border) solid var(--ui-color-border);
   background: transparent;

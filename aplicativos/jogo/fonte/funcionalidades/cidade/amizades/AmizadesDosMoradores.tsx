@@ -2,6 +2,7 @@
 import { NIVEL_MAXIMO_DA_AMIZADE, type PartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { Card, ProgressBar } from '@/compartilhado/componentes/interface'
+import RetratoDoMorador from '@/funcionalidades/cidade/retratos/RetratoDoMorador'
 import { descreverPresente, listarAmizades } from './amizades'
 import estilos from './amizades.module.css'
 
@@ -25,9 +26,9 @@ export default function AmizadesDosMoradores({ partida }: { partida: PartidaLoca
         <p className="atenuado">Cada pedido entregue vale 1 ponto com quem pediu. Cada capítulo de história vale 2.</p>
       </div>
       <ul className={estilos.lista}>
-        {listarAmizades(partida).map(({ modo, nome, figura, pontos, nivel, atual, proximo }) => (
+        {listarAmizades(partida).map(({ modo, nome, pontos, nivel, atual, proximo }) => (
           <li key={modo}><Card appearance="soft" className={estilos.morador}>
-            <img className={estilos.figura} src={`/arte/mapa-da-cidade/${figura}.png`} alt="" />
+            <RetratoDoMorador modo={modo} className={estilos.retrato} />
             <div>
               <p className={estilos.nome}><strong>{nome}</strong><Coracoes nivel={nivel} /></p>
               <p className={estilos.nivel}>{atual.nome}</p>

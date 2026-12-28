@@ -24,6 +24,8 @@ import type { DestinoDoPasso } from "@/funcionalidades/guia/proximoPasso";
 import QuadroDePedidos, { AtalhoDoQuadro } from "./pedidos/QuadroDePedidos";
 import type { PersistirAlteracaoDaPartida } from "@/compartilhado/partida/alteracoesDaPartida";
 import CenaEmPixel from "@/compartilhado/animacao/CenaEmPixel";
+import { useMusicaDoLugar } from "@/compartilhado/som/useMusicaDoLugar";
+import MiraNaTaverna from "@/funcionalidades/aventura/mira/MiraNaTaverna";
 import MapaVivo from "./mapa/MapaVivo";
 import estilos from "./TelaDaCidade.module.css";
 /** Encaminha os serviços implementados e apresenta o contexto dos locais ainda sem mecânica funcional. */
@@ -67,6 +69,7 @@ export default function ComponenteDaTelaDaCidade({
   aoDepositarEquipamentoNoBanco: (idDaInstancia: string) => Promise<void>;
   aoRetirarEquipamentoDoBanco: (idDaInstancia: string) => Promise<void>;
 }) {
+  useMusicaDoLugar(telaDoJogo === 'taverna' ? 'taverna' : null);
   if (telaDoJogo === 'reconstrucao') {
     return <PainelDeProjetos partida={partida}
       aoConcluirProjeto={aoConcluirProjeto} />;
@@ -109,6 +112,7 @@ export default function ComponenteDaTelaDaCidade({
             <h1 className="destaque-titulo">Taverna</h1>
           </div>
         </div>
+        <MiraNaTaverna partida={partida} aoPersistir={aoPersistir} />
         <div className="cidade-contexto-disposicao">
           <div className="contexto-arte contexto-arte--cidade" aria-hidden="true">
             <CenaEmPixel cena="taverna" />

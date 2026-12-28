@@ -11,6 +11,17 @@ Nenhuma peça usada consta em TILES_UNDER_UNKNOWN_LICENSE.md.
 Licença original: /arte/icones/crawl/LICENSE.txt.
 
 Arquivos em /arte/icones/crawl/ e a origem de cada um em releases/Nov-2015/item/:
+arma.mare-espada.png <- weapon/artefact/urand_cutlass.png
+arma.mare-arco.png <- weapon/artefact/urand_storm_bow.png
+arma.mare-cajado.png <- weapon/artefact/urand_elemental.png
+arma.mare-maca.png <- weapon/artefact/spwpn_wucad_mu.png
+arma.mare-adaga.png <- weapon/short_sword2.png
+arma.mare-lanca.png <- weapon/artefact/urand_crystal_spear.png
+armadura.copista-capuz.png <- armour/headgear/hat1.png
+armadura.copista-luvas.png <- armour/glove2.png
+armadura.copista-botas.png <- armour/boots4_green.png
+armadura.copista-habito.png <- armour/robe_ego2.png
+escudo.da-comporta.png <- armour/shields/lshield_louise.png
 arma.p1.reforco-sobrenatural.png <- weapon/long_sword3.png
 arma.p1.vinculacao.png <- weapon/artefact/urand_gyre.png
 arma.p1.conducao.png <- weapon/artefact/urand_arc_blade.png

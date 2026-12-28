@@ -2,7 +2,7 @@
  * @file Mapeamento entre identificadores do jogo e os ícones dos pacotes de arte.
  * Os nomes descrevem arquivos visuais; trocar uma associação não muda atributos ou recompensas.
  */
-import { ATIVIDADES_OCIOSAS_INICIAIS, CONSUMIVEIS_DE_COMBATE, EQUIPAMENTOS_DE_ESPOLIOS, EQUIPAMENTOS_DE_PRESTIGIO, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, RECEITAS_INICIAIS_DE_FABRICACAO } from "@paralaxe/conteudo";
+import { ATIVIDADES_OCIOSAS_INICIAIS, CONSUMIVEIS_DE_COMBATE, EQUIPAMENTOS_DE_ESPOLIOS, EQUIPAMENTOS_DE_PRESTIGIO, EQUIPAMENTOS_DO_MOSTEIRO, EQUIPAMENTOS_DOS_CAMINHOS, ESPOLIOS_DOS_CAMINHOS, RECEITAS_INICIAIS_DE_FABRICACAO } from "@paralaxe/conteudo";
 import type { IdDaProfissao } from "@paralaxe/dominio";
 
 /** Nomes aceitos para os PNGs publicados em publico/arte/icones/shikashi. */
@@ -107,6 +107,7 @@ export const iconeDoPainelPorId = {
 /** Itens desenhados pelo projeto que não saem de atividades, receitas ou da lista de consumíveis. */
 const outrosItensDesenhados = [
   "item.fairtheoir-fragmento", "item.dun-liath.sucata", "item.dun-liath.viga", "item.dun-liath.lacre-comandante", "item.dun-liath.fragmento-tratado",
+  "item.mosteiro.bronze", "item.clogaire-badalo", "item.mosteiro.pagina-tratado",
 ];
 
 function desenhar(pasta: "itens" | "crawl" | "psy88620", ids: readonly string[]): Record<string, NomeDoIconeDeItem> {
@@ -134,12 +135,16 @@ export const iconeDeItemPorId: Record<string, NomeDoIconeDoJogo> = {
   "item.dun-liath.registro-suprimentos": "crawl/item.guarnicao-suprimento-registroDeDados",
 };
 
+/** Peças do mosteiro desenhadas pelo projeto; as outras vêm do pacote Crawl. */
+const DESENHADOS_DO_MOSTEIRO: readonly string[] = ["armadura.copista-calcas", "mosteiro.anel-da-mare", "reliquia.sino-mudo"];
+
 /** Associação de modelos de equipamento, compartilhada por todas as suas instâncias. */
 export const iconeDeEquipamentoPorId: Record<string, NomeDoIconeDoJogo> = {
   ...desenhar("crawl", [
     ...EQUIPAMENTOS_DE_PRESTIGIO.map(equipamento => equipamento.id),
     ...EQUIPAMENTOS_DOS_CAMINHOS.filter(equipamento => "combateDaArma" in equipamento).map(equipamento => equipamento.id),
     "arma.vigia-lanca", "arma.bastiao-maca", "arma.grianchloch-maca", "arma.grianchloch-espada", "arma.viga-do-vigia", "escudo.da-passagem", "reliquia.selo-de-dun-liath", "armadura.fundicao-pesada-peitoral", "armadura.acolito-vestes", "armadura.stan-bracadeiras-rebitadas",
+    ...EQUIPAMENTOS_DO_MOSTEIRO.map(equipamento => equipamento.id).filter(id => !DESENHADOS_DO_MOSTEIRO.includes(id)),
   ]),
   ...desenhar("psy88620", [
     ...EQUIPAMENTOS_DOS_CAMINHOS.filter(equipamento => !("combateDaArma" in equipamento)).map(equipamento => equipamento.id),
@@ -150,6 +155,7 @@ export const iconeDeEquipamentoPorId: Record<string, NomeDoIconeDoJogo> = {
     ...EQUIPAMENTOS_DE_ESPOLIOS.map(equipamento => equipamento.id),
     "arma.beith-arco", "arma.saileach-arco", "arma.fuinseog-arco", "arma.iur-arco-grianchloch", "arma.patrulha-arco", "arma.grianchloch-cajado",
     "catalisador.simples", "armadura.dair-peitoral-hibrido", "armadura.giuis-bracadeiras", "armadura.guarnicao-perneiras",
+    ...DESENHADOS_DO_MOSTEIRO,
   ]),
   "arma.viagem-lanca": "lanca",
   "ferramenta.herbologia.kit-herbologia": "almofariz",

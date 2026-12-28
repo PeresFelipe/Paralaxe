@@ -1,4 +1,4 @@
-/** @file O jogo em seis cenas: abre sozinho na primeira partida e pode ser revisto em Configurações. */
+/** @file O jogo em seis cenas: revisto a qualquer momento em Configurações. */
 import { useId, useState } from 'react'
 import { Button, Modal } from '@/compartilhado/componentes/interface'
 import CenaDoGuia, { type AssuntoDoGuia } from './CenaDoGuia'
@@ -13,11 +13,7 @@ const LICOES: readonly { cena: AssuntoDoGuia; titulo: string; texto: string }[] 
   { cena: 'taverna', titulo: 'Ajude', texto: 'O Quadro de Pedidos abre na Cidade depois da primeira luta. Três pedidos valem um pacote de cartas.' },
 ]
 
-export default function ComoJogar({ aoFechar, aoComecar }: {
-  aoFechar: () => void
-  /** Na primeira partida, a última cena leva direto ao primeiro passo. */
-  aoComecar?: () => void
-}) {
+export default function ComoJogar({ aoFechar }: { aoFechar: () => void }) {
   const [indice, definirIndice] = useState(0)
   const tituloId = useId()
   const licao = LICOES[indice]!
@@ -26,7 +22,7 @@ export default function ComoJogar({ aoFechar, aoComecar }: {
     <Modal className={estilos.janela} labelledBy={tituloId} onClose={aoFechar}>
       <header className={estilos.cabecalho}>
         <h2 id={tituloId}>Como jogar</h2>
-        <Button variant="ghost" size="sm" onClick={aoFechar} aria-label="Fechar Como jogar">{aoComecar ? 'Pular' : 'Fechar'}</Button>
+        <Button variant="secondary" size="sm" onClick={aoFechar} aria-label="Fechar Como jogar">Fechar</Button>
       </header>
       <CenaDoGuia assunto={licao.cena} />
       <div className={estilos.licao} aria-live="polite">
@@ -38,8 +34,8 @@ export default function ComoJogar({ aoFechar, aoComecar }: {
         <span className={estilos.pontos} role="img" aria-label={`Cena ${indice + 1} de ${LICOES.length}`}>
           {LICOES.map((item, posicao) => <i key={item.titulo} data-atual={posicao === indice || undefined} />)}
         </span>
-        <Button variant="primary" autoFocus onClick={() => ultima ? (aoComecar ?? aoFechar)() : definirIndice(indice + 1)}>
-          {ultima ? aoComecar ? 'Começar a minerar' : 'Entendi' : 'Próximo'}
+        <Button variant="primary" autoFocus onClick={() => ultima ? aoFechar() : definirIndice(indice + 1)}>
+          {ultima ? 'Entendi' : 'Próximo'}
         </Button>
       </footer>
     </Modal>

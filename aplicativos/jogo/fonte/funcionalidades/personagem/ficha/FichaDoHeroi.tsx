@@ -4,7 +4,7 @@ import { obterDefinicaoDeCarta, obterDefinicaoDeEquipamento } from '@paralaxe/co
 import { derivarEstatisticasDeCombateDoJogador, obterDanoBaseDoGolpe, XP_GERAL_PARA_PROXIMO_NIVEL,
   type EspacoDeEquipamento, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
-import { Button, Card, ProgressBar } from '@/compartilhado/componentes/interface'
+import { Button, Card, ProgressBar, Recolhivel } from '@/compartilhado/componentes/interface'
 import IndicadorDeProgressoOcioso from '@/funcionalidades/atividades/IndicadorDeProgressoOcioso'
 import { useAcaoAssincrona } from '@/compartilhado/ganchos/useAcaoAssincrona'
 import { iconeDeProfissaoPorId, obterIconeDoEquipamento } from '@/compartilhado/apresentacao/iconesDosRecursos'
@@ -20,6 +20,20 @@ import { ESPACOS_DE_COMBATE_DA_FICHA, ESPACOS_DE_FERRAMENTA_DA_FICHA, obterModel
 import estilos from './FichaDoHeroi.module.css'
 
 const MEIO = Math.ceil(ESPACOS_DE_COMBATE_DA_FICHA.length / 2)
+
+interface Numero { rotulo: string; valor: number | string }
+function Numeros({ lista }: { lista: readonly Numero[] }) {
+  return (
+    <dl className={estilos.numeros}>
+      {lista.map(({ rotulo, valor }) => (
+        <div key={rotulo}>
+          <dt>{rotulo}</dt>
+          <dd>{typeof valor === 'number' ? <ValorVivo valor={valor} /> : valor}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProfissao, aoAbrirAtributos, aoEquipar, aoIniciarReceita }: {
   partida: PartidaLocal
@@ -38,12 +52,14 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
   const xpNoNivel = Math.max(0, xp - XP_GERAL_PARA_PROXIMO_NIVEL.slice(0, nivel - 1).reduce((soma, custo) => soma + custo, 0))
   const xpParaSubir = XP_GERAL_PARA_PROXIMO_NIVEL[nivel - 1]
   const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, { obterDefinicaoDeCarta, obterDefinicaoDeEquipamento })
-  const numeros: { rotulo: string; valor: number | string }[] = [
+  const principais: Numero[] = [
     { rotulo: 'Vida', valor: Math.round(estatisticas.vidaMaxima) },
-    { rotulo: 'Mana', valor: Math.round(estatisticas.manaMaxima) },
-    { rotulo: 'Fôlego', valor: Math.round(estatisticas.folegoMaximo) },
     { rotulo: 'Dano por ataque', valor: Math.round(obterDanoBaseDoGolpe(estatisticas) * estatisticas.multiplicadorDeDano) },
     { rotulo: 'Defesa', valor: estatisticas.defesa },
+  ]
+  const demais: Numero[] = [
+    { rotulo: 'Mana', valor: Math.round(estatisticas.manaMaxima) },
+    { rotulo: 'Fôlego', valor: Math.round(estatisticas.folegoMaximo) },
     { rotulo: 'Chance crítica', valor: formatarEstatistica('chanceDeCritico', estatisticas.chanceDeCritico) },
     { rotulo: 'Tempo entre ataques', valor: `${formatarEstatistica('intervaloDeAcaoEmSegundos', estatisticas.intervaloDeAcaoEmSegundos)} s` },
   ]
@@ -106,15 +122,11 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
           </div>
           {xpParaSubir ? <ProgressBar label="Experiência até o próximo nível" value={xpNoNivel} max={xpParaSubir} /> : null}
           {pontos > 0 ? <Button variant={melhores.length ? "secondary" : "primary"} onClick={aoAbrirAtributos}>Distribuir {pontos} {pontos === 1 ? 'ponto' : 'pontos'}</Button> : null}
-          <dl className={estilos.numeros}>
-            {numeros.map(({ rotulo, valor }) => (
-              <div key={rotulo}>
-                <dt>{rotulo}</dt>
-                <dd>{typeof valor === 'number' ? <ValorVivo valor={valor} /> : valor}</dd>
-              </div>
-            ))}
-          </dl>
+          <Numeros lista={principais} />
+          <Recolhivel titulo="Mais números">
+            <Numeros lista={demais} />
           <BotaoDoGlossario ids={['vida', 'mana', 'folego', 'dano', 'defesa', 'critico', 'intervalo']} />
+          </Recolhivel>
         </Card>
         {profissaoDoTrabalho ? (
           <Card as="section" className={estilos.painel}>
@@ -125,8 +137,8 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
             <IndicadorDeProgressoOcioso partida={partida} compacto />
           </Card>
         ) : null}
-        <Card as="section" className={estilos.painel} aria-labelledby="ficha-oficios">
-          <h2 id="ficha-oficios">Ofícios</h2>
+        <Card as="section" className={estilos.painel}>
+          <Recolhivel titulo="Nível de cada ofício">
           <div className={estilos.oficios}>
             {(Object.entries(partida.profissoes) as [IdDaProfissao, PartidaLocal['profissoes'][IdDaProfissao]][]).map(([id, progresso]) => (
               <Button key={id} variant="secondary" className={estilos.oficio} data-ativo={profissaoDoTrabalho === id} icon={<IconeDoJogo icone={iconeDeProfissaoPorId[id]} tamanho={32} />}
@@ -135,6 +147,7 @@ export default function FichaDoHeroi({ partida, profissaoDoTrabalho, aoAbrirProf
               </Button>
             ))}
           </div>
+          </Recolhivel>
         </Card>
       </div>
     </div>

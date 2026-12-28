@@ -196,7 +196,7 @@ html,body,#raiz{min-height:100%}body{font-size:var(--mundo-tipografia-14dd9244)}
 .global-recursos dt.recurso-simbolo{width:var(--mundo-dimensao-4f9e249b);height:var(--mundo-dimensao-347d72c4)}.global-recursos dt.recurso-simbolo svg{width:var(--mundo-dimensao-de8c6ea0);height:var(--mundo-dimensao-de8c6ea0)}
 .global-recursos dd{font-size:var(--mundo-tipografia-c69d4253)}.recurso-qualificador{display:none}.jogo-trabalho-acesso,.jogo-barraSuperior button[data-variant=icon]{min-width:max(var(--ui-dimension-44px),var(--mundo-dimensao-10b61006));min-height:max(var(--ui-dimension-44px),var(--mundo-dimensao-10b61006))}
 .jogo-barraLateral{position:fixed;inset:auto 0 0;z-index:var(--mundo-camada-ed378e1e);display:block;width:100%;min-height:0;padding:var(--mundo-dimensao-a5a34a24);border:0;border-top:var(--mundo-cor-37a60c52);background:var(--mundo-fundo-29dd8c41);box-shadow:var(--mundo-sombra-11bc3a19);backdrop-filter:var(--mundo-valor-69e09bbe)}
-.jogo-marca{display:none}.principal-navegacao{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--mundo-dimensao-485188c3)}
+.jogo-marca{display:none}.principal-navegacao{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:var(--mundo-dimensao-485188c3)}
 .principal-navegacao>button{display:flex;min-width:0;min-height:max(var(--ui-dimension-48px),var(--mundo-dimensao-11e844e0));flex-direction:column;align-items:center;justify-content:center;gap:var(--mundo-dimensao-96936bb4);padding:var(--mundo-dimensao-78418bf1);border-radius:var(--ui-radius-md)}
 .principal-navegacao>button:hover:not(:disabled){box-shadow:var(--mundo-sombra-3ef05435);background:var(--mundo-fundo-ce6ea9ac)}
 .principal-navegacao>button>[aria-hidden=true]{flex-basis:var(--mundo-dimensao-a1b5e518);width:var(--mundo-dimensao-a1b5e518);height:var(--mundo-dimensao-a1b5e518)}.principal-navegacao>button>[aria-hidden=true] svg{width:var(--mundo-dimensao-aa054a15);height:var(--mundo-dimensao-aa054a15)}
@@ -572,7 +572,7 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 }
 @media (max-width: 390px) { .global-recursos > div { padding: var(--ui-space-1-5) var(--ui-space-1); } }
 /* Cada aba ocupa o que a palavra pede: em cinco colunas iguais, Personagem não cabia. */
-@media (max-width: 760px) { .game-shell .principal-navegacao { grid-template-columns: repeat(5, auto); } .principal-navegacao > button > [aria-hidden="true"] { height: var(--ui-dimension-32px); } .principal-navegacao > button > [data-ui-slot="label"] { font-size: var(--ui-font-size-aba); } }
+@media (max-width: 760px) { .game-shell .principal-navegacao { grid-auto-columns: auto; } .principal-navegacao > button > [aria-hidden="true"] { height: var(--ui-dimension-32px); } .principal-navegacao > button > [data-ui-slot="label"] { font-size: var(--ui-font-size-aba); } }
 @media (min-width: 761px) { .principal-navegacao > button > [data-ui-slot="label"], .barraLateral-sistema > button > [data-ui-slot="label"] { font-size: var(--ui-font-size-lateral); } }
 .jogo-trabalho-acesso > [data-ui-slot="label"] { white-space: nowrap; }
 @media (max-width: 960px) { .subnavegacao > button { font-size: min(1em, var(--ui-font-size-lateral)); } }
@@ -614,8 +614,7 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 .global-recursos dt.recurso-simbolo { display: grid; width: auto; height: auto; place-items: center; align-self: center; }
 .telaDoJogo-tituloDaSecao { align-items: center; }
 .telaDoJogo-tituloDaSecao + .secao-espacamento { margin-top: 0; }
-.trilha-navegacao { margin-block: 0 var(--ui-space-2); }
-.game-shell .trilha-navegacao > button { padding-inline: 0 var(--ui-space-3); }
+.trilha-navegacao { margin-block: 0 var(--ui-space-4); }
 @media (max-width: 760px) { .telaDoJogo-tituloDaSecao { flex-flow: row wrap; } }
 @media (max-width: 23rem) { .global-recursos > div { column-gap: var(--ui-space-0-5); padding-inline: var(--ui-space-0-5); } .global-recursos dt { letter-spacing: normal; } }
 
@@ -626,8 +625,20 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 .game-shell [data-ui="card"], .contexto-arte, .personagem-efigie, .subnavegacao { border-radius: var(--ui-radius-xl); }
 .game-shell [data-ui="card"] h2, .game-shell [data-ui="card"] > h3 { color: var(--ui-color-text); font: var(--ui-font-weight-regular) var(--ui-font-size-lg)/var(--ui-line-height-tight) var(--ui-font-family-display); letter-spacing: normal; }
 /* Títulos dividem as linhas por igual; parágrafos não deixam uma palavra sozinha no fim. */
-.game-shell :is(h1, h2, h3) { text-wrap: balance; }
-.game-shell :is(p, small, li) { text-wrap: pretty; }
+:where(.game-shell, dialog, .entrada-estrutura) { text-wrap-style: pretty; }
+:where(.game-shell, dialog, .entrada-estrutura) :is(h1, h2, h3) { text-wrap: balance; }
+/* Três tamanhos de título abaixo do nome da tela: janela e ofício (xl), cartão (lg), item de lista (md). O navegador criava outros. */
+:where(.game-shell, dialog, .entrada-estrutura) :where(h2, h3) { font-size: var(--ui-font-size-lg); line-height: var(--ui-line-height-tight); }
+:where(.game-shell, dialog, .entrada-estrutura) :where(h4) { font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-tight); }
+.jogador-identidade > div:last-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Ação sozinha no cartão ocupa a largura no celular; ao lado de outra, as duas dividem a linha. */
+@media (max-width: 480px) {
+  :is(.game-shell [data-ui="card"], .criacao-foco) button[data-variant="primary"]:only-of-type { inline-size: 100%; max-inline-size: none; }
+  :is(.game-shell, .criacao-foco) .botao-linhaDeDados > button[data-variant="primary"] { flex: 1 1 auto; }
+}
+.confirmar-painel { gap: var(--ui-space-3); }
+.game-shell .confirmar-painel.confirmar-painel > button { flex: none; }
+.confirmar-painel > button > [data-ui-slot="label"] { white-space: nowrap; }
 .confirmar-painel > div { display: grid; gap: var(--ui-space-2); }
 .confirmar-painel :is(h3, p) { margin: 0; }
 /* O vão entre blocos já vem da tela; margem própria aqui dobraria a distância. */
@@ -649,3 +660,9 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 .criacao-resumo-emExecucao > div { display: flex; justify-content: space-between; gap: var(--ui-space-4); padding-block: var(--ui-space-2); border-bottom: var(--ui-size-border) solid var(--ui-color-border); }
 .criacao-resumo-emExecucao > div > span { color: var(--ui-color-text-muted); }
 .criacao-resumo-emExecucao > div > strong { text-align: end; }
+
+/* Uma cena em tela cheia, como a luta: nada do resto do jogo fica à vista nem recebe foco. */
+html[data-tela-cheia]{overflow:hidden}
+html[data-tela-cheia] .game-shell :is(.jogo-barraSuperior,.jogo-barraLateral,.risco-estado-faixa,.preparacao-estado-faixa,.trilha-navegacao,[data-guia-do-jogador]),html[data-tela-cheia] .pular-ligacao{display:none}
+/* O aviso fica no alto, sobre as barras, para não cobrir o prêmio nem os comandos. */
+html[data-tela-cheia] .game-shell .jogo-aviso{top:var(--arena-topo-do-aviso);bottom:auto}

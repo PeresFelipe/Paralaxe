@@ -7,6 +7,12 @@ import { rotulosDasProfissoes, rotulosDosRecursos } from '@/compartilhado/aprese
 
 const CONSUMIVEIS = new Map<string, DefinicaoDeConsumivelDeCombate>(CONSUMIVEIS_DE_COMBATE.map(item => [item.id, item]))
 
+const EM_CILL_BHAITE: Readonly<Record<string, string>> = {
+  'item.mosteiro.bronze': 'Cill Bháite, em baús, buscas e eventos',
+  'item.clogaire-badalo': 'Cill Bháite, ao vencer o Sineiro',
+  'item.mosteiro.pagina-tratado': 'Cill Bháite, no Scriptorium',
+}
+
 /** Entregues pelas salas, eventos e incursões: as regras da fortaleza guardam isso em código, não em catálogo. */
 const EM_DUN_LIATH: Readonly<Record<string, string>> = {
   'item.dun-liath.viga': 'Dún Liath, ao vencer o Cosantóir, ou na Incursão automática',
@@ -48,6 +54,7 @@ export function obterOrigens(id: string): string[] {
     ...Array.from(niveis, ([oficio, nivel]) => `${oficio}, nível ${nivel}`),
     ...(oferta ? [`Mercado, por ${oferta.preco} moedas`] : []),
     ...(EM_DUN_LIATH[id] ? [EM_DUN_LIATH[id]] : []),
+    ...(EM_CILL_BHAITE[id] ? [EM_CILL_BHAITE[id]] : []),
     ...obterOrigensNosCaminhos(id),
   ]
   const presente = PRESENTES_INICIAIS.some(({ concessoes }) => concessoes.some(concessao => 'idDaDefinicao' in concessao && concessao.idDaDefinicao === id))
@@ -67,6 +74,7 @@ export function obterOrigemCurta(id: string): string | null {
   const coleta = ATIVIDADES_OCIOSAS_INICIAIS.filter(atividade => atividade.idDaDefinicaoDoItemProduzido === id).toSorted((a, b) => a.nivelExigidoDaProfissao - b.nivelExigidoDaProfissao)[0]
   if (coleta) return `${rotulosDasProfissoes[coleta.idDaProfissao]} ${coleta.nivelExigidoDaProfissao}`
   if (EM_DUN_LIATH[id]) return 'Dún Liath'
+  if (EM_CILL_BHAITE[id]) return 'Cill Bháite'
   return CAMINHOS.find(({ idsDosInimigos }) => idsDosInimigos.some(inimigo => SAQUES[inimigo]?.itens.some(item => item.idDaDefinicao === id)))?.nome ?? null
 }
 

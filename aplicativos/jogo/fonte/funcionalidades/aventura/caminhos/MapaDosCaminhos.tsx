@@ -12,9 +12,11 @@ import estilos from './caminhos.module.css'
 export default function MapaDosCaminhos({ partida, aoAbrir }: { partida: PartidaLocal; aoAbrir: (idDoCaminho: string) => void }) {
   const atual = obterCaminhoAtual(partida)
   const clima = useClima()
+  // Dos caminhos fechados, só o próximo aparece.
+  const proximo = CAMINHOS.find(caminho => !caminhoEstaAberto(partida, caminho))
   return (
     <ol className={estilos.mapa} aria-label="Caminhos">
-      {CAMINHOS.map(caminho => {
+      {CAMINHOS.filter(caminho => caminho === proximo || caminhoEstaAberto(partida, caminho)).map(caminho => {
         const aberto = caminhoEstaAberto(partida, caminho)
         const vencidas = caminho.idsDosInimigos.filter(id => contarVitorias(partida, id) > 0).length
         const total = caminho.idsDosInimigos.length

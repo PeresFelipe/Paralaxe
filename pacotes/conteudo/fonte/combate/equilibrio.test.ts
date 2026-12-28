@@ -1,7 +1,7 @@
 /** Protege o equilíbrio medido em 2026-12-23: prêmios das obras, preços de venda, incursão e classes iniciais. */
 import { describe, expect, it } from 'vitest'
 import {
-  IDS_DOS_DISTRITOS, aplicarCartaNaAtividade, aplicarCartaNaReceita, calcularValorDeVenda, configurarEstiloDeCombate, simularCombate, configurarEspacoDeConsumivelDeCombate, criarPartidaLocal,
+  CILL_BHAITE, IDS_DOS_DISTRITOS, aplicarCartaNaAtividade, aplicarCartaNaReceita, calcularValorDeVenda, configurarEstiloDeCombate, simularCombate, configurarEspacoDeConsumivelDeCombate, criarPartidaLocal,
   derivarEstatisticasDeCombateDoJogador, ensinarEEquiparHabilidadesDeCombate, escolherCaminhoNaMasmorra, iniciarMasmorra, decidirDestinoDoProtetor, gerarDunLiathProcedural, podeEntrarNaSala,
   obterLimiteDeAusenciaDaPartida, obterLimiteDeEspacosDoBanco, planejarIncursaoAutomatica, resolverSalaDaMasmorra, type DefinicaoDeMasmorra, type IdDoDistrito, type PartidaLocal,
 } from '@paralaxe/dominio'
@@ -198,7 +198,7 @@ describe('dificuldades altas', () => {
 })
 
 describe('equipamentos', () => {
-  it('toda peça do catálogo tem de onde vir: classe, presente, loja, forja, caminhos ou Dún Liath', () => {
+  it('toda peça do catálogo tem de onde vir: classe, presente, loja, forja, caminhos ou masmorras', () => {
     const fontes = new Set<string>([
       ...CLASSES_DE_PERSONAGEM.flatMap(classe => Object.values(classe.equipamentosIniciais)),
       ...PRESENTES_INICIAIS.flatMap(presente => presente.concessoes.flatMap(item => item.tipo === 'equipamento' ? [item.idDaDefinicao] : [])),
@@ -206,6 +206,7 @@ describe('equipamentos', () => {
       ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap(receita => receita.saida.tipo === 'equipamento' ? [receita.saida.idDaDefinicao] : []),
       ...Object.values(SAQUES).flatMap(saque => saque.itens.flatMap(item => item.equipamento ? [item.idDaDefinicao] : [])),
       'escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath', // primeira vitória na Difícil e Arquivo Selado
+      ...Object.values(CILL_BHAITE.saques).flatMap(({ peca }) => peca?.ids ?? []), ...Object.values(CILL_BHAITE.premios).map(({ idDaDefinicao }) => idDaDefinicao),
     ])
     const inicial = nova(CLASSES_DE_PERSONAGEM.find(item => item.id === 'guerreiro'))
     const forte: PartidaLocal = { ...inicial, personagem: { ...inicial.personagem, nivel: 99,

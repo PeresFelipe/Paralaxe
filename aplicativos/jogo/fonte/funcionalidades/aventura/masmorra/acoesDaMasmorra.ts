@@ -1,25 +1,27 @@
-/** @file Casos de uso de Dún Liath: cada comando deriva a transição da partida recebida pela fila. */
+/** @file Casos de uso das masmorras: cada comando deriva a transição da partida recebida pela fila. */
 import {
   DUN_LIATH_FACIL, obterDefinicaoDeEquipamento, obterDefinicaoDeMasmorra, obterConjuntoDeHabilidadesAntesDaMasmorra,
   obterDefinicaoDeAtividadeOciosa, obterDefinicaoDeReceitaDeFabricacao,
 } from '@paralaxe/conteudo'
 import {
-  aceitarContratoDeDunLiath, ensinarEEquiparHabilidadesDeCombate,
+  aguaPermiteEntrar, concluirCenaDeMira, miraAcompanhaEm, aceitarContratoDeDunLiath, ensinarEEquiparHabilidadesDeCombate,
   derivarEstatisticasDeCombateDoJogador, obterDificuldadesDesbloqueadasDaMasmorra,
-  gerarDunLiathProcedural, possuiNaBolsaOuNoBanco, iniciarMasmorraComContinuidade, resolverSalaDaMasmorra,
-  retomarTrabalhoAposRisco, extrairExpedicaoDaMasmorra, escolherCaminhoNaMasmorra,
+  ehSalaDoChefe, gerarDunLiathProcedural, gerarMosteiro, obterDificuldadesVencidas, obterLugarDaMasmorra, possuiNaBolsaOuNoBanco, iniciarMasmorraComContinuidade, resolverSalaDaMasmorra,
+  ID_DE_MIRA, retomarTrabalhoAposRisco, extrairExpedicaoDaMasmorra, escolherCaminhoNaMasmorra,
   contarMemoriasOuvidas, MEMORIAS_DA_PEDRA, NOME_DA_PEDRA, obterEventosQueAPedraProcura,
   decidirDestinoDoProtetor, iniciarIncursaoAutomatica, finalizarIncursaoAutomatica, cancelarIncursaoAutomatica,
-  type AcoesDoJogadorNaSala, type PontoDeBusca, type DefinicaoDeMasmorra, type PartidaLocal, type ResultadoDeCombate, type DificuldadeDaMasmorra, type PresetDeIncursao,
+  type AcoesDoJogadorNaSala, type PontoDeBusca, type DefinicaoDeMasmorra, type PartidaLocal, type ResultadoDeCombate, type DificuldadeDaMasmorra, type IdDoLugar, type PresetDeIncursao,
 } from '@paralaxe/dominio'
 import { obterVerboDaReceita } from '@/compartilhado/apresentacao/rotulosDoJogo'
 import { catalogoDeCombate } from '@/funcionalidades/aventura/duelo/combateDaEstrada'
-import { obterPecasDeCombateMelhores } from '@/funcionalidades/personagem/ficha/pecas'
-import { contarCurasProntas, CURAS_RECOMENDADAS, prepararCuras } from '@/funcionalidades/aventura/suprimentos/suprimentos'
+import { escreverDiarioDaDerrota, type DiarioDaDerrota } from '@/funcionalidades/aventura/derrota/diarioDaDerrota'
+import { prepararCuras } from '@/funcionalidades/aventura/suprimentos/suprimentos'
 import { descreverIdaAoBanco, lerVolta, type VoltaDaExpedicao } from './voltaDaExpedicao'
 import { descreverAchado, FRASES_DO_COMPARTIMENTO, nomearItem } from './sala/achados'
 export const catalogoDaMasmorra = { ...catalogoDeCombate, obterDefinicaoDeMasmorra }
 export interface ResultadoDaAcaoDaMasmorra { partida: PartidaLocal; mensagem: string; combate?: ResultadoDeCombate
+  /** Só quando a luta encerrou a expedição. */
+  diario?: DiarioDaDerrota | null
   /** Só ao sair da expedição. */
   volta?: VoltaDaExpedicao
   /** O que a cena mostra sobre o ponto tocado ao resolver a sala. */
@@ -44,13 +46,14 @@ export const aceitarContrato: AcaoDaMasmorra = (atual, agora) => {
   const equipada = ensinarEEquiparHabilidadesDeCombate(atual, obterConjuntoDeHabilidadesAntesDaMasmorra(atual.personagem.idDaClasse), agora)
   return { partida: prepararCuras(aceitarContratoDeDunLiath(equipada, agora), agora), mensagem: 'Contrato aceito. Você ganhou 2 Preparados de Campo, já prontos para a luta, e as técnicas da sua classe.' }
 }
-export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: number): AcaoDaMasmorra {
+export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: number, lugar: IdDoLugar = 'dun-liath'): AcaoDaMasmorra {
   return (atual, agora) => {
     if (!atual.combate.loboDerrotado) throw new Error('Derrote primeiro o Lobo de Estrada.')
-    const base = obterDefinicaoDeMasmorra(`masmorra.dun-liath.${dificuldade}`)
-    if (!base || !obterDificuldadesDesbloqueadasDaMasmorra(atual.masmorra).includes(dificuldade)) throw new Error('Conclua a dificuldade anterior antes de entrar.')
+    const base = obterDefinicaoDeMasmorra(`masmorra.${lugar}.${dificuldade}`)
+    if (!base || !obterDificuldadesDesbloqueadasDaMasmorra(atual.masmorra, lugar).includes(dificuldade)) throw new Error('Conclua a dificuldade anterior antes de entrar.')
     const estatisticas = derivarEstatisticasDeCombateDoJogador(atual, catalogoDaMasmorra)
-    const definicao = dificuldade === 'facil' && !atual.masmorra.dunLiathFacilConquistado ? DUN_LIATH_FACIL : gerarDunLiathProcedural(base, semente, {
+    const primeiraVisita = obterDificuldadesVencidas(atual.masmorra, lugar).length === 0
+    const definicao = lugar === 'cill-bhaite' ? (primeiraVisita ? base : gerarMosteiro(base, semente)) : dificuldade === 'facil' && !atual.masmorra.dunLiathFacilConquistado ? DUN_LIATH_FACIL : gerarDunLiathProcedural(base, semente, {
       possuiLacreDoComandante: possuiNaBolsaOuNoBanco(atual, 'item.dun-liath.lacre-comandante'),
       eventosProcurados: obterEventosQueAPedraProcura(atual),
       destinoDoProtetor: atual.masmorra.dunLiathProtetor,
@@ -60,7 +63,7 @@ export function iniciarExpedicao(dificuldade: DificuldadeDaMasmorra, semente: nu
       folego: estatisticas.folegoMaximo, folegoMaximo: estatisticas.folegoMaximo }
     return { partida: iniciarMasmorraComContinuidade(atual, definicao, semente, agora, recursos),
       // A faixa de risco já diz onde a pessoa está e que o trabalho parou; um aviso cobriria os primeiros comandos.
-      mensagem: '' }
+      mensagem: miraAcompanhaEm(atual, lugar) && !atual.grupo.parceiros[ID_DE_MIRA]?.recrutado ? 'Mira esperava na portaria. “Demorou.”' : '' }
   }
 }
 /** Nomes do que entrou na Bolsa nesta sala, na ordem em que foi guardado. */
@@ -74,13 +77,6 @@ function listarSaqueNovo(antes: PartidaLocal, depois: PartidaLocal) {
   return [...pilhas, ...d.equipamentosDaExpedicao.slice(a.equipamentosDaExpedicao.length)
     .map(item => obterDefinicaoDeEquipamento(item.idDaDefinicao)?.nome ?? item.idDaDefinicao)]
 }
-/** Um conselho por derrota, começando pelo que mais aumenta a chance de vencer. */
-export function obterDicaAposDerrota(partida: PartidaLocal) {
-  if (contarCurasProntas(partida) < CURAS_RECOMENDADAS) return `Dica: entre com pelo menos ${CURAS_RECOMENDADAS} curas prontas.`
-  if (obterPecasDeCombateMelhores(partida).length > 0) return 'Dica: há peça melhor na sua bolsa. Equipe antes de voltar.'
-  if (partida.personagem.pontosDeAtributoDisponiveis > 0) return 'Dica: você tem pontos de atributo para distribuir.'
-  return 'Dica: toque em Erguer guarda pouco antes do golpe do inimigo.'
-}
 export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra => (atual, agora) => {
   const mapa = mapaDaMasmorra(atual)
   const sala = mapa.salas.find(s => s.id === atual.masmorra.expedicaoAtiva?.idDaSalaAtual)
@@ -88,7 +84,7 @@ export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra =
   const resolvida = resolverSalaDaMasmorra(atual, mapa, catalogoDaMasmorra, agora, acoes)
   const proxima = resolvida.partida.masmorra.expedicaoAtiva ? resolvida.partida : retomarTrabalhoAposRisco(resolvida.partida, agora)
   const saque = listarSaqueNovo(atual, resolvida.partida)
-  const achado = resolvida.achado ? descreverAchado(resolvida.achado) : null
+  const achado = resolvida.achado ? descreverAchado(resolvida.achado, obterLugarDaMasmorra(mapa.id)) : null
   const vidaPerdida = Math.round((atual.masmorra.expedicaoAtiva?.recursos.vida ?? 0) - (resolvida.partida.masmorra.expedicaoAtiva?.recursos.vida ?? 0))
   const naBolsa = saque.length ? ` Na bolsa: ${saque.join(', ')}.` : ''
   const ouvidas = contarMemoriasOuvidas(resolvida.partida.codice.idsDescobertos)
@@ -96,9 +92,9 @@ export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra =
     : ouvidas === MEMORIAS_DA_PEDRA.length ? ` A pedra lembrou o próprio nome: ${NOME_DA_PEDRA.nome}. ${NOME_DA_PEDRA.texto}`
       : ` Memória ${ouvidas} de ${MEMORIAS_DA_PEDRA.length}, guardada no Códice.`
   const mensagem = !resolvida.partida.masmorra.expedicaoAtiva
-    ? `Você perdeu a luta e o que achou na expedição. Seu trabalho voltou. ${obterDicaAposDerrota(resolvida.partida)}`
-    : sala.id === 'sala.fairtheoir' && resolvida.resultadoDeCombate?.desfecho === 'vitoria'
-      ? 'Fairtheoir caiu. Retorne em segurança para assegurar a conclusão e os saques.'
+    ? 'Você perdeu a luta e o que achou na expedição. Seu trabalho voltou.'
+    : ehSalaDoChefe(sala.id) && resolvida.resultadoDeCombate?.desfecho === 'vitoria'
+      ? `${obterLugarDaMasmorra(mapa.id).chefe.nome} caiu. Retorne em segurança para assegurar a conclusão e os saques.`
       : resolvida.resultadoDeCombate ? `${sala.nome} resolvida · ${resolvida.resultadoDeCombate.xpConcedido} XP.${naBolsa || ' Saques encontrados permanecem em risco.'}`
         : resolvida.escolha ? `${resolvida.escolha.relato}${daPedra}${naBolsa}`
         : resolvida.memoria ? `A Pedra Sem Nome esquenta. ${resolvida.memoria.texto}${daPedra}${naBolsa}`
@@ -106,20 +102,28 @@ export const resolverSala = (acoes: AcoesDoJogadorNaSala = {}): AcaoDaMasmorra =
         : achado ? `${sala.nome}: ${achado.frase}`
           : sala.tipo === 'armadilha' ? (vidaPerdida > 0 ? `${sala.nome}: a travessia custou ${vidaPerdida} de Vida.` : `${sala.nome}: você passou ileso.`)
             : `${sala.nome} resolvida.${naBolsa}`
-  return { partida: proxima, mensagem, ...(resolvida.resultadoDeCombate ? { combate: resolvida.resultadoDeCombate } : {}),
+  const combate = resolvida.resultadoDeCombate
+  const diario = combate && !resolvida.partida.masmorra.expedicaoAtiva
+    ? escreverDiarioDaDerrota(resolvida.partida, combate, (sala.idDaDefinicaoDoInimigo && catalogoDaMasmorra.obterDefinicaoDeInimigo(sala.idDaDefinicaoDoInimigo)?.nome) || 'O inimigo') : null
+  return { partida: proxima, mensagem, diario, ...(combate ? { combate } : {}),
     descoberta: { ponto: achado ? acoes.pontoVasculhado ?? null : null, texto: achado?.curto ?? saque[0] ?? null, bom: achado?.bom ?? saque.length > 0 } }
 }
-export const seguirCaminho = (id: string): AcaoDaMasmorra => (atual, agora) => ({
-  partida: escolherCaminhoNaMasmorra(atual, mapaDaMasmorra(atual), id, agora),
-  mensagem: 'Caminho escolhido. A bifurcação anterior não pode ser refeita nesta expedição.',
-})
+export const seguirCaminho = (id: string): AcaoDaMasmorra => (atual, agora) => {
+  const mapa = mapaDaMasmorra(atual)
+  const execucao = atual.masmorra.expedicaoAtiva
+  const saidas = mapa.salas.find(sala => sala.id === execucao?.idDaSalaAtual)?.idsDasProximasSalas ?? []
+  // O que a água fecha não era uma escolha daqui; só avisa quando ficou mesmo um caminho para trás.
+  const haviaEscolha = mapa.salas.filter(sala => saidas.includes(sala.id) && aguaPermiteEntrar(execucao, sala)).length > 1
+  return { partida: escolherCaminhoNaMasmorra(atual, mapa, id, agora), mensagem: haviaEscolha ? 'Caminho escolhido. O outro se fechou nesta expedição.' : '' }
+}
+export const terminarConversaComMira: AcaoDaMasmorra = (atual, agora) => ({ partida: concluirCenaDeMira(atual, agora), mensagem: '' })
 export const decidirProtetor = (decisao: 'morto' | 'poupado'): AcaoDaMasmorra => (atual, agora) => ({
   partida: decidirDestinoDoProtetor(atual, decisao, agora), mensagem: decisao === 'poupado' ? 'Você poupa o protetor.' : 'Você mata o protetor. O indivíduo protegido foge.',
 })
 export const extrairExpedicao: AcaoDaMasmorra = (atual, agora) => {
   const partida = retomarTrabalhoAposRisco(extrairExpedicaoDaMasmorra(atual, agora), agora)
   const volta = lerVolta(atual, partida)
-  return { partida, volta, mensagem: `${volta.concluiu ? 'Dún Liath concluída!' : 'Você voltou em segurança.'} Seu trabalho voltou.` }
+  return { partida, volta, mensagem: `${volta.concluiu ? `${volta.lugar} concluída!` : 'Você voltou em segurança.'} Seu trabalho voltou.` }
 }
 export const iniciarIncursao = (preset: PresetDeIncursao, semente: number): AcaoDaMasmorra => (atual, agora) => {
   if (!atual.masmorra.dunLiathFacilConquistado) throw new Error('Conclua Dún Liath Fácil antes de iniciar Incursão Automática.')

@@ -1,4 +1,6 @@
 /** @file Conversa com o servidor da conta (/api). Toda falha vira um motivo que a tela sabe explicar. */
+import type { DadosDoPainel } from '@/funcionalidades/medicao/contratoDaMedicao'
+
 export type MotivoDaFalha = 'sem-sessao' | 'sem-conexao' | 'indisponivel' | 'conflito' | 'recusado'
 
 export class FalhaDaConta extends Error {
@@ -35,6 +37,8 @@ export function criarServidorDaConta(buscar: typeof fetch = (...pedido) => fetch
     listar: async () => (await pedir<{ partidas: PartidaDoServidor[] }>('partidas')).partidas,
     guardar: async (id: string, versaoBase: number, conteudo: string) => (await pedir<{ versao: number }>(`partidas/${id}`, 'PUT', { versaoBase, conteudo })).versao,
     excluir: (id: string) => pedir(`partidas/${id}`, 'DELETE'),
+    /** Uso do jogo; só responde para a conta autorizada. */
+    painel: () => pedir<DadosDoPainel>('painel'),
     apagarConta: () => pedir('conta', 'DELETE'),
   }
 }

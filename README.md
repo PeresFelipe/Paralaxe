@@ -16,7 +16,7 @@ O personagem trabalha mesmo com o jogo fechado. Com o que ele junta, você fabri
 | --- | --- |
 | Personagem | 6 classes, 7 atributos, técnicas, estilos de luta e árvore de Prestígio |
 | Ofícios | 7 ofícios: Mineração, Lenhador, Pesca, Herbologia, Metalurgia, Forja e Culinária |
-| Aventura | 4 caminhos com 20 criaturas e uma masmorra, Dún Liath, em 4 dificuldades |
+| Aventura | 4 caminhos com 20 criaturas e duas masmorras, Dún Liath e Cill Bháite, em 4 dificuldades cada |
 | Cidade | 32 obras, Quadro de Pedidos, histórias e amizade com os moradores, clima, Mercado e Banco |
 | Cartas | 27 cartas que sobem de nível e melhoram ofícios e lutas |
 | Metas | 100 conquistas e um arquivo de descobertas |

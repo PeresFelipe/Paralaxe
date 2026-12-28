@@ -8,9 +8,10 @@
 .barraTrilho { grid-column: 1 / -1; display: block; block-size: var(--masmorra-barra-altura); overflow: hidden; border: var(--ui-size-border) solid var(--ui-dungeon-juntas); background: var(--ui-dungeon-sombra); }
 .barraTrilho > span { display: block; block-size: 100%; background: var(--masmorra-cor-vida); transition: inline-size var(--masmorra-tempo-barra) linear; }
 .barra[data-tipo='inimigo'] .barraTrilho > span { background: var(--masmorra-cor-inimigo); }
+.barra[data-tipo='parceira'] .barraTrilho > span { background: var(--masmorra-cor-parceira); }
 .barra[data-tipo='mana'] .barraTrilho > span { background: var(--masmorra-cor-mana); }
 .barra[data-tipo='folego'] .barraTrilho > span { background: var(--masmorra-cor-folego); }
-.barrasMenores .barraTrilho { block-size: var(--masmorra-barra-altura-menor); }
+.barrasMenores .barraTrilho, .golpe .barraTrilho { block-size: var(--masmorra-barra-altura-menor); }
 .golpe { display: grid; gap: var(--ui-space-0-5); font-size: var(--ui-font-size-xs); }
 .golpe .barraTrilho > span { background: var(--ui-dungeon-juntas); transition: none; }
 .golpe[data-aviso='true'] { color: var(--masmorra-cor-aviso); font-weight: var(--ui-font-weight-semibold); }
@@ -42,7 +43,7 @@
 .acoes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 @media (max-width: 35rem) {
   .encontro { grid-template-columns: minmax(0, 1fr); }
-  .barras { gap: var(--ui-space-2); padding-inline: var(--ui-space-2); }
+  .barras { gap: var(--ui-space-2); }
 }
 @media (prefers-reduced-motion: reduce) { .barraTrilho > span { transition: none; } }
 :global(html[data-preferencia-movimento='reduzido']) .barraTrilho > span { transition: none; }

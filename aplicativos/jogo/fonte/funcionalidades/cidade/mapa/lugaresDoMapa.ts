@@ -3,7 +3,7 @@
  * Todos os números vêm da partida; o mapa não cria recursos, bônus ou estados próprios.
  */
 import { PREMIO_DA_OBRA } from '@paralaxe/conteudo'
-import { NIVEL_MAXIMO_DO_DISTRITO, type IdDaProfissao, type IdDoDistrito, type PartidaLocal } from '@paralaxe/dominio'
+import { obterNivelMaximoDoDistrito, type IdDaProfissao, type IdDoDistrito, type PartidaLocal } from '@paralaxe/dominio'
 import { obterProgressoDoTrabalho } from '@/funcionalidades/atividades/visualizacaoDoTrabalho'
 import type { NomeDoIconeDoJogo } from '@/compartilhado/apresentacao/iconesDosRecursos'
 import type { TelaDaCidade } from '@/compartilhado/navegacao/tiposDeNavegacao'
@@ -60,7 +60,7 @@ export function obterProfissoesTrabalhando(partida: PartidaLocal): ReadonlySet<I
 
 export function obterDadosDoLugar(lugar: LugarDoMapa, partida: PartidaLocal): readonly { rotulo: string; valor: string }[] {
   const nivel = lugar.distrito ? partida.legado.distritos[lugar.distrito] : 0
-  const restauro = { rotulo: 'Obras', valor: `${nivel} de ${NIVEL_MAXIMO_DO_DISTRITO}` }
+  const restauro = { rotulo: 'Obras', valor: `${nivel} de ${lugar.distrito ? obterNivelMaximoDoDistrito(lugar.distrito) : 0}` }
   const premio = lugar.distrito && nivel > 0 ? [{ rotulo: 'Prêmio', valor: PREMIO_DA_OBRA[lugar.distrito](nivel) }] : []
   if (lugar.destino.tipo === 'oficio') {
     const { profissao } = lugar.destino

@@ -17,8 +17,10 @@ import {
 } from './estatisticasDeCombate'
 import type { PartidaLocal } from '../personagem/personagem'
 import { criarGeradorAleatorio } from '../mundo/sorteio'
+import { criarEstadoDeAmeaca, escolherAlvoDaAmeaca, provocarInimigo, reduzirAmeaca, registrarAmeaca, type OrigemDeAmeaca } from './ameaca'
 import {
   type CatalogoDeConteudoDeCombate,
+  type AlvoDoInimigo,
   type DefinicaoDeAplicacaoDeEfeito,
   type DefinicaoDeHabilidadeDeCombate,
   type DefinicaoDeHabilidadeDoInimigo,
@@ -27,6 +29,7 @@ import {
   GUARDA_ATIVA,
   type IdDoEfeitoDeCombate,
   type IntervencaoDeCombate,
+  type ParceiroNaLuta,
   type PerfilDeHabilidade,
   type RecursosDeCombate,
   type ResultadoDeCombate,
@@ -60,12 +63,18 @@ interface EstadoDeReducaoDeDanoDoJogador {
   consumirAoAcertarDiretamente: boolean
 }
 
+/** Eco do Sino (Sino Mudo): a cada tantos golpes certeiros, um sai mais forte. */
+export const ECO_DO_SINO = { golpes: 4, multiplicadorDeDano: 1.5 } as const
+
 /** Trégua Instável (Selo de Dún Liath): alternar técnica agressiva e defensiva fortalece a segunda (GDD §31). */
 export const TREGUA_INSTAVEL = {
   janelaEmSegundos: 12,
   multiplicadorDeDano: 1.25,
   fracaoDeVidaRecuperada: 0.03,
 } as const
+
+/** Quem acabou de ser atingido chama menos atenção; assim o inimigo reveza os golpes. */
+const AMEACA_PERDIDA_AO_SOFRER = 0.5
 
 /** A árvore pode baratear e apressar as técnicas; sem esses nós, o catálogo segue intacto. */
 function adaptarTecnicas(catalogo: CatalogoDeConteudoDeCombate, efeitos: EfeitosDePrestigio): CatalogoDeConteudoDeCombate {
@@ -97,6 +106,7 @@ export function simularCombate(
   recursosIniciais?: RecursosDeCombate,
   manualConsumivelEspacoIndice?: 0 | 1,
   intervencoes: readonly IntervencaoDeCombate[] = [],
+  parceiro?: ParceiroNaLuta,
 ): ResultadoDeCombate {
   // Na expedição, a continuidade já congelou os relógios do trabalho; o combate
   // não pode transformar essa atividade preservada em produção paralela.
@@ -109,7 +119,8 @@ export function simularCombate(
   const encontradoInimigo = catalogo.obterDefinicaoDeInimigo(idDaDefinicaoDoInimigo)
   if (!encontradoInimigo) throw new Error("Inimigo não encontrado no Catálogo de Conteúdo.")
   const inimigo: DefinicaoDeInimigo = encontradoInimigo
-  const estatisticas = derivarEstatisticasDeCombateDoJogador(partida, catalogo)
+  const basicas = derivarEstatisticasDeCombateDoJogador(partida, catalogo)
+  const estatisticas = parceiro && parceiro.fracaoDeVida > 0 ? { ...basicas, chanceDeCritico: basicas.chanceDeCritico + parceiro.definicao.bonusDeCriticoParaGrupo } : basicas
   const prestigios = new Set(partida.personagem.prestigio.idsDosNosDesbloqueados)
   const efeitos = obterEfeitosDePrestigio(partida.personagem.prestigio.idsDosNosDesbloqueados)
   const tecnicas = adaptarTecnicas(catalogo, efeitos)
@@ -127,6 +138,7 @@ export function simularCombate(
   let temporizadoInimigoMultiplicadores: MultiplicadorTemporizado[] = []
   let venenoAte = 0
   let queimaduraAte = 0
+  const danoAosPoucos = { veneno: 0, queimadura: 0 }
   let congelamentoAte = 0
   let evasaoBonus = 0
   let evasaoAte = 0
@@ -139,6 +151,10 @@ export function simularCombate(
   let inimigoProntoEm = inimigo.intervaloDeAcaoEmSegundos
   let avisoDeAtaque: EstadoDoAvisoDeAtaque | null = null
   const temTregua = obterEquipadoDefinicoes(partida, catalogo).some(({ definicao }) => definicao.efeitoUnico === 'tregua-instavel')
+  const temEco = obterEquipadoDefinicoes(partida, catalogo).some(({ definicao }) => definicao.efeitoUnico === 'eco-do-sino')
+  let golpesCertos = 0
+  /** Conta um golpe certeiro e diz se ele ecoa. */
+  const ecoar = () => temEco && ++golpesCertos % ECO_DO_SINO.golpes === 0
   let ultimaTecnica: { perfil: PerfilDeHabilidade; instante: number } | null = null
   // Ritmo, Ressonância e Guarda valem só nesta luta.
   let idDaUltimaTecnica: string | null = null
@@ -154,10 +170,26 @@ export function simularCombate(
   let guardaAte = Number.NEGATIVE_INFINITY
   let guardaProntaEm = 0
   let atordoadoAte = 0
+  const parceira = parceiro ? criarParceira(parceiro) : null
+  let ameaca = criarEstadoDeAmeaca(['jogador', 'parceira'])
+
+  function criarParceira({ definicao, fracaoDeVida }: ParceiroNaLuta) {
+    const vidaMaxima = Math.round(estatisticas.vidaMaxima * definicao.fracaoDeVida)
+    return { definicao, vidaMaxima, vida: Math.ceil(vidaMaxima * limitar(fracaoDeVida, 0, 1)),
+      poder: golpeBase / estatisticas.intervaloDeAcaoEmSegundos * definicao.intervaloDeAcaoEmSegundos * definicao.fracaoDeDano,
+      prontaEm: definicao.intervaloDeAcaoEmSegundos / 2, tecnicaEm: definicao.tecnica.segundosDeRecarga / 2 }
+  }
+  const ameacar = (quem: AlvoDoInimigo, origem: OrigemDeAmeaca, quantidade: number) => { if (parceira) ameaca = registrarAmeaca(ameaca, quem, origem, quantidade) }
+  /** Sem parceira de pé, o alvo é sempre o herói. */
+  function obterFoco(): AlvoDoInimigo {
+    if (!parceira || parceira.vida <= 0) return 'jogador'
+    return escolherAlvoDaAmeaca(ameaca, ['jogador', 'parceira'], agora).alvo.id === 'parceira' ? 'parceira' : 'jogador'
+  }
 
   /** Guarda cada entrada com os recursos já atualizados. */
   function registrar(entrada: EntradaDoRegistroDeCombate) {
-    registro.push({ ...entrada, estado: { vida: recursos.vida, mana: recursos.mana, folego: recursos.folego, vidaDoInimigo: Math.ceil(vidaDoInimigo) } })
+    registro.push({ ...entrada, estado: { vida: recursos.vida, mana: recursos.mana, folego: recursos.folego, vidaDoInimigo: Math.ceil(vidaDoInimigo),
+      ...(parceira ? { vidaDaParceira: parceira.vida, foco: obterFoco() } : {}) } })
   }
 
   /** Executa as decisões que vencem no instante atual; pedidos inválidos são ignorados sem custo. */
@@ -175,7 +207,11 @@ export function simularCombate(
       guardaAte = agora + GUARDA_ATIVA.duracaoEmSegundos
       guardaProntaEm = agora + GUARDA_ATIVA.recargaEmSegundos
       jogadorProntoEm = Math.max(jogadorProntoEm, agora) + GUARDA_ATIVA.atrasoDaAcaoEmSegundos
-      registrar({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'guarda', mensagem: 'Você ergue a guarda.' })
+      // Em dupla, erguer a guarda também provoca: o golpe vem para quem está preparado.
+      const chamou = obterFoco() === 'parceira'
+      if (parceira) ameaca = provocarInimigo(ameaca, 'jogador', agora, Boolean(inimigo.ehChefe)).estado
+      registrar({ instanteEmSegundos: agora, agente: 'jogador', tipo: 'guarda', mensagem: chamou && obterFoco() === 'jogador'
+        ? `Você ergue a guarda e chama ${inimigo.nome}.` : 'Você ergue a guarda.' })
     }
   }
 
@@ -252,10 +288,11 @@ export function simularCombate(
     if (para <= de) return
     const venenoSegundos = Math.max(0, Math.min(para, venenoAte) - de)
     const queimaduraSegundos = Math.max(0, Math.min(para, queimaduraAte) - de)
-    recursos.vida = Math.max(
-      0,
-      recursos.vida - venenoSegundos * recursos.vidaMaxima * 0.02 - queimaduraSegundos * 3,
-    )
+    const doVeneno = venenoSegundos * recursos.vidaMaxima * 0.02
+    const daQueimadura = queimaduraSegundos * 3
+    danoAosPoucos.veneno += doVeneno
+    danoAosPoucos.queimadura += daQueimadura
+    recursos.vida = Math.max(0, recursos.vida - doVeneno - daQueimadura)
 
     // Dano contínuo no inimigo parte da arma do herói, então acompanha o equipamento sem favorecer uma classe.
     const segundosNoInimigo = (ate: number) => Math.max(0, Math.min(para, ate) - de)
@@ -388,8 +425,8 @@ export function simularCombate(
   const inimigoDefesa = () => inimigo.defesa * (situacaoDoInimigoAte.queimadura > agora + EPSILON ? 0.85 : 1)
 
   /** Aplica os efeitos do ataque acertado e abre a vulnerabilidade prevista pela habilidade do inimigo. */
-  function aposInimigoAcerto(habilidade: DefinicaoDeHabilidadeDoInimigo) {
-    for (const aplicacao of habilidade.aplicacoesDeEfeito ?? []) aplicarAcumulo(aplicacao)
+  function aposInimigoAcerto(habilidade: DefinicaoDeHabilidadeDoInimigo, naParceira: boolean) {
+    if (!naParceira) for (const aplicacao of habilidade.aplicacoesDeEfeito ?? []) aplicarAcumulo(aplicacao)
     if (habilidade.vulnerabilidadeApos) {
       temporizadoInimigoMultiplicadores.push({
         multiplicador: habilidade.vulnerabilidadeApos.multiplicadorDoDanoRecebido,
@@ -493,12 +530,50 @@ export function simularCombate(
     }
   }
 
+  /** Golpe direto do inimigo, comum ou de técnica. Quem o recebe depende da Ameaça. */
+  function golpeDoInimigo(habilidade: DefinicaoDeHabilidadeDoInimigo | null) {
+    const naParceira = !habilidade?.ignorarAmeaca && obterFoco() === 'parceira' ? parceira : null
+    const tipo = habilidade ? 'habilidade' : 'basico'
+    const em = naParceira ? ` em ${naParceira.definicao.nome}` : ''
+    if (aleatorio() < acertoChance(inimigo.precisao, naParceira ? estatisticas.evasao : jogadorEvasao())) {
+      const bruto = inimigo.poder * (habilidade ? habilidade.multiplicadorDeDano ?? 0 : 1)
+      const dano = naParceira ? Math.max(1, Math.round(bruto * (1 - mitigacao(estatisticas.defesa, inimigo.nivelDeCombate))))
+        : recebidoAgoraDiretoDano(bruto * (1 - mitigacao(jogadorDefesa(), inimigo.nivelDeCombate)))
+      if (naParceira) naParceira.vida = Math.max(0, naParceira.vida - dano)
+      else receberDano(dano)
+      if (parceira) ameaca = reduzirAmeaca(ameaca, naParceira ? 'parceira' : 'jogador', AMEACA_PERDIDA_AO_SOFRER)
+      registrar({ instanteEmSegundos: agora, agente: 'inimigo', tipo, mensagem: habilidade
+        ? `${inimigo.nome} usa ${habilidade.nome}${em} e causa ${dano} de dano.` : `${inimigo.nome} causa ${dano} de dano${em}.`, dano, ...(naParceira ? { alvo: 'parceira' as const } : {}) })
+      if (naParceira?.vida === 0) registrar({ instanteEmSegundos: agora, agente: 'parceira', tipo: 'postura', mensagem: `${naParceira.definicao.nome} recua para se recuperar.` })
+      if (habilidade) aposInimigoAcerto(habilidade, Boolean(naParceira))
+    } else {
+      registrar({ instanteEmSegundos: agora, agente: 'inimigo', tipo, mensagem: habilidade
+        ? `${inimigo.nome} usa ${habilidade.nome}${em}, mas erra.` : naParceira ? `${inimigo.nome} ataca ${naParceira.definicao.nome}, mas erra.` : `${inimigo.nome} erra.`, ...(naParceira ? { alvo: 'parceira' as const } : {}) })
+    }
+  }
+
+  /** A parceira não gasta recursos: alterna o golpe comum e a técnica quando ela está pronta. */
+  function agirComoParceira(quem: NonNullable<typeof parceira>) {
+    const { definicao } = quem
+    const comTecnica = quem.tecnicaEm <= agora + EPSILON
+    if (comTecnica) quem.tecnicaEm = agora + definicao.tecnica.segundosDeRecarga
+    quem.prontaEm = agora + definicao.intervaloDeAcaoEmSegundos
+    const tipo = comTecnica ? 'habilidade' : 'basico'
+    if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao)) {
+      const { dano, critico } = sortearDano(quem.poder * (comTecnica ? definicao.tecnica.multiplicadorDeDano : 1), inimigoDefesa(), partida.personagem.nivel,
+        limitar(estatisticas.chanceDeCritico, 0, 1), aleatorio, inimigoDanoMultiplicador(definicao.tipoDeDano) / estatisticas.multiplicadorDeDano)
+      vidaDoInimigo = Math.max(0, vidaDoInimigo - dano)
+      ameacar('parceira', comTecnica ? 'habilidade' : 'dano', dano * definicao.fatorDeAmeaca)
+      registrar({ instanteEmSegundos: agora, agente: 'parceira', tipo, mensagem: `${definicao.nome}${comTecnica ? ` usa ${definicao.tecnica.nome} e` : ''} causa ${dano} de dano${critico ? ' crítico' : ''}.`, dano, critico, alvo: 'inimigo' })
+    } else registrar({ instanteEmSegundos: agora, agente: 'parceira', tipo, mensagem: `${definicao.nome} erra.`, alvo: 'inimigo' })
+  }
+
   // Laço por eventos: escolhe o menor instante entre ação do jogador, ação inimiga e ataque anunciado.
   // Isso permite resolver a luta inteira sem temporizadores do navegador.
   while (agora <= maximoDuracaoSegundos + EPSILON && recursos.vida > 0 && vidaDoInimigo > 0) {
     const avisoDeAtaqueEm = avisoDeAtaque?.resolveEm ?? Number.POSITIVE_INFINITY
     const intervencaoEm = Math.max(agora, filaDeIntervencoes[0]?.instanteEmSegundos ?? Number.POSITIVE_INFINITY)
-    const proximoTempo = Math.min(jogadorProntoEm, inimigoProntoEm, avisoDeAtaqueEm, intervencaoEm, maximoDuracaoSegundos)
+    const proximoTempo = Math.min(jogadorProntoEm, parceira && parceira.vida > 0 ? parceira.prontaEm : Number.POSITIVE_INFINITY, inimigoProntoEm, avisoDeAtaqueEm, intervencaoEm, maximoDuracaoSegundos)
     if (!Number.isFinite(proximoTempo)) break
 
     agora = proximoTempo
@@ -514,15 +589,7 @@ export function simularCombate(
     // Um ataque anunciado que vence neste instante é resolvido antes das demais ações simultâneas.
     if (avisoDeAtaque && Math.abs(avisoDeAtaque.resolveEm - agora) <= EPSILON) {
       const habilidade = avisoDeAtaque.habilidade
-      if (aleatorio() < acertoChance(inimigo.precisao, jogadorEvasao())) {
-        const mitigado = inimigo.poder * (habilidade.multiplicadorDeDano ?? 0) * (1 - mitigacao(jogadorDefesa(), inimigo.nivelDeCombate))
-        const dano = recebidoAgoraDiretoDano(mitigado)
-        receberDano(dano)
-        registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${habilidade.nome} e causa ${dano} de dano.`, dano })
-        aposInimigoAcerto(habilidade)
-      } else {
-        registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${habilidade.nome}, mas erra.` })
-      }
+      golpeDoInimigo(habilidade)
       avisoDeAtaque = null
       inimigoProntoEm = agora + inimigoIntervalo() * (habilidade.multiplicadorDoProximoIntervalo ?? 1)
       continue
@@ -573,10 +640,12 @@ export function simularCombate(
             const curar = Math.round((habilidade.curar.poderBase + escalonamentoContribuicao(estatisticas.atributos, habilidade.curar.escalonamento)) * efeitos.multiplicadorDeCura)
             const recuperado = Math.min(curar, recursos.vidaMaxima - recursos.vida)
             recursos.vida += recuperado
+            ameacar('jogador', 'cura', Math.max(0, recuperado))
             registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} recupera ${recuperado} de Vida.` })
           } else if (habilidade.dano) {
             if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao, habilidade.dano.bonusDePrecisaoEmPontosPercentuais ?? 0)) {
-              const bruto = reforco.multiplicador * (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (habilidade.recurso === 'mana' ? efeitos.multiplicadorDeDanoComMana : 1) * (
+              const ecoou = ecoar()
+              const bruto = (ecoou ? ECO_DO_SINO.multiplicadorDeDano : 1) * reforco.multiplicador * (emTregua ? TREGUA_INSTAVEL.multiplicadorDeDano : 1) * (habilidade.recurso === 'mana' ? efeitos.multiplicadorDeDanoComMana : 1) * (
                 habilidade.dano.tipo === "arma-multiplicador"
                   ? obterDanoBaseDoGolpe(estatisticas) * (habilidade.dano.multiplicador ?? 1)
                   : (habilidade.dano.poderBase ?? 0) + escalonamentoContribuicao(estatisticas.atributos, habilidade.dano.escalonamento ?? {}))
@@ -589,7 +658,8 @@ export function simularCombate(
                 inimigoDanoMultiplicador(habilidade.dano.tipoDeDano),
               )
               vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
-              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${emTregua ? ' com a Trégua Instável' : ''}${reforco.motivo}.`, dano: sorteado.dano, critico: sorteado.critico })
+              ameacar('jogador', 'dano', sorteado.dano)
+              registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "habilidade", mensagem: `${habilidade.nome} causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${emTregua ? ' com a Trégua Instável' : ''}${ecoou ? ' com o Eco do Sino' : ''}${reforco.motivo}.`, dano: sorteado.dano, critico: sorteado.critico })
               somarGuarda(habilidade.dano.tipoDeDano)
               acumularNoInimigo(habilidade.aplicacoesDeEfeito)
             } else {
@@ -598,10 +668,12 @@ export function simularCombate(
           }
         } else {
           if (aleatorio() < acertoChance(estatisticas.precisao, inimigo.evasao)) {
-            const bruto = obterDanoBaseDoGolpe(estatisticas)
+            const ecoou = ecoar()
+            const bruto = obterDanoBaseDoGolpe(estatisticas) * (ecoou ? ECO_DO_SINO.multiplicadorDeDano : 1)
             const sorteado = sortearDano(bruto, inimigoDefesa(), partida.personagem.nivel, estatisticas.chanceDeCritico, aleatorio, inimigoDanoMultiplicador(estatisticas.tipoDeDanoBasico))
             vidaDoInimigo = Math.max(0, vidaDoInimigo - sorteado.dano)
-            registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: `Ataque básico causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
+            ameacar('jogador', 'dano', sorteado.dano)
+            registrar({ instanteEmSegundos: agora, agente: "jogador", tipo: "basico", mensagem: `Ataque básico causa ${sorteado.dano} de dano${sorteado.critico ? ' crítico' : ''}${ecoou ? ' com o Eco do Sino' : ''}.`, dano: sorteado.dano, critico: sorteado.critico })
             somarGuarda(estatisticas.tipoDeDanoBasico)
             acumularNoInimigo(estatisticas.aplicacoesDaArma)
           } else {
@@ -610,6 +682,11 @@ export function simularCombate(
         }
       }
       jogadorProntoEm = agora + jogadorIntervalo()
+      if (vidaDoInimigo <= 0) break
+    }
+
+    if (parceira && parceira.vida > 0 && Math.abs(parceira.prontaEm - agora) <= EPSILON) {
+      agirComoParceira(parceira)
       if (vidaDoInimigo <= 0) break
     }
 
@@ -632,26 +709,11 @@ export function simularCombate(
           inimigoProntoEm = Number.POSITIVE_INFINITY
           registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "avisoDeAtaque", mensagem: `${inimigo.nome} prepara ${pronto.nome} por ${pronto.segundosDeAvisoDeAtaque}s.` })
         } else {
-          if (aleatorio() < acertoChance(inimigo.precisao, jogadorEvasao())) {
-            const mitigado = inimigo.poder * (pronto.multiplicadorDeDano ?? 0) * (1 - mitigacao(jogadorDefesa(), inimigo.nivelDeCombate))
-            const dano = recebidoAgoraDiretoDano(mitigado)
-            receberDano(dano)
-            registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${pronto.nome} e causa ${dano} de dano.`, dano })
-            aposInimigoAcerto(pronto)
-          } else {
-            registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "habilidade", mensagem: `${inimigo.nome} usa ${pronto.nome}, mas erra.` })
-          }
+          golpeDoInimigo(pronto)
           inimigoProntoEm = agora + inimigoIntervalo() * (pronto.multiplicadorDoProximoIntervalo ?? 1)
         }
       } else {
-        if (aleatorio() < acertoChance(inimigo.precisao, jogadorEvasao())) {
-          const mitigado = inimigo.poder * (1 - mitigacao(jogadorDefesa(), inimigo.nivelDeCombate))
-          const dano = recebidoAgoraDiretoDano(mitigado)
-          receberDano(dano)
-          registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "basico", mensagem: `${inimigo.nome} causa ${dano} de dano.`, dano })
-        } else {
-          registrar({ instanteEmSegundos: agora, agente: "inimigo", tipo: "basico", mensagem: `${inimigo.nome} erra.` })
-        }
+        golpeDoInimigo(null)
         inimigoProntoEm = agora + inimigoIntervalo()
       }
     }
@@ -682,6 +744,8 @@ export function simularCombate(
     xpConcedido,
     itensConsumidos: [...consumido.entries()].map(([idDaDefinicao, quantidade]) => ({ idDaDefinicao, quantidade })),
     registro,
+    danoAosPoucos,
+    ...(parceira ? { parceira: { vida: parceira.vida, vidaMaxima: parceira.vidaMaxima } } : {}),
     semente,
   }
 }

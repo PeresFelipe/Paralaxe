@@ -1,14 +1,15 @@
 /** @file Leitura do equipamento para a ficha: espaços que existem, peças de cada um e quais superam a atual. */
 import { compararEstatisticas, DEFINICOES_DE_EQUIPAMENTO, obterDefinicaoDeEquipamento, vestirNaPrevia } from '@paralaxe/conteudo'
 import {
-  ESPACOS_DE_EQUIPAMENTO, ESPACOS_DE_FERRAMENTAS, lerAfixo, obterValorPrincipalDoEquipamento, TREGUA_INSTAVEL,
-  type DefinicaoDeEquipamento, type EspacoDeEquipamento, type InstanciaDeEquipamento, type PartidaLocal,
+  ECO_DO_SINO, ESPACOS_DE_EQUIPAMENTO, ESPACOS_DE_FERRAMENTAS, lerAfixo, obterValorPrincipalDoEquipamento, TREGUA_INSTAVEL,
+  type DefinicaoDeEquipamento, type EfeitoUnicoDoEquipamento, type EspacoDeEquipamento, type InstanciaDeEquipamento, type PartidaLocal,
 } from '@paralaxe/dominio'
 import { rotulosDasProfissoes, rotulosDosAtributos } from '@/compartilhado/apresentacao/rotulosDoJogo'
 import { listarSituacoes, nomearDano } from '@/funcionalidades/personagem/tecnicas/tecnicas'
 import { ehGanho } from '@/compartilhado/apresentacao/estatisticas'
 
 const definicoes: readonly DefinicaoDeEquipamento[] = DEFINICOES_DE_EQUIPAMENTO
+const NOMES_DOS_EFEITOS: Record<EfeitoUnicoDoEquipamento, string> = { 'tregua-instavel': 'Trégua Instável', 'eco-do-sino': 'Eco do Sino' }
 const comPecas = new Set(definicoes.map(definicao => definicao.espaco))
 const ferramentas = new Set<EspacoDeEquipamento>(ESPACOS_DE_FERRAMENTAS)
 const existentes = ESPACOS_DE_EQUIPAMENTO.filter(espaco => comPecas.has(espaco))
@@ -41,7 +42,7 @@ export function descreverPeca(instancia: InstanciaDeEquipamento) {
   if (!definicao) return ''
   if (definicao.bonusDeColeta) return `+${definicao.bonusDeColeta.xpAdicionalPorAcao} XP de ${rotulosDasProfissoes[definicao.bonusDeColeta.idDaProfissao]} por ciclo${definicao.bonusDeColeta.itensPercentual ? `\u00a0· +${definicao.bonusDeColeta.itensPercentual}% de itens` : ''}`
   const valor = obterValorPrincipalDoEquipamento(definicao, instancia.nivelDeReforco)
-  if (definicao.efeitoUnico) return 'Trégua Instável'
+  if (definicao.efeitoUnico) return NOMES_DOS_EFEITOS[definicao.efeitoUnico]
   const { vidaMaxima, manaMaxima, folegoMaximo } = definicao.bonusDeRecursos ?? {}
   return [
     valor === null ? null : `${definicao.estatisticaPrincipal?.tipo === 'ataque' ? 'Poder' : 'Defesa'} ${valor}`,
@@ -59,9 +60,11 @@ export function descreverAfixos(instancia: Pick<InstanciaDeEquipamento, 'idsDosA
   }).join('\u00a0· ')
 }
 
-export const descreverEfeitoUnico = (definicao: Pick<DefinicaoDeEquipamento, 'efeitoUnico'>) => definicao.efeitoUnico
-  ? `Trégua Instável: use uma técnica agressiva e uma defensiva em até ${TREGUA_INSTAVEL.janelaEmSegundos} segundos. A segunda sai mais forte: +${Math.round((TREGUA_INSTAVEL.multiplicadorDeDano - 1) * 100)}% de dano ou ${TREGUA_INSTAVEL.fracaoDeVidaRecuperada * 100}% da Vida de volta.`
-  : null
+const TEXTOS_DOS_EFEITOS: Record<EfeitoUnicoDoEquipamento, string> = {
+  'tregua-instavel': `Trégua Instável: use uma técnica agressiva e uma defensiva em até ${TREGUA_INSTAVEL.janelaEmSegundos} segundos. A segunda sai mais forte: +${Math.round((TREGUA_INSTAVEL.multiplicadorDeDano - 1) * 100)}% de dano ou ${TREGUA_INSTAVEL.fracaoDeVidaRecuperada * 100}% da Vida de volta.`,
+  'eco-do-sino': `Eco do Sino: a cada ${ECO_DO_SINO.golpes} golpes que acertam, um ecoa e causa +${Math.round((ECO_DO_SINO.multiplicadorDeDano - 1) * 100)}% de dano.`,
+}
+export const descreverEfeitoUnico = (definicao: Pick<DefinicaoDeEquipamento, 'efeitoUnico'>) => definicao.efeitoUnico ? TEXTOS_DOS_EFEITOS[definicao.efeitoUnico] : null
 
 /** Poder da arma já está dentro do dano por ataque; repetir os dois confundiria a comparação. */
 export function obterMudancasAoVestir(partida: PartidaLocal, instancia: InstanciaDeEquipamento) {

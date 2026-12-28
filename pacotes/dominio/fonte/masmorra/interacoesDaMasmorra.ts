@@ -3,6 +3,7 @@
  * Agir bem reduz perdas ou rende um achado pequeno; ignorar a interação nunca bloqueia a rota.
  */
 import type { RecursosDeCombate } from '../combate/tiposDeCombate'
+import { ehPortaoDoChefe } from './lugaresDaMasmorra'
 import type { DefinicaoDeSalaDaMasmorra } from './tiposDaMasmorra'
 
 export type DesempenhoNaTravessia = 'perfeita' | 'parcial' | 'falha'
@@ -26,9 +27,9 @@ export function avaliarTravessia(posicao: number, centro: number, destreza: numb
   return distancia <= margem ? 'perfeita' : distancia <= margem * 2 ? 'parcial' : 'falha'
 }
 
-/** O Abrigo, a Porta do Último Vigia e as salas com evento têm decisões próprias e não recebem pontos de busca. */
+/** O Abrigo, o portão do chefe e as salas com evento têm decisões próprias e não recebem pontos de busca. */
 export function salaPermiteBusca(sala: Pick<DefinicaoDeSalaDaMasmorra, 'id' | 'tipo' | 'idDoEvento'>) {
-  return sala.tipo === 'evento' && !sala.idDoEvento && sala.id !== 'sala.protetor' && sala.id !== 'sala.chefe-portao'
+  return sala.tipo === 'evento' && !sala.idDoEvento && sala.id !== 'sala.protetor' && !ehPortaoDoChefe(sala.id)
 }
 
 /** O sorteio depende só da semente, da posição na rota e do ponto: recarregar não troca o conteúdo. */

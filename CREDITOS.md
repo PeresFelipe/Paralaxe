@@ -76,6 +76,8 @@ A moldura escura de Dark Ages UI passou a compor os painéis Agora, Formação e
 | React, React DOM e Scheduler | Meta Platforms, Inc. e colaboradores | MIT |
 | Workbox | Google LLC | MIT |
 | idb | Jake Archibald | ISC |
+| AutoAnimate | FormKit Inc. | MIT |
+| Capacitor e Capacitor Haptics | Drifty Co. e Ionic | MIT |
 
 Os [textos completos de licença](aplicativos/jogo/publico/creditos/software.txt) acompanham a distribuição e são acessíveis pelo jogo. O inventário abrange o código entregue ao navegador; ferramentas usadas somente na compilação não são apresentadas como recursos visuais ou bibliotecas da partida.
 
@@ -145,7 +147,7 @@ A entrada do jogo reutiliza o ornamento dourado do **Dark Ages UI**, de [Hypnobi
 
 Versões, caminhos e modificações: `documentacao/implementacao/DUNGEON-2D-REUSO.md`.
 
-A sala jogável de Dún Liath usa a busca de caminho A* do [ROT.js 2.2.1](https://github.com/ondras/rot.js), de Ondřej Žára, BSD-3-Clause, adaptada em `aplicativos/jogo/fonte/terceiros/rot-js`; aviso integral em `aplicativos/jogo/publico/creditos/rot-js-BSD.txt`. Phaser 4.3.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
+A sala jogável das masmorras usa a busca de caminho A* do [ROT.js 2.2.1](https://github.com/ondras/rot.js), de Ondřej Žára, BSD-3-Clause, adaptada em `aplicativos/jogo/fonte/terceiros/rot-js`; aviso integral em `aplicativos/jogo/publico/creditos/rot-js-BSD.txt`. Phaser 4.3.0 e EventEmitter3 5.0.4 têm avisos em `publico/creditos/phaser-MIT.txt` e `publico/creditos/eventemitter3-MIT.txt`. As cópias de referência do Hexa Battle e do ROT.js estão em `documentacao/terceiros`, junto das respectivas licenças.
 
 
 ### Áreas ilustradas de Atividades — 22/12/2026
@@ -157,7 +159,11 @@ A navegação visual dos sete ofícios reutiliza exclusivamente as cenas já pro
 | Recurso | Autor | Licença | Uso |
 | --- | --- | --- | --- |
 | Particle Pack 1.1 | [Kenney](https://kenney.nl/assets/particle-pack) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Sete texturas de luz e névoa, reduzidas e convertidas para WebP. [Licença original](aplicativos/jogo/publico/arte/efeitos/kenney/LICENSE.txt) e [proveniência](aplicativos/jogo/publico/creditos/efeitos-kenney.txt). |
-| Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle | [Kenney](https://kenney.nl/assets/tiny-town) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Terreno, construções, moradores e animais do mapa da Cidade Livre; peças das cenas animadas da Taverna, Mercado, Ferreiro, Relicário e Dún Liath; corpos dos heróis nas salas da masmorra. [Proveniência](aplicativos/jogo/publico/creditos/mapa-kenney.txt). |
+| Gothicvania Magic Pack 9 | [Ansimuz](https://opengameart.org/content/gothicvania-magic-pack-9) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Magias animadas das lutas. [Licença original](aplicativos/jogo/publico/arte/efeitos/magias/LICENSE.txt) e [proveniência](aplicativos/jogo/publico/creditos/magias-ansimuz.txt). |
+| Sons dos sete ofícios | themightyglider, kheetor, rubberduck, qubodup e TinyWorlds | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Um som por ofício. [Proveniência](aplicativos/jogo/publico/creditos/sons.txt). |
+| EverFace | [Efilheim](https://opengameart.org/content/everface) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Retratos dos sete moradores e de Mira. [Proveniência](aplicativos/jogo/publico/creditos/retratos-everface.txt). |
+| Músicas dos chefes, da Taverna e das salas da masmorra | Emma_MA, RandomMind e JaggedStone | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Origem de cada uma em [sons.txt](aplicativos/jogo/publico/creditos/sons.txt). |
+| Tiny Town, Tiny Farm, Tiny Dungeon e Tiny Battle | [Kenney](https://kenney.nl/assets/tiny-town) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Terreno, construções, moradores e animais do mapa da Cidade Livre; peças das cenas animadas da Taverna, Mercado, Ferreiro, Relicário, Dún Liath e Cill Bháite; paredes e mobília das salas do mosteiro; corpos dos heróis nas salas da masmorra. [Proveniência](aplicativos/jogo/publico/creditos/mapa-kenney.txt). |
 | Brasão, torre, barco, cristal, vagonete, peixe e cais | Projeto Paralaxe | Produção do projeto | Desenhos feitos para o jogo em SVG, PNG e código. |
 
 ## Login com Google

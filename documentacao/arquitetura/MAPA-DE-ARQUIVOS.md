@@ -83,8 +83,15 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`artesDasClasses.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/artesDasClasses.ts) | Liga cada classe ao seu GIF e à sua folha de animação. |
 | [`eventosDeVida.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/eventosDeVida.ts) | Pedidos de efeito visual. São decorativos: ninguém depende deles para concluir uma ação. |
 | [`motorDeParticulas.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/motorDeParticulas.ts) | Partículas do Paralaxe em um único canvas sobre a página. Só respondem a uma ação: nada flutua sobre os textos, e o laço para quando não há o que desenhar. |
+| [`useListaAnimada.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/useListaAnimada.ts) | Faz os itens de uma lista deslizarem ao entrar, sair ou mudar de lugar. |
 | [`useMovimentoReduzido.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/useMovimentoReduzido.ts) | Diz às telas se o jogador ou o sistema pediu menos movimento, assim que isso muda. |
 | [`vida.css`](../../aplicativos/jogo/fonte/compartilhado/animacao/vida.css) | Paralaxe vivo: movimento global da interface. Durações, cores e medidas ficam em estilos/tokens.css. |
+
+### compartilhado/aparelho
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`aplicativoAndroid.ts`](../../aplicativos/jogo/fonte/compartilhado/aparelho/aplicativoAndroid.ts) | Diz se o jogo roda dentro do aplicativo Android ou em um navegador. |
 
 ### compartilhado/apresentacao
 
@@ -96,6 +103,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`formatarAusencia.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/formatarAusencia.ts) | Converte o tempo ausente em um resumo legível. |
 | [`formatarDuracao.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/formatarDuracao.ts) | Escreve uma duração em segundos como texto curto, por exemplo 2m 30s. |
 | [`iconesDosRecursos.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/iconesDosRecursos.ts) | Mapeamento entre identificadores do jogo e os ícones dos pacotes de arte. |
+| [`magias.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/magias.ts) | Magias animadas das lutas: qual desenho cada golpe pede. Desenhos de Ansimuz (CC0). |
 | [`rotulosDaInterface.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/rotulosDaInterface.ts) | Textos curtos e repetidos da interface; nomes e descrições do jogo permanecem nos catálogos de conteúdo. |
 | [`rotulosDoJogo.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/rotulosDoJogo.ts) | Rótulos e agrupamentos usados na apresentação de profissões e itens. |
 | [`textoDeBusca.ts`](../../aplicativos/jogo/fonte/compartilhado/apresentacao/textoDeBusca.ts) | Compara nomes sem exigir acentos nem maiúsculas: "scadan" encontra "Scadán". |
@@ -156,6 +164,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`ProgressBar.tsx`](../../aplicativos/jogo/fonte/compartilhado/componentes/interface/ProgressBar/ProgressBar.tsx) | Barra de progresso com rótulo acessível. |
 
+### compartilhado/componentes/interface/Recolhivel
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`Recolhivel.tsx`](../../aplicativos/jogo/fonte/compartilhado/componentes/interface/Recolhivel/Recolhivel.tsx) | Detalhe que começa fechado: quem procura abre, quem está começando não precisa ler. |
+
 ### compartilhado/componentes/interface/SelectField
 
 | Arquivo | O que faz |
@@ -173,6 +187,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`TextField.tsx`](../../aplicativos/jogo/fonte/compartilhado/componentes/interface/TextField/TextField.tsx) | Campo de texto com rótulo, ajuda e erro. |
+
+### compartilhado/componentes/jogo
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`BotaoVoltar.tsx`](../../aplicativos/jogo/fonte/compartilhado/componentes/jogo/BotaoVoltar.tsx) | Botão Voltar no topo das telas internas, igual em todo o jogo. |
 
 ### compartilhado/componentes/jogo/ComparacaoDeEquipamento
 
@@ -216,6 +236,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`useAcaoAssincrona.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/useAcaoAssincrona.ts) | Estado de um botão que espera: ocupado, erro visível e sucesso só depois de concluir. |
 | [`usePreferenciaDeTela.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/usePreferenciaDeTela.ts) | Lembra no navegador a última escolha de uma tela, como a aba ou o filtro aberto. |
 | [`useRelogioDaInterface.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/useRelogioDaInterface.ts) | Entrega a hora atual a uma tela que mostra tempo passando. |
+| [`useTelaCheia.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/useTelaCheia.ts) | Esconde o topo, o menu e o guia enquanto uma cena ocupa a tela inteira. |
 | [`useTemaDaInterface.ts`](../../aplicativos/jogo/fonte/compartilhado/ganchos/useTemaDaInterface.ts) | Tema claro ou escuro, guardado no navegador e aplicado à página. |
 
 ### compartilhado/navegacao
@@ -245,6 +266,14 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`preferenciasDeSom.ts`](../../aplicativos/jogo/fonte/compartilhado/som/preferenciasDeSom.ts) | Volume dos efeitos e da música. São do navegador, como as outras preferências de tela. |
 | [`sons.ts`](../../aplicativos/jogo/fonte/compartilhado/som/sons.ts) | O que toca em cada acontecimento. Funções puras: quem emite o som é tocador.ts. |
 | [`tocador.ts`](../../aplicativos/jogo/fonte/compartilhado/som/tocador.ts) | Toca efeitos e música. O navegador só libera som depois do primeiro toque; antes dele nada é baixado. |
+| [`useMusicaDoLugar.ts`](../../aplicativos/jogo/fonte/compartilhado/som/useMusicaDoLugar.ts) | Troca a música enquanto uma tela pede; nulo devolve a música normal do momento. |
+
+### compartilhado/vibracao
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`toques.ts`](../../aplicativos/jogo/fonte/compartilhado/vibracao/toques.ts) | O que o celular vibra em cada acontecimento. Função pura: quem vibra é vibrador.ts. |
+| [`vibrador.ts`](../../aplicativos/jogo/fonte/compartilhado/vibracao/vibrador.ts) | Faz o celular vibrar, no aplicativo e no navegador, com a escolha de ligar ou desligar. |
 
 ### funcionalidades/acesso
 
@@ -270,6 +299,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`SeletorDeOficios.tsx`](../../aplicativos/jogo/fonte/funcionalidades/atividades/SeletorDeOficios.tsx) | Quadrados dos sete ofícios: ícone e nome. Um clique expande o painel do ofício; outro recolhe. |
 | [`TelaDeAtividades.tsx`](../../aplicativos/jogo/fonte/funcionalidades/atividades/TelaDeAtividades.tsx) | Consulta de profissões e comandos de coleta, produção e acompanhamento de receitas. |
 | [`sugestaoDePrioridade.ts`](../../aplicativos/jogo/fonte/funcionalidades/atividades/sugestaoDePrioridade.ts) | Planejamento explicável: estima quanto tempo cada distribuição de eficiência levaria para fornecer os ingredientes em falta da meta da Jornada. |
+| [`useSomDoOficio.ts`](../../aplicativos/jogo/fonte/funcionalidades/atividades/useSomDoOficio.ts) | Som do trabalho: toca quando um item fica pronto, só com a tela daquele ofício aberta. |
 | [`visualizacaoDoTrabalho.ts`](../../aplicativos/jogo/fonte/funcionalidades/atividades/visualizacaoDoTrabalho.ts) | Quanto falta, quanto rende e que XP dá o trabalho em curso, só para mostrar na tela. |
 
 ### funcionalidades/atividades/vida-real
@@ -283,7 +313,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
-| [`PainelDeGrupo.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/PainelDeGrupo.tsx) | Grupo, formação e prévia tática não-canônica até a segunda Masmorra. |
+| [`PainelDeGrupo.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/PainelDeGrupo.tsx) | Grupo: quem já cruzou o caminho do herói, o que cada parceiro faz na luta e a formação. |
 | [`TelaDeAventura.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/TelaDeAventura.tsx) | Navegação e composição das telas de Aventura. |
 
 ### funcionalidades/aventura/caminhos
@@ -302,6 +332,13 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`sessao.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/sessao.ts) | Soma do que a sequência de lutas rendeu e ritmo entre uma luta e outra. |
 | [`useLutaNoCaminho.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/caminhos/useLutaNoCaminho.ts) | Coordena as lutas de um caminho: preparo, decisões, gravação única, reprise sem prêmio e lutas em sequência. |
 
+### funcionalidades/aventura/derrota
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`ResumoDaDerrota.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/derrota/ResumoDaDerrota.tsx) | Mostra, depois de uma luta perdida, o que pesou e o que tentar na próxima. |
+| [`diarioDaDerrota.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/derrota/diarioDaDerrota.ts) | Lê o registro de uma luta perdida e conta o que mais feriu o herói, quanto faltou e o que ajudaria. |
+
 ### funcionalidades/aventura/duelo
 
 | Arquivo | O que faz |
@@ -315,14 +352,15 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
-| [`BancadaDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/BancadaDaMasmorra.tsx) | Fluxo de Dún Liath: contrato, preparação segura, expedição por salas e retorno. |
+| [`BancadaDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/BancadaDaMasmorra.tsx) | Fluxo das masmorras: contrato, preparação segura, expedição por salas e retorno. |
 | [`BolsaDaExpedicao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/BolsaDaExpedicao.tsx) | O que foi achado na expedição e ainda se perde numa derrota. |
 | [`CartaoDaVolta.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/CartaoDaVolta.tsx) | Cartão com tudo o que veio da última expedição. Fica na tela até ser fechado ou a pessoa sair da Aventura. |
-| [`acoesDaMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/acoesDaMasmorra.ts) | Casos de uso de Dún Liath: cada comando deriva a transição da partida recebida pela fila. |
+| [`acoesDaMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/acoesDaMasmorra.ts) | Casos de uso das masmorras: cada comando deriva a transição da partida recebida pela fila. |
 | [`textosDasSalas.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/textosDasSalas.ts) | Texto de ambientação por ID; rotas, inimigos e efeitos das salas vêm dos catálogos e do domínio. |
 | [`useMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/useMasmorra.ts) | Controle da tela da masmorra: pausa o trabalho, envia cada comando para salvar e guarda mensagem, luta e estado de espera. |
 | [`visualizacaoDaMasmorra.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/visualizacaoDaMasmorra.ts) | Posição das salas no mapa pequeno e quais já podem aparecer. |
-| [`voltaDaExpedicao.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/voltaDaExpedicao.ts) | O que mudou na bolsa e no Banco ao sair de Dún Liath ou receber uma incursão. |
+| [`vitoriaExigida.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/vitoriaExigida.ts) | A vitória que uma receita pede, em palavras: "Cill Bháite no Normal". |
+| [`voltaDaExpedicao.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/voltaDaExpedicao.ts) | O que mudou na bolsa e no Banco ao sair de uma masmorra ou receber uma incursão. |
 
 ### funcionalidades/aventura/masmorra/entrada
 
@@ -331,8 +369,8 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`EntradaDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/EntradaDaMasmorra.tsx) | Entrada de Dún Liath: contrato, dificuldade e incursão automática. |
 | [`EscolhaDaForma.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/EscolhaDaForma.tsx) | Pergunta feita antes do treino: jogar tocando na cena ou pelos botões. |
 | [`IncursaoEmAndamento.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/IncursaoEmAndamento.tsx) | A incursão automática em curso: tempo, chance e resgate do resultado. |
-| [`PremiosDaDificuldade.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/PremiosDaDificuldade.tsx) | O que cada dificuldade de Dún Liath paga: chance de peças melhores e o prêmio único da primeira vitória. |
-| [`PreparacaoDaExpedicao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/PreparacaoDaExpedicao.tsx) | Conferência antes de entrar em Dún Liath: herói, suprimentos e o que fica em risco. |
+| [`PremiosDaDificuldade.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/PremiosDaDificuldade.tsx) | O que cada dificuldade paga: chance de peças melhores e o prêmio único da primeira vitória. |
+| [`PreparacaoDaExpedicao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/PreparacaoDaExpedicao.tsx) | Conferência antes de entrar numa masmorra: herói, suprimentos e o que fica em risco. |
 | [`formaDeJogar.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/entrada/formaDeJogar.ts) | As duas formas de jogar a masmorra. A escolha é da tela, por personagem neste navegador; não entra no save. |
 
 ### funcionalidades/aventura/masmorra/luta
@@ -369,9 +407,16 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`Dedo.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/Dedo.tsx) | Mão em pixel art que aponta onde tocar. Desenho próprio; a ponta do dedo fica no canto superior esquerdo. |
-| [`ExpedicaoComTreino.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/ExpedicaoComTreino.tsx) | Porta de entrada de Dún Liath: na expedição, pergunta a forma de jogar, ensina e só então mostra a sala. |
+| [`ExpedicaoComTreino.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/ExpedicaoComTreino.tsx) | Porta de entrada das masmorras: na expedição, pergunta a forma de jogar, ensina e só então mostra a sala. |
 | [`TreinoDaMasmorra.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/TreinoDaMasmorra.tsx) | Tutorial jogável de cada forma de jogar. Usa a própria bancada da masmorra sobre uma cópia descartável da partida. |
 | [`treino.ts`](../../aplicativos/jogo/fonte/funcionalidades/aventura/masmorra/treino/treino.ts) | Treino da masmorra: três salas inventadas, jogadas com as regras de verdade sobre uma cópia da partida. |
+
+### funcionalidades/aventura/mira
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`ConversaComMira.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/mira/ConversaComMira.tsx) | Janela das conversas com Mira: o que acontece, a resposta da pessoa, a reação dela e, uma vez, a lição da luta em dupla. |
+| [`MiraNaTaverna.tsx`](../../aplicativos/jogo/fonte/funcionalidades/aventura/mira/MiraNaTaverna.tsx) | Mira sentada na Taverna depois do primeiro chefe em dupla: a conversa e o convite para o grupo. |
 
 ### funcionalidades/aventura/suprimentos
 
@@ -462,6 +507,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`QuadroDePedidos.tsx`](../../aplicativos/jogo/fonte/funcionalidades/cidade/pedidos/QuadroDePedidos.tsx) | Quadro de Pedidos: cinco pedidos, três fecham o quadro. As regras e os pagamentos ficam no domínio. |
 | [`pedidos.ts`](../../aplicativos/jogo/fonte/funcionalidades/cidade/pedidos/pedidos.ts) | O que as telas precisam saber sobre o Quadro de Pedidos: para onde ir, o que avisar e quantos pedidos esperam a pessoa. |
 
+### funcionalidades/cidade/retratos
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`RetratoDoMorador.tsx`](../../aplicativos/jogo/fonte/funcionalidades/cidade/retratos/RetratoDoMorador.tsx) | Rosto de um morador da cidade, igual nas histórias, nos pedidos e nas amizades. |
+
 ### funcionalidades/clima
 
 | Arquivo | O que faz |
@@ -534,8 +585,9 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
+| [`BoasVindas.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/BoasVindas.tsx) | Primeira tela da primeira partida: uma ideia só e um botão. O resto o guia conta quando chegar a vez. |
 | [`CenaDoGuia.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/CenaDoGuia.tsx) | A imagem de cada assunto do tutorial, feita com as mesmas artes que a pessoa vai encontrar na tela indicada. |
-| [`ComoJogar.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/ComoJogar.tsx) | O jogo em seis cenas: abre sozinho na primeira partida e pode ser revisto em Configurações. |
+| [`ComoJogar.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/ComoJogar.tsx) | O jogo em seis cenas: revisto a qualquer momento em Configurações. |
 | [`GuiaDoJogador.tsx`](../../aplicativos/jogo/fonte/funcionalidades/guia/GuiaDoJogador.tsx) | Cartão que diz o que fazer agora: a cena do passo, uma frase, um botão e o caminho até o fim do tutorial. |
 | [`proximoPasso.ts`](../../aplicativos/jogo/fonte/funcionalidades/guia/proximoPasso.ts) | Regra única do "próximo passo": o tutorial de quatro passos, a preparação para Dún Liath e as metas seguintes. |
 
@@ -547,15 +599,25 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`EscolhaDeQuantidade.tsx`](../../aplicativos/jogo/fonte/funcionalidades/inventario/EscolhaDeQuantidade.tsx) | Janela para mover ou vender uma quantidade exata de um item empilhado. |
 | [`GradeDoInventario.tsx`](../../aplicativos/jogo/fonte/funcionalidades/inventario/GradeDoInventario.tsx) | Grade reutilizada pela bolsa completa e pelos resumos compactos. |
 | [`InformacoesDoItem.tsx`](../../aplicativos/jogo/fonte/funcionalidades/inventario/InformacoesDoItem.tsx) | Efeito, origem e uso de um item empilhado. Linhas sem resposta não aparecem. |
+| [`Organizar.tsx`](../../aplicativos/jogo/fonte/funcionalidades/inventario/Organizar.tsx) | Botão Organizar da bolsa, do Banco e da venda. A escolha vale para os três e para o que chegar depois. |
 | [`informacoesDosItens.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/informacoesDosItens.ts) | O que um item faz, onde se consegue e para que serve. Tudo sai do catálogo e das regras; nada é estimado aqui. |
 | [`obterPercentualDeOcupacao.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/obterPercentualDeOcupacao.ts) | Percentual de ocupação da bolsa para feedback visual; não participa das regras do domínio. |
-| [`ordemDaBolsa.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/ordemDaBolsa.ts) | Ordem em que a bolsa aparece. É só visual e fica no navegador: o save não muda. |
+| [`ordemDaBolsa.ts`](../../aplicativos/jogo/fonte/funcionalidades/inventario/ordemDaBolsa.ts) | Ordem em que a bolsa, o Banco e a venda aparecem. É só visual e fica no navegador: o save não muda. |
 
 ### funcionalidades/jornada
 
 | Arquivo | O que faz |
 | --- | --- |
 | [`MetaDaJornada.tsx`](../../aplicativos/jogo/fonte/funcionalidades/jornada/MetaDaJornada.tsx) | Objetivos de fabricação apresentados como diário compacto de Jornada. |
+
+### funcionalidades/medicao
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`PainelDeObservacao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/medicao/PainelDeObservacao.tsx) | Painel de uso do jogo: quem está online, tempo por tela, tutorial e retorno. |
+| [`contratoDaMedicao.ts`](../../aplicativos/jogo/fonte/funcionalidades/medicao/contratoDaMedicao.ts) | O que o jogo conta e o que o painel recebe. O jogo e o servidor leem daqui, para nunca discordarem. |
+| [`medidor.ts`](../../aplicativos/jogo/fonte/funcionalidades/medicao/medidor.ts) | Conta visitas e tempo de cada tela e envia só somas, sem dizer quem é a pessoa. |
+| [`resumoDoPainel.ts`](../../aplicativos/jogo/fonte/funcionalidades/medicao/resumoDoPainel.ts) | Transforma os totais por dia nos números que o painel mostra. |
 
 ### funcionalidades/notas
 
@@ -653,7 +715,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | Arquivo | O que faz |
 | --- | --- |
 | [`cartas.ts`](../../pacotes/dominio/fonte/cartas/cartas.ts) | Cartas dos ofícios e da luta: pacotes, coleção, níveis e efeitos. |
-| [`marcosDePacote.ts`](../../pacotes/dominio/fonte/cartas/marcosDePacote.ts) | De onde vêm os pacotes de cartas: níveis dos ofícios, chefes dos caminhos e dificuldades de Dún Liath. |
+| [`marcosDePacote.ts`](../../pacotes/dominio/fonte/cartas/marcosDePacote.ts) | De onde vêm os pacotes de cartas: níveis dos ofícios, chefes dos caminhos e dificuldades das masmorras. |
 | [`sobrasDasCartas.ts`](../../pacotes/dominio/fonte/cartas/sobrasDasCartas.ts) | Percentuais exatos das cartas. A parte que não fecha um inteiro fica guardada por espaço e entra na ação seguinte, então 12% rende 12% tanto numa ação de 4 XP quanto numa de 90, com o jogo aberto ou fechado. |
 
 ### cidade
@@ -678,7 +740,6 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`calculosDeCombate.ts`](../../pacotes/dominio/fonte/combate/calculosDeCombate.ts) | Contas puras do combate: escalonamento, defesa, acerto e dano. |
 | [`caminhos.ts`](../../pacotes/dominio/fonte/combate/caminhos.ts) | Caminhos da Aventura: lugares com criaturas, saque próprio e um chefe que abre o lugar seguinte. |
 | [`combate.ts`](../../pacotes/dominio/fonte/combate/combate.ts) | Simulação determinística de combate automático e aplicação de seus resultados. |
-| [`combateEmGrupo.ts`](../../pacotes/dominio/fonte/combate/combateEmGrupo.ts) | Simulação tática determinística multiagente com Ameaça (GDD §§18, 21). |
 | [`consumoNoCombate.ts`](../../pacotes/dominio/fonte/combate/consumoNoCombate.ts) | Estoque disponível na luta e débito do que foi consumido. Uso interno do domínio. |
 | [`escolhaDeTecnica.ts`](../../pacotes/dominio/fonte/combate/escolhaDeTecnica.ts) | Qual técnica o herói usa em cada ação. Uso interno do domínio. |
 | [`estatisticasDeCombate.ts`](../../pacotes/dominio/fonte/combate/estatisticasDeCombate.ts) | Números do herói em combate, derivados de atributos, equipamento, prestígio, obras e cartas. |
@@ -692,14 +753,19 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`classificacaoDeDecisoes.ts`](../../pacotes/dominio/fonte/masmorra/classificacaoDeDecisoes.ts) | Dá nota a cada decisão possível e as ordena da melhor para a pior. |
 | [`destinoDoProtetor.ts`](../../pacotes/dominio/fonte/masmorra/destinoDoProtetor.ts) | O que a fortaleza mostra nas visitas seguintes a Matar ou Poupar o Protetor (GDD §26). |
-| [`encontrosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/encontrosDaMasmorra.ts) | Lutas dentro da masmorra, incluindo as duas fases de Fairtheoir. |
+| [`encontrosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/encontrosDaMasmorra.ts) | Lutas dentro da masmorra, incluindo as duas fases de cada chefe. |
 | [`eventosDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/eventosDaMasmorra.ts) | Encontros sem luta de Dún Liath (GDD §32), cada um com duas escolhas. |
+| [`eventosDoMosteiro.ts`](../../pacotes/dominio/fonte/masmorra/eventosDoMosteiro.ts) | Encontros sem luta de Cill Bháite: as comportas, que decidem o caminho, e três cenas de quem viveu ali. |
 | [`geracaoDeDunLiath.ts`](../../pacotes/dominio/fonte/masmorra/geracaoDeDunLiath.ts) | Geração reproduzível da Fortaleza Cinzenta após a primeira conclusão. |
+| [`geracaoDoMosteiro.ts`](../../pacotes/dominio/fonte/masmorra/geracaoDoMosteiro.ts) | Variação reproduzível de Cill Bháite depois da primeira vitória. |
 | [`incursaoAutomatica.ts`](../../pacotes/dominio/fonte/masmorra/incursaoAutomatica.ts) | Núcleo puro da Incursão Automática de Dún Liath (GDD §23). Não executa expedições manuais. |
 | [`interacoesDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/interacoesDaMasmorra.ts) | Decisões ativas do jogador nas salas: travessia de armadilhas e busca em salas de evento. |
-| [`masmorra.ts`](../../pacotes/dominio/fonte/masmorra/masmorra.ts) | Percurso da expedição de Dún Liath: contrato, entrada, caminhos, salas e decisões. |
+| [`jornadaDeMira.ts`](../../pacotes/dominio/fonte/masmorra/jornadaDeMira.ts) | Encontro com Mira em Cill Bháite (GDD §22): em que sala cada cena espera, quando ela luta ao lado do herói e o reencontro na Taverna. |
+| [`lugaresDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/lugaresDaMasmorra.ts) | O que muda de uma masmorra para outra: chefe, espólios, peças de cada inimigo e prêmio da primeira vitória. |
+| [`masmorra.ts`](../../pacotes/dominio/fonte/masmorra/masmorra.ts) | Percurso da expedição nas masmorras: contrato, entrada, caminhos, salas e decisões. |
 | [`memoriasDaPedra.ts`](../../pacotes/dominio/fonte/masmorra/memoriasDaPedra.ts) | Pedra Sem Nome (GDD §8): memórias de Dún Liath, ouvidas com a pedra na bolsa. |
-| [`perfisDeDunLiath.ts`](../../pacotes/dominio/fonte/masmorra/perfisDeDunLiath.ts) | Kits incrementais de combate de Dún Liath conforme GDD §33. Valores provisórios: nomes, papel tático e progressão seguem o GDD; técnicas usam os efeitos que o motor de combate solo consegue resolver. |
+| [`perfisDeDunLiath.ts`](../../pacotes/dominio/fonte/masmorra/perfisDeDunLiath.ts) | Kits incrementais de combate de Dún Liath conforme GDD §33 e a escala por dificuldade das duas masmorras. |
+| [`perfisDoMosteiro.ts`](../../pacotes/dominio/fonte/masmorra/perfisDoMosteiro.ts) | Técnicas que os inimigos de Cill Bháite ganham a cada dificuldade. |
 | [`retornoDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/retornoDaMasmorra.ts) | Fim da expedição: extrair o saque em segurança ou perdê-lo na derrota. |
 | [`saquesDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/saquesDaMasmorra.ts) | Sorteio de peças, raridades e afixos e a bolsa provisória. Uso interno do domínio. |
 | [`tiposDaMasmorra.ts`](../../pacotes/dominio/fonte/masmorra/tiposDaMasmorra.ts) | Contratos e números públicos da masmorra: salas, expedição, saque e dificuldades. |
@@ -757,7 +823,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`cidadeEvolutiva.ts`](../../pacotes/conteudo/fonte/cidade/cidadeEvolutiva.ts) | Distritos e estágios da reconstrução da cidade e o prêmio de cada obra. |
 | [`mercado.ts`](../../pacotes/conteudo/fonte/cidade/mercado.ts) | Ofertas fixas do mercado PNJ da versão inicial. Cada preço é por compra da oferta inteira. |
 | [`missoes.ts`](../../pacotes/conteudo/fonte/cidade/missoes.ts) | Histórias da Maeve e da Orla. As duas se cruzam no acordo entre os povos. |
-| [`projetosDaCidade.ts`](../../pacotes/conteudo/fonte/cidade/projetosDaCidade.ts) | Conteúdo da Cidade Viva: 32 projetos que juntam ofícios, caminhos e Dún Liath. |
+| [`projetosDaCidade.ts`](../../pacotes/conteudo/fonte/cidade/projetosDaCidade.ts) | Conteúdo da Cidade Viva: 35 projetos que juntam ofícios, caminhos e as masmorras. |
 | [`quadroDePedidos.ts`](../../pacotes/conteudo/fonte/cidade/quadroDePedidos.ts) | O que os moradores pedem: escolhe modos já abertos, alvo e quantidade para o nível da pessoa. |
 
 ### combate
@@ -766,15 +832,19 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`caminhos.ts`](../../pacotes/conteudo/fonte/combate/caminhos.ts) | Lugares da Aventura, suas criaturas e o saque de cada uma. Cada lugar usa peças e materiais próximos do nível sugerido. |
 | [`combate.ts`](../../pacotes/conteudo/fonte/combate/combate.ts) | Dados de habilidades, consumíveis, conjuntos de preparação e inimigos. |
+| [`inimigosDoMosteiro.ts`](../../pacotes/conteudo/fonte/combate/inimigosDoMosteiro.ts) | Inimigos de Cill Bháite na dificuldade Fácil: afogados, geada e enguia, o guarda das comportas e o Sineiro. |
 | [`licoesDeTecnica.ts`](../../pacotes/conteudo/fonte/combate/licoesDeTecnica.ts) | Técnicas ensinadas na cidade: oito que nenhuma classe recebe e as lições de todas (GDD §§3, 4, 18 e 19). |
-| [`parceiros.ts`](../../pacotes/conteudo/fonte/combate/parceiros.ts) | Mira, parceira única; parâmetros temporários até o balanceamento do GDD §22. |
+| [`parceiros.ts`](../../pacotes/conteudo/fonte/combate/parceiros.ts) | Mira, a primeira parceira. Os números acompanham o herói; provisórios até o balanceamento final (GDD §22). |
 
 ### masmorra
 
 | Arquivo | O que faz |
 | --- | --- |
+| [`cenasDeMira.ts`](../../pacotes/conteudo/fonte/masmorra/cenasDeMira.ts) | Conversas com Mira em Cill Bháite e na Taverna (GDD §22). Ela sobrevive por conta própria e ninguém a resgata. |
 | [`conhecimentoDeDunLiath.ts`](../../pacotes/conteudo/fonte/masmorra/conhecimentoDeDunLiath.ts) | O que o herói sabe sobre Dún Liath: a descrição da fortaleza muda com as descobertas (GDD §32). |
+| [`conhecimentoDoMosteiro.ts`](../../pacotes/conteudo/fonte/masmorra/conhecimentoDoMosteiro.ts) | O que o herói sabe sobre Cill Bháite: a descrição muda com as descobertas e nunca diz quem fechou as comportas. |
 | [`masmorra.ts`](../../pacotes/conteudo/fonte/masmorra/masmorra.ts) | Mapa declarativo de Dún Liath na dificuldade fácil. As saídas por ID formam o grafo de avanço; os efeitos dos eventos, saques e decisões são executados em dominio/masmorra.ts quando a sala é resolvida. |
+| [`mosteiro.ts`](../../pacotes/conteudo/fonte/masmorra/mosteiro.ts) | Mapa declarativo de Cill Bháite, o Mosteiro Alagado. Duas comportas dividem a rota: `agua` diz com que nível cada desvio pode ser alcançado, e os dois sempre se reencontram. |
 | [`tiposDeSala.ts`](../../pacotes/conteudo/fonte/masmorra/tiposDeSala.ts) | Nomes dos tipos de sala como aparecem no jogo. |
 
 ### oficios
@@ -797,6 +867,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`conteudoDePrestigios.ts`](../../pacotes/conteudo/fonte/personagem/conteudoDePrestigios.ts) | Recursos, ligas, peças e preparações exclusivos dos Prestígios I–III. |
 | [`criacaoDePersonagem.ts`](../../pacotes/conteudo/fonte/personagem/criacaoDePersonagem.ts) | Opções iniciais de classes e presentes, separadas do estado de cada partida. |
 | [`equipamento.ts`](../../pacotes/conteudo/fonte/personagem/equipamento.ts) | Definições dos equipamentos iniciais, fabricáveis, compráveis e obtidos na masmorra. |
+| [`equipamentosDoMosteiro.ts`](../../pacotes/conteudo/fonte/personagem/equipamentosDoMosteiro.ts) | Peças de Cill Bháite: o traje dos copistas, as armas da maré e as recompensas únicas. |
 
 ## Gravação no navegador
 
@@ -834,6 +905,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`contaDoJogador.ts`](../../aplicativos/jogo/servidor/contaDoJogador.ts) | Armazenamento de uma conta: sessões abertas e personagens. Cada conta Google tem o seu, isolado dos demais. |
 | [`contratos.ts`](../../aplicativos/jogo/servidor/contratos.ts) | O mínimo do Cloudflare que o servidor usa, sem trazer a biblioteca de tipos inteira. |
 | [`indice.ts`](../../aplicativos/jogo/servidor/indice.ts) | Servidor da conta. O Cloudflare entrega os arquivos do jogo sozinho; só /api/ chega aqui. |
+| [`medicoes.ts`](../../aplicativos/jogo/servidor/medicoes.ts) | Contagem de uso do jogo: soma os envios em totais por dia e sabe quem está online agora. |
 
 ## Compilação do jogo
 
@@ -864,6 +936,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`montarIlustracoesDasCartas.py`](../../ferramentas/arte/montarIlustracoesDasCartas.py) | Monta as 27 ilustrações animadas das cartas em pixel art. |
 | [`montarMapaDaCidade.py`](../../ferramentas/arte/montarMapaDaCidade.py) | Monta o mapa em pixel art da Cidade Livre com as peças 16 x 16 da linha Tiny, de Kenney (CC0). |
 | [`montarSpritesDaMasmorra.py`](../../ferramentas/arte/montarSpritesDaMasmorra.py) | Monta os sprites, cenários e encontros animados de Dún Liath. |
+| [`montarSpritesDoMosteiro.py`](../../ferramentas/arte/montarSpritesDoMosteiro.py) | Monta os inimigos, as salas e os encontros animados de Cill Bháite, o Mosteiro Alagado. |
 | [`prepararAnimacoesDeOficios.mjs`](../../ferramentas/arte/prepararAnimacoesDeOficios.mjs) | Gera versões de cadência confortável sem substituir os GIFs originais. |
 | [`prepararSons.py`](../../ferramentas/arte/prepararSons.py) | Prepara os sons do jogo a partir dos pacotes CC0 baixados. |
 
@@ -878,6 +951,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`lingotes.py`](../../ferramentas/arte/iconesDosItens/lingotes.py) | Lingotes e ligas: formato muda com o metal; ligas de Prestígio levam gravado o sinal do minério de origem. |
 | [`madeiras.py`](../../ferramentas/arte/iconesDosItens/madeiras.py) | Madeiras. As comuns seguem a árvore real de cada nome irlandês; as de Prestígio, o sentido do nome. |
 | [`minerios.py`](../../ferramentas/arte/iconesDosItens/minerios.py) | Minérios. Os comuns seguem o metal de cada nome irlandês; os de Prestígio, o sentido do nome ou a divindade. |
+| [`mosteiro.py`](../../ferramentas/arte/iconesDosItens/mosteiro.py) | Itens e peças de Cill Bháite sem desenho pronto nos pacotes livres. |
 | [`peixes.py`](../../ferramentas/arte/iconesDosItens/peixes.py) | Pescados. Os comuns têm a silhueta da espécie; os de Prestígio, a criatura ou a cena do nome. |
 | [`pincel.py`](../../ferramentas/arte/iconesDosItens/pincel.py) | Pincel de pixel art 32 x 32: formas, luz de cima à esquerda e contorno escuro, como nos demais ícones do jogo. |
 | [`refeicoes.py`](../../ferramentas/arte/iconesDosItens/refeicoes.py) | Comidas, preparos e itens de missão. Os pratos reaproveitam a forma do peixe de cada receita. |
@@ -886,10 +960,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 
 | Arquivo | O que faz |
 | --- | --- |
+| [`auditarAcessibilidade.mjs`](../../ferramentas/navegador/auditarAcessibilidade.mjs) | Passa o axe-core na tela aberta e reprova o que impede alguém de jogar: contraste, nome de controle, leitor de tela. |
 | [`capturarInterfaceVisual.mjs`](../../ferramentas/navegador/capturarInterfaceVisual.mjs) | Capturas para comparação manual do /ui-kit, sem pacotes adicionais. |
 | [`capturarJornadasVisuais.mjs`](../../ferramentas/navegador/capturarJornadasVisuais.mjs) | Percorre o jogo de verdade em celular, tablet e computador, tira fotos e falha se o navegador reclamar. |
 | [`observarConsole.mjs`](../../ferramentas/navegador/observarConsole.mjs) | Junta o que o navegador reclama durante um percurso: exceções, erros, avisos e respostas com falha. |
-| [`testarMasmorraNoNavegador.mjs`](../../ferramentas/navegador/testarMasmorraNoNavegador.mjs) | Joga uma partida completa de Dún Liath no Chromium, numa cópia de testes descartável. |
+| [`percorrerDemaisTelas.mjs`](../../ferramentas/navegador/percorrerDemaisTelas.mjs) | Passa pelas telas que o roteiro de fotos não visita, nos dois temas, e entrega cada uma à auditoria de acessibilidade. |
+| [`testarMasmorraNoNavegador.mjs`](../../ferramentas/navegador/testarMasmorraNoNavegador.mjs) | Joga uma partida completa de Dún Liath e outra de Cill Bháite no Chromium, numa cópia de testes descartável. |
 
 ### verificacoes
 

@@ -17,6 +17,7 @@ O que está fora de [`historico/`](historico/README.md) vale hoje. O que está d
 - [Ciclo de jogo](CICLO-DE-JOGO.md): por que voltar todo dia, sem cobrança nem prêmio que some.
 - [Experiência do jogador](implementacao/EXPERIENCIA-DO-JOGADOR.md): a pergunta que cada tela responde.
 - [UX-GDD](UX-GDD.md): navegação e comportamento das telas, em detalhe.
+- [Contagem de uso](implementacao/CONTAGEM-DE-USO.md): o que o jogo conta, o painel de observação e quem pode abri-lo.
 - [Cartas](implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md), [Incursão Automática](implementacao/INCURSAO-AUTOMATICA-DUN-LIATH.md), [Personagem](implementacao/ABA-PERSONAGEM-2026-12-23.md) e [Grupo e Mira](implementacao/GRUPO-AMEACA-MIRA.md), que ainda não aparece no jogo.
 - Cidade: [regras das obras](implementacao/INTERFACE-COM-LOGICA-2026-12-23.md#cidade) e [pedidos, amizade e clima](CICLO-DE-JOGO.md#2-quadro-de-pedidos).
 - [Equilíbrio](implementacao/VALIDACAO-DE-EQUILIBRIO-2026-12-23.md): chances de vitória, preços e prêmio de cada obra.

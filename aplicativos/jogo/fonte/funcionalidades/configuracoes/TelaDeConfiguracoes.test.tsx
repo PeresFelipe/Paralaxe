@@ -130,4 +130,10 @@ describe('página de configurações', () => {
     expect(botao(vencida, 'Salvar agora')).toBe('')
     expect(botao(vencida, 'Apagar dados da conta')).toBe('')
   })
+
+  it('oferece o painel de observação só para a conta autorizada, e a contagem de uso para todos', () => {
+    expect(renderizar()).toContain('Contagem de uso')
+    expect(renderizar({ acesso: conectado })).not.toContain('Abrir painel')
+    expect(renderizar({ acesso: { ...conectado, testes: true } })).toContain('Abrir painel')
+  })
 })

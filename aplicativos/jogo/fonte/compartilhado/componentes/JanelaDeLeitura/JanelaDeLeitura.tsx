@@ -11,7 +11,8 @@ export default function JanelaDeLeitura({ titulo, aoFechar, children }: { titulo
         <h2 id={tituloId}>{titulo}</h2>
         <Button variant="secondary" size="sm" autoFocus onClick={aoFechar} aria-label={`Fechar ${titulo.toLowerCase()}`}>Fechar</Button>
       </header>
-      <div className={estilos.conteudo}>{children}</div>
+      {/* Recebe foco para rolar com as setas do teclado. */}
+      <div className={estilos.conteudo} tabIndex={0} role="region" aria-labelledby={tituloId}>{children}</div>
     </Modal>
   )
 }

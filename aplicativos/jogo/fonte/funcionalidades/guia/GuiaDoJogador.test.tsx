@@ -4,7 +4,7 @@ import { CLASSES_DE_PERSONAGEM, PRESENTES_INICIAIS, obterDefinicaoDeAtividadeOci
 import { criarPartidaLocal, iniciarAtividadeOciosa, type PartidaLocal } from '@paralaxe/dominio'
 import { prepararCuras } from '@/funcionalidades/aventura/suprimentos/suprimentos'
 import GuiaDoJogador from './GuiaDoJogador'
-import { obterDestinoPrincipalDoPasso, obterProximoPasso } from './proximoPasso'
+import { obterAbasDoIniciante, obterDestinoPrincipalDoPasso, obterProximoPasso } from './proximoPasso'
 
 const nova = criarPartidaLocal({ idDaPartida: 'guia', criadoEm: '2026-12-23T12:00:00.000Z', versaoDoConteudo: 'teste',
   nomeDoPersonagem: 'Aedan', classeDoPersonagem: CLASSES_DE_PERSONAGEM[0]!, presente: PRESENTES_INICIAIS[0]! })
@@ -36,6 +36,20 @@ describe('próximo passo', () => {
   })
   it('não repete o passo das cartas para quem não tem pacote', () => {
     expect(obterProximoPasso({ ...trabalhou, cartas: { ...nova.cartas, pacotesDisponiveis: 0 } })?.id).toBe('fabricar')
+  })
+})
+
+describe('abas de quem está começando', () => {
+  it('traz a aba de cada passo e abre o menu inteiro no fim', () => {
+    expect([nova, trabalhou, abriuCartas, fabricou, venceu].map(partida => obterAbasDoIniciante(partida).length)).toEqual([2, 3, 3, 4, 5])
+  })
+  it('sempre inclui a aba para onde o passo manda', () => {
+    for (const partida of [nova, trabalhou, abriuCartas, comCloch(3), fabricou, venceu]) {
+      expect(obterAbasDoIniciante(partida)).toContain(obterDestinoPrincipalDoPasso(obterProximoPasso(partida)!))
+    }
+  })
+  it('não prende quem deixou o tutorial de lado e só trabalhou', () => {
+    expect(obterAbasDoIniciante({ ...nova, profissoes: { ...nova.profissoes, pesca: { ...nova.profissoes.pesca, nivel: 10 } } })).toHaveLength(5)
   })
 })
 
@@ -72,9 +86,14 @@ describe('metas depois do contrato', () => {
     expect(obterProximoPasso(noNivel(4))).toMatchObject({ id: 'nivel-normal', longa: true, texto: expect.stringContaining('você está no 4') })
     expect(obterProximoPasso(noNivel(10))?.id).toBe('vencer-normal')
   })
+  it('alterna as duas masmorras pela ordem do nível sugerido', () => {
+    const venceuNormal = (nivel: number): PartidaLocal => ({ ...noNivel(nivel), masmorra: { ...comObra.masmorra, dificuldadesConcluidas: ['facil', 'normal'] } })
+    expect(obterProximoPasso(venceuNormal(12))?.id).toBe('nivel-cill-bhaite-facil')
+    expect(obterProximoPasso(venceuNormal(18))).toMatchObject({ titulo: 'Explore Cill Bháite', destino: { tipo: 'masmorra', lugar: 'cill-bhaite' } })
+  })
   it('aponta o Prestígio quando um ofício chega ao fim e se cala depois dele', () => {
     const comMineracao = (nivel: number, prestigio: 0 | 1): PartidaLocal => ({ ...comObra, profissoes: { ...nova.profissoes, mineracao: { nivel, xp: 0, prestigio } },
-      masmorra: { ...comObra.masmorra, dificuldadesConcluidas: ['facil', 'normal', 'dificil', 'impossivel'] } })
+      masmorra: { ...comObra.masmorra, dificuldadesConcluidas: ['facil', 'normal', 'dificil', 'impossivel'], dificuldadesDoMosteiro: ['facil', 'normal', 'dificil', 'impossivel'] } })
     expect(obterProximoPasso(comMineracao(40, 0))?.id).toBe('oficio-maximo')
     expect(obterProximoPasso(comMineracao(99, 0))?.id).toBe('prestigio')
     expect(obterProximoPasso(comMineracao(1, 1))).toBeNull()

@@ -128,7 +128,25 @@ export interface CatalogoDeConteudoDeCombate extends CatalogoDeEquipamentosDeCom
   obterDefinicaoDeHabilidade(habilidadeId: string): DefinicaoDeHabilidadeDeCombate | null
   obterDefinicaoDeInimigo(inimigoId: string): DefinicaoDeInimigo | null
   obterDefinicaoDeConsumivel?(idDaDefinicao: string): DefinicaoDeConsumivelDeCombate | null
+  obterDefinicaoDeParceiro?(idDoParceiro: string): DefinicaoDeParceiro | null
 }
+
+/** Parceiros não têm nível nem equipamento: seus números são frações dos do herói (GDD §21). */
+export interface DefinicaoDeParceiro {
+  id: string
+  nome: string
+  fracaoDeVida: number
+  /** Dano por segundo, comparado ao golpe comum do herói. */
+  fracaoDeDano: number
+  tipoDeDano: TipoDeDano
+  intervaloDeAcaoEmSegundos: number
+  tecnica: { nome: string; segundosDeRecarga: number; multiplicadorDeDano: number }
+  /** Quanto cada ponto de dano dela irrita o inimigo, comparado ao do herói. */
+  fatorDeAmeaca: number
+  bonusDeCriticoParaGrupo: number
+}
+
+export interface ParceiroNaLuta { definicao: DefinicaoDeParceiro; fracaoDeVida: number }
 
 export interface EspacoDeConsumivelDeCombate {
   idDaDefinicao: string | null
@@ -156,7 +174,7 @@ export interface RecursosDeCombate {
 
 export interface EntradaDoRegistroDeCombate {
   instanteEmSegundos: number
-  agente: "jogador" | "inimigo" | 'system'
+  agente: "jogador" | "parceira" | "inimigo" | 'system'
   tipo:
     | "basico"
     | "habilidade"
@@ -171,11 +189,14 @@ export interface EntradaDoRegistroDeCombate {
   /** Dano aplicado por esta entrada, para a apresentação dos golpes. */
   dano?: number
   critico?: boolean
-  /** Situação que atingiu o inimigo; sem isso, foi o herói quem sofreu. */
-  alvo?: 'inimigo'
+  /** Quem sofreu, quando não foi o herói. */
+  alvo?: 'inimigo' | 'parceira'
   /** Fotografia dos recursos logo após o acontecimento; a tela não recalcula a luta. */
-  estado?: { vida: number; mana: number; folego: number; vidaDoInimigo: number }
+  estado?: { vida: number; mana: number; folego: number; vidaDoInimigo: number; vidaDaParceira?: number; foco?: AlvoDoInimigo }
 }
+
+/** Quem o inimigo pretende atacar agora, segundo a Ameaça (GDD §21). */
+export type AlvoDoInimigo = 'jogador' | 'parceira'
 
 /** Decisão tomada durante a luta. Entra no relógio da simulação e nunca concede uma ação extra. */
 export interface IntervencaoDeCombate {
@@ -206,6 +227,10 @@ export interface ResultadoDeCombate {
   xpConcedido: number
   itensConsumidos: PilhaDoInventario[]
   registro: EntradaDoRegistroDeCombate[]
+  /** Só nas lutas em dupla. */
+  parceira?: { vida: number; vidaMaxima: number }
+  /** Vida que o herói perdeu aos poucos, sem uma linha no registro a cada instante. */
+  danoAosPoucos?: { veneno: number; queimadura: number }
   semente: number
 }
 

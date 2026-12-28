@@ -1,6 +1,7 @@
 """Prepara os sons do jogo a partir dos pacotes CC0 baixados.
 
-Uso: python3 -I ferramentas/arte/prepararSons.py <pasta com os pacotes>
+Uso: python3 -I ferramentas/arte/prepararSons.py <pasta com os pacotes> [som ...]
+Com nomes de sons no fim, prepara só esses.
 Corta o silêncio, iguala o volume e grava em MP3, que todos os navegadores tocam. Requer ffmpeg e numpy.
 Origem e licença de cada arquivo: aplicativos/jogo/publico/creditos/sons.txt
 """
@@ -11,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 ORIGEM = Path(sys.argv[1])
+PEDIDOS = set(sys.argv[2:])
 SAIDA = Path(__file__).resolve().parents[2] / 'aplicativos/jogo/publico/sons'
 TAXA = 44100
 # efeito: (arquivo, duração máxima em segundos, volume médio do trecho mais forte em dB)
@@ -33,8 +35,23 @@ EFEITOS = {
     'erro': ('jin/OGG/jingles_NES/jingles_NES02.ogg', .39, -25),
     'carta': ('rpg/OGG/bookFlip2.ogg', .43, -21),
     'carta-rara': ('jin/OGG/jingles_NES/jingles_NES16.ogg', .51, -21),
+    # Sons de ofício se repetem a cada item pronto: ficam bem abaixo dos golpes.
+    'oficio-mineracao': ('oficios/rock_break.ogg', .44, -28),
+    'oficio-lenhador': ('oficios/chop-tree-fall.ogg', .6, -28),
+    'oficio-pesca': ('agua/splash_10.ogg', .32, -29),
+    'oficio-herbologia': ('folhas/rustle02.flac', .85, -30),
+    'oficio-metalurgia': ('metal/metal_slam_01.ogg', .57, -30),
+    'oficio-forja': ('oficios/forger.ogg', .9, -30),
+    'oficio-culinaria': ('oficios/cooking_with_cover_01.ogg', 1.2, -31),
 }
-MUSICAS = {'vila': ('mus/Exploration.wav', '80k'), 'luta': ('mus/battle_1.wav', '112k')}
+# música: (arquivo, taxa, volume médio em dB); a caverna é ambiente e fica mais baixa
+MUSICAS = {
+    'vila': ('mus/Exploration.wav', '80k', -20),
+    'luta': ('mus/battle_1.wav', '112k', -20),
+    'chefe': ('mus/determined_pursuit_loop.wav', '96k', -20),
+    'taverna': ('mus/Loop_The_Old_Tower_Inn.wav', '96k', -21),
+    'caverna': ('mus/dungeon_ambient_1_0.ogg', '64k', -26),
+}
 
 
 def ler(arquivo, canais):
@@ -54,6 +71,8 @@ def volume(onda, janela):
 
 
 for nome, (arquivo, limite, alvo) in EFEITOS.items():
+    if PEDIDOS and nome not in PEDIDOS:
+        continue
     onda = ler(ORIGEM / arquivo, 1)
     onda = onda[max(0, int(np.argmax(np.abs(onda) > np.abs(onda).max() * .02)) - 40):][:int(limite * TAXA)]
     saida = min(len(onda), int(.04 * TAXA))
@@ -61,9 +80,11 @@ for nome, (arquivo, limite, alvo) in EFEITOS.items():
     onda *= 10 ** ((alvo - volume(onda, TAXA // 20)) / 20)
     onda = np.tanh(onda * 1.05) / 1.05  # segura picos sem estalo
     gravar(onda, SAIDA / f'efeitos/{nome}.mp3', ['-b:a', '80k'])
-for nome, (arquivo, taxa) in MUSICAS.items():
+for nome, (arquivo, taxa, alvo) in MUSICAS.items():
+    if PEDIDOS and nome not in PEDIDOS:
+        continue
     onda = ler(ORIGEM / arquivo, 2)
-    onda *= 10 ** ((-20 - 10 * np.log10((onda ** 2).mean())) / 20)
+    onda *= 10 ** ((alvo - 10 * np.log10((onda ** 2).mean())) / 20)
     # Sem a cauda quase muda, a repetição emenda em vez de fazer uma pausa.
     passo = TAXA // 10
     forte = [i for i in range(0, len(onda), passo) if (onda[i:i + passo] ** 2).mean() > 1e-5]

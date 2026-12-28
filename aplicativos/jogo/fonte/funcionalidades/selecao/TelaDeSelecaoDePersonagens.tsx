@@ -2,7 +2,7 @@
 /** Seleção visual das partidas existentes; nenhuma ação altera os dados salvos até o clique. */
 import LogoDoParalaxe from '@/compartilhado/componentes/marca/LogoDoParalaxe'
 import type { ReactNode } from 'react'
-import type { IdDaClasseDoPersonagem, IdDoPresente, PartidaLocal } from '@paralaxe/dominio'
+import { obterLugarDaExpedicao, type IdDaClasseDoPersonagem, type IdDoPresente, type PartidaLocal } from '@paralaxe/dominio'
 import { Button, TextField } from '@/compartilhado/componentes/interface'
 import OpcoesDoPersonagem from './OpcoesDoPersonagem'
 import estilos from './TelaDeSelecaoDePersonagens.module.css'
@@ -36,7 +36,7 @@ export default function TelaDeSelecaoDePersonagens({
       <header className={estilos.cabecalho}>
         <div className={estilos.identidade}>
           <p className={estilos.marca}><LogoDoParalaxe /></p>
-          <span className={estilos.rotuloMarca}>SUA JORNADA</span>
+          <span className={estilos.rotuloMarca}>Sua jornada</span>
         </div>
         <Button variant="primary" size="md" className={estilos.novo} onClick={aoCriar}>
           <span aria-hidden="true">+</span> Novo personagem
@@ -63,7 +63,7 @@ export default function TelaDeSelecaoDePersonagens({
                 className={estilos.cartao}
                 data-expedicao={emExpedicao ? 'true' : 'false'}
                 aria-label={partida.personagem.nome + ', ' + classe + ' nível ' + partida.personagem.nivel +
-                  (emExpedicao ? '. Retomar expedição em Dún Liath' : '. Continuar jornada')}
+                  (emExpedicao ? `. Retomar expedição em ${obterLugarDaExpedicao(partida.masmorra).nome}` : '. Continuar jornada')}
                 onClick={() => aoCarregar(partida.idDaPartida)}
               >
                 <span className={estilos.detalhes}>
@@ -73,7 +73,7 @@ export default function TelaDeSelecaoDePersonagens({
                 <strong className={estilos.nome}>{partida.personagem.nome}</strong>
                 <small className={estilos.presente}>{obterNomeDoPresente(partida.personagem.idDoPresente)}</small>
                 <span className={estilos.acao} data-tom={emExpedicao ? 'atencao' : undefined}>
-                  {emExpedicao ? 'Retomar Dún Liath' : 'Continuar jornada'}
+                  {emExpedicao ? `Retomar ${obterLugarDaExpedicao(partida.masmorra).nome}` : 'Continuar jornada'}
                   <span aria-hidden="true">↗</span>
                 </span>
               </Button>

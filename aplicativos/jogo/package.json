@@ -1,7 +1,7 @@
 {
   "name": "@paralaxe/jogo",
   "private": true,
-  "version": "0.32.0",
+  "version": "0.33.0",
   "type": "module",
   "scripts": {
     "desenvolver": "vite --host 127.0.0.1",
@@ -13,6 +13,9 @@
     "verificar:tipos": "tsc -b"
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@formkit/auto-animate": "^0.11.0",
     "@paralaxe/conteudo": "workspace:*",
     "@paralaxe/dominio": "workspace:*",
     "@paralaxe/interface": "workspace:*",

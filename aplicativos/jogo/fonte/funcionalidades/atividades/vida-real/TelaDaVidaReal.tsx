@@ -5,7 +5,7 @@ import {
   ANIMO_DE_UMA_NOITE_DE_SONO, ANIMO_MAXIMO, MINUTOS_DE_VIDA_REAL_POR_DIA, obterAnimo, obterDiaLocal, obterMinutosRestantes, obterVidaReal, obterXpDaVidaReal, registrarSono, registrarVidaReal,
   type DestinoDaVidaReal, type PartidaLocal,
 } from '@paralaxe/dominio'
-import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
+import { BotaoVoltar, IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { Button, Card, ProgressBar } from '@/compartilhado/componentes/interface'
 import { CenaDoOficio } from '@/funcionalidades/atividades/CenaDoOficio'
 import { useAcaoAssincrona } from '@/compartilhado/ganchos/useAcaoAssincrona'
@@ -100,7 +100,7 @@ export default function TelaDaVidaReal({ partida, aoPersistir, aoVoltar }: { par
 
   return (
     <section ref={topo} className={estilos.tela} aria-labelledby="titulo-vida-real">
-      <nav className="trilha-navegacao" aria-label="Voltar"><Button variant="ghost" size="sm" onClick={aoVoltar}><span aria-hidden="true">←</span> Atividades</Button></nav>
+      <BotaoVoltar para="Atividades" aoVoltar={aoVoltar} />
       <header className="telaDoJogo-tituloDaSecao"><div><h1 id="titulo-vida-real" className="destaque-titulo">Vida Real</h1></div></header>
       <p className="atenuado">Conte o que você fez hoje e receba XP. O jogo confia em você.</p>
       <div className={estilos.limite}>

@@ -69,8 +69,19 @@ def finalizar(i, q, pe):
 HEROIS = (('guerreiro', 96, 'espada'), ('cacador', 112, 'arco'), ('mago', 84, 'cajado'), ('acolito', 100, 'maca'), ('ladino', 88, 'adaga'), ('errante', 87, 'lanca'))
 
 
+CORES_DA_MIRA = {(189, 108, 74): (52, 60, 92), (225, 154, 101): (84, 98, 132), (118, 59, 54): (36, 38, 62), (155, 76, 163): (70, 104, 112), (209, 118, 208): (150, 178, 176)}
+
+
+def corpo_da_mira():
+    """Figura de cabelo comprido de Tiny Dungeon, com cabelo escuro e roupa de viagem."""
+    i = ruina(99).copy(); p = i.load()
+    for x in range(16):
+        for y in range(16): p[x, y] = (*CORES_DA_MIRA.get(p[x, y][:3], p[x, y][:3]), p[x, y][3])
+    return i
+
+
 def heroi(numero, arma, q):
-    i, _ = prancha(32, 32); corpo = ruina(numero)
+    i, _ = prancha(32, 32); corpo = corpo_da_mira() if numero == 'mira' else ruina(numero)
     y = 14 + RESPIRO[q]; x = 7 + (AVANCO[q] if q < 12 else 0)
     if 4 <= q <= 7:  # passada: a faixa das pernas alterna de lado
         pernas = corpo.crop((0, 12, 16, 16)); corpo = corpo.copy(); corpo.paste((0, 0, 0, 0), (0, 13, 16, 16))
@@ -301,7 +312,7 @@ def folha(lista, lado):
 
 if __name__ == '__main__':
     DESTINO.mkdir(parents=True, exist_ok=True)
-    folha([lambda q, n=n, a=a: heroi(n, a, q) for _, n, a in HEROIS], 32).save(DESTINO / 'herois.png', optimize=True)
+    folha([lambda q, n=n, a=a: heroi(n, a, q) for _, n, a in (*HEROIS, ('mira', 'mira', 'arco'))], 32).save(DESTINO / 'herois.png', optimize=True)
     folha([d for _, d in INIMIGOS], 48).save(DESTINO / 'inimigos.png', optimize=True)
     objetos().save(DESTINO / 'objetos.png', optimize=True)
     for tema in TEMAS: sala(tema).save(DESTINO / f'sala-{tema}.png', optimize=True)

@@ -236,12 +236,15 @@ export function validarIntegridadeDaPartida(valor: unknown): void {
   }
   const masmorra = registro(partida.masmorra, 'masmorra')
   for (const chave of ['dunLiathFacilConquistado', 'contratoAceito', 'contratoConcluido', 'guardaInstintivaDesbloqueada']) if (typeof masmorra[chave] !== 'boolean') falhar(`masmorra.${chave}`)
+  if (masmorra.dificuldadesDoMosteiro !== undefined) for (const dificuldade of lista(masmorra.dificuldadesDoMosteiro, 'masmorra.dificuldadesDoMosteiro')) opcao(dificuldade, DIFICULDADES_DE_DUN_LIATH, 'masmorra.dificuldadesDoMosteiro')
   if (masmorra.expedicaoAtiva !== null) {
     const expedicao = registro(masmorra.expedicaoAtiva, 'expedicao')
     if (expedicao.animoUsado !== undefined) { natural(expedicao.animoUsado, 'expedicao.animoUsado'); if ((expedicao.animoUsado as number) > ANIMO_MAXIMO_POR_EXPEDICAO) falhar('expedicao.animoUsado') }
     identificador(expedicao.idDaDefinicaoDaMasmorra, 'expedicao.idDaDefinicaoDaMasmorra')
     identificador(expedicao.idDaSalaAtual, 'expedicao.idDaSalaAtual')
     opcao(expedicao.dificuldade, DIFICULDADES_DE_DUN_LIATH, 'expedicao.dificuldade')
+    if (expedicao.agua !== undefined) opcao(expedicao.agua, ['baixa', 'alta'], 'expedicao.agua')
+    if (expedicao.vidaDaParceira !== undefined && (typeof expedicao.vidaDaParceira !== 'number' || !(expedicao.vidaDaParceira > 0 && expedicao.vidaDaParceira <= 1))) falhar('expedicao.vidaDaParceira')
     semente(expedicao.semente, 'expedicao.semente')
     for (const campo of ['registroDeSuprimentosRecuperado', 'fragmentoDoTratadoRecuperado', 'extracaoSeguraDisponivel', 'concluido']) booleano(expedicao[campo], `expedicao.${campo}`)
     if (expedicao.decisaoSobreOProtetor !== null) opcao(expedicao.decisaoSobreOProtetor, ['morto', 'poupado'], 'expedicao.decisaoSobreOProtetor')

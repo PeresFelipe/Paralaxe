@@ -21,6 +21,7 @@ import { useEffect, useState } from "react";
 import { TEXTO_DA_SITUACAO, type AcessoDoJogador } from "@/funcionalidades/conta/acessoDoJogador";
 import AvisoDaConta from "@/funcionalidades/conta/AvisoDaConta";
 import { obterContaDoPersonagem } from "@/funcionalidades/conta/sincronizacao";
+import { medidor } from "@/funcionalidades/medicao/medidor";
 import LogoDoParalaxe from "@/compartilhado/componentes/marca/LogoDoParalaxe";
 import type { RepositorioDePartidasLocais } from "@paralaxe/interface";
 import EstruturaDoJogo from "./EstruturaDoJogo";
@@ -72,6 +73,10 @@ function Aplicativo({ repositorioDePartidas, aoSairDoAcesso, acesso, serializarB
   } = useAplicativoDaPartida(repositorioDePartidas);
 
   const [modoDaClasse, definirModoDaClasse] = useState<'inicio' | 'perguntas' | 'classes'>('inicio')
+
+  const telaMedida = tela === "partida-listar" ? "personagens" : tela === "criar" ? "criacao" : tela === "jogo" && ausenteResumo ? "retorno" : null;
+  // Dentro da partida, quem informa a tela é a EstruturaDoJogo.
+  useEffect(() => { if (telaMedida) medidor.verTela(telaMedida); }, [telaMedida]);
 
   async function excluirPersonagem(id: string, nome: string) {
     await tratarExcluir(id)

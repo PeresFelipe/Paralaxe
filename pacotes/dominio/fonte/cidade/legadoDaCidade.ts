@@ -4,8 +4,9 @@
  */
 import type { PartidaLocal, PilhaDoInventario } from '../personagem/personagem'
 import type { IdDaProfissao } from '../oficios/ocioso'
+import { obterDificuldadesVencidas } from '../masmorra/lugaresDaMasmorra'
 import {
-  IDS_DOS_DISTRITOS, NIVEL_MAXIMO_DO_DISTRITO, LIMIARES_DOS_ESTAGIOS,
+  IDS_DOS_DISTRITOS, obterNivelMaximoDoDistrito, LIMIARES_DOS_ESTAGIOS,
   type IdDoDistrito, type EstadoDaVigilia,
 } from './vigiliaDaCidade'
 
@@ -23,6 +24,7 @@ export type MarcoDaCidade =
   | { tipo: 'profissao'; id: IdDaProfissao; nome: string; nivel: number }
   | { tipo: 'combate-vitoria' }
   | { tipo: 'dun-liath' }
+  | { tipo: 'mosteiro' }
   | { tipo: 'nivel-personagem'; nivel: number }
   | { tipo: 'prestigio-profissao'; id: IdDaProfissao; nome: string; nivel: number }
   | { tipo: 'material-descoberto'; id: string; nome: string }
@@ -31,7 +33,7 @@ export interface MaterialDoProjeto { idDaDefinicao: string; nome: string; quanti
 export interface DefinicaoDeProjetoDaCidade {
   id: string
   distrito: IdDoDistrito
-  nivel: 1 | 2 | 3 | 4
+  nivel: 1 | 2 | 3 | 4 | 5
   nome: string
   descricao: string
   conclusao: string
@@ -52,7 +54,7 @@ export interface ConsultaDoProjeto {
   creditosAplicaveis: number
 }
 
-/** Prêmio de cada obra concluída. O total é este valor vezes o nível do lugar (0 a 4). */
+/** Prêmio de cada obra concluída. O total é este valor vezes o nível do lugar (0 a 4, ou 5 onde há obra de Cill Bháite). */
 export const BONUS_POR_OBRA = {
   praca: { reducaoDeTempoPercentual: 1 },
   taverna: { segundosDeAusencia: 30 * 60 },
@@ -93,13 +95,13 @@ export function validarLegado(valor: unknown): asserts valor is EstadoDoLegado {
   if (!estado.distritos || typeof estado.distritos !== 'object') throw new Error('Distritos do Legado inválidos.')
   for (const id of IDS_DOS_DISTRITOS) {
     const nivel = estado.distritos[id]
-    if (!Number.isSafeInteger(nivel) || nivel < 0 || nivel > NIVEL_MAXIMO_DO_DISTRITO) throw new Error(`Nível inválido no distrito ${id}.`)
+    if (!Number.isSafeInteger(nivel) || nivel < 0 || nivel > obterNivelMaximoDoDistrito(id)) throw new Error(`Nível inválido no distrito ${id}.`)
   }
   if (!Number.isSafeInteger(estado.creditosDeTransicao) || estado.creditosDeTransicao! < 0) throw new Error('Créditos do Legado inválidos.')
   if (!Array.isArray(estado.historico) || estado.historico.length > 120) throw new Error('Histórico do Legado inválido.')
   const vistos = new Set<string>()
   for (const registro of estado.historico) {
-    if (!registro || typeof registro.idDoProjeto !== 'string' || !registro.idDoProjeto || !IDS_DOS_DISTRITOS.includes(registro.idDoDistrito) || !Number.isInteger(registro.nivel) || registro.nivel < 1 || registro.nivel > 4 || !Number.isFinite(Date.parse(registro.concluidoEm)) || vistos.has(registro.idDoProjeto)) throw new Error('Registro de construção inválido.')
+    if (!registro || typeof registro.idDoProjeto !== 'string' || !registro.idDoProjeto || !IDS_DOS_DISTRITOS.includes(registro.idDoDistrito) || !Number.isInteger(registro.nivel) || registro.nivel < 1 || registro.nivel > obterNivelMaximoDoDistrito(registro.idDoDistrito) || !Number.isFinite(Date.parse(registro.concluidoEm)) || vistos.has(registro.idDoProjeto)) throw new Error('Registro de construção inválido.')
     vistos.add(registro.idDoProjeto)
   }
 }
@@ -126,6 +128,7 @@ export function descreverMarco(marco: MarcoDaCidade): string {
     case 'profissao': return `Chegar ao nível ${marco.nivel} em ${marco.nome}`
     case 'combate-vitoria': return 'Vencer a luta da Estrada Baixa'
     case 'dun-liath': return 'Concluir o contrato de Dún Liath'
+    case 'mosteiro': return 'Vencer o Sineiro, em Cill Bháite'
     case 'nivel-personagem': return `Chegar ao nível ${marco.nivel} de personagem`
     case 'prestigio-profissao': return `Chegar ao Prestígio ${marco.nivel} em ${marco.nome}`
     case 'material-descoberto': return `Conseguir ${marco.nome} pela primeira vez`
@@ -140,6 +143,7 @@ export function marcoCumprido(partida: PartidaLocal, marco: MarcoDaCidade): bool
     case 'profissao': return partida.profissoes[marco.id].nivel >= marco.nivel || partida.profissoes[marco.id].prestigio > 0
     case 'combate-vitoria': return partida.combate.loboDerrotado
     case 'dun-liath': return partida.masmorra.contratoConcluido
+    case 'mosteiro': return obterDificuldadesVencidas(partida.masmorra, 'cill-bhaite').length > 0
     case 'nivel-personagem': return partida.personagem.nivel >= marco.nivel
     case 'prestigio-profissao': return partida.profissoes[marco.id].prestigio >= marco.nivel
     // O Códice guarda cada descoberta como "<categoria>.<id do item>"; o ID do item sozinho nunca aparece lá.
@@ -196,7 +200,7 @@ export function retirarMateriais(partida: PartidaLocal, materiais: readonly Pilh
 /** Um comando sobre a última partida: verifica tudo antes do débito e da única melhoria. */
 export function concluirProjeto(partida: PartidaLocal, projeto: DefinicaoDeProjetoDaCidade, agora: string): PartidaLocal {
   if (!Number.isFinite(Date.parse(agora))) throw new Error('Horário inválido para concluir a construção.')
-  if (!IDS_DOS_DISTRITOS.includes(projeto.distrito) || !Number.isInteger(projeto.nivel) || projeto.nivel < 1 || projeto.nivel > 4 || projeto.ouro < 0) throw new Error('Projeto inválido.')
+  if (!IDS_DOS_DISTRITOS.includes(projeto.distrito) || !Number.isInteger(projeto.nivel) || projeto.nivel < 1 || projeto.nivel > obterNivelMaximoDoDistrito(projeto.distrito) || projeto.ouro < 0) throw new Error('Projeto inválido.')
   const consulta = consultarProjeto(partida, projeto)
   if (consulta.situacao === 'concluido') return partida // idempotência: não desconta de novo
   if (consulta.situacao !== 'pronto') throw new Error(consulta.motivo ?? 'Projeto indisponível.')

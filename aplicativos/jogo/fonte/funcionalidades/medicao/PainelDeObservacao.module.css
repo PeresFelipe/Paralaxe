@@ -1,0 +1,42 @@
+/* Painel de uso: uma cor só para todas as barras, porque cada quadro mostra uma medida só. */
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); margin-block: var(--ui-space-3) var(--ui-space-4); }
+.periodos { display: flex; gap: var(--ui-space-1); padding: var(--ui-space-1); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }
+.explicacao { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: var(--ui-line-height-normal); text-wrap: pretty; }
+.aviso { margin: 0 0 var(--ui-space-4); padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-color-warning-surface); color: var(--ui-color-warning-text); }
+
+.numeros { display: flex; flex-wrap: wrap; gap: var(--ui-space-3) var(--ui-space-8); margin: 0 0 var(--ui-space-4); }
+.numero { display: grid; align-content: start; min-width: 0; }
+.numero dt { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.numero dd { display: grid; margin: 0; }
+.numero strong { color: var(--ui-color-text); font-size: var(--ui-font-size-xl); line-height: var(--ui-line-height-normal); }
+.numero span { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.quadro .numeros { margin: 0; }
+
+.quadros { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--ui-space-4); }
+.quadro { display: grid; gap: var(--ui-space-2-5); min-width: 0; }
+.quadro > h2 { margin: 0; color: var(--ui-color-text); }
+
+.leitura { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.leitura strong { color: var(--ui-color-text); }
+.grafico { display: grid; gap: var(--ui-space-1); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.colunas { display: flex; height: calc(4 * var(--ui-space-8)); border-block: var(--ui-size-border) solid var(--ui-color-border); }
+/* A área de toque é a coluna inteira; a marca é só a parte pintada. */
+.colunas > span { display: flex; flex: 1 1 0; align-items: end; justify-content: center; min-width: 0; padding-inline: var(--ui-space-pixel); }
+.colunas i { width: 100%; max-width: var(--ui-space-6); height: var(--altura); background: var(--ui-color-primary); }
+.colunas > span[data-escolhido] i { background: var(--ui-color-primary-hover); }
+.colunas > span[data-escolhido] { background: var(--ui-color-surface-raised); }
+.topo { line-height: var(--ui-line-height-tight); }
+.datas { display: flex; justify-content: space-between; }
+
+.barras { display: grid; gap: var(--ui-space-3); margin: 0; padding: 0; list-style: none; }
+.barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--ui-space-1) var(--ui-space-3); }
+.barras li > span { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--ui-space-2); min-width: 0; color: var(--ui-color-text); }
+.barras small { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.barras strong { color: var(--ui-color-text); font-variant-numeric: tabular-nums; }
+.barras i { grid-column: 1 / -1; height: var(--ui-space-1-5); background: linear-gradient(var(--ui-color-primary) 0 0) 0 / var(--parte) 100% no-repeat var(--ui-color-surface-sunken); }
+
+.tabela { width: 100%; border-collapse: collapse; font-size: var(--ui-font-size-sm); font-variant-numeric: tabular-nums; }
+.tabela :is(th, td) { padding: var(--ui-space-1) var(--ui-space-2); border-bottom: var(--ui-size-border) solid var(--ui-color-border); text-align: end; }
+.tabela th:first-child { text-align: start; }
+
+@media (min-width: 1000px) { .quadros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

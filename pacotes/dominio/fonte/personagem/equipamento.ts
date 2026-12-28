@@ -38,7 +38,7 @@ export type TipoDeEstatisticaPrincipalDoEquipamento = "ataque" | "defesa"
 export const RARIDADES_DO_EQUIPAMENTO = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'reliquia'] as const
 export type RaridadeDoEquipamento = (typeof RARIDADES_DO_EQUIPAMENTO)[number]
 /** Efeito próprio de uma Relíquia, resolvido pelo combate. */
-export type EfeitoUnicoDoEquipamento = 'tregua-instavel'
+export type EfeitoUnicoDoEquipamento = 'tregua-instavel' | 'eco-do-sino'
 export type GrauDeEscalonamento = 'S' | 'A' | 'B' | 'C' | 'D' | 'E'
 export type TipoDeDano = "corte" | "perfuracao" | "impacto" | "fogo" | "gelo" | "arcano" | "sagrado"
 

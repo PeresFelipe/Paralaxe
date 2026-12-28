@@ -13,7 +13,7 @@ import {
   obterLicaoDeTecnica,
 } from "@paralaxe/conteudo";
 import {
-  aprenderTecnica, configurarCondicaoDefensiva, configurarEstiloDeCombate, configurarHabilidadesAtivas, refazerArvoreDePrestigio,
+  aprenderTecnica, obterLugarDaExpedicao, configurarCondicaoDefensiva, configurarEstiloDeCombate, configurarHabilidadesAtivas, refazerArvoreDePrestigio,
   type DistribuicaoDeAtributos,
   type EspacoDaCarta,
   type IdDaProfissao,
@@ -29,6 +29,7 @@ import { MODOS_DE_LARGURA, type ModoDeLargura } from "@/compartilhado/navegacao/
 import { lembrarPreferenciaDeTela, usePreferenciaDeTela } from "@/compartilhado/ganchos/usePreferenciaDeTela";
 
 import { Button } from "@/compartilhado/componentes/interface";
+import { BotaoVoltar } from "@/compartilhado/componentes/jogo";
 import AvisoDoJogo from "./estrutura/AvisoDoJogo";
 import BarraLateral from "./estrutura/BarraLateral";
 import BarraSuperior from "./estrutura/BarraSuperior";
@@ -39,9 +40,10 @@ import {
 } from '@/funcionalidades/cidade/obras/LegadoDaCidade';
 import GradeDoInventario from "@/funcionalidades/inventario/GradeDoInventario";
 import { contarPendenciasDoQuadro } from "@/funcionalidades/cidade/pedidos/pedidos";
-import ComoJogar from "@/funcionalidades/guia/ComoJogar";
-import GuiaDoJogador from "@/funcionalidades/guia/GuiaDoJogador";
-import { obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "@/funcionalidades/guia/proximoPasso";
+import BoasVindas from "@/funcionalidades/guia/BoasVindas";
+import GuiaDoJogador, { mostrarAlvo } from "@/funcionalidades/guia/GuiaDoJogador";
+import { medidor } from "@/funcionalidades/medicao/medidor";
+import { contarPassosConcluidos, obterAbasDoIniciante, obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "@/funcionalidades/guia/proximoPasso";
 import { ResumoDaMetaDaJornada } from "@/funcionalidades/jornada/MetaDaJornada";
 import type { AvisoRecente } from "@/funcionalidades/avisos/historicoDeAvisos";
 import type { TemaDaInterface } from "@/compartilhado/ganchos/useTemaDaInterface";
@@ -173,8 +175,10 @@ export default function EstruturaDoJogo({
   const restaurarTela = !partida.masmorra.expedicaoAtiva && !partida.masmorra.incursaoAutomaticaAtiva;
   const chaveDaTela = partida.idDaPartida;
   // Configurações fica fora da lista restaurável: ao reabrir a partida (ou voltar de "Escolher personagem"), o jogo abre numa tela de jogo.
+  // Uma partida que nunca trabalhou abre já na Mineração, onde está o primeiro passo.
+  const [comecando] = useState(() => obterProximoPasso(partida)?.id === "coletar");
   const [destino, definirDestino] = usePreferenciaDeTela<DestinoPrincipal>(
-    `${chaveDaTela}.destino`, restaurarTela ? "personagem" : "aventura", ["personagem", "atividades", "cartas", "aventura", "cidade"], restaurarTela,
+    `${chaveDaTela}.destino`, restaurarTela ? comecando ? "atividades" : "personagem" : "aventura", ["personagem", "atividades", "cartas", "aventura", "cidade"], restaurarTela,
   );
   const [personagemAba, definirPersonagemAba] = usePreferenciaDeTela<AbaDoPersonagem>(
     `${chaveDaTela}.personagem`, "visaoGeral", ["visaoGeral", "atributos", "tecnicas", "inventario", "prestigio", "conquistas"],
@@ -183,7 +187,7 @@ export default function EstruturaDoJogo({
     `${chaveDaTela}.oficio`, obterTrabalhoPrincipal(partida)?.idDaProfissao ?? "mineracao", ["mineracao", "lenhador", "pesca", "herbologia", "metalurgia", "forja", "culinaria"],
   );
   // A tela de Atividades abre só com os quadrados; atalhos para um ofício já o trazem expandido.
-  const [oficioAberto, definirOficioAberto] = useState(false);
+  const [oficioAberto, definirOficioAberto] = useState(comecando);
   const [aventuraTelaDoJogo, definirAventuraTelaDoJogo] = usePreferenciaDeTela<TelaDeAventura>(
     `${chaveDaTela}.aventura`, restaurarTela ? "visaoGeral" : "masmorra", ["visaoGeral", "servico", "masmorra", "grupo"], restaurarTela,
   );
@@ -195,6 +199,8 @@ export default function EstruturaDoJogo({
   );
   const [guia, definirGuia] = usePreferenciaDeTela<"visivel" | "oculto">(`${chaveDaTela}.guia`, "visivel", ["visivel", "oculto"]);
   const [abertura, definirAbertura] = usePreferenciaDeTela<"nova" | "vista">(`${chaveDaTela}.abertura`, "nova", ["nova", "vista"]);
+  // Só partidas começadas assim recebem as abas aos poucos; as que já existiam mantêm o menu inteiro.
+  const [menu] = usePreferenciaDeTela<"aos-poucos" | "completo">(`${chaveDaTela}.menu`, comecando ? "aos-poucos" : "completo", ["aos-poucos", "completo"]);
   const [rapidoPainel, definirRapidoPainel] = useState<PainelRapidoAtivo>(null);
   const [preparacaoAtivo, definirPreparacaoAtivo] = useState(false);
   const [espacoDasCartas, definirEspacoDasCartas] = useState<EspacoDaCarta | null>(null);
@@ -213,11 +219,17 @@ export default function EstruturaDoJogo({
   // Uma orientação por vez: em Atividades a meta de fabricação só aparece depois do tutorial.
   const proximoPasso = guia === "visivel" && !focadoRisco && destino !== "configuracoes" ? obterProximoPasso(partida, destino === "aventura") : null;
   const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
+  const telaMedida = destino === "personagem" ? `personagem/${personagemAba}` as const : destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` as const
+    : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` as const : destino;
+  useEffect(() => { medidor.verTela(telaMedida); }, [telaMedida]);
+  useEffect(() => { medidor.verTutorial(partida.idDaPartida, contarPassosConcluidos(partida)); }, [partida]);
   const mostrarPasso = proximoPasso && (proximoPasso.longa ? telaAtual === "aventura/visaoGeral" || telaAtual === "cidade/visaoGeral"
     : proximoPasso.numero !== null || destino !== "atividades");
   const passoVisivel = mostrarPasso ? proximoPasso : null;
   const noLugarDoPasso = passoVisivel !== null && estaNoLugar(passoVisivel.destino);
   const destinoSugerido = passoVisivel && !noLugarDoPasso ? obterDestinoPrincipalDoPasso(passoVisivel) : null;
+  const abasDoIniciante = menu === "aos-poucos" && guia === "visivel" && !focadoRisco ? obterAbasDoIniciante(partida) : null;
+  const iniciante = passoVisivel?.numero != null;
   const conteudoRef = useRef<HTMLElement>(null);
   const ultimaTela = useRef(telaAtual);
 
@@ -304,6 +316,7 @@ export default function EstruturaDoJogo({
     else if (lugar.tipo === "cartas") ir("cartas");
     else {
       if (lugar.tipo === "servico" && lugar.caminho) lembrarPreferenciaDeTela(`${partida.idDaPartida}.caminho`, lugar.caminho);
+      if (lugar.tipo === "masmorra") lembrarPreferenciaDeTela(`${partida.idDaPartida}.lugar`, lugar.lugar ?? "dun-liath");
       abrirAventura(lugar.tipo);
     }
   }
@@ -330,7 +343,7 @@ export default function EstruturaDoJogo({
       <BarraSuperior partida={partida} nomeDaClasse={nomeDaClasse} trabalhos={trabalhosEmExecucao} destino={destino} bloqueada={focadoRisco}
         aoVerTrabalhos={() => definirRapidoPainel("trabalhos")} aoIr={ir} />
 
-      <BarraLateral destino={destino} sugerido={destinoSugerido} bloqueada={focadoRisco} trabalhos={numeroDeTrabalhosAtivos} pacotes={pacotes} pedidos={pedidosProntos} aoIr={ir} />
+      <BarraLateral abas={abasDoIniciante} destino={destino} sugerido={destinoSugerido} bloqueada={focadoRisco} trabalhos={numeroDeTrabalhosAtivos} pacotes={pacotes} pedidos={pedidosProntos} aoIr={ir} />
 
       {preparacaoAtivo && !focadoRisco ? (
         <div className="preparacao-estado-faixa">
@@ -343,7 +356,7 @@ export default function EstruturaDoJogo({
           <span>Em risco</span>
           <strong>
             {masmorraAtivo
-              ? (partida.masmorra.incursaoAutomaticaAtiva ? "Incursão automática" : "Dún Liath")
+              ? (partida.masmorra.incursaoAutomaticaAtiva ? "Incursão automática" : obterLugarDaExpedicao(partida.masmorra).nome)
               : "Luta"} · trabalho pausado
           </strong>
           <p>O menu volta quando você terminar ou sair em segurança.</p>
@@ -353,17 +366,9 @@ export default function EstruturaDoJogo({
       <div className="jogo-disposicao">
         <main ref={conteudoRef} className="jogo-conteudo" id="jogo-conteudo" tabIndex={-1}>
           {destino === "cidade" && cidadeTelaDoJogo !== "visaoGeral" ? (
-            <nav className="trilha-navegacao" aria-label="Voltar">
-              <Button variant="ghost" size="sm" onClick={() => definirCidadeTelaDoJogo("visaoGeral")}>
-                <span aria-hidden="true">←</span> Cidade
-              </Button>
-            </nav>
+            <BotaoVoltar para="Cidade" aoVoltar={() => definirCidadeTelaDoJogo("visaoGeral")} />
           ) : destino === "aventura" && aventuraTelaDoJogo !== "visaoGeral" ? (
-            <nav className="trilha-navegacao" aria-label="Voltar">
-              <Button variant="ghost" size="sm" onClick={() => definirAventuraTelaDoJogo("visaoGeral")}>
-                <span aria-hidden="true">←</span> Aventura
-              </Button>
-            </nav>
+            <BotaoVoltar para="Aventura" aoVoltar={() => definirAventuraTelaDoJogo("visaoGeral")} />
           ) : null}
           <LimiteDeErroDaTela key={destino}>
           <Suspense fallback={<p role="status">Carregando tela…</p>}>
@@ -377,10 +382,12 @@ export default function EstruturaDoJogo({
             />
           ) : null}
           {passoVisivel?.id === "coletar" && abertura === "nova" ? (
-            <ComoJogar
-              aoFechar={() => definirAbertura("vista")}
-              aoComecar={() => { definirAbertura("vista"); irParaOPasso(passoVisivel.destino); }}
-            />
+            <BoasVindas aoComecar={() => {
+              definirAbertura("vista");
+              irParaOPasso(passoVisivel.destino);
+              // Espera a janela fechar e devolver o foco antes de levar ao botão.
+              window.setTimeout(() => mostrarAlvo("cloch"), 80);
+            }} />
           ) : null}
           {destino === "atividades" && !passoVisivel ? (
             <ResumoDaMetaDaJornada
@@ -430,6 +437,7 @@ export default function EstruturaDoJogo({
           {destino === "atividades" ? (
             <TelaDeAtividades
               partida={partida}
+              iniciante={iniciante}
               ultimoResultadoDoTrabalho={ultimoResultadoDoTrabalho}
               profissaoSelecionada={profissaoSelecionada}
               aberto={oficioAberto}
@@ -479,7 +487,7 @@ export default function EstruturaDoJogo({
               aoTelaDoJogo={definirAventuraTelaDoJogo}
               prepararRisco={prepararRisco}
               aoVerCartas={abrirCartas}
-              aoVerConquistas={abrirConquistas}
+              aoIrParaTaverna={() => irParaOPasso({ tipo: 'taverna' })}
               aoPersistir={aoPersistir}
               aoAlterarEstadoDeRisco={aoAlterarEstadoDeRisco}
               aoAlterarEstadoDePreparacao={definirPreparacaoAtivo}
@@ -544,8 +552,8 @@ export default function EstruturaDoJogo({
 
       {mensagem && avisoVisivel ? <AvisoDoJogo key={mensagem} ref={avisoRef} mensagem={mensagem} tipo={tipoDaMensagem} aoDispensar={aoDispensarMensagem} /> : null}
 
-      {/* Durante uma luta ou expedição o aviso espera, para não cobrir a cena. */}
-      {conquistas.noAviso.length && !focadoRisco ? <AvisoDeConquista ids={conquistas.noAviso} aoVer={abrirConquistas} aoDispensar={conquistas.dispensar} /> : null}
+      {/* Durante uma luta, uma expedição ou o tutorial o aviso espera, para não cobrir a cena nem a instrução. */}
+      {conquistas.noAviso.length && !focadoRisco && !iniciante ? <AvisoDeConquista ids={conquistas.noAviso} aoVer={abrirConquistas} aoDispensar={conquistas.dispensar} /> : null}
 
       {/* Consultas rápidas são diálogos de contexto seguro e não criam outra cópia da partida. */}
       {rapidoPainel && !focadoRisco ? (

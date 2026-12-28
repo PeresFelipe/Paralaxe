@@ -159,7 +159,7 @@ describe('troca de aparelho', () => {
     expect([celular.xp('p1'), servidor.xp('p1')]).toEqual([40, 40])
   })
 
-  it.each([['navegador', 'Manter o que está neste navegador', 90], ['conta', 'Manter o que está na sua conta', 40]] as const)('se avançou nos dois, pergunta e mantém o do lado escolhido: %s', async (_lado, botao, esperado) => {
+  it.each([['navegador', 'Manter este: o que está neste navegador', 90], ['conta', 'Manter este: o que está na sua conta', 40]] as const)('se avançou nos dois, pergunta e mantém o do lado escolhido: %s', async (_lado, botao, esperado) => {
     const celular = await criarAparelhoComConta()
     // O celular avança sem internet enquanto o computador guarda na conta.
     servidor.estado.noAr = false

@@ -38,7 +38,7 @@ jobs:
       matrix:
         jornada:
           - { id: jornadas, nome: 'Telas em celular, tablet e computador', roteiro: capturarJornadasVisuais.mjs }
-          - { id: masmorra, nome: Partida completa em Dún Liath, roteiro: testarMasmorraNoNavegador.mjs }
+          - { id: masmorra, nome: Partida completa nas masmorras, roteiro: testarMasmorraNoNavegador.mjs }
 
     steps:
       - name: Obter código

@@ -41,7 +41,7 @@ describe('ícones vivos', () => {
 })
 
 describe('cenas em pixel art', () => {
-  it.each(['taverna', 'mercado', 'ferreiro', 'relicario', 'dun-liath', 'brann'] satisfies NomeDaCena[])('%s tem 1080 linhas, doze quadros e versão imóvel', (cena) => {
+  it.each(['taverna', 'mercado', 'ferreiro', 'relicario', 'dun-liath', 'cill-bhaite', 'brann'] satisfies NomeDaCena[])('%s tem 1080 linhas, doze quadros e versão imóvel', (cena) => {
     const [gif, png] = [false, true].map(imovel => readFileSync(fileURLToPath(new URL(`../../../publico${obterCaminhoDaCena(cena, imovel)}`, import.meta.url))))
     expect(gif!.readUInt16LE(8)).toBe(1080)
     expect(png!.readUInt32BE(20)).toBe(1080)

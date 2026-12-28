@@ -27,7 +27,7 @@ export default function CenaDaMasmorra({ mapa, barras, comandos, semMapa = false
               : busca ? 'Toque num objeto ou na porta' : sala.tipo === 'tesouro' || sala.tipo === 'secreta' ? 'Toque no baú'
                 : sala.tipo === 'recuperacao' ? 'Toque no altar' : 'Toque na porta para abrir'
   return <section className={estilos.cena} aria-label="Cena da sala e mapa da expedição">
-    <div className={estilos.legenda}><span>Expedição solo · {NOMES_DOS_TIPOS_DE_SALA[sala.tipo]}</span><strong role="status">{situacao}</strong></div>
+    <div className={estilos.legenda}><span>{palco.comMira ? 'Em dupla com Mira' : 'Expedição solo'} · {NOMES_DOS_TIPOS_DE_SALA[sala.tipo]}</span><strong role="status">{situacao}</strong></div>
     {barras}
     <PalcoDaMasmorra {...palco} />
     {comandos}

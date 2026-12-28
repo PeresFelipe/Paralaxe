@@ -1,18 +1,13 @@
 /**
- * @file Kits incrementais de combate de Dún Liath conforme GDD §33.
+ * @file Kits incrementais de combate de Dún Liath conforme GDD §33 e a escala por dificuldade das duas masmorras.
  * Valores provisórios: nomes, papel tático e progressão seguem o GDD;
  * técnicas usam os efeitos que o motor de combate solo consegue resolver.
  * Não altera os inimigos globais nem os arquivos de partidas persistidas.
  */
 import type { DefinicaoDeHabilidadeDoInimigo, DefinicaoDeInimigo } from '../combate/tiposDeCombate'
-import type { DificuldadeDaMasmorra } from './tiposDaMasmorra'
-
-const MULTIPLICADORES: Record<DificuldadeDaMasmorra, number> = {
-  facil: 1,
-  normal: 1.22,
-  dificil: 1.7,
-  impossivel: 3,
-}
+import { obterLugarDoInimigo } from './lugaresDaMasmorra'
+import { REFORCOS_DIFICIL_DO_MOSTEIRO, REFORCOS_IMPOSSIVEL_DO_MOSTEIRO, REFORCOS_NORMAL_DO_MOSTEIRO } from './perfisDoMosteiro'
+import { DIFICULDADES_DE_DUN_LIATH, type DificuldadeDaMasmorra } from './tiposDaMasmorra'
 
 type InimigoDeDunLiath =
   | 'inimigo.crubach'
@@ -136,11 +131,10 @@ export function adaptarInimigoParaDificuldade(
   inimigo: DefinicaoDeInimigo, dificuldade: DificuldadeDaMasmorra,
 ): DefinicaoDeInimigo {
   if (dificuldade === 'facil') return inimigo
-  const reforcos: ReforcosPorInimigo[] = dificuldade === 'normal' ? [NORMAL]
-    : dificuldade === 'dificil' ? [NORMAL, DIFICIL]
-      : [NORMAL, DIFICIL, IMPOSSIVEL]
-  const habilidadesAdicionais = reforcos.flatMap(x => x[inimigo.id as InimigoDeDunLiath] ?? [])
-  const escala = MULTIPLICADORES[dificuldade]
+  const reforcos = [{ ...NORMAL, ...REFORCOS_NORMAL_DO_MOSTEIRO }, { ...DIFICIL, ...REFORCOS_DIFICIL_DO_MOSTEIRO }, { ...IMPOSSIVEL, ...REFORCOS_IMPOSSIVEL_DO_MOSTEIRO }]
+    .slice(0, DIFICULDADES_DE_DUN_LIATH.indexOf(dificuldade))
+  const habilidadesAdicionais = reforcos.flatMap(reforco => (reforco as Readonly<Record<string, readonly DefinicaoDeHabilidadeDoInimigo[]>>)[inimigo.id] ?? [])
+  const escala = obterLugarDoInimigo(inimigo.id).escalas[dificuldade]
   // Golpes de fase terminal têm precedência quando a condição de Vida se torna verdadeira.
   // Sem isso, habilidades-base prontas poderiam impedir "Até o Último" de executar.
   const prioritarias = habilidadesAdicionais.filter(h => h.ativarQuandoVidaAte !== undefined)

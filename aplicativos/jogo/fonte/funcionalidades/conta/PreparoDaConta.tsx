@@ -41,7 +41,7 @@ export default function PreparoDaConta({ decisoes, aoResolver, aoLevar }: Propri
                 <h2>{titulo}</h2>
                 <strong>Nível {partida.personagem.nivel}</strong>
                 <span>Salvo em {formatarData(partida.atualizadoEm)}</span>
-                <Button variant="secondary" fullWidth disabled={ocupado} aria-label={`Manter o que está ${titulo.toLowerCase()}`} onClick={() => { void executar(() => aoResolver(conflito, lado)) }}>Manter este</Button>
+                <Button variant="secondary" fullWidth disabled={ocupado} aria-label={`Manter este: o que está ${titulo.toLowerCase()}`} onClick={() => { void executar(() => aoResolver(conflito, lado)) }}>Manter este</Button>
               </div>
             ))}
           </div>

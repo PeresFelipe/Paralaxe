@@ -3,11 +3,12 @@
  * não calcula dano, saque nem rotas. Tudo o que se toca aqui também existe em botões na página.
  */
 import type Phaser from 'phaser'
-import type { EntradaDoRegistroDeCombate, IdDaClasseDoPersonagem, PontoDeBusca, ResultadoDeCombate } from '@paralaxe/dominio'
+import { obterLugarDoInimigo, type EntradaDoRegistroDeCombate, type IdDaClasseDoPersonagem, type PontoDeBusca, type ResultadoDeCombate } from '@paralaxe/dominio'
 import { lerNomeDaSituacao } from '@/compartilhado/apresentacao/acontecimentos'
+import { MAGIAS, obterMagia, QUADRO_DA_MAGIA, type Magia } from '@/compartilhado/apresentacao/magias'
 import { buscarCaminho, type Casa } from '@/terceiros/rot-js/buscaDeCaminho'
 import {
-  CASA, casaAoLado, criarPassagem, LINHA_DO_PROTETOR, LINHAS_DE_INIMIGOS, PONTOS_DE_BUSCA, quadrosDosObjetos as Q, TEMAS_DAS_SALAS,
+  CASA, casaAoLado, criarPassagem, LINHA_DO_PROTETOR, LINHAS_DE_INIMIGOS, obterFolhaDoInimigo, PONTOS_DE_BUSCA, quadrosDosObjetos as Q, TEMAS_DAS_SALAS,
   type DisposicaoDaSala,
 } from './disposicaoDaSala'
 
@@ -20,9 +21,11 @@ export interface ConfiguracaoDaSala {
   resolvida: boolean
   protetorMorto: boolean
   portasTrancadas: readonly string[]
+  alagada: boolean
+  comMira: boolean
 }
 /** Mudanças visíveis ao resolver a sala. */
-export interface DesfechoDaSala { ponto: PontoDeBusca | null; texto: string | null; bom: boolean; diferencaDeVida: number }
+export interface DesfechoDaSala { ponto: PontoDeBusca | null; texto: string | null; bom: boolean; diferencaDeVida: number; alagada: boolean }
 export interface ControleDoPalco {
   montar: (configuracao: ConfiguracaoDaSala) => void
   resolver: (desfecho: DesfechoDaSala) => void
@@ -38,6 +41,10 @@ const ESCALA = 4
 const PASTA = '/arte/masmorra/'
 const CLASSES: readonly IdDaClasseDoPersonagem[] = ['guerreiro', 'cacador', 'mago', 'acolito', 'ladino', 'errante']
 const CORES = { dano: '#ffd9a8', critico: '#ffb52e', sofrido: '#ff7b6b', cura: '#8fe39a', calmo: '#c8d6e6', guarda: '#8ff5e6' }
+/** Linha da Mira na folha dos heróis, depois das seis classes. */
+const BASE_DA_MIRA = CLASSES.length * 16
+/** Na luta ela fica atrás do herói, mais ao fundo. */
+const POSTO_DA_MIRA = { x: 68, y: 86 }
 const centro = (casa: Casa) => ({ x: casa.x * CASA + CASA / 2, y: (casa.y + 1) * CASA })
 const PORTAO: Casa = { x: 7, y: 7 }
 
@@ -45,7 +52,11 @@ export function carregarPalco(cena: Phaser.Scene) {
   for (const tema of TEMAS_DAS_SALAS) cena.load.image(`sala-${tema}`, `${PASTA}sala-${tema}.png`)
   cena.load.spritesheet('herois', `${PASTA}herois.png`, { frameWidth: 32, frameHeight: 32 })
   cena.load.spritesheet('inimigos', `${PASTA}inimigos.png`, { frameWidth: 48, frameHeight: 48 })
+  cena.load.spritesheet('inimigos-mosteiro', `${PASTA}inimigos-mosteiro.png`, { frameWidth: 48, frameHeight: 48 })
+  cena.load.spritesheet('comporta', `${PASTA}comporta.png`, { frameWidth: 32, frameHeight: 32 })
+  cena.load.spritesheet('agua', `${PASTA}agua.png`, { frameWidth: 240, frameHeight: 104 })
   cena.load.spritesheet('objetos', `${PASTA}objetos.png`, { frameWidth: 16, frameHeight: 16 })
+  for (const [magia, { arquivo, largura, altura }] of Object.entries(MAGIAS)) cena.load.spritesheet(`magia-${magia}`, arquivo, { frameWidth: largura, frameHeight: altura })
 }
 
 export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) => void, reduzido: boolean): ControleDoPalco {
@@ -54,6 +65,7 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
   const fonte = getComputedStyle(document.body).fontFamily
   let sala: ConfiguracaoDaSala | null = null
   let heroi!: Phaser.GameObjects.Sprite
+  let mira: Phaser.GameObjects.Sprite | null = null
   let foco: Phaser.GameObjects.Sprite | null = null
   let linhaDoHeroi = 0
   let linhaDoInimigo = 0
@@ -65,6 +77,7 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
   let marcas: Phaser.GameObjects.GameObject[] = []
   let marcaDaPorta: Phaser.GameObjects.Sprite | null = null
   let alerta: Phaser.GameObjects.Text | null = null
+  let agua: Phaser.GameObjects.Sprite | null = null
   let emLuta = false
   /** A queda já começou: retornos de pose ainda agendados não podem levantar quem caiu. */
   let caiu = false
@@ -84,6 +97,17 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
   const parar = (sprite: Phaser.GameObjects.Sprite, base: number) => {
     if (reduzido) mostrar(sprite, base)
     else repetir(sprite, [0, 1, 2, 3].map(q => base + q), 4)
+  }
+  /** Linha da segunda fase, quando o inimigo da sala é um chefe. */
+  function obterLinhaDaSegundaFase() {
+    const id = sala?.idDoInimigo
+    const fases = id ? obterLugarDoInimigo(id).chefe.fases : []
+    return id && id === fases[0] ? LINHAS_DE_INIMIGOS[fases[1]!] ?? null : null
+  }
+  /** Dentro da água, os pés somem; o recorte acompanha a troca de quadros. */
+  function molhar(sprite: Phaser.GameObjects.Sprite, pes: number) {
+    if (agua) sprite.setCrop(0, 0, sprite.width, sprite.height - pes)
+    else sprite.setCrop()
   }
   const animar = (opcoes: Phaser.Types.Tweens.TweenBuilderConfig) => cena.tweens.add(opcoes)
   const depois = (ms: number, acao: () => void) => cena.time.delayedCall(reduzido ? 0 : ms, acao)
@@ -113,11 +137,25 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
   }
   const limparMarcas = () => { for (const marca of marcas) { cena.tweens.killTweensOf(marca); marca.destroy() } marcas = []; marcaDaPorta = null }
 
+  /** Ela acompanha o herói de perto, sem disputar a mesma casa. */
+  function acompanhar(destino: Casa, duracao: number) {
+    if (!mira) return
+    const quem = mira
+    const { x, y } = centro(destino)
+    const para = { x: x + (x > 32 ? -13 : 13), y: y - 3 }
+    cena.tweens.killTweensOf(quem)
+    if (reduzido) { quem.setPosition(para.x, para.y).setDepth(para.y); return }
+    if (Math.abs(para.x - quem.x) > 2) quem.setFlipX(para.x < quem.x)
+    repetir(quem, [4, 5, 6, 7].map(q => BASE_DA_MIRA + q), 10)
+    animar({ targets: quem, ...para, duration: duracao, onUpdate: () => quem.setDepth(quem.y), onComplete: () => { quem.setFlipX(false); parar(quem, BASE_DA_MIRA) } })
+  }
+
   /** Caminha casa a casa; um novo toque substitui o destino anterior. */
   function andar(destino: Casa, aoChegar?: () => void) {
     const vez = ++caminhada
     const caminho = buscarCaminho(casaDoHeroi, destino, passavel).slice(1)
     if (!caminho.length) { if (destino.x === casaDoHeroi.x && destino.y === casaDoHeroi.y) aoChegar?.(); return }
+    acompanhar(destino, caminho.length * 125 + 120)
     if (reduzido) {
       casaDoHeroi = destino
       heroi.setPosition(centro(destino).x, centro(destino).y).setDepth(centro(destino).y)
@@ -167,8 +205,8 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
     }
     const casa = { x: Math.floor(x / CASA), y: Math.floor(y / CASA) }
     if (!passavel(casa.x, casa.y)) return
-    const mira = cena.add.sprite(centro(casa).x, centro(casa).y - 8, 'objetos', Q.mira).setAlpha(0.7).setDepth(1)
-    animar({ targets: mira, alpha: 0, scale: 0.6, duration: 450, onComplete: () => mira.destroy() })
+    const marcaDoPasso = cena.add.sprite(centro(casa).x, centro(casa).y - 8, 'objetos', Q.mira).setAlpha(0.7).setDepth(1)
+    animar({ targets: marcaDoPasso, alpha: 0, scale: 0.6, duration: 450, onComplete: () => marcaDoPasso.destroy() })
     andar(casa)
   })
 
@@ -189,6 +227,13 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
     const chegar = () => parar(heroi, quadroDoHeroi(0))
     if (reduzido) { heroi.setPosition(88, 96); chegar() }
     else { repetir(heroi, [4, 5, 6, 7].map(quadroDoHeroi), 12); animar({ targets: heroi, x: 88, y: 96, duration: 520, onComplete: chegar }) }
+    if (mira) {
+      const quem = mira
+      cena.tweens.killTweensOf(quem)
+      quem.setFlipX(false).setDepth(POSTO_DA_MIRA.y)
+      if (reduzido) quem.setPosition(POSTO_DA_MIRA.x, POSTO_DA_MIRA.y)
+      else { repetir(quem, [4, 5, 6, 7].map(q => BASE_DA_MIRA + q), 12); animar({ targets: quem, ...POSTO_DA_MIRA, duration: 560, onComplete: () => parar(quem, BASE_DA_MIRA) }) }
+    }
     if (foco) { foco.setDepth(96); if (reduzido) foco.setPosition(146, 98); else animar({ targets: foco, x: 146, y: 98, duration: 420, ease: 'Quad.easeOut' }) }
     if (reduzido) camera.setZoom(ESCALA * 1.45).centerOn(118, 78)
     else { camera.zoomTo(ESCALA * 1.45, 520, 'Sine.easeInOut'); camera.pan(118, 78, 520, 'Sine.easeInOut') }
@@ -197,11 +242,11 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
   const limparAlerta = () => { if (alerta) { cena.tweens.killTweensOf(alerta); alerta.destroy(); alerta = null } }
 
   /** Lida na hora de voltar à pose: o chefe pode ter mudado de fase nesse meio-tempo. */
-  const baseAtual = (sprite: Phaser.GameObjects.Sprite) => sprite === heroi ? quadroDoHeroi(0) : quadroDoInimigo(0)
+  const baseAtual = (sprite: Phaser.GameObjects.Sprite) => sprite === heroi ? quadroDoHeroi(0) : sprite === mira ? BASE_DA_MIRA : quadroDoInimigo(0)
 
   /** Golpe em três poses, com o impacto no instante exato do registro. */
   function golpear(sprite: Phaser.GameObjects.Sprite, base: number, sentido: number, velocidade: number) {
-    const x = sprite === heroi ? 88 : 146
+    const x = sprite === heroi ? 88 : sprite === mira ? POSTO_DA_MIRA.x : 146
     cena.tweens.killTweensOf(sprite)
     mostrar(sprite, base + 9)
     sprite.setX(x + (reduzido ? 0 : sentido * 9))
@@ -214,16 +259,24 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
     mostrar(sprite, base + 12)
     cena.time.delayedCall(90 / velocidade, () => { if (sprite.active && emLuta && !caiu) parar(sprite, baseAtual(sprite)) })
   }
-  function lancarProjetil(quadro: number) {
+  function lancarProjetil(quadro: number, x = 100, y = 88) {
     if (reduzido) return
-    const projetil = cena.add.sprite(100, 88, 'objetos', quadro).setDepth(300)
-    animar({ targets: projetil, x: 142, duration: 90, onComplete: () => projetil.destroy() })
+    const projetil = cena.add.sprite(x, y, 'objetos', quadro).setDepth(300)
+    animar({ targets: projetil, x: 142, y: 88, duration: 90, onComplete: () => projetil.destroy() })
+  }
+
+  function mostrarMagia(magia: Magia, x: number, velocidade: number) {
+    const { quadros, forte, noChao, escala } = MAGIAS[magia]
+    const sprite = cena.add.sprite(x, noChao ? 100 : 80, `magia-${magia}`, forte).setOrigin(0.5, noChao ? 1 : 0.5).setScale(escala).setDepth(600)
+    if (reduzido) { animar({ targets: sprite, alpha: { from: 0.8, to: 0 }, duration: 400 / velocidade, onComplete: () => sprite.destroy() }); return }
+    repetir(sprite, Array.from({ length: quadros }, (_, q) => q), Math.round(1000 / QUADRO_DA_MAGIA * velocidade), 0)
+    sprite.once('animationcomplete', () => sprite.destroy())
   }
 
   return {
     montar(configuracao) {
       cena.tweens.killAll(); cena.time.removeAllEvents(); cena.children.removeAll(true)
-      marcas = []; marcaDaPorta = null; alerta = null; emLuta = false; ultimaVida = null; caminhada++
+      marcas = []; marcaDaPorta = null; alerta = null; agua = null; emLuta = false; ultimaVida = null; caminhada++
       sala = configuracao
       const { disposicao, resolvida } = sala
       passavel = criarPassagem(disposicao, resolvida)
@@ -232,13 +285,17 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
       if (!reduzido) camera.fadeIn(260, 8, 8, 18)
 
       cena.add.image(0, 0, `sala-${disposicao.tema}`).setOrigin(0).setDepth(-10)
+      if (sala.alagada) {
+        agua = cena.add.sprite(0, 32, 'agua', 0).setOrigin(0).setDepth(1)
+        if (!reduzido) repetir(agua, [0, 1, 2, 3], 3)
+      }
       for (const x of [38, 202]) {
         const luz = cena.add.circle(x, 16, 20, 0xffa040, 0.12).setDepth(2)
         const tocha = cena.add.sprite(x, 16, 'objetos', Q.tocha[0]).setDepth(3)
         if (!reduzido) { repetir(tocha, Q.tocha, 8); animar({ targets: luz, scale: 1.2, alpha: 0.2, duration: 420, yoyo: true, repeat: -1 }) }
       }
       if (!reduzido) for (let i = 0; i < 12; i++) { // poeira e respingos em suspensão
-        const grao = cena.add.rectangle(12 + (i * 83) % 216, 40 + (i * 37) % 90, 1, 1, disposicao.tema === 'patio' ? 0x9cc4dc : 0xe0a070, 0.5).setDepth(400)
+        const grao = cena.add.rectangle(12 + (i * 83) % 216, 40 + (i * 37) % 90, 1, 1, disposicao.tema === 'patio' || disposicao.tema === 'claustro' || disposicao.tema === 'cripta' || disposicao.tema === 'nave' ? 0x9cc4dc : 0xe0a070, 0.5).setDepth(400)
         animar({ targets: grao, y: grao.y - 14 + (i % 3) * 14, x: grao.x + 8, alpha: 0, duration: 2200 + i * 170, repeat: -1, delay: i * 140 })
       }
       portas = new Map(disposicao.portas.map(porta => [porta.id, cena.add.sprite(porta.x * CASA + 8, 32, 'objetos', Q.portaFechada).setOrigin(0.5, 1).setScale(2).setDepth(4)]))
@@ -250,13 +307,14 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
       if (disposicao.foco === 'inimigo' || disposicao.foco === 'protetor') {
         linhaDoInimigo = disposicao.foco === 'protetor' ? LINHA_DO_PROTETOR : LINHAS_DE_INIMIGOS[sala.idDoInimigo ?? ''] ?? 0
         const caido = disposicao.foco === 'inimigo' ? resolvida : sala.protetorMorto
-        foco = cena.add.sprite(meio.x, meio.y, 'inimigos', quadroDoInimigo(caido ? 15 : 0)).setOrigin(0.5, 1).setDepth(caido ? 5 : meio.y)
-        if (disposicao.foco === 'inimigo' && resolvida && sala.idDoInimigo === 'inimigo.fairtheoir-fase1') foco.setFrame(LINHAS_DE_INIMIGOS['inimigo.fairtheoir-fase2']! * 16 + 15)
-        if (!caido) parar(foco, quadroDoInimigo(0))
+        foco = cena.add.sprite(meio.x, meio.y, obterFolhaDoInimigo(sala.idDoInimigo), quadroDoInimigo(caido ? 15 : 0)).setOrigin(0.5, 1).setDepth(caido ? 5 : meio.y)
+        if (disposicao.foco === 'inimigo' && resolvida && obterLinhaDaSegundaFase() !== null) foco.setFrame(obterLinhaDaSegundaFase()! * 16 + 15)
+        if (!caido) { parar(foco, quadroDoInimigo(0)); molhar(foco, 3) }
       } else if (disposicao.foco === 'bau' || disposicao.foco === 'altar' || disposicao.foco === 'evento') {
         // O objeto do evento não muda depois da escolha: um soldado caído não vira um baú aberto.
         const quadro = disposicao.foco === 'evento' ? disposicao.quadroDoEvento ?? Q.bauDeCouro : disposicao.foco === 'bau' ? (resolvida ? Q.bauAberto : Q.bauFechado) : (resolvida ? Q.altarUsado : Q.altar)
-        foco = cena.add.sprite(meio.x, meio.y, 'objetos', quadro).setOrigin(0.5, 1).setScale(2).setDepth(meio.y)
+        foco = disposicao.comporta ? cena.add.sprite(meio.x, meio.y, 'comporta', 0).setOrigin(0.5, 1).setDepth(meio.y)
+          : cena.add.sprite(meio.x, meio.y, 'objetos', quadro).setOrigin(0.5, 1).setScale(2).setDepth(meio.y)
         if (disposicao.foco === 'altar' && !resolvida && !reduzido) { const aura = cena.add.circle(meio.x, meio.y - 22, 16, 0x34c8be, 0.16).setDepth(meio.y - 1); animar({ targets: aura, scale: 1.4, alpha: 0.05, duration: 1100, yoyo: true, repeat: -1 }) }
       } else if (disposicao.foco === 'armadilha') {
         for (const y of [4, 5]) for (let x = 1; x <= 13; x++) {
@@ -270,16 +328,30 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
       const lugar = centro(casaDoHeroi)
       heroi = cena.add.sprite(lugar.x, lugar.y, 'herois', quadroDoHeroi(0)).setOrigin(0.5, 1).setDepth(lugar.y)
       parar(heroi, quadroDoHeroi(0))
+      molhar(heroi, 3)
+      mira = null
+      if (sala.comMira) {
+        mira = cena.add.sprite(lugar.x - 13, lugar.y - 3, 'herois', BASE_DA_MIRA).setOrigin(0.5, 1).setDepth(lugar.y - 3)
+        parar(mira, BASE_DA_MIRA); molhar(mira, 3)
+        if (!resolvida && !reduzido) { mira.setY(156); acompanhar(casaDoHeroi, 460) }
+      }
       if (!resolvida && !reduzido) { heroi.setY(150); repetir(heroi, [4, 5, 6, 7].map(quadroDoHeroi), 10); animar({ targets: heroi, y: lugar.y, duration: 380, onComplete: () => parar(heroi, quadroDoHeroi(0)) }) }
 
       if (resolvida) abrirPortas()
       else for (const { alvo, x, y } of alvosVisiveis()) if (alvo.tipo !== 'porta') marcar(x, y)
     },
 
-    resolver({ ponto, texto, bom, diferencaDeVida }) {
+    resolver({ ponto, texto, bom, diferencaDeVida, alagada }) {
       if (!sala || sala.resolvida) return
       const { foco: tipo, portas: saidas } = sala.disposicao
       sala = { ...sala, resolvida: true }
+      if (agua && !alagada) { // a comporta abriu: a água desce e o piso aparece
+        const descendo = agua
+        agua = null
+        animar({ targets: descendo, alpha: 0, y: reduzido ? 32 : 44, duration: reduzido ? 1 : 1400, ease: 'Sine.easeIn', onComplete: () => { descendo.destroy(); molhar(heroi, 0); if (mira) molhar(mira, 0) } })
+        if (sala.disposicao.comporta && foco && !reduzido) repetir(foco, [0, 1, 2, 3], 8, 4)
+        tremer(0.003, 900)
+      }
       const terminar = () => { passavel = criarPassagem(sala!.disposicao, true); limparMarcas(); abrirPortas() }
       const dizer = (x: number, y: number) => {
         if (texto) escrever(x, y, texto, bom ? CORES.cura : CORES.calmo, 7)
@@ -291,6 +363,7 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
           if (reduzido) camera.setZoom(ESCALA).centerOn(120, 72)
           else { camera.zoomTo(ESCALA, 400, 'Sine.easeInOut'); camera.pan(120, 72, 400, 'Sine.easeInOut') }
           parar(heroi, quadroDoHeroi(0))
+          if (mira) { mira.setAlpha(1); acompanhar(casaDoHeroi, 400) }
         }
         terminar()
       } else if (tipo === 'armadilha') {
@@ -340,6 +413,8 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
       const vida = entrada.estado?.vida ?? null
       const cura = vida !== null && ultimaVida !== null ? Math.round(vida - ultimaVida) : 0
       if (vida !== null) ultimaVida = vida
+      const magia = obterMagia(entrada)
+      if (magia) mostrarMagia(magia, entrada.agente === 'jogador' ? 146 : 88, velocidade)
       const erra = /\berra\.$/.test(entrada.mensagem)
       if (entrada.agente === 'jogador') {
         if (entrada.tipo === 'interromper') { limparAlerta(); escrever(146, 44, 'Interrompido!', CORES.guarda, 8); sofrer(foco, quadroDoInimigo(0), velocidade) }
@@ -360,6 +435,24 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
           } else escrever(146, 52, 'errou', CORES.calmo, 7)
         } else faiscas(88, 82, 0x8ff5e6, 10)
         if (cura > 0) escrever(88, 54, `+${cura}`, CORES.cura, 9)
+      } else if (entrada.agente === 'parceira') {
+        if (!mira) return
+        if (entrada.tipo === 'postura') { // recua: sai do alcance, sem cair
+          const quem = mira
+          cena.tweens.killTweensOf(quem); quem.setFlipX(true)
+          escrever(POSTO_DA_MIRA.x, 44, 'recuou', CORES.calmo, 8)
+          if (reduzido) { quem.setAlpha(0.4); return }
+          repetir(quem, [4, 5, 6, 7].map(q => BASE_DA_MIRA + q), 10)
+          animar({ targets: quem, x: 36, alpha: 0.4, duration: 700 / velocidade, onComplete: () => parar(quem, BASE_DA_MIRA) })
+          return
+        }
+        lancarProjetil(Q.flecha, 80, 80)
+        golpear(mira, BASE_DA_MIRA, 1, velocidade)
+        if (entrada.dano) {
+          sofrer(foco, quadroDoInimigo(0), velocidade)
+          escrever(162, 60, `${entrada.dano}${entrada.critico ? '!' : ''}`, entrada.critico ? CORES.critico : CORES.dano, entrada.critico ? 11 : 8)
+          faiscas(140, 76, 0xc8d6e6, entrada.critico ? 10 : 4)
+        } else escrever(162, 60, 'errou', CORES.calmo, 6)
       } else if (entrada.agente === 'inimigo') {
         if (entrada.tipo === 'avisoDeAtaque') {
           limparAlerta(); mostrar(foco, quadroDoInimigo(8))
@@ -370,14 +463,17 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
           animar({ targets: escudo, alpha: 0, scale: 1.8, duration: 800 / velocidade, onComplete: () => escudo.destroy() })
         } else {
           limparAlerta(); golpear(foco, quadroDoInimigo(0), -1, velocidade)
-          if (entrada.dano) {
+          if (entrada.alvo === 'parceira') {
+            if (entrada.dano && mira) { sofrer(mira, BASE_DA_MIRA, velocidade); faiscas(POSTO_DA_MIRA.x, 76, 0xff7b6b, 6) }
+            escrever(POSTO_DA_MIRA.x, 50, entrada.dano ? `-${entrada.dano}` : 'esquivou', entrada.dano ? CORES.sofrido : CORES.calmo, entrada.dano ? 8 : 6)
+          } else if (entrada.dano) {
             sofrer(heroi, quadroDoHeroi(0), velocidade); escrever(84, 56, `-${entrada.dano}`, CORES.sofrido, 9); faiscas(92, 82, 0xff7b6b, 7)
             tremer(entrada.tipo === 'habilidade' ? 0.01 : 0.004)
           } else escrever(84, 56, 'esquivou', CORES.calmo, 7)
         }
       } else if (entrada.tipo === 'resultado' && entrada.mensagem.includes('Fase 2')) {
-        limparAlerta(); linhaDoInimigo = LINHAS_DE_INIMIGOS['inimigo.fairtheoir-fase2']!
-        parar(foco, quadroDoInimigo(0)); escrever(146, 44, 'Desespero', CORES.sofrido, 11); faiscas(146, 72, 0xff5f4c, 18)
+        limparAlerta(); linhaDoInimigo = obterLinhaDaSegundaFase() ?? linhaDoInimigo
+        parar(foco, quadroDoInimigo(0)); escrever(146, 44, /Fase 2 — (.+?)\.?$/.exec(entrada.mensagem)?.[1] ?? 'Fase 2', CORES.sofrido, 11); faiscas(146, 72, 0xff5f4c, 18)
         if (!reduzido) { camera.flash(260, 236, 70, 56); tremer(0.014, 420) }
       } else if (entrada.tipo === 'situacao' && entrada.alvo === 'inimigo') {
         escrever(146, 40, entrada.dano ? `${entrada.dano}` : lerNomeDaSituacao(entrada.mensagem), entrada.dano ? CORES.dano : CORES.guarda, 8)
@@ -395,9 +491,10 @@ export function criarPalcoVivo(cena: Phaser.Scene, aoTocar: (alvo: AlvoDoPalco) 
       caiu = true
       const venceu = resultado.desfecho === 'vitoria'
       const caido = venceu ? foco : heroi
-      if (venceu && sala?.idDoInimigo === 'inimigo.fairtheoir-fase1') linhaDoInimigo = LINHAS_DE_INIMIGOS['inimigo.fairtheoir-fase2']!
+      if (venceu) { linhaDoInimigo = obterLinhaDaSegundaFase() ?? linhaDoInimigo; foco.setCrop() } // quem cai fica por cima da água
       const base = venceu ? quadroDoInimigo(0) : quadroDoHeroi(0)
       cena.tweens.killTweensOf([heroi, foco])
+      if (mira) { cena.tweens.killTweensOf(mira); mira.setPosition(POSTO_DA_MIRA.x, POSTO_DA_MIRA.y).setFlipX(false); parar(mira, BASE_DA_MIRA) }
       cena.time.removeAllEvents()
       heroi.setX(88); foco.setX(146)
       if (reduzido) mostrar(caido, base + 15)

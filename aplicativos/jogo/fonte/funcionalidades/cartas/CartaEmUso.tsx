@@ -16,7 +16,7 @@ export default function CartaEmUso({ partida, espaco, aoVerCartas }: { partida: 
         <strong>{equipada ? equipada.carta.nome : "Nenhuma carta em uso"}</strong>
         <span className={equipada ? estilos.efeito : "atenuado"}>{equipada ? descreverEfeito(equipada.carta, equipada.nivel) : temOutra ? "Você já tem uma para usar aqui" : "Elas saem nos pacotes"}</span>
       </p>
-      <Button variant="secondary" size="sm" aria-label={`Ver cartas de ${rotulosDosEspacos[espaco]}`} onClick={() => aoVerCartas(espaco)}>{temOutra && !equipada ? "Escolher" : "Ver cartas"}</Button>
+      <Button variant="secondary" size="sm" aria-label={`${temOutra && !equipada ? "Escolher carta" : "Ver cartas"} de ${rotulosDosEspacos[espaco]}`} onClick={() => aoVerCartas(espaco)}>{temOutra && !equipada ? "Escolher" : "Ver cartas"}</Button>
     </div>
   );
 }

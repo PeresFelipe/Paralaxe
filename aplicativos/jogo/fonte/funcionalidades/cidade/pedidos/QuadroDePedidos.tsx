@@ -5,6 +5,7 @@ import {
   calcularMoedasDoPedido, contarPedidosConcluidos, entregarPedido, fecharQuadro, MOEDAS_DO_QUADRO_SEM_CARTAS, obterAmizade, obterProgressoDoPedido, PEDIDOS_PARA_FECHAR, quadroPodeFechar, tipoDePacoteEstaNoMaximo,
   type ModoDoPedido, type PartidaLocal, type PedidoDoQuadro, type TipoDoPacote,
 } from '@paralaxe/dominio'
+import RetratoDoMorador from '@/funcionalidades/cidade/retratos/RetratoDoMorador'
 import AmizadesDosMoradores, { Coracoes } from '@/funcionalidades/cidade/amizades/AmizadesDosMoradores'
 import MiniaturaDaCriatura from '@/funcionalidades/aventura/caminhos/MiniaturaDaCriatura'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
@@ -102,14 +103,14 @@ export default function QuadroDePedidos({ partida, aoPersistir, aoIr }: {
       ) : <p className="atenuado">Faça três pedidos e escolha um pacote de cartas. Sem prazo.</p>}
       <ul className={estilos.lista}>
         {estado.pedidos.map(pedido => {
-          const { nome, figura } = MORADORES_DOS_PEDIDOS[pedido.modo]
+          const { nome } = MORADORES_DOS_PEDIDOS[pedido.modo]
           const progresso = obterProgressoDoPedido(partida, pedido)
           const pronto = pedidoEstaPronto(partida, pedido)
           const { acao, destino } = obterDestinoDoPedido(partida, pedido)
           return (
             <li key={pedido.modo}><Card appearance="soft" className={estilos.pedido} data-concluido={pedido.concluido || undefined}>
               <div className={estilos.morador}>
-                <img src={`/arte/mapa-da-cidade/${figura}.png`} alt="" />
+                <RetratoDoMorador modo={pedido.modo} />
                 <div><p><strong>{nome}</strong><Coracoes nivel={obterAmizade(partida, pedido.modo).nivel} /></p><span>{obterFalaDoMorador(partida, pedido.modo)}</span></div>
               </div>
               <div className={estilos.objetivo}>

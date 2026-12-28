@@ -1,21 +1,9 @@
 /** @file Nomes e frases dos itens e achados da expedição. */
-import type { AchadoDaBusca, DesfechoDoCompartimento } from '@paralaxe/dominio'
-
-const NOMES: Record<string, string> = {
-  'item.tratado-fragmento': 'Fragmento do Tratado',
-  'item.guarnicao-suprimento-registroDeDados': 'Registro de Suprimentos',
-  'item.dun-liath.viga': 'Viga de Dún Liath',
-  'item.dun-liath.sucata': 'Sucata de Dún Liath',
-  'item.dun-liath.lacre-comandante': 'Lacre do Comandante',
-  'item.dun-liath.registro-arquivo': 'Registro do Arquivo Selado',
-  'item.chave.enferrujada': 'Chave Enferrujada',
-  'item.missao.semNome-pedra': 'Pedra Sem Nome',
-  'item.fairtheoir-fragmento': 'Fragmento de Fairtheoir',
-  'item.consumivel.campo-preparacao': 'Preparado de Campo',
-}
+import type { AchadoDaBusca, DesfechoDoCompartimento, LugarDaMasmorra } from '@paralaxe/dominio'
+import { rotulosDosItens } from '@/compartilhado/apresentacao/rotulosDoJogo'
 
 /** Mantém o ID visível quando faltar rótulo, em vez de esconder o saque. */
-export const nomearItem = (id: string) => NOMES[id] ?? id
+export const nomearItem = (id: string) => rotulosDosItens[id] ?? id
 
 export const FRASES_DO_COMPARTIMENTO: Record<DesfechoDoCompartimento, string> = {
   selo: 'O Fragmento do Tratado se encaixa e o compartimento se abre. Dentro está o Selo de Dún Liath. Saia daqui com vida.',
@@ -25,7 +13,7 @@ export const FRASES_DO_COMPARTIMENTO: Record<DesfechoDoCompartimento, string> = 
   'ja-possui': 'O compartimento está aberto e vazio. O Selo de Dún Liath já é seu.',
 }
 
-export function descreverAchado(achado: AchadoDaBusca): { curto: string; frase: string; bom: boolean } {
+export function descreverAchado(achado: AchadoDaBusca, { idDaSucata }: Pick<LugarDaMasmorra, 'idDaSucata'>): { curto: string; frase: string; bom: boolean } {
   if (achado.tipo === 'nada') return { curto: 'Nada', frase: 'Só poeira e ferrugem.', bom: false }
   if (achado.tipo === 'farpa') return { curto: 'Farpas!', frase: `Farpas enferrujadas causam ${achado.quantidade} de dano.`, bom: false }
   if (achado.tipo === 'vida') return achado.quantidade > 0
@@ -34,5 +22,6 @@ export function descreverAchado(achado: AchadoDaBusca): { curto: string; frase: 
   if (achado.tipo === 'folego') return achado.quantidade > 0
     ? { curto: `+${achado.quantidade} Fôlego`, frase: `Água fresca recupera ${achado.quantidade} de Fôlego.`, bom: true }
     : { curto: 'Água fresca', frase: 'Havia água fresca, mas seu Fôlego já está cheio.', bom: true }
-  return { curto: 'Sucata', frase: 'Uma peça de Sucata de Dún Liath entrou na bolsa.', bom: true }
+  const nome = nomearItem(idDaSucata)
+  return { curto: nome, frase: `Uma peça de ${nome} entrou na bolsa.`, bom: true }
 }

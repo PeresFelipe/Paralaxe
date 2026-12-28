@@ -9,6 +9,7 @@ import { RECEITAS_INICIAIS_DE_FABRICACAO } from '../oficios/receitasDeFabricacao
 import { DEFINICOES_DE_EQUIPAMENTO } from './equipamento'
 import { HABILIDADES_DE_COMBATE, INIMIGOS } from '../combate/combate'
 import { DUN_LIATH_FACIL } from '../masmorra/masmorra'
+import { CILL_BHAITE_FACIL } from '../masmorra/mosteiro'
 import { CONQUISTAS } from './conquistas'
 import { NOMES_DOS_OFICIOS } from '../oficios/oficios'
 import { NOMES_DOS_TIPOS_DE_SALA } from '../masmorra/tiposDeSala'
@@ -34,6 +35,8 @@ export const ENTRADAS_DO_CODICE: readonly EntradaDoCodice[] = [
   ...INIMIGOS.map((item) => ({ id: `inimigo.${item.id}`, categoria: 'inimigo' as const, nome: item.nome, descricao: `Ameaça de nível ${item.nivelDeCombate}.` })),
   { id: `masmorra.${DUN_LIATH_FACIL.id}`, categoria: 'masmorra' as const, nome: DUN_LIATH_FACIL.nome, descricao: `${DUN_LIATH_FACIL.salas.length} salas conhecidas na Fortaleza Cinzenta.` },
   ...DUN_LIATH_FACIL.salas.map((item) => ({ id: `sala.${item.id}`, categoria: 'sala' as const, nome: item.nome, descricao: `${NOMES_DOS_TIPOS_DE_SALA[item.tipo]}.` })),
+  { id: `masmorra.${CILL_BHAITE_FACIL.id}`, categoria: 'masmorra' as const, nome: CILL_BHAITE_FACIL.nome, descricao: `${CILL_BHAITE_FACIL.salas.length} salas conhecidas no Mosteiro Alagado.` },
+  ...CILL_BHAITE_FACIL.salas.map((item) => ({ id: `sala.${item.id}`, categoria: 'sala' as const, nome: item.nome, descricao: `${NOMES_DOS_TIPOS_DE_SALA[item.tipo]}.` })),
   { id: ID_DA_DESCOBERTA_DO_ARQUIVO, categoria: 'sala' as const, nome: 'Arquivo Selado', descricao: `${NOMES_DOS_TIPOS_DE_SALA.secreta}.` },
   ...[...MEMORIAS_DA_PEDRA, NOME_DA_PEDRA].map(({ id, nome, texto }) => ({ id, categoria: 'memoria' as const, nome, descricao: texto })),
 ]
@@ -69,6 +72,7 @@ export function obterDescobertasComprovadas(partida: PartidaLocal): string[] {
   if (contarMemoriasOuvidas(partida.codice.idsDescobertos) === MEMORIAS_DA_PEDRA.length) ids.add(NOME_DA_PEDRA.id)
   const salasVisitadas = partida.masmorra.expedicaoAtiva?.idsDasSalasVisitadas ?? []
   salasVisitadas.forEach((id) => ids.add(`sala.${id}`))
+  if (partida.masmorra.expedicaoAtiva?.idDaDefinicaoDaMasmorra.startsWith('masmorra.cill-bhaite.') || partida.masmorra.dificuldadesDoMosteiro?.length) ids.add(`masmorra.${CILL_BHAITE_FACIL.id}`)
   if (partida.masmorra.expedicaoAtiva || partida.masmorra.dunLiathFacilConquistado) ids.add(`masmorra.${DUN_LIATH_FACIL.id}`)
   if (partida.masmorra.dunLiathFacilConquistado) DUN_LIATH_FACIL.salas.forEach((sala) => ids.add(`sala.${sala.id}`))
   return [...ids].filter((id) => ENTRADAS_DO_CODICE.some((entrada) => entrada.id === id))

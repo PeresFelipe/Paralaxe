@@ -11,6 +11,7 @@ import { criarSaidaDaConta } from '@/funcionalidades/conta/saidaDaConta'
 import { criarServidorDaConta } from '@/funcionalidades/conta/servidorDaConta'
 import { useConexao } from '@/funcionalidades/conta/useConexao'
 import { criarSincronizador, type Conflito, type SituacaoDaConta, type Sincronizador } from '@/funcionalidades/conta/sincronizacao'
+import { medidor } from '@/funcionalidades/medicao/medidor'
 import TelaDeAcesso from '@/funcionalidades/acesso/TelaDeAcesso'
 
 interface PropriedadesDaEntrada {
@@ -84,6 +85,17 @@ export default function EntradaDoJogo({ repositorioDePartidas, serializarBackup,
     window.addEventListener('pageshow', reabrir)
     return () => window.removeEventListener('pageshow', reabrir)
   }, [])
+
+  // A contagem de uso só vale para quem entrou no jogo. O dono do jogo, na conta de testes, não entra nos números.
+  useEffect(() => {
+    if (!sessao || sessao.testes) { medidor.parar(); return }
+    let atual = true
+    const conta = sessao.conta !== null
+    sessao.repositorio.listar().then(partidas => { if (atual) medidor.iniciar({ conta, novo: partidas.length === 0 }) }, () => { /* O próprio jogo explica a falha. */ })
+    return () => { atual = false }
+  }, [sessao])
+  // Outra aba tomou a vez: esta sai da contagem.
+  useEffect(() => () => medidor.parar(), [])
 
   // Outra aba tomou a vez: esta para de enviar para a conta.
   useEffect(() => () => desligar.current?.(), [])

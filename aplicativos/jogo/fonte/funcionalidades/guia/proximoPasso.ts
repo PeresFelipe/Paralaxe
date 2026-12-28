@@ -3,7 +3,7 @@
  * Tudo é deduzido da partida; nada aqui grava progresso, por isso partidas antigas pulam o que já fizeram.
  */
 import { descreverPedido, MORADORES_DOS_PEDIDOS, obterDefinicaoDeReceitaDeFabricacao, obterOfertaDoMercadoDePnj, obterPedidoMaisProximo, pedidoEstaPronto } from '@paralaxe/conteudo'
-import { NIVEL_MAXIMO_DE_PROFISSAO, obterDificuldadesDesbloqueadasDaMasmorra, obterProgressoDaMetaDaJornada, obterProgressoDoPedido, quadroPodeFechar, type DificuldadeDaMasmorra, type IdDaProfissao, type PartidaLocal } from '@paralaxe/dominio'
+import { IDS_DOS_LUGARES, LUGARES_DAS_MASMORRAS, lugarEstaAberto, NIVEL_MAXIMO_DE_PROFISSAO, obterDificuldadesVencidas, obterDificuldadesDesbloqueadasDaMasmorra, obterProgressoDaMetaDaJornada, obterProgressoDoPedido, obterReencontroComMira, quadroPodeFechar, type DificuldadeDaMasmorra, type IdDaProfissao, type IdDoLugar, type PartidaLocal } from '@paralaxe/dominio'
 import type { DestinoPrincipal } from '@/compartilhado/navegacao/tiposDeNavegacao'
 import { obterMissaoQueEspera, obterNomeDoMorador } from '@/funcionalidades/cidade/missoes/missoes'
 import { obterDestinoDoPedido } from '@/funcionalidades/cidade/pedidos/pedidos'
@@ -21,7 +21,8 @@ export type DestinoDoPasso =
   | { tipo: 'cartas' }
   /** Sem caminho, abre o último visitado. */
   | { tipo: 'servico'; caminho?: string }
-  | { tipo: 'masmorra' }
+  /** Sem lugar, abre Dún Liath. */
+  | { tipo: 'masmorra'; lugar?: IdDoLugar }
   | { tipo: 'taverna' }
   | { tipo: 'mercado' }
   | { tipo: 'reconstrucao' }
@@ -108,12 +109,34 @@ function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
   }
   if (partida.jornada.idsDasReceitasFabricadas.length === 0) return passoDeFabricacao(partida)
   if (!partida.combate.loboDerrotado) return {
-    id: 'lutar', numero: 4, titulo: 'Vença sua primeira luta',
-    texto: 'Há um perigo na Estrada Baixa. A luta é curta.',
-    textoNoLugar: 'Toque em Lutar. Seu trabalho espera e volta sozinho depois.', alvo: 'luta',
+    id: 'lutar', numero: 4, titulo: 'Vença o Lobo de Estrada',
+    texto: 'Ele ronda a Estrada Baixa. A luta é curta.',
+    textoNoLugar: 'Escolha o Lobo e toque em Lutar. Seu trabalho espera e volta sozinho depois.', alvo: 'luta',
     acao: 'Ir para a Estrada Baixa', destino: { tipo: 'servico' },
   }
   return null
+}
+
+/** Quantos dos quatro passos do tutorial já foram feitos. */
+export function contarPassosConcluidos(partida: PartidaLocal) {
+  return ((jaConheceOJogo(partida) ? null : obterPassoDoTutorial(partida)?.numero) ?? 5) - 1
+}
+
+/** Nível de ofício em que o menu se abre inteiro, mesmo para quem deixou o tutorial de lado. */
+const NIVEL_DO_MENU_COMPLETO = 10
+const MENU_POR_PASSO: Readonly<Record<number, readonly DestinoPrincipal[]>> = {
+  1: ['personagem', 'atividades'],
+  2: ['personagem', 'atividades', 'cartas'],
+  3: ['personagem', 'atividades', 'cartas'],
+  4: ['personagem', 'atividades', 'cartas', 'aventura'],
+}
+const MENU_COMPLETO: readonly DestinoPrincipal[] = ['personagem', 'atividades', 'cartas', 'aventura', 'cidade']
+
+/** Abas que já fazem sentido para quem está começando: cada passo do tutorial traz a sua. */
+export function obterAbasDoIniciante(partida: PartidaLocal): readonly DestinoPrincipal[] {
+  if (Object.values(partida.profissoes).some(({ nivel, prestigio }) => nivel >= NIVEL_DO_MENU_COMPLETO || prestigio > 0)) return MENU_COMPLETO
+  const numero = jaConheceOJogo(partida) ? null : obterPassoDoTutorial(partida)?.numero
+  return (numero && MENU_POR_PASSO[numero]) || MENU_COMPLETO
 }
 
 function obterPassoDaHistoria(partida: PartidaLocal, naAventura: boolean): ProximoPasso | null {
@@ -162,7 +185,10 @@ function obterPreparacao(partida: PartidaLocal): ProximoPasso | null {
 
 const nomesDasDificuldades: Record<DificuldadeDaMasmorra, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', impossivel: 'Impossível' }
 /** Nível em que a dificuldade fica razoável com equipamento da mesma fase, medido por simulação. */
-export const NIVEL_SUGERIDO: Record<DificuldadeDaMasmorra, number> = { facil: 1, normal: 10, dificil: 25, impossivel: 45 }
+export const NIVEL_SUGERIDO: Record<IdDoLugar, Record<DificuldadeDaMasmorra, number>> = {
+  'dun-liath': { facil: 1, normal: 10, dificil: 25, impossivel: 45 },
+  'cill-bhaite': { facil: 18, normal: 28, dificil: 40, impossivel: 55 },
+}
 
 /** O pedido mais perto de terminar. Aparece só nas telas de entrada; no resto do jogo basta o número no menu. */
 function obterPassoDoQuadro(partida: PartidaLocal): ProximoPasso | null {
@@ -196,8 +222,13 @@ function obterPassoDoQuadro(partida: PartidaLocal): ProximoPasso | null {
   }
 }
 
-/** Depois do contrato: cidade, pedidos, próxima dificuldade e Prestígio de ofício. */
+/** Depois do contrato: Mira na Taverna, cidade, pedidos, próxima dificuldade e Prestígio de ofício. */
 function obterMetaSeguinte(partida: PartidaLocal, naAventura: boolean): ProximoPasso | null {
+  if (obterReencontroComMira(partida) === 'primeira') return {
+    id: 'mira', numero: null, titulo: 'Reencontre Mira',
+    texto: 'Ela disse que estaria na Taverna, de costas para a parede.',
+    acao: 'Ir para a Taverna', destino: { tipo: 'taverna' },
+  }
   if (Object.values(partida.legado.distritos).every(nivel => nivel === 0)) return {
     id: 'reconstruir', numero: null, titulo: 'Reconstrua a cidade',
     texto: 'Cada obra dá um prêmio que vale para sempre. Escolha a primeira.',
@@ -214,21 +245,27 @@ function obterMetaSeguinte(partida: PartidaLocal, naAventura: boolean): ProximoP
   }
   const { masmorra, personagem: { nivel } } = partida
   const passoDoQuadro = obterPassoDoQuadro(partida)
-  const concluidas = masmorra.dificuldadesConcluidas ?? []
-  const proxima = obterDificuldadesDesbloqueadasDaMasmorra(masmorra)
-    .find(dificuldade => !concluidas.includes(dificuldade) && !(dificuldade === 'facil' && masmorra.dunLiathFacilConquistado))
-  const podeVencer = proxima !== undefined && nivel >= NIVEL_SUGERIDO[proxima]
+  // Entre as duas masmorras, a próxima vitória é a que pede o menor nível.
+  const proxima = IDS_DOS_LUGARES.filter(lugar => lugarEstaAberto(masmorra, lugar)).flatMap(lugar => {
+    const vencidas = obterDificuldadesVencidas(masmorra, lugar)
+    const dificuldade = obterDificuldadesDesbloqueadasDaMasmorra(masmorra, lugar).find(candidata => !vencidas.includes(candidata))
+    return dificuldade ? [{ lugar, dificuldade, sugerido: NIVEL_SUGERIDO[lugar][dificuldade] }] : []
+  }).toSorted((a, b) => a.sugerido - b.sugerido)[0]
+  const podeVencer = proxima !== undefined && nivel >= proxima.sugerido
   if (passoDoQuadro && !(naAventura && podeVencer)) return passoDoQuadro
   if (proxima) {
-    const sugerido = NIVEL_SUGERIDO[proxima]
+    const { lugar, dificuldade, sugerido } = proxima
+    const { nome: nomeDoLugar } = LUGARES_DAS_MASMORRAS[lugar]
+    const chave = lugar === 'dun-liath' ? dificuldade : `${lugar}-${dificuldade}`
+    const primeiraVisita = lugar !== 'dun-liath' && dificuldade === 'facil'
     if (nivel < sugerido) return {
-      id: `nivel-${proxima}`, numero: null, titulo: `Prepare-se para o ${nomesDasDificuldades[proxima]}`,
-      texto: `Chegue perto do nível ${sugerido} (você está no ${nivel}) e melhore seu equipamento antes de voltar a Dún Liath.`, ...irAoOficio,
+      id: `nivel-${chave}`, numero: null, titulo: primeiraVisita ? `Prepare-se para ${nomeDoLugar}` : `Prepare-se para o ${nomesDasDificuldades[dificuldade]}`,
+      texto: `Chegue perto do nível ${sugerido} (você está no ${nivel}) e melhore seu equipamento antes de ${primeiraVisita ? 'entrar em' : 'voltar a'} ${nomeDoLugar}.`, ...irAoOficio,
     }
     return {
-      id: `vencer-${proxima}`, numero: null, titulo: `Vença Dún Liath no ${nomesDasDificuldades[proxima]}`,
-      texto: 'Inimigos mais fortes, peças mais raras.',
-      acao: 'Preparar expedição', destino: { tipo: 'masmorra' }, longa: true,
+      id: `vencer-${chave}`, numero: null, titulo: primeiraVisita ? `Explore ${nomeDoLugar}` : `Vença ${nomeDoLugar} no ${nomesDasDificuldades[dificuldade]}`,
+      texto: primeiraVisita ? 'Outra parte do tratado ficou num mosteiro alagado.' : 'Inimigos mais fortes, peças mais raras.',
+      acao: 'Preparar expedição', destino: { tipo: 'masmorra', lugar }, longa: true,
     }
   }
   return semPrestigio ? {

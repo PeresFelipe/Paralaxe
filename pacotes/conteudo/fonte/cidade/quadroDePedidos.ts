@@ -4,7 +4,7 @@
  */
 import {
   caminhoEstaAberto, colecaoEstaNoMaximo, concluirPedidosCumpridos, consultarProjeto, contarParaPedido, ehEntrega, obterProgressoDoPedido, PEDIDOS_POR_QUADRO, quadroEstaLiberado,
-  totalDeMelhoriasDaCidade, trocarPedido, type IdDaProfissao, type ModoDoPedido, type PartidaLocal, type PedidoDoQuadro,
+  totalDeMelhoriasDaCidade, trocarPedido, type IdDaProfissao, type ModoDoPedido, type PartidaLocal, type PedidoDoQuadro, obterDificuldadesVencidas,
 } from '@paralaxe/dominio'
 import { ATIVIDADES_OCIOSAS_INICIAIS } from '../oficios/atividadesOciosas'
 import { CAMINHOS } from '../combate/caminhos'
@@ -14,15 +14,15 @@ import { obterPrecoDeVendaDoItem, SEGUNDOS_POR_MOEDA } from './mercado'
 import { PROJETOS_DA_CIDADE } from './projetosDaCidade'
 import { RECEITAS_INICIAIS_DE_FABRICACAO } from '../oficios/receitasDeFabricacao'
 
-/** Quem pede e por quê. As figuras são as mesmas que andam pelo mapa da cidade. */
-export const MORADORES_DOS_PEDIDOS: Readonly<Record<ModoDoPedido, { nome: string; figura: string; fala: string }>> = {
-  comida: { nome: 'Maeve', figura: 'camponesa', fala: 'A despensa da taverna está vazia.' },
-  luta: { nome: 'Conn', figura: 'guarda', fala: 'Os viajantes têm medo de passar.' },
-  masmorra: { nome: 'Orla', figura: 'maga', fala: 'Preciso de material da fortaleza.' },
-  carta: { nome: 'Fintan', figura: 'anciao', fala: 'Quero ver uma carta sua ficar mais forte.' },
-  obra: { nome: 'Dara', figura: 'ferreiro', fala: 'Falta uma obra para a rua ganhar vida.' },
-  coleta: { nome: 'Tadhg', figura: 'fazendeiro', fala: 'Meu estoque acabou antes da hora.' },
-  metalurgia: { nome: 'Ruad', figura: 'mineiro', fala: 'As ferramentas daqui já não aguentam.' },
+/** Quem pede e por quê. O retrato é o nome do arquivo em /arte/moradores. */
+export const MORADORES_DOS_PEDIDOS: Readonly<Record<ModoDoPedido, { nome: string; retrato: string; fala: string }>> = {
+  comida: { nome: 'Maeve', retrato: 'maeve', fala: 'A despensa da taverna está vazia.' },
+  luta: { nome: 'Conn', retrato: 'conn', fala: 'Os viajantes têm medo de passar.' },
+  masmorra: { nome: 'Orla', retrato: 'orla', fala: 'Preciso de material da fortaleza.' },
+  carta: { nome: 'Fintan', retrato: 'fintan', fala: 'Quero ver uma carta sua ficar mais forte.' },
+  obra: { nome: 'Dara', retrato: 'dara', fala: 'Falta uma obra para a rua ganhar vida.' },
+  coleta: { nome: 'Tadhg', retrato: 'tadhg', fala: 'Meu estoque acabou antes da hora.' },
+  metalurgia: { nome: 'Ruad', retrato: 'ruad', fala: 'As ferramentas daqui já não aguentam.' },
 }
 
 /** Fora das entregas, que pagam o preço do Mercado: a luta, a carta e a obra já rendem por si. */
@@ -85,7 +85,8 @@ function listarAlvos(partida: PartidaLocal, modo: ModoDoPedido): Alvo[] {
     case 'masmorra': {
       if (!masmorra.dunLiathFacilConquistado) return []
       const quantidade = masmorra.dificuldadesConcluidas?.includes('normal') ? 2 : 1
-      return [['item.dun-liath.viga', quantidade], ['item.dun-liath.sucata', quantidade * 3]].map(([alvo, total]) =>
+      return [['item.dun-liath.viga', quantidade], ['item.dun-liath.sucata', quantidade * 3],
+        ...(obterDificuldadesVencidas(masmorra, 'cill-bhaite').length > 0 ? [['item.mosteiro.bronze', 5] as const] : [])].map(([alvo, total]) =>
         ({ alvo: alvo as string, quantidade: total as number, moedas: Math.round((obterPrecoDeVendaDoItem(alvo as string) ?? 1) * (total as number)) }))
     }
     case 'carta': return colecaoEstaNoMaximo(partida, CARTAS) ? [] : [{ alvo: 'carta', quantidade: 1, moedas: MOEDAS_POR_PEDIDO }]
@@ -159,7 +160,7 @@ export function trocarPedidoDoQuadro(partida: PartidaLocal, modo: ModoDoPedido, 
 const nomesDosItens = new Map<string, string>([
   ...ATIVIDADES_OCIOSAS_INICIAIS.map(item => [item.idDaDefinicaoDoItemProduzido, item.nomeDoResultado] as const),
   ...RECEITAS_INICIAIS_DE_FABRICACAO.flatMap(({ saida }) => saida.tipo === 'item' ? [[saida.idDaDefinicao, saida.nome] as const] : []),
-  ['item.dun-liath.viga', 'Viga de Dún Liath'], ['item.dun-liath.sucata', 'Sucata de Dún Liath'],
+  ['item.dun-liath.viga', 'Viga de Dún Liath'], ['item.dun-liath.sucata', 'Sucata de Dún Liath'], ['item.mosteiro.bronze', 'Bronze de Sino'],
 ])
 
 export function descreverPedido({ modo, alvo, quantidade }: PedidoDoQuadro): string {

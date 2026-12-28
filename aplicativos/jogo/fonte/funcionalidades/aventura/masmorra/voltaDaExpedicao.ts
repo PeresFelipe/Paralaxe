@@ -1,8 +1,10 @@
-/** @file O que mudou na bolsa e no Banco ao sair de Dún Liath ou receber uma incursão. */
-import type { ItemObtido, PartidaLocal } from '@paralaxe/dominio'
+/** @file O que mudou na bolsa e no Banco ao sair de uma masmorra ou receber uma incursão. */
+import { obterLugarDaExpedicao, type ItemObtido, type PartidaLocal } from '@paralaxe/dominio'
 import { listarNomes } from '@/funcionalidades/aventura/caminhos/escolhas'
 
 export interface VoltaDaExpedicao {
+  /** Nome da masmorra de onde se voltou. */
+  lugar: string
   concluiu: boolean
   /** Tudo o que passou a ser do personagem, na bolsa ou no Banco. */
   trazidos: ItemObtido[]
@@ -37,6 +39,7 @@ export function lerVolta(antes: PartidaLocal, depois: PartidaLocal): VoltaDaExpe
   const daExpedicao = expedicao ? [{ inventario: expedicao.bolsaDaExpedicao, itensDeEquipamento: expedicao.equipamentosDaExpedicao }] : []
   const agora = contar(d, d.banco)
   return {
+    lugar: obterLugarDaExpedicao(antes.masmorra).nome,
     concluiu: expedicao?.concluido ?? false,
     trazidos: obterGanhos(contar(a, a.banco), agora),
     premios: expedicao ? obterGanhos(contar(a, a.banco, ...daExpedicao), agora) : [],

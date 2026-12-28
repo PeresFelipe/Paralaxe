@@ -90,7 +90,7 @@ export default function BancadaDoMercado({ partida, aoComprarOferta, aoVenderPil
                 size="sm"
                 disabled={ofertaEmCompra !== null || !podePagar}
                 loading={ofertaEmCompra === oferta.id}
-                aria-label={`Comprar ${oferta.nome} por ${oferta.preco} moedas`}
+                aria-label={`Comprar, ${oferta.preco} moedas: ${oferta.nome}`}
                 onClick={() => void comprar(oferta.id)}
               >
                 Comprar · {oferta.preco}

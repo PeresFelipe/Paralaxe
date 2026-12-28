@@ -1,5 +1,5 @@
 /**
- * @file Joga uma partida completa de Dún Liath no Chromium, numa cópia de testes descartável.
+ * @file Joga uma partida completa de Dún Liath e outra de Cill Bháite no Chromium, numa cópia de testes descartável.
  * Playthrough de Dún Liath no Chromium usando a cópia isolada do modo Debug.
  * Cada viewport usa IndexedDB descartável; nenhum save real é tocado.
  */
@@ -103,7 +103,7 @@ async function createPlayer(page) {
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await page.getByRole('button', { name: 'Criar personagem', exact: true }).click()
   // A abertura cobre a tela na primeira partida.
-  await page.getByRole('dialog', { name: 'Como jogar' }).getByRole('button', { name: 'Fechar Como jogar' }).click()
+  await page.getByRole('dialog', { name: 'Comece pela mineração' }).getByRole('button', { name: 'Começar a minerar' }).click()
   await waitGame(page)
 }
 // Configurações é uma página: no desktop a entrada fica no trilho lateral; no celular, no cabeçalho.
@@ -166,7 +166,7 @@ async function testIncursion(page, viewport) {
   assert(await page.locator('.jogo-trabalho-acesso').count() === 1,
     'O trabalho não foi retomado ao cancelar a Incursão.')
 }
-async function enterDungeon(page, viewport, testBack, testDifficulties) {
+async function enterDungeon(page, viewport, testBack, testDifficulties, place = 'Dún Liath') {
   if (testDifficulties) {
     for (const difficulty of ['Fácil', 'Normal', 'Difícil', 'Impossível']) {
       const button = page.getByRole('button', { name: difficulty, exact: true })
@@ -180,10 +180,10 @@ async function enterDungeon(page, viewport, testBack, testDifficulties) {
   await capture(page, viewport, 'preparacao', 'antes-da-expedicao')
   if (testBack) {
     await page.getByRole('button', { name: 'Voltar', exact: true }).click()
-    await page.getByRole('heading', { name: 'Dún Liath' }).waitFor({ state: 'visible' })
+    await page.getByRole('heading', { name: place }).waitFor({ state: 'visible' })
     await page.getByRole('button', { name: 'Preparar expedição', exact: true }).click()
   }
-  await page.getByRole('button', { name: 'Entrar em Dún Liath', exact: true }).click()
+  await page.getByRole('button', { name: 'Entrar em ' + place, exact: true }).click()
   // A primeira expedição pergunta a forma de jogar e abre o treino; este roteiro usa os botões.
   const forma = page.getByRole('heading', { name: 'Como você quer jogar?' })
   await forma.or(page.locator('#masmorra-execucao-titulo')).first().waitFor({ state: 'visible', timeout: 15000 })
@@ -220,7 +220,7 @@ async function verifyRiskControlsAndReload(page, viewport) {
   await capture(page, viewport, 'expedicao', 'bloqueios-durante-risco')
 
   const roomBefore = await label(page.locator('#masmorra-execucao-titulo'))
-  await page.locator('.trilha-navegacao').getByRole('button', { name: 'Aventura', exact: true }).click()
+  await page.getByRole('button', { name: 'Voltar para Aventura', exact: true }).click()
   await page.getByRole('heading', { name: 'Aventura', exact: true }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Voltar à expedição', exact: true }).click()
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible' })
@@ -310,14 +310,15 @@ async function resolveRoom(page, run, viewport) {
       // Combates são reproduzidos em tempo real; registre o estado ativo e espere a simulação.
       await page.getByRole('group', { name: 'Estado da luta' }).waitFor({ state: 'visible' })
       const guarda = page.getByRole('button', { name: 'Erguer guarda', exact: true })
-      if (run.combats.length === 0) {
+      const assistir = run.combats.length === 0 && !run.skipFights
+      if (assistir) {
         // A primeira luta é assistida até o fim, com uma guarda; as demais exercitam o atalho.
         await page.locator('button:not([aria-disabled="true"])').filter({ hasText: 'Erguer guarda' }).click()
         await page.getByRole('button', { name: /^Guarda em \d+s$/ }).waitFor({ state: 'visible' })
         assert(await guarda.count() === 0, 'A guarda não entrou em recarga depois de usada.')
       }
       await capture(page, viewport, run.phase, 'combate-em-andamento-' + slug(title))
-      if (run.combats.length > 0) {
+      if (!assistir) {
         const pular = page.getByRole('button', { name: 'Pular luta', exact: true })
         if (await pular.isVisible() && await pular.isEnabled()) await pular.click({ timeout: 1500 }).catch(() => {})
       }
@@ -334,7 +335,7 @@ async function resolveRoom(page, run, viewport) {
   // Evento com escolha: decide e só depois procura a saída da sala.
   const evento = page.getByRole('region', { name: 'O que você faz?' })
   if (await evento.count()) {
-    const escolha = evento.locator('button[aria-pressed]').first()
+    const escolha = evento.locator('button[aria-pressed]').nth(run.eventChoice ?? 0)
     const nome = (await escolha.locator('strong').first().textContent())?.trim() ?? ''
     if (viewport.isMobile) await escolha.tap()
     else await escolha.click()
@@ -345,7 +346,7 @@ async function resolveRoom(page, run, viewport) {
   }
 
   title = await label(page.locator('#masmorra-execucao-titulo'))
-  if (title === 'Salão do Último Vigia') {
+  if (title === 'Salão do Último Vigia' || title === 'Campanário') {
     const returnButton = page.getByRole('button', { name: 'Retornar à Cidade Livre', exact: true })
     if (await returnButton.count()) {
       await returnButton.click()
@@ -373,8 +374,8 @@ async function resolveRoom(page, run, viewport) {
     const archive = labels.findIndex(value => /porta sem insígnia|lacre de comando/i.test(value))
     if (archive >= 0) index = archive
     else if (labels.length > 1) index = 1
-  } else if (title === 'Porta do Último Vigia') {
-    const gate = labels.findIndex(value => /Abrir o portão/i.test(value))
+  } else if (title === 'Porta do Último Vigia' || title === 'Escada da Torre') {
+    const gate = labels.findIndex(value => /Abrir o portão|Subir ao campanário/i.test(value))
     assert(gate >= 0, 'A porta do chefe não ofereceu a opção de avançar.')
     index = gate
   }
@@ -396,7 +397,7 @@ async function resolveRoom(page, run, viewport) {
   }
   const confirmarRota = async (salaAnterior) => {
     const confirmar = routeSection.getByRole('button', {
-      name: /^(Confirmar escolha|Seguir por esta rota|Abrir o portão)$/,
+      name: /^(Confirmar escolha|Seguir por esta rota|Abrir o portão|Subir ao campanário)$/,
     })
     assert(await confirmar.count() === 1, 'Confirmação de rota não encontrada na sala: ' + salaAnterior)
     assert(await confirmar.isEnabled(), 'Confirmação de rota permaneceu desabilitada após a seleção na sala: ' + salaAnterior)
@@ -506,8 +507,22 @@ async function runViewport(browser, viewport) {
     assert(second.ended === 'chefe-derrotado', 'A segunda expedição não derrotou o chefe e retornou à Cidade.')
     assert(second.combats.length > 0, 'Nenhum combate foi efetivamente executado.')
     assert(second.combats.every(item => item.outcome === 'Vitória'), 'Um ou mais combates não foram vencidos.')
+
+    // No mosteiro, cada tela segue um dos caminhos: com a água baixa no computador, alta no celular.
+    await page.getByRole('button', { name: 'Ver Cill Bháite', exact: true }).click()
+    await page.getByRole('heading', { name: 'Cill Bháite' }).waitFor({ state: 'visible' })
+    await capture(page, viewport, 'mosteiro', 'entrada-do-mosteiro')
+    await enterDungeon(page, viewport, true, true, 'Cill Bháite')
+    const monastery = {
+      phase: 'mosteiro', protector: 'Poupar', firstBranch: 0, eventChoice: viewport.isMobile ? 1 : 0, skipFights: true,
+      extractAtRecovery: false, ended: null, roomsAdvanced: 0, combats: [], clearTested: true,
+    }
+    await playExpedition(page, monastery, viewport)
+    assert(monastery.ended === 'chefe-derrotado', 'A expedição de Cill Bháite não derrotou o chefe.')
     return {
       viewport: viewport.id,
+      monasteryRooms: monastery.roomsAdvanced,
+      monasteryCombats: monastery.combats,
       safeExtraction: first.ended,
       roomsAdvancedBeforeExtraction: first.roomsAdvanced,
       firstRunCombats: first.combats,
@@ -530,11 +545,15 @@ async function main() {
   try {
     const response = await fetch(base, { signal: AbortSignal.timeout(8000) })
     if (!response.ok) throw new Error('Preview indisponível: HTTP ' + response.status)
-    for (const viewport of viewports) {
+    // Cada tela tem o seu contexto e o seu armazenamento, então as duas partidas correm juntas.
+    const partidas = await Promise.allSettled(viewports.map(async viewport => {
       console.log('Playthrough em ' + viewport.id)
-      results.push(await runViewport(browser, viewport))
-      console.log('Playthrough concluído: ' + JSON.stringify(results[results.length - 1]))
-    }
+      const resultado = await runViewport(browser, viewport)
+      results.push(resultado)
+      console.log('Playthrough concluído: ' + JSON.stringify(resultado))
+    }))
+    const falha = partidas.find(({ status }) => status === 'rejected')
+    if (falha) throw falha.reason
     exigirConsoleLimpo(diagnostics)
   } catch (failure) {
     error = failure instanceof Error ? failure.message : String(failure)

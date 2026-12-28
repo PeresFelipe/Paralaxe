@@ -4,9 +4,11 @@
  * O detalhe da escolha informa risco e contexto, nunca o resultado exato. Nenhuma é a correta.
  */
 import type { RecursosDeCombate } from '../combate/tiposDeCombate'
+import { COMPORTAS, EVENTOS_DO_MOSTEIRO } from './eventosDoMosteiro'
 
 export const IDS_DOS_EVENTOS = ['barricada', 'deposito', 'ferido', 'vozes', 'soldado', 'suprimentos',
-  'partida-calma', 'saida-as-pressas', 'porta-sem-insignia', 'porta-reconhecida'] as const
+  'partida-calma', 'saida-as-pressas', 'porta-sem-insignia', 'porta-reconhecida',
+  'comporta-do-claustro', 'comporta-da-nave', 'livros-ao-varal', 'mesa-de-dois', 'marca-da-cheia'] as const
 export type IdDoEventoDaMasmorra = (typeof IDS_DOS_EVENTOS)[number]
 
 export interface EscolhaDoEvento {
@@ -18,8 +20,10 @@ export interface EscolhaDoEvento {
   /** Frações do máximo de cada recurso; negativas custam. A Vida nunca é gasta. */
   recursos?: Partial<Record<'vida' | 'mana' | 'folego', number>>
   itens?: ReadonlyArray<{ idDaDefinicao: string; quantidade: number }>
-  /** Sorteia uma peça da antiga guarnição. */
+  /** Sorteia uma peça do lugar. */
   peca?: true
+  /** Como a comporta deixa a água; decide quais salas dá para alcançar. */
+  agua?: NivelDaAgua
 }
 export interface EventoDaMasmorra {
   id: IdDoEventoDaMasmorra
@@ -31,6 +35,7 @@ export interface EventoDaMasmorra {
   /** Fora do sorteio comum; a geração decide quando aparece. */
   raro?: true
 }
+export type NivelDaAgua = 'baixa' | 'alta'
 export type DestinoDoProtetor = 'morto' | 'poupado'
 
 const sucata = (quantidade: number) => ({ idDaDefinicao: 'item.dun-liath.sucata', quantidade })
@@ -140,7 +145,7 @@ export const EVENTOS_DA_MASMORRA: readonly EventoDaMasmorra[] = [
 ]
 
 export function obterEventoDaMasmorra(id: string | undefined): EventoDaMasmorra | null {
-  return EVENTOS_DA_MASMORRA.find(evento => evento.id === id) ?? null
+  return [...EVENTOS_DA_MASMORRA, ...COMPORTAS, ...EVENTOS_DO_MOSTEIRO].find(evento => evento.id === id) ?? null
 }
 
 const somar = (atual: number, maximo: number, fracao = 0) => Math.max(0, Math.min(maximo, atual + Math.round(maximo * fracao)))

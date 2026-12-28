@@ -1,7 +1,7 @@
 /** @file Aba de pacotes: abrir, trocar o que sobra e como conseguir mais. */
 import { CARTAS } from "@paralaxe/conteudo";
 import { CARTAS_POR_PACOTE, colecaoEstaNoMaximo, obterTipoDoProximoPacote, MOEDAS_POR_PACOTE_EXCEDENTE, type PartidaLocal } from "@paralaxe/dominio";
-import { Button } from "@/compartilhado/componentes/interface";
+import { Button, Recolhivel } from "@/compartilhado/componentes/interface";
 import estilos from "./cartas.module.css";
 
 export default function PacotesDisponiveis({ partida, ocupado, aoAbrir, aoTrocar }: {
@@ -24,8 +24,10 @@ export default function PacotesDisponiveis({ partida, ocupado, aoAbrir, aoTrocar
             ? <Button variant="primary" loading={ocupado} onClick={aoTrocar}>Trocar {emPacotes} por {(pacotes * MOEDAS_POR_PACOTE_EXCEDENTE).toLocaleString("pt-BR")} moedas</Button>
             : <Button variant="primary" loading={ocupado} onClick={aoAbrir}>Abrir pacote</Button>}
         </div> : null}
+        <Recolhivel titulo="Como ganhar pacotes">
         <p className="atenuado">Escolha um pacote a cada Quadro de Pedidos completo, na Cidade. Ganhe outro a cada 10 níveis de um ofício, até o 80. A primeira vitória sobre cada chefe dos caminhos e em cada dificuldade de Dún Liath também dá um.</p>
         {noMaximo ? null : <p className="atenuado">Cada carta comum sai 4 vezes mais que cada incomum. Cartas no nível máximo não saem mais.</p>}
+        </Recolhivel>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 /** @file Histórias dos moradores dentro do Quadro de Pedidos: um cartão por morador e a janela da conversa. */
 import { useId, useState } from 'react'
-import { descreverPedido, MISSOES, MORADORES_DOS_PEDIDOS } from '@paralaxe/conteudo'
+import { descreverPedido, MISSOES } from '@paralaxe/conteudo'
 import {
   concluirCapitulo, contarCapitulosConcluidos, obterProgressoDoPedido, obterSituacaoDaMissao, obterTarefaDaMissao, responderNaMissao,
   type DefinicaoDaMissao, type PartidaLocal,
@@ -9,15 +9,12 @@ import { Button, Card, Modal, ProgressBar } from '@/compartilhado/componentes/in
 import type { DestinoDoPasso } from '@/funcionalidades/guia/proximoPasso'
 import { obterDestinoDoPedido } from '@/funcionalidades/cidade/pedidos/pedidos'
 import type { PersistirAlteracaoDaPartida } from '@/compartilhado/partida/alteracoesDaPartida'
+import RetratoDoMorador from '@/funcionalidades/cidade/retratos/RetratoDoMorador'
 import { obterNomeDoMorador } from './missoes'
 import estilos from './HistoriasDosMoradores.module.css'
 
 /** A conversa do capítulo que começa, o desfecho do que terminou ou tudo o que já aconteceu. */
 type Janela = { missao: DefinicaoDaMissao; tipo: 'conversa' | 'desfecho' | 'lembrancas' }
-
-function Retrato({ missao }: { missao: DefinicaoDaMissao }) {
-  return <img className={estilos.retrato} src={`/arte/mapa-da-cidade/${MORADORES_DOS_PEDIDOS[missao.morador].figura}.png`} alt="" />
-}
 
 function JanelaDaHistoria({ partida, janela: { missao, tipo }, ocupado, erro, aoResponder, aoFechar }: {
   partida: PartidaLocal; janela: Janela; ocupado: boolean; erro: string | null; aoResponder: (resposta: string) => void; aoFechar: () => void
@@ -30,9 +27,9 @@ function JanelaDaHistoria({ partida, janela: { missao, tipo }, ocupado, erro, ao
   return (
     <Modal className={estilos.janela} labelledBy={tituloId} onClose={aoFechar}>
       <header className={estilos.cabecalho}>
-        <Retrato missao={missao} />
+        <RetratoDoMorador modo={missao.morador} grande />
         <div><h2 id={tituloId}>{tipo === 'lembrancas' ? `A história de ${nome}` : capitulo?.titulo}</h2><p>{nome}</p></div>
-        <Button variant="ghost" size="sm" onClick={aoFechar}>Fechar</Button>
+        <Button variant="secondary" size="sm" onClick={aoFechar}>Fechar</Button>
       </header>
       {tipo === 'lembrancas' ? missao.capitulos.slice(0, concluidos).map(item => (
         <section key={item.titulo} className={estilos.texto}><h3>{item.titulo}</h3>{item.desfecho(partida).map(linha => <p key={linha}>{linha}</p>)}</section>
@@ -86,7 +83,7 @@ export default function HistoriasDosMoradores({ partida, aoPersistir, aoIr }: {
           return (
             <li key={missao.id}><Card appearance="soft" className={estilos.cartao}>
               <div className={estilos.morador}>
-                <Retrato missao={missao} />
+                <RetratoDoMorador modo={missao.morador} />
                 <div>
                   <h3>{missao.capitulos[concluidos]?.titulo ?? `A história de ${nome}`}</h3>
                   <p>{nome} · {situacao === 'concluida' ? 'Concluída' : `Capítulo ${concluidos + 1} de ${missao.capitulos.length}`}</p>

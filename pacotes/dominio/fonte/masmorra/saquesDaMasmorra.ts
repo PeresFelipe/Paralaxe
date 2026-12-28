@@ -4,6 +4,7 @@
 import { CHANCE_DE_RARO_POR_ANIMO } from '../oficios/animo'
 import type { RaridadeDoEquipamento } from '../personagem/equipamento'
 import type { PartidaLocal } from '../personagem/personagem'
+import type { SaqueDaMasmorra } from './lugaresDaMasmorra'
 import {
   CHANCES_POR_DIFICULDADE,
   CHANCE_DO_SELO,
@@ -74,6 +75,14 @@ export function sortearEquipamento(
 
   const raridade = sortearRaridade(aleatorio, raridadeLimiares.comum, raridadeLimiares.incomum, expedicao)
   return { idDaDefinicao, raridade, idsDosAfixos: sortearAfixos(aleatorio, raridade) }
+}
+
+/** Itens sempre entram; a peça depende do sorteio, feito só quando existe uma a sortear. */
+export function guardarSaque(execucao: ExpedicaoNaMasmorra, { itens = [], peca }: SaqueDaMasmorra, aleatorio: () => number): ExpedicaoNaMasmorra {
+  const bolsaDaExpedicao = itens.reduce((bolsa, item) => adicionarPilha(bolsa, item.idDaDefinicao, item.quantidade), execucao.bolsaDaExpedicao)
+  const ganhou = peca !== undefined && aleatorio() < peca.chance
+  return { ...execucao, bolsaDaExpedicao,
+    equipamentosDaExpedicao: ganhou ? [...execucao.equipamentosDaExpedicao, sortearEquipamento(aleatorio, peca.ids, peca, execucao)] : execucao.equipamentosDaExpedicao }
 }
 
 /**

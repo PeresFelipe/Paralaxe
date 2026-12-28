@@ -6,7 +6,9 @@ import type { DestinoPrincipal } from "@/compartilhado/navegacao/tiposDeNavegaca
 import BrasaoDoParalaxe from "@/compartilhado/componentes/marca/BrasaoDoParalaxe";
 import LogoDoParalaxe from "@/compartilhado/componentes/marca/LogoDoParalaxe";
 
-export default function BarraLateral({ destino, sugerido, bloqueada, trabalhos, pacotes, pedidos, aoIr }: {
+export default function BarraLateral({ abas, destino, sugerido, bloqueada, trabalhos, pacotes, pedidos, aoIr }: {
+  /** Abas já apresentadas pelo tutorial; nulo mostra todas. A aba aberta aparece sempre. */
+  abas: readonly DestinoPrincipal[] | null;
   destino: DestinoPrincipal;
   /** Para onde o guia aponta. */
   sugerido: DestinoPrincipal | null;
@@ -33,7 +35,7 @@ export default function BarraLateral({ destino, sugerido, bloqueada, trabalhos, 
             ["aventura", "Aventura", "espada-longa"],
             ["cidade", "Cidade", "torre"],
           ] as const
-        ).map(([id, rotulo, icone]) => (
+        ).filter(([id]) => abas === null || abas.includes(id) || destino === id).map(([id, rotulo, icone]) => (
           <Button
             variant="navigation"
             icon={<IconeDoJogo icone={icone} tamanho={32} />}
@@ -49,7 +51,8 @@ export default function BarraLateral({ destino, sugerido, bloqueada, trabalhos, 
             onClick={() => aoIr(id)}
           >
             <span>
-              {rotulo}
+              {/* O espaço separa o nome do número para quem comanda por voz ou leitor de tela. */}
+              {rotulo}{" "}
               {id === "atividades" ? <SeloDeNavegacao quantidade={trabalhos} /> : null}
               {id === "cartas" ? <SeloDeNavegacao quantidade={pacotes} /> : null}
               {id === "cidade" ? <SeloDeNavegacao quantidade={pedidos} /> : null}

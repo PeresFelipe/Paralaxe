@@ -1,4 +1,4 @@
-/** @file Porta de entrada de Dún Liath: na expedição, pergunta a forma de jogar, ensina e só então mostra a sala. */
+/** @file Porta de entrada das masmorras: na expedição, pergunta a forma de jogar, ensina e só então mostra a sala. */
 import BancadaDaMasmorra from '@/funcionalidades/aventura/masmorra/BancadaDaMasmorra'
 import type { PropriedadesDaMasmorra } from '@/funcionalidades/aventura/masmorra/useMasmorra'
 import EscolhaDaForma from '@/funcionalidades/aventura/masmorra/entrada/EscolhaDaForma'

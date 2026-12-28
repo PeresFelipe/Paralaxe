@@ -53,10 +53,11 @@ export function obterOfertaDoMercadoDePnj(ofertaId: string): OfertaDoMercadoDePn
  */
 export const SEGUNDOS_POR_MOEDA = 40
 
-/** Espólios de Dún Liath e dos caminhos. Documentos, chaves, relíquias e o fragmento do chefe não são vendidos. */
+/** Espólios das masmorras e dos caminhos. Documentos, chaves, relíquias e o fragmento do chefe não são vendidos. */
 const PRECO_DOS_ESPOLIOS: Readonly<Record<string, number>> = {
   'item.dun-liath.viga': 30,
   'item.dun-liath.sucata': 10,
+  'item.mosteiro.bronze': 12,
   'item.espolio.pena': 1,
   'item.espolio.couro': 2,
   'item.espolio.goma': 2,
@@ -65,7 +66,7 @@ const PRECO_DOS_ESPOLIOS: Readonly<Record<string, number>> = {
   'item.espolio.rubi': 25,
   'item.consumivel.carmesim-frasco': 8,
 }
-const EQUIPAMENTOS_SEM_VENDA: ReadonlySet<string> = new Set(['escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath'])
+const EQUIPAMENTOS_SEM_VENDA: ReadonlySet<string> = new Set(['escudo.ultimo-vigia', 'reliquia.selo-de-dun-liath', 'escudo.da-comporta', 'reliquia.sino-mudo'])
 
 function calcularSegundosDeTrabalho() {
   // O espólio usado numa peça vale nela o mesmo que vale sozinho.

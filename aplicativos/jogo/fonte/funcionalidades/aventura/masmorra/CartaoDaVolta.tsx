@@ -7,7 +7,7 @@ import { descreverIdaAoBanco, type VoltaDaExpedicao } from './voltaDaExpedicao'
 import estilos from './CartaoDaVolta.module.css'
 
 export default function CartaoDaVolta({ volta, aoFechar }: { volta: VoltaDaExpedicao; aoFechar: () => void }) {
-  const { concluiu, trazidos, premios, moedas } = volta
+  const { lugar, concluiu, trazidos, premios, moedas } = volta
   const banco = descreverIdaAoBanco(volta)
   const titulo = useRef<HTMLHeadingElement>(null)
   // A página chega rolada pela masmorra; sem isto o cartão nasceria fora da vista.
@@ -17,7 +17,7 @@ export default function CartaoDaVolta({ volta, aoFechar }: { volta: VoltaDaExped
   }, [])
   return (
     <Card as="section" className={estilos.volta} aria-labelledby="volta-titulo">
-      <h2 ref={titulo} id="volta-titulo" tabIndex={-1}>{concluiu ? 'Dún Liath concluída' : 'Você voltou em segurança'}</h2>
+      <h2 ref={titulo} id="volta-titulo" tabIndex={-1}>{concluiu ? `${lugar} concluída` : 'Você voltou em segurança'}</h2>
       {trazidos.length ? <ListaDeItens itens={trazidos} rotulo="O que você trouxe" /> : <p className="atenuado">Você não trouxe nenhum item.</p>}
       {premios.length ? <p>Prêmio da primeira conclusão: <strong data-tom="raro">{listarNomes(premios)}</strong>.</p> : null}
       {moedas > 0 ? <p>Pagamento do contrato: <strong data-tom="ganho">+{moedas} {moedas === 1 ? 'moeda' : 'moedas'}</strong>.</p> : null}

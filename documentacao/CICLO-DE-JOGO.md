@@ -141,7 +141,7 @@ Nasceu como "Vigor". O nome mudou porque o jogo já tem o atributo Vigor e o Fô
 
 - Dún Liath ganha uma condição por expedição, visível antes de entrar e trocável: mais inimigos e mais espólio, menos cura e mais fragmento.
 - Cada Prestígio traz um quadro com pedidos próprios. Hoje ele troca principalmente a lista de materiais.
-- Depois: segunda masmorra, com espólios para uma nova leva de obras.
+- Feito: a segunda masmorra, Cill Bháite, traz o Bronze de Sino para três obras de nível 5.
 
 ## Vida Real (primeira parte feita na 0.21.0)
 
@@ -173,8 +173,8 @@ São ferramentas que aumentam acesso no curto prazo e, segundo o estudo de 2022,
 
 ## Como saber se funcionou
 
-O jogo não mede retorno de jogadores hoje. Referência de 2025 para jogos de celular, segundo o [resumo da GameAnalytics](https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks): na mediana, cerca de 22% voltam no dia seguinte, menos de 4% depois de 7 dias e menos de 1% depois de 30. Não achamos número próprio para RPG idle.
+O jogo mede retorno, tempo por tela e tutorial em somas anônimas; veja [Contagem de uso](implementacao/CONTAGEM-DE-USO.md). Referência de 2025 para jogos de celular, segundo o [resumo da GameAnalytics](https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks): na mediana, cerca de 22% voltam no dia seguinte, menos de 4% depois de 7 dias e menos de 1% depois de 30. Não achamos número próprio para RPG idle.
 
 - **Por simulação, antes de publicar:** nenhum modo rende mais que o dobro de outro por hora ativa, e nenhum é inútil em alguma faixa de nível.
 - **Com 5 a 10 pessoas:** quantos modos usaram em três dias, sem instrução, e o que pretendiam fazer ao voltar.
-- **Com dados anônimos, se for aprovado:** retorno em 1, 7 e 30 dias e quantos modos por semana. Exige consentimento e mudança na política de privacidade.
+- **Com a contagem de uso:** retorno em 1, 7 e 30 dias, tempo em cada modo e em que passo do tutorial as pessoas param.

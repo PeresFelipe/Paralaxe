@@ -5,7 +5,7 @@ import { obterIconeDoItem, type NomeDoIconeDoJogo } from "@/compartilhado/aprese
 import { useMemo, useState } from 'react'
 import { Button, Card, ProgressBar } from '@/compartilhado/componentes/interface'
 import { DISTRITOS_DA_CIDADE, ESTAGIOS_DA_CIDADE, PREMIO_DA_OBRA, PROJETOS_DA_CIDADE } from '@paralaxe/conteudo'
-import { consultarProjeto, estagioDoLegado, totalDeMelhoriasDaCidade, LIMIARES_DOS_ESTAGIOS, type IdDoDistrito, type PartidaLocal, type SituacaoDoProjeto } from '@paralaxe/dominio'
+import { consultarProjeto, obterNivelMaximoDoDistrito, estagioDoLegado, totalDeMelhoriasDaCidade, LIMIARES_DOS_ESTAGIOS, type IdDoDistrito, type PartidaLocal, type SituacaoDoProjeto } from '@paralaxe/dominio'
 import CenarioDoMapa from '@/funcionalidades/cidade/mapa/CenarioDoMapa'
 import { obterOrigemCurta } from '@/funcionalidades/inventario/informacoesDosItens'
 import estilos from './LegadoDaCidade.module.css'
@@ -120,7 +120,7 @@ export function PainelDeProjetos({ partida, aoConcluirProjeto }: { partida: Part
           <Card appearance="soft" key={projeto.id} className={estilos.projeto}>
             <div className={estilos.topoProjeto}>
               <IconeDoJogo icone={ICONES[projeto.distrito]} tamanho={40} />
-              <div><h2>{projeto.nome}</h2><p className="atenuado">{DISTRITOS_DA_CIDADE.find(d => d.id === projeto.distrito)?.nome} · obra {projeto.nivel} de 4</p></div>
+              <div><h2>{projeto.nome}</h2><p className="atenuado">{DISTRITOS_DA_CIDADE.find(d => d.id === projeto.distrito)?.nome} · obra {projeto.nivel} de {obterNivelMaximoDoDistrito(projeto.distrito)}</p></div>
             </div>
             <p className="atenuado">{projeto.descricao}</p>
             <p data-tom="ganho">Prêmio: {PREMIO_DA_OBRA[projeto.distrito](1)}</p>

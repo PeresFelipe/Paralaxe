@@ -126,7 +126,9 @@ describe('conta lembrada', () => {
 
   it('só oferece o Google onde ele funciona', () => {
     expect(obterDisponibilidadeDoGoogle('', {})).toBe('sem-configuracao')
-    expect(obterDisponibilidadeDoGoogle(CLIENTE, { Capacitor: {} })).toBe('aplicativo')
+    expect(obterDisponibilidadeDoGoogle(CLIENTE, { Capacitor: { isNativePlatform: () => true } })).toBe('aplicativo')
+    // No navegador, a vibração também cria esta ponte: o Google continua disponível.
+    expect(obterDisponibilidadeDoGoogle(CLIENTE, { Capacitor: { isNativePlatform: () => false } })).toBe('pronto')
     expect(obterDisponibilidadeDoGoogle(CLIENTE, {})).toBe('pronto')
   })
 })

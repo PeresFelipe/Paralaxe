@@ -4,6 +4,7 @@
  * arquivo não sorteia ataques nem altera partidas. Os IDs também são usados nas partidas salvas.
  */
 import { INIMIGOS_DOS_CAMINHOS } from './caminhos'
+import { INIMIGOS_DO_MOSTEIRO } from './inimigosDoMosteiro'
 import { TECNICAS_DAS_LICOES } from './licoesDeTecnica'
 import { CONSUMIVEIS_DE_PRESTIGIO } from '../personagem/conteudoDePrestigios'
 import { CONSUMIVEIS_DE_ESPOLIOS } from '../oficios/receitasDeEspolios'
@@ -470,6 +471,7 @@ export const INIMIGOS = [
     ],
     recompensaDeXp: 120,
   },
+  ...INIMIGOS_DO_MOSTEIRO,
 ] as const satisfies readonly DefinicaoDeInimigo[]
 
 /** Consulta habilidades do jogador; null impede resolver uma técnica cujo conteúdo não está disponível. */

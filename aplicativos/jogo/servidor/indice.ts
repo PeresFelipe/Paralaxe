@@ -7,16 +7,22 @@ import { confirmarContaGoogle, lerFimDoComprovante } from '../fonte/funcionalida
 import { ID_PUBLICO_DO_CLIENTE } from '../fonte/funcionalidades/conta/idDoCliente'
 import { DURACAO_DA_SESSAO_EM_SEGUNDOS, LIMITE_DA_PARTIDA, responder } from './contaDoJogador'
 import type { Ambiente } from './contratos'
+import { lerEnvio } from './medicoes'
 
 export { ContaDoJogador } from './contaDoJogador'
+export { MedicoesDoJogo } from './medicoes'
 
 const COOKIE = '__Host-paralaxe'
 const LIMITE_DO_CORPO = LIMITE_DA_PARTIDA * 2
 const LIMITE_DO_LOGIN = 10_000
+const LIMITE_DA_MEDICAO = 5_000
+/** Endereço de onde o aplicativo Android abre o jogo. Só a contagem de uso aceita pedidos dele. */
+const ORIGEM_DO_APLICATIVO = 'https://localhost'
 const VALIDADE_DAS_CHAVES_EM_MS = 10 * 60 * 1000
 const PARTIDA = /^\/api\/partidas\/([\w-]{1,80})$/
 const ROTAS: Record<string, readonly string[]> = {
   '/api/sessao': ['GET', 'POST', 'DELETE'], '/api/partidas': ['GET'], '/api/conta': ['DELETE'],
+  '/api/medicao': ['POST', 'OPTIONS'], '/api/painel': ['GET'],
 }
 
 const criarCookie = (valor: string, segundos: number) =>
@@ -90,12 +96,34 @@ async function abrirSessao(pedido: Request, ambiente: Ambiente) {
   return responder({ testes }, 200, { 'Set-Cookie': criarCookie(`${id}.${segredo}`, DURACAO_DA_SESSAO_EM_SEGUNDOS) })
 }
 
+const chamarMedicoes = (ambiente: Ambiente, metodo: string, corpo?: unknown) =>
+  ambiente.MEDICOES.get(ambiente.MEDICOES.idFromName('geral')).fetch(new Request('https://medicoes/', { method: metodo, ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }) }))
+
+/** Depois do limite do dia, o servidor responde sozinho por um tempo, sem gastar a cota que o save usa. */
+let medicaoParadaAte = 0
+const PAUSA_DA_MEDICAO_EM_MS = 10 * 60 * 1000
+
+/** Contagem de uso, sem conta e sem cookie. */
+async function medir(pedido: Request, ambiente: Ambiente, origem: string) {
+  const daqui = pedido.headers.get('Origin')
+  if (daqui !== origem && daqui !== ORIGEM_DO_APLICATIVO) return responder({ erro: 'Origem não aceita.' }, 403)
+  const liberar: Record<string, string> = daqui === ORIGEM_DO_APLICATIVO ? { 'Access-Control-Allow-Origin': ORIGEM_DO_APLICATIVO, Vary: 'Origin' } : {}
+  if (pedido.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...liberar, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } })
+  const envio = lerEnvio(await lerCorpo(pedido, LIMITE_DA_MEDICAO) ?? {})
+  if (!envio) return responder({ erro: 'Pedido inválido.' }, 400, liberar)
+  if (medicaoParadaAte > Date.now()) return responder({ parar: true }, 200, liberar)
+  const { parar } = await (await chamarMedicoes(ambiente, 'POST', envio)).json() as { parar: boolean }
+  if (parar) medicaoParadaAte = Date.now() + PAUSA_DA_MEDICAO_EM_MS
+  return responder({ parar }, 200, liberar)
+}
+
 async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
   const { pathname, origin } = new URL(pedido.url)
   const partida = PARTIDA.exec(pathname)?.[1]
   const metodos = partida ? ['PUT', 'DELETE'] : ROTAS[pathname]
   if (!metodos) return responder({ erro: 'Endereço não encontrado.' }, 404)
   if (!metodos.includes(pedido.method)) return responder({ erro: 'Método não aceito.' }, 405, { Allow: metodos.join(', ') })
+  if (pathname === '/api/medicao') return medir(pedido, ambiente, origin)
   // Além do SameSite: nenhuma outra página pode mudar algo em nome de quem está conectado.
   if (pedido.method !== 'GET' && pedido.headers.get('Origin') !== origin) return responder({ erro: 'Origem não aceita.' }, 403)
   if (pathname === '/api/sessao' && pedido.method === 'POST') return abrirSessao(pedido, ambiente)
@@ -104,6 +132,8 @@ async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
   // Perguntar se há sessão é comum em quem joga sem conta; a resposta normal evita um erro no console a cada visita.
   if (!sessao && pathname === '/api/sessao' && pedido.method === 'GET') return responder({ semSessao: true })
   if (!sessao) return responder({ erro: 'Entre com o Google.' }, 401)
+  // O painel é de quem está na lista do segredo; para os outros, é como se não existisse.
+  const abrindoPainel = pathname === '/api/painel'
   let corpo: Record<string, unknown> | undefined
   if (partida && pedido.method === 'PUT') {
     const lido = await lerCorpo(pedido, LIMITE_DO_CORPO)
@@ -112,11 +142,15 @@ async function atender(pedido: Request, ambiente: Ambiente): Promise<Response> {
     corpo = { versaoBase: lido.versaoBase, conteudo: lido.conteudo }
   }
   let resposta
-  try { resposta = await chamarConta(ambiente, sessao.conta, sessao.segredo, pathname.slice('/api'.length), pedido.method, corpo) }
+  try { resposta = await chamarConta(ambiente, sessao.conta, sessao.segredo, abrindoPainel ? '/sessao' : pathname.slice('/api'.length), pedido.method, corpo) }
   catch (falha) {
     // Cookie adulterado: o ID não pertence a este espaço de contas.
     if (falha instanceof TypeError) return responder({ erro: 'Entre com o Google.' }, 401, { 'Set-Cookie': criarCookie('', 0) })
     throw falha
+  }
+  if (abrindoPainel && resposta.ok) {
+    const { testes } = await resposta.json() as { testes: boolean }
+    return testes ? responder(await (await chamarMedicoes(ambiente, 'GET')).json()) : responder({ erro: 'Endereço não encontrado.' }, 404)
   }
   // Excluir um personagem mantém a sessão; sair e apagar a conta, não.
   const encerrou = (pedido.method === 'DELETE' && !partida) || resposta.status === 401

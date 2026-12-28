@@ -11,7 +11,7 @@ import estilos from '@/funcionalidades/aventura/masmorra/masmorra.module.css'
 
 export interface PocaoDaLuta { espaco: 0 | 1; idDaDefinicao: string; nome: string; quantidade: number }
 
-function Barra({ nome, valor, maximo, tipo, curta = false }: { curta?: boolean; nome: string; valor: number; maximo: number; tipo: 'vida' | 'inimigo' | 'folego' | 'mana' }) {
+function Barra({ nome, valor, maximo, tipo, curta = false }: { curta?: boolean; nome: string; valor: number; maximo: number; tipo: 'vida' | 'parceira' | 'inimigo' | 'folego' | 'mana' }) {
   const atual = Math.max(0, Math.round(valor))
   return (
     <div className={estilos.barra} data-tipo={tipo}>
@@ -22,9 +22,14 @@ function Barra({ nome, valor, maximo, tipo, curta = false }: { curta?: boolean; 
   )
 }
 
-export function BarrasDaLuta({ nome, recursos, momento, inimigo }: {
+export function BarrasDaLuta({ nome, recursos, momento, inimigo, parceira }: {
+  /** Antes do primeiro golpe, a vida dela ainda não está no registro. */
+  parceira?: { nome: string; vida: number; vidaMaxima: number } | null
   nome: string; recursos: RecursosDeCombate; momento: MomentoDaLuta; inimigo: { nome: string; vidaMaxima: number }
 }) {
+  const emDupla = parceira && momento.foco
+  const golpe = momento.aviso ? `${momento.aviso}!` : emDupla ? 'Próximo golpe:' : 'Próximo golpe'
+  const alvo = momento.foco === 'parceira' ? `em ${parceira?.nome}` : 'em você'
   return (
     <div className={estilos.barras} role="group" aria-label="Estado da luta">
       <div>
@@ -33,11 +38,12 @@ export function BarrasDaLuta({ nome, recursos, momento, inimigo }: {
           <Barra nome="Mana" valor={momento.mana} maximo={recursos.manaMaxima} tipo="mana" curta />
           <Barra nome="Fôlego" valor={momento.folego} maximo={recursos.folegoMaximo} tipo="folego" curta />
         </div>
+        {parceira ? <Barra nome={momento.vidaDaParceira === 0 ? `${parceira.nome} recuou` : parceira.nome} valor={momento.vidaDaParceira ?? parceira.vida} maximo={parceira.vidaMaxima} tipo="parceira" /> : null}
       </div>
       <div>
         <Barra nome={inimigo.nome} valor={momento.vidaDoInimigo ?? inimigo.vidaMaxima} maximo={inimigo.vidaMaxima} tipo="inimigo" />
         <div className={estilos.golpe} data-perto={momento.segundosAteOGolpe !== null && momento.segundosAteOGolpe <= GUARDA_ATIVA.janelaPerfeitaEmSegundos} data-aviso={Boolean(momento.aviso)}>
-          <span>{momento.aviso ? `${momento.aviso}!` : 'Próximo golpe'}</span>
+          <span>{emDupla ? `${golpe} ${alvo}` : golpe}</span>
           <span className={estilos.barraTrilho}><span style={{ inlineSize: `${momento.progressoDoGolpe * 100}%` }} /></span>
         </div>
       </div>
