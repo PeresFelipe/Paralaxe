@@ -5,7 +5,7 @@ Resumo do trabalho feito com o dono do projeto até 28/12/2026, para outra conve
 ## Onde paramos
 
 - **Versão 0.33.0**, já na `features/automacaoIA` (PR #72) e publicada em https://paralaxe.felipe-peres.workers.dev.
-- `develop` e `main` estão atrás: não receberam o PR #71 nem o #72. Só atualizar quando o dono pedir.
+- `develop` e `main` estão atrás: não receberam o PR #71 nem o #72. Só atualizar quando o dono pedir. O `README.md` foi editado dos dois lados e vai dar conflito nesse merge.
 - Não havia outro PR aberto quando este arquivo foi escrito.
 
 | Branch | Papel |
