@@ -1,18 +1,25 @@
 # Continuidade: como seguir deste ponto
 
-Resumo do trabalho feito com o dono do projeto até 28/12/2026, para outra conversa continuar sem perguntar tudo de novo. As regras permanentes estão em [CLAUDE.md](../CLAUDE.md). O repositório é público: não escreva aqui e-mail, nome de jogador, chave ou senha.
+Resumo atualizado em 28/12/2026, para outra conversa continuar sem perguntar tudo de novo. As regras permanentes estão em [CLAUDE.md](../CLAUDE.md). O repositório é público: não escreva aqui e-mail, nome de jogador, chave ou senha.
 
 ## Onde paramos
 
 - **Versão 0.33.0**, já na `features/automacaoIA` (PR #72) e publicada em https://paralaxe.felipe-peres.workers.dev.
-- `develop` e `main` estão atrás: não receberam o PR #71 nem o #72. Só atualizar quando o dono pedir. O `README.md` foi editado dos dois lados e vai dar conflito nesse merge.
-- Não havia outro PR aberto quando este arquivo foi escrito.
+- O PR #74 integra `features/automacaoIA` em `develop`. O conflito do `README.md` foi resolvido mantendo o conteúdo mais recente da branch de origem e incorporando os links documentais que existiam em `develop`.
+- As quatro capturas de `documentacao/capturas/` já estavam nas duas branches com os mesmos conteúdos; nenhuma foi substituída ou duplicada.
+- `develop` ainda não recebeu o merge do PR #74. `main` permanece intacta e só deve receber a integração depois de `develop` ser validada.
 
 | Branch | Papel |
 | --- | --- |
 | `features/automacaoIA` | Recebe o trabalho. Cada mudança nela publica o site sozinha, pelo Cloudflare |
 | `develop` e `main` | Recebem de `automacaoIA`, nesta ordem, a pedido. Geram o APK de teste |
 | Branch nova | Sai de `automacaoIA` e volta por PR |
+
+## Integração das branches — PR #74
+
+A solicitação de propagar `features/automacaoIA` para `develop` e, depois, para `main` está em andamento. A divergência de conteúdo identificada no README foi reconciliada sem descartar a descrição mais nova do jogo, o comando `pnpm cobertura`, o caminho atual do catálogo de créditos ou as referências documentais de ambas as versões. O PR mantém a branch `develop` como ancestral da branch de origem por meio de um commit de integração; o merge no destino e a validação local ainda são etapas separadas.
+
+Não foram executados nesta sessão `pnpm mapa`, `pnpm verificar`, `pnpm compilar`, testes de navegador ou validação do APK. A situação dos checks automáticos deve ser conferida no próprio PR antes de integrar em `develop`.
 
 ## O que entrou por último
 
@@ -30,7 +37,6 @@ Foram oferecidas e **não** aprovadas. Não fazer sem um "sim":
 
 1. Levar a luta em tela cheia também para as masmorras. Elas ainda usam o desenho antigo, em `funcionalidades/aventura/masmorra/BancadaDaMasmorra.tsx` e `masmorra/luta/PainelDaLuta.tsx`.
 2. Fazer o botão ou gesto de voltar do celular voltar uma tela dentro do jogo.
-3. Levar `automacaoIA` para `develop` e `main`.
 
 ## O que depende do dono
 

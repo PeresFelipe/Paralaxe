@@ -104,6 +104,14 @@ O [índice da documentação](documentacao/README.md) separa o que vale hoje do 
 - [Fluxograma do jogo](documentacao/arquitetura/FLUXOGRAMA-DO-JOGO.md): como tudo funciona, em desenhos.
 - [Mapa de arquivos](documentacao/arquitetura/MAPA-DE-ARQUIVOS.md): o que cada arquivo faz.
 - [Projeto do jogo (GDD)](documentacao/GDD.md) e [GDD comparado com o jogo](documentacao/GDD-E-O-JOGO.md): o que existe, o que mudou e o que falta.
+- [Ciclo de jogo](documentacao/CICLO-DE-JOGO.md): progressão e retorno sem cobranças.
+- [Experiência do jogador](documentacao/implementacao/EXPERIENCIA-DO-JOGADOR.md) e [UX-GDD](documentacao/UX-GDD.md): navegação e comportamento das telas.
+- [Design system](documentacao/design-system/DESIGN_SYSTEM.md): tokens e padrões visuais.
+- [Guia do código](documentacao/implementacao/GUIA-DO-CODIGO.md): leitura por arquivo e fluxos.
+- [Tecnologias e decisões](documentacao/arquitetura/STACK-TECNOLOGICO-2026.md): stack e limites da arquitetura.
+- [Revisão de segurança](documentacao/implementacao/REVISAO-DE-SEGURANCA-2026-12-23.md).
+- [Contagem de uso](documentacao/implementacao/CONTAGEM-DE-USO.md): dados coletados e painel de observação.
+- [Logo](documentacao/identidade/LOGO.md).
 
 ## Créditos e licenças
 
