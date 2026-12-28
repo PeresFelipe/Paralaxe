@@ -13,6 +13,12 @@ test('aceita mensagens de commit com prefixos em português', () => {
   assert.equal(validarAssuntoDeCommit('docs: registrar auditoria e direcao visual'), true);
 });
 
+test('aceita títulos automáticos de merge produzidos pelo GitHub', () => {
+  assert.equal(validarAssuntoDeCommit('Merge pull request #72 from PeresFelipe/features/bibliotecas-novas'), true);
+  assert.equal(validarAssuntoDeCommit('Merge pull request #71 from PeresFelipe/features/telas-sem-rolagem-longa'), true);
+  assert.equal(validarAssuntoDeCommit('Merge branch feature into develop'), false);
+});
+
 test('rejeita prefixos de commit em inglês ou sem convenção', () => {
   assert.equal(validarAssuntoDeCommit('fix: corrigir cálculo'), false);
   assert.equal(validarAssuntoDeCommit('Add new feature'), false);

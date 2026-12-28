@@ -18,7 +18,10 @@ const nomesDePastaLegados = new Set(['components', 'features', 'hooks', 'service
 const extensoesDeFonte = new Set(['.ts', '.tsx', '.css']);
 
 export function validarAssuntoDeCommit(assunto) {
-  const prefixo = assunto.trim().match(/^([a-z]+):\s+\S/iu)?.[1]?.toLowerCase();
+  const assuntoNormalizado = assunto.trim();
+  // O GitHub cria estes assuntos em inglês ao mesclar PRs; não são escritos pelo autor.
+  if (/^Merge pull request #\d+ from [^/\s]+\/\S+$/u.test(assuntoNormalizado)) return true;
+  const prefixo = assuntoNormalizado.match(/^([a-z]+):\s+\S/iu)?.[1]?.toLowerCase();
   return Boolean(prefixo && (tiposDeCommit.includes(prefixo) || prefixo === 'docs'));
 }
 
