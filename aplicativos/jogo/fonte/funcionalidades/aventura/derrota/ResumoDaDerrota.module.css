@@ -1,0 +1,8 @@
+.raiz { display: grid; gap: var(--ui-space-3); min-width: 0; }
+.raiz :is(p, h4) { margin: 0; }
+.raiz h4 { font-size: var(--ui-font-size-md); }
+.causas, .conselhos { display: grid; gap: var(--ui-space-2); margin: 0; }
+.causas { padding: 0; list-style: none; }
+.conselhos { padding-inline-start: var(--ui-space-5); }
+.causas > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ui-space-1) var(--ui-space-3); font-variant-numeric: tabular-nums; }
+.causas > li > :last-child { grid-column: 1 / -1; }

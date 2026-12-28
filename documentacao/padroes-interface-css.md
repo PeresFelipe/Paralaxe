@@ -72,7 +72,7 @@ Os tokens antigos de outras partes dos ofícios ainda existem e devem ser migrad
 somente após conferir seus consumidores. Não renomear tokens em massa às cegas.
 
 ## Proteções automatizadas
-- `pnpm analisar` executa `ferramentas/verificarCssModules.mjs` para bloquear
+- `pnpm analisar` executa `ferramentas/verificacoes/verificarCssModules.mjs` para bloquear
   acessos estáticos como `estilos.layout` quando a classe não existe no CSS Module.
   O script não resolve nomes dinâmicos (`styles[variant]`), que exigem testes próprios.
 - `styles/ContrasteDeTemas.test.ts` exige contraste mínimo de 4,5:1 para

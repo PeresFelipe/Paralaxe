@@ -1,0 +1,3 @@
+/* Os rostos têm 24 pontos: 48 e 72 são múltiplos exatos, para nenhum pixel borrar. A borda fica fora da conta. */
+.retrato { box-sizing: content-box; flex: none; width: var(--ui-dimension-48px); height: var(--ui-dimension-48px); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); image-rendering: pixelated; }
+.retrato[data-grande] { width: var(--ui-dimension-72px); height: var(--ui-dimension-72px); }

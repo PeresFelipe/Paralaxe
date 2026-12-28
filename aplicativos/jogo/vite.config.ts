@@ -13,13 +13,13 @@ import { readFileSync } from 'node:fs'
 const animacoes = {
   name: 'preparar-animacoes-dos-oficios',
   buildStart() {
-    execFileSync(process.execPath, ['ferramentas/prepararAnimacoesDeOficios.mjs'], {
+    execFileSync(process.execPath, ['ferramentas/arte/prepararAnimacoesDeOficios.mjs'], {
       cwd: fileURLToPath(new URL('../../', import.meta.url)),
       stdio: 'inherit',
     })
   },
   configureServer() {
-    execFileSync(process.execPath, ['ferramentas/prepararAnimacoesDeOficios.mjs'], {
+    execFileSync(process.execPath, ['ferramentas/arte/prepararAnimacoesDeOficios.mjs'], {
       cwd: fileURLToPath(new URL('../../', import.meta.url)),
       stdio: 'inherit',
     })

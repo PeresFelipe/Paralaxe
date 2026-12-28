@@ -16,7 +16,7 @@ O personagem trabalha mesmo com o jogo fechado. Com o que ele junta, você fabri
 | --- | --- |
 | Personagem | 6 classes, 7 atributos, técnicas, estilos de luta e árvore de Prestígio |
 | Ofícios | 7 ofícios: Mineração, Lenhador, Pesca, Herbologia, Metalurgia, Forja e Culinária |
-| Aventura | 4 caminhos com 20 criaturas e uma masmorra, Dún Liath, em 4 dificuldades |
+| Aventura | 4 caminhos com 20 criaturas e duas masmorras, Dún Liath e Cill Bháite, em 4 dificuldades cada |
 | Cidade | 32 obras, Quadro de Pedidos, histórias e amizade com os moradores, clima, Mercado e Banco |
 | Cartas | 27 cartas que sobem de nível e melhoram ofícios e lutas |
 | Metas | 100 conquistas e um arquivo de descobertas |
@@ -55,6 +55,7 @@ O jogo abre em `http://127.0.0.1:5173/`. No Windows, também dá para usar `inic
 | --- | --- |
 | `pnpm desenvolver` | Inicia o jogo para desenvolvimento |
 | `pnpm verificar` | Analisa o código, confere tipos, roda os testes e verifica os créditos |
+| `pnpm cobertura` | Mostra quanto do código os testes exercitam |
 | `pnpm compilar` | Gera a versão final em `aplicativos/jogo/dist` |
 
 Para gerar o APK, siga o [guia do Android](aplicativos/paralaxe-android/README.md). Para testar com tudo liberado, veja o [modo de testes](documentacao/implementacao/DEBUG-LOCAL.md).
@@ -76,7 +77,7 @@ React 19, TypeScript 7, Vite 8 e CSS Modules na interface; Phaser 4 na masmorra;
 | `pacotes/persistencia` | Partidas salvas no navegador e migrações |
 | `pacotes/interface` | Contratos compartilhados de interface |
 | `ferramentas` | Verificadores e scripts que montam as artes |
-| `documentacao` | Projeto do jogo, pesquisas e decisões |
+| `documentacao` | Projeto do jogo, guias, decisões e histórico |
 
 As dependências permitidas entre os pacotes estão em [ARCHITECTURE.md](ARCHITECTURE.md). O banco do navegador ainda usa o nome interno antigo `greywake`, para que as partidas existentes continuem abrindo.
 
@@ -92,18 +93,25 @@ As dependências permitidas entre os pacotes estão em [ARCHITECTURE.md](ARCHITE
 
 - Código, pastas novas, commits e textos são em português.
 - Toda mudança no jogo sobe a versão nos dois `package.json` e escreve a nota em `NOTAS-DE-ATUALIZACAO.md`. O jogo mostra esse arquivo em **Configurações → Sobre**.
-- Todo recurso novo precisa de licença que permita uso comercial e registro em `aplicativos/jogo/fonte/catalogoDeCreditos.json`.
+- Todo recurso novo precisa de licença que permita uso comercial e registro em `aplicativos/jogo/fonte/funcionalidades/creditos/catalogoDeCreditos.json`.
 - Rode `pnpm verificar` e `pnpm compilar` antes de enviar.
 
 ## Documentação
 
-- [Projeto do jogo (GDD)](documentacao/GDD.md)
-- [Ciclo de jogo](documentacao/CICLO-DE-JOGO.md)
-- [Experiência do usuário](documentacao/UX-GDD.md) e [padrões visuais](docs/DESIGN_SYSTEM.md)
-- [Guia do código](documentacao/implementacao/GUIA-DO-CODIGO.md)
-- [Tecnologias e decisões](documentacao/arquitetura/STACK-TECNOLOGICO-2026.md)
-- [Revisão de segurança](documentacao/implementacao/REVISAO-DE-SEGURANCA-2026-12-23.md)
-- [Logo](documentacao/identidade/LOGO.md)
+O [índice da documentação](documentacao/README.md) separa o que vale hoje do que é histórico. Para começar:
+
+- [Estado atual](documentacao/implementacao/ESTADO-ATUAL.md): o que existe na versão publicada.
+- [Fluxograma do jogo](documentacao/arquitetura/FLUXOGRAMA-DO-JOGO.md): como tudo funciona, em desenhos.
+- [Mapa de arquivos](documentacao/arquitetura/MAPA-DE-ARQUIVOS.md): o que cada arquivo faz.
+- [Projeto do jogo (GDD)](documentacao/GDD.md) e [GDD comparado com o jogo](documentacao/GDD-E-O-JOGO.md): o que existe, o que mudou e o que falta.
+- [Ciclo de jogo](documentacao/CICLO-DE-JOGO.md): progressão e retorno sem cobranças.
+- [Experiência do jogador](documentacao/implementacao/EXPERIENCIA-DO-JOGADOR.md) e [UX-GDD](documentacao/UX-GDD.md): navegação e comportamento das telas.
+- [Design system](documentacao/design-system/DESIGN_SYSTEM.md): tokens e padrões visuais.
+- [Guia do código](documentacao/implementacao/GUIA-DO-CODIGO.md): leitura por arquivo e fluxos.
+- [Tecnologias e decisões](documentacao/arquitetura/STACK-TECNOLOGICO-2026.md): stack e limites da arquitetura.
+- [Revisão de segurança](documentacao/implementacao/REVISAO-DE-SEGURANCA-2026-12-23.md).
+- [Contagem de uso](documentacao/implementacao/CONTAGEM-DE-USO.md): dados coletados e painel de observação.
+- [Logo](documentacao/identidade/LOGO.md).
 
 ## Créditos e licenças
 

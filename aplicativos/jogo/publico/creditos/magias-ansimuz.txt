@@ -1,0 +1,10 @@
+MAGIAS ANIMADAS DAS LUTAS — GOTHICVANIA MAGIC PACK 9
+
+Autor: Ansimuz (Luis Zuno)
+Licença: CC0 1.0 Universal, conferida na página de origem em 27/12/2026. Uso comercial livre, crédito não exigido.
+https://creativecommons.org/publicdomain/zero/1.0/
+Página original: https://opengameart.org/content/gothicvania-magic-pack-9
+Licença que veio no pacote: /arte/efeitos/magias/LICENSE.txt
+
+Fire-bomb.png -> fogo.png (só os sete quadros da explosão)
+spark.png -> gelo.png | Dark-Bolt.png -> arcano.png | Lightning.png -> sagrado.png

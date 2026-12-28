@@ -832,7 +832,7 @@ Regras:
 - +1 pode utilizar materiais normais;
 - +2 exige pelo menos um componente especial de Masmorra, Chefe ou evento.
 
-Desmontar equipamento concede somente dinheiro e não é fonte de materiais.
+Equipamento sem uso é vendido no Mercado por dinheiro. Não há desmontagem nem devolução de materiais.
 
 ---
 
@@ -871,10 +871,10 @@ Custo por ramo puro:
 
 Um ramo completo custa 10.
 
-**Versão atual (0.27.0):** a tela mostra a árvore como um desenho de pontos ligados por linhas, com os ramos nos cantos e cada combinação entre os dois ramos que une.
+**Versão atual (0.32.0):** a tela mostra a árvore como um desenho de pontos ligados por linhas, com os ramos nos cantos e cada combinação entre os dois ramos que une.
 
 - Cada ramo puro se divide no meio: depois do segundo nó, a pessoa segue por um dos dois lados, e qualquer um deles leva ao nó seguinte. O último nó sai por 8 pontos; os 10 completam o ramo.
-- Os 32 nós têm efeito na luta, escrito no próprio nó. Os que esperavam as mecânicas descritas abaixo (Ritmo, Ressonância, Guarda) usam por enquanto um efeito fixo e simples.
+- Os 32 nós têm efeito na luta, escrito no próprio nó. Ritmo de Combate, Mestre do Ritmo, Sobrecarga e Bastião Sagrado usam contadores que sobem ao alternar técnicas ou acertar golpes físicos. Os demais somam bônus fixos.
 - Refazer a árvore é de graça e devolve todos os pontos, fora de lutas e expedições. Escolher não pode dar medo.
 
 Um especialista completo gasta 10 e mantém 5 para suporte.
@@ -1060,6 +1060,8 @@ Agressivas e Defensivas competem de maneira mais direta conforme ordem dos espa�
 
 ## Condições defensivas
 
+**Versão atual (0.32.0):** cada técnica defensiva em uso aceita Vida, Mana ou Fôlego de 20% a 90%. Sem escolha, vale o limite de Vida do estilo.
+
 Habilidades Defensivas podem utilizar condições simples configuráveis pelo jogador, como:
 
 - Vida ≤ X%;
@@ -1172,6 +1174,8 @@ Cada inimigo pode possuir:
 ---
 
 # 19. Tipos de dano, resistências e situação
+
+**Versão atual (0.32.0):** as cinco situações vêm de criaturas, técnicas e armas, e valem para o herói e para o inimigo. Mortos-vivos, pedra e gosma resistem ou são imunes ao que não faria sentido neles. O dano contínuo pode dar o último golpe no inimigo.
 
 ## Tipos de dano
 
@@ -2444,7 +2448,10 @@ Banco é separado do inventário carregado.
 
 Bolsa de Expedição separa saques de Masmorra em risco.
 
-Relíquias ficam no **Relicário**, com:
+Saque que não cabe na bolsa vai para o Banco. Nas lutas dos caminhos, com os dois cheios, ele fica para trás. Na volta da Masmorra e da Incursão nada se perde nem impede a saída: em último caso, a bolsa passa do limite e só volta a aceitar itens quando houver espaço.
+
+Projeto para quando houver mais Relíquias: elas ficam no **Relicário**, com os dados abaixo. Hoje a única, o Selo de Dún Liath, fica na Bolsa, e o Relicário guarda o Códice.
+
 
 - origem;
 - identificador;
@@ -2454,7 +2461,7 @@ Relíquias ficam no **Relicário**, com:
 
 Para Relíquias certificadas Conectado, esses dados são derivados do registro oficial e não de declarações do partida local.
 
-Filtros, favoritos e bloqueio de itens devem evitar venda/desmontagem acidental.
+Filtros, favoritos e bloqueio de itens devem evitar venda acidental.
 
 Capacidades numéricas e limites de conjunto de tecnologias são dados de economia/UX, não regras estruturais.
 
@@ -2480,6 +2487,8 @@ Algumas podem possuir quantidade global limitada, definida individualmente.
 Uma Relíquia negociável precisa existir como instância oficial no Registro de Relíquias. Um identificador presente somente em partida local não cria propriedade econômica.
 
 ## Mercado
+
+O Mercado que está no jogo é com PNJ: três ofertas para comprar e venda por preço do sistema. O que segue descreve o Mercado entre jogadores, ainda não construído.
 
 O Mercado entre jogadores é exclusivo de partidas Conectado e é um sistema autoritativo de servidor.
 
@@ -2508,8 +2517,6 @@ O Mercado valida existência, propriedade e estado da Relíquia no registro ofic
 Uma única moeda principal.
 
 PNJs compram itens/equipamentos por valores do sistema.
-
-Desmontagem concede somente dinheiro.
 
 Sinks principais:
 
@@ -2573,25 +2580,30 @@ Coexistência não significa amizade.
 
 ## Estruturas iniciais
 
-Somente cinco estruturas principais:
+Cinco estruturas de serviço, mais Praça, Códice e Muralhas como lugares que recebem obras:
 
 1. Taverna;
 2. Banco;
 3. Relicário;
 4. Mercado;
-5. Ferreiro.
+5. Ferreiro, atalho para a Forja do jogador.
 
 Outros papéis de PNJ podem existir dentro dessas estruturas.
 
 ## Mundo
 
-A Aventura tem caminhos: lugares com criaturas, saque próprio e um chefe que abre o seguinte (Estrada Baixa, Bosque Antigo, Castelo Vazio e Gruta Funda). Não há viagem: um lugar aberto é acessado direto pelo mapa.
+A Aventura tem caminhos: lugares com criaturas, saque próprio e um chefe que abre o seguinte (Estrada Baixa, Bosque Antigo, Castelo Vazio e Gruta Funda). Não há viagem: um lugar aberto é acessado direto pelo mapa. Toda criatura rende mais por hora que o trabalho no nível do lugar e, para um personagem forte, cada lugar paga mais que o anterior. Quem ainda não tem uma peça rara a recebe com certeza ao completar o dobro das vitórias que ela costuma levar; a tela mostra quantas faltam.
 
 Os caminhos são opcionais. Não bloqueiam ofícios, a história nem Dún Liath, que continua sendo a expedição longa.
 
 Atividades e Masmorras são acessadas diretamente pelos sistemas do jogo respeitando requisitos.
 
-A Cidade Livre não possui nível/evolução própria por enquanto.
+A Cidade Livre não tem nível, mas é reconstruída:
+
+- 32 obras, quatro em cada um de oito lugares: Praça, Taverna, Ferreiro, Mercado, Banco, Relicário, Códice e Muralhas;
+- cada obra pede materiais, moedas e marcos do personagem, e o jogo avisa o prêmio antes de construir;
+- o prêmio é pequeno e permanente: ofícios mais rápidos, mais tempo de trabalho com o jogo fechado, vendas melhores, espaço no Banco, vida, precisão ou defesa;
+- o mapa muda a cada obra, e a cidade passa por cinco estágios.
 
 PNJs e estados da cidade podem mudar por Masmorra, missão, evento, decisão e progressão narrativa.
 
@@ -2671,9 +2683,11 @@ Não conhece profecia nem manifesta poder especial.
 ```text
 Novo Jogo
 ↓
-Escolha do modo de Partida — Sem conexão ou Conectado
+Entrar como convidado ou com o Google
 ↓
 Nome
+↓
+Quatro perguntas que sugerem uma classe (opcional)
 ↓
 Classe
 ↓
@@ -2710,13 +2724,15 @@ Preparação completa
 Dún Liath
 ```
 
-A escolha Offline/Online ocorre **antes** de nome, classe e presente e é imutável para aquele partida.
+Convidado joga só no aparelho. Com o Google, uma cópia da partida vai para a conta. Dá para conectar depois sem perder o personagem.
+
+A escolha definitiva entre Sem conexão e Conectado (§70) só passa a existir se o jogo ganhar economia entre jogadores.
 
 ## Criação
 
 A criação é apresentada como fluxo em etapas dentro de uma mesma experiência, evitando a sensação de formulário burocrático único.
 
-Depois da escolha do modo de Partida, a criação mostra principalmente:
+A criação mostra principalmente:
 
 - identidade;
 - atributos destacados;
@@ -2880,7 +2896,7 @@ A interface deve reduzir fricção acidental como:
 
 ## Modelo mental e arquitetura de informação
 
-No estado seguro, existem quatro destinos principais:
+No estado seguro, existem cinco destinos principais:
 
 ```text
 PARALAXE
@@ -2888,6 +2904,7 @@ PARALAXE
 NAVEGAÇÃO PRINCIPAL
 ├── Personagem
 ├── Atividades
+├── Cartas
 ├── Aventura
 └── Cidade
 
@@ -2895,7 +2912,7 @@ CAMADA GLOBAL DE CONTINUIDADE
 └── Jornada
 ```
 
-Jornada não é um quinto destino equivalente. É uma camada global para recuperar atividade, objetivo/contexto, descobertas e acontecimentos recentes sem destruir a tela atual.
+Jornada não é um destino equivalente. É uma camada global para recuperar atividade, objetivo/contexto, descobertas e acontecimentos recentes sem destruir a tela atual.
 
 Combate não é destino permanente. É um estado contextual iniciado por Serviço, Masmorra ou outro conteúdo apropriado.
 
@@ -2903,14 +2920,15 @@ Combate não é destino permanente. É um estado contextual iniciado por Serviç
 
 ```text
 PERSONAGEM
-├── Visão Geral
+├── Herói
 ├── Atributos
-├── Equipamento
 ├── Técnicas
-└── Inventário
+├── Bolsa
+├── Prestígio
+└── Conquistas
 ```
 
-Visão Geral abre primeiro e resume identidade, recursos, atributos, equipamento e progressão sem substituir as telas detalhadas.
+Herói abre primeiro, mostra o equipamento em volta do personagem e resume identidade, recursos, atributos, equipamento e progressão sem substituir as telas detalhadas.
 
 Inventário pertence conceitualmente a Personagem, mas possui acesso rápido global para consultas e ações comuns. Ambos acessam o mesmo estado de Inventory.
 
@@ -2935,12 +2953,17 @@ As sete Profissões permanecem reconhecíveis e cada uma possui tela dedicada.
 
 Atalhos contextuais podem levar a uma Profissão ou receita relacionada, mas não iniciam automaticamente a atividade.
 
+### Cartas
+
+Pacotes para abrir e a coleção (§76).
+
 ### Aventura
 
 ```text
 AVENTURA
-├── Serviços
-└── Masmorras
+├── Caminhos
+├── Masmorras
+└── Grupo, depois de conhecer Mira
 ```
 
 Aventura é a porta de entrada para conteúdo ativo e de risco.
@@ -3089,6 +3112,8 @@ Durante combate, o jogador acessa apenas recursos preparados e operações permi
 
 Resultados de vitória e derrota apresentam causa e efeito suficientes para que o jogador possa formar nova hipótese estratégica sem a interface declarar qual seria a melhor solução.
 
+Implementado: depois de uma derrota, o diário soma o dano por causa, mostra a Vida que restava ao inimigo e dá até dois conselhos sobre o que a pessoa deixou de usar (curas, guarda, peça ou atributos). Ele não indica classe, técnica nem equipamento específico.
+
 ## Masmorra
 
 Masmorra é estado próprio. Entre combates, a **sala atual** é a unidade principal da experiência.
@@ -3203,7 +3228,7 @@ MODAL
 
 A arquitetura mental é preservada em computador e celular; posicionamento pode mudar por ergonomia.
 
-No celular, os quatro destinos principais podem migrar para navegação inferior. Painéis laterais podem virar sheets/superfícies adaptadas. Combate e mapa de Masmorra devem reorganizar hierarquia em vez de apenas comprimir disposições computador.
+No celular, os cinco destinos principais ficam na navegação inferior. Painéis laterais podem virar sheets/superfícies adaptadas. Combate e mapa de Masmorra devem reorganizar hierarquia em vez de apenas comprimir disposições computador.
 
 Nenhuma ação essencial depende exclusivamente de hover, drag-and-drop, cor, áudio ou movimento.
 
@@ -3535,7 +3560,7 @@ Quando um número continuar sendo apenas referência inicial de balanceamento de
 
 Continuam deliberadamente em aberto quando não houver decisão canônica:
 
-- nome e slogan do jogo;
+- slogan do jogo;
 - público-alvo formal;
 - modelo de monetização;
 - custo de desenvolvimento;
@@ -4637,6 +4662,8 @@ Essas decisões podem ser reabertas quando surgir evidência concreta de problem
 
 # 70. Modos de Partida — Sem conexão e Conectado
 
+> Projeto para uma futura economia entre jogadores; vale também para as seções 36, 62 e 71 a 75. O jogo atual não separa os modos: ver §40.
+
 Existem exatamente dois modos de partida:
 
 1. **Sem conexão**;
@@ -4897,3 +4924,80 @@ Valores secretos, hashes locais, ofuscação e telemetria podem dificultar fraud
 - Risco/Confiança como camada adicional.
 
 O objetivo é garantir que uma alteração local não consiga criar valor negociável, duplicar uma Relíquia, transferir propriedade inexistente ou consumir saldo não certificado.
+
+---
+
+# 76. Sistemas acrescentados depois do projeto inicial
+
+Regras gerais. Números e detalhes ficam nos documentos indicados e no catálogo.
+
+## Cartas
+
+- 27 cartas: três para cada ofício e seis de luta. Cada ofício e a luta usam uma carta por vez.
+- Vêm em pacotes de três, ganhos em níveis de ofício, chefes, dificuldades das masmorras e no Quadro de Pedidos. Não são vendidas.
+- Repetidas sobem a carta, até o nível 4.
+
+Detalhes: [Sistema de cartas](implementacao/SISTEMA-DE-CARTAS-PROFISSOES.md).
+
+## Quadro de Pedidos e amizade
+
+- Cinco pedidos de moradores, de modos diferentes. Entregar três fecha o quadro e paga um pacote de cartas à escolha.
+- O quadro não vence. O próximo abre quando o atual fecha.
+- Cada pedido aproxima o jogador do morador. A amizade nunca diminui.
+
+## Ânimo
+
+- Trabalhar junta Ânimo, com o jogo aberto ou fechado. Na luta, ele aumenta os itens e as moedas.
+- Sem Ânimo, tudo rende o normal. Ele nunca impede de jogar.
+
+## Clima
+
+Quatro climas se revezam. Cada um ajuda um ofício de coleta, e nenhum atrapalha.
+
+## Vida Real
+
+- Atividades feitas fora do jogo, como caminhar, ler ou dormir bem, rendem experiência ou Ânimo, com limite por dia.
+- O registro é de confiança. Não há sequência de dias, calorias nem peso, e a partida não guarda o que a pessoa fez.
+
+Detalhes de pedidos, amizade, Ânimo, clima e Vida Real: [Ciclo de jogo](CICLO-DE-JOGO.md).
+
+---
+
+# 77. Cill Bháite — O Mosteiro Alagado
+
+A segunda masmorra. Abre com a primeira vitória em Dún Liath no Fácil e não pede contrato.
+
+## História
+
+- Humanos e monstros copiavam livros juntos no mosteiro, até a água subir numa noite só. Os copistas salvaram os livros antes das próprias camas.
+- O jogador acha ali outra parte do tratado. Na margem, uma pergunta sem resposta.
+- Ninguém sabe quem fechou as comportas. Nenhum texto do jogo pode responder antes da história principal.
+- O chefe não é um vilão: o Sineiro (An Clogaire) toca o sino toda noite para guiar quem fugia da água e não aceita que a noite acabou.
+
+## Regras próprias
+
+- São 18 salas; cada viagem passa por 14 ou 15.
+- Em duas salas há uma comporta. Baixar a água cansa pouco e abre o caminho do chão; atravessar com ela alta cansa mais e abre o caminho de cima. Os dois se reencontram.
+- O caminho baixo rende peças do traje do Copista; o alto, armas da Maré e bronze.
+- Depois da primeira vitória, inimigos comuns, armadilha e um dos encontros variam a cada visita. As comportas ficam sempre no mesmo lugar.
+
+## Inimigos
+
+| Inimigo | O que faz |
+| --- | --- |
+| Báite, o Afogado | Golpes pesados de âncora |
+| Siocán, o espírito de geada | Congela |
+| Eascann, a enguia | Envenena |
+| Maor, o guardião da corrente | Elite antes do chefe, com guarda e golpe anunciado |
+| An Clogaire, o Sineiro | Anuncia os golpes com o sino; na segunda metade, toca mais rápido |
+
+## Prêmios
+
+| Dificuldade | Nível sugerido | Primeira vitória |
+| --- | --- | --- |
+| Fácil | 18 | Hábito do Copista |
+| Normal | 28 | Receita do Anel da Maré |
+| Difícil | 40 | Escudo da Comporta |
+| Impossível | 55 | Sino Mudo, a segunda Relíquia: a cada quatro golpes que acertam, um ecoa e causa 50% a mais de dano |
+
+Cada dificuldade também dá um pacote de cartas. O Bronze de Sino paga três obras de nível 5 na cidade.

@@ -1,0 +1,8 @@
+.raiz { min-inline-size: 0; inline-size: 100%; text-align: start; }
+.raiz > summary { display: flex; align-items: center; gap: var(--ui-space-2); min-block-size: var(--ui-dimension-44px); color: var(--ui-color-text); font-size: var(--ui-font-size-sm); font-weight: var(--ui-font-weight-semibold); cursor: pointer; list-style: none; }
+.raiz > summary::-webkit-details-marker { display: none; }
+.raiz > summary::before { content: '▸'; color: var(--ui-color-text-muted); }
+.raiz[open] > summary::before { content: '▾'; }
+.raiz > summary:focus-visible { outline: var(--ui-size-border-emphasis) solid var(--ui-color-primary); outline-offset: var(--ui-size-border-emphasis); }
+.conteudo { display: grid; gap: var(--ui-space-3); padding-block-end: var(--ui-space-2); }
+.conteudo > * { margin: 0; }

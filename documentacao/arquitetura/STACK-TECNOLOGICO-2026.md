@@ -1,8 +1,6 @@
 # Stack tecnológico do Paralaxe — auditoria e decisões (2026)
 
-Data: 20/12/2026  
-Branch de evolução: `evolucao/stack-profissional-2026`  
-Base: `main` em `018e1733332126cbe702d2d580ca733479902247`
+Decisões de 20/12/2026, com a tabela atualizada em 27/12/2026.
 
 ## Objetivo
 
@@ -10,7 +8,7 @@ Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface respons
 
 ## Stack adotada
 
-| Tecnologia | Responsabilidade | Estado nesta branch |
+| Tecnologia | Responsabilidade | Situação |
 |---|---|---|
 | React 19.3 | Shell, telas, acessibilidade, navegação e controles | Mantida; a UI continua fora do canvas |
 | TypeScript 7 | Tipos e contratos entre interface, aplicação e domínio | Verificação estrita; `verificarArquitetura.mjs` lê o código pelo Vite, porque o TypeScript 7 não expõe mais o leitor |
@@ -18,17 +16,21 @@ Consolidar uma stack coerente para o RPG ocioso, com cenas 2D, interface respons
 | Phaser 4.3.0 | Renderização 2D da masmorra | Atualizado de 3.90.0; importação sob demanda |
 | Node.js 24 | Runtime de desenvolvimento e CI | Versão recomendada; compatível com o intervalo de engines do workspace |
 | pnpm 12.30.1 | Workspace e instalação reproduzível | Fixado pelo `packageManager`; instalado por `pnpm/setup` com cache e sem Corepack |
-| Vitest 5 | Testes unitários e de contratos | Mantido; teste dedicado para escala e resolução lógica do palco |
+| Vitest 5 | Testes e medição de cobertura | `happy-dom` só no pacote do jogo, para os testes que abrem a partida e a conta |
 | Playwright 1.66 | Capturas responsivas e jornada jogável em navegador | Executado no workflow visual; versão fixada no workflow, sem dependência de produção |
+| fast-check 5 | Testes que inventam centenas de situações ao acaso | Só em `dominio` e `persistencia`: entrega, banco, venda e salvamento. `fc.assert` devolve uma promessa: sem `await`, a falha não reprova o teste |
+| axe-core 4 | Auditoria de acessibilidade (WCAG 2.2 A e AA) nas telas abertas pelo Playwright | Só no roteiro de capturas; problema grave ou crítico reprova o PR |
 | Oxlint 1.x | Análise rápida de TypeScript | Manifesto mantém a faixa `^1.99.0`; lockfile fixa a versão efetivamente instalada |
 | vite-plugin-pwa 2 / Workbox 7 | Instalação e cache offline da aplicação web | Mesma política de cache; o `glob` do Workbox é forçado para a versão 14 em `pnpm-workspace.yaml`, por segurança |
 | Capacitor 9 / Android SDK 37 / Java 21 | Empacotamento Android e WebView | Mantidos; geração e verificação de APK adicionadas à validação do PR |
+| Capacitor Haptics 9 | Vibração do celular, no aplicativo e no navegador | Baixado só no aparelho que vibra; o pacote também está no projeto Android, para o plugin nativo entrar no APK |
+| AutoAnimate 0.11 | Itens de lista que deslizam ao entrar, sair ou mudar de lugar | Usado só por `useListaAnimada`, que respeita Reduzir movimento e deixa de fora listas com mais de 60 itens |
 | IndexedDB | Persistência local das partidas | Mantida; esquema 19 e adaptador existente |
 | CSS Modules + tokens | Estilo encapsulado e sistema visual | Mantidos; novas regras obedecem aos tokens do projeto |
 
 ## Auditoria de dependências
 
-Os manifestos do workspace foram revisados por responsabilidade e consumidor: React/React DOM e Radix Select para a interface; Phaser para a sala 2D; Vite, plugin React e plugin PWA para build/instalação; Workbox Window para atualização da PWA; Oxlint, TypeScript e Vitest para análise/compilação/testes; fake-indexeddb para testes do adaptador; Capacitor Android/Core/CLI para empacotamento Android. As dependências internas refletem as fronteiras do monorepo.
+Os manifestos do workspace foram revisados por responsabilidade e consumidor: React/React DOM e Radix Select para a interface; Phaser para a sala 2D; Vite, plugin React e plugin PWA para build/instalação; Workbox Window para atualização da PWA; Oxlint, TypeScript e Vitest para análise/compilação/testes; fake-indexeddb para testes do adaptador; fast-check e axe-core para testes ao acaso e de acessibilidade; AutoAnimate e Capacitor Haptics para o retorno ao toque; Capacitor Android/Core/CLI para empacotamento Android. As dependências internas refletem as fronteiras do monorepo.
 
 Não foi encontrada dependência de produção órfã nesta revisão, portanto nenhuma foi removida apenas para reduzir a lista. Também não foi adicionado um segundo estado global, armazenamento, motor de cena ou cliente de dados. O conjunto de ferramentas permanece pequeno e com consumidores explícitos.
 
