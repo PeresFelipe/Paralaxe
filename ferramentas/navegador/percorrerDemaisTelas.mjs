@@ -38,7 +38,7 @@ export async function percorrerDemaisTelas(page, viewportId) {
     await page.locator('nav[aria-label="Navegação principal"]').getByRole('button', { name: comecaCom(destino) }).click()
     await assentar(page)
     // O jogo lembra a última tela de cada destino: volta à primeira.
-    const voltar = conteudo.getByRole('button', { name: destino, exact: true }).filter({ hasText: '←' })
+    const voltar = conteudo.getByRole('button', { name: `Voltar para ${destino}`, exact: true })
     if (await voltar.isVisible()) await voltar.click()
   }
 

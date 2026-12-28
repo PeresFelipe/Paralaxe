@@ -614,8 +614,7 @@ html[data-preferencia-movimento="reduzido"] .progresso-animado {
 .global-recursos dt.recurso-simbolo { display: grid; width: auto; height: auto; place-items: center; align-self: center; }
 .telaDoJogo-tituloDaSecao { align-items: center; }
 .telaDoJogo-tituloDaSecao + .secao-espacamento { margin-top: 0; }
-.trilha-navegacao { margin-block: 0 var(--ui-space-2); }
-.game-shell .trilha-navegacao > button { padding-inline: 0 var(--ui-space-3); }
+.trilha-navegacao { margin-block: 0 var(--ui-space-4); }
 @media (max-width: 760px) { .telaDoJogo-tituloDaSecao { flex-flow: row wrap; } }
 @media (max-width: 23rem) { .global-recursos > div { column-gap: var(--ui-space-0-5); padding-inline: var(--ui-space-0-5); } .global-recursos dt { letter-spacing: normal; } }
 

@@ -43,6 +43,7 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - Na bolsa, no Banco, no Mercado e na coleção de cartas, os itens deslizam para o lugar quando algo entra, sai ou muda de ordem. Quem usa Reduzir movimento continua sem animação.
 - O jogo passa a contar visitas e tempo em cada tela, para sabermos o que melhorar. A contagem não diz quem você é e pode ser desligada na tela de entrada ou em Configurações → Privacidade.
 - A Política de Privacidade explica tudo o que essa contagem envia.
+- Botão Voltar maior e igual em todas as telas internas, como Taverna, Mercado, Masmorras e Vida Real.
 
 ### Correções
 

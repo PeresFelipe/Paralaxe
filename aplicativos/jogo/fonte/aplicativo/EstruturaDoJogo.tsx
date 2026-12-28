@@ -29,6 +29,7 @@ import { MODOS_DE_LARGURA, type ModoDeLargura } from "@/compartilhado/navegacao/
 import { lembrarPreferenciaDeTela, usePreferenciaDeTela } from "@/compartilhado/ganchos/usePreferenciaDeTela";
 
 import { Button } from "@/compartilhado/componentes/interface";
+import { BotaoVoltar } from "@/compartilhado/componentes/jogo";
 import AvisoDoJogo from "./estrutura/AvisoDoJogo";
 import BarraLateral from "./estrutura/BarraLateral";
 import BarraSuperior from "./estrutura/BarraSuperior";
@@ -365,17 +366,9 @@ export default function EstruturaDoJogo({
       <div className="jogo-disposicao">
         <main ref={conteudoRef} className="jogo-conteudo" id="jogo-conteudo" tabIndex={-1}>
           {destino === "cidade" && cidadeTelaDoJogo !== "visaoGeral" ? (
-            <nav className="trilha-navegacao" aria-label="Voltar">
-              <Button variant="ghost" size="sm" onClick={() => definirCidadeTelaDoJogo("visaoGeral")}>
-                <span aria-hidden="true">←</span> Cidade
-              </Button>
-            </nav>
+            <BotaoVoltar para="Cidade" aoVoltar={() => definirCidadeTelaDoJogo("visaoGeral")} />
           ) : destino === "aventura" && aventuraTelaDoJogo !== "visaoGeral" ? (
-            <nav className="trilha-navegacao" aria-label="Voltar">
-              <Button variant="ghost" size="sm" onClick={() => definirAventuraTelaDoJogo("visaoGeral")}>
-                <span aria-hidden="true">←</span> Aventura
-              </Button>
-            </nav>
+            <BotaoVoltar para="Aventura" aoVoltar={() => definirAventuraTelaDoJogo("visaoGeral")} />
           ) : null}
           <LimiteDeErroDaTela key={destino}>
           <Suspense fallback={<p role="status">Carregando tela…</p>}>

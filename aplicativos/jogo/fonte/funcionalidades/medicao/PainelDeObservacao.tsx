@@ -1,6 +1,7 @@
 /** @file Painel de uso do jogo: quem está online, tempo por tela, tutorial e retorno. O servidor só o entrega para a conta autorizada. */
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button, Card, Recolhivel } from '@/compartilhado/componentes/interface'
+import { BotaoVoltar } from '@/compartilhado/componentes/jogo'
 import { criarServidorDaConta } from '@/funcionalidades/conta/servidorDaConta'
 import type { DadosDoPainel } from './contratoDaMedicao'
 import { mostrarData, mostrarNumero, mostrarParte, mostrarTempo, PERIODOS, resumirPainel, type Periodo } from './resumoDoPainel'
@@ -111,7 +112,7 @@ export default function PainelDeObservacao({ aoVoltar }: { aoVoltar: () => void 
 
   return (
     <section className="funcionalidade-telaDoJogo" aria-labelledby="painel-titulo">
-      <nav className="trilha-navegacao" aria-label="Voltar"><Button variant="ghost" size="sm" autoFocus onClick={aoVoltar}><span aria-hidden="true">←</span> Configurações</Button></nav>
+      <BotaoVoltar para="Configurações" autoFocus aoVoltar={aoVoltar} />
       <h1 className="destaque-titulo" id="painel-titulo">Observação</h1>
       <div className={estilos.controles}>
         <div className={estilos.periodos} role="group" aria-label="Período">

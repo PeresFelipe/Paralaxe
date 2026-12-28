@@ -188,6 +188,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`TextField.tsx`](../../aplicativos/jogo/fonte/compartilhado/componentes/interface/TextField/TextField.tsx) | Campo de texto com rótulo, ajuda e erro. |
 
+### compartilhado/componentes/jogo
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`BotaoVoltar.tsx`](../../aplicativos/jogo/fonte/compartilhado/componentes/jogo/BotaoVoltar.tsx) | Botão Voltar no topo das telas internas, igual em todo o jogo. |
+
 ### compartilhado/componentes/jogo/ComparacaoDeEquipamento
 
 | Arquivo | O que faz |

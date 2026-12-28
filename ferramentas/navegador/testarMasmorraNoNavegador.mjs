@@ -220,7 +220,7 @@ async function verifyRiskControlsAndReload(page, viewport) {
   await capture(page, viewport, 'expedicao', 'bloqueios-durante-risco')
 
   const roomBefore = await label(page.locator('#masmorra-execucao-titulo'))
-  await page.locator('.trilha-navegacao').getByRole('button', { name: 'Aventura', exact: true }).click()
+  await page.getByRole('button', { name: 'Voltar para Aventura', exact: true }).click()
   await page.getByRole('heading', { name: 'Aventura', exact: true }).waitFor({ state: 'visible' })
   await page.getByRole('button', { name: 'Voltar à expedição', exact: true }).click()
   await page.locator('#masmorra-execucao-titulo').waitFor({ state: 'visible' })
