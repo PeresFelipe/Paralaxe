@@ -5,9 +5,10 @@ Resumo atualizado em 28/12/2026, para outra conversa continuar sem perguntar tud
 ## Onde paramos
 
 - **Versão 0.33.0**, já na `features/automacaoIA` (PR #72) e publicada em https://paralaxe.felipe-peres.workers.dev.
-- O PR #74 integra `features/automacaoIA` em `develop`. O conflito do `README.md` foi resolvido mantendo o conteúdo mais recente da branch de origem e incorporando os links documentais que existiam em `develop`.
-- As quatro capturas de `documentacao/capturas/` já estavam nas duas branches com os mesmos conteúdos; nenhuma foi substituída ou duplicada.
-- O PR #74 está validado e pronto para integrar em `develop`; depois do merge, `main` continua sendo a próxima etapa, condicionada à validação da branch `develop`.
+- O PR #74 foi mesclado em `develop` em 28/12/2026 no commit `b4364c0156997ef1f55d6c9377973c91b8a29f31`.
+- A integração preservou as alterações das duas branches. O conflito do `README.md` foi resolvido mantendo o conteúdo mais recente da origem e incorporando os links documentais de `develop`.
+- As quatro capturas de `documentacao/capturas/` estavam nas duas branches com os mesmos conteúdos; nenhuma foi substituída nem duplicada.
+- A validação pós-merge de `develop` passou. `main` permanece no commit `023ed9c6ae608f8a65c447a63cccc18d889d3437` e ainda não recebeu esta integração.
 
 | Branch | Papel |
 | --- | --- |
@@ -15,7 +16,7 @@ Resumo atualizado em 28/12/2026, para outra conversa continuar sem perguntar tud
 | `develop` e `main` | Recebem de `automacaoIA`, nesta ordem, a pedido. Geram o APK de teste |
 | Branch nova | Sai de `automacaoIA` e volta por PR |
 
-## Integração das branches — PR #74
+## Integração das branches — PR #74 concluída em `develop`
 
 A integração foi preparada em `features/automacaoIA` com um commit de dois pais, preservando o histórico das duas branches. O único conflito de conteúdo foi o `README.md`: a resolução manteve as informações atuais do jogo, o comando `pnpm cobertura`, o caminho atualizado do catálogo de créditos e os links documentais que existiam em `develop`. As quatro capturas de `documentacao/capturas/` já estavam nas duas branches com hashes idênticos.
 
@@ -31,7 +32,8 @@ A integração foi preparada em `features/automacaoIA` com um commit de dois pai
 - **Validar o jogo:** sucesso — idioma, testes do verificador, observador do console, cadência dos GIFs, auditorias de vulnerabilidades, análise de arquitetura/CSS/dependências, tipagem, suíte automatizada, créditos/licenças e compilação de produção.
 - **Jogar no navegador:** sucesso — jornadas de telas em celular, tablet e computador, além da partida automatizada nas masmorras.
 - **Gerar APK Android:** sucesso — APK debug compilado, assinatura verificada e artefato publicado.
-- O PR ficou mergeável, sem conflitos. O merge em `develop` é a etapa seguinte; `main` deve receber a integração somente após a validação de `develop`.
+- O PR #74 foi mesclado sem conflitos. A validação independente do commit de `develop` (`b4364c0156997ef1f55d6c9377973c91b8a29f31`) também passou: `Validar o jogo`, `Jogar no navegador` e `Gerar APK Android` concluíram com sucesso. O APK debug foi compilado, teve assinatura verificada e foi publicado como artefato do fluxo de `develop`.
+- Próxima etapa: abrir um PR de `develop` para `main`, validar a integração e mesclar somente após todos os checks passarem.
 
 O primeiro ciclo de validação falhou por `ENOBUFS` e, após a correção, por títulos automáticos de merge. Ambos os pontos foram corrigidos e a rodada final de validação terminou com sucesso.
 
