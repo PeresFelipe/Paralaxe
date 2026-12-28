@@ -1,6 +1,6 @@
 # Estado atual
 
-Versão 0.33.0, de 27/12/2026. Descreve o que está no jogo. As mudanças de cada versão estão em [Notas de atualização](../../NOTAS-DE-ATUALIZACAO.md), e a comparação com o projeto, em [GDD e o jogo](../GDD-E-O-JOGO.md).
+Versão 0.33.0, de 28/12/2026. Descreve o que está no jogo. As mudanças de cada versão estão em [Notas de atualização](../../NOTAS-DE-ATUALIZACAO.md), e a comparação com o projeto, em [GDD e o jogo](../GDD-E-O-JOGO.md).
 
 ## Onde roda
 
@@ -16,6 +16,7 @@ Versão 0.33.0, de 27/12/2026. Descreve o que está no jogo. As mudanças de cad
 - Se os dois aparelhos avançaram, o jogador escolhe qual manter.
 - Também dá para exportar e importar as partidas em arquivo.
 - Uma aba joga por vez.
+- O jogo conta visitas, tempo por tela, tutorial e retorno em somas anônimas, e o dono vê tudo em um painel. A pessoa pode desligar. Ver [Contagem de uso](CONTAGEM-DE-USO.md).
 
 Detalhes: [Acesso e autenticação](ACESSO-LOCAL-E-AUTENTICACAO.md) e [Backup](BACKUP-PARTIDAS-LOCAIS.md).
 
@@ -32,7 +33,7 @@ Detalhes: [Acesso e autenticação](ACESSO-LOCAL-E-AUTENTICACAO.md) e [Backup](B
 | Metas | 105 conquistas |
 | Fora do jogo | Trabalho com o jogo fechado, a partir de 8 horas, e atividades da Vida Real |
 
-## Pronto no código e ainda escondido
+## Disponível só em um lugar
 
 - **Grupo e Mira:** a parceira é encontrada em Cill Bháite, luta em dupla e pode ser recrutada na Taverna. Acompanha o herói só nessa masmorra. Ver [Grupo, Ameaça e Mira](GRUPO-AMEACA-MIRA.md).
 
