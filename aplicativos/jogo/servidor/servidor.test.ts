@@ -1,13 +1,17 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ID_PUBLICO_DO_CLIENTE } from '../fonte/funcionalidades/conta/idDoCliente'
 import type { Ambiente, Armazenamento } from './contratos'
-import servidor, { ContaDoJogador, podeUsarTestes } from './indice'
+import servidor, { ContaDoJogador, MedicoesDoJogo, podeUsarTestes } from './indice'
+import { LIMITE_DE_ENVIOS_POR_DIA } from './medicoes'
+import { obterDia, somarDias, type DadosDoPainel, type DiaDaMedicao } from '../fonte/funcionalidades/medicao/contratoDaMedicao'
 
 const SITE = 'https://jogo.exemplo'
 const algoritmo = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }
 let par: CryptoKeyPair
 let bancos: Map<string, Map<string, unknown>>
 let ambiente: Ambiente
+let medicoes: Map<string, unknown>
+let alarme: number | null = null
 let idasAoGoogle = 0
 let emissao = 0
 
@@ -26,6 +30,8 @@ function criarArmazenamento(itens: Map<string, unknown>): Armazenamento {
     list: async <T>({ prefix }: { prefix: string }) => new Map([...itens].filter(([chave]) => chave.startsWith(prefix))) as Map<string, T>,
     delete: async chave => itens.delete(chave),
     deleteAll: async () => { itens.clear() },
+    getAlarm: async () => alarme,
+    setAlarm: async quando => { alarme = quando },
   }
 }
 const chamar = (caminho: string, metodo = 'GET', { cookie = '', corpo, origem = SITE }: { cookie?: string; corpo?: unknown; origem?: string } = {}) =>
@@ -45,7 +51,10 @@ beforeAll(async () => {
 beforeEach(() => {
   bancos = new Map()
   const ids = new Map<string, string>()
+  medicoes = new Map()
+  alarme = null
   ambiente = {
+    MEDICOES: { idFromName: nome => nome, idFromString: id => id, get: () => new MedicoesDoJogo({ storage: criarArmazenamento(medicoes) }) },
     EMAILS_DO_MODO_DE_TESTES: 'Dona@exemplo.com , outra@exemplo.com',
     CONTAS: {
       idFromName(nome) { if (!ids.has(nome)) ids.set(nome, String(ids.size + 1).padStart(64, '0')); return ids.get(nome)! },
@@ -177,5 +186,78 @@ describe('personagens na conta', () => {
     expect((await chamar('/api/conta', 'DELETE', { cookie })).status).toBe(200)
     expect([...bancos.values()].map(banco => [...banco.keys()])).toEqual([['comprovantes']])
     expect((await abrir()).status).toBe(401)
+  })
+})
+
+describe('contagem de uso', () => {
+  const envio = { visita: 'a'.repeat(16), tela: 'atividades', aparelho: 'celular', conta: false, versao: '0.33', chegou: true, primeiraDoDia: true, novo: true,
+    retornos: [], tutorial: [0], telas: { atividades: [120, 2] }, erros: {} }
+  const medir = (ajustes: object = {}, opcoes: object = {}) => chamar('/api/medicao', 'POST', { corpo: { ...envio, ...ajustes }, ...opcoes })
+  const dona = async () => (await entrar({ sub: 'dona', email: 'dona@exemplo.com' })).cookie
+  const verPainel = async () => await (await chamar('/api/painel', 'GET', { cookie: await dona() })).json() as DadosDoPainel
+  const hoje = () => obterDia(Date.now())
+
+  it('soma os envios do dia e sabe quem está online', async () => {
+    expect(await (await medir()).json()).toEqual({ parar: false })
+    await medir({ visita: 'b'.repeat(16), tela: 'cartas', conta: true, novo: false, tutorial: [], retornos: [7], telas: { atividades: [30, 1], cartas: [10, 1] } })
+    await medir({ chegou: false, primeiraDoDia: false, novo: false, tutorial: [1], erros: { cartas: 2 } })
+    const painel = await verPainel()
+    expect(painel.online).toEqual({ total: 2, telas: { atividades: 1, cartas: 1 } })
+    expect(painel.dias[hoje()]).toEqual({ envios: 3, visitas: 2, pessoas: 2, novos: 1, comConta: 1, aparelhos: { celular: 2 }, versoes: { '0.33': 2 },
+      retornos: { 7: 1 }, tutorial: { 0: 1, 1: 1 }, telas: { atividades: [270, 5], cartas: [10, 1] }, erros: { cartas: 2 } })
+  })
+  it('o painel só abre para o e-mail do segredo', async () => {
+    await medir()
+    const { cookie } = await entrar()
+    expect((await chamar('/api/painel', 'GET', { cookie })).status).toBe(404)
+    expect((await chamar('/api/painel')).status).toBe(401)
+    expect((await chamar('/api/painel', 'GET', { cookie: `__Host-paralaxe=${'a'.repeat(64)}.${'b'.repeat(64)}` })).status).toBe(401)
+    ambiente.EMAILS_DO_MODO_DE_TESTES = ''
+    expect((await chamar('/api/painel', 'GET', { cookie: await dona() })).status).toBe(404)
+  })
+  it('quem sai deixa de contar como online, e o código da visita é apagado', async () => {
+    await medir()
+    await medir({ tela: null, chegou: false })
+    expect((await verPainel()).online.total).toBe(0)
+    expect(JSON.stringify([...medicoes])).not.toContain(envio.visita)
+    await medir({ chegou: false })
+    expect(alarme).toBeGreaterThan(Date.now())
+    vi.useFakeTimers({ now: Date.now() + 7 * 60_000, toFake: ['Date'] })
+    await new MedicoesDoJogo({ storage: criarArmazenamento(medicoes) }).alarm()
+    vi.useRealTimers()
+    expect(JSON.stringify([...medicoes])).not.toContain(envio.visita)
+  })
+  it('recusa o que não conhece e corta exageros', async () => {
+    for (const ruim of [{ visita: 'x' }, { tela: 'inventada' }, { aparelho: 'geladeira' }, { versao: '<b>' }]) expect((await medir(ruim)).status).toBe(400)
+    expect((await chamar('/api/medicao', 'POST', { corpo: 'texto' })).status).toBe(400)
+    expect((await medir({ lixo: 'x'.repeat(6_000) })).status).toBe(400)
+    expect(medicoes.size).toBe(0)
+    await medir({ telas: { atividades: [9e9, -5], cartas: [100, 1e9], inventada: [1, 1], __proto__: [1, 1] }, tutorial: [9, 0, 0], retornos: [2], email: 'ana@exemplo.com' })
+    const dia = (await verPainel()).dias[hoje()]!
+    expect([dia.telas, dia.tutorial, dia.retornos]).toEqual([{ atividades: [900, 0], cartas: [0, 200] }, { 0: 1 }, {}])
+    expect(JSON.stringify([...medicoes])).not.toContain('ana@')
+  })
+  it('aceita o site e o aplicativo, e mais ninguém', async () => {
+    expect((await medir({}, { origem: 'https://outro.exemplo' })).status).toBe(403)
+    const doAplicativo = { origem: 'https://localhost' }
+    const aviso = await chamar('/api/medicao', 'OPTIONS', doAplicativo)
+    expect([aviso.status, aviso.headers.get('Access-Control-Allow-Origin')]).toEqual([204, 'https://localhost'])
+    expect((await medir({}, doAplicativo)).headers.get('Access-Control-Allow-Origin')).toBe('https://localhost')
+    // A permissão vale só para a contagem: a conta segue fechada para outras origens.
+    expect((await chamar('/api/conta', 'DELETE', doAplicativo)).status).toBe(403)
+    expect((await chamar('/api/painel', 'GET', { ...doAplicativo, cookie: await dona() })).headers.get('Access-Control-Allow-Origin')).toBeNull()
+  })
+  it('esquece dias antigos e para no limite diário sem gastar mais armazenamento', async () => {
+    await medir()
+    const dia = medicoes.get(`dia:${hoje()}`) as DiaDaMedicao
+    medicoes = new Map([[`dia:${somarDias(hoje(), -121)}`, dia], [`dia:${somarDias(hoje(), -119)}`, dia]])
+    await medir()
+    expect([...medicoes.keys()].filter(chave => chave.startsWith('dia:'))).toEqual([`dia:${somarDias(hoje(), -119)}`, `dia:${hoje()}`])
+    medicoes.set(`dia:${hoje()}`, { ...dia, envios: LIMITE_DE_ENVIOS_POR_DIA })
+    expect(await (await medir()).json()).toEqual({ parar: true })
+    expect((await verPainel()).cheio).toBe(true)
+    const buscar = vi.spyOn(ambiente.MEDICOES, 'get')
+    expect(await (await medir()).json()).toEqual({ parar: true })
+    expect(buscar).not.toHaveBeenCalled()
   })
 })

@@ -10,6 +10,7 @@ import EntradaDoJogo from '@/aplicativo/EntradaDoJogo'
 import LimiteDeErroDaTela from '@/compartilhado/componentes/jogo/LimiteDeErroDaTela/LimiteDeErroDaTela'
 import { receberRetornoDoGoogle } from '@/funcionalidades/conta/contaGoogle'
 import { recuperarTelasSubstituidas } from '@/aplicativo/atualizacao/atualizacaoDoJogo'
+import { medidor } from '@/funcionalidades/medicao/medidor'
 import { marcarTelaApertada } from '@/compartilhado/preferencias/preferenciasDeLeitura'
 import CamadaDeVida from '@/compartilhado/animacao/CamadaDeVida'
 import CamadaDeSom from '@/aplicativo/som/CamadaDeSom'
@@ -32,7 +33,13 @@ recuperarTelasSubstituidas()
 marcarTelaApertada()
 window.addEventListener('resize', marcarTelaApertada)
 
-createRoot(raizElemento).render(
+window.addEventListener('error', medidor.contarErro)
+window.addEventListener('unhandledrejection', medidor.contarErro)
+
+createRoot(raizElemento, {
+  // A tela que falhou mostra um aviso; o erro ainda aparece no console, como sem esta função.
+  onCaughtError(erro) { console.error(erro); medidor.contarErro() },
+}).render(
   <StrictMode>
     <CamadaDeVida />
     <CamadaDeSom />

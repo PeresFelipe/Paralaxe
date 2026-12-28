@@ -5,6 +5,8 @@ export interface Armazenamento {
   list<T>(opcoes: { prefix: string }): Promise<Map<string, T>>
   delete(chave: string): Promise<boolean>
   deleteAll(): Promise<void>
+  getAlarm(): Promise<number | null>
+  setAlarm(quando: number): Promise<void>
 }
 export interface EstadoDoObjeto { storage: Armazenamento }
 export interface IdDaConta { toString(): string }
@@ -16,6 +18,8 @@ export interface EspacoDeContas {
 }
 export interface Ambiente {
   CONTAS: EspacoDeContas
+  /** Um armazenamento só, com os totais de uso do jogo. */
+  MEDICOES: EspacoDeContas
   /** Segredo do painel: e-mails com acesso ao modo de testes, separados por vírgula. */
   EMAILS_DO_MODO_DE_TESTES?: string
 }

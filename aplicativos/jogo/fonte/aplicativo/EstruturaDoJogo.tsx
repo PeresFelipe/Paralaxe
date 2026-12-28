@@ -41,7 +41,8 @@ import GradeDoInventario from "@/funcionalidades/inventario/GradeDoInventario";
 import { contarPendenciasDoQuadro } from "@/funcionalidades/cidade/pedidos/pedidos";
 import BoasVindas from "@/funcionalidades/guia/BoasVindas";
 import GuiaDoJogador, { mostrarAlvo } from "@/funcionalidades/guia/GuiaDoJogador";
-import { obterAbasDoIniciante, obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "@/funcionalidades/guia/proximoPasso";
+import { medidor } from "@/funcionalidades/medicao/medidor";
+import { contarPassosConcluidos, obterAbasDoIniciante, obterDestinoPrincipalDoPasso, obterProximoPasso, type DestinoDoPasso } from "@/funcionalidades/guia/proximoPasso";
 import { ResumoDaMetaDaJornada } from "@/funcionalidades/jornada/MetaDaJornada";
 import type { AvisoRecente } from "@/funcionalidades/avisos/historicoDeAvisos";
 import type { TemaDaInterface } from "@/compartilhado/ganchos/useTemaDaInterface";
@@ -217,6 +218,10 @@ export default function EstruturaDoJogo({
   // Uma orientação por vez: em Atividades a meta de fabricação só aparece depois do tutorial.
   const proximoPasso = guia === "visivel" && !focadoRisco && destino !== "configuracoes" ? obterProximoPasso(partida, destino === "aventura") : null;
   const telaAtual = destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` : destino;
+  const telaMedida = destino === "personagem" ? `personagem/${personagemAba}` as const : destino === "cidade" ? `cidade/${cidadeTelaDoJogo}` as const
+    : destino === "aventura" ? `aventura/${aventuraTelaDoJogo}` as const : destino;
+  useEffect(() => { medidor.verTela(telaMedida); }, [telaMedida]);
+  useEffect(() => { medidor.verTutorial(partida.idDaPartida, contarPassosConcluidos(partida)); }, [partida]);
   const mostrarPasso = proximoPasso && (proximoPasso.longa ? telaAtual === "aventura/visaoGeral" || telaAtual === "cidade/visaoGeral"
     : proximoPasso.numero !== null || destino !== "atividades");
   const passoVisivel = mostrarPasso ? proximoPasso : null;

@@ -2,6 +2,7 @@
  * @file Faz o celular vibrar, no aplicativo e no navegador, com a escolha de ligar ou desligar.
  * Vibração é complemento: qualquer falha fica em silêncio e nunca interrompe o jogo.
  */
+import { estaNoAplicativo } from '@/compartilhado/aparelho/aplicativoAndroid'
 import { guardarOpcao, lerOpcao } from '@/compartilhado/preferencias/preferenciasDeLeitura'
 import type { Efeito } from '@/compartilhado/som/sons'
 import { obterToque, type Toque } from './toques'
@@ -14,10 +15,6 @@ const INTERVALO_MINIMO_EM_MS = 150
 
 let ligada: boolean | null = null
 let ultimaVez = -INTERVALO_MINIMO_EM_MS
-
-/** O aplicativo Android anuncia esta ponte antes de abrir o jogo. */
-type JanelaDoAplicativo = { Capacitor?: { isNativePlatform?: () => boolean } }
-const estaNoAplicativo = () => typeof window !== 'undefined' && (window as JanelaDoAplicativo).Capacitor?.isNativePlatform?.() === true
 
 /** Computadores também dizem saber vibrar; a tela de toque separa os celulares. */
 export const podeVibrar = () => estaNoAplicativo() || (typeof window !== 'undefined' && 'vibrate' in navigator && window.matchMedia('(pointer: coarse)').matches)

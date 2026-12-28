@@ -3,7 +3,7 @@
  * Aparência e largura são preferências do navegador; as ações de partida e acesso apenas
  * encaminham os callbacks da estrutura, sem tocar o save diretamente.
  */
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { usePreferenciaDeMovimentoReduzido } from '@/compartilhado/preferencias/preferenciaMovimentoReduzido';
 import CreditosDosRecursos from "@/funcionalidades/creditos/CreditosDosRecursos";
 import { Button, Card } from "@/compartilhado/componentes/interface";
@@ -19,7 +19,11 @@ import EscolhaDeVolume from "./EscolhaDeVolume";
 import { definirVibracao, podeVibrar, vibracaoLigada, vibrar } from "@/compartilhado/vibracao/vibrador";
 import ComoJogar from "@/funcionalidades/guia/ComoJogar";
 import NotasDeAtualizacao from "@/funcionalidades/notas/NotasDeAtualizacao";
+import { medidor } from "@/funcionalidades/medicao/medidor";
 import estilos from "./TelaDeConfiguracoes.module.css";
+
+/** Só é baixado por quem pode abrir. */
+const PainelDeObservacao = lazy(() => import("@/funcionalidades/medicao/PainelDeObservacao"));
 
 export type PropriedadesDaTelaDeConfiguracoes = {
   tema: TemaDaInterface;
@@ -64,7 +68,7 @@ function LinhaDeAjuste({ id, titulo, descricao, children }: {
   );
 }
 
-/** Agrupa Conta, Ajuda, Sobre, Aparência, Som, Acessibilidade, Partida e Testes, mostrando sempre a escolha atual. */
+/** Agrupa Conta, Ajuda, Sobre, Aparência, Som, Acessibilidade, Partida, Privacidade e Testes, mostrando sempre a escolha atual. */
 export default function TelaDeConfiguracoes({
   tema,
   aoEscolherTema,
@@ -89,9 +93,13 @@ export default function TelaDeConfiguracoes({
   const [texto, definirTexto] = useState(lerTamanhoDoTexto);
   const [tempo, definirTempo] = useState(lerTempoDoAviso);
   const [vibracao, mudarVibracao] = useState(vibracaoLigada);
+  const [medicao, mudarMedicao] = useState(medidor.estaLigado);
+  const [painelAberto, definirPainelAberto] = useState(false);
   const [notasAbertas, definirNotasAbertas] = useState(false);
   const acoesIndisponiveis = bloqueado || debugPendente;
   const { movimentoReduzido, definirMovimentoReduzido } = usePreferenciaDeMovimentoReduzido();
+
+  if (painelAberto && acesso?.testes) return <Suspense fallback={<p role="status">Abrindo o painel…</p>}><PainelDeObservacao aoVoltar={() => definirPainelAberto(false)} /></Suspense>;
 
   return (
     <section className="funcionalidade-telaDoJogo" aria-labelledby="configuracoes-titulo">
@@ -228,8 +236,21 @@ export default function TelaDeConfiguracoes({
           </LinhaDeAjuste>
         </Card>
 
+        <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-privacidade">
+          <h2 id="configuracoes-privacidade">Privacidade</h2>
+          <LinhaDeAjuste id="configuracoes-medicao" titulo="Contagem de uso" descricao="Conta visitas e o tempo em cada tela para melhorar o jogo, sem dizer quem você é.">
+            <Button variant="secondary" aria-pressed={medicao} aria-label={`Contagem de uso: ${medicao ? "Ligada" : "Desligada"}`} aria-describedby="configuracoes-medicao-descricao"
+              onClick={() => { medidor.escolher(!medicao); mudarMedicao(medidor.estaLigado()); }}>
+              {medicao ? "Ligada" : "Desligada"}
+            </Button>
+          </LinhaDeAjuste>
+        </Card>
+
         {acesso?.testes ? <Card as="section" appearance="soft" className={estilos.grupo} aria-labelledby="configuracoes-testes">
           <h2 id="configuracoes-testes">Testes</h2>
+          <LinhaDeAjuste id="configuracoes-painel" titulo="Observação" descricao="Quem está online, tempo por tela, tutorial e retorno. Só a sua conta vê.">
+            <Button variant="secondary" onClick={() => definirPainelAberto(true)}>Abrir painel</Button>
+          </LinhaDeAjuste>
           <LinhaDeAjuste
             id="configuracoes-debug"
             titulo="Partida de teste"

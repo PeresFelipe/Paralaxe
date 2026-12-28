@@ -117,6 +117,11 @@ function obterPassoDoTutorial(partida: PartidaLocal): ProximoPasso | null {
   return null
 }
 
+/** Quantos dos quatro passos do tutorial já foram feitos. */
+export function contarPassosConcluidos(partida: PartidaLocal) {
+  return ((jaConheceOJogo(partida) ? null : obterPassoDoTutorial(partida)?.numero) ?? 5) - 1
+}
+
 /** Nível de ofício em que o menu se abre inteiro, mesmo para quem deixou o tutorial de lado. */
 const NIVEL_DO_MENU_COMPLETO = 10
 const MENU_POR_PASSO: Readonly<Record<number, readonly DestinoPrincipal[]>> = {

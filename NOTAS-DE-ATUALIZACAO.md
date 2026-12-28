@@ -16,7 +16,7 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
-## 0.33.0 - 27/12/2026
+## 0.33.0 - 28/12/2026
 
 ### Novidades
 
@@ -41,9 +41,12 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - Botão Organizar na bolsa, no Banco e na venda: por tipo, valor, quantidade, raridade ou nome. O que chegar depois já entra no lugar certo.
 - A bolsa mostra quanto cada item vale no Mercado.
 - Na bolsa, no Banco, no Mercado e na coleção de cartas, os itens deslizam para o lugar quando algo entra, sai ou muda de ordem. Quem usa Reduzir movimento continua sem animação.
+- O jogo passa a contar visitas e tempo em cada tela, para sabermos o que melhorar. A contagem não diz quem você é e pode ser desligada na tela de entrada ou em Configurações → Privacidade.
+- A Política de Privacidade explica tudo o que essa contagem envia.
 
 ### Correções
 
+- No celular, a opção de conectar com o Google podia sumir depois que o aparelho vibrava. Agora ela continua lá.
 - Um pente fino no visual: títulos, espaços e botões seguem o mesmo padrão em todas as telas, e o botão principal ocupa a largura do cartão no celular.
 - Palavras de botões não partem mais no meio, e as frases não deixam uma palavra sozinha na última linha.
 - A tela de escolher personagem ganhou as cores e a letra do resto do jogo.

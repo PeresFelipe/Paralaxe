@@ -34,6 +34,7 @@ Medição de 26/12/2026, em porcentagem de linhas exercitadas:
 | Personagens dos esquemas 1 a 6 abrem inteiros | `persistencia/fonte/migracoesAntigas.test.ts` |
 | Convidado não envia nada; a conta pergunta antes de levar | `aplicativo/EntradaDoJogo.test.tsx` |
 | Dois aparelhos com avanço diferente: os dois ficam inteiros até a escolha | o mesmo e `funcionalidades/conta/sincronizacao.test.ts` |
+| A contagem de uso não leva quem é a pessoa, e o painel só abre para o e-mail do segredo | `servidor/servidor.test.ts` e `funcionalidades/medicao/medidor.test.ts` |
 | Save estragado é recusado sem ser alterado | `persistencia/fonte/validarIntegridadeDaPartida.test.ts` |
 
 Porcentagem não prova que um teste é bom. Estes foram conferidos estragando o código de propósito em dez pontos: todos os estragos foram percebidos.

@@ -87,6 +87,12 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`useMovimentoReduzido.ts`](../../aplicativos/jogo/fonte/compartilhado/animacao/useMovimentoReduzido.ts) | Diz às telas se o jogador ou o sistema pediu menos movimento, assim que isso muda. |
 | [`vida.css`](../../aplicativos/jogo/fonte/compartilhado/animacao/vida.css) | Paralaxe vivo: movimento global da interface. Durações, cores e medidas ficam em estilos/tokens.css. |
 
+### compartilhado/aparelho
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`aplicativoAndroid.ts`](../../aplicativos/jogo/fonte/compartilhado/aparelho/aplicativoAndroid.ts) | Diz se o jogo roda dentro do aplicativo Android ou em um navegador. |
+
 ### compartilhado/apresentacao
 
 | Arquivo | O que faz |
@@ -598,6 +604,15 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | --- | --- |
 | [`MetaDaJornada.tsx`](../../aplicativos/jogo/fonte/funcionalidades/jornada/MetaDaJornada.tsx) | Objetivos de fabricação apresentados como diário compacto de Jornada. |
 
+### funcionalidades/medicao
+
+| Arquivo | O que faz |
+| --- | --- |
+| [`PainelDeObservacao.tsx`](../../aplicativos/jogo/fonte/funcionalidades/medicao/PainelDeObservacao.tsx) | Painel de uso do jogo: quem está online, tempo por tela, tutorial e retorno. |
+| [`contratoDaMedicao.ts`](../../aplicativos/jogo/fonte/funcionalidades/medicao/contratoDaMedicao.ts) | O que o jogo conta e o que o painel recebe. O jogo e o servidor leem daqui, para nunca discordarem. |
+| [`medidor.ts`](../../aplicativos/jogo/fonte/funcionalidades/medicao/medidor.ts) | Conta visitas e tempo de cada tela e envia só somas, sem dizer quem é a pessoa. |
+| [`resumoDoPainel.ts`](../../aplicativos/jogo/fonte/funcionalidades/medicao/resumoDoPainel.ts) | Transforma os totais por dia nos números que o painel mostra. |
+
 ### funcionalidades/notas
 
 | Arquivo | O que faz |
@@ -884,6 +899,7 @@ Não estão na lista: `Nome.module.css`, que é o visual do arquivo ao lado; `*.
 | [`contaDoJogador.ts`](../../aplicativos/jogo/servidor/contaDoJogador.ts) | Armazenamento de uma conta: sessões abertas e personagens. Cada conta Google tem o seu, isolado dos demais. |
 | [`contratos.ts`](../../aplicativos/jogo/servidor/contratos.ts) | O mínimo do Cloudflare que o servidor usa, sem trazer a biblioteca de tipos inteira. |
 | [`indice.ts`](../../aplicativos/jogo/servidor/indice.ts) | Servidor da conta. O Cloudflare entrega os arquivos do jogo sozinho; só /api/ chega aqui. |
+| [`medicoes.ts`](../../aplicativos/jogo/servidor/medicoes.ts) | Contagem de uso do jogo: soma os envios em totais por dia e sabe quem está online agora. |
 
 ## Compilação do jogo
 

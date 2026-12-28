@@ -78,6 +78,8 @@ O grupo **Testes** das Configurações e as partidas de teste só aparecem para 
 2. Tipo **Secret**, nome `EMAILS_DO_MODO_DE_TESTES`, valor com o e-mail (ou vários, separados por vírgula).
 3. Publicar e entrar de novo com o Google no jogo: a permissão é decidida na entrada.
 
+A mesma lista libera o [painel de observação](CONTAGEM-DE-USO.md). Nele os números vêm do servidor, que confere a permissão a cada pedido.
+
 Sem o segredo, ninguém vê o modo de testes. Esconder não é barreira absoluta: o código do jogo é público e alguém técnico pode alterar a página no próprio navegador, com efeito só no próprio save.
 
 ## Arquitetura

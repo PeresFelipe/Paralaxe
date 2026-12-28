@@ -5,9 +5,15 @@
   "main": "aplicativos/jogo/servidor/indice.ts",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "aplicativos/jogo/dist" },
-  // Um armazenamento por conta Google, criado pelo próprio Cloudflare na primeira publicação.
-  "durable_objects": { "bindings": [{ "name": "CONTAS", "class_name": "ContaDoJogador" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ContaDoJogador"] }],
+  // CONTAS: um armazenamento por conta Google. MEDICOES: um só, com os totais de uso. Criados pelo próprio Cloudflare na primeira publicação.
+  "durable_objects": { "bindings": [
+    { "name": "CONTAS", "class_name": "ContaDoJogador" },
+    { "name": "MEDICOES", "class_name": "MedicoesDoJogo" }
+  ] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ContaDoJogador"] },
+    { "tag": "v2", "new_sqlite_classes": ["MedicoesDoJogo"] }
+  ],
   // Preserva o que for configurado no painel. O segredo EMAILS_DO_MODO_DE_TESTES existe só lá.
   "keep_vars": true,
   "workers_dev": true,

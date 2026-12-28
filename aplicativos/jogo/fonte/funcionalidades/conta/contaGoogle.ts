@@ -4,6 +4,7 @@
  * apenas o perfil (nome, e-mail e foto). Isso mostra quem joga, mas não dá acesso a nada: o servidor confere
  * o mesmo comprovante por conta própria antes de abrir a sessão.
  */
+import { estaNoAplicativo } from '../../compartilhado/aparelho/aplicativoAndroid'
 export interface ContaGoogle { id: string; nome: string; email: string; foto: string | null }
 export type DisponibilidadeDoGoogle = 'pronto' | 'sem-configuracao' | 'aplicativo' | 'sem-suporte'
 export type RetornoDoGoogle =
@@ -57,7 +58,7 @@ export function criarMemoriaDaConta(armazenamento: () => Armazenamento) {
 
 export function obterDisponibilidadeDoGoogle(idDoCliente: string, janela: object = globalThis): DisponibilidadeDoGoogle {
   // O Google recusa a entrada dentro de aplicativos que embutem o site.
-  if ('Capacitor' in janela) return 'aplicativo'
+  if (estaNoAplicativo(janela)) return 'aplicativo'
   if (!idDoCliente) return 'sem-configuracao'
   return globalThis.crypto?.subtle ? 'pronto' : 'sem-suporte'
 }

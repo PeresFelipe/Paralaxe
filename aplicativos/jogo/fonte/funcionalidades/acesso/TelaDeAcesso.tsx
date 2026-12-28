@@ -1,10 +1,12 @@
 /** @file Primeira tela: entrar como convidado ou com o Google, e a situação da conexão. */
+import { useState } from 'react'
 import { Button } from '@/compartilhado/componentes/interface'
 import { IconeDoJogo } from '@/compartilhado/componentes/jogo'
 import { BotaoDoGoogle, RetratoDaConta } from '@/funcionalidades/conta/PecasDaConta'
 import CreditosDosRecursos from '@/funcionalidades/creditos/CreditosDosRecursos'
 import type { ContaGoogle, DisponibilidadeDoGoogle } from '@/funcionalidades/conta/contaGoogle'
 import type { Conexao } from '@/funcionalidades/conta/useConexao'
+import { medidor } from '@/funcionalidades/medicao/medidor'
 import LogoDoParalaxe from '@/compartilhado/componentes/marca/LogoDoParalaxe'
 import CenaDoAcesso from './CenaDoAcesso'
 import estilos from './TelaDeAcesso.module.css'
@@ -42,6 +44,7 @@ function SinalDaConexao({ conexao, comConta }: { conexao: Conexao; comConta: boo
 
 /** Entrada do jogo: conta Google ou convidado. Nenhuma senha passa por aqui. */
 export default function TelaDeAcesso({ conta, disponibilidade, conectando, conexao, temPersonagens, erro, aoContinuar, aoConectar, aoEntrarComoConvidado }: Propriedades) {
+  const [medicao, definirMedicao] = useState(medidor.estaLigado)
   const semInternet = conexao === 'sem-internet'
   return (
     <main className={estilos.pagina}>
@@ -81,6 +84,10 @@ export default function TelaDeAcesso({ conta, disponibilidade, conectando, conex
               <Button className={estilos.entrar} fullWidth size="lg" disabled={conectando} icon={<IconeDoJogo icone="espada-longa" tamanho={24} />} onClick={aoEntrarComoConvidado}>Entrar como convidado</Button>
             </>}
             <p className={estilos.privacidade}>Convidado salva só neste navegador. <a href="/privacidade">Privacidade</a></p>
+            <div className={estilos.medicao}>
+              <p role="status">{medicao ? 'O jogo conta visitas e tempo de tela, sem dizer quem você é.' : 'A contagem de visitas está desligada.'}</p>
+              <Button variant="ghost" size="sm" onClick={() => { medidor.escolher(!medicao); definirMedicao(medidor.estaLigado()) }}>{medicao ? 'Não contar' : 'Contar'}</Button>
+            </div>
           </div>
           <footer className={estilos.rodape}><CreditosDosRecursos /></footer>
           </div>
