@@ -63,7 +63,12 @@ export function analisarDiffDeFonte(caminhosNovos, diff) {
 }
 
 function obterGit(argumentos) {
-  return execFileSync('git', argumentos, { encoding: 'utf8' }).trim();
+  // O diff desta branch pode ultrapassar o limite padrão de 1 MiB do Node.
+  // Mantemos uma margem para a verificação completa em propostas grandes.
+  return execFileSync('git', argumentos, {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  }).trim();
 }
 
 export function executarVerificacaoDeIdioma(base, cabeca) {
