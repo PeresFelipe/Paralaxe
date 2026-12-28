@@ -177,7 +177,8 @@
 .privacidade { margin: var(--ui-space-3) 0 0; text-align: center; color: var(--acesso-suave); font-size: var(--ui-oficios-medida-39); line-height: var(--ui-line-height-normal); }
 .medicao { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); margin-top: var(--ui-space-2); color: var(--acesso-suave); font-size: var(--ui-oficios-medida-39); line-height: var(--ui-line-height-normal); }
 .medicao p { min-width: 0; margin: 0; }
-.medicao button { flex: none; white-space: nowrap; }
+.medicao button { flex: none; }
+.medicao button > [data-ui-slot='label'] { white-space: nowrap; }
 
 .rodape {
   display: flex;
