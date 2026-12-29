@@ -1,6 +1,6 @@
 # Estado atual
 
-Versão 0.33.0, de 28/12/2026. Descreve o que está no jogo. As mudanças de cada versão estão em [Notas de atualização](../../NOTAS-DE-ATUALIZACAO.md), e a comparação com o projeto, em [GDD e o jogo](../GDD-E-O-JOGO.md).
+Versão 0.35.0, de 29/12/2026. Descreve o que está no jogo. As mudanças de cada versão estão em [Notas de atualização](../../NOTAS-DE-ATUALIZACAO.md), e a comparação com o projeto, em [GDD e o jogo](../GDD-E-O-JOGO.md).
 
 ## Onde roda
 
@@ -27,7 +27,7 @@ Detalhes: [Acesso e autenticação](ACESSO-LOCAL-E-AUTENTICACAO.md) e [Backup](B
 | Personagem | 6 classes, 7 presentes, 7 atributos, nível 1 a 99, 20 técnicas, com lições abertas a todas as classes, árvore de Prestígio com 32 nós |
 | Ofícios | 7, do nível 1 ao 99, com Prestígio I a III, 116 coletas, 139 receitas, minigames e ferramentas |
 | Equipamentos | 120 modelos, reforço até +2, raridades de Comum a Lendário e duas Relíquias |
-| Aventura | 4 caminhos com 20 criaturas; Dún Liath e Cill Bháite, em 4 dificuldades cada; Incursão Automática |
+| Aventura | 4 caminhos com 20 criaturas e escolha entre luta em tela cheia ou na página; Dún Liath e Cill Bháite, em 4 dificuldades cada; Incursão Automática |
 | Cidade | 8 distritos com 35 obras, Mercado, Banco, Códice, Quadro de Pedidos, clima, amizade e histórias da Maeve e da Orla |
 | Cartas | 27, de ofício e de luta, com 4 níveis |
 | Metas | 105 conquistas |

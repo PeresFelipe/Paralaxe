@@ -1,10 +1,11 @@
 # Continuidade: como seguir deste ponto
 
-Resumo atualizado em 28/12/2026, para outra conversa continuar sem perguntar tudo de novo. As regras permanentes estão em [CLAUDE.md](../CLAUDE.md). O repositório é público: não escreva aqui e-mail, nome de jogador, chave ou senha.
+Resumo atualizado em 29/12/2026, para outra conversa continuar sem perguntar tudo de novo. As regras permanentes estão em [CLAUDE.md](../CLAUDE.md). O repositório é público: não escreva aqui e-mail, nome de jogador, chave ou senha.
 
 ## Onde paramos
 
-- **Versão 0.33.0**, já na `features/automacaoIA` (PR #72) e publicada em https://paralaxe.felipe-peres.workers.dev.
+- **Versão 0.35.0** em trabalho na branch `features/automacaoIA`, no PR #77 para `develop`. A tela cheia ou na página pode ser escolhida nas lutas dos caminhos. No resultado, "Lutar sem parar" inicia a sequência automática; durante cada luta ela pode ser interrompida.
+- A versão 0.33.0 (PR #72) continua publicada em https://paralaxe.felipe-peres.workers.dev.
 - O PR #74 foi mesclado em `develop` em 28/12/2026 no commit `b4364c0156997ef1f55d6c9377973c91b8a29f31`.
 - A integração preservou as alterações das duas branches. O conflito do `README.md` foi resolvido mantendo o conteúdo mais recente da origem e incorporando os links documentais de `develop`.
 - As quatro capturas de `documentacao/capturas/` estavam nas duas branches com os mesmos conteúdos; nenhuma foi substituída nem duplicada.
@@ -52,6 +53,7 @@ Estado confirmado: `features/automacaoIA` → `develop` → `main` concluído e 
 
 | Assunto | Onde ler |
 | --- | --- |
+| Luta nos caminhos: apresentação escolhida pelo jogador e sequência automática | `funcionalidades/aventura/caminhos/TelaDoCaminho.tsx` e [Experiência do jogador](implementacao/EXPERIENCIA-DO-JOGADOR.md) |
 | Cill Bháite, Mira e luta em dupla | [Estado atual](implementacao/ESTADO-ATUAL.md) e [Grupo e Mira](implementacao/GRUPO-AMEACA-MIRA.md) |
 | Primeiro retorno de um jogador: começo guiado, abas aos poucos, menos texto por tela e luta dos caminhos em tela cheia | `funcionalidades/guia/` e `funcionalidades/aventura/duelo/` |
 | Contagem de uso e painel de observação | [Contagem de uso](implementacao/CONTAGEM-DE-USO.md) |
@@ -62,7 +64,7 @@ Estado confirmado: `features/automacaoIA` → `develop` → `main` concluído e 
 
 Foram oferecidas e **não** aprovadas. Não fazer sem um "sim":
 
-1. Levar a luta em tela cheia também para as masmorras. Elas ainda usam o desenho antigo, em `funcionalidades/aventura/masmorra/BancadaDaMasmorra.tsx` e `masmorra/luta/PainelDaLuta.tsx`.
+1. Levar a luta em tela cheia também para as masmorras. A escolha de apresentação implementada nesta branch vale para as lutas dos caminhos; as masmorras ainda usam o desenho antigo, em `funcionalidades/aventura/masmorra/BancadaDaMasmorra.tsx` e `masmorra/luta/PainelDaLuta.tsx`.
 2. Fazer o botão ou gesto de voltar do celular voltar uma tela dentro do jogo.
 
 ## O que depende do dono

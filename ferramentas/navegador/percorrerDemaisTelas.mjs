@@ -46,6 +46,8 @@ export async function percorrerDemaisTelas(page, viewportId) {
   const lutar = async tema => {
     const botao = nome => conteudo.getByRole('button', { name: nome, exact: true })
     await conteudo.getByRole('button', { name: comecaCom(LUTA[0]) }).first().click()
+    const escolherNaPagina = botao('Na página')
+    if (await escolherNaPagina.isVisible()) await escolherNaPagina.click()
     for (let vez = 1; vez <= TENTATIVAS; vez += 1) {
       // Entre duas lutas há um descanso de alguns segundos.
       await botao(vez === 1 ? 'Lutar' : 'Lutar de novo').click({ timeout: 45000 })

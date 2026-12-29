@@ -20,20 +20,33 @@
 .ganhos dd { display: flex; align-items: center; gap: var(--ui-space-1-5); margin: 0; font-size: var(--ui-font-size-xl); font-weight: var(--ui-font-weight-semibold); }
 .acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
 .acoes > :first-child { grid-column: 1 / -1; }
+.acoes > .sequenciaDaLuta { grid-column: 1 / -1; }
 .registro { max-block-size: var(--ui-size-combat-log-max-height); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .registro > li { display: grid; grid-template-columns: minmax(var(--ui-size-combat-log-time-column), auto) minmax(0, 1fr); gap: var(--ui-space-2-5); padding-block: var(--ui-space-1-75); border-block-end: var(--ui-size-border) solid var(--ui-color-border); font-size: var(--ui-font-size-sm); }
 .registro time { color: var(--ui-color-text-muted); }
 
 /* A luta ocupa a tela toda: a cena por baixo, a vida em cima e os comandos perto do polegar. */
 .arena { position: fixed; inset: 0; z-index: var(--arena-camada); display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; }
+.batalhaNaPagina { display: grid; grid-template-rows: auto auto auto; inline-size: 100%; overflow: hidden; border: var(--ui-size-border) solid var(--ui-dungeon-pedra); border-radius: var(--ui-radius-md); background: var(--ui-dungeon-fundo); color: var(--ui-dungeon-texto); }
 .cena.arena { border-radius: 0; }
 .arena > * { position: relative; inline-size: 100%; box-sizing: border-box; }
 .arena > .fundoDaArena { position: absolute; inset: 0; }
+.batalhaNaPagina > * { inline-size: 100%; box-sizing: border-box; }
+.batalhaNaPagina > .fundoDaArena { position: relative; aspect-ratio: 25 / 14; }
 .palcoDaArena { display: block; inline-size: 100%; block-size: 100%; font-family: var(--ui-font-family-body, inherit); }
+.batalhaNaPagina .palcoDaArena { block-size: 100%; }
 .topoDaArena { display: grid; justify-items: center; padding-block: max(var(--ui-space-3), env(safe-area-inset-top)) var(--ui-space-2); background: var(--arena-veu); }
 .topoDaArena > * { inline-size: 100%; max-inline-size: var(--arena-largura); }
+.controlesDaArena { display: flex; justify-content: center; padding-inline: var(--ui-space-3); }
 .painelDaArena { align-self: end; padding-block: var(--ui-space-2) env(safe-area-inset-bottom); background: var(--arena-veu); }
 .painelDaArena > * { max-inline-size: var(--arena-largura); margin-inline: auto; }
-.resultadoDaArena { align-self: end; max-inline-size: var(--arena-largura); max-block-size: 100%; padding: var(--ui-space-3) var(--ui-space-3) max(var(--ui-space-3), env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.resultadoDaArena { --ui-color-text-muted: var(--ui-dungeon-texto); align-self: end; max-inline-size: var(--arena-largura); max-block-size: 100%; padding: var(--ui-space-3) var(--ui-space-3) max(var(--ui-space-3), env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.ganhos > div { background: var(--ui-dungeon-sombra); }
+:global(:root[data-tema='claro']) .cena .resultadoDaArena :global(.atenuado), :global(:root[data-tema='claro']) .cena .resultadoDaArena :global(button[data-variant='ghost']) { color: var(--ui-dungeon-texto); }
+.batalhaNaPagina .topoDaArena { padding-block: var(--ui-space-2); }
+.batalhaNaPagina .resultadoDaArena { max-block-size: none; overflow: visible; }
+.escolhaDaApresentacao { display: grid; gap: var(--ui-space-2); margin-block: var(--ui-space-3); padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }
+.escolhaDaApresentacao > * { margin: 0; }
+.escolhaDaApresentacao > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
 /* Celular deitado: a altura é pouca, então ficam só os comandos. */
 @media (max-height: 30rem) { .painelDaArena > .tecnicas, .painelDaArena [role='log'] { display: none; } }
