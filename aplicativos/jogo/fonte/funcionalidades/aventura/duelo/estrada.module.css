@@ -41,6 +41,7 @@
 .painelDaArena { align-self: end; padding-block: var(--ui-space-2) env(safe-area-inset-bottom); background: var(--arena-veu); }
 .painelDaArena > * { max-inline-size: var(--arena-largura); margin-inline: auto; }
 .resultadoDaArena { align-self: end; max-inline-size: var(--arena-largura); max-block-size: 100%; padding: var(--ui-space-3) var(--ui-space-3) max(var(--ui-space-3), env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.resultadoDaArena > .cartao { border-color: var(--ui-dungeon-pedra); background: var(--ui-dungeon-fundo); color: var(--ui-dungeon-texto); }
 .batalhaNaPagina .topoDaArena { padding-block: var(--ui-space-2); }
 .batalhaNaPagina .resultadoDaArena { max-block-size: none; overflow: visible; }
 .escolhaDaApresentacao { display: grid; gap: var(--ui-space-2); margin-block: var(--ui-space-3); padding: var(--ui-space-3); border: var(--ui-size-border) solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-sunken); }

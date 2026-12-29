@@ -135,7 +135,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
         </PalcoDoDuelo>
         <div className={estilosDaLuta.topoDaArena} data-topo-da-luta>
           <div className={estilosDaLuta.controlesDaArena}>
-            <Button variant="ghost" size="sm" onClick={alternarApresentacao}>
+            <Button variant="secondary" size="sm" onClick={alternarApresentacao}>
               {telaCheia ? 'Voltar à página' : 'Ampliar luta'}
             </Button>
           </div>
