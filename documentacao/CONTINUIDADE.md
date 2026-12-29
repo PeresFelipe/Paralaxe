@@ -4,7 +4,7 @@ Resumo atualizado em 29/12/2026, para outra conversa continuar sem perguntar tud
 
 ## Onde paramos
 
-- **Versão 0.35.0** em trabalho na branch `features/automacaoIA`, no PR #77 para `develop`. A tela cheia ou na página pode ser escolhida nas lutas dos caminhos. No resultado, "Continuar lutando" inicia a sequência automática; durante cada luta ela pode ser interrompida.
+- **Versão 0.35.0** em trabalho na branch `features/automacaoIA`, no PR #77 para `develop`. A tela cheia ou na página pode ser escolhida nas lutas dos caminhos. No resultado, "Lutar sem parar" inicia a sequência automática; durante cada luta ela pode ser interrompida.
 - A versão 0.33.0 (PR #72) continua publicada em https://paralaxe.felipe-peres.workers.dev.
 - O PR #74 foi mesclado em `develop` em 28/12/2026 no commit `b4364c0156997ef1f55d6c9377973c91b8a29f31`.
 - A integração preservou as alterações das duas branches. O conflito do `README.md` foi resolvido mantendo o conteúdo mais recente da origem e incorporando os links documentais de `develop`.

@@ -20,6 +20,7 @@
 .ganhos dd { display: flex; align-items: center; gap: var(--ui-space-1-5); margin: 0; font-size: var(--ui-font-size-xl); font-weight: var(--ui-font-weight-semibold); }
 .acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
 .acoes > :first-child { grid-column: 1 / -1; }
+.acoes > .sequenciaDaLuta { grid-column: 1 / -1; }
 .registro { max-block-size: var(--ui-size-combat-log-max-height); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .registro > li { display: grid; grid-template-columns: minmax(var(--ui-size-combat-log-time-column), auto) minmax(0, 1fr); gap: var(--ui-space-2-5); padding-block: var(--ui-space-1-75); border-block-end: var(--ui-size-border) solid var(--ui-color-border); font-size: var(--ui-font-size-sm); }
 .registro time { color: var(--ui-color-text-muted); }

@@ -176,8 +176,8 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
           <div className={estilosDaLuta.acoes}>
             {aberto
               ? <Button variant="primary" fullWidth onClick={() => aoAbrirCaminho(aberto.id)}>Ir para {aberto.nome}</Button>
-              : <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={continuarLutando}>{rotuloDeLutar ?? 'Lutar sem parar'}</Button>}
-            {aberto ? <Button variant="secondary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={continuarLutando}>{rotuloDeLutar ?? 'Continuar lutando'}</Button> : null}
+              : <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={() => lutar()}>{rotuloDeLutar ?? 'Lutar de novo'}</Button>}
+            <Button className={estilosDaLuta.sequenciaDaLuta} variant="secondary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={continuarLutando}>{rotuloDeLutar ?? 'Lutar sem parar'}</Button>
             <Button variant="secondary" fullWidth onClick={voltarAoLugar}>Ver criaturas</Button>
             <Button variant="secondary" fullWidth onClick={() => { if (assistirDeNovo()) { definirGolpesAbertos(false); palco.current?.preparar() } }}>Rever luta</Button>
           </div>
