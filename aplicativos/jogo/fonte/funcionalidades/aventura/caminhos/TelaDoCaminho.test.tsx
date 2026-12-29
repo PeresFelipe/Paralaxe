@@ -17,7 +17,7 @@ describe('tela do caminho', () => {
       for (const id of caminho.idsDosInimigos) expect(html, id).toContain(obterDefinicaoDeInimigo(id)!.nome)
       expect(html).toContain('Chefe')
       expect(html).toContain('Saque e chance por vitória')
-      expect(html).toMatch(/>Lutar</)
+      expect(html).toContain('Lutar sem parar')
     }
   })
   it('promete o prêmio da primeira vitória só enquanto ele existe', () => {
