@@ -117,6 +117,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
   const diario = terminou && fim ? escreverDiarioDaDerrota(partida, fim.resultado, inimigo?.nome ?? 'A criatura') : null
   const dobrados = sessao.vitorias > 1 ? sessao.dobrados : Number(fim?.usouAnimo ?? false)
   const alternarApresentacao = () => definirApresentacao(telaCheia ? 'na-pagina' : 'tela-cheia')
+  const continuarLutando = () => { ligarSequencia(); lutar() }
 
   return (
     <section className={`funcionalidade-telaDoJogo ${estilosDaLuta.raiz}`} aria-labelledby="caminho-titulo">
@@ -134,8 +135,8 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
         </PalcoDoDuelo>
         <div className={estilosDaLuta.topoDaArena} data-topo-da-luta>
           <div className={estilosDaLuta.controlesDaArena}>
-            <Button variant="secondary" size="sm" onClick={alternarApresentacao}>
-              {telaCheia ? 'Ver na página' : 'Tela cheia'}
+            <Button variant="ghost" size="sm" onClick={alternarApresentacao}>
+              {telaCheia ? 'Voltar à página' : 'Ampliar luta'}
             </Button>
           </div>
           {inimigo && momento ? <BarrasDaLuta nome={partida.personagem.nome} recursos={iniciais} momento={momento} inimigo={inimigo} /> : null}
@@ -175,10 +176,12 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
           <div className={estilosDaLuta.acoes}>
             {aberto
               ? <Button variant="primary" fullWidth onClick={() => aoAbrirCaminho(aberto.id)}>Ir para {aberto.nome}</Button>
-              : <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={() => { if (querSequencia) ligarSequencia(); lutar() }}>{rotuloDeLutar ?? 'Lutar de novo'}</Button>}
+              : <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={continuarLutando}>{rotuloDeLutar ?? 'Lutar sem parar'}</Button>}
+            {aberto ? <Button variant="secondary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={continuarLutando}>{rotuloDeLutar ?? 'Continuar lutando'}</Button> : null}
             <Button variant="secondary" fullWidth onClick={voltarAoLugar}>Ver criaturas</Button>
             <Button variant="secondary" fullWidth onClick={() => { if (assistirDeNovo()) { definirGolpesAbertos(false); palco.current?.preparar() } }}>Rever luta</Button>
           </div>
+          {!semParar ? <p className="atenuado pequeno-texto">As próximas lutas começam sozinhas. Você pode parar depois de qualquer luta.</p> : null}
           <Button variant="ghost" fullWidth aria-expanded={golpesAbertos} onClick={() => definirGolpesAbertos(atual => !atual)}>{golpesAbertos ? 'Esconder golpes' : 'Ver golpes'}</Button>
           {golpesAbertos ? <ol className={estilosDaLuta.registro}>
             {fim.resultado.registro.map((entrada, indice) => (

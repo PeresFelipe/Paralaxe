@@ -4,7 +4,7 @@ Resumo atualizado em 29/12/2026, para outra conversa continuar sem perguntar tud
 
 ## Onde paramos
 
-- **Versão 0.34.0** em trabalho local na branch `features/automacaoIA`, avançada de `develop` conforme pedido. A escolha entre tela cheia e tela da página para as lutas dos caminhos ainda não foi enviada nem mesclada.
+- **Versão 0.35.0** em trabalho na branch `features/automacaoIA`, no PR #77 para `develop`. A tela cheia ou na página pode ser escolhida nas lutas dos caminhos. No resultado, "Continuar lutando" inicia a sequência automática; durante cada luta ela pode ser interrompida.
 - A versão 0.33.0 (PR #72) continua publicada em https://paralaxe.felipe-peres.workers.dev.
 - O PR #74 foi mesclado em `develop` em 28/12/2026 no commit `b4364c0156997ef1f55d6c9377973c91b8a29f31`.
 - A integração preservou as alterações das duas branches. O conflito do `README.md` foi resolvido mantendo o conteúdo mais recente da origem e incorporando os links documentais de `develop`.
@@ -53,6 +53,7 @@ Estado confirmado: `features/automacaoIA` → `develop` → `main` concluído e 
 
 | Assunto | Onde ler |
 | --- | --- |
+| Luta nos caminhos: apresentação escolhida pelo jogador e sequência automática | `funcionalidades/aventura/caminhos/TelaDoCaminho.tsx` e [Experiência do jogador](implementacao/EXPERIENCIA-DO-JOGADOR.md) |
 | Cill Bháite, Mira e luta em dupla | [Estado atual](implementacao/ESTADO-ATUAL.md) e [Grupo e Mira](implementacao/GRUPO-AMEACA-MIRA.md) |
 | Primeiro retorno de um jogador: começo guiado, abas aos poucos, menos texto por tela e luta dos caminhos em tela cheia | `funcionalidades/guia/` e `funcionalidades/aventura/duelo/` |
 | Contagem de uso e painel de observação | [Contagem de uso](implementacao/CONTAGEM-DE-USO.md) |

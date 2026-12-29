@@ -16,6 +16,16 @@ Modelo de cada versão (use só as seções que tiverem itens):
 - O que estava errado e agora funciona.
 ```
 
+## 0.35.0 - 29/12/2026
+
+### Novidades
+
+- Ao terminar uma luta, escolha continuar lutando automaticamente. A sequência começa na hora e pode ser interrompida durante qualquer batalha.
+
+### Correções
+
+- O controle de tela cheia ficou menor e centralizado junto às informações da luta, com rótulos mais claros para ampliar ou voltar à página.
+
 ## 0.34.0 - 29/12/2026
 
 ### Novidades
