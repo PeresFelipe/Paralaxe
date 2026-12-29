@@ -24,6 +24,7 @@ import { obterTomDoDesfecho, obterTomDoRegistro } from '@/compartilhado/apresent
 import { BarrasDaLuta, ComandosDaLuta, type PocaoDaLuta } from '@/funcionalidades/aventura/masmorra/luta/PainelDaLuta'
 import { lerMomentoDaLuta } from '@/funcionalidades/aventura/masmorra/luta/reproducaoDaLuta'
 import { useTelaCheia } from '@/compartilhado/ganchos/useTelaCheia'
+import { usePreferenciaDeTela } from '@/compartilhado/ganchos/usePreferenciaDeTela'
 import { useMusicaDoLugar } from '@/compartilhado/som/useMusicaDoLugar'
 import { escreverDiarioDaDerrota } from '@/funcionalidades/aventura/derrota/diarioDaDerrota'
 import ResumoDaDerrota from '@/funcionalidades/aventura/derrota/ResumoDaDerrota'
@@ -38,6 +39,8 @@ import estilos from './caminhos.module.css'
 const titulos = { vitoria: 'Vitória', derrota: 'Derrota', tempoEsgotado: 'Ninguém venceu' } as const
 /** Tempo para ver o prêmio antes da próxima luta da sequência. */
 const PAUSA_NA_SEQUENCIA = 2200
+const APRESENTACOES_DA_LUTA = ['escolher', 'tela-cheia', 'na-pagina'] as const
+type ApresentacaoDaLuta = typeof APRESENTACOES_DA_LUTA[number]
 
 export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ...props }: PropriedadesDaLutaNoCaminho & {
   caminho: DefinicaoDoCaminho; aoAbrirCaminho: (id: string) => void; aoVerCartas: (espaco: EspacoDaCarta) => void
@@ -57,6 +60,9 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
   useMusicaDoLugar((luta.ativa || semParar) && idDoInimigo === caminho.idDoChefe ? 'chefe' : null)
   const [querSequencia, definirQuerSequencia] = useState(false)
   const [golpesAbertos, definirGolpesAbertos] = useState(false)
+  const [apresentacao, definirApresentacao] = usePreferenciaDeTela<ApresentacaoDaLuta>(
+    'luta.apresentacao', 'escolher', APRESENTACOES_DA_LUTA,
+  )
   const temTrabalho = Boolean(partida.ocioso.atividadeAtiva || partida.fabricacao.receitaAtiva)
 
   const inimigo = obterDefinicaoDeInimigo(idDoInimigo)
@@ -66,7 +72,8 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
   const premio = obterSaque(idDoInimigo).primeiraVitoria
   // Se o trabalho não voltou, o aviso com o botão precisa ficar à vista.
   const emDuelo = luta.ativa || (fim !== null && !falhaAoRetomar)
-  useTelaCheia(emDuelo)
+  const telaCheia = apresentacao === 'tela-cheia'
+  useTelaCheia(emDuelo && telaCheia)
   const tecnicas = partida.personagem.espacosDeHabilidadesAtivas.map(id => (id && catalogoDeCombate.obterDefinicaoDeHabilidade(id)) || null)
   const vazios = tecnicas.filter(tecnica => tecnica === null).length
   const resultado = luta.resultado ?? fim?.resultado ?? null
@@ -84,6 +91,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
   const aberto = fim?.primeiraVitoria ? obterCaminhoAbertoPor(fim.idDoInimigo) : null
 
   function lutar(nova = true) {
+    if (apresentacao === 'escolher') return
     void iniciarLuta(idDoInimigo, nova).then(comecou => {
       if (!comecou) return
       definirGolpesAbertos(false)
@@ -108,6 +116,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
   const ganhos = semParar || sessao.vitorias > 1 ? sessao : fim
   const diario = terminou && fim ? escreverDiarioDaDerrota(partida, fim.resultado, inimigo?.nome ?? 'A criatura') : null
   const dobrados = sessao.vitorias > 1 ? sessao.dobrados : Number(fim?.usouAnimo ?? false)
+  const alternarApresentacao = () => definirApresentacao(telaCheia ? 'na-pagina' : 'tela-cheia')
 
   return (
     <section className={`funcionalidade-telaDoJogo ${estilosDaLuta.raiz}`} aria-labelledby="caminho-titulo">
@@ -119,11 +128,16 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
         <Button variant="primary" onClick={() => void retomarTrabalho()}>Voltar ao trabalho</Button>
       </div> : null}
 
-      {emDuelo ? <div className={`${estilosDaLuta.cena} ${estilosDaLuta.arena}`} data-arena>
+      {emDuelo ? <div className={`${estilosDaLuta.cena} ${telaCheia ? estilosDaLuta.arena : estilosDaLuta.batalhaNaPagina}`} data-arena>
         <PalcoDoDuelo classe={partida.personagem.idDaClasse} idDoInimigo={idDoInimigo} fundo={obterCenario(caminho.id).fundo} controle={palco}>
           {ficaAoArLivre(caminho.id) ? <CamadaDoClima clima={clima} /> : null}
         </PalcoDoDuelo>
         <div className={estilosDaLuta.topoDaArena} data-topo-da-luta>
+          <div className={estilosDaLuta.controlesDaArena}>
+            <Button variant="secondary" size="sm" onClick={alternarApresentacao}>
+              {telaCheia ? 'Ver na página' : 'Tela cheia'}
+            </Button>
+          </div>
           {inimigo && momento ? <BarrasDaLuta nome={partida.personagem.nome} recursos={iniciais} momento={momento} inimigo={inimigo} /> : null}
         </div>
         {luta.ativa && momento ? <div className={estilosDaLuta.painelDaArena} data-painel-da-luta>
@@ -206,7 +220,16 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
           {vitorias === 0 ? <p>Na primeira vitória: <span data-tom="ganho">+{premio.moedas} moedas e +{premio.xp} XP geral</span>.</p> : null}
           {inimigo.nivelDeCombate > partida.personagem.nivel + 4 ? <p data-tom="atencao">Criatura bem acima do seu nível ({partida.personagem.nivel}). Perder a luta custa moedas.</p> : null}
           {mensagem ? <p role="alert" className="informacao-alerta">{mensagem}</p> : null}
-          <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0} onClick={() => { if (querSequencia) ligarSequencia(); lutar() }}>{rotuloDeLutar ?? 'Lutar'}</Button>
+          {apresentacao === 'escolher' ? <Card as="section" className={estilosDaLuta.escolhaDaApresentacao} aria-labelledby="escolha-apresentacao-titulo">
+            <h4 id="escolha-apresentacao-titulo">Como quer ver as lutas?</h4>
+            <p>Você pode trocar durante a batalha. Essa escolha vale neste navegador.</p>
+            <div>
+              <Button variant="filter" aria-pressed={false} onClick={() => definirApresentacao('tela-cheia')}>Tela cheia</Button>
+              <Button variant="filter" aria-pressed={false} onClick={() => definirApresentacao('na-pagina')}>Na página</Button>
+            </div>
+            <p className="atenuado pequeno-texto">Tela cheia amplia a cena. Na página mantém a navegação e o caminho à vista.</p>
+          </Card> : null}
+          <Button variant="primary" fullWidth loading={preparando} disabled={preparando || espera > 0 || apresentacao === 'escolher'} onClick={() => { if (querSequencia) ligarSequencia(); lutar() }}>{apresentacao === 'escolher' ? 'Escolha como ver a luta' : rotuloDeLutar ?? 'Lutar'}</Button>
           <Checkbox label="Lutar sem parar, até perder ou eu mandar" checked={querSequencia} onChange={evento => definirQuerSequencia(evento.currentTarget.checked)} />
           {temTrabalho ? <p className="atenuado">Seu trabalho espera a luta e volta depois.</p> : null}
           <FaixaDoAnimo partida={partida} dentro />

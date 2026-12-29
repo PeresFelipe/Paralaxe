@@ -1,6 +1,6 @@
 # GDD comparado com o jogo
 
-Conferido no código da versão 0.33.0, em 27/12/2026. O [GDD](GDD.md) continua sendo o projeto; esta página diz quanto dele já existe e serve para escolher os próximos passos. O número entre parênteses é a seção do GDD.
+Conferido no código da versão 0.34.0, em 29/12/2026. O [GDD](GDD.md) continua sendo o projeto; esta página diz quanto dele já existe e serve para escolher os próximos passos. O número entre parênteses é a seção do GDD.
 
 **Resumo:** a base do RPG está pronta. A segunda masmorra e a Mira estão no jogo; falta **o fim da história**. O modo com economia entre jogadores não foi começado.
 
@@ -15,7 +15,7 @@ Conferido no código da versão 0.33.0, em 27/12/2026. O [GDD](GDD.md) continua 
 | Reforço (15) | +0 a +2, sem falha; o +2 pede peça do chefe |
 | Prestígio do personagem (16) | 32 nós, 15 pontos |
 | Trabalho com o jogo fechado (17) | 8 horas, mais 2 a cada 10 níveis |
-| Luta (18) | Automática, 20 técnicas, 4 em uso por ordem de prioridade, defesas por Vida, Mana ou Fôlego, 3 estilos, consumíveis automáticos, golpes anunciados e fases do chefe |
+| Luta (18) | Automática, 20 técnicas, 4 em uso por ordem de prioridade, defesas por Vida, Mana ou Fôlego, 3 estilos, consumíveis automáticos, golpes anunciados, fases do chefe e apresentação alternável nos caminhos |
 | Aprender técnicas (3, 4, 18) | 16 lições abertas a todas as classes, por nível, atributos e moedas |
 | Tipos de dano e situações (19) | 7 tipos com fraquezas e resistências; as 5 situações vêm do herói e dos inimigos |
 | Masmorra (23 a 32) | Salas, bifurcações, armadilhas, segredos, 10 eventos, troca de preparo na Capela, consequência de Matar ou Poupar, Bolsa em risco, retirada antes do chefe, Incursão Automática |

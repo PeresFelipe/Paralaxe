@@ -792,6 +792,8 @@ Para Masmorra, antes de confirmar deve ficar claro que:
 
 Combate assume estado dedicado e reduz/recolhe quase totalmente a navegação global.
 
+Nas lutas dos caminhos, a pessoa escolhe a apresentação em tela cheia ou dentro da página. Na primeira luta, a escolha é ensinada antes de começar; durante a luta e no resultado, um controle alterna entre as duas formas sem interromper o combate. A preferência pertence ao navegador, não ao save. Em tela cheia, o controle para voltar à página permanece visível.
+
 A origem do combate continua identificável de forma discreta, como Masmorra e sala ou Serviço que o iniciou.
 
 Durante combate, o jogador não acessa o Inventário completo. Somente recursos preparados e operações permitidas pelas regras de combate ficam disponíveis. Isso não altera as restrições de troca de equipamento definidas no GDD.
