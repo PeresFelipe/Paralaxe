@@ -8,7 +8,8 @@ Resumo atualizado em 28/12/2026, para outra conversa continuar sem perguntar tud
 - O PR #74 foi mesclado em `develop` em 28/12/2026 no commit `b4364c0156997ef1f55d6c9377973c91b8a29f31`.
 - A integração preservou as alterações das duas branches. O conflito do `README.md` foi resolvido mantendo o conteúdo mais recente da origem e incorporando os links documentais de `develop`.
 - As quatro capturas de `documentacao/capturas/` estavam nas duas branches com os mesmos conteúdos; nenhuma foi substituída nem duplicada.
-- A validação pós-merge de `develop` passou. `main` permanece no commit `023ed9c6ae608f8a65c447a63cccc18d889d3437` e ainda não recebeu esta integração.
+- O PR #74 foi integrado também em `main` no commit `d88613e59fd65c0ff404e60d294d97ebbc7a78bc` (28/12/2026), após a validação de `develop`.
+- A validação pós-merge de `main` passou nos três fluxos: `Validar o jogo`, `Jogar no navegador` e `Gerar APK Android`.
 
 | Branch | Papel |
 | --- | --- |
@@ -36,6 +37,16 @@ A integração foi preparada em `features/automacaoIA` com um commit de dois pai
 - Próxima etapa: abrir um PR de `develop` para `main`, validar a integração e mesclar somente após todos os checks passarem.
 
 O primeiro ciclo de validação falhou por `ENOBUFS` e, após a correção, por títulos automáticos de merge. Ambos os pontos foram corrigidos e a rodada final de validação terminou com sucesso.
+
+## Promoção para `main` concluída
+
+Em 28/12/2026, `develop` foi integrado em `main` pelo commit `d88613e59fd65c0ff404e60d294d97ebbc7a78bc`, preservando o histórico. Os três fluxos de validação executados sobre esse SHA terminaram com sucesso:
+
+- [Validar o jogo](https://github.com/PeresFelipe/Paralaxe/actions/runs/52406685316) — sucesso.
+- [Jogar no navegador](https://github.com/PeresFelipe/Paralaxe/actions/runs/52406685191) — sucesso; jornada responsiva e partida completa nas masmorras.
+- [Gerar APK Android](https://github.com/PeresFelipe/Paralaxe/actions/runs/52406685215) — sucesso; APK debug compilado, assinatura verificada e artefato publicado.
+
+Estado confirmado: `features/automacaoIA` → `develop` → `main` concluído e validado. Não há PR aberto para esta integração.
 
 ## O que entrou por último
 
