@@ -156,7 +156,7 @@ export default function TelaDoCaminho({ caminho, aoAbrirCaminho, aoVerCartas, ..
             <Button variant="secondary" size="sm" onClick={pararSequencia}>Parar depois desta</Button>
           </div> : null}
         </div> : null}
-        {terminou && ganhos ? <div ref={premioRef} tabIndex={-1} className={estilosDaLuta.resultadoDaArena} data-painel-da-luta><Card as="section" className={estilosDaLuta.cartao} aria-labelledby="fim-da-luta">
+        {terminou && ganhos ? <div ref={premioRef} tabIndex={-1} className={estilosDaLuta.resultadoDaArena} data-painel-da-luta><Card as="section" className={estilosDaLuta.cartao} style={{ backgroundColor: 'var(--ui-dungeon-fundo)', borderColor: 'var(--ui-dungeon-pedra)', color: 'var(--ui-dungeon-texto)' }} aria-labelledby="fim-da-luta">
         <h3 id="fim-da-luta" role="status" data-tom={obterTomDoDesfecho(fim.resultado.desfecho)}>
           {titulos[fim.resultado.desfecho]}{sessao.vitorias > 1 ? fim.resultado.desfecho === 'vitoria' ? `, ${sessao.vitorias} seguidas` : ` depois de ${sessao.vitorias} vitórias` : fim.primeiraVitoria ? ' pela primeira vez' : ''}
         </h3>
